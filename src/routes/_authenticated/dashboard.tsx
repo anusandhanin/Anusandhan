@@ -168,6 +168,28 @@ function Dashboard() {
         </div>
       </div>
 
+      <div className="bg-card border border-border rounded-3xl p-6 mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-heading text-xl font-bold">Weekly leaderboard</h2>
+          <Link to="/leaderboard" className="text-brand text-sm font-semibold">View full</Link>
+        </div>
+        {leaderboard.length === 0 ? (
+          <div className="text-sm text-muted-foreground text-center py-8">No XP earned this week yet. Be the first!</div>
+        ) : (
+          <ul className="divide-y divide-border">
+            {leaderboard.map((row: any, i: number) => (
+              <li key={row.user_id} className={`flex items-center justify-between py-3 ${row.user_id === user?.id ? "bg-brand-soft/40 -mx-2 px-2 rounded-xl" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <div className={`size-8 rounded-full grid place-items-center font-bold text-xs ${i === 0 ? "bg-amber-400 text-amber-950" : i === 1 ? "bg-slate-300 text-slate-800" : i === 2 ? "bg-orange-400 text-orange-950" : "bg-muted"}`}>{i + 1}</div>
+                  <div className="font-semibold text-sm">{row.full_name}{row.user_id === user?.id && <span className="ml-2 text-xs text-brand">(you)</span>}</div>
+                </div>
+                <div className="font-bold text-sm">{row.weekly_xp.toLocaleString()} XP</div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <div className="bg-card border border-border rounded-3xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-heading text-xl font-bold">Continue exploring</h2>
