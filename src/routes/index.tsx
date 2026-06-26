@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Sparkles, Brain, Target, Trophy, Flame, BookOpen, Zap, Award,
   GraduationCap, MessageSquare, Wand2, Users, Star, Check, ArrowRight,
