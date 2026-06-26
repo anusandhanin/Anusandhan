@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Sparkles, Brain, Target, Trophy, Flame, BookOpen, Zap, Award,
   GraduationCap, MessageSquare, Wand2, Users, Star, Check, ArrowRight,
@@ -160,6 +160,16 @@ const faqs = [
   { q: "Is my data safe?", a: "Yes. We use industry-standard encryption and never sell your data. You own your progress, notes and history." },
 ];
 
+function Bubble({ role, children }: { role: "user" | "assistant"; children: ReactNode }) {
+  return (
+    <div className={`flex ${role === "user" ? "justify-end" : "justify-start"}`}>
+      <div className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${role === "user" ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-md" : "bg-white border border-slate-200 text-slate-800 rounded-bl-md"}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900 antialiased scroll-smooth selection:bg-indigo-200">
@@ -294,6 +304,67 @@ function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* MEET NOVA */}
+      <section id="nova" className="px-5 py-24 bg-gradient-to-b from-white to-indigo-50/60">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold uppercase tracking-wider mb-4">
+              <Sparkles className="size-3" /> Meet Nova
+            </div>
+            <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Your always-on AI study companion.</h2>
+            <p className="mt-4 text-lg text-slate-600 leading-relaxed">
+              Nova greets you by name, tracks your streak, sets daily goals, suggests the next quiz, and gently nudges you on weak topics — right from a floating button on every page.
+            </p>
+            <ul className="mt-6 space-y-3 text-sm text-slate-700">
+              {[
+                "Personalized greeting and motivational nudges",
+                "Today's study goal with live progress",
+                "Smart recommendations: next lesson, next quiz",
+                "Weak topics flagged from your quiz history",
+                "Chat-style interface, ready for AI tutoring",
+              ].map((f) => (
+                <li key={f} className="flex items-start gap-2">
+                  <Check className="size-4 mt-0.5 text-emerald-500 shrink-0" /> {f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-7 flex gap-3">
+              <Link to="/auth" className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 shadow-lg shadow-indigo-500/30 hover:scale-[1.02] transition">
+                Try Nova <ArrowRight className="size-3.5" />
+              </Link>
+              <a href="#features" className="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-slate-700 rounded-full border border-slate-200 bg-white hover:bg-slate-50">See features</a>
+            </div>
+          </div>
+
+          {/* Mock chat preview */}
+          <div className="relative">
+            <div aria-hidden className="absolute -inset-6 bg-gradient-to-br from-indigo-300/30 via-violet-300/30 to-blue-300/30 blur-3xl rounded-[3rem]" />
+            <div className="relative rounded-3xl border border-white shadow-2xl shadow-indigo-900/15 bg-white overflow-hidden">
+              <div className="px-5 py-4 bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white flex items-center gap-3">
+                <div className="size-10 rounded-2xl bg-white/15 grid place-items-center"><Sparkles className="size-5" /></div>
+                <div>
+                  <div className="font-heading font-bold">Nova</div>
+                  <div className="text-[11px] opacity-80 flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" /> Online · Your study companion
+                  </div>
+                </div>
+              </div>
+              <div className="p-5 space-y-3 bg-gradient-to-b from-indigo-50/40 to-white">
+                <Bubble role="assistant">Hey Aanya! 👋 You're on a 12-day streak — incredible. Want to start today with a 10-question Physics warm-up?</Bubble>
+                <Bubble role="user">Yes, but I'm weak in Optics.</Bubble>
+                <Bubble role="assistant">Got it. I'll queue 6 Optics questions + 4 mixed review. Aim for 80%+ to lock in a badge. 🏅</Bubble>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {["Plan my week", "Recommend a quiz", "Explain a concept"].map((q) => (
+                    <span key={q} className="text-[11px] font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700">{q}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       {/* FEATURES */}
       <section id="features" className="px-5 py-24">

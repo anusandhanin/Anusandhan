@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Flame, Timer, Trophy, BookOpenCheck, Sparkles } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
+import { NovaCompanion } from "@/components/nova/nova-companion";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -53,6 +54,11 @@ function Dashboard() {
         <h1 className="font-heading text-3xl font-bold">Welcome back{user?.user_metadata?.full_name ? `, ${user.user_metadata.full_name.split(" ")[0]}` : ""} 👋</h1>
         <p className="text-muted-foreground mt-1">You're one quiz closer to your goal.</p>
       </header>
+
+      <div className="mb-6">
+        <NovaCompanion />
+      </div>
+
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard icon={Flame} label="Current Streak" value="12 days" tone="warning" />
