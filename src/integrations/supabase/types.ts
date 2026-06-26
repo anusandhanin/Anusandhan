@@ -1151,9 +1151,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      weekly_leaderboard: {
+        Row: {
+          avatar_url: string | null
+          events: number | null
+          full_name: string | null
+          user_id: string | null
+          weekly_xp: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      award_xp: {
+        Args: {
+          _amount: number
+          _metadata?: Json
+          _reason: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1161,6 +1179,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      level_for_xp: { Args: { _xp: number }; Returns: number }
+      update_streak: { Args: { _user_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "student"
