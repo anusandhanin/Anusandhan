@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Flame, Timer, Trophy, BookOpenCheck, Sparkles } from "lucide-react";
+import { Flame, Timer, Trophy, BookOpenCheck, Sparkles, Zap } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
 import { NovaCompanion } from "@/components/nova/nova-companion";
@@ -11,6 +11,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — EduVerse" }] }),
   component: Dashboard,
 });
+
+function xpForLevel(level: number) {
+  return Math.max(0, (level - 1) ** 2 * 100);
+}
 
 function Dashboard() {
   const { user } = useAuth();
@@ -27,6 +31,32 @@ function Dashboard() {
         .limit(10);
       if (error) throw error;
       return data;
+    },
+  });
+
+  const { data: xp } = useQuery({
+    queryKey: ["user-xp", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase.from("user_xp").select("total_xp, level").eq("user_id", user!.id).maybeSingle();
+      return data ?? { total_xp: 0, level: 1 };
+    },
+  });
+
+  const { data: streak } = useQuery({
+    queryKey: ["user-streak", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase.from("user_streaks").select("current_streak, longest_streak").eq("user_id", user!.id).maybeSingle();
+      return data ?? { current_streak: 0, longest_streak: 0 };
+    },
+  });
+
+  const { data: leaderboard = [] } = useQuery({
+    queryKey: ["weekly-leaderboard-top5"],
+    queryFn: async () => {
+      const { data } = await supabase.from("weekly_leaderboard").select("user_id, full_name, avatar_url, weekly_xp").order("weekly_xp", { ascending: false }).limit(5);
+      return data ?? [];
     },
   });
 
@@ -48,6 +78,14 @@ function Dashboard() {
     score: Number(a.score) || 0,
   }));
 
+  const level = xp?.level ?? 1;
+  const totalXp = xp?.total_xp ?? 0;
+  const curLevelXp = xpForLevel(level);
+  const nextLevelXp = xpForLevel(level + 1);
+  const inLevel = totalXp - curLevelXp;
+  const span = Math.max(1, nextLevelXp - curLevelXp);
+  const pct = Math.min(100, Math.round((inLevel / span) * 100));
+
   return (
     <AppShell>
       <header className="mb-6">
@@ -59,13 +97,38 @@ function Dashboard() {
         <NovaCompanion />
       </div>
 
+      {/* Level + XP progress bar */}
+      <div className="mb-6 bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden">
+        <div className="absolute -right-10 -top-10 size-44 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="size-14 rounded-2xl bg-white/20 grid place-items-center backdrop-blur-sm">
+              <Zap className="size-7" />
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest opacity-80 font-bold">Level {level}</div>
+              <div className="font-heading text-3xl font-extrabold">{totalXp.toLocaleString()} XP</div>
+            </div>
+          </div>
+          <div className="md:w-1/2">
+            <div className="flex justify-between text-xs mb-1.5 opacity-90">
+              <span>{inLevel} / {span} to Level {level + 1}</span>
+              <span>{pct}%</span>
+            </div>
+            <div className="h-3 bg-white/20 rounded-full overflow-hidden">
+              <div className="h-full bg-white rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard icon={Flame} label="Current Streak" value="12 days" tone="warning" />
-        <StatCard icon={Trophy} label="Global Rank" value="#412" tone="brand" />
+        <StatCard icon={Flame} label="Current Streak" value={`${streak?.current_streak ?? 0} day${(streak?.current_streak ?? 0) === 1 ? "" : "s"}`} tone="warning" />
+        <StatCard icon={Trophy} label="Longest Streak" value={`${streak?.longest_streak ?? 0}`} tone="brand" />
         <StatCard icon={BookOpenCheck} label="Quizzes Done" value={String(attempts.length)} tone="brand" />
         <StatCard icon={Sparkles} label="Accuracy" value={`${accuracy}%`} tone="success" />
       </div>
+
 
       <div className="grid lg:grid-cols-3 gap-6 mb-6">
         <div className="lg:col-span-2 bg-card border border-border rounded-3xl p-6">
