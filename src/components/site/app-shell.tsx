@@ -1,17 +1,43 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield } from "lucide-react";
+import {
+  LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
+  Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
 import { useAuth } from "@/lib/auth";
 
-const nav = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/quizzes", label: "Quizzes", icon: BookOpenCheck },
-  { to: "/flashcards", label: "Flashcards", icon: Layers },
-  { to: "/notes", label: "Notes", icon: NotebookPen },
-  { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
-  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-] as const;
+const sections: { label: string; items: { to: string; label: string; icon: any; badge?: string }[] }[] = [
+  {
+    label: "Learn",
+    items: [
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/quizzes", label: "Quizzes", icon: BookOpenCheck },
+      { to: "/flashcards", label: "Flashcards", icon: Layers },
+      { to: "/notes", label: "Notes", icon: NotebookPen },
+      { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
+    ],
+  },
+  {
+    label: "AI Tools",
+    items: [
+      { to: "/ai/tutor", label: "AI Tutor", icon: Sparkles, badge: "New" },
+      { to: "/ai/quiz-generator", label: "Quiz Generator", icon: Wand2, badge: "New" },
+      { to: "/ai/study-planner", label: "Study Planner", icon: CalendarRange, badge: "New" },
+      { to: "/ai/smart-flashcards", label: "Smart Cards", icon: Brain, badge: "New" },
+    ],
+  },
+  {
+    label: "Progress",
+    items: [
+      { to: "/challenges", label: "Daily Challenges", icon: Flame },
+      { to: "/achievements", label: "Achievements", icon: Medal },
+      { to: "/badges", label: "Badges & XP", icon: Award },
+      { to: "/certificates", label: "Certificates", icon: Trophy },
+      { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+    ],
+  },
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAdmin } = useAuth();
@@ -19,28 +45,44 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-surface">
       <SiteHeader />
-      <div className="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-[220px_1fr] gap-6">
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <nav className="bg-card border border-border rounded-2xl p-2 flex lg:flex-col gap-1 overflow-x-auto">
-            {nav.map((n) => {
-              const active = pathname === n.to;
-              return (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition shrink-0 ${active ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
-                >
-                  <n.icon className="size-4" /> {n.label}
-                </Link>
-              );
-            })}
+      <div className="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-[240px_1fr] gap-6">
+        <aside className="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+          <nav className="bg-card border border-border rounded-2xl p-3 space-y-4">
+            {sections.map((s) => (
+              <div key={s.label}>
+                <div className="px-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{s.label}</div>
+                <div className="flex lg:flex-col gap-1 overflow-x-auto">
+                  {s.items.map((n) => {
+                    const active = pathname === n.to || pathname.startsWith(n.to + "/");
+                    return (
+                      <Link
+                        key={n.to}
+                        to={n.to}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition shrink-0 ${active ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
+                      >
+                        <n.icon className="size-4" />
+                        <span className="flex-1">{n.label}</span>
+                        {n.badge && (
+                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${active ? "bg-brand-foreground/20" : "bg-brand-soft text-brand"}`}>
+                            {n.badge}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
             {isAdmin && (
-              <Link
-                to="/admin"
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition shrink-0 ${pathname.startsWith("/admin") ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
-              >
-                <Shield className="size-4" /> Admin
-              </Link>
+              <div>
+                <div className="px-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Admin</div>
+                <Link
+                  to="/admin"
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${pathname.startsWith("/admin") ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
+                >
+                  <Shield className="size-4" /> Admin Panel
+                </Link>
+              </div>
             )}
           </nav>
         </aside>
