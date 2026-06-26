@@ -1,0 +1,77 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Moon, Sun, GraduationCap, LogOut, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { useTheme } from "@/lib/theme";
+import { useAuth } from "@/lib/auth";
+
+export function SiteHeader() {
+  const { theme, toggle } = useTheme();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="size-9 bg-brand rounded-xl flex items-center justify-center text-brand-foreground">
+            <GraduationCap className="size-5" />
+          </div>
+          <span className="font-heading text-xl font-bold tracking-tight">EduVerse</span>
+        </Link>
+
+        <div className="hidden md:flex gap-8 text-sm font-medium text-muted-foreground">
+          <Link to="/categories" className="hover:text-foreground transition-colors">Categories</Link>
+          <Link to="/leaderboard" className="hover:text-foreground transition-colors">Leaderboard</Link>
+          <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
+          <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggle}
+            aria-label="Toggle theme"
+            className="size-9 grid place-items-center rounded-full hover:bg-muted transition"
+          >
+            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </button>
+          {user ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="hidden sm:inline-flex px-4 py-2 text-sm font-semibold bg-brand text-brand-foreground rounded-full shadow-brand"
+              >
+                Dashboard
+              </Link>
+              <button
+                onClick={async () => { await signOut(); navigate({ to: "/" }); }}
+                className="size-9 grid place-items-center rounded-full hover:bg-muted"
+                aria-label="Sign out"
+              >
+                <LogOut className="size-4" />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/auth" className="hidden sm:inline-block px-4 py-2 text-sm font-semibold text-muted-foreground">Login</Link>
+              <Link to="/auth" className="px-5 py-2 text-sm font-semibold bg-brand text-brand-foreground rounded-full shadow-brand">
+                Get Started
+              </Link>
+            </>
+          )}
+          <button className="md:hidden size-9 grid place-items-center rounded-full hover:bg-muted" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div className="md:hidden border-t border-border px-4 py-3 flex flex-col gap-3 bg-background">
+          <Link to="/categories" onClick={() => setOpen(false)}>Categories</Link>
+          <Link to="/leaderboard" onClick={() => setOpen(false)}>Leaderboard</Link>
+          <Link to="/about" onClick={() => setOpen(false)}>About</Link>
+          <Link to="/contact" onClick={() => setOpen(false)}>Contact</Link>
+        </div>
+      )}
+    </nav>
+  );
+}

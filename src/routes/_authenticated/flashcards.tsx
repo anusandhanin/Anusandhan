@@ -1,0 +1,59 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, RefreshCw, Layers } from "lucide-react";
+import { AppShell } from "@/components/site/app-shell";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/flashcards")({
+  head: () => ({ meta: [{ title: "Flashcards — EduVerse" }] }),
+  component: Flashcards,
+});
+
+function Flashcards() {
+  const { data: cards = [] } = useQuery({
+    queryKey: ["flashcards"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("flashcards").select("*").limit(50);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const [i, setI] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const card = cards[i];
+
+  return (
+    <AppShell>
+      <h1 className="font-heading text-3xl font-bold mb-2">Flashcards</h1>
+      <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate.</p>
+
+      {cards.length === 0 ? (
+        <div className="bg-card border border-border rounded-3xl p-12 text-center">
+          <Layers className="size-10 text-muted-foreground mx-auto mb-3" />
+          <h2 className="font-heading text-xl font-bold mb-1">No flashcards yet</h2>
+          <p className="text-muted-foreground text-sm">Ask an admin to add flashcards to your subjects.</p>
+        </div>
+      ) : (
+        <div className="max-w-xl mx-auto">
+          <div
+            onClick={() => setFlipped((f) => !f)}
+            className="aspect-[3/2] bg-card border border-border rounded-3xl p-8 grid place-items-center text-center cursor-pointer shadow-soft hover:border-brand transition select-none"
+          >
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">{flipped ? "Answer" : "Question"}</div>
+              <div className="font-heading text-2xl font-bold">{flipped ? card.back : card.front}</div>
+            </div>
+          </div>
+          <div className="flex items-center justify-between mt-6">
+            <button onClick={() => { setI((x) => Math.max(0, x - 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand"><ChevronLeft /></button>
+            <div className="text-sm text-muted-foreground">{i + 1} / {cards.length}</div>
+            <button onClick={() => setFlipped((f) => !f)} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand"><RefreshCw className="size-4" /></button>
+            <button onClick={() => { setI((x) => Math.min(cards.length - 1, x + 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand"><ChevronRight /></button>
+          </div>
+        </div>
+      )}
+    </AppShell>
+  );
+}

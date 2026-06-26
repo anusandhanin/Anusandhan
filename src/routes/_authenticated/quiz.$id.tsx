@@ -1,0 +1,179 @@
+import { createFileRoute, useParams, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { Timer, Bookmark, Check, X } from "lucide-react";
+import { toast } from "sonner";
+import { AppShell } from "@/components/site/app-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+
+export const Route = createFileRoute("/_authenticated/quiz/$id")({
+  head: () => ({ meta: [{ title: "Quiz — EduVerse" }] }),
+  component: QuizRunner,
+});
+
+function QuizRunner() {
+  const { id } = useParams({ from: "/_authenticated/quiz/$id" });
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const { data: quiz } = useQuery({
+    queryKey: ["quiz", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("quizzes").select("*").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { data: questions = [] } = useQuery({
+    queryKey: ["questions", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("questions").select("*").eq("quiz_id", id).order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [remaining, setRemaining] = useState<number>(0);
+
+  useEffect(() => {
+    if (quiz?.duration_seconds) setRemaining(quiz.duration_seconds);
+  }, [quiz?.duration_seconds]);
+
+  useEffect(() => {
+    if (submitted || !remaining) return;
+    const t = setInterval(() => setRemaining((r) => (r > 0 ? r - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, [submitted, remaining]);
+
+  useEffect(() => {
+    if (remaining === 0 && quiz && !submitted && questions.length) {
+      handleSubmit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining]);
+
+  const result = useMemo(() => {
+    if (!quiz) return { score: 0, correct: 0, total: questions.length };
+    let correct = 0;
+    let score = 0;
+    for (const q of questions) {
+      const a = answers[q.id];
+      if (a === undefined) continue;
+      if (a === q.correct_index) { correct += 1; score += Number(quiz.marks_per_question); }
+      else { score -= Number(quiz.negative_marking); }
+    }
+    return { score, correct, total: questions.length };
+  }, [answers, questions, quiz]);
+
+  async function handleSubmit() {
+    if (submitted) return;
+    setSubmitted(true);
+    if (!user || !quiz) return;
+    const { error } = await supabase.from("quiz_attempts").insert({
+      user_id: user.id,
+      quiz_id: quiz.id,
+      score: result.score,
+      correct_count: result.correct,
+      total_count: result.total,
+      duration_seconds: quiz.duration_seconds - remaining,
+      answers,
+    });
+    if (error) toast.error("Couldn't save attempt: " + error.message);
+    else toast.success(`Scored ${result.score} (${result.correct}/${result.total})`);
+  }
+
+  async function toggleBookmark(questionId: string) {
+    if (!user) return;
+    const { error } = await supabase.from("bookmarks").insert({ user_id: user.id, question_id: questionId });
+    if (error && !error.message.includes("duplicate")) toast.error(error.message);
+    else toast.success("Bookmarked");
+  }
+
+  if (!quiz) return <AppShell><div>Loading…</div></AppShell>;
+
+  const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
+  const ss = String(remaining % 60).padStart(2, "0");
+
+  return (
+    <AppShell>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="font-heading text-2xl font-bold">{quiz.title}</h1>
+          <p className="text-sm text-muted-foreground">{questions.length} questions · +{quiz.marks_per_question} / -{quiz.negative_marking}</p>
+        </div>
+        {!submitted && (
+          <div className="flex items-center gap-2 px-4 py-2 bg-brand-soft text-brand rounded-full font-mono font-bold">
+            <Timer className="size-4" /> {mm}:{ss}
+          </div>
+        )}
+      </div>
+
+      {questions.length === 0 ? (
+        <div className="bg-card border border-border rounded-3xl p-12 text-center">
+          <p className="text-muted-foreground">No questions in this quiz yet.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {questions.map((q, idx) => {
+            const opts = (q.options as string[]) ?? [];
+            const picked = answers[q.id];
+            return (
+              <div key={q.id} className="bg-card border border-border rounded-3xl p-6">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <h3 className="font-semibold"><span className="text-muted-foreground mr-2">Q{idx + 1}.</span>{q.question}</h3>
+                  <button onClick={() => toggleBookmark(q.id)} className="text-muted-foreground hover:text-brand"><Bookmark className="size-4" /></button>
+                </div>
+                <div className="space-y-2">
+                  {opts.map((opt, i) => {
+                    const isPicked = picked === i;
+                    const correct = q.correct_index === i;
+                    const showResult = submitted;
+                    const tone = showResult
+                      ? correct ? "border-success bg-success/10"
+                      : isPicked ? "border-destructive bg-destructive/10"
+                      : "border-border"
+                      : isPicked ? "border-brand bg-brand-soft" : "border-border hover:border-brand/50";
+                    return (
+                      <button
+                        key={i}
+                        disabled={submitted}
+                        onClick={() => setAnswers((a) => ({ ...a, [q.id]: i }))}
+                        className={`w-full text-left px-4 py-3 border rounded-xl text-sm font-medium transition flex items-center justify-between ${tone}`}
+                      >
+                        <span>{opt}</span>
+                        {showResult && correct && <Check className="size-4 text-success" />}
+                        {showResult && isPicked && !correct && <X className="size-4 text-destructive" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                {submitted && q.explanation && (
+                  <div className="mt-4 p-3 bg-muted rounded-xl text-sm text-muted-foreground"><strong className="text-foreground">Why:</strong> {q.explanation}</div>
+                )}
+              </div>
+            );
+          })}
+
+          {!submitted ? (
+            <button onClick={handleSubmit} className="w-full py-4 bg-brand text-brand-foreground font-bold rounded-2xl shadow-brand hover:scale-[1.01] transition">
+              Submit quiz
+            </button>
+          ) : (
+            <div className="bg-card border border-border rounded-3xl p-8 text-center">
+              <div className="text-sm uppercase tracking-wider text-muted-foreground mb-2">Your score</div>
+              <div className="font-heading text-5xl font-bold text-brand mb-2">{result.score}</div>
+              <div className="text-muted-foreground mb-6">{result.correct} of {result.total} correct</div>
+              <button onClick={() => navigate({ to: "/dashboard" })} className="px-6 py-3 bg-brand text-brand-foreground font-semibold rounded-full">
+                Back to dashboard
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </AppShell>
+  );
+}
