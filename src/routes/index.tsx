@@ -27,12 +27,12 @@ const categories = [
 ];
 
 const features = [
+  { icon: Sparkles, title: "AI Tutor", body: "Ask anything, get patient step-by-step explanations on demand." },
+  { icon: Brain, title: "Smart Flashcards", body: "AI-tuned spaced repetition that learns how your memory works." },
+  { icon: Target, title: "AI Study Planner", body: "Personalized daily plans that adapt to your pace and goals." },
   { icon: Timer, title: "Smart Quizzes", body: "Timed practice with explanations, marks, and negative marking." },
-  { icon: Brain, title: "Flashcards", body: "Spaced-repetition to lock concepts into long-term memory." },
   { icon: BookOpen, title: "Study Notes", body: "Concise notes mapped to chapters across every subject." },
-  { icon: Target, title: "Daily Challenges", body: "A new mission every morning to keep momentum." },
-  { icon: Flame, title: "Streaks", body: "Build a study habit you can actually see grow." },
-  { icon: Trophy, title: "Leaderboard", body: "Compete with peers and climb the global ranks." },
+  { icon: Trophy, title: "XP, Badges & Certificates", body: "Earn rewards, climb leaderboards, prove what you've mastered." },
 ];
 
 const testimonials = [
