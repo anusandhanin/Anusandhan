@@ -40,6 +40,8 @@ function QuizRunner() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [remaining, setRemaining] = useState<number>(0);
+  const [reward, setReward] = useState<RewardSummary | null>(null);
+  const [rewardOpen, setRewardOpen] = useState(false);
 
   useEffect(() => {
     if (quiz?.duration_seconds) setRemaining(quiz.duration_seconds);
@@ -75,6 +77,14 @@ function QuizRunner() {
     if (submitted) return;
     setSubmitted(true);
     if (!user || !quiz) return;
+
+    // Snapshot pre-submission gamification state
+    const [{ data: xpBefore }, { data: badgesBefore }] = await Promise.all([
+      supabase.from("user_xp").select("total_xp, level").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_badges").select("badge_id").eq("user_id", user.id),
+    ]);
+    const beforeBadgeIds = new Set((badgesBefore ?? []).map((b) => b.badge_id));
+
     const { error } = await supabase.from("quiz_attempts").insert({
       user_id: user.id,
       quiz_id: quiz.id,
@@ -84,9 +94,53 @@ function QuizRunner() {
       duration_seconds: quiz.duration_seconds - remaining,
       answers,
     });
-    if (error) toast.error("Couldn't save attempt: " + error.message);
-    else toast.success(`Scored ${result.score} (${result.correct}/${result.total})`);
+    if (error) { toast.error("Couldn't save attempt: " + error.message); return; }
+
+    // Read post-trigger state
+    const [{ data: xpAfter }, { data: streakRow }, { data: badgesAfter }, { data: dailyEvents }] = await Promise.all([
+      supabase.from("user_xp").select("total_xp, level").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_streaks").select("current_streak").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_badges").select("badge_id, badges(name, icon, tier)").eq("user_id", user.id),
+      supabase
+        .from("xp_events")
+        .select("amount, reason, metadata, created_at")
+        .eq("user_id", user.id)
+        .eq("reason", "daily_challenge")
+        .gte("created_at", new Date(Date.now() - 10_000).toISOString()),
+    ]);
+
+    const newBadgeRows = (badgesAfter ?? []).filter((b) => !beforeBadgeIds.has(b.badge_id));
+    const newBadges = newBadgeRows.map((b: any) => ({
+      name: b.badges?.name ?? "Badge",
+      icon: b.badges?.icon ?? null,
+      tier: b.badges?.tier ?? null,
+    }));
+
+    let challengesCompleted: { title: string; xp_reward: number }[] = [];
+    if (dailyEvents && dailyEvents.length) {
+      const ids = dailyEvents.map((e: any) => e.metadata?.challenge_id).filter(Boolean);
+      if (ids.length) {
+        const { data: dcs } = await supabase
+          .from("daily_challenges").select("id, title, xp_reward").in("id", ids);
+        challengesCompleted = (dcs ?? []).map((d) => ({ title: d.title, xp_reward: d.xp_reward }));
+      }
+    }
+
+    setReward({
+      xpBefore: xpBefore?.total_xp ?? 0,
+      xpAfter: xpAfter?.total_xp ?? 0,
+      levelBefore: xpBefore?.level ?? 1,
+      levelAfter: xpAfter?.level ?? 1,
+      streak: streakRow?.current_streak ?? 0,
+      correct: result.correct,
+      total: result.total,
+      newBadges,
+      challengesCompleted,
+    });
+    setRewardOpen(true);
+    toast.success(`Scored ${result.score} (${result.correct}/${result.total})`);
   }
+
 
   async function toggleBookmark(questionId: string) {
     if (!user) return;
