@@ -55,6 +55,11 @@ function Dashboard() {
         <p className="text-muted-foreground mt-1">You're one quiz closer to your goal.</p>
       </header>
 
+      <div className="mb-6">
+        <NovaCompanion />
+      </div>
+
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard icon={Flame} label="Current Streak" value="12 days" tone="warning" />
         <StatCard icon={Trophy} label="Global Rank" value="#412" tone="brand" />
