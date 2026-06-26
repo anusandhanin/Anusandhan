@@ -160,7 +160,7 @@ const faqs = [
   { q: "Is my data safe?", a: "Yes. We use industry-standard encryption and never sell your data. You own your progress, notes and history." },
 ];
 
-function Bubble({ role, children }: { role: "user" | "assistant"; children: React.ReactNode }) {
+function Bubble({ role, children }: { role: "user" | "assistant"; children: ReactNode }) {
   return (
     <div className={`flex ${role === "user" ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${role === "user" ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-md" : "bg-white border border-slate-200 text-slate-800 rounded-bl-md"}`}>
