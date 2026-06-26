@@ -24,9 +24,17 @@ import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
+import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
 import { Route as AuthenticatedBookmarksRouteImport } from './routes/_authenticated/bookmarks'
+import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
+import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
+import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
+import { Route as AuthenticatedAiSmartFlashcardsRouteImport } from './routes/_authenticated/ai.smart-flashcards'
+import { Route as AuthenticatedAiQuizGeneratorRouteImport } from './routes/_authenticated/ai.quiz-generator'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -102,9 +110,25 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCertificatesRoute =
+  AuthenticatedCertificatesRouteImport.update({
+    id: '/certificates',
+    path: '/certificates',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBookmarksRoute = AuthenticatedBookmarksRouteImport.update({
   id: '/bookmarks',
   path: '/bookmarks',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBadgesRoute = AuthenticatedBadgesRouteImport.update({
+  id: '/badges',
+  path: '/badges',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -112,11 +136,40 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAchievementsRoute =
+  AuthenticatedAchievementsRouteImport.update({
+    id: '/achievements',
+    path: '/achievements',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   id: '/quiz/$id',
   path: '/quiz/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAiTutorRoute = AuthenticatedAiTutorRouteImport.update({
+  id: '/ai/tutor',
+  path: '/ai/tutor',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAiStudyPlannerRoute =
+  AuthenticatedAiStudyPlannerRouteImport.update({
+    id: '/ai/study-planner',
+    path: '/ai/study-planner',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAiSmartFlashcardsRoute =
+  AuthenticatedAiSmartFlashcardsRouteImport.update({
+    id: '/ai/smart-flashcards',
+    path: '/ai/smart-flashcards',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAiQuizGeneratorRoute =
+  AuthenticatedAiQuizGeneratorRouteImport.update({
+    id: '/ai/quiz-generator',
+    path: '/ai/quiz-generator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -128,13 +181,21 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/certificates': typeof AuthenticatedCertificatesRoute
+  '/challenges': typeof AuthenticatedChallengesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
+  '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
+  '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
+  '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
 }
 export interface FileRoutesByTo {
@@ -147,13 +208,21 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/certificates': typeof AuthenticatedCertificatesRoute
+  '/challenges': typeof AuthenticatedChallengesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
+  '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
+  '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
+  '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
 }
 export interface FileRoutesById {
@@ -168,13 +237,21 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/badges': typeof AuthenticatedBadgesRoute
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
+  '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/_authenticated/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
+  '/_authenticated/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
+  '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
+  '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
 }
 export interface FileRouteTypes {
@@ -189,13 +266,21 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
+    | '/achievements'
     | '/admin'
+    | '/badges'
     | '/bookmarks'
+    | '/certificates'
+    | '/challenges'
     | '/dashboard'
     | '/flashcards'
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
+    | '/ai/quiz-generator'
+    | '/ai/smart-flashcards'
+    | '/ai/study-planner'
+    | '/ai/tutor'
     | '/quiz/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -208,13 +293,21 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
+    | '/achievements'
     | '/admin'
+    | '/badges'
     | '/bookmarks'
+    | '/certificates'
+    | '/challenges'
     | '/dashboard'
     | '/flashcards'
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
+    | '/ai/quiz-generator'
+    | '/ai/smart-flashcards'
+    | '/ai/study-planner'
+    | '/ai/tutor'
     | '/quiz/$id'
   id:
     | '__root__'
@@ -228,13 +321,21 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sitemap.xml'
     | '/terms'
+    | '/_authenticated/achievements'
     | '/_authenticated/admin'
+    | '/_authenticated/badges'
     | '/_authenticated/bookmarks'
+    | '/_authenticated/certificates'
+    | '/_authenticated/challenges'
     | '/_authenticated/dashboard'
     | '/_authenticated/flashcards'
     | '/_authenticated/notes'
     | '/_authenticated/quizzes'
     | '/categories/$slug'
+    | '/_authenticated/ai/quiz-generator'
+    | '/_authenticated/ai/smart-flashcards'
+    | '/_authenticated/ai/study-planner'
+    | '/_authenticated/ai/tutor'
     | '/_authenticated/quiz/$id'
   fileRoutesById: FileRoutesById
 }
@@ -358,11 +459,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/challenges': {
+      id: '/_authenticated/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof AuthenticatedChallengesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/certificates': {
+      id: '/_authenticated/certificates'
+      path: '/certificates'
+      fullPath: '/certificates'
+      preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/bookmarks': {
       id: '/_authenticated/bookmarks'
       path: '/bookmarks'
       fullPath: '/bookmarks'
       preLoaderRoute: typeof AuthenticatedBookmarksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/badges': {
+      id: '/_authenticated/badges'
+      path: '/badges'
+      fullPath: '/badges'
+      preLoaderRoute: typeof AuthenticatedBadgesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin': {
@@ -372,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/achievements': {
+      id: '/_authenticated/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/quiz/$id': {
       id: '/_authenticated/quiz/$id'
       path: '/quiz/$id'
@@ -379,26 +508,70 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuizIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ai/tutor': {
+      id: '/_authenticated/ai/tutor'
+      path: '/ai/tutor'
+      fullPath: '/ai/tutor'
+      preLoaderRoute: typeof AuthenticatedAiTutorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai/study-planner': {
+      id: '/_authenticated/ai/study-planner'
+      path: '/ai/study-planner'
+      fullPath: '/ai/study-planner'
+      preLoaderRoute: typeof AuthenticatedAiStudyPlannerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai/smart-flashcards': {
+      id: '/_authenticated/ai/smart-flashcards'
+      path: '/ai/smart-flashcards'
+      fullPath: '/ai/smart-flashcards'
+      preLoaderRoute: typeof AuthenticatedAiSmartFlashcardsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai/quiz-generator': {
+      id: '/_authenticated/ai/quiz-generator'
+      path: '/ai/quiz-generator'
+      fullPath: '/ai/quiz-generator'
+      preLoaderRoute: typeof AuthenticatedAiQuizGeneratorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
+  AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
+  AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
+  AuthenticatedAiQuizGeneratorRoute: typeof AuthenticatedAiQuizGeneratorRoute
+  AuthenticatedAiSmartFlashcardsRoute: typeof AuthenticatedAiSmartFlashcardsRoute
+  AuthenticatedAiStudyPlannerRoute: typeof AuthenticatedAiStudyPlannerRoute
+  AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
+  AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
+  AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
+  AuthenticatedAiQuizGeneratorRoute: AuthenticatedAiQuizGeneratorRoute,
+  AuthenticatedAiSmartFlashcardsRoute: AuthenticatedAiSmartFlashcardsRoute,
+  AuthenticatedAiStudyPlannerRoute: AuthenticatedAiStudyPlannerRoute,
+  AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
 }
 
