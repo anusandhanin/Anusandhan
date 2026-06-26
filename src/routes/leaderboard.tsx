@@ -1,29 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Trophy } from "lucide-react";
+import { Trophy, Flame } from "lucide-react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/leaderboard")({
-  head: () => ({ meta: [{ title: "Leaderboard — EduVerse" }, { name: "description", content: "Top learners on EduVerse this week." }] }),
+  head: () => ({ meta: [{ title: "Weekly Leaderboard — EduVerse" }, { name: "description", content: "Top learners by XP earned this week on EduVerse." }] }),
   component: Leaderboard,
 });
 
 function Leaderboard() {
   const { data = [] } = useQuery({
-    queryKey: ["leaderboard"],
+    queryKey: ["weekly-leaderboard"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("quiz_attempts")
-        .select("user_id, score")
-        .order("score", { ascending: false })
+        .from("weekly_leaderboard")
+        .select("user_id, full_name, avatar_url, weekly_xp, events")
+        .order("weekly_xp", { ascending: false })
         .limit(50);
       if (error) throw error;
-      // aggregate by user
-      const agg = new Map<string, number>();
-      data.forEach((a) => agg.set(a.user_id, (agg.get(a.user_id) ?? 0) + Number(a.score)));
-      return [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25);
+      return data;
     },
   });
 
@@ -35,21 +32,24 @@ function Leaderboard() {
           <div className="size-14 bg-warning/15 text-warning rounded-2xl grid place-items-center mx-auto mb-4">
             <Trophy className="size-7" />
           </div>
-          <h1 className="font-heading text-4xl font-bold mb-2">Leaderboard</h1>
-          <p className="text-muted-foreground">Top learners across all quizzes.</p>
+          <h1 className="font-heading text-4xl font-bold mb-2">Weekly Leaderboard</h1>
+          <p className="text-muted-foreground">Top XP earners over the last 7 days. Resets every week.</p>
         </header>
         <div className="bg-card border border-border rounded-3xl overflow-hidden">
           {data.length === 0 ? (
-            <div className="p-12 text-center text-muted-foreground text-sm">No attempts yet. Be the first on the board!</div>
+            <div className="p-12 text-center text-muted-foreground text-sm">No XP earned this week. Complete a quiz to claim a spot!</div>
           ) : (
             <ul className="divide-y divide-border">
-              {data.map(([userId, score], i) => (
-                <li key={userId} className="flex items-center justify-between px-5 py-4">
+              {data.map((row: any, i: number) => (
+                <li key={row.user_id} className="flex items-center justify-between px-5 py-4">
                   <div className="flex items-center gap-4">
-                    <div className={`size-9 rounded-full grid place-items-center font-bold text-sm ${i < 3 ? "bg-brand text-brand-foreground" : "bg-muted"}`}>{i + 1}</div>
-                    <span className="font-mono text-xs text-muted-foreground">{userId.slice(0, 8)}…</span>
+                    <div className={`size-10 rounded-full grid place-items-center font-bold text-sm ${i === 0 ? "bg-amber-400 text-amber-950" : i === 1 ? "bg-slate-300 text-slate-800" : i === 2 ? "bg-orange-400 text-orange-950" : "bg-muted"}`}>{i + 1}</div>
+                    <div>
+                      <div className="font-semibold">{row.full_name}</div>
+                      <div className="text-xs text-muted-foreground flex items-center gap-1"><Flame className="size-3" /> {row.events} activities</div>
+                    </div>
                   </div>
-                  <div className="font-bold">{score.toFixed(0)} pts</div>
+                  <div className="font-bold">{row.weekly_xp.toLocaleString()} XP</div>
                 </li>
               ))}
             </ul>
