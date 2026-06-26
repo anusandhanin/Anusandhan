@@ -156,6 +156,8 @@ function QuizRunner() {
 
   return (
     <AppShell>
+      <RewardModal open={rewardOpen} onClose={() => setRewardOpen(false)} reward={reward} />
+
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="font-heading text-2xl font-bold">{quiz.title}</h1>
