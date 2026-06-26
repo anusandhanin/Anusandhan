@@ -106,6 +106,7 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           <Outlet />
+          <NovaLauncher />
           <Toaster position="top-right" richColors />
         </AuthProvider>
       </ThemeProvider>
