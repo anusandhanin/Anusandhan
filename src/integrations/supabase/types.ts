@@ -227,6 +227,13 @@ export type Database = {
             referencedRelation: "questions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "bookmarks_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       categories: {
@@ -1157,7 +1164,41 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      questions_public: {
+        Row: {
+          explanation: string | null
+          id: string | null
+          options: Json | null
+          question: string | null
+          quiz_id: string | null
+          sort_order: number | null
+        }
+        Insert: {
+          explanation?: string | null
+          id?: string | null
+          options?: Json | null
+          question?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          explanation?: string | null
+          id?: string | null
+          options?: Json | null
+          question?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       award_xp: {
@@ -1177,6 +1218,10 @@ export type Database = {
         Returns: boolean
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
+      submit_quiz_attempt: {
+        Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
+        Returns: string
+      }
       update_streak: { Args: { _user_id: string }; Returns: undefined }
       weekly_leaderboard: {
         Args: never
