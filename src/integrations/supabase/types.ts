@@ -93,25 +93,31 @@ export type Database = {
       }
       ai_tutor_messages: {
         Row: {
+          attachments: Json
           content: string
           created_at: string
           id: string
+          metadata: Json
           role: string
           session_id: string
           user_id: string
         }
         Insert: {
+          attachments?: Json
           content: string
           created_at?: string
           id?: string
+          metadata?: Json
           role: string
           session_id: string
           user_id: string
         }
         Update: {
+          attachments?: Json
           content?: string
           created_at?: string
           id?: string
+          metadata?: Json
           role?: string
           session_id?: string
           user_id?: string
