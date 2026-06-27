@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Sparkles, Brain, Target, Trophy, Flame, BookOpen, Zap, Award,
-  GraduationCap, MessageSquare, Wand2, Users, Star, Check, ArrowRight,
+  MessageSquare, Wand2, Users, Star, Check, ArrowRight,
   ShieldCheck, BarChart3, Globe, Rocket, Heart, ChevronDown, Quote,
   Twitter, Github, Linkedin, Instagram,
 } from "lucide-react";
@@ -10,9 +10,9 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "EduVerse — The AI Learning Platform for Ambitious Students" },
+      { title: "Anusandhan — The AI Learning Platform for Ambitious Students" },
       { name: "description", content: "Learn 2x faster with AI tutoring, smart flashcards, personalized study plans, daily challenges and global leaderboards. Built for school, college, and competitive exams." },
-      { property: "og:title", content: "EduVerse — AI Learning Platform" },
+      { property: "og:title", content: "Anusandhan — AI Learning Platform" },
       { property: "og:description", content: "AI Tutor, Smart Flashcards, Personalized Study Plans, Challenges and Leaderboards — for every learner." },
     ],
   }),
@@ -26,10 +26,10 @@ function Header() {
     <nav className="sticky top-0 z-50 backdrop-blur-xl bg-white/70 border-b border-white/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="size-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-blue-500 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
-            <GraduationCap className="size-5" />
+          <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
+            <Sparkles className="size-5" />
           </div>
-          <span className="font-heading text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">EduVerse</span>
+          <span className="font-heading text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Anusandhan</span>
         </Link>
         <div className="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-600">
           <a href="#features" className="hover:text-slate-900 transition">Features</a>
@@ -125,7 +125,7 @@ const features = [
 ];
 
 const stories = [
-  { name: "Aanya Sharma", role: "NEET Aspirant", quote: "EduVerse's AI tutor explained Organic Chemistry like no teacher ever did. My mocks jumped 40 marks in 8 weeks.", avatar: "AS", gradient: "from-pink-400 to-rose-400" },
+  { name: "Aanya Sharma", role: "NEET Aspirant", quote: "Anusandhan's AI tutor explained Organic Chemistry like no teacher ever did. My mocks jumped 40 marks in 8 weeks.", avatar: "AS", gradient: "from-pink-400 to-rose-400" },
   { name: "Rohan Mehta", role: "JEE 2026", quote: "The smart flashcards literally feel like they read my mind — they always show me what I'm about to forget.", avatar: "RM", gradient: "from-indigo-400 to-blue-400" },
   { name: "Priya Kapoor", role: "Class 12 CBSE", quote: "I went from dreading Physics to topping my class. Daily challenges + streaks changed everything.", avatar: "PK", gradient: "from-violet-400 to-fuchsia-400" },
   { name: "Arjun Patel", role: "UPSC Aspirant", quote: "The AI study planner adjusted my schedule every week. Felt like having a personal coach for ₹0.", avatar: "AP", gradient: "from-emerald-400 to-teal-400" },
@@ -153,10 +153,10 @@ const plans = [
 ];
 
 const faqs = [
-  { q: "Is EduVerse really free to start?", a: "Yes. The Free plan gives you full access to quizzes, notes, flashcards, daily challenges and the leaderboard — forever. Pro unlocks unlimited AI tutoring and advanced tools." },
+  { q: "Is Anusandhan really free to start?", a: "Yes. The Free plan gives you full access to quizzes, notes, flashcards, daily challenges and the leaderboard — forever. Pro unlocks unlimited AI tutoring and advanced tools." },
   { q: "Which exams and classes do you cover?", a: "School (CBSE/ICSE/State), College subjects, Government exams, JEE, NEET, UPSC, languages and professional skills. We're adding more every month." },
   { q: "How does the AI tutor work?", a: "Ask any question — in text — and our AI explains step-by-step, generates examples, and even creates practice questions on the spot." },
-  { q: "Do I need to install an app?", a: "No. EduVerse works beautifully in any modern browser on mobile, tablet and desktop. A native app is on our roadmap." },
+  { q: "Do I need to install an app?", a: "No. Anusandhan works beautifully in any modern browser on mobile, tablet and desktop. A native app is on our roadmap." },
   { q: "Is my data safe?", a: "Yes. We use industry-standard encryption and never sell your data. You own your progress, notes and history." },
 ];
 
@@ -189,16 +189,15 @@ function LandingPage() {
             <Sparkles className="size-3.5" /> Powered by AI · New in 2026
           </div>
           <h1 className="font-heading mt-6 text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.02] animate-fade-up">
-            Learn anything,{" "}
+            Learn Smarter{" "}
             <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 bg-clip-text text-transparent">
-              2x faster
+              with AI
             </span>
-            <br className="hidden md:block" />
-            with your personal AI tutor.
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-slate-600 leading-relaxed animate-fade-up">
-            EduVerse is the AI learning platform built for ambitious students — from school and college to JEE, NEET, UPSC and beyond.
+            Your personal AI teacher for school, college, competitive exams, coding, languages, and more.
           </p>
+
           <div className="mt-9 flex flex-wrap justify-center gap-3 animate-fade-up">
             <Link to="/auth" className="px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-[1.02] transition inline-flex items-center gap-2">
               Start learning free <ArrowRight className="size-4" />
@@ -403,7 +402,7 @@ function LandingPage() {
               <Heart className="size-3" /> Student success
             </div>
             <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Loved by students. Trusted by parents.</h2>
-            <p className="mt-4 text-lg text-slate-600">Real stories from learners crushing their goals with EduVerse.</p>
+            <p className="mt-4 text-lg text-slate-600">Real stories from learners crushing their goals with Anusandhan.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-5">
             {stories.map((s) => (
@@ -507,7 +506,7 @@ function LandingPage() {
           </div>
           <div className="relative text-white">
             <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Ready to learn smarter?</h2>
-            <p className="mt-4 text-lg text-indigo-100 max-w-xl mx-auto">Join 50,000+ students using EduVerse to ace their exams — start in 30 seconds.</p>
+            <p className="mt-4 text-lg text-indigo-100 max-w-xl mx-auto">Join 50,000+ students using Anusandhan to ace their exams — start in 30 seconds.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/auth" className="px-7 py-3.5 rounded-full bg-white text-indigo-700 font-bold hover:scale-[1.03] transition inline-flex items-center gap-2">
                 Start free <ArrowRight className="size-4" />
@@ -526,10 +525,10 @@ function LandingPage() {
           <div className="grid md:grid-cols-5 gap-10 pb-12 border-b border-slate-200">
             <div className="md:col-span-2">
               <div className="flex items-center gap-2.5">
-                <div className="size-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-blue-500 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
-                  <GraduationCap className="size-5" />
+                <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
+                  <Sparkles className="size-5" />
                 </div>
-                <span className="font-heading text-xl font-bold">EduVerse</span>
+                <span className="font-heading text-xl font-bold">Anusandhan</span>
               </div>
               <p className="mt-4 text-sm text-slate-600 max-w-sm leading-relaxed">
                 The AI learning platform for school, college, and competitive exam students. Built with love in 2026.
@@ -570,7 +569,7 @@ function LandingPage() {
             </div>
           </div>
           <div className="pt-6 flex flex-col md:flex-row justify-between gap-4 text-xs text-slate-500">
-            <span>© {new Date().getFullYear()} EduVerse. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} Anusandhan. All rights reserved.</span>
             <span className="flex items-center gap-2"><Users className="size-3.5" /> Made for ambitious learners everywhere.</span>
           </div>
         </div>

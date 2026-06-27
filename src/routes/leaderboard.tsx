@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/footer";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/leaderboard")({
-  head: () => ({ meta: [{ title: "Weekly Leaderboard — EduVerse" }, { name: "description", content: "Top learners by XP earned this week on EduVerse." }] }),
+  head: () => ({ meta: [{ title: "Weekly Leaderboard — Anusandhan" }, { name: "description", content: "Top learners by XP earned this week on Anusandhan." }] }),
   component: Leaderboard,
 });
 

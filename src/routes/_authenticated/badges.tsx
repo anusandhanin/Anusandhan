@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/badges")({
-  head: () => ({ meta: [{ title: "Badges & XP — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Badges & XP — Anusandhan" }] }),
   component: BadgesPage,
 });
 

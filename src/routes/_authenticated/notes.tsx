@@ -6,7 +6,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/notes")({
-  head: () => ({ meta: [{ title: "Study Notes — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Study Notes — Anusandhan" }] }),
   component: NotesPage,
 });
 

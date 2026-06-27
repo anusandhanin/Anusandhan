@@ -10,7 +10,7 @@ import { RewardModal, type RewardSummary } from "@/components/gamification/rewar
 
 
 export const Route = createFileRoute("/_authenticated/quiz/$id")({
-  head: () => ({ meta: [{ title: "Quiz — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Quiz — Anusandhan" }] }),
   component: QuizRunner,
 });
 

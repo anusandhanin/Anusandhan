@@ -6,7 +6,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/flashcards")({
-  head: () => ({ meta: [{ title: "Flashcards — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Flashcards — Anusandhan" }] }),
   component: Flashcards,
 });
 

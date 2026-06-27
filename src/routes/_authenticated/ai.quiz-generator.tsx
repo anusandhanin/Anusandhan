@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
-  head: () => ({ meta: [{ title: "AI Quiz Generator — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "AI Quiz Generator — Anusandhan" }] }),
   component: QuizGenerator,
 });
 

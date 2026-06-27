@@ -5,7 +5,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/quizzes")({
-  head: () => ({ meta: [{ title: "Quizzes — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Quizzes — Anusandhan" }] }),
   component: QuizzesPage,
 });
 

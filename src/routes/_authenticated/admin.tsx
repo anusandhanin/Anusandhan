@@ -7,7 +7,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Admin — Anusandhan" }] }),
   beforeLoad: async ({ context }) => {
     const userId = (context as any).user?.id;
     if (!userId) throw redirect({ to: "/auth" });
