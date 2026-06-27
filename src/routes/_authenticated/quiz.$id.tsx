@@ -1,6 +1,6 @@
 import { createFileRoute, useParams, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Timer, Bookmark, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
@@ -31,9 +31,9 @@ function QuizRunner() {
   const { data: questions = [] } = useQuery({
     queryKey: ["questions", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("questions").select("*").eq("quiz_id", id).order("sort_order");
+      const { data, error } = await supabase.rpc("get_quiz_questions", { _quiz_id: id });
       if (error) throw error;
-      return data;
+      return (data ?? []) as { id: string; quiz_id: string; question: string; options: string[]; explanation: string | null; sort_order: number; correct_index?: number }[];
     },
   });
 
@@ -42,6 +42,8 @@ function QuizRunner() {
   const [remaining, setRemaining] = useState<number>(0);
   const [reward, setReward] = useState<RewardSummary | null>(null);
   const [rewardOpen, setRewardOpen] = useState(false);
+  const [correctMap, setCorrectMap] = useState<Record<string, number>>({});
+  const [serverResult, setServerResult] = useState<{ score: number; correct: number; total: number } | null>(null);
 
   useEffect(() => {
     if (quiz?.duration_seconds) setRemaining(quiz.duration_seconds);
@@ -60,18 +62,7 @@ function QuizRunner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining]);
 
-  const result = useMemo(() => {
-    if (!quiz) return { score: 0, correct: 0, total: questions.length };
-    let correct = 0;
-    let score = 0;
-    for (const q of questions) {
-      const a = answers[q.id];
-      if (a === undefined) continue;
-      if (a === q.correct_index) { correct += 1; score += Number(quiz.marks_per_question); }
-      else { score -= Number(quiz.negative_marking); }
-    }
-    return { score, correct, total: questions.length };
-  }, [answers, questions, quiz]);
+  const result = serverResult ?? { score: 0, correct: 0, total: questions.length };
 
   async function handleSubmit() {
     if (submitted) return;
@@ -85,16 +76,15 @@ function QuizRunner() {
     ]);
     const beforeBadgeIds = new Set((badgesBefore ?? []).map((b) => b.badge_id));
 
-    const { error } = await supabase.from("quiz_attempts").insert({
-      user_id: user.id,
-      quiz_id: quiz.id,
-      score: result.score,
-      correct_count: result.correct,
-      total_count: result.total,
-      duration_seconds: quiz.duration_seconds - remaining,
-      answers,
+    const { data: submitData, error } = await supabase.rpc("submit_quiz_attempt", {
+      _quiz_id: quiz.id,
+      _answers: answers,
+      _duration_seconds: quiz.duration_seconds - remaining,
     });
-    if (error) { toast.error("Couldn't save attempt: " + error.message); return; }
+    if (error || !submitData) { toast.error("Couldn't save attempt: " + (error?.message ?? "unknown")); return; }
+    const res = submitData as { score: number; correct_count: number; total_count: number; correct_answers: Record<string, number> };
+    setCorrectMap(res.correct_answers ?? {});
+    setServerResult({ score: Number(res.score), correct: res.correct_count, total: res.total_count });
 
     // Read post-trigger state
     const [{ data: xpAfter }, { data: streakRow }, { data: badgesAfter }, { data: dailyEvents }] = await Promise.all([
@@ -188,7 +178,7 @@ function QuizRunner() {
                 <div className="space-y-2">
                   {opts.map((opt, i) => {
                     const isPicked = picked === i;
-                    const correct = q.correct_index === i;
+                    const correct = correctMap[q.id] === i;
                     const showResult = submitted;
                     const tone = showResult
                       ? correct ? "border-success bg-success/10"

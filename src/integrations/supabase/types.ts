@@ -1169,6 +1169,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      get_quiz_questions: {
+        Args: { _quiz_id: string }
+        Returns: {
+          explanation: string
+          id: string
+          options: Json
+          question: string
+          quiz_id: string
+          sort_order: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1177,6 +1188,10 @@ export type Database = {
         Returns: boolean
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
+      submit_quiz_attempt: {
+        Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
+        Returns: Json
+      }
       update_streak: { Args: { _user_id: string }; Returns: undefined }
       weekly_leaderboard: {
         Args: never
