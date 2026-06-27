@@ -16,7 +16,7 @@ const MOTIVATION = [
 
 function novaReply(input: string, name?: string): string {
   const t = input.toLowerCase();
-  if (/hi|hello|hey|hola/.test(t)) return `Hey ${name ?? "there"}! I'm Nova ✨ Ready to crush some learning today?`;
+  if (/hi|hello|hey|hola/.test(t)) return `Hello ${name ?? "there"}! I'm Raman, your AI learning companion ✨ Curious to explore something new today?`;
   if (/quiz/.test(t)) return "Great pick! Head to Quizzes — I'd suggest a 10-question warm-up to build streaks. Want me to recommend a topic?";
   if (/flashcard/.test(t)) return "Flashcards are perfect for retention. Try 15 Smart Cards now — spaced repetition will lock the concepts in.";
   if (/note|study/.test(t)) return "Open Notes for the chapter you're on. Skim → highlight → quiz yourself. That loop is gold.";
@@ -59,7 +59,7 @@ export function NovaLauncher() {
       let sid = existing?.id as string | undefined;
       if (!sid) {
         const { data: created } = await (supabase as any)
-          .from("nova_sessions").insert({ user_id: user.id, title: "Chat with Nova" })
+          .from("nova_sessions").insert({ user_id: user.id, title: "Chat with Raman" })
           .select("id").maybeSingle();
         sid = created?.id;
       }
@@ -73,7 +73,7 @@ export function NovaLauncher() {
       else {
         const greeting: Msg = {
           id: crypto.randomUUID(), role: "assistant",
-          content: `Hi ${firstName ?? "there"}! I'm Nova ✨ your study companion. Ask me anything — what to study next, weak topics, or just for some motivation.`,
+          content: `Hello${firstName ? " " + firstName : ""}! I'm Raman, your AI learning companion. Ask me anything, upload your notes or PDFs, and I'll help you understand concepts, solve problems, and prepare for your exams.`,
         };
         setMessages([greeting]);
         await (supabase as any).from("nova_messages").insert({ session_id: sid, user_id: user.id, role: "assistant", content: greeting.content });
@@ -113,7 +113,7 @@ export function NovaLauncher() {
       {/* Floating launcher */}
       <button
         onClick={() => setOpen(true)}
-        aria-label="Open Nova, your AI study companion"
+        aria-label="Open Raman, your AI learning companion"
         className="fixed z-[60] bottom-5 right-5 group"
       >
         <span className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 blur-xl opacity-60 group-hover:opacity-90 transition" />
@@ -121,7 +121,7 @@ export function NovaLauncher() {
           <span className="size-7 grid place-items-center rounded-full bg-white/15">
             <Sparkles className="size-4" />
           </span>
-          <span className="text-sm font-semibold pr-1">Ask Nova</span>
+          <span className="text-sm font-semibold pr-1">Ask Raman</span>
         </span>
       </button>
 
@@ -140,11 +140,11 @@ export function NovaLauncher() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-heading font-bold text-lg leading-none">Nova</h3>
+                  <h3 className="font-heading font-bold text-lg leading-none">Raman</h3>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/20">Beta</span>
                 </div>
                 <p className="text-xs opacity-80 mt-1 flex items-center gap-1.5">
-                  <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" /> Your AI study companion
+                  <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" /> Your AI learning companion
                 </p>
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close" className="size-8 grid place-items-center rounded-full hover:bg-white/15">
@@ -160,7 +160,7 @@ export function NovaLauncher() {
                 <div className="flex items-center gap-2 font-semibold text-slate-900 mb-1">
                   <Heart className="size-4 text-rose-500" /> Sign in to save our chats
                 </div>
-                You can still try Nova now — but signing in unlocks streaks, goals, and personalised recommendations.
+                You can still try Raman now — but signing in unlocks streaks, goals, and personalised recommendations.
                 <Link to="/auth" className="mt-3 inline-flex items-center gap-1 text-indigo-600 font-semibold text-sm">Sign in →</Link>
               </div>
             )}
@@ -212,7 +212,7 @@ export function NovaLauncher() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder="Ask Nova anything…"
+                placeholder="Ask Raman anything…"
                 rows={1}
                 className="flex-1 bg-transparent text-sm resize-none outline-none max-h-32 py-1.5 text-slate-800 placeholder:text-slate-400"
               />
@@ -225,7 +225,7 @@ export function NovaLauncher() {
                 <Send className="size-4" />
               </button>
             </div>
-            <p className="mt-1.5 text-[10px] text-slate-400 text-center">Nova is in preview · AI responses coming soon</p>
+            <p className="mt-1.5 text-[10px] text-slate-400 text-center">Raman is in preview · AI responses coming soon</p>
           </form>
         </div>
       )}

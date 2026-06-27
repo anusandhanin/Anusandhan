@@ -279,7 +279,7 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold uppercase tracking-wider mb-4">
-              <Sparkles className="size-3" /> Meet Nova
+              <Sparkles className="size-3" /> Meet Raman
             </div>
             <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Your always-on AI study companion.</h2>
             <p className="mt-4 text-lg text-slate-600 leading-relaxed">

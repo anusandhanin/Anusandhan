@@ -73,7 +73,7 @@ export function NovaCompanion() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="font-heading text-xl font-bold text-slate-900">Hi {firstName} 👋</h2>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white">Nova</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white">Raman</span>
           </div>
           <p className="mt-1 text-sm text-slate-600">{tip}</p>
         </div>
