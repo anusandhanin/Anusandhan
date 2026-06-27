@@ -14,14 +14,11 @@ function Leaderboard() {
   const { data = [] } = useQuery({
     queryKey: ["weekly-leaderboard"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("weekly_leaderboard")
-        .select("user_id, full_name, avatar_url, weekly_xp, events")
-        .order("weekly_xp", { ascending: false })
-        .limit(50);
+      const { data, error } = await supabase.rpc("weekly_leaderboard");
       if (error) throw error;
-      return data;
+      return (data ?? []).slice(0, 50);
     },
+
   });
 
   return (
