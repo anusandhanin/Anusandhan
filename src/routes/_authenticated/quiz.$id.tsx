@@ -31,9 +31,9 @@ function QuizRunner() {
   const { data: questions = [] } = useQuery({
     queryKey: ["questions", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("questions").select("*").eq("quiz_id", id).order("sort_order");
+      const { data, error } = await supabase.rpc("get_quiz_questions", { _quiz_id: id });
       if (error) throw error;
-      return data;
+      return (data ?? []) as { id: string; quiz_id: string; question: string; options: string[]; explanation: string | null; sort_order: number; correct_index?: number }[];
     },
   });
 
