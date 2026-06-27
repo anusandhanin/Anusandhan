@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Sparkles, Brain, Target, Trophy, Flame, BookOpen, Zap, Award,
-  GraduationCap, MessageSquare, Wand2, Users, Star, Check, ArrowRight,
+  Sparkles as LogoSparkle, MessageSquare, Wand2, Users, Star, Check, ArrowRight,
   ShieldCheck, BarChart3, Globe, Rocket, Heart, ChevronDown, Quote,
   Twitter, Github, Linkedin, Instagram,
 } from "lucide-react";
