@@ -227,13 +227,6 @@ export type Database = {
             referencedRelation: "questions"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "bookmarks_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "questions_public"
-            referencedColumns: ["id"]
-          },
         ]
       }
       categories: {
@@ -1164,41 +1157,7 @@ export type Database = {
       }
     }
     Views: {
-      questions_public: {
-        Row: {
-          explanation: string | null
-          id: string | null
-          options: Json | null
-          question: string | null
-          quiz_id: string | null
-          sort_order: number | null
-        }
-        Insert: {
-          explanation?: string | null
-          id?: string | null
-          options?: Json | null
-          question?: string | null
-          quiz_id?: string | null
-          sort_order?: number | null
-        }
-        Update: {
-          explanation?: string | null
-          id?: string | null
-          options?: Json | null
-          question?: string | null
-          quiz_id?: string | null
-          sort_order?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "questions_quiz_id_fkey"
-            columns: ["quiz_id"]
-            isOneToOne: false
-            referencedRelation: "quizzes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       award_xp: {
@@ -1209,6 +1168,17 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      get_quiz_questions: {
+        Args: { _quiz_id: string }
+        Returns: {
+          explanation: string
+          id: string
+          options: Json
+          question: string
+          quiz_id: string
+          sort_order: number
+        }[]
       }
       has_role: {
         Args: {
