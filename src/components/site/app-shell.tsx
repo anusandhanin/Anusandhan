@@ -21,7 +21,8 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   {
     label: "AI Tools",
     items: [
-      { to: "/ai/tutor", label: "AI Tutor", icon: Sparkles, badge: "New" },
+      { to: "/ai/nova", label: "Nova AI Tutor", icon: Sparkles, badge: "New" },
+      { to: "/ai/tutor", label: "AI Tutor (legacy)", icon: Sparkles },
       { to: "/ai/quiz-generator", label: "Quiz Generator", icon: Wand2, badge: "New" },
       { to: "/ai/study-planner", label: "Study Planner", icon: CalendarRange, badge: "New" },
       { to: "/ai/smart-flashcards", label: "Smart Cards", icon: Brain, badge: "New" },

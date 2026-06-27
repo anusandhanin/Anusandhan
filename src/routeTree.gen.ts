@@ -35,6 +35,7 @@ import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
 import { Route as AuthenticatedAiSmartFlashcardsRouteImport } from './routes/_authenticated/ai.smart-flashcards'
 import { Route as AuthenticatedAiQuizGeneratorRouteImport } from './routes/_authenticated/ai.quiz-generator'
+import { Route as AuthenticatedAiNovaRouteImport } from './routes/_authenticated/ai.nova'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -170,6 +171,11 @@ const AuthenticatedAiQuizGeneratorRoute =
     path: '/ai/quiz-generator',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAiNovaRoute = AuthenticatedAiNovaRouteImport.update({
+  id: '/ai/nova',
+  path: '/ai/nova',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/ai/nova': typeof AuthenticatedAiNovaRoute
   '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/ai/nova': typeof AuthenticatedAiNovaRoute
   '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
@@ -248,6 +256,7 @@ export interface FileRoutesById {
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/_authenticated/ai/nova': typeof AuthenticatedAiNovaRoute
   '/_authenticated/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/_authenticated/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
+    | '/ai/nova'
     | '/ai/quiz-generator'
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
+    | '/ai/nova'
     | '/ai/quiz-generator'
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/_authenticated/notes'
     | '/_authenticated/quizzes'
     | '/categories/$slug'
+    | '/_authenticated/ai/nova'
     | '/_authenticated/ai/quiz-generator'
     | '/_authenticated/ai/smart-flashcards'
     | '/_authenticated/ai/study-planner'
@@ -536,6 +548,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiQuizGeneratorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ai/nova': {
+      id: '/_authenticated/ai/nova'
+      path: '/ai/nova'
+      fullPath: '/ai/nova'
+      preLoaderRoute: typeof AuthenticatedAiNovaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -550,6 +569,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
+  AuthenticatedAiNovaRoute: typeof AuthenticatedAiNovaRoute
   AuthenticatedAiQuizGeneratorRoute: typeof AuthenticatedAiQuizGeneratorRoute
   AuthenticatedAiSmartFlashcardsRoute: typeof AuthenticatedAiSmartFlashcardsRoute
   AuthenticatedAiStudyPlannerRoute: typeof AuthenticatedAiStudyPlannerRoute
@@ -568,6 +588,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
+  AuthenticatedAiNovaRoute: AuthenticatedAiNovaRoute,
   AuthenticatedAiQuizGeneratorRoute: AuthenticatedAiQuizGeneratorRoute,
   AuthenticatedAiSmartFlashcardsRoute: AuthenticatedAiSmartFlashcardsRoute,
   AuthenticatedAiStudyPlannerRoute: AuthenticatedAiStudyPlannerRoute,
