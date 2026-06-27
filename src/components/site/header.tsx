@@ -14,10 +14,11 @@ export function SiteHeader() {
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
-          <div className="size-9 bg-brand rounded-xl flex items-center justify-center text-brand-foreground">
-            <GraduationCap className="size-5" />
+          <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+            <Sparkles className="size-5" />
           </div>
-          <span className="font-heading text-xl font-bold tracking-tight">Anusandhan</span>
+          <span className="font-heading text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">Anusandhan</span>
+
         </Link>
 
         <div className="hidden md:flex gap-8 text-sm font-medium text-muted-foreground">
