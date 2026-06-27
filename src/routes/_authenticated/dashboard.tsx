@@ -55,8 +55,9 @@ function Dashboard() {
   const { data: leaderboard = [] } = useQuery({
     queryKey: ["weekly-leaderboard-top5"],
     queryFn: async () => {
-      const { data } = await supabase.from("weekly_leaderboard").select("user_id, full_name, avatar_url, weekly_xp").order("weekly_xp", { ascending: false }).limit(5);
-      return data ?? [];
+      const { data } = await supabase.rpc("weekly_leaderboard");
+      return (data ?? []).slice(0, 5);
+
     },
   });
 

@@ -1157,16 +1157,7 @@ export type Database = {
       }
     }
     Views: {
-      weekly_leaderboard: {
-        Row: {
-          avatar_url: string | null
-          events: number | null
-          full_name: string | null
-          user_id: string | null
-          weekly_xp: number | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       award_xp: {
@@ -1187,6 +1178,16 @@ export type Database = {
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
       update_streak: { Args: { _user_id: string }; Returns: undefined }
+      weekly_leaderboard: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          events: number
+          full_name: string
+          user_id: string
+          weekly_xp: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "student"
