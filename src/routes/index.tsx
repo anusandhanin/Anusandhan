@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Sparkles, Brain, Target, Trophy, Flame, BookOpen, Zap, Award,
-  Sparkles as LogoSparkle, MessageSquare, Wand2, Users, Star, Check, ArrowRight,
+  MessageSquare, Wand2, Users, Star, Check, ArrowRight,
   ShieldCheck, BarChart3, Globe, Rocket, Heart, ChevronDown, Quote,
   Twitter, Github, Linkedin, Instagram,
 } from "lucide-react";
@@ -26,8 +26,8 @@ function Header() {
     <nav className="sticky top-0 z-50 backdrop-blur-xl bg-white/70 border-b border-white/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="size-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-blue-500 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
-            <GraduationCap className="size-5" />
+          <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
+            <Sparkles className="size-5" />
           </div>
           <span className="font-heading text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Anusandhan</span>
         </Link>
@@ -525,8 +525,8 @@ function LandingPage() {
           <div className="grid md:grid-cols-5 gap-10 pb-12 border-b border-slate-200">
             <div className="md:col-span-2">
               <div className="flex items-center gap-2.5">
-                <div className="size-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-blue-500 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
-                  <GraduationCap className="size-5" />
+                <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shadow-indigo-500/30">
+                  <Sparkles className="size-5" />
                 </div>
                 <span className="font-heading text-xl font-bold">Anusandhan</span>
               </div>
