@@ -178,7 +178,7 @@ function QuizRunner() {
                 <div className="space-y-2">
                   {opts.map((opt, i) => {
                     const isPicked = picked === i;
-                    const correct = q.correct_index === i;
+                    const correct = correctMap[q.id] === i;
                     const showResult = submitted;
                     const tone = showResult
                       ? correct ? "border-success bg-success/10"
