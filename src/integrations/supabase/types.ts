@@ -1190,7 +1190,7 @@ export type Database = {
       level_for_xp: { Args: { _xp: number }; Returns: number }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
-        Returns: string
+        Returns: Json
       }
       update_streak: { Args: { _user_id: string }; Returns: undefined }
       weekly_leaderboard: {
