@@ -189,16 +189,15 @@ function LandingPage() {
             <Sparkles className="size-3.5" /> Powered by AI · New in 2026
           </div>
           <h1 className="font-heading mt-6 text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.02] animate-fade-up">
-            Learn anything,{" "}
+            Learn Smarter{" "}
             <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 bg-clip-text text-transparent">
-              2x faster
+              with AI
             </span>
-            <br className="hidden md:block" />
-            with your personal AI tutor.
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-slate-600 leading-relaxed animate-fade-up">
-            Anusandhan is the AI learning platform built for ambitious students — from school and college to JEE, NEET, UPSC and beyond.
+            Your personal AI teacher for school, college, competitive exams, coding, languages, and more.
           </p>
+
           <div className="mt-9 flex flex-wrap justify-center gap-3 animate-fade-up">
             <Link to="/auth" className="px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-[1.02] transition inline-flex items-center gap-2">
               Start learning free <ArrowRight className="size-4" />
