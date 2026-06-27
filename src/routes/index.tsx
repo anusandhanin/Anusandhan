@@ -124,11 +124,11 @@ const features = [
   { icon: Heart, title: "Designed for Joy", desc: "Friendly micro-interactions that make studying fun." },
 ];
 
-const stories = [
-  { name: "Aanya Sharma", role: "NEET Aspirant", quote: "Anusandhan's AI tutor explained Organic Chemistry like no teacher ever did. My mocks jumped 40 marks in 8 weeks.", avatar: "AS", gradient: "from-pink-400 to-rose-400" },
-  { name: "Rohan Mehta", role: "JEE 2026", quote: "The smart flashcards literally feel like they read my mind — they always show me what I'm about to forget.", avatar: "RM", gradient: "from-indigo-400 to-blue-400" },
-  { name: "Priya Kapoor", role: "Class 12 CBSE", quote: "I went from dreading Physics to topping my class. Daily challenges + streaks changed everything.", avatar: "PK", gradient: "from-violet-400 to-fuchsia-400" },
-  { name: "Arjun Patel", role: "UPSC Aspirant", quote: "The AI study planner adjusted my schedule every week. Felt like having a personal coach for ₹0.", avatar: "AP", gradient: "from-emerald-400 to-teal-400" },
+const audiences = [
+  { name: "School students", role: "Class 6 – 12 · CBSE, ICSE & State boards", desc: "Chapter-wise notes, quizzes and AI explanations that match your syllabus.", gradient: "from-pink-400 to-rose-400", initials: "SC" },
+  { name: "Competitive aspirants", role: "JEE · NEET · UPSC · SSC · Banking", desc: "Focused practice, weak-topic detection and timed mock tests with explanations.", gradient: "from-indigo-400 to-blue-400", initials: "CA" },
+  { name: "College learners", role: "Engineering, Medical & Commerce", desc: "Concept revision, semester prep and AI-generated quizzes from your notes.", gradient: "from-violet-400 to-fuchsia-400", initials: "CL" },
+  { name: "Skill builders", role: "Coding · Languages · Soft skills", desc: "Bite-sized lessons and smart flashcards to build new skills consistently.", gradient: "from-emerald-400 to-teal-400", initials: "SB" },
 ];
 
 const plans = [
