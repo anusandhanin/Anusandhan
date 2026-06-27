@@ -258,18 +258,18 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* STATS */}
+      {/* HIGHLIGHTS */}
       <section className="px-5 py-16">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { value: 50000, suffix: "+", label: "Active students" },
-            { value: 1200, suffix: "+", label: "Quizzes & lessons" },
-            { value: 98, suffix: "%", label: "Would recommend" },
-            { value: 24, suffix: "/7", label: "AI tutor uptime" },
+            { value: "7+", label: "Learning categories" },
+            { value: "10+", label: "AI study tools" },
+            { value: "24/7", label: "AI tutor availability" },
+            { value: "Free", label: "To get started" },
           ].map((s) => (
             <div key={s.label} className="rounded-3xl bg-white/70 backdrop-blur-xl border border-white/80 p-6 text-center shadow-lg shadow-indigo-500/5">
               <div className="font-heading text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                <Counter to={s.value} suffix={s.suffix} />
+                {s.value}
               </div>
               <p className="mt-1 text-sm text-slate-500 font-medium">{s.label}</p>
             </div>
