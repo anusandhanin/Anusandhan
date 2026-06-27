@@ -499,7 +499,7 @@ function LandingPage() {
           </div>
           <div className="relative text-white">
             <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Ready to learn smarter?</h2>
-            <p className="mt-4 text-lg text-indigo-100 max-w-xl mx-auto">Join 50,000+ students using Anusandhan to ace their exams — start in 30 seconds.</p>
+            <p className="mt-4 text-lg text-indigo-100 max-w-xl mx-auto">Join Anusandhan today and let AI guide your school, college and exam prep — start in 30 seconds.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/auth" className="px-7 py-3.5 rounded-full bg-white text-indigo-700 font-bold hover:scale-[1.03] transition inline-flex items-center gap-2">
                 Start free <ArrowRight className="size-4" />
