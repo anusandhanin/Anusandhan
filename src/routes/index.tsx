@@ -279,11 +279,11 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold uppercase tracking-wider mb-4">
-              <Sparkles className="size-3" /> Meet Nova
+              <Sparkles className="size-3" /> Meet Raman
             </div>
             <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Your always-on AI study companion.</h2>
             <p className="mt-4 text-lg text-slate-600 leading-relaxed">
-              Nova greets you by name, tracks your streak, sets daily goals, suggests the next quiz, and gently nudges you on weak topics — right from a floating button on every page.
+              Raman greets you by name, tracks your streak, sets daily goals, suggests the next quiz, and gently nudges you on weak topics — right from a floating button on every page.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-slate-700">
               {[
@@ -300,7 +300,7 @@ function LandingPage() {
             </ul>
             <div className="mt-7 flex gap-3">
               <Link to="/auth" className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 shadow-lg shadow-indigo-500/30 hover:scale-[1.02] transition">
-                Try Nova <ArrowRight className="size-3.5" />
+                Try Raman <ArrowRight className="size-3.5" />
               </Link>
               <a href="#features" className="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-slate-700 rounded-full border border-slate-200 bg-white hover:bg-slate-50">See features</a>
             </div>
@@ -313,7 +313,7 @@ function LandingPage() {
               <div className="px-5 py-4 bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white flex items-center gap-3">
                 <div className="size-10 rounded-2xl bg-white/15 grid place-items-center"><Sparkles className="size-5" /></div>
                 <div>
-                  <div className="font-heading font-bold">Nova</div>
+                  <div className="font-heading font-bold">Raman</div>
                   <div className="text-[11px] opacity-80 flex items-center gap-1.5">
                     <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" /> Online · Your study companion
                   </div>

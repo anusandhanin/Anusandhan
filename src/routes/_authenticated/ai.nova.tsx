@@ -31,8 +31,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/ai/nova")({
   head: () => ({
     meta: [
-      { title: "Nova AI Tutor — Anusandhan" },
-      { name: "description", content: "Chat with Nova, your personal AI tutor for any subject." },
+      { title: "Raman AI Tutor — Anusandhan" },
+      { name: "description", content: "Chat with Raman, your AI learning companion for any subject." },
     ],
   }),
   component: NovaTutor,
@@ -124,7 +124,7 @@ function NovaTutor() {
     mutationFn: async () => {
       const { data, error } = await supabase
         .from("ai_tutor_sessions")
-        .insert({ user_id: user!.id, title: "New chat with Nova" })
+        .insert({ user_id: user!.id, title: "New chat with Raman" })
         .select()
         .single();
       if (error) throw error;
@@ -148,7 +148,7 @@ function NovaTutor() {
   });
 
   const placeholderReply = (content: string, hasFiles: boolean) =>
-    `Hi! I'm **Nova** ✨\n\n> ${content.slice(0, 140)}${content.length > 140 ? "…" : ""}\n\nI'm currently in **preview mode**. Once connected to an AI model, I'll:\n\n- Explain concepts step-by-step\n- Show **worked examples** with formulas\n- Generate practice MCQs\n- Render \`code blocks\` and math${hasFiles ? "\n- Read and summarize your **uploaded files**" : ""}\n\n\`\`\`js\n// Example of code rendering\nfunction greet(name) {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n\nYour conversation is saved automatically.`;
+    `Hello! I'm **Raman**, your AI learning companion ✨\n\n> ${content.slice(0, 140)}${content.length > 140 ? "…" : ""}\n\nI'm currently in **preview mode**. Once connected to an AI model, I'll:\n\n- Explain concepts step-by-step with patience and curiosity\n- Show **worked examples** with formulas\n- Generate practice MCQs to sharpen critical thinking\n- Render \`code blocks\` and math${hasFiles ? "\n- Read and summarize your **uploaded notes or PDFs**" : ""}\n\n\`\`\`js\n// Example of code rendering\nfunction greet(name) {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n\nYour conversation is saved automatically.`;
 
   // Simulate streaming
   const streamReply = useCallback(async (full: string) => {
@@ -166,7 +166,7 @@ function NovaTutor() {
       if (!sid) {
         const { data } = await supabase
           .from("ai_tutor_sessions")
-          .insert({ user_id: user!.id, title: content.slice(0, 40) || "New chat with Nova" })
+          .insert({ user_id: user!.id, title: content.slice(0, 40) || "New chat with Raman" })
           .select()
           .single();
         sid = data!.id;
@@ -356,7 +356,7 @@ function NovaTutor() {
         )}
         {!sessions.length && (
           <div className="text-center text-xs text-muted-foreground p-6">
-            No chats yet. Start a new conversation with Nova!
+            No chats yet. Start a new conversation with Raman!
           </div>
         )}
       </div>
@@ -428,7 +428,7 @@ function NovaTutor() {
               <Sparkles className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-heading font-bold text-sm sm:text-base">Nova</h1>
+              <h1 className="font-heading font-bold text-sm sm:text-base">Raman</h1>
               <p className="text-[11px] text-muted-foreground">Your AI tutor — patient, curious, always ready</p>
             </div>
             <span className="hidden sm:inline-flex text-[10px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
@@ -444,7 +444,7 @@ function NovaTutor() {
                     <Bot className="size-8" />
                   </div>
                   <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-2">
-                    Hi, I'm Nova. What shall we learn today?
+                    Hi, I'm Raman, your AI learning companion.
                   </h2>
                   <p className="text-sm text-muted-foreground">
                     Ask me anything, or pick a prompt to get started.
@@ -518,7 +518,7 @@ function NovaTutor() {
                       submit();
                     }
                   }}
-                  placeholder="Message Nova… (Shift+Enter for new line, drag files to attach)"
+                  placeholder="Message Raman… (Shift+Enter for new line, drag files to attach)"
                   rows={1}
                   className="w-full resize-none bg-transparent px-4 pt-3.5 pb-12 text-sm focus:outline-none max-h-[200px]"
                 />
@@ -562,7 +562,7 @@ function NovaTutor() {
                 </button>
               </div>
               <p className="text-[10px] text-muted-foreground text-center mt-2">
-                Nova is in preview. Verify important information independently.
+                Raman is in preview. Verify important information independently.
               </p>
             </div>
           </div>
