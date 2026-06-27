@@ -186,7 +186,7 @@ function LandingPage() {
       <section className="relative px-5 pt-16 md:pt-24 pb-24">
         <div className="max-w-7xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur border border-indigo-200 text-indigo-700 text-xs font-bold uppercase tracking-wider shadow-sm animate-fade-up">
-            <Sparkles className="size-3.5" /> Powered by AI · New in 2026
+            <span aria-hidden>🇮🇳</span> India's AI Learning Companion
           </div>
           <h1 className="font-heading mt-6 text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.02] animate-fade-up">
             Learn Smarter{" "}
@@ -206,13 +206,10 @@ function LandingPage() {
               Explore subjects
             </Link>
           </div>
-          <div className="mt-8 flex items-center justify-center gap-3 text-sm text-slate-500">
-            <div className="flex -space-x-2">
-              {["from-pink-400 to-rose-400", "from-indigo-400 to-blue-400", "from-violet-400 to-fuchsia-400", "from-emerald-400 to-teal-400"].map((g, i) => (
-                <div key={i} className={`size-8 rounded-full bg-gradient-to-br ${g} border-2 border-white`} />
-              ))}
-            </div>
-            <span>Loved by <span className="font-semibold text-slate-700">50,000+ students</span> worldwide</span>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
+            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-emerald-500" /> Free to start</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-emerald-500" /> No credit card</span>
+            <span className="inline-flex items-center gap-1.5"><Check className="size-4 text-emerald-500" /> Built for Indian learners</span>
           </div>
 
           {/* Floating dashboard preview */}
