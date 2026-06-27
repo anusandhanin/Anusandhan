@@ -396,28 +396,24 @@ function LandingPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold uppercase tracking-wider mb-4">
-              <Heart className="size-3" /> Student success
+              <Heart className="size-3" /> Built for every learner
             </div>
-            <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Loved by students. Trusted by parents.</h2>
-            <p className="mt-4 text-lg text-slate-600">Real stories from learners crushing their goals with Anusandhan.</p>
+            <h2 className="font-heading text-4xl md:text-5xl font-bold tracking-tight">Made for students across India.</h2>
+            <p className="mt-4 text-lg text-slate-600">From Class 6 to UPSC — Anusandhan adapts to your goals, syllabus and pace.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-5">
-            {stories.map((s) => (
-              <div key={s.name} className="relative p-7 rounded-3xl bg-white/70 backdrop-blur-xl border border-white/80 shadow-lg shadow-indigo-500/5 hover:shadow-xl transition">
-                <Quote className="absolute top-6 right-6 size-8 text-indigo-100" />
-                <div className="flex gap-1 text-amber-400 mb-4">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="size-4 fill-current" />)}
-                </div>
-                <p className="text-slate-700 leading-relaxed">"{s.quote}"</p>
-                <div className="flex items-center gap-3 mt-5">
-                  <div className={`size-11 rounded-full bg-gradient-to-br ${s.gradient} text-white grid place-items-center font-bold shadow-md`}>
-                    {s.avatar}
+            {audiences.map((s) => (
+              <div key={s.name} className="relative p-7 rounded-3xl bg-white/70 backdrop-blur-xl border border-white/80 shadow-lg shadow-indigo-500/5 hover:shadow-xl hover:-translate-y-0.5 transition">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`size-11 rounded-2xl bg-gradient-to-br ${s.gradient} text-white grid place-items-center font-bold shadow-md`}>
+                    {s.initials}
                   </div>
                   <div>
-                    <p className="font-semibold text-sm">{s.name}</p>
+                    <p className="font-heading font-bold">{s.name}</p>
                     <p className="text-xs text-slate-500">{s.role}</p>
                   </div>
                 </div>
+                <p className="text-slate-700 leading-relaxed text-sm">{s.desc}</p>
               </div>
             ))}
           </div>
