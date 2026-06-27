@@ -65,9 +65,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EduVerse — Learn smarter for school, college, and exams" },
-      { name: "description", content: "EduVerse is an AI-ready learning platform with quizzes, flashcards, notes, streaks, and leaderboards for school, college, and competitive exam students." },
-      { property: "og:title", content: "EduVerse — Modern learning platform" },
+      { title: "Anusandhan — Learn smarter for school, college, and exams" },
+      { name: "description", content: "Anusandhan is an AI-ready learning platform with quizzes, flashcards, notes, streaks, and leaderboards for school, college, and competitive exam students." },
+      { property: "og:title", content: "Anusandhan — Modern learning platform" },
       { property: "og:description", content: "Quizzes, flashcards, notes, streaks and leaderboards for every learner." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

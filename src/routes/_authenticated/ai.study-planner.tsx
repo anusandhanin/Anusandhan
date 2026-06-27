@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/ai/study-planner")({
-  head: () => ({ meta: [{ title: "AI Study Planner — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "AI Study Planner — Anusandhan" }] }),
   component: StudyPlanner,
 });
 

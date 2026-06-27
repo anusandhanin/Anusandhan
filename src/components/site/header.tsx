@@ -17,7 +17,7 @@ export function SiteHeader() {
           <div className="size-9 bg-brand rounded-xl flex items-center justify-center text-brand-foreground">
             <GraduationCap className="size-5" />
           </div>
-          <span className="font-heading text-xl font-bold tracking-tight">EduVerse</span>
+          <span className="font-heading text-xl font-bold tracking-tight">Anusandhan</span>
         </Link>
 
         <div className="hidden md:flex gap-8 text-sm font-medium text-muted-foreground">

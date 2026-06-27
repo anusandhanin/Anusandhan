@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/ai/smart-flashcards")({
-  head: () => ({ meta: [{ title: "Smart Flashcards — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Smart Flashcards — Anusandhan" }] }),
   component: SmartCards,
 });
 

@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/categories")({
   head: () => ({
     meta: [
-      { title: "Categories — EduVerse" },
+      { title: "Categories — Anusandhan" },
       { name: "description", content: "Browse subjects across school, college, government exams, engineering, medical, languages and skills." },
     ],
   }),

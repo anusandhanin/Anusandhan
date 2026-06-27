@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/achievements")({
-  head: () => ({ meta: [{ title: "Achievements — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Achievements — Anusandhan" }] }),
   component: Achievements,
 });
 

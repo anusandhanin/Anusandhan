@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/certificates")({
-  head: () => ({ meta: [{ title: "Certificates — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Certificates — Anusandhan" }] }),
   component: Certificates,
 });
 
@@ -57,7 +57,7 @@ function Certificates() {
               <div className="absolute -top-10 -right-10 size-40 rounded-full bg-brand-foreground/10" />
               <div className="absolute -bottom-12 -left-12 size-44 rounded-full bg-brand-foreground/5" />
               <div className="relative">
-                <div className="text-[10px] uppercase tracking-[0.3em] opacity-70 font-bold">EduVerse Certificate</div>
+                <div className="text-[10px] uppercase tracking-[0.3em] opacity-70 font-bold">Anusandhan Certificate</div>
                 <h2 className="font-heading text-2xl font-bold mt-3 leading-tight">{c.title}</h2>
                 {c.subtitle && <p className="text-sm opacity-80 mt-1">{c.subtitle}</p>}
                 <div className="mt-8 flex items-end justify-between">

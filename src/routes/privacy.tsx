@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy Policy — EduVerse" }, { name: "description", content: "How EduVerse collects, uses, and protects your data." }] }),
+  head: () => ({ meta: [{ title: "Privacy Policy — Anusandhan" }, { name: "description", content: "How Anusandhan collects, uses, and protects your data." }] }),
   component: () => (
     <div className="min-h-screen bg-surface">
       <SiteHeader />
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/privacy")({
         <h1 className="font-heading text-4xl font-bold mb-4">Privacy Policy</h1>
         <p className="text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
         <section className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
-          <p>EduVerse respects your privacy. This page summarizes what data we collect and how we use it.</p>
+          <p>Anusandhan respects your privacy. This page summarizes what data we collect and how we use it.</p>
           <h2 className="text-foreground font-heading text-xl font-bold mt-6">Data we collect</h2>
           <p>Account info (email, name, avatar) and your study activity (quiz attempts, bookmarks, streaks) to power your dashboard and progress tracking.</p>
           <h2 className="text-foreground font-heading text-xl font-bold mt-6">How we use it</h2>

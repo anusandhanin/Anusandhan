@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/bookmarks")({
-  head: () => ({ meta: [{ title: "Bookmarks — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Bookmarks — Anusandhan" }] }),
   component: Bookmarks,
 });
 

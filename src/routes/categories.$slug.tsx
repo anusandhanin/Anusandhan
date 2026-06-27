@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/categories/$slug")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.slug.replace(/-/g, " ")} — EduVerse` },
+      { title: `${params.slug.replace(/-/g, " ")} — Anusandhan` },
       { name: "description", content: `Subjects and chapters in ${params.slug.replace(/-/g, " ")}.` },
     ],
   }),

@@ -9,8 +9,8 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in or sign up — EduVerse" },
-      { name: "description", content: "Sign in to EduVerse to track your progress, take quizzes, and build study streaks." },
+      { title: "Sign in or sign up — Anusandhan" },
+      { name: "description", content: "Sign in to Anusandhan to track your progress, take quizzes, and build study streaks." },
     ],
   }),
   component: AuthPage,
@@ -76,7 +76,7 @@ function AuthPage() {
           <div className="size-10 bg-brand rounded-xl grid place-items-center text-brand-foreground">
             <GraduationCap className="size-5" />
           </div>
-          <span className="font-heading text-2xl font-bold">EduVerse</span>
+          <span className="font-heading text-2xl font-bold">Anusandhan</span>
         </Link>
 
         <div className="bg-card border border-border rounded-3xl p-8 shadow-soft">

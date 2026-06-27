@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — EduVerse" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Anusandhan" }] }),
   component: Dashboard,
 });
 
