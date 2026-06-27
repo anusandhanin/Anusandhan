@@ -1,6 +1,6 @@
 import { createFileRoute, useParams, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Timer, Bookmark, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
