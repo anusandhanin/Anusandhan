@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun, GraduationCap, LogOut, Menu, X } from "lucide-react";
+import { Moon, Sun, Sparkles, LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
