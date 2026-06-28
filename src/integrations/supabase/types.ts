@@ -47,6 +47,86 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_note_folders: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_notes: {
+        Row: {
+          content: string
+          created_at: string
+          folder_id: string | null
+          format: string
+          id: string
+          metadata: Json
+          pinned: boolean
+          source_files: Json
+          title: string
+          topic: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          folder_id?: string | null
+          format?: string
+          id?: string
+          metadata?: Json
+          pinned?: boolean
+          source_files?: Json
+          title?: string
+          topic?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          folder_id?: string | null
+          format?: string
+          id?: string
+          metadata?: Json
+          pinned?: boolean
+          source_files?: Json
+          title?: string
+          topic?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_notes_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "ai_note_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_quiz_generations: {
         Row: {
           created_at: string

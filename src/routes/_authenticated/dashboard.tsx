@@ -98,6 +98,23 @@ function Dashboard() {
         <NovaCompanion />
       </div>
 
+      <Link to="/ai/notes" className="mb-6 block group">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-fuchsia-500/10 p-5 flex items-center gap-4 hover:border-brand transition">
+          <div className="size-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white grid place-items-center shadow-lg shrink-0">
+            <Sparkles className="size-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="font-heading font-bold">AI Notes Generator</h3>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-brand text-brand-foreground">NEW</span>
+            </div>
+            <p className="text-xs text-muted-foreground truncate">Upload a PDF or type a topic — Raman drafts study-ready notes in 10 formats.</p>
+          </div>
+          <span className="text-xs font-bold text-brand group-hover:translate-x-1 transition hidden sm:inline">Open →</span>
+        </div>
+      </Link>
+
+
       {/* Level + XP progress bar */}
       <div className="mb-6 bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 size-44 rounded-full bg-white/10 blur-2xl" />
