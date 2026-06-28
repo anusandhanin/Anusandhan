@@ -23,8 +23,9 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
     items: [
       { to: "/ai/nova", label: "Raman AI Tutor", icon: Sparkles, badge: "New" },
       { to: "/ai/notes", label: "AI Notes Generator", icon: FileText, badge: "New" },
+      { to: "/ai/quiz-studio", label: "AI Quiz Studio", icon: Wand2, badge: "New" },
       { to: "/ai/tutor", label: "AI Tutor (legacy)", icon: Sparkles },
-      { to: "/ai/quiz-generator", label: "Quiz Generator", icon: Wand2, badge: "New" },
+      { to: "/ai/quiz-generator", label: "Quiz Generator (legacy)", icon: Wand2 },
       { to: "/ai/study-planner", label: "Study Planner", icon: CalendarRange, badge: "New" },
       { to: "/ai/smart-flashcards", label: "Smart Cards", icon: Brain, badge: "New" },
     ],
