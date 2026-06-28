@@ -114,6 +114,22 @@ function Dashboard() {
         </div>
       </Link>
 
+      <Link to="/ai/quiz-studio" className="mb-6 block group">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-r from-sky-500/10 via-blue-500/10 to-violet-500/10 p-5 flex items-center gap-4 hover:border-brand transition">
+          <div className="size-12 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-500 text-white grid place-items-center shadow-lg shrink-0">
+            <Sparkles className="size-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="font-heading font-bold">AI Quiz Studio</h3>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-brand text-brand-foreground">NEW</span>
+            </div>
+            <p className="text-xs text-muted-foreground truncate">Build adaptive quizzes from any topic, text, AI Notes, or uploaded files.</p>
+          </div>
+          <span className="text-xs font-bold text-brand group-hover:translate-x-1 transition hidden sm:inline">Open →</span>
+        </div>
+      </Link>
+
 
       {/* Level + XP progress bar */}
       <div className="mb-6 bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden">
