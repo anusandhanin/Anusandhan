@@ -20,11 +20,30 @@ import {
   X,
   UploadCloud,
   Menu,
+  Search,
+  Pin,
+  PinOff,
+  Pencil,
+  Folder,
+  FolderPlus,
+  ChevronDown,
+  ChevronRight,
+  Mic,
+  Sun,
+  Moon,
+  ChevronUpDown,
+  MoreHorizontal,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import rehypeHighlight from "rehype-highlight";
+import "katex/dist/katex.min.css";
+import "highlight.js/styles/github-dark.css";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -46,19 +65,52 @@ type Msg = {
   created_at: string;
   attachments?: Attachment[] | null;
 };
+type Session = { id: string; title: string; updated_at: string; created_at: string };
 
 const SUGGESTED = [
-  { title: "Explain a topic", subtitle: "Step-by-step breakdown", icon: "📘" },
-  { title: "Solve my doubt", subtitle: "Walk me through the answer", icon: "💡" },
-  { title: "Summarize a chapter", subtitle: "Key points in a minute", icon: "📝" },
-  { title: "Generate MCQs", subtitle: "Test my understanding", icon: "🎯" },
+  { title: "Explain a concept", subtitle: "Break it down step by step", icon: "📘", prompt: "Explain the concept of " },
+  { title: "Summarize this PDF", subtitle: "Pull out the key ideas", icon: "📄", prompt: "Summarize this PDF: " },
+  { title: "Solve a math problem", subtitle: "Show every working step", icon: "➗", prompt: "Solve this problem: " },
+  { title: "Prepare for an exam", subtitle: "Build a study plan", icon: "🎯", prompt: "Help me prepare for " },
+  { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on " },
+  { title: "Create quiz questions", subtitle: "Practice MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on " },
 ];
 
 const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"];
 const DOC_TYPES = ["application/pdf"];
 
+const LS_META = "raman-chat-meta-v1"; // { pinned: string[], folders: {id,name}[], sessionFolder: {sid:fid} }
+
+type ChatMeta = {
+  pinned: string[];
+  folders: { id: string; name: string }[];
+  sessionFolder: Record<string, string>;
+  expandedFolders: Record<string, boolean>;
+};
+
+const defaultMeta: ChatMeta = { pinned: [], folders: [], sessionFolder: {}, expandedFolders: {} };
+
+function loadMeta(): ChatMeta {
+  if (typeof window === "undefined") return defaultMeta;
+  try {
+    const raw = localStorage.getItem(LS_META);
+    if (!raw) return defaultMeta;
+    return { ...defaultMeta, ...JSON.parse(raw) };
+  } catch {
+    return defaultMeta;
+  }
+}
+function saveMeta(m: ChatMeta) {
+  try {
+    localStorage.setItem(LS_META, JSON.stringify(m));
+  } catch {
+    /* noop */
+  }
+}
+
 function NovaTutor() {
   const { user } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const qc = useQueryClient();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -68,11 +120,20 @@ function NovaTutor() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState<string>("");
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number } | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [meta, setMeta] = useState<ChatMeta>(loadMeta);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
+
+  useEffect(() => saveMeta(meta), [meta]);
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["nova-sessions", user?.id],
@@ -83,7 +144,7 @@ function NovaTutor() {
         .select("*")
         .order("updated_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return data as Session[];
     },
   });
 
@@ -120,6 +181,14 @@ function NovaTutor() {
     textareaRef.current?.focus();
   }, [activeId]);
 
+  // Close action menu on outside click
+  useEffect(() => {
+    if (!menuOpenId) return;
+    const onClick = () => setMenuOpenId(null);
+    window.addEventListener("click", onClick);
+    return () => window.removeEventListener("click", onClick);
+  }, [menuOpenId]);
+
   const newSession = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase
@@ -140,22 +209,34 @@ function NovaTutor() {
   const deleteSession = useMutation({
     mutationFn: async (id: string) => {
       await supabase.from("ai_tutor_sessions").delete().eq("id", id);
+      return id;
     },
-    onSuccess: () => {
-      setActiveId(null);
+    onSuccess: (id) => {
+      setMeta((m) => {
+        const sf = { ...m.sessionFolder };
+        delete sf[id];
+        return { ...m, pinned: m.pinned.filter((x) => x !== id), sessionFolder: sf };
+      });
+      if (activeId === id) setActiveId(null);
       qc.invalidateQueries({ queryKey: ["nova-sessions"] });
     },
   });
 
-  const placeholderReply = (content: string, hasFiles: boolean) =>
-    `Hello! I'm **Raman**, your AI learning companion ✨\n\n> ${content.slice(0, 140)}${content.length > 140 ? "…" : ""}\n\nI'm currently in **preview mode**. Once connected to an AI model, I'll:\n\n- Explain concepts step-by-step with patience and curiosity\n- Show **worked examples** with formulas\n- Generate practice MCQs to sharpen critical thinking\n- Render \`code blocks\` and math${hasFiles ? "\n- Read and summarize your **uploaded notes or PDFs**" : ""}\n\n\`\`\`js\n// Example of code rendering\nfunction greet(name) {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n\nYour conversation is saved automatically.`;
+  const renameSession = useMutation({
+    mutationFn: async ({ id, title }: { id: string; title: string }) => {
+      await supabase.from("ai_tutor_sessions").update({ title }).eq("id", id);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["nova-sessions"] }),
+  });
 
-  // Simulate streaming
+  const placeholderReply = (content: string, hasFiles: boolean) =>
+    `Hello! I'm **Raman**, your AI learning companion ✨\n\n> ${content.slice(0, 140)}${content.length > 140 ? "…" : ""}\n\nI'm currently in **preview mode**. Once connected to an AI model, I'll:\n\n- Explain concepts step-by-step with patience\n- Show **worked examples** with proper formulas like $E = mc^2$ or block math:\n\n$$\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}$$\n\n- Render tables:\n\n| Topic | Difficulty | Hours |\n|-------|-----------|------|\n| Algebra | Easy | 2 |\n| Calculus | Hard | 6 |\n\n- Syntax-highlight code:\n\n\`\`\`js\nfunction greet(name) {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n${hasFiles ? "\n- Read and summarize your **uploaded notes or PDFs**\n" : ""}\nYour conversation is saved automatically.`;
+
   const streamReply = useCallback(async (full: string) => {
     setStreamingText("");
     const chunks = full.match(/.{1,4}/gs) ?? [full];
     for (const c of chunks) {
-      await new Promise((r) => setTimeout(r, 12));
+      await new Promise((r) => setTimeout(r, 10));
       setStreamingText((p) => p + c);
     }
   }, []);
@@ -188,10 +269,7 @@ function NovaTutor() {
         role: "assistant",
         content: reply,
       });
-      await supabase
-        .from("ai_tutor_sessions")
-        .update({ updated_at: new Date().toISOString() })
-        .eq("id", sid!);
+      await supabase.from("ai_tutor_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sid!);
       setStreamingText("");
     },
     onSuccess: () => {
@@ -226,8 +304,8 @@ function NovaTutor() {
     if (!user) return;
     const uploaded: Attachment[] = [];
     for (const f of files) {
-      const ok = IMAGE_TYPES.includes(f.type) || DOC_TYPES.includes(f.type) ||
-        /\.(pdf|jpe?g|png)$/i.test(f.name);
+      const ok =
+        IMAGE_TYPES.includes(f.type) || DOC_TYPES.includes(f.type) || /\.(pdf|jpe?g|png)$/i.test(f.name);
       if (!ok) {
         toast.error(`${f.name}: only PDF, JPG, JPEG, PNG allowed`);
         continue;
@@ -236,12 +314,22 @@ function NovaTutor() {
         toast.error(`${f.name}: max 20MB`);
         continue;
       }
+      setUploadProgress({ name: f.name, pct: 10 });
       const path = `${user.id}/${Date.now()}-${f.name}`;
+      // simulated progress while we await upload
+      const tick = setInterval(
+        () => setUploadProgress((p) => (p ? { ...p, pct: Math.min(90, p.pct + 12) } : p)),
+        180,
+      );
       const { error } = await supabase.storage.from("tutor-uploads").upload(path, f);
+      clearInterval(tick);
       if (error) {
+        setUploadProgress(null);
         toast.error(`Failed to upload ${f.name}`);
         continue;
       }
+      setUploadProgress({ name: f.name, pct: 100 });
+      setTimeout(() => setUploadProgress(null), 350);
       uploaded.push({ name: f.name, path, type: f.type, size: f.size });
     }
     if (uploaded.length) {
@@ -255,7 +343,6 @@ function NovaTutor() {
     uploadFiles(Array.from(files));
   };
 
-  // Drag-and-drop
   const onDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
     dragCounter.current++;
@@ -290,84 +377,327 @@ function NovaTutor() {
     send.mutate({ content: content || "(attached files)", attachments: pendingFiles });
   };
 
-  const grouped = useMemo(() => {
-    const today: typeof sessions = [];
-    const week: typeof sessions = [];
-    const older: typeof sessions = [];
+  const togglePin = (id: string) =>
+    setMeta((m) => ({
+      ...m,
+      pinned: m.pinned.includes(id) ? m.pinned.filter((x) => x !== id) : [id, ...m.pinned],
+    }));
+
+  const moveToFolder = (sid: string, fid: string | null) =>
+    setMeta((m) => {
+      const sf = { ...m.sessionFolder };
+      if (fid) sf[sid] = fid;
+      else delete sf[sid];
+      return { ...m, sessionFolder: sf };
+    });
+
+  const createFolder = () => {
+    const name = prompt("Folder name");
+    if (!name?.trim()) return;
+    setMeta((m) => ({
+      ...m,
+      folders: [...m.folders, { id: crypto.randomUUID(), name: name.trim() }],
+    }));
+  };
+
+  const deleteFolder = (fid: string) => {
+    if (!confirm("Delete folder? Chats inside will move back to All chats.")) return;
+    setMeta((m) => {
+      const sf = { ...m.sessionFolder };
+      Object.keys(sf).forEach((k) => {
+        if (sf[k] === fid) delete sf[k];
+      });
+      return { ...m, folders: m.folders.filter((f) => f.id !== fid), sessionFolder: sf };
+    });
+  };
+
+  const toggleFolder = (fid: string) =>
+    setMeta((m) => ({
+      ...m,
+      expandedFolders: { ...m.expandedFolders, [fid]: !m.expandedFolders[fid] },
+    }));
+
+  // Filter + group sessions
+  const { pinnedList, folderGroups, unfiledGroups } = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    const filtered = term ? sessions.filter((s) => s.title.toLowerCase().includes(term)) : sessions;
+
+    const pinnedSet = new Set(meta.pinned);
+    const pinnedList: Session[] = meta.pinned
+      .map((id) => filtered.find((s) => s.id === id))
+      .filter((x): x is Session => !!x);
+
+    const folderGroups = meta.folders.map((f) => ({
+      folder: f,
+      sessions: filtered.filter((s) => !pinnedSet.has(s.id) && meta.sessionFolder[s.id] === f.id),
+    }));
+
+    const unfiled = filtered.filter(
+      (s) => !pinnedSet.has(s.id) && !meta.sessionFolder[s.id],
+    );
+
+    const today: Session[] = [];
+    const week: Session[] = [];
+    const older: Session[] = [];
     const now = Date.now();
-    for (const s of sessions) {
+    for (const s of unfiled) {
       const age = now - new Date(s.updated_at).getTime();
       if (age < 86_400_000) today.push(s);
       else if (age < 7 * 86_400_000) week.push(s);
       else older.push(s);
     }
-    return { today, week, older };
-  }, [sessions]);
+    return {
+      pinnedList,
+      folderGroups,
+      unfiledGroups: { today, week, older },
+    };
+  }, [sessions, meta, searchTerm]);
+
+  const SessionRow = ({ s }: { s: Session }) => {
+    const isPinned = meta.pinned.includes(s.id);
+    const isActive = activeId === s.id;
+    const isRenaming = renamingId === s.id;
+    return (
+      <div
+        className={`group relative flex items-center gap-2 px-2.5 py-2 rounded-xl cursor-pointer text-sm transition ${
+          isActive ? "bg-brand-soft text-brand" : "hover:bg-muted text-foreground"
+        }`}
+        onClick={() => {
+          if (isRenaming) return;
+          setActiveId(s.id);
+          setMobileSidebarOpen(false);
+        }}
+      >
+        <MessageSquare className="size-4 shrink-0 opacity-60" />
+        {isRenaming ? (
+          <input
+            autoFocus
+            value={renameDraft}
+            onChange={(e) => setRenameDraft(e.target.value)}
+            onClick={(e) => e.stopPropagation()}
+            onBlur={() => {
+              if (renameDraft.trim() && renameDraft !== s.title) {
+                renameSession.mutate({ id: s.id, title: renameDraft.trim() });
+              }
+              setRenamingId(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+              if (e.key === "Escape") setRenamingId(null);
+            }}
+            className="flex-1 bg-background border border-border rounded px-1.5 py-0.5 text-sm outline-none focus:border-brand"
+          />
+        ) : (
+          <span className="truncate flex-1">{s.title}</span>
+        )}
+        {isPinned && !isRenaming && <Pin className="size-3 text-brand shrink-0" />}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setMenuOpenId(menuOpenId === s.id ? null : s.id);
+          }}
+          className="opacity-0 group-hover:opacity-100 transition shrink-0 size-6 grid place-items-center rounded hover:bg-background/60"
+          aria-label="Chat options"
+        >
+          <MoreHorizontal className="size-3.5" />
+        </button>
+        {menuOpenId === s.id && (
+          <div
+            className="absolute right-2 top-full mt-1 z-20 w-48 bg-popover border border-border rounded-xl shadow-lg py-1 text-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => {
+                togglePin(s.id);
+                setMenuOpenId(null);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-muted text-left"
+            >
+              {isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+              {isPinned ? "Unpin" : "Pin chat"}
+            </button>
+            <button
+              onClick={() => {
+                setRenamingId(s.id);
+                setRenameDraft(s.title);
+                setMenuOpenId(null);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-muted text-left"
+            >
+              <Pencil className="size-3.5" /> Rename
+            </button>
+            {meta.folders.length > 0 && (
+              <div className="border-t border-border my-1 pt-1">
+                <div className="px-3 py-1 text-[10px] uppercase text-muted-foreground font-semibold">
+                  Move to folder
+                </div>
+                {meta.folders.map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => {
+                      moveToFolder(s.id, f.id);
+                      setMenuOpenId(null);
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-muted text-left"
+                  >
+                    <Folder className="size-3.5" /> {f.name}
+                  </button>
+                ))}
+                {meta.sessionFolder[s.id] && (
+                  <button
+                    onClick={() => {
+                      moveToFolder(s.id, null);
+                      setMenuOpenId(null);
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-muted text-left text-muted-foreground"
+                  >
+                    <X className="size-3.5" /> Remove from folder
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="border-t border-border my-1" />
+            <button
+              onClick={() => {
+                setMenuOpenId(null);
+                if (confirm("Delete this chat?")) deleteSession.mutate(s.id);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-muted text-left text-destructive"
+            >
+              <Trash2 className="size-3.5" /> Delete
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const SidebarInner = (
     <div className="h-full bg-card border border-border rounded-3xl p-3 flex flex-col min-h-0 w-full sm:w-72">
       <button
         onClick={() => newSession.mutate()}
-        className="flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white rounded-xl font-semibold text-sm hover:opacity-90 transition mb-3 shadow-sm"
+        className="flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white rounded-xl font-semibold text-sm hover:opacity-90 transition mb-2.5 shadow-sm"
       >
         <Plus className="size-4" /> New chat
       </button>
-      <div className="overflow-y-auto flex-1 space-y-4 pr-1">
+
+      <div className="relative mb-2">
+        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search chats"
+          className="w-full bg-surface border border-border rounded-lg pl-8 pr-2 py-1.5 text-xs focus:outline-none focus:border-brand"
+        />
+      </div>
+
+      <div className="flex items-center justify-between px-1 mb-1.5">
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+          Folders
+        </span>
+        <button
+          onClick={createFolder}
+          className="text-muted-foreground hover:text-brand transition"
+          title="New folder"
+        >
+          <FolderPlus className="size-3.5" />
+        </button>
+      </div>
+
+      <div className="overflow-y-auto flex-1 space-y-3 pr-1 -mr-1">
+        {pinnedList.length > 0 && (
+          <div>
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 mb-1 flex items-center gap-1">
+              <Pin className="size-3" /> Pinned
+            </div>
+            <div className="space-y-0.5">
+              {pinnedList.map((s) => <SessionRow key={s.id} s={s} />)}
+            </div>
+          </div>
+        )}
+
+        {folderGroups.map((g) => (
+          <div key={g.folder.id}>
+            <div className="flex items-center gap-1 px-1.5 mb-1 group/folder">
+              <button
+                onClick={() => toggleFolder(g.folder.id)}
+                className="flex items-center gap-1 text-[11px] font-semibold flex-1 hover:text-brand transition"
+              >
+                {meta.expandedFolders[g.folder.id] !== false ? (
+                  <ChevronDown className="size-3" />
+                ) : (
+                  <ChevronRight className="size-3" />
+                )}
+                <Folder className="size-3.5" />
+                <span className="truncate">{g.folder.name}</span>
+                <span className="text-muted-foreground font-normal">({g.sessions.length})</span>
+              </button>
+              <button
+                onClick={() => deleteFolder(g.folder.id)}
+                className="opacity-0 group-hover/folder:opacity-100 transition text-muted-foreground hover:text-destructive"
+                title="Delete folder"
+              >
+                <Trash2 className="size-3" />
+              </button>
+            </div>
+            {meta.expandedFolders[g.folder.id] !== false && (
+              <div className="space-y-0.5 ml-1">
+                {g.sessions.length ? (
+                  g.sessions.map((s) => <SessionRow key={s.id} s={s} />)
+                ) : (
+                  <div className="text-[11px] text-muted-foreground px-3 py-1">Empty</div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+
         {[
-          { label: "Today", list: grouped.today },
-          { label: "Previous 7 days", list: grouped.week },
-          { label: "Older", list: grouped.older },
+          { label: "Today", list: unfiledGroups.today },
+          { label: "Previous 7 days", list: unfiledGroups.week },
+          { label: "Older", list: unfiledGroups.older },
         ].map((g) =>
           g.list.length ? (
             <div key={g.label}>
-              <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold px-2 mb-1">
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 mb-1">
                 {g.label}
               </div>
-              <div className="space-y-0.5">
-                {g.list.map((s) => (
-                  <div
-                    key={s.id}
-                    className={`group flex items-center gap-2 px-3 py-2 rounded-xl cursor-pointer text-sm ${
-                      activeId === s.id
-                        ? "bg-brand-soft text-brand"
-                        : "hover:bg-muted text-foreground"
-                    }`}
-                    onClick={() => {
-                      setActiveId(s.id);
-                      setMobileSidebarOpen(false);
-                    }}
-                  >
-                    <MessageSquare className="size-4 shrink-0 opacity-60" />
-                    <span className="truncate flex-1">{s.title}</span>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (confirm("Delete this chat?")) deleteSession.mutate(s.id);
-                      }}
-                      className="opacity-0 group-hover:opacity-100 transition"
-                    >
-                      <Trash2 className="size-3.5 text-muted-foreground hover:text-destructive" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <div className="space-y-0.5">{g.list.map((s) => <SessionRow key={s.id} s={s} />)}</div>
             </div>
           ) : null,
         )}
+
         {!sessions.length && (
           <div className="text-center text-xs text-muted-foreground p-6">
             No chats yet. Start a new conversation with Raman!
           </div>
         )}
+        {sessions.length > 0 &&
+          !pinnedList.length &&
+          folderGroups.every((g) => g.sessions.length === 0) &&
+          !unfiledGroups.today.length &&
+          !unfiledGroups.week.length &&
+          !unfiledGroups.older.length && (
+            <div className="text-center text-xs text-muted-foreground p-4">No chats match "{searchTerm}".</div>
+          )}
       </div>
-      <div className="border-t border-border pt-3 mt-2 flex items-center gap-2 px-2">
-        <div className="size-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white text-xs font-bold">
+
+      <div className="border-t border-border pt-3 mt-2 flex items-center gap-2 px-1">
+        <div className="size-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white text-xs font-bold shrink-0">
           {user?.email?.[0]?.toUpperCase() ?? "A"}
         </div>
-        <div className="text-xs truncate flex-1">
+        <div className="text-xs truncate flex-1 min-w-0">
           <div className="font-semibold truncate">{user?.email}</div>
           <div className="text-muted-foreground">Free plan</div>
         </div>
+        <button
+          onClick={toggleTheme}
+          className="size-8 rounded-lg hover:bg-muted grid place-items-center text-muted-foreground hover:text-brand transition shrink-0"
+          title={theme === "dark" ? "Light mode" : "Dark mode"}
+          aria-label="Toggle theme"
+        >
+          {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </button>
       </div>
     </div>
   );
@@ -388,10 +718,16 @@ function NovaTutor() {
           {SidebarInner}
         </aside>
 
-        {/* Mobile sidebar overlay */}
+        {/* Mobile sidebar */}
         {mobileSidebarOpen && (
-          <div className="md:hidden fixed inset-0 z-40 bg-black/40" onClick={() => setMobileSidebarOpen(false)}>
-            <div className="absolute left-0 top-0 bottom-0 w-72 p-2" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="md:hidden fixed inset-0 z-40 bg-black/40 animate-in fade-in"
+            onClick={() => setMobileSidebarOpen(false)}
+          >
+            <div
+              className="absolute left-0 top-0 bottom-0 w-72 p-2 animate-in slide-in-from-left"
+              onClick={(e) => e.stopPropagation()}
+            >
               {SidebarInner}
             </div>
           </div>
@@ -409,60 +745,79 @@ function NovaTutor() {
             </div>
           )}
 
-          <header className="px-4 sm:px-6 py-3 border-b border-border flex items-center gap-3">
+          <header className="px-3 sm:px-6 py-3 border-b border-border flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden size-9 rounded-lg hover:bg-muted grid place-items-center"
+              className="md:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
               aria-label="Open sidebar"
             >
               <Menu className="size-4" />
             </button>
             <button
               onClick={() => setSidebarOpen((s) => !s)}
-              className="hidden md:grid size-9 rounded-lg hover:bg-muted place-items-center"
+              className="hidden md:grid size-9 rounded-lg hover:bg-muted place-items-center shrink-0"
               aria-label="Toggle sidebar"
             >
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
             </button>
-            <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-sm">
+            <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-sm shrink-0">
               <Sparkles className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-heading font-bold text-sm sm:text-base">Raman</h1>
-              <p className="text-[11px] text-muted-foreground">Your AI tutor — patient, curious, always ready</p>
+              <h1 className="font-heading font-bold text-sm sm:text-base truncate">Raman</h1>
+              <p className="text-[11px] text-muted-foreground truncate">
+                Your AI tutor — patient, curious, always ready
+              </p>
             </div>
-            <span className="hidden sm:inline-flex text-[10px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
-              PREVIEW
-            </span>
+
+            {/* Model selector placeholder */}
+            <button
+              disabled
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-border bg-surface text-muted-foreground cursor-not-allowed"
+              title="Model selection coming soon"
+            >
+              <Bot className="size-3.5" /> Raman v1
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-muted">SOON</span>
+              <ChevronUpDown className="size-3" />
+            </button>
+
+            <button
+              onClick={toggleTheme}
+              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
+              aria-label="Toggle theme"
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+            >
+              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </button>
           </header>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 animate-in fade-in duration-500">
                 <div className="text-center mb-8">
                   <div className="size-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white mb-4 shadow-lg">
                     <Bot className="size-8" />
                   </div>
-                  <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-2">
-                    Hi, I'm Raman, your AI learning companion.
+                  <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                    Hi, I'm Raman.
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Ask me anything, or pick a prompt to get started.
+                    Your AI learning companion. Ask me anything, or pick a prompt to begin.
                   </p>
                 </div>
-                <div className="grid sm:grid-cols-2 gap-2.5">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {SUGGESTED.map((p) => (
                     <button
                       key={p.title}
                       onClick={() => {
-                        setDraft(p.title + ": ");
+                        setDraft(p.prompt);
                         textareaRef.current?.focus();
                       }}
-                      className="group text-left px-4 py-3.5 bg-surface border border-border rounded-2xl hover:border-brand hover:shadow-sm transition"
+                      className="group text-left px-4 py-3.5 bg-surface border border-border rounded-2xl hover:border-brand hover:shadow-md hover:-translate-y-0.5 transition-all"
                     >
                       <div className="flex items-start gap-3">
                         <span className="text-xl">{p.icon}</span>
-                        <div>
+                        <div className="min-w-0">
                           <div className="text-sm font-semibold">{p.title}</div>
                           <div className="text-xs text-muted-foreground">{p.subtitle}</div>
                         </div>
@@ -482,20 +837,30 @@ function NovaTutor() {
                     onRegenerate={() => regenerate.mutate(m)}
                   />
                 ))}
-                {send.isPending && (
-                  streamingText ? (
-                    <StreamingMessage text={streamingText} />
-                  ) : (
-                    <TypingIndicator />
-                  )
-                )}
+                {send.isPending &&
+                  (streamingText ? <StreamingMessage text={streamingText} /> : <TypingIndicator />)}
               </div>
             )}
           </div>
 
           {/* Composer */}
-          <div className="border-t border-border p-3 sm:p-4">
+          <div className="border-t border-border p-3 sm:p-4 bg-card">
             <div className="max-w-3xl mx-auto">
+              {uploadProgress && (
+                <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
+                  <UploadCloud className="size-3.5 text-brand shrink-0" />
+                  <span className="text-xs font-medium text-brand truncate flex-1">
+                    Uploading {uploadProgress.name}…
+                  </span>
+                  <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-brand transition-all"
+                      style={{ width: `${uploadProgress.pct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {pendingFiles.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-2">
                   {pendingFiles.map((f, i) => (
@@ -507,7 +872,8 @@ function NovaTutor() {
                   ))}
                 </div>
               )}
-              <div className="relative bg-surface border border-border rounded-2xl focus-within:border-brand transition shadow-sm">
+
+              <div className="relative bg-surface border border-border rounded-2xl focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition shadow-sm">
                 <textarea
                   ref={textareaRef}
                   value={draft}
@@ -526,7 +892,7 @@ function NovaTutor() {
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".pdf"
+                    accept=".pdf,application/pdf"
                     multiple
                     className="hidden"
                     onChange={(e) => {
@@ -548,14 +914,26 @@ function NovaTutor() {
                   <ComposerIconBtn onClick={() => fileInputRef.current?.click()} title="Upload PDF">
                     <Paperclip className="size-4" />
                   </ComposerIconBtn>
-                  <ComposerIconBtn onClick={() => imageInputRef.current?.click()} title="Upload image (JPG, PNG)">
+                  <ComposerIconBtn
+                    onClick={() => imageInputRef.current?.click()}
+                    title="Upload image (JPG, PNG)"
+                  >
                     <ImageIcon className="size-4" />
                   </ComposerIconBtn>
+                  <button
+                    type="button"
+                    disabled
+                    title="Voice input coming soon"
+                    className="size-9 rounded-lg grid place-items-center text-muted-foreground/60 cursor-not-allowed relative"
+                  >
+                    <Mic className="size-4" />
+                    <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-amber-400" />
+                  </button>
                 </div>
                 <button
                   onClick={submit}
                   disabled={(!draft.trim() && !pendingFiles.length) || send.isPending}
-                  className="absolute bottom-2 right-2 size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center disabled:opacity-40 hover:opacity-90 transition shadow-sm"
+                  className="absolute bottom-2 right-2 size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center disabled:opacity-40 hover:opacity-90 hover:shadow-md transition shadow-sm"
                   aria-label="Send"
                 >
                   <Send className="size-4" />
@@ -612,7 +990,7 @@ function FilePreview({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
 
   if (isImage) {
     return (
-      <div className="relative group">
+      <div className="relative group animate-in fade-in zoom-in-95">
         <div className="size-16 rounded-lg overflow-hidden border border-border bg-muted">
           {url ? (
             <img src={url} alt={f.name} className="size-full object-cover" />
@@ -632,12 +1010,25 @@ function FilePreview({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
     );
   }
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-soft text-brand rounded-lg text-xs font-medium">
+    <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-soft text-brand rounded-lg text-xs font-medium animate-in fade-in zoom-in-95">
       <FileText className="size-3.5" />
       <span className="truncate max-w-[160px]">{f.name}</span>
       <button onClick={onRemove} className="hover:opacity-70">
         <X className="size-3.5" />
       </button>
+    </div>
+  );
+}
+
+function MarkdownView({ text }: { text: string }) {
+  return (
+    <div className="prose prose-sm dark:prose-invert max-w-none prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl prose-pre:p-3 prose-code:before:hidden prose-code:after:hidden prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-headings:font-heading prose-table:text-sm prose-th:bg-muted">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
+      >
+        {text}
+      </ReactMarkdown>
     </div>
   );
 }
@@ -655,7 +1046,7 @@ function MessageRow({
 }) {
   const isUser = m.role === "user";
   return (
-    <div className={`flex gap-3 ${isUser ? "flex-row-reverse" : ""}`}>
+    <div className={`flex gap-3 animate-in fade-in slide-in-from-bottom-2 ${isUser ? "flex-row-reverse" : ""}`}>
       <div
         className={`size-8 rounded-xl grid place-items-center shrink-0 ${
           isUser
@@ -682,17 +1073,11 @@ function MessageRow({
         <div
           className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${
             isUser
-              ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-tr-md"
+              ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-tr-md shadow-sm"
               : "bg-surface border border-border rounded-tl-md"
           }`}
         >
-          {isUser ? (
-            <p className="whitespace-pre-wrap">{m.content}</p>
-          ) : (
-            <div className="prose prose-sm dark:prose-invert max-w-none prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl prose-code:before:hidden prose-code:after:hidden prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-headings:font-heading">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
-            </div>
-          )}
+          {isUser ? <p className="whitespace-pre-wrap">{m.content}</p> : <MarkdownView text={m.content} />}
         </div>
         {!isUser && (
           <div className="flex items-center gap-1 px-1">
@@ -718,15 +1103,13 @@ function MessageRow({
 
 function StreamingMessage({ text }: { text: string }) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-3 animate-in fade-in">
       <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
         <Sparkles className="size-4" />
       </div>
       <div className="min-w-0 max-w-[85%]">
         <div className="px-4 py-3 rounded-2xl rounded-tl-md bg-surface border border-border text-sm leading-relaxed">
-          <div className="prose prose-sm dark:prose-invert max-w-none prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl prose-code:before:hidden prose-code:after:hidden prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-headings:font-heading">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{text + " ▍"}</ReactMarkdown>
-          </div>
+          <MarkdownView text={text + " ▍"} />
         </div>
       </div>
     </div>
@@ -735,7 +1118,7 @@ function StreamingMessage({ text }: { text: string }) {
 
 function TypingIndicator() {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-3 animate-in fade-in">
       <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
         <Sparkles className="size-4" />
       </div>
