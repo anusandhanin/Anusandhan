@@ -438,9 +438,9 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
             : settings.source_type === "text" ? settings.text
             : settings.source_type === "notes" ? noteId
             : files.map((f) => f.name).join(", "),
-          attachments: files.filter((f) => f.path).map((f) => ({ name: f.name, path: f.path, type: f.type })),
-          settings: { ...settings, note_id: noteId || undefined },
-          questions,
+          attachments: files.filter((f) => f.path).map((f) => ({ name: f.name, path: f.path, type: f.type })) as any,
+          settings: { ...settings, note_id: noteId || undefined } as any,
+          questions: questions as any,
           status: "ready",
         })
         .select("id")
