@@ -31,7 +31,7 @@ import {
   Mic,
   Sun,
   Moon,
-  ChevronUpDown,
+  ChevronsUpDown,
   MoreHorizontal,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -778,7 +778,7 @@ function NovaTutor() {
             >
               <Bot className="size-3.5" /> Raman v1
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-muted">SOON</span>
-              <ChevronUpDown className="size-3" />
+              <ChevronsUpDown className="size-3" />
             </button>
 
             <button
