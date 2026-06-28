@@ -47,6 +47,62 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_generated_quizzes: {
+        Row: {
+          attachments: Json
+          created_at: string
+          folder_id: string | null
+          id: string
+          pinned: boolean
+          questions: Json
+          settings: Json
+          source_content: string | null
+          source_type: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attachments?: Json
+          created_at?: string
+          folder_id?: string | null
+          id?: string
+          pinned?: boolean
+          questions?: Json
+          settings?: Json
+          source_content?: string | null
+          source_type?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attachments?: Json
+          created_at?: string
+          folder_id?: string | null
+          id?: string
+          pinned?: boolean
+          questions?: Json
+          settings?: Json
+          source_content?: string | null
+          source_type?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_generated_quizzes_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "ai_quiz_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_note_folders: {
         Row: {
           color: string | null
@@ -126,6 +182,95 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ai_quiz_attempts: {
+        Row: {
+          accuracy: number | null
+          answers: Json
+          completed_at: string | null
+          correct_count: number | null
+          created_at: string
+          current_index: number
+          flagged: Json
+          id: string
+          quiz_id: string
+          score: number | null
+          status: string
+          time_taken_seconds: number
+          total_count: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accuracy?: number | null
+          answers?: Json
+          completed_at?: string | null
+          correct_count?: number | null
+          created_at?: string
+          current_index?: number
+          flagged?: Json
+          id?: string
+          quiz_id: string
+          score?: number | null
+          status?: string
+          time_taken_seconds?: number
+          total_count?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accuracy?: number | null
+          answers?: Json
+          completed_at?: string | null
+          correct_count?: number | null
+          created_at?: string
+          current_index?: number
+          flagged?: Json
+          id?: string
+          quiz_id?: string
+          score?: number | null
+          status?: string
+          time_taken_seconds?: number
+          total_count?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_quiz_attempts_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "ai_generated_quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_quiz_folders: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       ai_quiz_generations: {
         Row: {
