@@ -578,8 +578,8 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
               </Field>
             </div>
             <div className="flex flex-wrap gap-4 mt-4">
-              <Toggle label="Randomize questions" checked={settings.randomize_questions} onChange={(v) => setSettings((s) => ({ ...s, randomize_questions: v }))} />
-              <Toggle label="Randomize options" checked={settings.randomize_options} onChange={(v) => setSettings((s) => ({ ...s, randomize_options: v }))} />
+              <Toggle label="Randomize questions" checked={settings.randomize_questions} onChange={(v: boolean) => setSettings((s) => ({ ...s, randomize_questions: v }))} />
+              <Toggle label="Randomize options" checked={settings.randomize_options} onChange={(v: boolean) => setSettings((s) => ({ ...s, randomize_options: v }))} />
             </div>
           </Panel>
         </div>
