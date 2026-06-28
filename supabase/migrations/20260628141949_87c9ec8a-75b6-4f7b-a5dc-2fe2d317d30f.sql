@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.tg_ai_notes_touch() FROM PUBLIC, anon, authenticated;
