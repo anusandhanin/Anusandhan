@@ -37,7 +37,7 @@ export const generateNotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => NotesInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runText, PROMPTS } = await loadRuntime();
+    
     const prompt = `Format: ${data.format}\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
     const text = await runText(context, PROMPTS.notes, prompt, data.attachments);
     return { format: data.format, content: text };
@@ -75,7 +75,7 @@ export const generateQuiz = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => QuizInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runJson, PROMPTS } = await loadRuntime();
+    
     const prompt = `Create ${data.count} ${data.type} questions, difficulty ${data.difficulty}.\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
     return runJson(context, PROMPTS.quiz, prompt, QuizSchema, data.attachments);
   });
@@ -90,7 +90,7 @@ export const generateMockTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => MockInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runJson, PROMPTS } = await loadRuntime();
+    
     const prompt = `Exam: ${data.exam}\nDuration: ${data.durationMinutes} min\nQuestions: ${data.totalQuestions}\nTopic emphasis: ${data.topic ?? "all"}`;
     return runJson(context, PROMPTS.mock, prompt, QuizSchema, data.attachments);
   });
@@ -118,7 +118,7 @@ export const generateFlashcards = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => FlashInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runJson, PROMPTS } = await loadRuntime();
+    
     const prompt = `Create ${data.count} flashcards.\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
     return runJson(context, PROMPTS.flashcards, prompt, FlashSchema, data.attachments);
   });
@@ -163,7 +163,7 @@ export const generateStudyPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => PlannerInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runJson, PROMPTS } = await loadRuntime();
+    
     const prompt = `Goal: ${data.goal}\nWindow: ${data.days} days\nDaily capacity: ${data.hoursPerDay} hours\nContext: ${data.prompt ?? ""}`;
     return runJson(context, PROMPTS.planner, prompt, PlannerSchema, data.attachments);
   });
@@ -192,7 +192,7 @@ export const generateMindMap = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => MindInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runJson, PROMPTS } = await loadRuntime();
+    
     const prompt = `Topic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
     return runJson(context, PROMPTS.mindmap, prompt, MindSchema, data.attachments);
   });
@@ -222,7 +222,7 @@ export const generateInfographic = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => BaseInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runJson, PROMPTS } = await loadRuntime();
+    
     const prompt = `Topic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
     return runJson(context, PROMPTS.infographic, prompt, InfoSchema, data.attachments);
   });
@@ -236,7 +236,7 @@ export const solveDoubt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => DoubtInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { runText, PROMPTS } = await loadRuntime();
+    
     const text = await runText(context, PROMPTS.doubt(data.mode), data.question, data.attachments);
     return { mode: data.mode, content: text };
   });
@@ -251,7 +251,7 @@ function plain(key: PromptKey) {
     .middleware([requireSupabaseAuth])
     .inputValidator((d: unknown) => TextInput.parse(d))
     .handler(async ({ data, context }) => {
-      const { runText, PROMPTS } = await loadRuntime();
+      
       return { content: await runText(context, PROMPTS[key] as string, data.context) };
     });
 }
