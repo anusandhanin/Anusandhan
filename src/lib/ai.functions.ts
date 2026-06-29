@@ -26,20 +26,21 @@ const BaseInput = z.object({
   attachments: z.array(AttachmentSchema).max(6).optional(),
 });
 
-async function runJson<T>(
+async function runJson(
   ctx: { supabase: import("@supabase/supabase-js").SupabaseClient; userId: string },
   system: string,
   userText: string,
   schema: Record<string, unknown>,
   attachments?: z.infer<typeof AttachmentSchema>[],
-  parse?: (v: unknown) => T,
-): Promise<T> {
+): Promise<Record<string, unknown>> {
   checkRateLimit(ctx.userId);
   const atts = await fetchAttachments(ctx.supabase, attachments);
   const messages: AIMessage[] = [{ role: "user", content: userText, attachments: atts }];
   const provider = getAIProvider();
-  return provider.json<T>({ messages, system, schema, parse });
+  const result = await provider.json<Record<string, unknown>>({ messages, system, schema });
+  return result ?? {};
 }
+
 
 async function runText(
   ctx: { supabase: import("@supabase/supabase-js").SupabaseClient; userId: string },
