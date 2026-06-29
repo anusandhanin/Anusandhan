@@ -834,22 +834,9 @@ function Editor({ infographic, onClose, onChange, onDownloadInc }: {
   };
 
   const exportPNG = async () => {
-    if (!canvasRef.current) return;
-    const html2canvas = (await import("html2canvas-pro")).default.catch?.(() => null);
-    // Fallback: use built-in approach via SVG foreignObject if html2canvas unavailable
-    try {
-      const mod: any = await import("html2canvas-pro").catch(() => null);
-      if (!mod) throw new Error("no html2canvas");
-      const canvas = await mod.default(canvasRef.current, { backgroundColor: theme.bg, scale: 2 });
-      const url = canvas.toDataURL("image/png");
-      const a = document.createElement("a"); a.href = url; a.download = `${infographic.title}.png`; a.click();
-      onDownloadInc();
-      toast.success("PNG exported");
-    } catch {
-      toast.error("PNG export requires html2canvas — falling back to print preview");
-      window.print();
-    }
+    toast.info("PNG export will be enabled when AI is connected. Try PDF or SVG meanwhile.");
   };
+
 
   const exportPDF = () => {
     const portrait = infographic.orientation === "portrait";
