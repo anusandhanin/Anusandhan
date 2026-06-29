@@ -300,7 +300,7 @@ export function chapterReport(snap: AnalyticsSnapshot): ChapterRow[] {
       map.set(k, row);
     }
   }
-  return Array.from(map.entries()).map(([chapter, v]) => {
+  return Array.from(map.entries()).map(([chapter, v]): ChapterRow => {
     const mastery = v.t ? Math.round((v.c / v.t) * 100) : 0;
     return {
       chapter, subject: v.subject,
