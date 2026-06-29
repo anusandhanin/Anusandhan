@@ -34,6 +34,7 @@ import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
+import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
@@ -176,6 +177,11 @@ const AuthenticatedAchievementsRoute =
     path: '/achievements',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAiGenerateRoute = ApiAiGenerateRouteImport.update({
+  id: '/api/ai/generate',
+  path: '/api/ai/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAiChatRoute = ApiAiChatRouteImport.update({
   id: '/api/ai/chat',
   path: '/api/ai/chat',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/api/ai/chat': typeof ApiAiChatRoute
+  '/api/ai/generate': typeof ApiAiGenerateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -334,6 +341,7 @@ export interface FileRoutesByTo {
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/api/ai/chat': typeof ApiAiChatRoute
+  '/api/ai/generate': typeof ApiAiGenerateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/api/ai/chat': typeof ApiAiChatRoute
+  '/api/ai/generate': typeof ApiAiGenerateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -418,6 +427,7 @@ export interface FileRouteTypes {
     | '/ai/tutor'
     | '/quiz/$id'
     | '/api/ai/chat'
+    | '/api/ai/generate'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -458,6 +468,7 @@ export interface FileRouteTypes {
     | '/ai/tutor'
     | '/quiz/$id'
     | '/api/ai/chat'
+    | '/api/ai/generate'
   id:
     | '__root__'
     | '/'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/tutor'
     | '/_authenticated/quiz/$id'
     | '/api/ai/chat'
+    | '/api/ai/generate'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -513,6 +525,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
+  ApiAiGenerateRoute: typeof ApiAiGenerateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -691,6 +704,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/achievements'
       preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/ai/generate': {
+      id: '/api/ai/generate'
+      path: '/api/ai/generate'
+      fullPath: '/api/ai/generate'
+      preLoaderRoute: typeof ApiAiGenerateRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/ai/chat': {
       id: '/api/ai/chat'
@@ -880,6 +900,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiAiChatRoute: ApiAiChatRoute,
+  ApiAiGenerateRoute: ApiAiGenerateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

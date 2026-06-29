@@ -219,7 +219,7 @@ function AINotesPage() {
     try {
       const attachments = await uploadFilesToBucket();
       const { generateNotes } = await import("@/lib/ai.functions");
-      const res = await generateNotes({ data: { topic: topic.trim() || undefined, format, attachments: attachments.length ? attachments : undefined } });
+      const res: any = await generateNotes({ data: { topic: topic.trim() || undefined, format, attachments: attachments.length ? attachments : undefined } });
       const md = res.content || "";
       const newTitle = topic.trim()
         ? `${FORMATS.find((f) => f.id === format)!.label}: ${topic.trim()}`
@@ -250,7 +250,7 @@ function AINotesPage() {
     setGenerating(true);
     try {
       const { generateNotes } = await import("@/lib/ai.functions");
-      const res = await generateNotes({ data: { topic: topic.trim() || title, format } });
+      const res: any = await generateNotes({ data: { topic: topic.trim() || title, format } });
       setContent(res.content || "");
       toast.success("Notes regenerated");
     } catch (e: any) {
