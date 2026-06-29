@@ -614,10 +614,13 @@ function HistoryView({ tests, attempts, onChange }: { tests: MockTest[]; attempt
 
   function toggleFav(id: string) {
     const o = loadHistoryOverlay();
-    o.favorites = { ...o.favorites, [id]: !o.favorites[id] };
+    const next = { ...o.favorites };
+    if (next[id]) delete next[id]; else next[id] = true;
+    o.favorites = next;
     saveHistoryOverlay(o);
     onChange();
   }
+
 
   let rows = tests.map((t) => {
     const aList = attempts.filter((a) => a.testId === t.id);
