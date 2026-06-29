@@ -734,16 +734,14 @@ function Creator({
           const aq = aiQs[i];
           q.prompt = String(aq.stem ?? q.prompt);
           q.explanation = String(aq.explanation ?? q.explanation ?? "");
-          if (Array.isArray(aq.options) && Array.isArray(q.options) && q.type === "mcq_single") {
-            q.options = aq.options.map((o: string, idx: number) => ({
-              id: q.options![idx]?.id ?? crypto.randomUUID(),
-              text: String(o),
-            }));
+          if (Array.isArray(aq.options) && q.type === "mcq_single") {
+            q.options = aq.options.map((o: string) => String(o));
             const ci = Number.isInteger(aq.correctIndex) ? aq.correctIndex : 0;
-            q.correct = q.options[ci]?.id ?? q.options[0].id;
+            q.answer = q.options[ci] ?? q.options[0];
           }
         }
       }
+
     } catch (e: any) {
       toast.error(e?.message || "AI generation fell back to template");
     }
