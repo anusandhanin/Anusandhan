@@ -1,16 +1,19 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun, Sparkles, LogOut, Menu, X } from "lucide-react";
+import { Moon, Sun, Sparkles, LogOut, Menu, X, Search } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { UniversalSearch, useUniversalSearch } from "./universal-search";
 
 export function SiteHeader() {
   const { theme, toggle } = useTheme();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const search = useUniversalSearch();
 
   return (
+    <>
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
@@ -29,6 +32,15 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => search.setOpen(true)}
+            aria-label="Search"
+            className="flex items-center gap-2 px-3 h-9 rounded-full bg-muted/60 hover:bg-muted text-xs text-muted-foreground transition"
+          >
+            <Search className="size-4" />
+            <span className="hidden sm:inline">Search</span>
+            <kbd className="hidden md:inline text-[10px] px-1 py-0.5 bg-background rounded font-mono">⌘K</kbd>
+          </button>
           <button
             onClick={toggle}
             aria-label="Toggle theme"
@@ -74,5 +86,7 @@ export function SiteHeader() {
         </div>
       )}
     </nav>
+    <UniversalSearch open={search.open} onClose={() => search.setOpen(false)} />
+    </>
   );
 }

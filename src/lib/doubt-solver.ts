@@ -1,0 +1,62 @@
+// Client-side doubt-solver store (localStorage). No backend changes.
+
+export type DoubtMode =
+  | "simple" | "detailed" | "step" | "hint" | "teacher" | "exam";
+
+export const DOUBT_MODES: { id: DoubtMode; label: string; desc: string; icon: string }[] = [
+  { id: "simple",   label: "Explain Simply",       desc: "Plain language, short.",         icon: "💡" },
+  { id: "detailed", label: "Detailed Explanation", desc: "Full breakdown with context.",   icon: "📖" },
+  { id: "step",     label: "Step-by-Step",         desc: "Numbered solution path.",        icon: "🪜" },
+  { id: "hint",     label: "Hint Only",            desc: "Nudge, no answer.",              icon: "🔍" },
+  { id: "teacher",  label: "Teacher Mode",         desc: "Socratic, asks back.",           icon: "🧑‍🏫" },
+  { id: "exam",     label: "Exam Mode",            desc: "Marking-scheme style.",          icon: "🎓" },
+];
+
+export type DoubtMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  mode?: DoubtMode;
+  attachments?: { name: string; type: string }[];
+  createdAt: number;
+};
+
+export type DoubtThread = {
+  id: string;
+  title: string;
+  subject?: string;
+  messages: DoubtMessage[];
+  createdAt: number;
+  updatedAt: number;
+};
+
+const LS = "anusandhan.doubts.v1";
+
+export function loadDoubts(): DoubtThread[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch { return []; }
+}
+export function saveDoubts(t: DoubtThread[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(LS, JSON.stringify(t));
+}
+
+export function placeholderAnswer(q: string, mode: DoubtMode): string {
+  const intros: Record<DoubtMode, string> = {
+    simple:   "Here's the simple version:",
+    detailed: "Detailed walkthrough:",
+    step:     "Step-by-step solution:",
+    hint:     "Hint:",
+    teacher:  "Let's think together — first, what do you already know about this?",
+    exam:     "Marking-scheme answer:",
+  };
+  const body: Record<DoubtMode, string> = {
+    simple:   `In short, **${q.slice(0, 60)}** is best understood by isolating the key idea, then applying it to the given values.`,
+    detailed: `**Concept.** ${q}\n\n1. Identify the unknown.\n2. List the given data.\n3. Recall the governing relation.\n4. Substitute carefully and simplify.\n\nFormulas like $E = mc^2$ render via KaTeX when wired.`,
+    step:     `1. Restate the problem.\n2. Note assumptions.\n3. Choose the right formula.\n4. Plug in numbers.\n5. Verify units and sanity-check.`,
+    hint:     `Try writing what you're solving *for* on one side, and everything *known* on the other. The shape of the equation will suggest the method.`,
+    teacher:  `Good question. Which part feels unclear — the setup, the formula, or the arithmetic?`,
+    exam:     `**[2 marks]** State the principle.\n**[3 marks]** Apply with correct substitution.\n**[1 mark]** Final answer with units.`,
+  };
+  return `${intros[mode]}\n\n${body[mode]}\n\n_(Placeholder response — AI integration pending.)_`;
+}

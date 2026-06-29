@@ -42,6 +42,7 @@ import { Route as AuthenticatedAiNotesRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAiMindMapsRouteImport } from './routes/_authenticated/ai.mind-maps'
 import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authenticated/ai.infographics'
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
+import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -216,6 +217,12 @@ const AuthenticatedAiFlashcardsStudioRoute =
     path: '/ai/flashcards-studio',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAiDoubtSolverRoute =
+  AuthenticatedAiDoubtSolverRouteImport.update({
+    id: '/ai/doubt-solver',
+    path: '/ai/doubt-solver',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
@@ -273,6 +281,7 @@ export interface FileRoutesByTo {
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
@@ -309,6 +318,7 @@ export interface FileRoutesById {
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/_authenticated/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/_authenticated/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
+    | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
     | '/ai/infographics'
     | '/ai/mind-maps'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
+    | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
     | '/ai/infographics'
     | '/ai/mind-maps'
@@ -414,6 +426,7 @@ export interface FileRouteTypes {
     | '/_authenticated/notes'
     | '/_authenticated/quizzes'
     | '/categories/$slug'
+    | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
     | '/_authenticated/ai/infographics'
     | '/_authenticated/ai/mind-maps'
@@ -673,6 +686,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiFlashcardsStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ai/doubt-solver': {
+      id: '/_authenticated/ai/doubt-solver'
+      path: '/ai/doubt-solver'
+      fullPath: '/ai/doubt-solver'
+      preLoaderRoute: typeof AuthenticatedAiDoubtSolverRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -688,6 +708,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
+  AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
   AuthenticatedAiFlashcardsStudioRoute: typeof AuthenticatedAiFlashcardsStudioRoute
   AuthenticatedAiInfographicsRoute: typeof AuthenticatedAiInfographicsRoute
   AuthenticatedAiMindMapsRoute: typeof AuthenticatedAiMindMapsRoute
@@ -713,6 +734,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
+  AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,
   AuthenticatedAiFlashcardsStudioRoute: AuthenticatedAiFlashcardsStudioRoute,
   AuthenticatedAiInfographicsRoute: AuthenticatedAiInfographicsRoute,
   AuthenticatedAiMindMapsRoute: AuthenticatedAiMindMapsRoute,
