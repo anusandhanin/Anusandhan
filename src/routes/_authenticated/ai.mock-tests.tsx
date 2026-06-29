@@ -174,6 +174,31 @@ function MockTestStudio() {
                 setActiveAttemptId(att.id);
                 setView("runner");
               }}
+              onRecovery={() => setView("recovery")}
+            />
+          )}
+          {view === "recovery" && activeTest && activeAttempt && (
+            <RecoveryView
+              test={activeTest}
+              attempt={activeAttempt}
+              allTests={tests}
+              allAttempts={attempts}
+              onBack={() => setView("results")}
+              onRetryTest={() => {
+                const att: MockAttempt = {
+                  id: crypto.randomUUID(),
+                  testId: activeTest.id,
+                  startedAt: Date.now(),
+                  durationUsedSec: 0,
+                  answers: {},
+                  currentIndex: 0,
+                  status: "in_progress",
+                };
+                persistAttempts([att, ...attempts]);
+                saveContinue(att.id);
+                setActiveAttemptId(att.id);
+                setView("runner");
+              }}
             />
           )}
         </div>
