@@ -491,17 +491,34 @@ function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => voi
     if (!title) { toast.error("Add a topic or pick a source"); return; }
     setBusy(true);
     try {
+      // Upload any files to storage so the AI can ground on them.
+      const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
+      for (const f of uploads) {
+        const path = `${user.id}/flash-${Date.now()}-${f.name}`;
+        const { error: upErr } = await supabase.storage.from("tutor-uploads").upload(path, f);
+        if (!upErr) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
+      }
+      const promptExtras = notesText ? `Source text:\n${notesText}` : "";
+      const { generateFlashcards } = await import("@/lib/ai.functions");
+      const res: any = await generateFlashcards({ data: {
+        topic: title, prompt: promptExtras || undefined, count,
+        attachments: attachments.length ? attachments : undefined,
+      } });
+      const aiCards = Array.isArray(res?.cards) ? res.cards : [];
+
       const { data: deck, error } = await supabase.from("ai_flashcard_decks").insert({
-        user_id: user.id, title, description: `Generated from ${source}`,
+        user_id: user.id, title: res?.title ?? title, description: `Generated from ${source}`,
         source_type: source, subject: subject || null, folder_id: folderId || null,
         source_meta: { count, types, file_names: uploads.map((f) => f.name) },
       }).select().single();
       if (error) throw error;
 
-      const cards = makePlaceholderCards({ topic: topic || title, count, types });
-      const rows = cards.map((c, i) => ({
-        user_id: user.id, deck_id: deck.id, card_type: c.card_type, front: c.front,
-        back: c.back, hint: c.hint ?? null, formula: c.formula ?? null, sort_order: i,
+      const fallback = aiCards.length ? aiCards : makePlaceholderCards({ topic: topic || title, count, types });
+      const rows = fallback.map((c: any, i: number) => ({
+        user_id: user.id, deck_id: deck.id,
+        card_type: c.card_type ?? types[i % types.length] ?? "qa",
+        front: String(c.front ?? ""), back: String(c.back ?? ""),
+        hint: c.hint ?? null, formula: c.formula ?? null, sort_order: i,
       }));
       const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
       if (e2) throw e2;
@@ -513,6 +530,7 @@ function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => voi
       setBusy(false);
     }
   }
+
 
   return (
     <div className="max-w-4xl mx-auto">

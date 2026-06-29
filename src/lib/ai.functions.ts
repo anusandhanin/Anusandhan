@@ -62,11 +62,9 @@ async function runText(
 
 // ---- AI Notes ---------------------------------------------------------------
 const NotesInput = BaseInput.extend({
-  format: z.enum([
-    "summary", "cornell", "outline", "qa", "cheatsheet", "mindmap",
-    "flashcards", "highlights", "exam_prep", "narrative",
-  ]).default("summary"),
+  format: z.string().min(1).max(40).default("summary"),
 });
+
 export const generateNotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => NotesInput.parse(d))
@@ -79,9 +77,10 @@ export const generateNotes = createServerFn({ method: "POST" })
 // ---- AI Quiz ----------------------------------------------------------------
 const QuizInput = BaseInput.extend({
   count: z.number().int().min(1).max(30).default(10),
-  difficulty: z.enum(["easy", "medium", "hard", "mixed"]).default("mixed"),
-  type: z.enum(["mcq", "true_false", "fill_blank", "short_answer", "multi_select", "matching", "ordering"]).default("mcq"),
+  difficulty: z.string().min(1).max(20).default("mixed"),
+  type: z.string().min(1).max(40).default("mcq"),
 });
+
 const QuizSchema = {
   type: "object",
   properties: {

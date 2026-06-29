@@ -423,15 +423,57 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
         : settings.source_type === "notes" ? (notes.find((n: any) => n.id === noteId)?.title || "From notes")
         : files[0]?.name || "From upload";
 
-      // Placeholder question generation
-      const questions = generatePlaceholderQuestions(settings, title);
+      const sourceText =
+        settings.source_type === "topic" ? settings.topic || ""
+        : settings.source_type === "text" ? settings.text || ""
+        : settings.source_type === "notes" ? `Use notes: ${notes.find((n: any) => n.id === noteId)?.title ?? ""}`
+        : `From uploaded files`;
+
+      const attachments = files.filter((f) => f.path).map((f) => ({
+        bucket: "tutor-uploads", path: f.path!, name: f.name, mimeType: f.type || "application/octet-stream",
+      }));
+
+      const { generateQuiz } = await import("@/lib/ai.functions");
+      const res: any = await generateQuiz({ data: {
+        topic: title,
+        prompt: `${sourceText}\nSubject: ${settings.subject ?? ""}\nGrade: ${settings.grade ?? ""}\nRequested types: ${settings.types.join(", ")}`,
+        count: settings.count,
+        difficulty: settings.difficulty,
+        type: settings.types[0] ?? "mcq",
+        attachments: attachments.length ? attachments : undefined,
+      } });
+
+      const aiQs = Array.isArray(res?.questions) ? res.questions : [];
+      const questions: QuizQuestion[] = aiQs.map((q: any, i: number) => {
+        const type: QType = (settings.types[i % settings.types.length] ?? "mcq") as QType;
+        const opts: string[] = Array.isArray(q.options) ? q.options.map(String) : ["Option A", "Option B", "Option C", "Option D"];
+        const base: QuizQuestion = {
+          id: crypto.randomUUID(),
+          type,
+          prompt: String(q.stem ?? `Question ${i + 1}`),
+          explanation: String(q.explanation ?? ""),
+          steps: [],
+          concept: settings.subject || title,
+          revision: "",
+          topic: title,
+          difficulty: (q.difficulty ?? (settings.difficulty === "mixed" ? "medium" : settings.difficulty)) as any,
+          answer: "",
+        };
+        if (type === "mcq") { base.options = opts; base.answer = Number.isInteger(q.correctIndex) ? q.correctIndex : 0; }
+        else if (type === "true_false") { base.options = ["True", "False"]; base.answer = (q.correctIndex ?? 0) === 0 ? 0 : 1; }
+        else if (type === "fill_blank") { base.answer = opts[q.correctIndex ?? 0] ?? ""; }
+        else { base.answer = opts[q.correctIndex ?? 0] ?? ""; }
+        return base;
+      });
+
+      if (settings.randomize_questions) questions.sort(() => Math.random() - 0.5);
 
       const { data, error } = await supabase
         .from("ai_generated_quizzes")
         .insert({
           user_id: user.id,
           folder_id: folderId || null,
-          title,
+          title: res?.title ?? title,
           source_type: settings.source_type,
           source_content:
             settings.source_type === "topic" ? settings.topic
@@ -449,11 +491,12 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
       return data.id as string;
     },
     onSuccess: (id) => {
-      toast.success("Quiz generated! (placeholder content)");
+      toast.success("Quiz generated");
       onCreated(id);
     },
     onError: (e: any) => toast.error(e.message),
   });
+
 
   const canSubmit =
     settings.types.length > 0 &&

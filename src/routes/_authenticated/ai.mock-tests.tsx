@@ -712,7 +712,6 @@ function Creator({
   const generate = async () => {
     if (!types.length) return toast.error("Pick at least one question type.");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 700));
     const t = generateMockTest({
       title, exam, source, sourceLabel: sourceLabel || subject,
       subject, chapters: chapters ? chapters.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
@@ -721,9 +720,36 @@ function Creator({
       randomizeQuestions: rq, randomizeOptions: ro, types,
       scheduledAt: scheduledAt ? new Date(scheduledAt).getTime() : null,
     });
+    try {
+      const { generateMockTest: aiGen } = await import("@/lib/ai.functions");
+      const res: any = await aiGen({ data: {
+        exam, topic: subject || sourceLabel || title || undefined,
+        prompt: `Chapters: ${chapters || "all"}. Language: ${language}. Difficulty: ${difficulty}. Types: ${types.join(", ")}.`,
+        durationMinutes: duration, totalQuestions: count,
+      } });
+      const aiQs = Array.isArray(res?.questions) ? res.questions : [];
+      if (aiQs.length && t.questions.length) {
+        for (let i = 0; i < t.questions.length && i < aiQs.length; i++) {
+          const q = t.questions[i];
+          const aq = aiQs[i];
+          q.prompt = String(aq.stem ?? q.prompt);
+          q.explanation = String(aq.explanation ?? q.explanation ?? "");
+          if (Array.isArray(aq.options) && q.type === "mcq_single") {
+            q.options = aq.options.map((o: string) => String(o));
+            const ci = Number.isInteger(aq.correctIndex) ? aq.correctIndex : 0;
+            q.answer = q.options![ci] ?? q.options![0];
+
+          }
+        }
+      }
+
+    } catch (e: any) {
+      toast.error(e?.message || "AI generation fell back to template");
+    }
     setLoading(false);
     onCreated(t);
   };
+
 
   return (
     <div className="space-y-4">

@@ -237,14 +237,16 @@ function MindMapsStudio() {
     return list;
   }, [maps, activeFolderId, query, sort, showArchived]);
 
-  function createMap(title: string, layout: MapLayout, theme: string) {
+  function createMap(title: string, layout: MapLayout, theme: string, preRoot?: MindNode) {
     const m = seedMap(title, layout, theme);
+    if (preRoot) m.root = preRoot;
     if (activeFolderId) m.folderId = activeFolderId;
     setMaps((x) => [m, ...x]);
     setActiveId(m.id);
     setView("editor");
     toast.success("Mind map created");
   }
+
   function updateMap(id: string, patch: Partial<MindMap>) {
     setMaps((x) => x.map((m) => m.id === id ? { ...m, ...patch, updatedAt: Date.now() } : m));
   }
@@ -488,7 +490,7 @@ function IconBtn({ icon: Icon, active, onClick, title, danger }: any) {
 }
 
 // ---------- Create ----------
-function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout, theme: string) => void; onCancel: () => void }) {
+function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout, theme: string, preRoot?: MindNode) => void; onCancel: () => void }) {
   const [source, setSource] = useState("topic");
   const [topic, setTopic] = useState("");
   const [layout, setLayout] = useState<MapLayout>("radial");
@@ -496,15 +498,45 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
   const [files, setFiles] = useState<File[]>([]);
   const [generating, setGenerating] = useState(false);
 
-  function handleGenerate() {
+  async function handleGenerate() {
     const title = topic.trim() || files[0]?.name?.replace(/\.[^.]+$/, "") || "Untitled Mind Map";
     setGenerating(true);
-    // Placeholder generation
-    setTimeout(() => {
+    try {
+      // Upload files (if any) so AI can ground.
+      const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
+      const { supabase: sb } = await import("@/integrations/supabase/client");
+      const { data: u } = await sb.auth.getUser();
+      const uidUser = u.user?.id;
+      if (uidUser) for (const f of files) {
+        const path = `${uidUser}/mindmap-${Date.now()}-${f.name}`;
+        const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
+        if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
+      }
+      const { generateMindMap } = await import("@/lib/ai.functions");
+      const res: any = await generateMindMap({ data: { topic: title, attachments: attachments.length ? attachments : undefined } });
+      const t = THEMES.find((x) => x.id === theme) ?? THEMES[0];
+      const buildNode = (n: any, depth: number): MindNode => ({
+        id: uid(), title: String(n.label ?? n.title ?? "Node"),
+        type: depth === 0 ? "topic" : depth === 1 ? "subtopic" : "definition",
+        color: t.colors[depth % t.colors.length],
+        children: Array.isArray(n.children) ? n.children.map((c: any) => buildNode(c, depth + 1)) : [],
+      });
+      let preRoot: MindNode | undefined;
+      if (res?.root) {
+        preRoot = {
+          id: uid(), title: String(res.root), type: "topic", color: t.colors[0],
+          children: Array.isArray(res.children) ? res.children.map((c: any) => buildNode(c, 1)) : [],
+        };
+      }
+      onCreate(title, layout, theme, preRoot);
+    } catch (e: any) {
+      toast.error(e?.message || "AI generation failed; using starter map");
       onCreate(title, layout, theme);
+    } finally {
       setGenerating(false);
-    }, 900);
+    }
   }
+
 
   return (
     <div className="grid lg:grid-cols-[1fr_320px] gap-6">

@@ -69,16 +69,38 @@ function DoubtSolver() {
     const q = input;
     setInput(""); setFiles([]); setBusy(true);
 
-    await new Promise((r) => setTimeout(r, 700));
+    let answer = "";
+    try {
+      // Upload any files so the AI can read them.
+      const { supabase: sb } = await import("@/integrations/supabase/client");
+      const { data: u } = await sb.auth.getUser();
+      const uidUser = u.user?.id;
+      const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
+      if (uidUser) for (const f of files) {
+        const path = `${uidUser}/doubt-${Date.now()}-${f.name}`;
+        const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
+        if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
+      }
+      const { solveDoubt } = await import("@/lib/ai.functions");
+      const res: any = await solveDoubt({ data: {
+        question: q || "(see attached material)",
+        mode,
+        attachments: attachments.length ? attachments : undefined,
+      } });
+      answer = String(res?.content ?? "");
+    } catch (e: any) {
+      answer = e?.message ? `Sorry — ${e.message}` : placeholderAnswer(q || "your uploaded material", mode);
+    }
     const aiMsg: DoubtMessage = {
       id: crypto.randomUUID(), role: "assistant",
-      text: placeholderAnswer(q || "your uploaded material", mode),
+      text: answer || placeholderAnswer(q || "your uploaded material", mode),
       mode, createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
       ? { ...t, messages: [...t.messages, aiMsg], updatedAt: Date.now() }
       : t));
     setBusy(false);
+
   };
 
   const QUICK = [

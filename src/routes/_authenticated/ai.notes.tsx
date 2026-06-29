@@ -198,44 +198,68 @@ function AINotesPage() {
     setUploads((u) => u.filter((x) => x.id !== id));
   }
 
+  async function uploadFilesToBucket(): Promise<{ bucket: string; path: string; name: string; mimeType: string }[]> {
+    if (!user || uploads.length === 0) return [];
+    const refs: { bucket: string; path: string; name: string; mimeType: string }[] = [];
+    for (const u of uploads) {
+      const path = `${user.id}/notes-${Date.now()}-${u.file.name}`;
+      const { error } = await supabase.storage.from("tutor-uploads").upload(path, u.file);
+      if (error) { toast.error(`Failed to upload ${u.file.name}`); continue; }
+      refs.push({ bucket: "tutor-uploads", path, name: u.file.name, mimeType: u.file.type || "application/octet-stream" });
+    }
+    return refs;
+  }
+
   async function generate() {
     if (!topic.trim() && uploads.length === 0) {
       toast.error("Add a topic or upload a file");
       return;
     }
     setGenerating(true);
-    await new Promise((r) => setTimeout(r, 900));
-    const md = placeholderNotes(topic, format, uploads.map((u) => ({ name: u.file.name })));
-    const newTitle = topic.trim()
-      ? `${FORMATS.find((f) => f.id === format)!.label}: ${topic.trim()}`
-      : `${FORMATS.find((f) => f.id === format)!.label}`;
-
-    const { data, error } = await supabase.from("ai_notes").insert({
-      user_id: user!.id,
-      folder_id: activeFolderId !== "all" && activeFolderId !== "pinned" ? activeFolderId : null,
-      title: newTitle,
-      topic: topic.trim() || null,
-      format,
-      content: md,
-      source_files: uploads.map((u) => ({ name: u.file.name, size: u.file.size, type: u.file.type })),
-    }).select().single();
-    setGenerating(false);
-    if (error) { toast.error(error.message); return; }
-    qc.invalidateQueries({ queryKey: ["ai-notes"] });
-    setActiveNoteId(data.id);
-    setUploads([]);
-    toast.success("Notes generated");
+    try {
+      const attachments = await uploadFilesToBucket();
+      const { generateNotes } = await import("@/lib/ai.functions");
+      const res = await generateNotes({ data: { topic: topic.trim() || undefined, format, attachments: attachments.length ? attachments : undefined } });
+      const md = res.content || "";
+      const newTitle = topic.trim()
+        ? `${FORMATS.find((f) => f.id === format)!.label}: ${topic.trim()}`
+        : `${FORMATS.find((f) => f.id === format)!.label}`;
+      const { data, error } = await supabase.from("ai_notes").insert({
+        user_id: user!.id,
+        folder_id: activeFolderId !== "all" && activeFolderId !== "pinned" ? activeFolderId : null,
+        title: newTitle,
+        topic: topic.trim() || null,
+        format,
+        content: md,
+        source_files: uploads.map((u) => ({ name: u.file.name, size: u.file.size, type: u.file.type })),
+      }).select().single();
+      if (error) { toast.error(error.message); return; }
+      qc.invalidateQueries({ queryKey: ["ai-notes"] });
+      setActiveNoteId(data.id);
+      setUploads([]);
+      toast.success("Notes generated");
+    } catch (e: any) {
+      toast.error(e?.message || "Generation failed");
+    } finally {
+      setGenerating(false);
+    }
   }
 
   async function regenerate() {
     if (!activeNoteId) return;
     setGenerating(true);
-    await new Promise((r) => setTimeout(r, 700));
-    const md = placeholderNotes(topic, format, []);
-    setContent(md);
-    setGenerating(false);
-    toast.success("Notes regenerated");
+    try {
+      const { generateNotes } = await import("@/lib/ai.functions");
+      const res = await generateNotes({ data: { topic: topic.trim() || title, format } });
+      setContent(res.content || "");
+      toast.success("Notes regenerated");
+    } catch (e: any) {
+      toast.error(e?.message || "Regeneration failed");
+    } finally {
+      setGenerating(false);
+    }
   }
+
 
   async function deleteNote(id: string) {
     if (!confirm("Delete this note?")) return;

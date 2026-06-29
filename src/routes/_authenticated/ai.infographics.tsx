@@ -586,13 +586,46 @@ function Generator({ folders, onCancel, onCreate }: any) {
 
   const create = async () => {
     setBusy(true);
-    await new Promise((r) => setTimeout(r, 700));
-    const g = emptyInfographic(template, topic || "New Infographic", theme);
-    g.orientation = orientation;
-    g.folderId = folderId;
-    setBusy(false);
-    onCreate(g);
+    try {
+      const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
+      const { supabase: sb } = await import("@/integrations/supabase/client");
+      const { data: u } = await sb.auth.getUser();
+      const uidUser = u.user?.id;
+      if (uidUser) for (const f of files) {
+        const path = `${uidUser}/info-${Date.now()}-${f.name}`;
+        const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
+        if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
+      }
+      const { generateInfographic } = await import("@/lib/ai.functions");
+      const res: any = await generateInfographic({ data: { topic: topic || "New Infographic", attachments: attachments.length ? attachments : undefined } }).catch(() => null);
+      const title = res?.title || topic || "New Infographic";
+      const g = emptyInfographic(template, title, theme);
+      g.orientation = orientation;
+      g.folderId = folderId;
+      if (res && Array.isArray(res.sections) && res.sections.length) {
+        const lines = res.sections.map((s: any) => {
+          const bullets = Array.isArray(s.bullets) ? s.bullets.map((b: string) => `• ${b}`).join("\n") : "";
+          return `${s.heading ?? ""}\n${bullets}${s.stat ? `\n${s.stat}` : ""}`.trim();
+        });
+        let idx = 0;
+        for (const b of g.blocks) {
+          if (b.kind === "text" && idx < lines.length) {
+            b.content = lines[idx++];
+          }
+        }
+      }
+      onCreate(g);
+    } catch (e: any) {
+      toast.error(e?.message || "AI generation failed");
+      const g = emptyInfographic(template, topic || "New Infographic", theme);
+      g.orientation = orientation;
+      g.folderId = folderId;
+      onCreate(g);
+    } finally {
+      setBusy(false);
+    }
   };
+
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">

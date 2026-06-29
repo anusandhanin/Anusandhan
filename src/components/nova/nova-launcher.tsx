@@ -96,15 +96,22 @@ export function NovaLauncher() {
     if (user && sessionId) {
       await (supabase as any).from("nova_messages").insert({ session_id: sessionId, user_id: user.id, role: "user", content });
     }
-    // simulated thinking; later swap with model call
-    await new Promise((r) => setTimeout(r, 550));
-    const reply = novaReply(content, firstName);
+    const history = [...messages, userMsg].map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    const { streamChat } = await import("@/lib/ai-client");
+    let acc = "";
+    let errMsg: string | null = null;
+    await streamChat(
+      { surface: "tutor", messages: history },
+      { onDelta: (t) => { acc += t; }, onError: (e) => { errMsg = e.message; } },
+    );
+    const reply = acc || errMsg || "Sorry, I couldn't respond just now. Please try again.";
     const asst: Msg = { id: crypto.randomUUID(), role: "assistant", content: reply };
     setMessages((m) => [...m, asst]);
     if (user && sessionId) {
       await (supabase as any).from("nova_messages").insert({ session_id: sessionId, user_id: user.id, role: "assistant", content: reply });
       await (supabase as any).from("nova_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sessionId);
     }
+
     setSending(false);
   }
 

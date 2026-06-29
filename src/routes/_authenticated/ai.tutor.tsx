@@ -134,8 +134,41 @@ function AITutor() {
     },
   });
 
-  const placeholderReply = (content: string, hasFiles: boolean) =>
-    `Thanks for your question! 🤖\n\n> ${content.slice(0, 140)}${content.length > 140 ? "…" : ""}\n\n**AI Tutor is in preview.** Once the AI model is connected, I'll:\n\n- Explain concepts step-by-step\n- Show **worked examples** with formulas\n- Generate practice MCQs\n- Render \`code blocks\` and math${hasFiles ? "\n- Read and summarize your **uploaded files**" : ""}\n\n\`\`\`js\n// Example of code rendering\nfunction greet(name) {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n\nYour message is saved to your history.`;
+  const runAIStream = async (
+    history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
+  ): Promise<string | null> => {
+    const { streamChat } = await import("@/lib/ai-client");
+    let acc = "";
+    const errBox: { current: { code: string; message: string } | null } = { current: null };
+    await streamChat(
+      {
+        surface: "tutor",
+        messages: history.map((m) => ({
+          role: m.role,
+          content: m.content,
+          attachments: (m.attachments ?? []).map((a) => ({
+            bucket: "tutor-uploads",
+            path: a.path,
+            name: a.name,
+            mimeType: a.type,
+          })),
+        })),
+      },
+      {
+        onDelta: (t) => {
+          acc += t;
+        },
+        onError: (e) => {
+          errBox.current = e;
+        },
+      },
+    );
+    if (errBox.current && !acc) {
+      toast.error(errBox.current.message);
+      return null;
+    }
+    return acc;
+  };
 
   const send = useMutation({
     mutationFn: async ({ content, attachments }: { content: string; attachments: Attachment[] }) => {
@@ -156,13 +189,23 @@ function AITutor() {
         content,
         attachments: attachments as never,
       });
-      await new Promise((r) => setTimeout(r, 400));
-      await supabase.from("ai_tutor_messages").insert({
-        session_id: sid!,
-        user_id: user!.id,
-        role: "assistant",
-        content: placeholderReply(content, attachments.length > 0),
-      });
+      const history = [
+        ...messages.map((m) => ({
+          role: m.role as "user" | "assistant",
+          content: m.content,
+          attachments: (m.attachments ?? undefined) as Attachment[] | undefined,
+        })),
+        { role: "user" as const, content, attachments },
+      ];
+      const reply = await runAIStream(history);
+      if (reply) {
+        await supabase.from("ai_tutor_messages").insert({
+          session_id: sid!,
+          user_id: user!.id,
+          role: "assistant",
+          content: reply,
+        });
+      }
       await supabase
         .from("ai_tutor_sessions")
         .update({ updated_at: new Date().toISOString() })
@@ -178,20 +221,26 @@ function AITutor() {
 
   const regenerate = useMutation({
     mutationFn: async (msg: Msg) => {
-      // Find the preceding user message
       const idx = messages.findIndex((m) => m.id === msg.id);
-      const prevUser = [...messages.slice(0, idx)].reverse().find((m) => m.role === "user");
-      const base = prevUser?.content ?? "Continue.";
+      const history = messages.slice(0, idx).map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+        attachments: (m.attachments ?? undefined) as Attachment[] | undefined,
+      }));
+      const reply = await runAIStream(history);
       await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
-      await supabase.from("ai_tutor_messages").insert({
-        session_id: activeId!,
-        user_id: user!.id,
-        role: "assistant",
-        content: placeholderReply(base, false),
-      });
+      if (reply) {
+        await supabase.from("ai_tutor_messages").insert({
+          session_id: activeId!,
+          user_id: user!.id,
+          role: "assistant",
+          content: reply,
+        });
+      }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tutor-messages", activeId] }),
   });
+
 
   const handleUpload = async (files: FileList | null, kind: "file" | "image") => {
     if (!files || !user) return;
