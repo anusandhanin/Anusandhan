@@ -1,7 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
-  Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network,
+  Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
