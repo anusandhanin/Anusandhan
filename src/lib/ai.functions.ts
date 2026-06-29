@@ -6,11 +6,27 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { AIError } from "@/server/ai/errors.server";
-import { fetchAttachments } from "@/server/ai/files.server";
-import { getAIProvider, type AIMessage } from "@/server/ai/index.server";
-import { PROMPTS } from "@/server/ai/prompts.server";
-import { checkRateLimit } from "@/server/ai/rate-limit.server";
+
+// Server-only modules are dynamically imported inside handlers so that this
+// file (which is part of the client module graph) does not pull `src/server/*`
+// into the client bundle. The import-protection plugin denies any static
+// `**/server/**` import from client code.
+async function loadServer() {
+  const [files, idx, prompts, rate] = await Promise.all([
+    import("@/server/ai/files.server"),
+    import("@/server/ai/index.server"),
+    import("@/server/ai/prompts.server"),
+    import("@/server/ai/rate-limit.server"),
+  ]);
+  return {
+    fetchAttachments: files.fetchAttachments,
+    getAIProvider: idx.getAIProvider,
+    PROMPTS: prompts.PROMPTS,
+    checkRateLimit: rate.checkRateLimit,
+  };
+}
+type AIMessage = import("@/server/ai/index.server").AIMessage;
+type PromptsT = Awaited<ReturnType<typeof loadServer>>["PROMPTS"];
 
 // ---- shared schemas ----------------------------------------------------------
 const AttachmentSchema = z.object({
@@ -37,6 +53,7 @@ async function runJson(
   schema: Record<string, unknown>,
   attachments?: z.infer<typeof AttachmentSchema>[],
 ): Promise<JsonObject> {
+  const { fetchAttachments, getAIProvider, checkRateLimit } = await loadServer();
   checkRateLimit(ctx.userId);
   const atts = await fetchAttachments(ctx.supabase, attachments);
   const messages: AIMessage[] = [{ role: "user", content: userText, attachments: atts }];
@@ -53,12 +70,19 @@ async function runText(
   userText: string,
   attachments?: z.infer<typeof AttachmentSchema>[],
 ): Promise<string> {
+  const { fetchAttachments, getAIProvider, checkRateLimit } = await loadServer();
   checkRateLimit(ctx.userId);
   const atts = await fetchAttachments(ctx.supabase, attachments);
   const messages: AIMessage[] = [{ role: "user", content: userText, attachments: atts }];
   const provider = getAIProvider();
   return provider.generate({ messages, system });
 }
+
+async function promptFor<K extends keyof PromptsT>(key: K): Promise<PromptsT[K]> {
+  const { PROMPTS } = await loadServer();
+  return PROMPTS[key];
+}
+
 
 // ---- AI Notes ---------------------------------------------------------------
 const NotesInput = BaseInput.extend({
