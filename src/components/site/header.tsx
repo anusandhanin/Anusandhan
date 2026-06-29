@@ -1,14 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun, Sparkles, LogOut, Menu, X } from "lucide-react";
+import { Moon, Sun, Sparkles, LogOut, Menu, X, Search } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { UniversalSearch, useUniversalSearch } from "./universal-search";
 
 export function SiteHeader() {
   const { theme, toggle } = useTheme();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const search = useUniversalSearch();
 
   return (
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
