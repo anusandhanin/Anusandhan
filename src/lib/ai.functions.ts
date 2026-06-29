@@ -62,11 +62,9 @@ async function runText(
 
 // ---- AI Notes ---------------------------------------------------------------
 const NotesInput = BaseInput.extend({
-  format: z.enum([
-    "summary", "cornell", "outline", "qa", "cheatsheet", "mindmap",
-    "flashcards", "highlights", "exam_prep", "narrative",
-  ]).default("summary"),
+  format: z.string().min(1).max(40).default("summary"),
 });
+
 export const generateNotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => NotesInput.parse(d))
