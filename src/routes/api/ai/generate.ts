@@ -1,0 +1,274 @@
+// Unified generator endpoint. Mirrors src/lib/ai.functions.ts and replaces
+// the createServerFn-based approach (which can't statically import server-only
+// modules from a client-graph file). Client wrappers in ai.functions.ts fetch
+// this endpoint with the user's Supabase access token.
+
+import { createFileRoute } from "@tanstack/react-router";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
+import { getAIProvider, type AIMessage } from "@/server/ai/index.server";
+import { PROMPTS } from "@/server/ai/prompts.server";
+import { fetchAttachments } from "@/server/ai/files.server";
+import { checkRateLimit } from "@/server/ai/rate-limit.server";
+import { AIError, safeLog } from "@/server/ai/errors.server";
+
+const AttachmentSchema = z.object({
+  bucket: z.string().min(1).max(100),
+  path: z.string().min(1).max(500),
+  name: z.string().min(1).max(255),
+  mimeType: z.string().min(1).max(100),
+});
+
+const Base = {
+  prompt: z.string().min(1).max(20_000).optional(),
+  topic: z.string().min(1).max(500).optional(),
+  attachments: z.array(AttachmentSchema).max(6).optional(),
+};
+
+const BodySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("notes"), ...Base, format: z.string().max(40).default("summary") }),
+  z.object({ kind: z.literal("quiz"), ...Base,
+    count: z.number().int().min(1).max(30).default(10),
+    difficulty: z.string().max(20).default("mixed"),
+    type: z.string().max(40).default("mcq"),
+  }),
+  z.object({ kind: z.literal("mock"), ...Base,
+    exam: z.string().min(1).max(80),
+    durationMinutes: z.number().int().min(5).max(360).default(60),
+    totalQuestions: z.number().int().min(5).max(200).default(30),
+  }),
+  z.object({ kind: z.literal("flashcards"), ...Base,
+    count: z.number().int().min(3).max(50).default(15),
+  }),
+  z.object({ kind: z.literal("planner"), ...Base,
+    goal: z.string().min(1).max(500),
+    days: z.number().int().min(1).max(180).default(14),
+    hoursPerDay: z.number().min(0.25).max(16).default(2),
+  }),
+  z.object({ kind: z.literal("mindmap"), ...Base }),
+  z.object({ kind: z.literal("infographic"), ...Base }),
+  z.object({ kind: z.literal("doubt"), ...Base,
+    mode: z.enum(["simple", "detailed", "step", "hint", "teacher", "exam"]).default("detailed"),
+    question: z.string().min(1).max(8_000),
+  }),
+  z.object({
+    kind: z.enum([
+      "mentor", "recovery", "weakness", "recommend",
+      "revisionPack", "explain", "mockAnalysis", "search",
+    ]),
+    context: z.string().min(1).max(20_000),
+  }),
+]);
+
+const QuizSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          stem: { type: "string" },
+          options: { type: "array", items: { type: "string" } },
+          correctIndex: { type: "integer" },
+          explanation: { type: "string" },
+          difficulty: { type: "string" },
+        },
+        required: ["stem", "explanation"],
+      },
+    },
+  },
+  required: ["title", "questions"],
+} as const;
+
+const FlashSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    cards: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { front: { type: "string" }, back: { type: "string" } },
+        required: ["front", "back"],
+      },
+    },
+  },
+  required: ["title", "cards"],
+} as const;
+
+const PlannerSchema = {
+  type: "object",
+  properties: {
+    summary: { type: "string" },
+    days: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          day: { type: "integer" },
+          tasks: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                title: { type: "string" },
+                subject: { type: "string" },
+                type: { type: "string" },
+                minutes: { type: "integer" },
+              },
+              required: ["title", "minutes"],
+            },
+          },
+        },
+        required: ["day", "tasks"],
+      },
+    },
+  },
+  required: ["days"],
+} as const;
+
+const MindSchema = {
+  type: "object",
+  properties: {
+    root: { type: "string" },
+    children: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          label: { type: "string" },
+          children: { type: "array", items: { type: "object", properties: { label: { type: "string" } }, required: ["label"] } },
+        },
+        required: ["label"],
+      },
+    },
+  },
+  required: ["root", "children"],
+} as const;
+
+const InfoSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    subtitle: { type: "string" },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          heading: { type: "string" },
+          bullets: { type: "array", items: { type: "string" } },
+          stat: { type: "string" },
+        },
+        required: ["heading"],
+      },
+    },
+  },
+  required: ["title", "sections"],
+} as const;
+
+async function authenticate(request: Request) {
+  const auth = request.headers.get("authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!token) throw new AIError("unauthorized", "Sign in to use AI.", 401);
+  const supabase = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    },
+  );
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new AIError("unauthorized", "Your session has expired.", 401);
+  return { supabase, userId: data.user.id };
+}
+
+export const Route = createFileRoute("/api/ai/generate")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        try {
+          const { supabase, userId } = await authenticate(request);
+          checkRateLimit(userId);
+
+          const json = await request.json().catch(() => null);
+          const parsed = BodySchema.safeParse(json);
+          if (!parsed.success) throw new AIError("invalid_input", "Invalid request.", 400);
+          const body = parsed.data;
+
+          const provider = getAIProvider();
+          const result = await dispatch(body, supabase, provider);
+          return Response.json(result);
+        } catch (err) {
+          const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.");
+          safeLog("generate", { error: String(err) });
+          return new Response(
+            JSON.stringify({ error: { code: e.code, message: e.message } }),
+            { status: e.status, headers: { "content-type": "application/json" } },
+          );
+        }
+      },
+    },
+  },
+});
+
+type Body = z.infer<typeof BodySchema>;
+
+async function dispatch(
+  body: Body,
+  supabase: import("@supabase/supabase-js").SupabaseClient,
+  provider: ReturnType<typeof getAIProvider>,
+) {
+  const atts = "attachments" in body
+    ? await fetchAttachments(supabase, body.attachments)
+    : [];
+
+  const userMessages = (text: string): AIMessage[] => [{ role: "user", content: text, attachments: atts }];
+  const runText = async (system: string, text: string) =>
+    provider.generate({ messages: userMessages(text), system });
+  const runJson = async (system: string, text: string, schema: Record<string, unknown>) =>
+    (await provider.json<Record<string, unknown>>({ messages: userMessages(text), system, schema })) ?? {};
+
+  switch (body.kind) {
+    case "notes": {
+      const prompt = `Format: ${body.format}\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
+      return { format: body.format, content: await runText(PROMPTS.notes, prompt) };
+    }
+    case "quiz": {
+      const prompt = `Create ${body.count} ${body.type} questions, difficulty ${body.difficulty}.\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
+      return runJson(PROMPTS.quiz, prompt, QuizSchema);
+    }
+    case "mock": {
+      const prompt = `Exam: ${body.exam}\nDuration: ${body.durationMinutes} min\nQuestions: ${body.totalQuestions}\nTopic emphasis: ${body.topic ?? "all"}`;
+      return runJson(PROMPTS.mock, prompt, QuizSchema);
+    }
+    case "flashcards": {
+      const prompt = `Create ${body.count} flashcards.\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
+      return runJson(PROMPTS.flashcards, prompt, FlashSchema);
+    }
+    case "planner": {
+      const prompt = `Goal: ${body.goal}\nWindow: ${body.days} days\nDaily capacity: ${body.hoursPerDay} hours\nContext: ${body.prompt ?? ""}`;
+      return runJson(PROMPTS.planner, prompt, PlannerSchema);
+    }
+    case "mindmap": {
+      const prompt = `Topic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
+      return runJson(PROMPTS.mindmap, prompt, MindSchema);
+    }
+    case "infographic": {
+      const prompt = `Topic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
+      return runJson(PROMPTS.infographic, prompt, InfoSchema);
+    }
+    case "doubt": {
+      return { mode: body.mode, content: await runText(PROMPTS.doubt(body.mode), body.question) };
+    }
+    default: {
+      // Plain text prompts keyed by name.
+      const system = PROMPTS[body.kind] as string;
+      return { content: await runText(system, body.context) };
+    }
+  }
+}
