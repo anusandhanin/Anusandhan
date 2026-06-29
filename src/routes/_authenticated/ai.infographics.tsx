@@ -610,7 +610,7 @@ function Generator({ folders, onCancel, onCreate }: any) {
         let idx = 0;
         for (const b of g.blocks) {
           if (b.kind === "text" && idx < lines.length) {
-            (b as any).text = lines[idx++];
+            b.content = lines[idx++];
           }
         }
       }
