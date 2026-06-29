@@ -169,7 +169,33 @@ function RecoveryPanel({ report, onRetryTest }: { report: RecoveryReport; onRetr
 
 function WrongCard({ idx, w }: { idx: number; w: WrongQuestion }) {
   const [open, setOpen] = useState(false);
-  const placeholder = (label: string) => () => toast.info(`${label} — placeholder. GPT-5.5 will generate this.`);
+  const aiAction = (label: string) => async () => {
+    const tId = toast.loading(`${label}…`);
+    try {
+      const { explainQuestion, solveDoubt } = await import("@/lib/ai.functions");
+      let res: any;
+      if (label === "Explain Simply" || label === "Step-by-Step" || label === "Hint" || label === "Teacher Mode") {
+        res = await explainQuestion({ data: {
+          question: w.question.prompt,
+          studentAnswer: String(w.studentAnswer ?? ""),
+          correctAnswer: String(w.correctAnswer ?? ""),
+          style: label === "Explain Simply" ? "simple" : label === "Hint" ? "hint" : label === "Teacher Mode" ? "teacher" : "step",
+        } });
+      } else {
+        res = await solveDoubt({ data: {
+          question: `[${label}] ${w.question.prompt}\n\nCorrect: ${w.correctAnswer}\nMy answer: ${w.studentAnswer ?? "skipped"}`,
+          mode: "step",
+        } });
+      }
+      toast.dismiss(tId);
+      toast.message(label, { description: String(res?.content ?? "").slice(0, 240) });
+    } catch (e: any) {
+      toast.dismiss(tId);
+      toast.error(e?.message || `Failed: ${label}`);
+    }
+  };
+  const placeholder = aiAction;
+
 
   return (
     <div className="rounded-2xl border border-border overflow-hidden">
