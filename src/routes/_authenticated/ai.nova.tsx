@@ -234,6 +234,8 @@ function NovaTutor() {
       setStreamingText("");
       let acc = "";
       let lastError: { code: string; message: string } | null = null;
+      const setErr = (e: { code: string; message: string }) => { lastError = e; };
+
       const { streamChat } = await import("@/lib/ai-client");
       await streamChat(
         {
