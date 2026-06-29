@@ -365,14 +365,14 @@ function InfographicsStudio() {
           onNew={() => setView("generator")}
           onOpen={openEditor}
           onUpdate={update}
-          onDuplicate={(id) => {
+          onDuplicate={(id: string) => {
             const src = items.find((i) => i.id === id);
             if (!src) return;
             const copy = { ...src, id: uid(), title: src.title + " (copy)", createdAt: Date.now(), updatedAt: Date.now() };
             setItems((a) => [copy, ...a]);
             toast.success("Duplicated");
           }}
-          onDelete={(id) => {
+          onDelete={(id: string) => {
             setItems((a) => a.filter((i) => i.id !== id));
             toast.success("Deleted");
           }}
@@ -382,7 +382,7 @@ function InfographicsStudio() {
         <Generator
           folders={folders}
           onCancel={() => setView("library")}
-          onCreate={(g) => {
+          onCreate={(g: Infographic) => {
             setItems((a) => [g, ...a]);
             setEditingId(g.id);
             setView("editor");

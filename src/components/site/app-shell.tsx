@@ -26,6 +26,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
       { to: "/ai/quiz-studio", label: "AI Quiz Studio", icon: Wand2, badge: "New" },
       { to: "/ai/flashcards-studio", label: "AI Flashcards Studio", icon: Layers, badge: "New" },
       { to: "/ai/mind-maps", label: "AI Mind Maps Studio", icon: Network, badge: "New" },
+      { to: "/ai/infographics", label: "AI Infographics Studio", icon: ImageIcon, badge: "New" },
       { to: "/ai/tutor", label: "AI Tutor (legacy)", icon: Sparkles },
       { to: "/ai/quiz-generator", label: "Quiz Generator (legacy)", icon: Wand2 },
       { to: "/ai/study-planner", label: "Study Planner", icon: CalendarRange, badge: "New" },
