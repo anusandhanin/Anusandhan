@@ -47,6 +47,226 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_flashcard_decks: {
+        Row: {
+          created_at: string
+          description: string | null
+          favorite: boolean
+          folder_id: string | null
+          id: string
+          pinned: boolean
+          review_count: number
+          settings: Json
+          source_meta: Json
+          source_type: string
+          subject: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          favorite?: boolean
+          folder_id?: string | null
+          id?: string
+          pinned?: boolean
+          review_count?: number
+          settings?: Json
+          source_meta?: Json
+          source_type?: string
+          subject?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          favorite?: boolean
+          folder_id?: string | null
+          id?: string
+          pinned?: boolean
+          review_count?: number
+          settings?: Json
+          source_meta?: Json
+          source_type?: string
+          subject?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_flashcard_decks_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "ai_flashcard_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_flashcard_folders: {
+        Row: {
+          color: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_flashcard_reviews: {
+        Row: {
+          card_id: string
+          correct_count: number
+          created_at: string
+          deck_id: string
+          ease: number
+          id: string
+          incorrect_count: number
+          interval_days: number
+          last_rating: string | null
+          last_reviewed_at: string | null
+          level: string
+          next_review_at: string | null
+          repetitions: number
+          status: string
+          time_spent_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          card_id: string
+          correct_count?: number
+          created_at?: string
+          deck_id: string
+          ease?: number
+          id?: string
+          incorrect_count?: number
+          interval_days?: number
+          last_rating?: string | null
+          last_reviewed_at?: string | null
+          level?: string
+          next_review_at?: string | null
+          repetitions?: number
+          status?: string
+          time_spent_seconds?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          card_id?: string
+          correct_count?: number
+          created_at?: string
+          deck_id?: string
+          ease?: number
+          id?: string
+          incorrect_count?: number
+          interval_days?: number
+          last_rating?: string | null
+          last_reviewed_at?: string | null
+          level?: string
+          next_review_at?: string | null
+          repetitions?: number
+          status?: string
+          time_spent_seconds?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_flashcard_reviews_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "ai_flashcards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_flashcard_reviews_deck_id_fkey"
+            columns: ["deck_id"]
+            isOneToOne: false
+            referencedRelation: "ai_flashcard_decks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_flashcards: {
+        Row: {
+          back: string
+          card_type: string
+          created_at: string
+          deck_id: string
+          difficulty: string
+          formula: string | null
+          front: string
+          hint: string | null
+          id: string
+          image_url: string | null
+          sort_order: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          back: string
+          card_type?: string
+          created_at?: string
+          deck_id: string
+          difficulty?: string
+          formula?: string | null
+          front: string
+          hint?: string | null
+          id?: string
+          image_url?: string | null
+          sort_order?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          back?: string
+          card_type?: string
+          created_at?: string
+          deck_id?: string
+          difficulty?: string
+          formula?: string | null
+          front?: string
+          hint?: string | null
+          id?: string
+          image_url?: string | null
+          sort_order?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_flashcards_deck_id_fkey"
+            columns: ["deck_id"]
+            isOneToOne: false
+            referencedRelation: "ai_flashcard_decks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_generated_quizzes: {
         Row: {
           attachments: Json
