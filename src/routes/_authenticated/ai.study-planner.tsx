@@ -1013,14 +1013,14 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
       </div>
 
       {tab === "calendar" && (
-        <CalendarView view={calView} setView={setCalView} cursor={cursor} setCursor={setCursor} items={enrichedItems} onToggle={(it) => toggleDone.mutate(it)} />
+        <CalendarView view={calView} setView={setCalView} cursor={cursor} setCursor={setCursor} items={enrichedItems} onToggle={(it: any) => toggleDone.mutate(it)} />
       )}
       {tab === "tasks" && (
         <TasksView items={enrichedItems} planId={planId} search={taskSearch} setSearch={setTaskSearch} filter={taskFilter} setFilter={setTaskFilter} sort={taskSort} setSort={setTaskSort}
-          onToggle={(it) => toggleDone.mutate(it)} onDelete={(id) => deleteItem.mutate(id)}
-          onUpdate={(id, patch) => updateItem.mutate({ id, patch })}
-          onAdd={(it) => addItem.mutate(it)}
-          onDuplicate={(it) => addItem.mutate({ scheduled_date: it.scheduled_date, title: `${it.title} (copy)`, description: it.description, item_type: it.item_type, duration_minutes: it.duration_minutes, completed: false })} />
+          onToggle={(it: any) => toggleDone.mutate(it)} onDelete={(id: string) => deleteItem.mutate(id)}
+          onUpdate={(id: string, patch: any) => updateItem.mutate({ id, patch })}
+          onAdd={(it: any) => addItem.mutate(it)}
+          onDuplicate={(it: any) => addItem.mutate({ scheduled_date: it.scheduled_date, title: `${it.title} (copy)`, description: it.description, item_type: it.item_type, duration_minutes: it.duration_minutes, completed: false })} />
       )}
       {tab === "analytics" && <AnalyticsView items={enrichedItems} meta={meta} />}
     </div>
