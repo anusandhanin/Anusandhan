@@ -32,6 +32,15 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <button
+            onClick={() => search.setOpen(true)}
+            aria-label="Search"
+            className="flex items-center gap-2 px-3 h-9 rounded-full bg-muted/60 hover:bg-muted text-xs text-muted-foreground transition"
+          >
+            <Search className="size-4" />
+            <span className="hidden sm:inline">Search</span>
+            <kbd className="hidden md:inline text-[10px] px-1 py-0.5 bg-background rounded font-mono">⌘K</kbd>
+          </button>
+          <button
             onClick={toggle}
             aria-label="Toggle theme"
             className="size-9 grid place-items-center rounded-full hover:bg-muted transition"
