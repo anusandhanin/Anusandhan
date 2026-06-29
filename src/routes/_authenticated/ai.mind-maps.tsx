@@ -295,11 +295,11 @@ function MindMapsStudio() {
           query={query} setQuery={setQuery}
           sort={sort} setSort={setSort}
           showArchived={showArchived} setShowArchived={setShowArchived}
-          onOpen={(id) => { setActiveId(id); setView("editor"); updateMap(id, { views: (maps.find(m => m.id === id)?.views ?? 0) + 1 }); }}
+          onOpen={(id: string) => { setActiveId(id); setView("editor"); updateMap(id, { views: (maps.find(m => m.id === id)?.views ?? 0) + 1 }); }}
           onCreate={() => setView("create")}
           updateMap={updateMap} deleteMap={deleteMap} duplicateMap={duplicateMap}
-          onAddFolder={(name) => setFolders((f) => [...f, { id: uid(), name }])}
-          onDeleteFolder={(id) => { setFolders((f) => f.filter(x => x.id !== id)); setMaps(m => m.map(x => x.folderId === id ? { ...x, folderId: null } : x)); }}
+          onAddFolder={(name: string) => setFolders((f) => [...f, { id: uid(), name }])}
+          onDeleteFolder={(id: string) => { setFolders((f) => f.filter(x => x.id !== id)); setMaps(m => m.map(x => x.folderId === id ? { ...x, folderId: null } : x)); }}
         />
       )}
       {view === "create" && (
