@@ -132,7 +132,7 @@ export const generateQuiz = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => QuizInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Create ${data.count} ${data.type} questions, difficulty ${data.difficulty}.\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, PROMPTS.quiz, prompt, QuizSchema, data.attachments);
+    return runJson(context, await promptFor("quiz"), prompt, QuizSchema, data.attachments);
   });
 
 // ---- AI Mock Test -----------------------------------------------------------
@@ -146,7 +146,7 @@ export const generateMockTest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => MockInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Exam: ${data.exam}\nDuration: ${data.durationMinutes} min\nQuestions: ${data.totalQuestions}\nTopic emphasis: ${data.topic ?? "all"}`;
-    return runJson(context, PROMPTS.mock, prompt, QuizSchema, data.attachments);
+    return runJson(context, await promptFor("mock"), prompt, QuizSchema, data.attachments);
   });
 
 // ---- AI Flashcards ----------------------------------------------------------
@@ -173,7 +173,7 @@ export const generateFlashcards = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => FlashInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Create ${data.count} flashcards.\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, PROMPTS.flashcards, prompt, FlashSchema, data.attachments);
+    return runJson(context, await promptFor("flashcards"), prompt, FlashSchema, data.attachments);
   });
 
 // ---- Study Planner ----------------------------------------------------------
@@ -217,7 +217,7 @@ export const generateStudyPlan = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PlannerInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Goal: ${data.goal}\nWindow: ${data.days} days\nDaily capacity: ${data.hoursPerDay} hours\nContext: ${data.prompt ?? ""}`;
-    return runJson(context, PROMPTS.planner, prompt, PlannerSchema, data.attachments);
+    return runJson(context, await promptFor("planner"), prompt, PlannerSchema, data.attachments);
   });
 
 // ---- Mind Map ---------------------------------------------------------------
@@ -245,7 +245,7 @@ export const generateMindMap = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => MindInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Topic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, PROMPTS.mindmap, prompt, MindSchema, data.attachments);
+    return runJson(context, await promptFor("mindmap"), prompt, MindSchema, data.attachments);
   });
 
 // ---- Infographic ------------------------------------------------------------
@@ -274,7 +274,7 @@ export const generateInfographic = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => BaseInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Topic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, PROMPTS.infographic, prompt, InfoSchema, data.attachments);
+    return runJson(context, await promptFor("infographic"), prompt, InfoSchema, data.attachments);
   });
 
 // ---- Doubt / Homework Solver (one-shot variant) -----------------------------
@@ -306,5 +306,5 @@ export const detectWeakTopics = plain(PROMPTS.weakness);
 export const recommendStudy = plain(PROMPTS.recommend);
 export const generateRevisionPack = plain(PROMPTS.revisionPack);
 export const explainQuestion = plain(PROMPTS.explain);
-export const analyzeMockAttempt = plain(PROMPTS.mockAnalysis);
+export const analyzeMockAttempt = plain(await promptFor("mock")Analysis);
 export const universalSearchSummarize = plain(PROMPTS.search);
