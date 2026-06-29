@@ -11,10 +11,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { runJson, runText, PROMPTS } from "@/lib/ai-runtime.server";
 
-// Defer-loaded server runtime. Calling this anywhere outside a handler body
-// will fail in the client bundle, by design.
-const loadRuntime = () => import("@/lib/ai-runtime.server");
 
 // ---- shared schemas ----------------------------------------------------------
 const AttachmentSchema = z.object({
