@@ -286,25 +286,26 @@ export const solveDoubt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => DoubtInput.parse(d))
   .handler(async ({ data, context }) => {
-    const text = await runText(context, PROMPTS.doubt(data.mode), data.question, data.attachments);
+    const text = await runText(context, (await promptFor("doubt"))(data.mode), data.question, data.attachments);
     return { mode: data.mode, content: text };
   });
 
 // ---- Mentor / Recovery / Weakness / Recommend / Revision / Explain ---------
 const TextInput = z.object({ context: z.string().min(1).max(20_000) });
-function plain(system: string) {
+function plain(key: Exclude<keyof PromptsT, "doubt">) {
   return createServerFn({ method: "POST" })
     .middleware([requireSupabaseAuth])
     .inputValidator((d: unknown) => TextInput.parse(d))
     .handler(async ({ data, context }) => ({
-      content: await runText(context, system, data.context),
+      content: await runText(context, await promptFor(key) as string, data.context),
     }));
 }
-export const generateMentorBriefing = plain(PROMPTS.mentor);
-export const generateRecoveryPlan = plain(PROMPTS.recovery);
-export const detectWeakTopics = plain(PROMPTS.weakness);
-export const recommendStudy = plain(PROMPTS.recommend);
-export const generateRevisionPack = plain(PROMPTS.revisionPack);
-export const explainQuestion = plain(PROMPTS.explain);
-export const analyzeMockAttempt = plain(await promptFor("mock")Analysis);
-export const universalSearchSummarize = plain(PROMPTS.search);
+export const generateMentorBriefing = plain("mentor");
+export const generateRecoveryPlan = plain("recovery");
+export const detectWeakTopics = plain("weakness");
+export const recommendStudy = plain("recommend");
+export const generateRevisionPack = plain("revisionPack");
+export const explainQuestion = plain("explain");
+export const analyzeMockAttempt = plain("mockAnalysis");
+export const universalSearchSummarize = plain("search");
+
