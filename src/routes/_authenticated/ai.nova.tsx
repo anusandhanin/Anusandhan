@@ -229,17 +229,44 @@ function NovaTutor() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["nova-sessions"] }),
   });
 
-  const placeholderReply = (content: string, hasFiles: boolean) =>
-    `Hello! I'm **Raman**, your AI learning companion ✨\n\n> ${content.slice(0, 140)}${content.length > 140 ? "…" : ""}\n\nI'm currently in **preview mode**. Once connected to an AI model, I'll:\n\n- Explain concepts step-by-step with patience\n- Show **worked examples** with proper formulas like $E = mc^2$ or block math:\n\n$$\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}$$\n\n- Render tables:\n\n| Topic | Difficulty | Hours |\n|-------|-----------|------|\n| Algebra | Easy | 2 |\n| Calculus | Hard | 6 |\n\n- Syntax-highlight code:\n\n\`\`\`js\nfunction greet(name) {\n  return \`Hello, \${name}!\`;\n}\n\`\`\`\n${hasFiles ? "\n- Read and summarize your **uploaded notes or PDFs**\n" : ""}\nYour conversation is saved automatically.`;
-
-  const streamReply = useCallback(async (full: string) => {
-    setStreamingText("");
-    const chunks = full.match(/.{1,4}/gs) ?? [full];
-    for (const c of chunks) {
-      await new Promise((r) => setTimeout(r, 10));
-      setStreamingText((p) => p + c);
-    }
-  }, []);
+  const runAIStream = useCallback(
+    async (history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[]) => {
+      setStreamingText("");
+      let acc = "";
+      let lastError: { code: string; message: string } | null = null;
+      const { streamChat } = await import("@/lib/ai-client");
+      await streamChat(
+        {
+          surface: "tutor",
+          messages: history.map((m) => ({
+            role: m.role,
+            content: m.content,
+            attachments: (m.attachments ?? []).map((a) => ({
+              bucket: "tutor-uploads",
+              path: a.path,
+              name: a.name,
+              mimeType: a.type,
+            })),
+          })),
+        },
+        {
+          onDelta: (t) => {
+            acc += t;
+            setStreamingText(acc);
+          },
+          onError: (e) => {
+            lastError = e;
+          },
+        },
+      );
+      if (lastError && !acc) {
+        toast.error(lastError.message);
+        return null;
+      }
+      return acc;
+    },
+    [],
+  );
 
   const send = useMutation({
     mutationFn: async ({ content, attachments }: { content: string; attachments: Attachment[] }) => {
@@ -261,14 +288,23 @@ function NovaTutor() {
         attachments: attachments as never,
       });
       qc.invalidateQueries({ queryKey: ["nova-messages", sid] });
-      const reply = placeholderReply(content, attachments.length > 0);
-      await streamReply(reply);
-      await supabase.from("ai_tutor_messages").insert({
-        session_id: sid!,
-        user_id: user!.id,
-        role: "assistant",
-        content: reply,
-      });
+      const history = [
+        ...messages.map((m) => ({
+          role: m.role as "user" | "assistant",
+          content: m.content,
+          attachments: (m.attachments ?? undefined) as Attachment[] | undefined,
+        })),
+        { role: "user" as const, content, attachments },
+      ];
+      const reply = await runAIStream(history);
+      if (reply) {
+        await supabase.from("ai_tutor_messages").insert({
+          session_id: sid!,
+          user_id: user!.id,
+          role: "assistant",
+          content: reply,
+        });
+      }
       await supabase.from("ai_tutor_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sid!);
       setStreamingText("");
     },
@@ -283,22 +319,27 @@ function NovaTutor() {
   const regenerate = useMutation({
     mutationFn: async (msg: Msg) => {
       const idx = messages.findIndex((m) => m.id === msg.id);
-      const prevUser = [...messages.slice(0, idx)].reverse().find((m) => m.role === "user");
-      const base = prevUser?.content ?? "Continue.";
+      const history = messages.slice(0, idx).map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+        attachments: (m.attachments ?? undefined) as Attachment[] | undefined,
+      }));
       await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
-      const reply = placeholderReply(base, false);
-      await streamReply(reply);
-      await supabase.from("ai_tutor_messages").insert({
-        session_id: activeId!,
-        user_id: user!.id,
-        role: "assistant",
-        content: reply,
-      });
+      const reply = await runAIStream(history);
+      if (reply) {
+        await supabase.from("ai_tutor_messages").insert({
+          session_id: activeId!,
+          user_id: user!.id,
+          role: "assistant",
+          content: reply,
+        });
+      }
       setStreamingText("");
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["nova-messages", activeId] }),
   });
+
 
   const uploadFiles = async (files: File[]) => {
     if (!user) return;
