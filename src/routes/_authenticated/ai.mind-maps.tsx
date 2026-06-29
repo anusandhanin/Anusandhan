@@ -835,8 +835,8 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
         {showInspector && (
           <Inspector
             node={selected} themeColors={themeObj.colors}
-            onPatch={(p) => selected && setField(selected.id, p)}
-            onToggle={(f) => selected && toggleField(selected.id, f)}
+            onPatch={(p: Partial<MindNode>) => selected && setField(selected.id, p)}
+            onToggle={(f: keyof MindNode) => selected && toggleField(selected.id, f)}
             onAddChild={() => selected && addChild(selected.id)}
             onDuplicate={() => selected && duplicateN(selected.id)}
             onDelete={() => selected && deleteN(selected.id)}
