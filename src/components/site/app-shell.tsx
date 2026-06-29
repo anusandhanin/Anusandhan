@@ -2,7 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
   Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
-  GraduationCap, BarChart3,
+  GraduationCap, BarChart3, Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
@@ -39,6 +39,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   {
     label: "Progress",
     items: [
+      { to: "/compete", label: "Competitive Hub", icon: Swords, badge: "New" },
       { to: "/analytics", label: "Performance Analytics", icon: BarChart3, badge: "New" },
       { to: "/gamification", label: "XP & Rewards", icon: Sparkles, badge: "New" },
       { to: "/challenges", label: "Daily Challenges", icon: Flame },
