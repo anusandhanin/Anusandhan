@@ -85,5 +85,7 @@ export function SiteHeader() {
         </div>
       )}
     </nav>
+    <UniversalSearch open={search.open} onClose={() => search.setOpen(false)} />
+    </>
   );
 }
