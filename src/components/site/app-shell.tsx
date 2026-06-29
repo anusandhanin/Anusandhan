@@ -36,6 +36,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   {
     label: "Progress",
     items: [
+      { to: "/gamification", label: "XP & Rewards", icon: Sparkles, badge: "New" },
       { to: "/challenges", label: "Daily Challenges", icon: Flame },
       { to: "/achievements", label: "Achievements", icon: Medal },
       { to: "/badges", label: "Badges & XP", icon: Award },
