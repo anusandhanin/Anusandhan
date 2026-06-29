@@ -337,7 +337,7 @@ function FlashcardsStudio() {
               onStudy={() => { setActiveDeckId(deck.id); setView("study"); }}
               onPin={() => updateDeck.mutate({ id: deck.id, patch: { pinned: !deck.pinned } })}
               onFavorite={() => updateDeck.mutate({ id: deck.id, patch: { favorite: !deck.favorite } })}
-              onRename={(t) => updateDeck.mutate({ id: deck.id, patch: { title: t } })}
+              onRename={(t: string) => updateDeck.mutate({ id: deck.id, patch: { title: t } })}
               onDuplicate={() => duplicateDeck.mutate(deck.id)}
               onDelete={() => { if (confirm(`Delete "${deck.title}"?`)) deleteDeck.mutate(deck.id); }}
             />
