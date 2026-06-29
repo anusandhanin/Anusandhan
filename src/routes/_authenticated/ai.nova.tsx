@@ -257,14 +257,15 @@ function NovaTutor() {
             setStreamingText(acc);
           },
           onError: (e) => {
-            lastError = e;
+            errBox.current = e;
           },
         },
       );
-      if (lastError && !acc) {
-        toast.error(lastError.message);
+      if (errBox.current && !acc) {
+        toast.error(errBox.current.message);
         return null;
       }
+
       return acc;
     },
     [],
