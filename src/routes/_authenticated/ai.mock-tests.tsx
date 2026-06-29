@@ -737,7 +737,8 @@ function Creator({
           if (Array.isArray(aq.options) && q.type === "mcq_single") {
             q.options = aq.options.map((o: string) => String(o));
             const ci = Number.isInteger(aq.correctIndex) ? aq.correctIndex : 0;
-            q.answer = q.options[ci] ?? q.options[0];
+            q.answer = q.options![ci] ?? q.options![0];
+
           }
         }
       }
