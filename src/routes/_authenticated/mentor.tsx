@@ -298,6 +298,19 @@ function RecoveryView() {
 function RevisionPackView() {
   const [topic, setTopic] = useState("Organic Chemistry");
   const pack = useMemo(() => oneClickRevisionPack(topic), [topic]);
+  const [aiText, setAiText] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const onGenerate = async () => {
+    setBusy(true); setAiText("");
+    try {
+      const { generateRevisionPack } = await import("@/lib/ai.functions");
+      const res: any = await generateRevisionPack({ data: { topic } });
+      setAiText(String(res?.content ?? ""));
+    } catch (e: any) {
+      const { toast } = await import("sonner");
+      toast.error(e?.message || "Failed to generate pack");
+    } finally { setBusy(false); }
+  };
   return (
     <div className="space-y-6 animate-fade-in">
       <GlassCard className="p-6 bg-gradient-to-br from-amber-50 to-orange-50">
@@ -314,10 +327,13 @@ function RevisionPackView() {
             className="px-4 py-2 rounded-xl border border-border bg-card text-sm flex-1 min-w-[200px]"
             placeholder="Enter chapter or topic"
           />
-          <button className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-semibold shadow-md hover:shadow-lg transition">
-            Generate Pack
+          <button onClick={onGenerate} disabled={busy} className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-semibold shadow-md hover:shadow-lg transition disabled:opacity-60">
+            {busy ? "Generating…" : "Generate Pack"}
           </button>
         </div>
+        {aiText && (
+          <div className="mt-4 p-3 rounded-xl bg-white/70 border border-orange-200 text-sm whitespace-pre-wrap max-h-72 overflow-auto">{aiText}</div>
+        )}
       </GlassCard>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -334,6 +350,7 @@ function RevisionPackView() {
     </div>
   );
 }
+
 
 function ReplayView() {
   const r = useMemo(() => buildExamReplay(), []);
