@@ -1,0 +1,988 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import jsPDF from "jspdf";
+import {
+  Sparkles, Layers, Plus, Search, Pin, PinOff, Trash2, Copy, Pencil, Star,
+  Folder, FolderPlus, Upload, X, FileText, FileImage, FileType2, Wand2,
+  ChevronLeft, ChevronRight, Shuffle, Play, Pause, Maximize2, Minimize2,
+  RotateCw, ThumbsUp, ThumbsDown, HelpCircle, Download, Printer, FileDown,
+  Brain, Flame, Target, Clock, TrendingUp, Award, Loader2, ArrowLeft,
+  CheckCircle2, BookOpen, Hash, Image as ImageIcon, Calculator, ToggleLeft,
+  Type, FileQuestion, Filter, ArrowUpDown, Menu,
+} from "lucide-react";
+import { AppShell } from "@/components/site/app-shell";
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
+  head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
+  component: FlashcardsStudio,
+});
+
+// ---------------- Types ----------------
+type CardType = "definition" | "qa" | "fill" | "formula" | "image" | "tf" | "oneword";
+type SourceType = "topic" | "notes" | "pdf" | "image" | "quiz";
+type View = "library" | "create" | "study" | "stats";
+
+const CARD_TYPES: { id: CardType; label: string; icon: any; desc: string }[] = [
+  { id: "definition", label: "Definition", icon: BookOpen, desc: "Term → meaning" },
+  { id: "qa", label: "Q & A", icon: HelpCircle, desc: "Question → answer" },
+  { id: "fill", label: "Fill in the Blank", icon: Type, desc: "Complete the sentence" },
+  { id: "formula", label: "Formula", icon: Calculator, desc: "Equations & rules" },
+  { id: "image", label: "Image Card", icon: ImageIcon, desc: "Visual recall (placeholder)" },
+  { id: "tf", label: "True / False", icon: ToggleLeft, desc: "Quick judgement" },
+  { id: "oneword", label: "One-Word Recall", icon: Hash, desc: "Single-word answer" },
+];
+
+const SOURCES: { id: SourceType; label: string; icon: any; desc: string }[] = [
+  { id: "topic", label: "Topic", icon: Sparkles, desc: "Just type a subject" },
+  { id: "notes", label: "AI Notes", icon: FileText, desc: "Reuse your saved notes" },
+  { id: "pdf", label: "PDF Upload", icon: FileType2, desc: "Documents up to 20MB" },
+  { id: "image", label: "Image Upload", icon: FileImage, desc: "Snap a page or board" },
+  { id: "quiz", label: "Quiz Results", icon: FileQuestion, desc: "Cards from your attempts" },
+];
+
+const ACCEPTED = ".pdf,.jpg,.jpeg,.png,.webp";
+
+function fileIcon(name: string) {
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  if (["jpg", "jpeg", "png", "webp"].includes(ext)) return FileImage;
+  if (ext === "pdf") return FileType2;
+  return FileText;
+}
+
+// ---------------- Placeholder generator ----------------
+function makePlaceholderCards(opts: {
+  topic: string; count: number; types: CardType[];
+}): { card_type: CardType; front: string; back: string; hint?: string; formula?: string }[] {
+  const { topic, count, types } = opts;
+  const t = topic || "the topic";
+  const pool: Record<CardType, { front: string; back: string; hint?: string; formula?: string }[]> = {
+    definition: [
+      { front: `Define: ${t}`, back: `${t} is a foundational concept covered in this deck.`, hint: "Think of the textbook definition." },
+      { front: `What does "${t}" mean?`, back: `A concise explanation of ${t} in context.` },
+    ],
+    qa: [
+      { front: `What is the most important property of ${t}?`, back: `The defining property of ${t} explained.` },
+      { front: `Why is ${t} significant?`, back: `${t} matters because it underpins related ideas.` },
+    ],
+    fill: [
+      { front: `${t} is primarily used for ______.`, back: `Solving relevant problems in the subject.` },
+      { front: `The opposite of ${t} is ______.`, back: `Its conceptual counterpart.` },
+    ],
+    formula: [
+      { front: `Key formula for ${t}`, back: `E = mc²`, formula: "E = mc^2" },
+      { front: `Standard equation for ${t}`, back: `a² + b² = c²`, formula: "a^2 + b^2 = c^2" },
+    ],
+    image: [
+      { front: `Identify the diagram of ${t}`, back: `The labelled illustration of ${t}.` },
+    ],
+    tf: [
+      { front: `True or False: ${t} is universally constant.`, back: `False — it depends on context.` },
+      { front: `True or False: ${t} appears in standard syllabi.`, back: `True.` },
+    ],
+    oneword: [
+      { front: `One word that best describes ${t}?`, back: `Essential.` },
+      { front: `Synonym for ${t}?`, back: `Core.` },
+    ],
+  };
+  const out: any[] = [];
+  for (let i = 0; i < count; i++) {
+    const ct = types[i % types.length];
+    const sample = pool[ct][i % pool[ct].length];
+    out.push({ card_type: ct, ...sample, front: `${sample.front}`, back: `${sample.back}` });
+  }
+  return out;
+}
+
+// ---------------- Component ----------------
+function FlashcardsStudio() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [view, setView] = useState<View>("library");
+  const [activeDeckId, setActiveDeckId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "reviewed" | "alpha">("newest");
+  const [filterSubject, setFilterSubject] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Decks
+  const { data: decks = [], isLoading: decksLoading } = useQuery({
+    queryKey: ["fc-decks", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ai_flashcard_decks").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: folders = [] } = useQuery({
+    queryKey: ["fc-folders", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ai_flashcard_folders").select("*").order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["fc-reviews", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ai_flashcard_reviews").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const filteredDecks = useMemo(() => {
+    let list = [...decks];
+    if (search) list = list.filter((d: any) => d.title?.toLowerCase().includes(search.toLowerCase()));
+    if (filterSubject) list = list.filter((d: any) => d.subject === filterSubject);
+    list.sort((a: any, b: any) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      switch (sortBy) {
+        case "oldest": return +new Date(a.created_at) - +new Date(b.created_at);
+        case "alpha": return (a.title || "").localeCompare(b.title || "");
+        case "reviewed": return (b.review_count || 0) - (a.review_count || 0);
+        default: return +new Date(b.created_at) - +new Date(a.created_at);
+      }
+    });
+    return list;
+  }, [decks, search, filterSubject, sortBy]);
+
+  const subjects = useMemo(() => Array.from(new Set(decks.map((d: any) => d.subject).filter(Boolean))), [decks]);
+
+  // ----- Dashboard stats -----
+  const stats = useMemo(() => {
+    const totalCards = reviews.length;
+    const mastered = reviews.filter((r: any) => r.level === "mastered").length;
+    const totalReviews = reviews.reduce((s: number, r: any) => s + (r.correct_count + r.incorrect_count), 0);
+    const correct = reviews.reduce((s: number, r: any) => s + (r.correct_count || 0), 0);
+    const accuracy = totalReviews ? Math.round((correct / totalReviews) * 100) : 0;
+    const totalTime = reviews.reduce((s: number, r: any) => s + (r.time_spent_seconds || 0), 0);
+    const avgTime = totalReviews ? Math.round(totalTime / totalReviews) : 0;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 7);
+    const dailyReviews = reviews.filter((r: any) => r.last_reviewed_at && new Date(r.last_reviewed_at) >= today).length;
+    const weeklyReviews = reviews.filter((r: any) => r.last_reviewed_at && new Date(r.last_reviewed_at) >= weekAgo).length;
+    return { totalCards, decks: decks.length, mastered, dailyReviews, weeklyReviews, accuracy, avgTime };
+  }, [reviews, decks]);
+
+  // ----- Mutations -----
+  const updateDeck = useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: any }) => {
+      const { error } = await supabase.from("ai_flashcard_decks").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["fc-decks"] }),
+  });
+
+  const deleteDeck = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("ai_flashcard_decks").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Deck deleted");
+      qc.invalidateQueries({ queryKey: ["fc-decks"] });
+    },
+  });
+
+  const duplicateDeck = useMutation({
+    mutationFn: async (id: string) => {
+      if (!user) return;
+      const src = decks.find((d: any) => d.id === id);
+      if (!src) return;
+      const { data: newDeck, error } = await supabase.from("ai_flashcard_decks").insert({
+        user_id: user.id, title: `${src.title} (Copy)`, description: src.description,
+        source_type: src.source_type, subject: src.subject, settings: src.settings,
+      }).select().single();
+      if (error) throw error;
+      const { data: srcCards } = await supabase.from("ai_flashcards").select("*").eq("deck_id", id);
+      if (srcCards && srcCards.length) {
+        const copy = srcCards.map((c: any) => ({
+          user_id: user.id, deck_id: newDeck.id, card_type: c.card_type, front: c.front,
+          back: c.back, hint: c.hint, image_url: c.image_url, formula: c.formula,
+          difficulty: c.difficulty, sort_order: c.sort_order,
+        }));
+        await supabase.from("ai_flashcards").insert(copy);
+      }
+    },
+    onSuccess: () => {
+      toast.success("Deck duplicated");
+      qc.invalidateQueries({ queryKey: ["fc-decks"] });
+    },
+  });
+
+  const createFolder = useMutation({
+    mutationFn: async (name: string) => {
+      if (!user) return;
+      const { error } = await supabase.from("ai_flashcard_folders").insert({ user_id: user.id, name });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Folder created");
+      qc.invalidateQueries({ queryKey: ["fc-folders"] });
+    },
+  });
+
+  // ----- Render -----
+  if (view === "study" && activeDeckId) {
+    return <StudyMode deckId={activeDeckId} onExit={() => { setView("library"); setActiveDeckId(null); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-decks"] }); }} />;
+  }
+
+  if (view === "create") {
+    return (
+      <AppShell>
+        <CreateDeckPanel
+          onCancel={() => setView("library")}
+          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); }}
+          folders={folders}
+        />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell>
+      {/* Header */}
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between mb-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="size-12 shrink-0 rounded-2xl bg-gradient-to-br from-brand to-purple-500 text-white grid place-items-center shadow-lg">
+            <Layers className="size-6" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold truncate">AI Flashcards Studio</h1>
+            <p className="text-muted-foreground text-xs sm:text-sm">Generate, study, and master with Raman's smart cards.</p>
+          </div>
+        </div>
+        <button
+          onClick={() => setView("create")}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft"
+        >
+          <Plus className="size-4" /> New Deck
+        </button>
+      </header>
+
+      {/* Stats */}
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <StatTile icon={Layers} label="Decks" value={stats.decks} tone="brand" />
+        <StatTile icon={Brain} label="Total cards" value={stats.totalCards} tone="purple" />
+        <StatTile icon={Award} label="Mastered" value={stats.mastered} tone="success" />
+        <StatTile icon={Target} label="Accuracy" value={`${stats.accuracy}%`} tone="warning" />
+        <StatTile icon={Flame} label="Today" value={stats.dailyReviews} tone="brand" />
+        <StatTile icon={TrendingUp} label="This week" value={stats.weeklyReviews} tone="purple" />
+        <StatTile icon={Clock} label="Avg / card" value={`${stats.avgTime}s`} tone="success" />
+        <StatTile icon={Sparkles} label="Streak" value={`${stats.dailyReviews > 0 ? "🔥" : "—"}`} tone="warning" />
+      </section>
+
+      {/* Toolbar */}
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2 mb-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <input
+            value={search} onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search decks…"
+            className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+          />
+        </div>
+        <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)}
+          className="px-3 py-2.5 bg-card border border-border rounded-xl text-sm">
+          <option value="">All subjects</option>
+          {subjects.map((s) => <option key={s as string} value={s as string}>{s as string}</option>)}
+        </select>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}
+          className="px-3 py-2.5 bg-card border border-border rounded-xl text-sm">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="reviewed">Most reviewed</option>
+          <option value="alpha">Alphabetical</option>
+        </select>
+        <button
+          onClick={() => {
+            const n = prompt("Folder name");
+            if (n?.trim()) createFolder.mutate(n.trim());
+          }}
+          className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-sm font-medium"
+        >
+          <FolderPlus className="size-4" /> Folder
+        </button>
+      </div>
+
+      {/* Decks grid */}
+      {decksLoading ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-44 rounded-3xl bg-muted animate-pulse" />
+          ))}
+        </div>
+      ) : filteredDecks.length === 0 ? (
+        <EmptyState onCreate={() => setView("create")} />
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredDecks.map((deck: any) => (
+            <DeckCard
+              key={deck.id}
+              deck={deck}
+              reviewsForDeck={reviews.filter((r: any) => r.deck_id === deck.id)}
+              onStudy={() => { setActiveDeckId(deck.id); setView("study"); }}
+              onPin={() => updateDeck.mutate({ id: deck.id, patch: { pinned: !deck.pinned } })}
+              onFavorite={() => updateDeck.mutate({ id: deck.id, patch: { favorite: !deck.favorite } })}
+              onRename={(t: string) => updateDeck.mutate({ id: deck.id, patch: { title: t } })}
+              onDuplicate={() => duplicateDeck.mutate(deck.id)}
+              onDelete={() => { if (confirm(`Delete "${deck.title}"?`)) deleteDeck.mutate(deck.id); }}
+            />
+          ))}
+        </div>
+      )}
+    </AppShell>
+  );
+}
+
+// ---------------- Sub-components ----------------
+function StatTile({ icon: Icon, label, value, tone }: { icon: any; label: string; value: any; tone: string }) {
+  const tones: Record<string, string> = {
+    brand: "from-brand/15 to-brand/5 text-brand",
+    purple: "from-purple-500/15 to-purple-500/5 text-purple-500",
+    success: "from-success/15 to-success/5 text-success",
+    warning: "from-warning/15 to-warning/5 text-warning",
+  };
+  return (
+    <div className={`p-4 rounded-2xl border border-border bg-gradient-to-br ${tones[tone]}`}>
+      <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider font-bold opacity-80">
+        <Icon className="size-3.5" /> {label}
+      </div>
+      <div className="font-heading text-2xl font-bold mt-1 text-foreground">{value}</div>
+    </div>
+  );
+}
+
+function EmptyState({ onCreate }: { onCreate: () => void }) {
+  return (
+    <div className="bg-card border border-dashed border-border rounded-3xl p-12 text-center">
+      <div className="size-16 mx-auto rounded-2xl bg-brand-soft text-brand grid place-items-center mb-4">
+        <Layers className="size-8" />
+      </div>
+      <h2 className="font-heading text-xl font-bold mb-2">No decks yet</h2>
+      <p className="text-muted-foreground text-sm mb-6">Generate your first AI-powered deck from a topic, your notes, or any file.</p>
+      <button onClick={onCreate}
+        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand text-brand-foreground font-semibold shadow-soft hover:opacity-90">
+        <Wand2 className="size-4" /> Generate a deck
+      </button>
+    </div>
+  );
+}
+
+function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, onDuplicate, onDelete }: any) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(deck.title);
+  const total = reviewsForDeck.length;
+  const mastered = reviewsForDeck.filter((r: any) => r.level === "mastered").length;
+  const progress = total ? Math.round((mastered / total) * 100) : 0;
+  return (
+    <article className="group p-5 bg-card border border-border rounded-3xl hover:border-brand/40 hover:shadow-soft transition flex flex-col">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          {deck.pinned && <Pin className="size-3.5 text-brand shrink-0" />}
+          {deck.favorite && <Star className="size-3.5 text-warning fill-warning shrink-0" />}
+          <span className="text-[10px] uppercase tracking-wider font-bold text-brand bg-brand-soft px-2 py-0.5 rounded-full">{deck.source_type}</span>
+        </div>
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+          <button onClick={onPin} title="Pin" className="size-7 grid place-items-center rounded-lg hover:bg-muted">
+            {deck.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+          </button>
+          <button onClick={onFavorite} title="Favorite" className="size-7 grid place-items-center rounded-lg hover:bg-muted">
+            <Star className={`size-3.5 ${deck.favorite ? "fill-warning text-warning" : ""}`} />
+          </button>
+          <button onClick={() => setEditing(true)} title="Rename" className="size-7 grid place-items-center rounded-lg hover:bg-muted">
+            <Pencil className="size-3.5" />
+          </button>
+          <button onClick={onDuplicate} title="Duplicate" className="size-7 grid place-items-center rounded-lg hover:bg-muted">
+            <Copy className="size-3.5" />
+          </button>
+          <button onClick={onDelete} title="Delete" className="size-7 grid place-items-center rounded-lg hover:bg-destructive/15 hover:text-destructive">
+            <Trash2 className="size-3.5" />
+          </button>
+        </div>
+      </div>
+      {editing ? (
+        <input
+          autoFocus value={title} onChange={(e) => setTitle(e.target.value)}
+          onBlur={() => { setEditing(false); if (title !== deck.title) onRename(title); }}
+          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+          className="font-heading text-lg font-bold bg-transparent border-b border-brand outline-none mb-2"
+        />
+      ) : (
+        <h3 className="font-heading text-lg font-bold mb-1 line-clamp-2">{deck.title}</h3>
+      )}
+      {deck.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{deck.description}</p>}
+      <div className="mt-auto pt-3 space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <span>{total} card{total === 1 ? "" : "s"}</span>
+          <span>{progress}% mastered</span>
+        </div>
+        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-brand to-purple-500 transition-all" style={{ width: `${progress}%` }} />
+        </div>
+        <button onClick={onStudy}
+          className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm">
+          <Play className="size-3.5" /> Study
+        </button>
+      </div>
+    </article>
+  );
+}
+
+// ---------------- Create Panel ----------------
+function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[] }) {
+  const { user } = useAuth();
+  const [source, setSource] = useState<SourceType>("topic");
+  const [topic, setTopic] = useState("");
+  const [subject, setSubject] = useState("");
+  const [count, setCount] = useState(10);
+  const [types, setTypes] = useState<CardType[]>(["qa", "definition"]);
+  const [folderId, setFolderId] = useState<string>("");
+  const [uploads, setUploads] = useState<File[]>([]);
+  const [notesText, setNotesText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const dropRef = useRef<HTMLDivElement>(null);
+
+  // pull AI notes & quiz attempts as source pickers
+  const { data: notes = [] } = useQuery({
+    queryKey: ["src-ai-notes", user?.id],
+    enabled: !!user && source === "notes",
+    queryFn: async () => {
+      const { data } = await supabase.from("ai_notes").select("id,title,content").order("created_at", { ascending: false }).limit(50);
+      return data ?? [];
+    },
+  });
+
+  const { data: attempts = [] } = useQuery({
+    queryKey: ["src-quiz-attempts", user?.id],
+    enabled: !!user && source === "quiz",
+    queryFn: async () => {
+      const { data } = await supabase.from("quiz_attempts").select("id,quiz_id,score,correct_count,total_count,created_at").order("created_at", { ascending: false }).limit(25);
+      return data ?? [];
+    },
+  });
+
+  function toggleType(t: CardType) {
+    setTypes((cur) => cur.includes(t) ? (cur.length > 1 ? cur.filter((x) => x !== t) : cur) : [...cur, t]);
+  }
+
+  function onDrop(e: React.DragEvent) {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files);
+    setUploads((u) => [...u, ...files]);
+  }
+
+  async function generate() {
+    if (!user) return;
+    const title = topic.trim() || (uploads[0]?.name?.replace(/\.[^.]+$/, "")) || (source === "notes" ? "From AI Notes" : "Untitled deck");
+    if (!title) { toast.error("Add a topic or pick a source"); return; }
+    setBusy(true);
+    try {
+      const { data: deck, error } = await supabase.from("ai_flashcard_decks").insert({
+        user_id: user.id, title, description: `Generated from ${source}`,
+        source_type: source, subject: subject || null, folder_id: folderId || null,
+        source_meta: { count, types, file_names: uploads.map((f) => f.name) },
+      }).select().single();
+      if (error) throw error;
+
+      const cards = makePlaceholderCards({ topic: topic || title, count, types });
+      const rows = cards.map((c, i) => ({
+        user_id: user.id, deck_id: deck.id, card_type: c.card_type, front: c.front,
+        back: c.back, hint: c.hint ?? null, formula: c.formula ?? null, sort_order: i,
+      }));
+      const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
+      if (e2) throw e2;
+      toast.success("Deck generated ✨");
+      onCreated(deck.id);
+    } catch (e: any) {
+      toast.error(e.message ?? "Failed to generate deck");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto">
+      <button onClick={onCancel} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+        <ArrowLeft className="size-4" /> Back to library
+      </button>
+      <div className="bg-card border border-border rounded-3xl p-6 sm:p-8">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="size-11 rounded-2xl bg-gradient-to-br from-brand to-purple-500 text-white grid place-items-center">
+            <Wand2 className="size-5" />
+          </div>
+          <div>
+            <h2 className="font-heading text-2xl font-bold">Generate flashcards</h2>
+            <p className="text-xs text-muted-foreground">Raman will create cards from your source. AI is in preview — using high-quality placeholders.</p>
+          </div>
+        </div>
+
+        {/* Source picker */}
+        <div className="mb-6">
+          <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground mb-2">Source</div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {SOURCES.map((s) => (
+              <button key={s.id} onClick={() => setSource(s.id)}
+                className={`p-3 rounded-2xl border text-left transition ${source === s.id ? "border-brand bg-brand-soft" : "border-border bg-card hover:border-brand/40"}`}>
+                <s.icon className={`size-4 mb-1.5 ${source === s.id ? "text-brand" : "text-muted-foreground"}`} />
+                <div className="text-xs font-bold">{s.label}</div>
+                <div className="text-[10px] text-muted-foreground line-clamp-2">{s.desc}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Source-specific input */}
+        {source === "topic" && (
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Photosynthesis, Newton's laws, French Revolution…"
+            className="w-full px-4 py-3 bg-background border border-border rounded-xl mb-4 focus:outline-none focus:ring-2 focus:ring-ring" />
+        )}
+        {source === "notes" && (
+          <div className="mb-4 max-h-48 overflow-y-auto border border-border rounded-xl divide-y">
+            {notes.length === 0 ? <div className="p-4 text-sm text-muted-foreground">No saved AI notes yet.</div> :
+              notes.map((n: any) => (
+                <button key={n.id} onClick={() => { setTopic(n.title); setNotesText(n.content); }}
+                  className={`w-full text-left p-3 text-sm hover:bg-muted transition ${topic === n.title ? "bg-brand-soft" : ""}`}>
+                  <div className="font-semibold">{n.title}</div>
+                  <div className="text-xs text-muted-foreground line-clamp-1">{n.content}</div>
+                </button>
+              ))}
+          </div>
+        )}
+        {(source === "pdf" || source === "image") && (
+          <div ref={dropRef} onDrop={onDrop} onDragOver={(e) => e.preventDefault()}
+            className="mb-4 p-6 border-2 border-dashed border-border rounded-2xl text-center hover:border-brand transition">
+            <Upload className="size-8 mx-auto text-muted-foreground mb-2" />
+            <p className="text-sm font-semibold">Drop {source === "pdf" ? "PDFs" : "images"} here</p>
+            <label className="inline-block mt-2 text-xs text-brand hover:underline cursor-pointer">
+              or browse files
+              <input type="file" multiple accept={source === "pdf" ? ".pdf" : ".jpg,.jpeg,.png,.webp"}
+                className="hidden" onChange={(e) => setUploads((u) => [...u, ...Array.from(e.target.files ?? [])])} />
+            </label>
+            {uploads.length > 0 && (
+              <ul className="mt-4 text-left space-y-1">
+                {uploads.map((f, i) => {
+                  const Icon = fileIcon(f.name);
+                  return (
+                    <li key={i} className="flex items-center gap-2 text-sm">
+                      <Icon className="size-4 text-muted-foreground" />
+                      <span className="flex-1 truncate">{f.name}</span>
+                      <button onClick={() => setUploads((u) => u.filter((_, j) => j !== i))}><X className="size-3.5" /></button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+        {source === "quiz" && (
+          <div className="mb-4 max-h-48 overflow-y-auto border border-border rounded-xl divide-y">
+            {attempts.length === 0 ? <div className="p-4 text-sm text-muted-foreground">No quiz attempts yet.</div> :
+              attempts.map((a: any) => (
+                <button key={a.id} onClick={() => setTopic(`Quiz review (${a.correct_count}/${a.total_count})`)}
+                  className="w-full text-left p-3 text-sm hover:bg-muted">
+                  <div className="font-semibold">Attempt · {a.correct_count}/{a.total_count}</div>
+                  <div className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</div>
+                </button>
+              ))}
+          </div>
+        )}
+
+        {/* Card types */}
+        <div className="mb-6">
+          <div className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground mb-2">Card types</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {CARD_TYPES.map((t) => {
+              const on = types.includes(t.id);
+              return (
+                <button key={t.id} onClick={() => toggleType(t.id)}
+                  className={`p-3 rounded-xl border text-left transition ${on ? "border-brand bg-brand-soft" : "border-border hover:border-brand/40"}`}>
+                  <t.icon className={`size-4 mb-1 ${on ? "text-brand" : "text-muted-foreground"}`} />
+                  <div className="text-xs font-bold">{t.label}</div>
+                  <div className="text-[10px] text-muted-foreground line-clamp-1">{t.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Options */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <label className="block">
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">Subject</span>
+            <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Physics"
+              className="w-full mt-1 px-3 py-2 bg-background border border-border rounded-xl text-sm" />
+          </label>
+          <label className="block">
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">Cards</span>
+            <input type="number" min={5} max={50} value={count} onChange={(e) => setCount(parseInt(e.target.value) || 10)}
+              className="w-full mt-1 px-3 py-2 bg-background border border-border rounded-xl text-sm" />
+          </label>
+          <label className="block">
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">Folder</span>
+            <select value={folderId} onChange={(e) => setFolderId(e.target.value)}
+              className="w-full mt-1 px-3 py-2 bg-background border border-border rounded-xl text-sm">
+              <option value="">None</option>
+              {folders.map((f: any) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2 justify-end">
+          <button onClick={onCancel} className="px-4 py-2.5 rounded-xl border border-border hover:bg-muted text-sm font-medium">Cancel</button>
+          <button onClick={generate} disabled={busy}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-brand-foreground font-semibold text-sm shadow-soft hover:opacity-90 disabled:opacity-60">
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+            Generate Deck
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Study Mode ----------------
+function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const { data: deck } = useQuery({
+    queryKey: ["fc-deck", deckId],
+    queryFn: async () => {
+      const { data } = await supabase.from("ai_flashcard_decks").select("*").eq("id", deckId).single();
+      return data;
+    },
+  });
+
+  const { data: rawCards = [] } = useQuery({
+    queryKey: ["fc-cards", deckId],
+    queryFn: async () => {
+      const { data } = await supabase.from("ai_flashcards").select("*").eq("deck_id", deckId).order("sort_order");
+      return data ?? [];
+    },
+  });
+
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["fc-reviews-deck", deckId, user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase.from("ai_flashcard_reviews").select("*").eq("deck_id", deckId);
+      return data ?? [];
+    },
+  });
+
+  const [order, setOrder] = useState<number[]>([]);
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [shuffled, setShuffled] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [startedAt, setStartedAt] = useState(Date.now());
+  const [stats, setStats] = useState({ correct: 0, incorrect: 0, time: 0 });
+
+  useEffect(() => {
+    setOrder(rawCards.map((_, i) => i));
+  }, [rawCards]);
+
+  useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
+
+  // autoplay
+  useEffect(() => {
+    if (!autoplay) return;
+    const t = setInterval(() => {
+      setFlipped((f) => {
+        if (!f) return true;
+        setIdx((i) => (i + 1) % Math.max(order.length, 1));
+        return false;
+      });
+    }, 3500);
+    return () => clearInterval(t);
+  }, [autoplay, order.length]);
+
+  // keyboard
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowLeft") prev();
+      else if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
+      else if (e.key === "1") rate("dont_know");
+      else if (e.key === "2") rate("review");
+      else if (e.key === "3") rate("know");
+      else if (e.key === "s" || e.key === "S") shuffle();
+      else if (e.key === "f" || e.key === "F") setFullscreen((v) => !v);
+      else if (e.key === "Escape") { if (fullscreen) setFullscreen(false); else onExit(); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order, idx, fullscreen]);
+
+  const card = rawCards[order[idx] ?? 0];
+  const progress = order.length ? Math.round(((idx + 1) / order.length) * 100) : 0;
+
+  function next() {
+    setIdx((i) => Math.min(order.length - 1, i + 1));
+  }
+  function prev() { setIdx((i) => Math.max(0, i - 1)); }
+  function shuffle() {
+    setShuffled(true);
+    const arr = [...order];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    setOrder(arr); setIdx(0);
+  }
+  function randomJump() {
+    if (order.length < 2) return;
+    let n; do { n = Math.floor(Math.random() * order.length); } while (n === idx);
+    setIdx(n);
+  }
+
+  async function rate(kind: "know" | "review" | "dont_know") {
+    if (!card || !user) return;
+    const elapsed = Math.round((Date.now() - startedAt) / 1000);
+    const prior = reviews.find((r: any) => r.card_id === card.id);
+    const correct = kind === "know" ? 1 : 0;
+    const incorrect = kind === "dont_know" ? 1 : 0;
+    const repetitions = (prior?.repetitions ?? 0) + (kind === "know" ? 1 : 0);
+    let level: string;
+    if (kind === "dont_know") level = "learning";
+    else if (repetitions >= 5) level = "mastered";
+    else if (repetitions >= 2) level = "reviewing";
+    else level = "learning";
+    const interval = kind === "know" ? Math.max(1, (prior?.interval_days ?? 0) * 2 || 1) : 1;
+    const nextReview = new Date(Date.now() + interval * 86400000).toISOString();
+
+    setStats((s) => ({ correct: s.correct + correct, incorrect: s.incorrect + incorrect, time: s.time + elapsed }));
+
+    await supabase.from("ai_flashcard_reviews").upsert({
+      user_id: user.id, card_id: card.id, deck_id: deckId,
+      status: kind, level, repetitions, interval_days: interval,
+      correct_count: (prior?.correct_count ?? 0) + correct,
+      incorrect_count: (prior?.incorrect_count ?? 0) + incorrect,
+      time_spent_seconds: (prior?.time_spent_seconds ?? 0) + elapsed,
+      last_rating: kind, next_review_at: nextReview,
+      last_reviewed_at: new Date().toISOString(),
+    }, { onConflict: "user_id,card_id" });
+
+    await supabase.from("ai_flashcard_decks").update({ review_count: (deck?.review_count ?? 0) + 1 }).eq("id", deckId);
+    qc.invalidateQueries({ queryKey: ["fc-reviews-deck", deckId] });
+
+    setFlipped(false);
+    if (idx < order.length - 1) next();
+    else toast.success(`Session complete! ${stats.correct + correct}/${order.length} known.`);
+  }
+
+  function exportPDF() {
+    const doc = new jsPDF();
+    doc.setFontSize(16); doc.text(deck?.title ?? "Flashcards", 14, 18);
+    let y = 30;
+    rawCards.forEach((c: any, i: number) => {
+      if (y > 270) { doc.addPage(); y = 20; }
+      doc.setFontSize(11); doc.setFont("helvetica", "bold");
+      doc.text(`${i + 1}. ${c.front}`, 14, y, { maxWidth: 180 }); y += 8;
+      doc.setFont("helvetica", "normal");
+      doc.text(`→ ${c.back}`, 18, y, { maxWidth: 175 }); y += 12;
+    });
+    doc.save(`${deck?.title ?? "deck"}.pdf`);
+  }
+
+  function exportCSV() {
+    const rows = [["type", "front", "back", "hint"], ...rawCards.map((c: any) => [c.card_type, c.front, c.back, c.hint ?? ""])];
+    const csv = rows.map((r) => r.map((s) => `"${String(s).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `${deck?.title ?? "deck"}.csv`; a.click();
+  }
+
+  function exportMD() {
+    const md = `# ${deck?.title ?? "Deck"}\n\n` + rawCards.map((c: any, i: number) =>
+      `### ${i + 1}. ${c.front}\n\n${c.back}${c.hint ? `\n\n_Hint: ${c.hint}_` : ""}\n`).join("\n");
+    const blob = new Blob([md], { type: "text/markdown" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `${deck?.title ?? "deck"}.md`; a.click();
+  }
+
+  function printCards() { window.print(); }
+
+  if (!card) {
+    return (
+      <AppShell>
+        <div className="text-center py-20">
+          <Loader2 className="size-8 mx-auto animate-spin text-brand mb-3" />
+          <p className="text-muted-foreground">Loading deck…</p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  const body = (
+    <div className={fullscreen ? "fixed inset-0 z-50 bg-background overflow-y-auto" : ""}>
+      <div className={fullscreen ? "max-w-3xl mx-auto p-6" : ""}>
+        {/* top bar */}
+        <header className="flex items-center justify-between gap-3 mb-4">
+          <button onClick={onExit} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-4" /> Exit
+          </button>
+          <div className="flex-1 mx-4 hidden sm:block">
+            <h2 className="font-heading text-lg font-bold truncate">{deck?.title}</h2>
+          </div>
+          <div className="flex items-center gap-1">
+            <button onClick={shuffle} title="Shuffle (S)" className={`size-9 grid place-items-center rounded-lg border border-border hover:bg-muted ${shuffled ? "text-brand" : ""}`}>
+              <Shuffle className="size-4" />
+            </button>
+            <button onClick={randomJump} title="Random" className="size-9 grid place-items-center rounded-lg border border-border hover:bg-muted">
+              <RotateCw className="size-4" />
+            </button>
+            <button onClick={() => setAutoplay((v) => !v)} title="Autoplay" className={`size-9 grid place-items-center rounded-lg border border-border hover:bg-muted ${autoplay ? "text-brand" : ""}`}>
+              {autoplay ? <Pause className="size-4" /> : <Play className="size-4" />}
+            </button>
+            <button onClick={() => setFullscreen((v) => !v)} title="Fullscreen (F)" className="size-9 grid place-items-center rounded-lg border border-border hover:bg-muted">
+              {fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </button>
+          </div>
+        </header>
+
+        {/* progress */}
+        <div className="mb-4">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
+            <span>{idx + 1} / {order.length}</span>
+            <span className="flex items-center gap-3">
+              <span className="text-success">✓ {stats.correct}</span>
+              <span className="text-destructive">✗ {stats.incorrect}</span>
+              <span className="text-brand font-bold uppercase tracking-wider">{card.card_type}</span>
+            </span>
+          </div>
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-brand to-purple-500 transition-all" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+
+        {/* card */}
+        <div className="perspective mb-6">
+          <button onClick={() => setFlipped((f) => !f)}
+            className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
+            style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
+            {/* front */}
+            <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand via-brand to-purple-500 text-white p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden]">
+              <div>
+                <div className="text-[10px] uppercase tracking-widest opacity-80 mb-4">Question</div>
+                <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed">{card.front}</div>
+                {card.hint && <div className="mt-6 text-xs opacity-80 italic">💡 {card.hint}</div>}
+                <div className="mt-8 text-xs opacity-70">Tap or press Space to flip</div>
+              </div>
+            </div>
+            {/* back */}
+            <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-brand mb-4">Answer</div>
+                <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed text-foreground">{card.back}</div>
+                {card.formula && <div className="mt-4 font-mono text-sm bg-brand-soft text-brand px-3 py-1.5 rounded-lg inline-block">{card.formula}</div>}
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* rating */}
+        {flipped && (
+          <div className="grid grid-cols-3 gap-2 mb-4 animate-fade-in">
+            <button onClick={() => rate("dont_know")}
+              className="py-3 rounded-xl bg-destructive/15 text-destructive hover:bg-destructive/25 font-bold text-sm flex items-center justify-center gap-1.5">
+              <ThumbsDown className="size-4" /> Don't Know <span className="opacity-60 text-[10px]">[1]</span>
+            </button>
+            <button onClick={() => rate("review")}
+              className="py-3 rounded-xl bg-warning/15 text-warning hover:bg-warning/25 font-bold text-sm flex items-center justify-center gap-1.5">
+              🤔 Review Again <span className="opacity-60 text-[10px]">[2]</span>
+            </button>
+            <button onClick={() => rate("know")}
+              className="py-3 rounded-xl bg-success/15 text-success hover:bg-success/25 font-bold text-sm flex items-center justify-center gap-1.5">
+              <ThumbsUp className="size-4" /> Know <span className="opacity-60 text-[10px]">[3]</span>
+            </button>
+          </div>
+        )}
+
+        {/* nav */}
+        <div className="flex items-center justify-between mb-6">
+          <button onClick={prev} disabled={idx === 0}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted disabled:opacity-40 text-sm font-medium">
+            <ChevronLeft className="size-4" /> Previous
+          </button>
+          <span className="text-xs text-muted-foreground hidden sm:inline">Shortcuts: ← → Space 1 2 3 S F</span>
+          <button onClick={next} disabled={idx === order.length - 1}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted disabled:opacity-40 text-sm font-medium">
+            Next <ChevronRight className="size-4" />
+          </button>
+        </div>
+
+        {/* SRS panel */}
+        <SRSPanel reviews={reviews} totalCards={rawCards.length} />
+
+        {/* Export */}
+        <div className="mt-6 p-4 bg-card border border-border rounded-2xl">
+          <div className="text-[10px] uppercase font-bold text-muted-foreground mb-2">Export</div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={exportPDF} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:bg-muted text-xs font-medium"><FileDown className="size-3.5" /> PDF</button>
+            <button onClick={printCards} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:bg-muted text-xs font-medium"><Printer className="size-3.5" /> Print</button>
+            <button onClick={exportCSV} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:bg-muted text-xs font-medium"><Download className="size-3.5" /> CSV</button>
+            <button onClick={exportMD} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:bg-muted text-xs font-medium"><FileText className="size-3.5" /> Markdown</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return fullscreen ? body : <AppShell>{body}</AppShell>;
+}
+
+function SRSPanel({ reviews, totalCards }: { reviews: any[]; totalCards: number }) {
+  const counts = {
+    new: totalCards - reviews.length,
+    learning: reviews.filter((r) => r.level === "learning").length,
+    reviewing: reviews.filter((r) => r.level === "reviewing").length,
+    mastered: reviews.filter((r) => r.level === "mastered").length,
+  };
+  const mastery = totalCards ? Math.round((counts.mastered / totalCards) * 100) : 0;
+  const upcoming = reviews
+    .filter((r) => r.next_review_at)
+    .sort((a, b) => +new Date(a.next_review_at) - +new Date(b.next_review_at))[0];
+
+  return (
+    <div className="p-5 bg-card border border-border rounded-2xl">
+      <div className="flex items-center justify-between mb-3">
+        <div className="font-heading text-sm font-bold flex items-center gap-2"><Brain className="size-4 text-brand" /> Spaced Repetition</div>
+        <span className="text-xs text-muted-foreground">{mastery}% mastered</span>
+      </div>
+      <div className="grid grid-cols-4 gap-2 mb-3">
+        {[
+          { k: "new", label: "New", color: "bg-muted text-muted-foreground" },
+          { k: "learning", label: "Learning", color: "bg-warning/15 text-warning" },
+          { k: "reviewing", label: "Reviewing", color: "bg-brand-soft text-brand" },
+          { k: "mastered", label: "Mastered", color: "bg-success/15 text-success" },
+        ].map((s) => (
+          <div key={s.k} className={`p-2 rounded-xl text-center ${s.color}`}>
+            <div className="text-lg font-bold">{(counts as any)[s.k]}</div>
+            <div className="text-[10px] uppercase tracking-wider font-bold">{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>Next review: {upcoming ? new Date(upcoming.next_review_at).toLocaleDateString() : "—"}</span>
+        <span>{reviews.length} reviewed</span>
+      </div>
+    </div>
+  );
+}
