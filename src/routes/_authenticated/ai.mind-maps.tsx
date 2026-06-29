@@ -506,9 +506,9 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
       const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
       const { supabase: sb } = await import("@/integrations/supabase/client");
       const { data: u } = await sb.auth.getUser();
-      const uid = u.user?.id;
-      if (uid) for (const f of files) {
-        const path = `${uid}/mindmap-${Date.now()}-${f.name}`;
+      const uidUser = u.user?.id;
+      if (uidUser) for (const f of files) {
+        const path = `${uidUser}/mindmap-${Date.now()}-${f.name}`;
         const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
         if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
       }
