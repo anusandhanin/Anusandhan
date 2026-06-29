@@ -94,9 +94,10 @@ export const generateNotes = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => NotesInput.parse(d))
   .handler(async ({ data, context }) => {
     const prompt = `Format: ${data.format}\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    const text = await runText(context, PROMPTS.notes, prompt, data.attachments);
+    const text = await runText(context, await promptFor("notes"), prompt, data.attachments);
     return { format: data.format, content: text };
   });
+
 
 // ---- AI Quiz ----------------------------------------------------------------
 const QuizInput = BaseInput.extend({
