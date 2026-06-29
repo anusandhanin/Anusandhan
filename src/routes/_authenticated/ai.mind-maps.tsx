@@ -516,7 +516,7 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
       const res: any = await generateMindMap({ data: { topic: title, attachments: attachments.length ? attachments : undefined } });
       const t = THEMES.find((x) => x.id === theme) ?? THEMES[0];
       const buildNode = (n: any, depth: number): MindNode => ({
-        id: uidLocal(), title: String(n.label ?? n.title ?? "Node"),
+        id: uid(), title: String(n.label ?? n.title ?? "Node"),
         type: depth === 0 ? "topic" : depth === 1 ? "subtopic" : "definition",
         color: t.colors[depth % t.colors.length],
         children: Array.isArray(n.children) ? n.children.map((c: any) => buildNode(c, depth + 1)) : [],
@@ -524,7 +524,7 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
       let preRoot: MindNode | undefined;
       if (res?.root) {
         preRoot = {
-          id: uidLocal(), title: String(res.root), type: "topic", color: t.colors[0],
+          id: uid(), title: String(res.root), type: "topic", color: t.colors[0],
           children: Array.isArray(res.children) ? res.children.map((c: any) => buildNode(c, 1)) : [],
         };
       }
