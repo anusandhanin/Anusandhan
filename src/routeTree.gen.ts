@@ -22,6 +22,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticated/quizzes'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
+import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -109,6 +110,11 @@ const AuthenticatedQuizzesRoute = AuthenticatedQuizzesRouteImport.update({
 const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
   id: '/notes',
   path: '/notes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMentorRoute = AuthenticatedMentorRouteImport.update({
+  id: '/mentor',
+  path: '/mentor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedGamificationRoute =
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/mentor': typeof AuthenticatedMentorRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/mentor': typeof AuthenticatedMentorRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
+  '/_authenticated/mentor': typeof AuthenticatedMentorRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flashcards'
     | '/gamification'
+    | '/mentor'
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
@@ -420,6 +430,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flashcards'
     | '/gamification'
+    | '/mentor'
     | '/notes'
     | '/quizzes'
     | '/categories/$slug'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
+    | '/_authenticated/mentor'
     | '/_authenticated/notes'
     | '/_authenticated/quizzes'
     | '/categories/$slug'
@@ -581,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/notes'
       fullPath: '/notes'
       preLoaderRoute: typeof AuthenticatedNotesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mentor': {
+      id: '/_authenticated/mentor'
+      path: '/mentor'
+      fullPath: '/mentor'
+      preLoaderRoute: typeof AuthenticatedMentorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/gamification': {
@@ -766,6 +785,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
+  AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
   AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
@@ -795,6 +815,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
+  AuthenticatedMentorRoute: AuthenticatedMentorRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
   AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,

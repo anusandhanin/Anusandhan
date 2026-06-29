@@ -2,7 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
   Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
-  GraduationCap, BarChart3, Swords,
+  GraduationCap, BarChart3, Swords, Compass,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
@@ -22,6 +22,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   {
     label: "AI Tools",
     items: [
+      { to: "/mentor", label: "Raman AI Mentor", icon: Compass, badge: "Flagship" },
       { to: "/ai/nova", label: "Raman AI Tutor", icon: Sparkles, badge: "New" },
       { to: "/ai/notes", label: "AI Notes Generator", icon: FileText, badge: "New" },
       { to: "/ai/quiz-studio", label: "AI Quiz Studio", icon: Wand2, badge: "New" },
