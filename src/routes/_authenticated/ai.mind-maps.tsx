@@ -237,14 +237,16 @@ function MindMapsStudio() {
     return list;
   }, [maps, activeFolderId, query, sort, showArchived]);
 
-  function createMap(title: string, layout: MapLayout, theme: string) {
+  function createMap(title: string, layout: MapLayout, theme: string, preRoot?: MindNode) {
     const m = seedMap(title, layout, theme);
+    if (preRoot) m.root = preRoot;
     if (activeFolderId) m.folderId = activeFolderId;
     setMaps((x) => [m, ...x]);
     setActiveId(m.id);
     setView("editor");
     toast.success("Mind map created");
   }
+
   function updateMap(id: string, patch: Partial<MindMap>) {
     setMaps((x) => x.map((m) => m.id === id ? { ...m, ...patch, updatedAt: Date.now() } : m));
   }
