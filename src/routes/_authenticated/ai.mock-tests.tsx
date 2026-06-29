@@ -17,13 +17,14 @@ import {
   type ExamType, type QType, type SourceKind, type Difficulty, type TestMode,
   type MockTest, type MockFolder, type MockAttempt, type MockAnswerState,
 } from "@/lib/mock-tests";
+import { RecoveryView } from "@/components/mock-tests/intelligence-view";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({ meta: [{ title: "AI Mock Test Studio — Anusandhan" }] }),
   component: MockTestStudio,
 });
 
-type View = "dashboard" | "library" | "create" | "runner" | "results";
+type View = "dashboard" | "library" | "create" | "runner" | "results" | "recovery";
 
 const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }[] = [
   { id: "topic",          label: "Manual Topic",        icon: Sparkles,     desc: "Type any topic" },
