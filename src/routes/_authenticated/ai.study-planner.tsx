@@ -681,11 +681,42 @@ function CreatePlanPanel({ onCancel, onCreated }: { onCancel: () => void; onCrea
       }).select().single();
       if (error) throw error;
 
-      const items = generateScheduleItems({
+      let items = generateScheduleItems({
         start, end, mode, hoursPerDay: form.hours, daysPerWeek: form.days_per_week,
         topic: form.topic || form.subject || form.exam_name || "your subject",
         subject: form.subject,
       });
+      try {
+        const totalDays = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / 86_400_000));
+        const { generateStudyPlan } = await import("@/lib/ai.functions");
+        const res: any = await generateStudyPlan({ data: {
+          goal: `${title} — focus: ${form.topic || form.subject || form.exam_name || ""}; mode: ${mode}; level: ${form.level}; difficulty: ${form.difficulty}; time pref: ${form.time_pref}.`,
+          days: Math.min(totalDays, 180),
+          hoursPerDay: form.hours,
+          topic: form.topic || form.subject || form.exam_name || undefined,
+        } });
+        const aiDays = Array.isArray(res?.days) ? res.days : [];
+        if (aiDays.length) {
+          const mapped: typeof items = [];
+          for (const d of aiDays) {
+            const dayIdx = Math.max(1, Number(d.day) || 1) - 1;
+            const date = new Date(start); date.setDate(date.getDate() + dayIdx);
+            const scheduled = date.toISOString().slice(0, 10);
+            for (const t of d.tasks ?? []) {
+              mapped.push({
+                scheduled_date: scheduled,
+                title: String(t.title ?? "Study task"),
+                item_type: String(t.type ?? "read"),
+                duration_minutes: Math.max(5, Math.min(360, Number(t.minutes) || 30)),
+                meta: { subject: t.subject ?? form.subject ?? null, source: "ai" },
+              } as any);
+            }
+          }
+          if (mapped.length) items = mapped;
+        }
+      } catch (err: any) {
+        toast.error(err?.message || "AI scheduling failed, using fallback");
+      }
       if (items.length) {
         await supabase.from("study_plan_items").insert(items.map((it) => ({
           plan_id: plan.id, user_id: user.id,
@@ -694,6 +725,7 @@ function CreatePlanPanel({ onCancel, onCreated }: { onCancel: () => void; onCrea
           duration_minutes: it.duration_minutes, completed: false,
         })));
       }
+
       toast.success("Plan generated ✨");
       onCreated(plan.id);
     } catch (e: any) {
