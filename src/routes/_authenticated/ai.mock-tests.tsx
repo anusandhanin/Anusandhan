@@ -1235,8 +1235,8 @@ function fmtTime(sec: number) {
 /* =============================== RESULTS =============================== */
 
 function Results({
-  test, attempt, onBack, onRetry,
-}: { test: MockTest; attempt: MockAttempt; onBack: () => void; onRetry: () => void }) {
+  test, attempt, onBack, onRetry, onRecovery,
+}: { test: MockTest; attempt: MockAttempt; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
   const pct = attempt.maxScore ? Math.round((Math.max(0, attempt.score || 0) / attempt.maxScore) * 100) : 0;
   const answered = (attempt.correct || 0) + (attempt.wrong || 0);
   const speed = answered ? Math.round((attempt.durationUsedSec || 0) / answered) : 0;
@@ -1254,10 +1254,20 @@ function Results({
           <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
           <h1 className="font-heading text-2xl font-bold">Results</h1>
         </div>
-        <button onClick={onRetry} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2">
-          <Play className="size-4" /> Retry test
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onRecovery}
+            className="relative bg-gradient-to-r from-violet-600 via-fuchsia-600 to-rose-500 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-fuchsia-500/30 hover:shadow-xl hover:scale-[1.02] transition"
+          >
+            <Sparkles className="size-4 animate-pulse" /> AI Recovery Mode
+            <span className="absolute -top-1.5 -right-1.5 bg-white text-fuchsia-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">NEW</span>
+          </button>
+          <button onClick={onRetry} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2">
+            <Play className="size-4" /> Retry test
+          </button>
+        </div>
       </div>
+
 
       {/* score hero */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-8">
