@@ -22,6 +22,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   {
     label: "AI Tools",
     items: [
+      { to: "/mentor", label: "Raman AI Mentor", icon: Compass, badge: "Flagship" },
       { to: "/ai/nova", label: "Raman AI Tutor", icon: Sparkles, badge: "New" },
       { to: "/ai/notes", label: "AI Notes Generator", icon: FileText, badge: "New" },
       { to: "/ai/quiz-studio", label: "AI Quiz Studio", icon: Wand2, badge: "New" },
