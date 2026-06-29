@@ -1,32 +1,20 @@
 // One-shot AI server functions. Every non-chat AI feature in the app calls
 // one of these. They run on the server, are auth-gated by
 // requireSupabaseAuth, and never leak the model or API key to the client.
+//
+// IMPORTANT: server-only modules (`@/server/**` and `*.server.ts` files) must
+// not be imported at module top-level here. This file is part of the client
+// module graph (only handler bodies are stripped). We therefore dynamic-import
+// the server runtime INSIDE each handler body via `loadRuntime()` below.
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Server-only modules are dynamically imported inside handlers so that this
-// file (which is part of the client module graph) does not pull `src/server/*`
-// into the client bundle. The import-protection plugin denies any static
-// `**/server/**` import from client code.
-async function loadServer() {
-  const [files, idx, prompts, rate] = await Promise.all([
-    import("@/server/ai/files.server"),
-    import("@/server/ai/index.server"),
-    import("@/server/ai/prompts.server"),
-    import("@/server/ai/rate-limit.server"),
-  ]);
-  return {
-    fetchAttachments: files.fetchAttachments,
-    getAIProvider: idx.getAIProvider,
-    PROMPTS: prompts.PROMPTS,
-    checkRateLimit: rate.checkRateLimit,
-  };
-}
-type AIMessage = import("@/server/ai/index.server").AIMessage;
-type PromptsT = Awaited<ReturnType<typeof loadServer>>["PROMPTS"];
+// Defer-loaded server runtime. Calling this anywhere outside a handler body
+// will fail in the client bundle, by design.
+const loadRuntime = () => import("@/lib/ai-runtime.server");
 
 // ---- shared schemas ----------------------------------------------------------
 const AttachmentSchema = z.object({
@@ -42,48 +30,6 @@ const BaseInput = z.object({
   attachments: z.array(AttachmentSchema).max(6).optional(),
 });
 
-type JsonPrim = string | number | boolean | null;
-type JsonValue = JsonPrim | JsonValue[] | { [k: string]: JsonValue };
-type JsonObject = { [k: string]: JsonValue };
-
-async function runJson(
-  ctx: { supabase: import("@supabase/supabase-js").SupabaseClient; userId: string },
-  system: string,
-  userText: string,
-  schema: Record<string, unknown>,
-  attachments?: z.infer<typeof AttachmentSchema>[],
-): Promise<JsonObject> {
-  const { fetchAttachments, getAIProvider, checkRateLimit } = await loadServer();
-  checkRateLimit(ctx.userId);
-  const atts = await fetchAttachments(ctx.supabase, attachments);
-  const messages: AIMessage[] = [{ role: "user", content: userText, attachments: atts }];
-  const provider = getAIProvider();
-  const result = await provider.json<JsonObject>({ messages, system, schema });
-  return (result ?? {}) as JsonObject;
-}
-
-
-
-async function runText(
-  ctx: { supabase: import("@supabase/supabase-js").SupabaseClient; userId: string },
-  system: string,
-  userText: string,
-  attachments?: z.infer<typeof AttachmentSchema>[],
-): Promise<string> {
-  const { fetchAttachments, getAIProvider, checkRateLimit } = await loadServer();
-  checkRateLimit(ctx.userId);
-  const atts = await fetchAttachments(ctx.supabase, attachments);
-  const messages: AIMessage[] = [{ role: "user", content: userText, attachments: atts }];
-  const provider = getAIProvider();
-  return provider.generate({ messages, system });
-}
-
-async function promptFor<K extends keyof PromptsT>(key: K): Promise<PromptsT[K]> {
-  const { PROMPTS } = await loadServer();
-  return PROMPTS[key];
-}
-
-
 // ---- AI Notes ---------------------------------------------------------------
 const NotesInput = BaseInput.extend({
   format: z.string().min(1).max(40).default("summary"),
@@ -93,11 +39,11 @@ export const generateNotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => NotesInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runText, PROMPTS } = await loadRuntime();
     const prompt = `Format: ${data.format}\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    const text = await runText(context, await promptFor("notes"), prompt, data.attachments);
+    const text = await runText(context, PROMPTS.notes, prompt, data.attachments);
     return { format: data.format, content: text };
   });
-
 
 // ---- AI Quiz ----------------------------------------------------------------
 const QuizInput = BaseInput.extend({
@@ -131,8 +77,9 @@ export const generateQuiz = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => QuizInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runJson, PROMPTS } = await loadRuntime();
     const prompt = `Create ${data.count} ${data.type} questions, difficulty ${data.difficulty}.\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, await promptFor("quiz"), prompt, QuizSchema, data.attachments);
+    return runJson(context, PROMPTS.quiz, prompt, QuizSchema, data.attachments);
   });
 
 // ---- AI Mock Test -----------------------------------------------------------
@@ -145,8 +92,9 @@ export const generateMockTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => MockInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runJson, PROMPTS } = await loadRuntime();
     const prompt = `Exam: ${data.exam}\nDuration: ${data.durationMinutes} min\nQuestions: ${data.totalQuestions}\nTopic emphasis: ${data.topic ?? "all"}`;
-    return runJson(context, await promptFor("mock"), prompt, QuizSchema, data.attachments);
+    return runJson(context, PROMPTS.mock, prompt, QuizSchema, data.attachments);
   });
 
 // ---- AI Flashcards ----------------------------------------------------------
@@ -172,8 +120,9 @@ export const generateFlashcards = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => FlashInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runJson, PROMPTS } = await loadRuntime();
     const prompt = `Create ${data.count} flashcards.\nTopic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, await promptFor("flashcards"), prompt, FlashSchema, data.attachments);
+    return runJson(context, PROMPTS.flashcards, prompt, FlashSchema, data.attachments);
   });
 
 // ---- Study Planner ----------------------------------------------------------
@@ -216,8 +165,9 @@ export const generateStudyPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => PlannerInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runJson, PROMPTS } = await loadRuntime();
     const prompt = `Goal: ${data.goal}\nWindow: ${data.days} days\nDaily capacity: ${data.hoursPerDay} hours\nContext: ${data.prompt ?? ""}`;
-    return runJson(context, await promptFor("planner"), prompt, PlannerSchema, data.attachments);
+    return runJson(context, PROMPTS.planner, prompt, PlannerSchema, data.attachments);
   });
 
 // ---- Mind Map ---------------------------------------------------------------
@@ -244,8 +194,9 @@ export const generateMindMap = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => MindInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runJson, PROMPTS } = await loadRuntime();
     const prompt = `Topic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, await promptFor("mindmap"), prompt, MindSchema, data.attachments);
+    return runJson(context, PROMPTS.mindmap, prompt, MindSchema, data.attachments);
   });
 
 // ---- Infographic ------------------------------------------------------------
@@ -273,8 +224,9 @@ export const generateInfographic = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => BaseInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { runJson, PROMPTS } = await loadRuntime();
     const prompt = `Topic: ${data.topic ?? "(from attachments)"}\n${data.prompt ?? ""}`;
-    return runJson(context, await promptFor("infographic"), prompt, InfoSchema, data.attachments);
+    return runJson(context, PROMPTS.infographic, prompt, InfoSchema, data.attachments);
   });
 
 // ---- Doubt / Homework Solver (one-shot variant) -----------------------------
@@ -286,19 +238,24 @@ export const solveDoubt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => DoubtInput.parse(d))
   .handler(async ({ data, context }) => {
-    const text = await runText(context, (await promptFor("doubt"))(data.mode), data.question, data.attachments);
+    const { runText, PROMPTS } = await loadRuntime();
+    const text = await runText(context, PROMPTS.doubt(data.mode), data.question, data.attachments);
     return { mode: data.mode, content: text };
   });
 
 // ---- Mentor / Recovery / Weakness / Recommend / Revision / Explain ---------
 const TextInput = z.object({ context: z.string().min(1).max(20_000) });
-function plain(key: Exclude<keyof PromptsT, "doubt">) {
+type PromptKey =
+  | "mentor" | "recovery" | "weakness" | "recommend"
+  | "revisionPack" | "explain" | "mockAnalysis" | "search";
+function plain(key: PromptKey) {
   return createServerFn({ method: "POST" })
     .middleware([requireSupabaseAuth])
     .inputValidator((d: unknown) => TextInput.parse(d))
-    .handler(async ({ data, context }) => ({
-      content: await runText(context, await promptFor(key) as string, data.context),
-    }));
+    .handler(async ({ data, context }) => {
+      const { runText, PROMPTS } = await loadRuntime();
+      return { content: await runText(context, PROMPTS[key] as string, data.context) };
+    });
 }
 export const generateMentorBriefing = plain("mentor");
 export const generateRecoveryPlan = plain("recovery");
@@ -308,4 +265,3 @@ export const generateRevisionPack = plain("revisionPack");
 export const explainQuestion = plain("explain");
 export const analyzeMockAttempt = plain("mockAnalysis");
 export const universalSearchSummarize = plain("search");
-
