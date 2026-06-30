@@ -139,7 +139,77 @@ function StatPill({ icon: Icon, value, label, accent }: any) {
   );
 }
 
-// ---------- Overview ----------
+const TABS = [
+  { id: "overview", label: "Overview", short: "Overview", icon: BarChart3 },
+  { id: "achievements", label: "Achievements", short: "Badges", icon: Award },
+  { id: "challenges", label: "Challenges", short: "Quests", icon: Target },
+  { id: "leaderboard", label: "Leaderboards", short: "Ranks", icon: Trophy },
+  { id: "profile", label: "Profile", short: "Profile", icon: Users },
+] as const;
+
+function MobileTabs({ tab, setTab }: { tab: string; setTab: (v: string) => void }) {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  const updateIndicator = useCallback(() => {
+    const scroller = scrollerRef.current;
+    const btn = btnRefs.current[tab];
+    if (!scroller || !btn) return;
+    setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+  }, [tab]);
+
+  // Scroll active tab smoothly into view + reposition indicator on tab/resize.
+  useEffect(() => {
+    const btn = btnRefs.current[tab];
+    btn?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    updateIndicator();
+  }, [tab, updateIndicator]);
+
+  useEffect(() => {
+    const onResize = () => updateIndicator();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [updateIndicator]);
+
+  return (
+    <div className="relative mb-6 -mx-4 sm:mx-0">
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-r from-background to-transparent sm:hidden" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-l from-background to-transparent sm:hidden" />
+      <div
+        ref={scrollerRef}
+        className="relative flex gap-1 bg-card border border-border sm:rounded-2xl p-1.5 overflow-x-auto scrollbar-hide snap-x snap-mandatory overscroll-x-contain px-4 sm:px-1.5 scroll-smooth"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
+        {/* Animated active pill */}
+        {indicator && (
+          <div
+            className="pointer-events-none absolute top-1.5 bottom-1.5 rounded-xl bg-brand shadow-sm transition-all duration-300 ease-out"
+            style={{ left: indicator.left, width: indicator.width }}
+            aria-hidden
+          />
+        )}
+        {TABS.map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => { btnRefs.current[t.id] = el; }}
+              onClick={() => setTab(t.id)}
+              aria-current={active ? "page" : undefined}
+              className={`relative z-10 flex min-h-11 items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors shrink-0 snap-center ${active ? "text-brand-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <t.icon className="size-4 shrink-0" />
+              <span className="sm:hidden">{t.short}</span>
+              <span className="hidden sm:inline">{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Overview({ state, level, doActivity, useFreeze, reset }: any) {
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
