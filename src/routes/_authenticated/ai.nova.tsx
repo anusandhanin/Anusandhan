@@ -126,14 +126,88 @@ function NovaTutor() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
+  const recognitionRef = useRef<{ stop: () => void; start: () => void; abort: () => void } | null>(null);
+  const voiceBaseRef = useRef("");
 
   useEffect(() => saveMeta(meta), [meta]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const SR = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+      .SpeechRecognition ||
+      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+        .webkitSpeechRecognition;
+    setVoiceSupported(!!SR);
+    return () => recognitionRef.current?.abort?.();
+  }, []);
+
+  const toggleVoice = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const W = window as unknown as {
+      SpeechRecognition?: new () => unknown;
+      webkitSpeechRecognition?: new () => unknown;
+    };
+    const Ctor = W.SpeechRecognition || W.webkitSpeechRecognition;
+    if (!Ctor) {
+      toast.error("Voice input is not supported in this browser.");
+      return;
+    }
+    try {
+      const rec = new Ctor() as {
+        continuous: boolean;
+        interimResults: boolean;
+        lang: string;
+        onresult: (e: { resultIndex: number; results: { isFinal: boolean; 0: { transcript: string } }[] }) => void;
+        onerror: (e: { error: string }) => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+        abort: () => void;
+      };
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = navigator.language || "en-US";
+      voiceBaseRef.current = draft ? draft + (draft.endsWith(" ") ? "" : " ") : "";
+      rec.onresult = (e) => {
+        let interim = "";
+        let finalText = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        if (finalText) voiceBaseRef.current += finalText + " ";
+        setDraft(voiceBaseRef.current + interim);
+      };
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed") toast.error("Microphone permission denied.");
+        else if (e.error !== "aborted" && e.error !== "no-speech") toast.error("Voice input error.");
+        setIsListening(false);
+      };
+      rec.onend = () => {
+        setIsListening(false);
+        recognitionRef.current = null;
+        textareaRef.current?.focus();
+      };
+      recognitionRef.current = rec;
+      rec.start();
+      setIsListening(true);
+    } catch {
+      toast.error("Could not start voice input.");
+    }
+  };
+
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["nova-sessions", user?.id],
@@ -749,7 +823,7 @@ function NovaTutor() {
   return (
     <AppShell>
       <div
-        className="flex h-[calc(100dvh-9.5rem)] md:h-[calc(100vh-7rem)] gap-3 relative"
+        className="flex h-[calc(100dvh-9.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100vh-7rem)] gap-3 relative"
         onDragEnter={onDragEnter}
         onDragLeave={onDragLeave}
         onDragOver={onDragOver}
@@ -757,7 +831,7 @@ function NovaTutor() {
       >
         {/* Desktop sidebar */}
         <aside
-          className={`hidden md:block ${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
+          className={`hidden lg:block ${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
         >
           {SidebarInner}
         </aside>
@@ -765,7 +839,7 @@ function NovaTutor() {
         {/* Mobile sidebar */}
         {mobileSidebarOpen && (
           <div
-            className="md:hidden fixed inset-0 z-40 bg-black/40 animate-in fade-in"
+            className="lg:hidden fixed inset-0 z-40 bg-black/40 animate-in fade-in"
             onClick={() => setMobileSidebarOpen(false)}
           >
             <div
@@ -792,14 +866,14 @@ function NovaTutor() {
           <header className="px-3 sm:px-6 py-3 border-b border-border flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
+              className="lg:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
               aria-label="Open sidebar"
             >
               <Menu className="size-4" />
             </button>
             <button
               onClick={() => setSidebarOpen((s) => !s)}
-              className="hidden md:grid size-9 rounded-lg hover:bg-muted place-items-center shrink-0"
+              className="hidden lg:grid size-9 rounded-lg hover:bg-muted place-items-center shrink-0"
               aria-label="Toggle sidebar"
             >
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
@@ -888,7 +962,7 @@ function NovaTutor() {
           </div>
 
           {/* Composer */}
-          <div className="border-t border-border p-3 sm:p-4 bg-card">
+          <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="max-w-3xl mx-auto">
               {uploadProgress && (
                 <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
@@ -966,12 +1040,29 @@ function NovaTutor() {
                   </ComposerIconBtn>
                   <button
                     type="button"
-                    disabled
-                    title="Voice input coming soon"
-                    className="size-9 rounded-lg grid place-items-center text-muted-foreground/60 cursor-not-allowed relative"
+                    onClick={toggleVoice}
+                    disabled={!voiceSupported}
+                    title={
+                      !voiceSupported
+                        ? "Voice input is not supported in this browser"
+                        : isListening
+                          ? "Stop voice input"
+                          : "Start voice input"
+                    }
+                    aria-pressed={isListening}
+                    aria-label={isListening ? "Stop voice input" : "Start voice input"}
+                    className={`size-9 rounded-lg grid place-items-center transition relative ${
+                      !voiceSupported
+                        ? "text-muted-foreground/40 cursor-not-allowed"
+                        : isListening
+                          ? "bg-red-500/15 text-red-500 animate-pulse"
+                          : "text-muted-foreground hover:text-brand hover:bg-brand-soft"
+                    }`}
                   >
                     <Mic className="size-4" />
-                    <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-amber-400" />
+                    {isListening && (
+                      <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500" />
+                    )}
                   </button>
                 </div>
                 <button
