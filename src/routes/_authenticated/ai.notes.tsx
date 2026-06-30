@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import jsPDF from "jspdf";
 import {
   FileText, FileImage, FileType2, Upload, X, Sparkles, Copy, Download,
   Printer, RefreshCw, Pin, PinOff, Trash2, Search, Plus, Folder, FolderPlus,
   Save, Loader2, Pencil, FileDown, Wand2, ChevronRight, Menu,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { MarkdownView } from "@/components/ai/markdown-view";
+import { exportNotesToPDF } from "@/lib/pdf-export";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -293,21 +292,25 @@ function AINotesPage() {
     URL.revokeObjectURL(url);
   }
 
-  function downloadPDF() {
-    const doc = new jsPDF({ unit: "pt", format: "letter" });
-    const margin = 48;
-    const maxWidth = 612 - margin * 2;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(18);
-    doc.text(title, margin, margin);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(11);
-    const plain = content.replace(/[#*_`>]/g, "").replace(/\|/g, "  ");
-    const lines = doc.splitTextToSize(plain, maxWidth);
-    let y = margin + 28;
-    for (const line of lines) {
-      if (y > 740) { doc.addPage(); y = margin; }
-      doc.text(line, margin, y); y += 16;
+  const [exportingPDF, setExportingPDF] = useState(false);
+  async function downloadPDF() {
+    if (!content.trim()) { toast.error("Nothing to export yet"); return; }
+    setExportingPDF(true);
+    const t = toast.loading("Building your PDF…");
+    try {
+      await exportNotesToPDF({
+        title: title || "Anusandhan Notes",
+        subject: topic || FORMATS.find((f) => f.id === format)?.label,
+        markdown: content,
+        brand: "Anusandhan",
+      });
+      toast.success("PDF downloaded", { id: t });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "PDF export failed";
+      toast.error(msg, { id: t });
+    } finally {
+      setExportingPDF(false);
     }
-    doc.save(`${title}.pdf`);
   }
 
   function printNotes() { window.print(); }
@@ -409,7 +412,7 @@ function AINotesPage() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <ToolBtn onClick={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)} icon={notes.find((n) => n.id === activeNoteId)?.pinned ? PinOff : Pin} label="Pin" />
                   <ToolBtn onClick={copyNotes} icon={Copy} label="Copy" />
-                  <ToolBtn onClick={downloadPDF} icon={FileDown} label="PDF" />
+                  <ToolBtn onClick={downloadPDF} icon={FileDown} label="PDF" loading={exportingPDF} />
                   <ToolBtn onClick={downloadMarkdown} icon={Download} label="MD" />
                   <ToolBtn onClick={printNotes} icon={Printer} label="Print" />
                   <ToolBtn onClick={regenerate} icon={RefreshCw} label="Regenerate" loading={generating} />
@@ -421,9 +424,7 @@ function AINotesPage() {
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
                   </div>
                 ) : (
-                  <div className="prose prose-sm sm:prose-base max-w-none dark:prose-invert prose-headings:font-heading prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-code:text-brand prose-a:text-brand">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-                  </div>
+                  <MarkdownView text={content} />
                 )}
               </div>
             </article>
