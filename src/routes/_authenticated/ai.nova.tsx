@@ -126,12 +126,16 @@ function NovaTutor() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
+  const recognitionRef = useRef<{ stop: () => void; start: () => void; abort: () => void } | null>(null);
+  const voiceBaseRef = useRef("");
 
   useEffect(() => saveMeta(meta), [meta]);
 
