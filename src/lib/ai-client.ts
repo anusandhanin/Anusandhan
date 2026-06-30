@@ -27,8 +27,16 @@ export type ChatStreamHandlers = {
   onError?: (err: { code: string; message: string }) => void;
 };
 
+type StreamError = {
+  code: string;
+  message: string;
+  provider?: string;
+  model?: string;
+  providerResponse?: unknown;
+};
+
 function parseStreamEvent(payload: string):
-  | { delta?: string; done?: boolean; error?: { code: string; message: string } }
+  | { delta?: string; done?: boolean; error?: StreamError }
   | null {
   try {
     return JSON.parse(payload);
@@ -146,7 +154,7 @@ export async function streamChat(
   let provider = res.headers.get("x-ai-provider") ?? "server-selected";
   let model = res.headers.get("x-ai-model") ?? "server-selected";
   let providerResponse: unknown;
-  let finalError: { code: string; message: string; providerResponse?: unknown; provider?: string; model?: string } | null = null;
+  let finalError: StreamError | null = null;
   try {
     while (true) {
       const { value, done } = await reader.read();
@@ -163,10 +171,11 @@ export async function streamChat(
         if (!evt) continue;
         if (evt.delta) handlers.onDelta(evt.delta);
         else if (evt.error) {
-          finalError = evt.error as typeof finalError;
-          provider = finalError?.provider ?? provider;
-          model = finalError?.model ?? model;
-          providerResponse = finalError?.providerResponse;
+          const streamError: StreamError = evt.error;
+          finalError = streamError;
+          provider = streamError.provider ?? provider;
+          model = streamError.model ?? model;
+          providerResponse = streamError.providerResponse;
           handlers.onError?.(evt.error);
         }
         else if (evt.done && !completed) {
