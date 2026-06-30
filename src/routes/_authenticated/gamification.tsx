@@ -111,25 +111,28 @@ function GamificationHub() {
         </div>
       </section>
 
-      {/* Tabs */}
-      <div className="relative mb-6 -mx-4 px-4 sm:mx-0 sm:px-0">
-        <div className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-r from-surface to-transparent sm:hidden" />
-        <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-l from-surface to-transparent sm:hidden" />
-        <div className="flex gap-1 bg-card border border-border rounded-2xl p-1 overflow-x-auto scrollbar-hide snap-x snap-mandatory overscroll-x-contain">
+      {/* Tabs — mobile: edge-to-edge segmented scroller with snap + fade. */}
+      <div className="relative mb-6 -mx-4 sm:mx-0">
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-6 bg-gradient-to-r from-background to-transparent sm:hidden" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-6 bg-gradient-to-l from-background to-transparent sm:hidden" />
+        <div className="flex gap-1 bg-card border border-border sm:rounded-2xl p-1 overflow-x-auto scrollbar-hide snap-x snap-mandatory overscroll-x-contain px-4 sm:px-1">
           {[
-            { id: "overview", label: "Overview", icon: BarChart3 },
-            { id: "achievements", label: "Achievements", icon: Award },
-            { id: "challenges", label: "Challenges", icon: Target },
-            { id: "leaderboard", label: "Leaderboards", icon: Trophy },
-            { id: "profile", label: "Profile", icon: Users },
+            { id: "overview", label: "Overview", short: "Overview", icon: BarChart3 },
+            { id: "achievements", label: "Achievements", short: "Badges", icon: Award },
+            { id: "challenges", label: "Challenges", short: "Quests", icon: Target },
+            { id: "leaderboard", label: "Leaderboards", short: "Ranks", icon: Trophy },
+            { id: "profile", label: "Profile", short: "Profile", icon: Users },
           ].map((t) => (
             <button key={t.id} onClick={() => setTab(t.id as any)}
-              className={`flex min-h-12 items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition shrink-0 snap-start ${tab === t.id ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
-              <t.icon className="size-4" /> {t.label}
+              className={`flex min-h-11 items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition shrink-0 snap-start ${tab === t.id ? "bg-brand text-brand-foreground shadow-sm" : "text-muted-foreground hover:bg-muted"}`}>
+              <t.icon className="size-4 shrink-0" />
+              <span className="sm:hidden">{t.short}</span>
+              <span className="hidden sm:inline">{t.label}</span>
             </button>
           ))}
         </div>
       </div>
+
 
       {tab === "overview" && <Overview state={state} level={level} doActivity={doActivity} useFreeze={useFreeze} reset={reset} />}
       {tab === "achievements" && <AchievementsGrid state={state} />}
