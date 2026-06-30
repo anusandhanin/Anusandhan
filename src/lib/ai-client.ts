@@ -32,6 +32,7 @@ type StreamError = {
   message: string;
   provider?: string;
   model?: string;
+  providerStatus?: number;
   providerResponse?: unknown;
 };
 
@@ -211,10 +212,10 @@ export async function streamChat(
     surface: params.surface ?? "tutor",
     requestStarted,
     responseReceived: new Date().toISOString(),
-    httpStatus: res.status,
+    httpStatus: finalError?.providerStatus ?? res.status,
     errorCode: finalError?.code,
     errorMessage: finalError?.message,
-    failureType: finalError ? classifyAIFailure(res.status, finalError.code, finalError.message) : undefined,
+    failureType: finalError ? classifyAIFailure(finalError.providerStatus ?? res.status, finalError.code, finalError.message) : undefined,
     request: requestBody,
     response: finalError ? { error: finalError } : { done: true },
     providerResponse,
