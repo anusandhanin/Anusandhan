@@ -88,6 +88,47 @@ function makeOffscreen(): HTMLDivElement {
   return host;
 }
 
+function applyPdfSafeStyles(host: HTMLElement) {
+  const all = Array.from(host.querySelectorAll<HTMLElement>("*"));
+  for (const el of all) {
+    el.style.color = "#0f172a";
+    el.style.borderColor = "#e2e8f0";
+    el.style.boxShadow = "none";
+    el.style.textShadow = "none";
+    if (el.tagName === "PRE") {
+      el.style.backgroundColor = "#0f172a";
+      el.style.color = "#f8fafc";
+      el.style.borderRadius = "8px";
+      el.style.padding = "12px";
+      el.style.overflow = "visible";
+      el.style.whiteSpace = "pre-wrap";
+    } else if (el.tagName === "CODE") {
+      el.style.backgroundColor = el.closest("pre") ? "transparent" : "#f1f5f9";
+      el.style.color = el.closest("pre") ? "#f8fafc" : "#334155";
+    } else if (el.tagName === "TH") {
+      el.style.backgroundColor = "#f1f5f9";
+      el.style.color = "#0f172a";
+    } else if (el.tagName === "TD") {
+      el.style.backgroundColor = "#ffffff";
+    } else {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent" || bg.includes("oklch")) {
+        el.style.backgroundColor = "transparent";
+      }
+    }
+  }
+  for (const katex of host.querySelectorAll<HTMLElement>(".katex-display")) {
+    katex.style.overflow = "visible";
+    katex.style.whiteSpace = "normal";
+  }
+  for (const table of host.querySelectorAll<HTMLElement>("table")) {
+    table.style.display = "table";
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+    table.style.overflow = "visible";
+  }
+}
+
 async function waitForFonts() {
   // KaTeX glyphs use webfonts; ensure they're loaded before snapshotting.
   if (typeof document !== "undefined" && (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts) {
@@ -129,6 +170,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
       ),
     );
     await waitForFonts();
+    applyPdfSafeStyles(host);
 
     const nodes = Array.from(
       host.querySelectorAll<HTMLDivElement>("[data-pdf-section]"),
@@ -150,10 +192,18 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
 
     const drawChrome = (p: number) => {
       // Header
+      pdf.setFillColor(37, 99, 235);
+      pdf.roundedRect(MARGIN_MM, MARGIN_MM - 1, 8, 8, 2, 2, "F");
+      pdf.setFillColor(124, 58, 237);
+      pdf.circle(MARGIN_MM + 6.1, MARGIN_MM + 1.4, 2.2, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7);
+      pdf.text("A", MARGIN_MM + 4, MARGIN_MM + 4.2, { align: "center" });
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(11);
-      pdf.setTextColor(79, 70, 229);
-      pdf.text(brand, MARGIN_MM, MARGIN_MM + 4);
+      pdf.setTextColor(37, 99, 235);
+      pdf.text(brand, MARGIN_MM + 11, MARGIN_MM + 4);
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
       pdf.setTextColor(100, 116, 139);
