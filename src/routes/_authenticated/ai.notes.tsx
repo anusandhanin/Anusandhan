@@ -349,8 +349,11 @@ function AINotesPage() {
             {filteredNotes.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-6">No notes yet.</p>
             ) : filteredNotes.map((n) => (
-              <button key={n.id} onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
-                className={`w-full text-left p-2.5 rounded-lg text-xs group transition ${activeNoteId === n.id ? "bg-brand-soft" : "hover:bg-muted"}`}>
+              <div key={n.id}
+                role="button" tabIndex={0}
+                onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveNoteId(n.id); setSidebarOpen(false); } }}
+                className={`w-full text-left p-2.5 rounded-lg text-xs group transition cursor-pointer ${activeNoteId === n.id ? "bg-brand-soft" : "hover:bg-muted"}`}>
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1">
@@ -359,12 +362,12 @@ function AINotesPage() {
                     </div>
                     <p className="text-muted-foreground truncate mt-0.5">{(n.content || "").replace(/[#*`>]/g, "").slice(0, 60)}</p>
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); deleteNote(n.id); }}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); deleteNote(n.id); }}
                     className="opacity-0 group-hover:opacity-100 p-1 hover:bg-destructive/10 rounded">
                     <Trash2 className="size-3 text-destructive" />
                   </button>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </aside>
