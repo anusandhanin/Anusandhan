@@ -4,6 +4,7 @@
 // backend talk to Gemini.
 
 import { supabase } from "@/integrations/supabase/client";
+import { classifyAIFailure, logAIError, publishAIDebug } from "@/lib/ai-debug";
 
 export type ChatAttachmentRef = {
   bucket: string;
@@ -45,10 +46,32 @@ export async function streamChat(
   },
   handlers: ChatStreamHandlers,
 ) {
+  const debugId = crypto.randomUUID();
+  const requestStarted = new Date().toISOString();
+  const requestBody = {
+    messages: params.messages,
+    surface: params.surface ?? "tutor",
+    mode: params.mode,
+  };
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) {
-    handlers.onError?.({ code: "unauthorized", message: "Please sign in to use AI." });
+    const message = "Please sign in to use AI.";
+    logAIError(new Error(message), {
+      id: debugId,
+      endpoint: "/api/ai/chat",
+      surface: params.surface ?? "tutor",
+      requestStarted,
+      responseReceived: new Date().toISOString(),
+      httpStatus: 401,
+      errorCode: "unauthorized",
+      errorMessage: message,
+      failureType: "Authentication/API key issue (401/403)",
+      request: requestBody,
+      provider: "server-selected",
+      model: "server-selected",
+    });
+    handlers.onError?.({ code: "unauthorized", message });
     return;
   }
 
@@ -60,26 +83,58 @@ export async function streamChat(
         "content-type": "application/json",
         authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        messages: params.messages,
-        surface: params.surface ?? "tutor",
-        mode: params.mode,
-      }),
+      body: JSON.stringify(requestBody),
       signal: params.signal,
     });
-  } catch {
+  } catch (error) {
+    const err = error instanceof Error ? error : new Error(String(error));
+    logAIError(err, {
+      id: debugId,
+      endpoint: "/api/ai/chat",
+      surface: params.surface ?? "tutor",
+      requestStarted,
+      responseReceived: new Date().toISOString(),
+      errorCode: "network",
+      errorMessage: "Couldn't reach the AI service.",
+      failureType: "Network error",
+      request: requestBody,
+      provider: "server-selected",
+      model: "server-selected",
+    });
     handlers.onError?.({ code: "network", message: "Couldn't reach the AI service." });
     return;
   }
 
   if (!res.ok || !res.body) {
     let err = { code: "upstream", message: "AI service error." };
+    let responseBody: unknown = null;
+    let provider = "server-selected";
+    let model = "server-selected";
     try {
       const j = await res.json();
+      responseBody = j;
       if (j?.error) err = j.error;
+      if (j?.debug?.provider) provider = j.debug.provider;
+      if (j?.debug?.model) model = j.debug.model;
     } catch {
       /* ignore */
     }
+    publishAIDebug({
+      id: debugId,
+      endpoint: "/api/ai/chat",
+      surface: params.surface ?? "tutor",
+      requestStarted,
+      responseReceived: new Date().toISOString(),
+      httpStatus: res.status,
+      errorCode: err.code,
+      errorMessage: err.message,
+      failureType: classifyAIFailure(res.status, err.code, err.message),
+      request: requestBody,
+      response: responseBody,
+      provider,
+      model,
+      stack: new Error(err.message).stack,
+    });
     handlers.onError?.(err);
     return;
   }
@@ -88,6 +143,10 @@ export async function streamChat(
   const decoder = new TextDecoder();
   let buf = "";
   let completed = false;
+  let provider = res.headers.get("x-ai-provider") ?? "server-selected";
+  let model = res.headers.get("x-ai-model") ?? "server-selected";
+  let providerResponse: unknown;
+  let finalError: { code: string; message: string; providerResponse?: unknown; provider?: string; model?: string } | null = null;
   try {
     while (true) {
       const { value, done } = await reader.read();
@@ -103,7 +162,13 @@ export async function streamChat(
         const evt = parseStreamEvent(payload);
         if (!evt) continue;
         if (evt.delta) handlers.onDelta(evt.delta);
-        else if (evt.error) handlers.onError?.(evt.error);
+        else if (evt.error) {
+          finalError = evt.error as typeof finalError;
+          provider = finalError?.provider ?? provider;
+          model = finalError?.model ?? model;
+          providerResponse = finalError?.providerResponse;
+          handlers.onError?.(evt.error);
+        }
         else if (evt.done && !completed) {
           completed = true;
           handlers.onDone?.();
@@ -113,6 +178,39 @@ export async function streamChat(
     if (!completed) handlers.onDone?.();
   } catch (e) {
     if ((e as { name?: string }).name === "AbortError") return;
+    const err = e instanceof Error ? e : new Error(String(e));
+    logAIError(err, {
+      id: debugId,
+      endpoint: "/api/ai/chat",
+      surface: params.surface ?? "tutor",
+      requestStarted,
+      responseReceived: new Date().toISOString(),
+      httpStatus: res.status,
+      errorCode: "network",
+      errorMessage: "Streaming connection dropped.",
+      failureType: "Network error",
+      request: requestBody,
+      provider,
+      model,
+    });
     handlers.onError?.({ code: "network", message: "Streaming connection dropped." });
+    return;
   }
+  publishAIDebug({
+    id: debugId,
+    endpoint: "/api/ai/chat",
+    surface: params.surface ?? "tutor",
+    requestStarted,
+    responseReceived: new Date().toISOString(),
+    httpStatus: res.status,
+    errorCode: finalError?.code,
+    errorMessage: finalError?.message,
+    failureType: finalError ? classifyAIFailure(res.status, finalError.code, finalError.message) : undefined,
+    request: requestBody,
+    response: finalError ? { error: finalError } : { done: true },
+    providerResponse,
+    provider,
+    model,
+    stack: finalError ? new Error(finalError.message).stack : undefined,
+  });
 }
