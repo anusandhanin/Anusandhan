@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Trophy, Flame, Sparkles, TrendingUp, Star, Award, Target, Calendar,
   Zap, Crown, MapPin, Globe, School, Users, Snowflake, Lock, CheckCircle2,
