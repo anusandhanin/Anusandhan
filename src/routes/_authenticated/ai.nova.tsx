@@ -139,6 +139,76 @@ function NovaTutor() {
 
   useEffect(() => saveMeta(meta), [meta]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const SR = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+      .SpeechRecognition ||
+      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+        .webkitSpeechRecognition;
+    setVoiceSupported(!!SR);
+    return () => recognitionRef.current?.abort?.();
+  }, []);
+
+  const toggleVoice = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const W = window as unknown as {
+      SpeechRecognition?: new () => unknown;
+      webkitSpeechRecognition?: new () => unknown;
+    };
+    const Ctor = W.SpeechRecognition || W.webkitSpeechRecognition;
+    if (!Ctor) {
+      toast.error("Voice input is not supported in this browser.");
+      return;
+    }
+    try {
+      const rec = new Ctor() as {
+        continuous: boolean;
+        interimResults: boolean;
+        lang: string;
+        onresult: (e: { resultIndex: number; results: { isFinal: boolean; 0: { transcript: string } }[] }) => void;
+        onerror: (e: { error: string }) => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+        abort: () => void;
+      };
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = navigator.language || "en-US";
+      voiceBaseRef.current = draft ? draft + (draft.endsWith(" ") ? "" : " ") : "";
+      rec.onresult = (e) => {
+        let interim = "";
+        let finalText = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        if (finalText) voiceBaseRef.current += finalText + " ";
+        setDraft(voiceBaseRef.current + interim);
+      };
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed") toast.error("Microphone permission denied.");
+        else if (e.error !== "aborted" && e.error !== "no-speech") toast.error("Voice input error.");
+        setIsListening(false);
+      };
+      rec.onend = () => {
+        setIsListening(false);
+        recognitionRef.current = null;
+        textareaRef.current?.focus();
+      };
+      recognitionRef.current = rec;
+      rec.start();
+      setIsListening(true);
+    } catch {
+      toast.error("Could not start voice input.");
+    }
+  };
+
+
   const { data: sessions = [] } = useQuery({
     queryKey: ["nova-sessions", user?.id],
     enabled: !!user,
