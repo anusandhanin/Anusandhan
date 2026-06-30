@@ -233,6 +233,8 @@ function AINotesPage() {
       return;
     }
     setGenerating(true);
+    const tid = toast.loading(NOTES_MESSAGES[0]);
+    const stop = rotateToast(tid, NOTES_MESSAGES);
     try {
       const attachments = await uploadFilesToBucket();
       const { generateNotes } = await import("@/lib/ai.functions");
@@ -250,14 +252,18 @@ function AINotesPage() {
         content: md,
         source_files: uploads.map((u) => ({ name: u.file.name, size: u.file.size, type: u.file.type })),
       }).select().single();
-      if (error) { toast.error(error.message); return; }
+      if (error) { toast.error("Couldn't save your notes", { id: tid, description: "Please try again in a moment." }); return; }
       qc.invalidateQueries({ queryKey: ["ai-notes"] });
       setActiveNoteId(data.id);
       setUploads([]);
-      toast.success("Notes generated");
+      toast.success("✅ Notes created successfully", { id: tid });
+      const cheer = pickEncouragement();
+      if (cheer) setTimeout(() => toast(cheer, { duration: 2200 }), 600);
     } catch (e: any) {
-      toast.error(e?.message || "Generation failed");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { id: tid, description: fe.body });
     } finally {
+      stop();
       setGenerating(false);
     }
   }
@@ -265,14 +271,18 @@ function AINotesPage() {
   async function regenerate() {
     if (!activeNoteId) return;
     setGenerating(true);
+    const tid = toast.loading(NOTES_MESSAGES[0]);
+    const stop = rotateToast(tid, NOTES_MESSAGES);
     try {
       const { generateNotes } = await import("@/lib/ai.functions");
       const res: any = await generateNotes({ data: { topic: topic.trim() || title, format } });
       setContent(res.content || "");
-      toast.success("Notes regenerated");
+      toast.success("✅ Notes regenerated", { id: tid });
     } catch (e: any) {
-      toast.error(e?.message || "Regeneration failed");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { id: tid, description: fe.body });
     } finally {
+      stop();
       setGenerating(false);
     }
   }
