@@ -412,7 +412,7 @@ function AINotesPage() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <ToolBtn onClick={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)} icon={notes.find((n) => n.id === activeNoteId)?.pinned ? PinOff : Pin} label="Pin" />
                   <ToolBtn onClick={copyNotes} icon={Copy} label="Copy" />
-                  <ToolBtn onClick={downloadPDF} icon={FileDown} label="PDF" />
+                  <ToolBtn onClick={downloadPDF} icon={FileDown} label="PDF" loading={exportingPDF} />
                   <ToolBtn onClick={downloadMarkdown} icon={Download} label="MD" />
                   <ToolBtn onClick={printNotes} icon={Printer} label="Print" />
                   <ToolBtn onClick={regenerate} icon={RefreshCw} label="Regenerate" loading={generating} />
