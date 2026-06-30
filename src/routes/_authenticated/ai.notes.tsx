@@ -424,7 +424,7 @@ function AINotesPage() {
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
                   </div>
                 ) : (
-                  <MarkdownView text={content} />
+                  <div id="printable-note"><MarkdownView text={content} /></div>
                 )}
               </div>
             </article>

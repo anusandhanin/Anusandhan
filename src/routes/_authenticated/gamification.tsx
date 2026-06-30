@@ -112,7 +112,7 @@ function GamificationHub() {
       </section>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-card border border-border rounded-2xl p-1 overflow-x-auto">
+      <div className="flex gap-1 mb-6 bg-card border border-border rounded-2xl p-1 overflow-x-auto scrollbar-hide">
         {[
           { id: "overview", label: "Overview", icon: BarChart3 },
           { id: "achievements", label: "Achievements", icon: Award },
@@ -121,7 +121,7 @@ function GamificationHub() {
           { id: "profile", label: "Profile", icon: Users },
         ].map((t) => (
           <button key={t.id} onClick={() => setTab(t.id as any)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${tab === t.id ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition shrink-0 ${tab === t.id ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
             <t.icon className="size-4" /> {t.label}
           </button>
         ))}
