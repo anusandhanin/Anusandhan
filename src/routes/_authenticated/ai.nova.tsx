@@ -415,6 +415,19 @@ function NovaTutor() {
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
       qc.invalidateQueries({ queryKey: ["nova-sessions"] });
     },
+    onError: (err: Error, vars) => {
+      // Keep the user's typed input and attachments so they can retry.
+      setStreamingText("");
+      if (!draft && vars?.content && vars.content !== "(attached files)") setDraft(vars.content);
+      qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
+      toast.error(err.message || "Raman couldn't respond. Please try again.", {
+        duration: 8000,
+        action: {
+          label: "Retry",
+          onClick: () => send.mutate(vars),
+        },
+      });
+    },
   });
 
   const regenerate = useMutation({
