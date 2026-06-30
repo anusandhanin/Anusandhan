@@ -431,16 +431,22 @@ function NovaTutor() {
     onSuccess: () => {
       setDraft("");
       setPendingFiles([]);
+      setRetryAttempt(0);
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
       qc.invalidateQueries({ queryKey: ["nova-sessions"] });
+      const cheer = pickEncouragement();
+      if (cheer) toast(cheer, { duration: 2200 });
     },
-    onError: (err: Error, vars) => {
+    onError: (err: Error & { code?: string }, vars) => {
       // Keep the user's typed input and attachments so they can retry.
       setStreamingText("");
+      setRetryAttempt(0);
       if (!draft && vars?.content && vars.content !== "(attached files)") setDraft(vars.content);
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
-      toast.error(err.message || "Raman couldn't respond. Please try again.", {
-        duration: 8000,
+      const fe = friendlyError(err.code, err.message);
+      toast.error(fe.title, {
+        description: fe.body,
+        duration: 9000,
         action: {
           label: "Retry",
           onClick: () => send.mutate(vars),
