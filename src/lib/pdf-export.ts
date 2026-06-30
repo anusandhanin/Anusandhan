@@ -225,7 +225,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
       ),
     );
     await waitForFonts();
-    applyPdfSafeStyles(host);
+    applyHostStyles(host);
 
     const nodes = Array.from(
       host.querySelectorAll<HTMLDivElement>("[data-pdf-section]"),
@@ -308,7 +308,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true,
-        onclone: (doc, clonedNode) => applyPdfSafeStyles(clonedNode as HTMLElement, doc),
+        onclone: (doc, clonedNode) => applyClonedDocStyles(doc, clonedNode as HTMLElement),
         logging: false,
       });
       const imgWmm = bodyWidth;
