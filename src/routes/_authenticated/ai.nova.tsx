@@ -962,7 +962,7 @@ function NovaTutor() {
           </div>
 
           {/* Composer */}
-          <div className="border-t border-border p-3 sm:p-4 bg-card">
+          <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="max-w-3xl mx-auto">
               {uploadProgress && (
                 <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
