@@ -13,7 +13,24 @@ const RETRYABLE = new Set(["network", "timeout", "rate_limited", "upstream", "un
 async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;
-  if (!token) throw new Error("Sign in to use AI features.");
+  if (!token) {
+    const err = new Error("Sign in to use AI features.") as Error & { code?: string; status?: number };
+    err.code = "unauthorized";
+    err.status = 401;
+    logAIError(err, {
+      endpoint: "/api/ai/generate",
+      requestStarted: new Date().toISOString(),
+      responseReceived: new Date().toISOString(),
+      httpStatus: 401,
+      errorCode: "unauthorized",
+      errorMessage: err.message,
+      failureType: "Authentication/API key issue (401/403)",
+      request: { kind, ...(input as Record<string, unknown>) },
+      provider: "server-selected",
+      model: "server-selected",
+    });
+    throw err;
+  }
 
   const MAX = 3;
   let lastErr: { code: string; message: string; status?: number; response?: unknown; stack?: string } | null = null;
