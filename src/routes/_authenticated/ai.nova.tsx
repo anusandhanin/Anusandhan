@@ -1300,18 +1300,44 @@ function StreamingMessage({ text }: { text: string }) {
   );
 }
 
-function TypingIndicator() {
+function TypingIndicator({ retryAttempt = 0, reading = false }: { retryAttempt?: number; reading?: boolean }) {
+  const pool = reading ? READING_MESSAGES : THINKING_MESSAGES;
+  const rotating = useRotatingMessage(pool, retryAttempt === 0, 2400);
+  const elapsed = useElapsedSeconds(true);
+  const longHint = elapsed >= 8
+    ? LONG_REQUEST_LINES[Math.min(LONG_REQUEST_LINES.length - 1, Math.floor((elapsed - 8) / 6))]
+    : null;
+  const label = retryAttempt > 0
+    ? `Raman is experiencing high demand — retrying (attempt ${retryAttempt + 1} of 3)…`
+    : rotating;
   return (
     <div className="flex gap-3 animate-in fade-in">
       <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
         <Sparkles className="size-4" />
       </div>
-      <div className="px-4 py-3.5 rounded-2xl rounded-tl-md bg-surface border border-border">
-        <div className="flex gap-1">
-          <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "0ms" }} />
-          <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
-          <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
+      <div className="min-w-0 flex-1">
+        <div className="px-4 py-3 rounded-2xl rounded-tl-md bg-surface border border-border inline-block">
+          <div className="flex items-center gap-2.5">
+            <div className="flex gap-1">
+              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
+            <span
+              key={label}
+              className="text-sm text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-300"
+              role="status"
+              aria-live="polite"
+            >
+              {label}
+            </span>
+          </div>
         </div>
+        {longHint ? (
+          <p key={longHint} className="mt-1.5 ml-1 text-xs text-muted-foreground/80 animate-in fade-in">
+            {longHint}
+          </p>
+        ) : null}
       </div>
     </div>
   );
