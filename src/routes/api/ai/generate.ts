@@ -13,6 +13,13 @@ import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 
+const AI_DEBUG = process.env.NODE_ENV !== "production";
+
+function providerMeta(provider: ReturnType<typeof getAIProvider>) {
+  const [providerName, ...modelParts] = provider.name.split(":");
+  return { provider: providerName || provider.name, model: modelParts.join(":") || provider.name };
+}
+
 const AttachmentSchema = z.object({
   bucket: z.string().min(1).max(100),
   path: z.string().min(1).max(500),
@@ -202,12 +209,15 @@ export const Route = createFileRoute("/api/ai/generate")({
 
           const provider = getAIProvider();
           const result = await dispatch(body, supabase, provider);
-          return Response.json(result);
+          return Response.json(AI_DEBUG ? { ...(result as Record<string, unknown>), debug: providerMeta(provider) } : result);
         } catch (err) {
           const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.");
-          safeLog("generate", { error: String(err) });
+          safeLog("generate", { error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
           return new Response(
-            JSON.stringify({ error: { code: e.code, message: e.message } }),
+            JSON.stringify({
+              error: { code: e.code, message: e.message },
+              ...(AI_DEBUG ? { debug: { ...(e.debug ?? {}), stack: err instanceof Error ? err.stack : undefined } } : {}),
+            }),
             { status: e.status, headers: { "content-type": "application/json" } },
           );
         }
