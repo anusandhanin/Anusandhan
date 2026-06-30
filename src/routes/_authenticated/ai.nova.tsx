@@ -1040,12 +1040,29 @@ function NovaTutor() {
                   </ComposerIconBtn>
                   <button
                     type="button"
-                    disabled
-                    title="Voice input coming soon"
-                    className="size-9 rounded-lg grid place-items-center text-muted-foreground/60 cursor-not-allowed relative"
+                    onClick={toggleVoice}
+                    disabled={!voiceSupported}
+                    title={
+                      !voiceSupported
+                        ? "Voice input is not supported in this browser"
+                        : isListening
+                          ? "Stop voice input"
+                          : "Start voice input"
+                    }
+                    aria-pressed={isListening}
+                    aria-label={isListening ? "Stop voice input" : "Start voice input"}
+                    className={`size-9 rounded-lg grid place-items-center transition relative ${
+                      !voiceSupported
+                        ? "text-muted-foreground/40 cursor-not-allowed"
+                        : isListening
+                          ? "bg-red-500/15 text-red-500 animate-pulse"
+                          : "text-muted-foreground hover:text-brand hover:bg-brand-soft"
+                    }`}
                   >
                     <Mic className="size-4" />
-                    <span className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-amber-400" />
+                    {isListening && (
+                      <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500" />
+                    )}
                   </button>
                 </div>
                 <button
