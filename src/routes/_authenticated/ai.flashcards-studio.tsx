@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { friendlyError, FLASHCARD_MESSAGES } from "@/lib/ai-microcopy";
 import jsPDF from "jspdf";
 import {
   Sparkles, Layers, Plus, Search, Pin, PinOff, Trash2, Copy, Pencil, Star,
