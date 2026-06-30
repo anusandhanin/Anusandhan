@@ -490,6 +490,62 @@ function ToolBtn({ icon: Icon, label, onClick, loading }: { icon: any; label: st
   );
 }
 
+function NoteOverflowMenu(props: {
+  pinned: boolean;
+  onPin: () => void;
+  onCopy: () => void;
+  onMarkdown: () => void;
+  onPrint: () => void;
+  onRegenerate: () => void;
+  regenerating?: boolean;
+}) {
+  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, regenerating } = props;
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+  const items: { icon: any; label: string; onClick: () => void; loading?: boolean }[] = [
+    { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
+    { icon: Copy, label: "Copy text", onClick: onCopy },
+    { icon: Download, label: "Download Markdown (.md)", onClick: onMarkdown },
+    { icon: Printer, label: "Print", onClick: onPrint },
+    { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
+  ];
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-label="More actions"
+        className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl bg-muted hover:bg-muted/80"
+      >
+        <MoreVertical className="size-4" />
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-60 bg-card border border-border rounded-xl shadow-lg z-30 overflow-hidden">
+          {items.map((it) => (
+            <button
+              key={it.label}
+              onClick={() => { setOpen(false); it.onClick(); }}
+              disabled={it.loading}
+              className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-muted text-left disabled:opacity-60"
+            >
+              {it.loading ? <Loader2 className="size-4 animate-spin" /> : <it.icon className="size-4" />}
+              <span className="flex-1">{it.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 function AutoSaveBadge({ state }: { state: "idle" | "saving" | "saved" }) {
   if (state === "saving") return <span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Saving…</span>;
   if (state === "saved") return <span className="flex items-center gap-1 text-success"><Save className="size-3" /> Saved</span>;
