@@ -4,7 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useUniversalSearch, UniversalSearch } from "./universal-search";
 
 const TITLES: Record<string, string> = {
-  "/dashboard": "Home",
+  "/dashboard": "Dashboard",
   "/profile": "Profile",
   "/gamification": "Progress",
   "/ai/nova": "Raman AI",
