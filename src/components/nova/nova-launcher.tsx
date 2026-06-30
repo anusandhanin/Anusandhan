@@ -121,7 +121,7 @@ export function NovaLauncher() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Open Raman, your AI learning companion"
-        className="hidden md:inline-flex fixed z-[60] bottom-5 right-5 group"
+        className="hidden lg:inline-flex fixed z-[60] bottom-5 right-5 group"
       >
         <span className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 blur-xl opacity-60 group-hover:opacity-90 transition" />
         <span className="relative flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-500/40 hover:scale-[1.04] transition">
