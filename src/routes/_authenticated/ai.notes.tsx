@@ -324,7 +324,8 @@ function AINotesPage() {
   async function downloadPDF() {
     if (!content.trim()) { toast.error("Nothing to export yet"); return; }
     setExportingPDF(true);
-    const t = toast.loading("Building your PDF…");
+    const t = toast.loading(PDF_MESSAGES[0]);
+    const stop = rotateToast(t, PDF_MESSAGES, 1600);
     try {
       await exportNotesToPDF({
         title: title || "Anusandhan Notes",
@@ -332,11 +333,12 @@ function AINotesPage() {
         markdown: content,
         brand: "Anusandhan",
       });
-      toast.success("PDF downloaded", { id: t });
+      toast.success("✅ PDF downloaded", { id: t });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "PDF export failed";
-      toast.error(msg, { id: t });
+      const fe = friendlyError("server", e instanceof Error ? e.message : undefined);
+      toast.error(fe.title, { id: t, description: fe.body });
     } finally {
+      stop();
       setExportingPDF(false);
     }
   }
