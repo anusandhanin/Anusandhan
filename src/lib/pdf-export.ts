@@ -84,50 +84,41 @@ function makeOffscreen(): HTMLDivElement {
     "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
   host.style.padding = "0";
   host.style.zIndex = "-1";
+  // Force a light color scheme for this subtree only — never touches <html>/<body>.
+  host.style.colorScheme = "light";
   document.body.appendChild(host);
   return host;
 }
 
-function applyPdfSafeStyles(host: HTMLElement, doc: Document = document) {
-  // html2canvas does not understand modern CSS color functions such as oklch().
-  // The app theme uses OKLCH variables globally, so the cloned document must be
-  // forced onto plain RGB/HEX values before html2canvas starts parsing styles.
-  const vars: Record<string, string> = {
-    "--background": "#ffffff",
-    "--foreground": "#0f172a",
-    "--card": "#ffffff",
-    "--card-foreground": "#0f172a",
-    "--popover": "#ffffff",
-    "--popover-foreground": "#0f172a",
-    "--primary": "#2563eb",
-    "--primary-foreground": "#ffffff",
-    "--brand": "#2563eb",
-    "--brand-foreground": "#ffffff",
-    "--brand-soft": "#eff6ff",
-    "--secondary": "#f8fafc",
-    "--secondary-foreground": "#0f172a",
-    "--muted": "#f1f5f9",
-    "--muted-foreground": "#64748b",
-    "--accent": "#eef2ff",
-    "--accent-foreground": "#3730a3",
-    "--border": "#e2e8f0",
-    "--input": "#e2e8f0",
-    "--ring": "#2563eb",
-  };
-  // Scrub app-level stylesheets that still contain OKLCH tokens. html2canvas
-  // parses stylesheet declarations too, not only computed/inline styles, so
-  // leaving the Tailwind theme sheet in the cloned document can still fail even
-  // after the PDF node has safe inline RGB values. Keep KaTeX/highlight sheets.
-  for (const style of Array.from(doc.querySelectorAll<HTMLStyleElement>("style"))) {
-    if (style.textContent?.includes("oklch(")) {
-      style.textContent = style.textContent.replace(/oklch\([^)]*\)/g, "#ffffff");
-    }
-  }
-  for (const [k, v] of Object.entries(vars)) {
-    doc.documentElement.style.setProperty(k, v);
-    doc.body?.style.setProperty(k, v);
-    host.style.setProperty(k, v);
-  }
+// PDF-safe CSS variables applied ONLY to the offscreen host and to the cloned
+// document inside html2canvas's onclone — never to the live document, so the
+// user's theme (light/dark, CSS variables, html classes) is fully preserved.
+const PDF_VARS: Record<string, string> = {
+  "--background": "#ffffff",
+  "--foreground": "#0f172a",
+  "--card": "#ffffff",
+  "--card-foreground": "#0f172a",
+  "--popover": "#ffffff",
+  "--popover-foreground": "#0f172a",
+  "--primary": "#2563eb",
+  "--primary-foreground": "#ffffff",
+  "--brand": "#2563eb",
+  "--brand-foreground": "#ffffff",
+  "--brand-soft": "#eff6ff",
+  "--secondary": "#f8fafc",
+  "--secondary-foreground": "#0f172a",
+  "--muted": "#f1f5f9",
+  "--muted-foreground": "#64748b",
+  "--accent": "#eef2ff",
+  "--accent-foreground": "#3730a3",
+  "--border": "#e2e8f0",
+  "--input": "#e2e8f0",
+  "--ring": "#2563eb",
+  "--surface": "#ffffff",
+};
+
+function applyHostStyles(host: HTMLElement) {
+  for (const [k, v] of Object.entries(PDF_VARS)) host.style.setProperty(k, v);
   host.style.backgroundColor = "#ffffff";
   host.style.color = "#0f172a";
   host.style.borderColor = "#e2e8f0";
@@ -175,6 +166,24 @@ function applyPdfSafeStyles(host: HTMLElement, doc: Document = document) {
   }
 }
 
+function applyClonedDocStyles(clonedDoc: Document, clonedNode: HTMLElement) {
+  // Mutations here affect ONLY the cloned document html2canvas builds in
+  // memory. The live page is untouched, so the user's theme is preserved.
+  for (const style of Array.from(clonedDoc.querySelectorAll<HTMLStyleElement>("style"))) {
+    if (style.textContent?.includes("oklch(")) {
+      style.textContent = style.textContent.replace(/oklch\([^)]*\)/g, "#ffffff");
+    }
+  }
+  for (const [k, v] of Object.entries(PDF_VARS)) {
+    clonedDoc.documentElement.style.setProperty(k, v);
+    clonedDoc.body?.style.setProperty(k, v);
+  }
+  clonedDoc.documentElement.classList.remove("dark");
+  clonedDoc.body?.classList.remove("dark");
+  applyHostStyles(clonedNode);
+}
+
+
 async function waitForFonts() {
   // KaTeX glyphs use webfonts; ensure they're loaded before snapshotting.
   if (typeof document !== "undefined" && (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts) {
@@ -216,7 +225,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
       ),
     );
     await waitForFonts();
-    applyPdfSafeStyles(host);
+    applyHostStyles(host);
 
     const nodes = Array.from(
       host.querySelectorAll<HTMLDivElement>("[data-pdf-section]"),
@@ -299,7 +308,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true,
-        onclone: (doc, clonedNode) => applyPdfSafeStyles(clonedNode as HTMLElement, doc),
+        onclone: (doc, clonedNode) => applyClonedDocStyles(doc, clonedNode as HTMLElement),
         logging: false,
       });
       const imgWmm = bodyWidth;

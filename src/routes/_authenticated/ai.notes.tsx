@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import {
   FileText, FileImage, FileType2, Upload, X, Sparkles, Copy, Download,
   Printer, RefreshCw, Pin, PinOff, Trash2, Search, Plus, Folder, FolderPlus,
-  Save, Loader2, Pencil, FileDown, Wand2, ChevronRight, Menu,
+  Save, Loader2, Pencil, FileDown, Wand2, ChevronRight, Menu, MoreVertical,
 } from "lucide-react";
+
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { exportNotesToPDF } from "@/lib/pdf-export";
@@ -411,33 +412,47 @@ function AINotesPage() {
                 </div>
                 <h1 className="mt-6 font-heading text-2xl font-bold text-slate-950">{title}</h1>
               </div>
-              <header className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center gap-3 print:hidden">
-                <div className="flex-1 min-w-0">
+              <header className="p-4 sm:p-5 border-b border-border grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 print:hidden">
+                <div className="min-w-0">
                   {editingTitle ? (
                     <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => setEditingTitle(false)}
                       onKeyDown={(e) => e.key === "Enter" && setEditingTitle(false)}
                       className="w-full text-lg sm:text-xl font-bold bg-transparent border-b border-brand focus:outline-none" />
                   ) : (
-                    <button onClick={() => setEditingTitle(true)} className="flex items-center gap-2 group text-left min-w-0">
-                      <h1 className="font-heading text-lg sm:text-xl font-bold truncate">{title}</h1>
-                      <Pencil className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 shrink-0" />
+                    <button onClick={() => setEditingTitle(true)} className="flex items-start gap-2 group text-left w-full min-w-0">
+                      <h1 className="font-heading text-base sm:text-xl font-bold break-words leading-snug min-w-0 flex-1">{title}</h1>
+                      <Pencil className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 shrink-0 mt-1" />
                     </button>
                   )}
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-1">
                     <span className="capitalize">{FORMATS.find((f) => f.id === format)?.label}</span>
                     <span>•</span>
                     <AutoSaveBadge state={autoSaveState} />
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <ToolBtn onClick={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)} icon={notes.find((n) => n.id === activeNoteId)?.pinned ? PinOff : Pin} label="Pin" />
-                  <ToolBtn onClick={copyNotes} icon={Copy} label="Copy" />
-                  <ToolBtn onClick={downloadPDF} icon={FileDown} label="PDF" loading={exportingPDF} />
-                  <ToolBtn onClick={downloadMarkdown} icon={Download} label="MD" />
-                  <ToolBtn onClick={printNotes} icon={Printer} label="Print" />
-                  <ToolBtn onClick={regenerate} icon={RefreshCw} label="Regenerate" loading={generating} />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={downloadPDF}
+                    disabled={exportingPDF}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand text-brand-foreground text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 disabled:opacity-60 min-h-11"
+                  >
+                    {exportingPDF ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
+                    <span className="hidden sm:inline">Download PDF</span>
+                    <span className="sm:hidden">PDF</span>
+
+                  </button>
+                  <NoteOverflowMenu
+                    pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
+                    onPin={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)}
+                    onCopy={copyNotes}
+                    onMarkdown={downloadMarkdown}
+                    onPrint={printNotes}
+                    onRegenerate={regenerate}
+                    regenerating={generating}
+                  />
                 </div>
               </header>
+
               <div className="p-5 sm:p-8 print:p-0">
                 {generating ? (
                   <div className="flex items-center gap-3 text-muted-foreground py-12 justify-center">
@@ -475,6 +490,62 @@ function ToolBtn({ icon: Icon, label, onClick, loading }: { icon: any; label: st
     </button>
   );
 }
+
+function NoteOverflowMenu(props: {
+  pinned: boolean;
+  onPin: () => void;
+  onCopy: () => void;
+  onMarkdown: () => void;
+  onPrint: () => void;
+  onRegenerate: () => void;
+  regenerating?: boolean;
+}) {
+  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, regenerating } = props;
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+  const items: { icon: any; label: string; onClick: () => void; loading?: boolean }[] = [
+    { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
+    { icon: Copy, label: "Copy text", onClick: onCopy },
+    { icon: Download, label: "Download Markdown (.md)", onClick: onMarkdown },
+    { icon: Printer, label: "Print", onClick: onPrint },
+    { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
+  ];
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-label="More actions"
+        className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl bg-muted hover:bg-muted/80"
+      >
+        <MoreVertical className="size-4" />
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-60 bg-card border border-border rounded-xl shadow-lg z-30 overflow-hidden">
+          {items.map((it) => (
+            <button
+              key={it.label}
+              onClick={() => { setOpen(false); it.onClick(); }}
+              disabled={it.loading}
+              className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-muted text-left disabled:opacity-60"
+            >
+              {it.loading ? <Loader2 className="size-4 animate-spin" /> : <it.icon className="size-4" />}
+              <span className="flex-1">{it.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 function AutoSaveBadge({ state }: { state: "idle" | "saving" | "saved" }) {
   if (state === "saving") return <span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Saving…</span>;
