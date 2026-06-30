@@ -1018,7 +1018,7 @@ function NovaTutor() {
                   />
                 ))}
                 {send.isPending &&
-                  (streamingText ? <StreamingMessage text={streamingText} /> : <TypingIndicator />)}
+                  (streamingText ? <StreamingMessage text={streamingText} /> : <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />)}
               </div>
             )}
           </div>
