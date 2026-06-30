@@ -8,6 +8,7 @@ export type AIErrorCode =
   | "rate_limited"
   | "timeout"
   | "upstream"
+  | "provider_auth"
   | "blocked"
   | "unauthorized"
   | "unknown";
@@ -15,10 +16,13 @@ export type AIErrorCode =
 export class AIError extends Error {
   code: AIErrorCode;
   status: number;
-  constructor(code: AIErrorCode, message: string, status = 500) {
+  debug?: Record<string, unknown>;
+  constructor(code: AIErrorCode, message: string, status = 500, debug?: Record<string, unknown>) {
     super(message);
+    this.name = "AIError";
     this.code = code;
     this.status = status;
+    this.debug = debug;
   }
 }
 
