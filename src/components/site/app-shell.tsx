@@ -52,14 +52,24 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   },
 ];
 
+import { MobileTopBar } from "./mobile-top-bar";
+import { MobileBottomNav } from "./mobile-bottom-nav";
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
   return (
     <div className="min-h-screen bg-surface">
-      <SiteHeader />
-      <div className="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-[240px_1fr] gap-6">
-        <aside className="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+      {/* Desktop / tablet header */}
+      <div className="hidden md:block">
+        <SiteHeader />
+      </div>
+      {/* Mobile top bar */}
+      <MobileTopBar />
+
+      <div className="max-w-7xl mx-auto px-4 py-5 md:py-6 grid lg:grid-cols-[240px_1fr] gap-6 pb-28 md:pb-6">
+        {/* Sidebar — desktop only */}
+        <aside className="hidden md:block lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
           <nav className="bg-card border border-border rounded-2xl p-3 space-y-4">
             {sections.map((s) => (
               <div key={s.label}>
@@ -101,6 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
         <main className="min-w-0">{children}</main>
       </div>
+      <MobileBottomNav />
     </div>
   );
 }
