@@ -26,6 +26,16 @@ export type ChatStreamHandlers = {
   onError?: (err: { code: string; message: string }) => void;
 };
 
+function parseStreamEvent(payload: string):
+  | { delta?: string; done?: boolean; error?: { code: string; message: string } }
+  | null {
+  try {
+    return JSON.parse(payload);
+  } catch {
+    return null;
+  }
+}
+
 export async function streamChat(
   params: {
     messages: ChatTurn[];
@@ -77,6 +87,7 @@ export async function streamChat(
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buf = "";
+  let completed = false;
   try {
     while (true) {
       const { value, done } = await reader.read();
@@ -89,17 +100,17 @@ export async function streamChat(
         if (!line.startsWith("data:")) continue;
         const payload = line.slice(5).trim();
         if (!payload) continue;
-        try {
-          const evt = JSON.parse(payload);
-          if (evt.delta) handlers.onDelta(evt.delta);
-          else if (evt.error) handlers.onError?.(evt.error);
-          else if (evt.done) handlers.onDone?.();
-        } catch {
-          /* partial frame */
+        const evt = parseStreamEvent(payload);
+        if (!evt) continue;
+        if (evt.delta) handlers.onDelta(evt.delta);
+        else if (evt.error) handlers.onError?.(evt.error);
+        else if (evt.done && !completed) {
+          completed = true;
+          handlers.onDone?.();
         }
       }
     }
-    handlers.onDone?.();
+    if (!completed) handlers.onDone?.();
   } catch (e) {
     if ((e as { name?: string }).name === "AbortError") return;
     handlers.onError?.({ code: "network", message: "Streaming connection dropped." });
