@@ -114,6 +114,15 @@ function applyPdfSafeStyles(host: HTMLElement, doc: Document = document) {
     "--input": "#e2e8f0",
     "--ring": "#2563eb",
   };
+  // Scrub app-level stylesheets that still contain OKLCH tokens. html2canvas
+  // parses stylesheet declarations too, not only computed/inline styles, so
+  // leaving the Tailwind theme sheet in the cloned document can still fail even
+  // after the PDF node has safe inline RGB values. Keep KaTeX/highlight sheets.
+  for (const style of Array.from(doc.querySelectorAll<HTMLStyleElement>("style"))) {
+    if (style.textContent?.includes("oklch(")) {
+      style.textContent = style.textContent.replace(/oklch\([^)]*\)/g, "#ffffff");
+    }
+  }
   for (const [k, v] of Object.entries(vars)) {
     doc.documentElement.style.setProperty(k, v);
     doc.body?.style.setProperty(k, v);
