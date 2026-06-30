@@ -40,6 +40,16 @@ import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {
+  THINKING_MESSAGES,
+  READING_MESSAGES,
+  UPLOAD_MESSAGES,
+  LONG_REQUEST_LINES,
+  friendlyError,
+  pickEncouragement,
+  useElapsedSeconds,
+  useRotatingMessage,
+} from "@/lib/ai-microcopy";
 
 export const Route = createFileRoute("/_authenticated/ai/nova")({
   head: () => ({
