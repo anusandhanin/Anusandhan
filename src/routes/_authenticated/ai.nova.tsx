@@ -147,6 +147,8 @@ function NovaTutor() {
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const [retryAttempt, setRetryAttempt] = useState(0);
+  const [isReading, setIsReading] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
