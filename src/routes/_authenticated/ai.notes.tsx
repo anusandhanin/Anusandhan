@@ -204,6 +204,17 @@ function AINotesPage() {
     setUploads((u) => u.filter((x) => x.id !== id));
   }
 
+  /** Rotates the message of an in-flight sonner loading toast. */
+  function rotateToast(id: string | number, pool: string[], intervalMs = 2200) {
+    let i = Math.floor(Math.random() * pool.length);
+    toast.loading(pool[i], { id });
+    const handle = setInterval(() => {
+      i = (i + 1) % pool.length;
+      toast.loading(pool[i], { id });
+    }, intervalMs);
+    return () => clearInterval(handle);
+  }
+
   async function uploadFilesToBucket(): Promise<{ bucket: string; path: string; name: string; mimeType: string }[]> {
     if (!user || uploads.length === 0) return [];
     const refs: { bucket: string; path: string; name: string; mimeType: string }[] = [];
