@@ -1331,3 +1331,21 @@ function TypingIndicator({ retryAttempt = 0, reading = false }: { retryAttempt?:
     </div>
   );
 }
+
+function UploadStatus({ name, pct }: { name: string; pct: number }) {
+  const rotating = useRotatingMessage(UPLOAD_MESSAGES, true, 1800);
+  return (
+    <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1" role="status" aria-live="polite">
+      <UploadCloud className="size-3.5 text-brand shrink-0" />
+      <div className="flex-1 min-w-0">
+        <p key={rotating} className="text-xs font-medium text-brand truncate animate-in fade-in">
+          {rotating}
+        </p>
+        <p className="text-[10px] text-brand/70 truncate">{name}</p>
+      </div>
+      <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
+        <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
