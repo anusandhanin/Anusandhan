@@ -491,10 +491,14 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
       return data.id as string;
     },
     onSuccess: (id) => {
-      toast.success("Quiz generated");
+      toast.success("✅ Quiz generated");
       onCreated(id);
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => {
+      const { friendlyError } = require("@/lib/ai-microcopy") as typeof import("@/lib/ai-microcopy");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { description: fe.body });
+    },
   });
 
 
