@@ -331,10 +331,11 @@ function NovaTutor() {
         })),
       }));
 
-      for (let attempt = 0; attempt < 2; attempt++) {
+      const MAX_ATTEMPTS = 3;
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         errBox.current = null;
         acc = "";
-        setStreamingText(attempt === 0 ? "" : "Retrying the AI request…");
+        setStreamingText(attempt === 0 ? "" : `Raman is retrying… (attempt ${attempt + 1} of ${MAX_ATTEMPTS})`);
         await streamChat(
           { surface: "tutor", messages: payload },
           {
@@ -348,22 +349,25 @@ function NovaTutor() {
           },
         );
         const currentErr = errBox.current as { code: string; message: string } | null;
-        if (!currentErr || acc || !isRetryableAIError(currentErr.code) || attempt === 1) break;
-        toast.error(`${currentErr.message} Retrying…`);
+        if (!currentErr || acc) break;
+        if (!isRetryableAIError(currentErr.code) || attempt === MAX_ATTEMPTS - 1) break;
+        // brief backoff before retrying
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
       }
       const finalErr = errBox.current as { code: string; message: string } | null;
       if (finalErr && !acc) {
-        toast.error(`${finalErr.message} (${finalErr.code})`);
-        return null;
+        // Throw so the calling mutation goes to onError and preserves the draft.
+        throw new Error(finalErr.message || "Raman couldn't respond. Please try again.");
       }
       if (finalErr && acc) {
-        toast.error(`${finalErr.message} (${finalErr.code})`);
+        toast.error(finalErr.message);
       }
 
       return acc;
     },
     [],
   );
+
 
   const send = useMutation({
     mutationFn: async ({ content, attachments }: { content: string; attachments: Attachment[] }) => {
@@ -410,6 +414,19 @@ function NovaTutor() {
       setPendingFiles([]);
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
       qc.invalidateQueries({ queryKey: ["nova-sessions"] });
+    },
+    onError: (err: Error, vars) => {
+      // Keep the user's typed input and attachments so they can retry.
+      setStreamingText("");
+      if (!draft && vars?.content && vars.content !== "(attached files)") setDraft(vars.content);
+      qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
+      toast.error(err.message || "Raman couldn't respond. Please try again.", {
+        duration: 8000,
+        action: {
+          label: "Retry",
+          onClick: () => send.mutate(vars),
+        },
+      });
     },
   });
 

@@ -85,15 +85,17 @@ async function callGemini(
       },
     );
     if (res.status === 429 || (res.status >= 500 && res.status < 600)) {
-      if (attempt < 1) {
-        const backoff = 400 + Math.floor(Math.random() * 600);
+      if (attempt < 2) {
+        const backoff = 400 * Math.pow(2, attempt) + Math.floor(Math.random() * 400);
         await new Promise((r) => setTimeout(r, backoff));
         cancel();
         return callGemini(path, body, external, attempt + 1);
       }
       throw new AIError(
         res.status === 429 ? "rate_limited" : "upstream",
-        res.status === 429 ? "AI is busy right now. Please retry." : "AI service is temporarily unavailable.",
+        res.status === 429
+          ? "We're getting a lot of requests right now. Please try again in a moment."
+          : "The AI service had a hiccup. Please try again.",
         res.status,
       );
     }
