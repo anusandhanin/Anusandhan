@@ -112,4 +112,5 @@ export function logAIError(error: unknown, context: Partial<AIDebugEntry>) {
     surface: context.surface,
     attempt: context.attempt,
   });
+  console.error("[AI Debug] Actual error object", error);
 }
