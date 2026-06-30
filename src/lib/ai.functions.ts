@@ -42,7 +42,9 @@ async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
     if (!RETRYABLE.has(lastErr.code) || attempt === MAX - 1) break;
     await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
   }
-  throw new Error(lastErr?.message || "The AI couldn't complete that request. Please try again.");
+  const err = new Error(lastErr?.message || "The AI couldn't complete that request. Please try again.") as Error & { code?: string };
+  err.code = lastErr?.code || "unknown";
+  throw err;
 }
 
 type Wrap<I> = (args: { data: I }) => Promise<unknown>;
