@@ -88,9 +88,46 @@ function makeOffscreen(): HTMLDivElement {
   return host;
 }
 
-function applyPdfSafeStyles(host: HTMLElement) {
-  const all = Array.from(host.querySelectorAll<HTMLElement>("*"));
+function applyPdfSafeStyles(host: HTMLElement, doc: Document = document) {
+  // html2canvas does not understand modern CSS color functions such as oklch().
+  // The app theme uses OKLCH variables globally, so the cloned document must be
+  // forced onto plain RGB/HEX values before html2canvas starts parsing styles.
+  const vars: Record<string, string> = {
+    "--background": "#ffffff",
+    "--foreground": "#0f172a",
+    "--card": "#ffffff",
+    "--card-foreground": "#0f172a",
+    "--popover": "#ffffff",
+    "--popover-foreground": "#0f172a",
+    "--primary": "#2563eb",
+    "--primary-foreground": "#ffffff",
+    "--brand": "#2563eb",
+    "--brand-foreground": "#ffffff",
+    "--brand-soft": "#eff6ff",
+    "--secondary": "#f8fafc",
+    "--secondary-foreground": "#0f172a",
+    "--muted": "#f1f5f9",
+    "--muted-foreground": "#64748b",
+    "--accent": "#eef2ff",
+    "--accent-foreground": "#3730a3",
+    "--border": "#e2e8f0",
+    "--input": "#e2e8f0",
+    "--ring": "#2563eb",
+  };
+  for (const [k, v] of Object.entries(vars)) {
+    doc.documentElement.style.setProperty(k, v);
+    doc.body?.style.setProperty(k, v);
+    host.style.setProperty(k, v);
+  }
+  host.style.backgroundColor = "#ffffff";
+  host.style.color = "#0f172a";
+  host.style.borderColor = "#e2e8f0";
+  host.style.boxShadow = "none";
+  host.style.textShadow = "none";
+
+  const all = [host, ...Array.from(host.querySelectorAll<HTMLElement>("*"))];
   for (const el of all) {
+    el.classList.remove("dark");
     el.style.color = "#0f172a";
     el.style.borderColor = "#e2e8f0";
     el.style.boxShadow = "none";
@@ -253,7 +290,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true,
-        onclone: (_doc, clonedNode) => applyPdfSafeStyles(clonedNode as HTMLElement),
+        onclone: (doc, clonedNode) => applyPdfSafeStyles(clonedNode as HTMLElement, doc),
         logging: false,
       });
       const imgWmm = bodyWidth;
