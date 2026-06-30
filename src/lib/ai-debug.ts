@@ -55,7 +55,7 @@ function redact(value: unknown): unknown {
 export function classifyAIFailure(status?: number, code?: string, message?: string): AIDebugFailureType {
   const normalized = `${code ?? ""} ${message ?? ""}`.toLowerCase();
   if (status === 429 || code === "rate_limited") return "Rate limit (429)";
-  if (status === 401 || status === 403 || code === "unauthorized" || code === "no_key") {
+  if (status === 401 || status === 403 || code === "unauthorized" || code === "provider_auth" || code === "no_key") {
     return "Authentication/API key issue (401/403)";
   }
   if (code === "timeout" || normalized.includes("timeout") || status === 504) return "Timeout";
