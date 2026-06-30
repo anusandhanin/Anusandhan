@@ -16,7 +16,7 @@ export const ALLOWED_MIME = new Set<string>([
   "text/markdown",
 ]);
 
-const MAX_BYTES = 8 * 1024 * 1024; // 8 MB per file
+const MAX_BYTES = 20 * 1024 * 1024; // 20 MB per file, aligned with the upload UI
 const MAX_FILES = 6;
 
 export type AttachmentRef = {

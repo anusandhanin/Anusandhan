@@ -34,14 +34,8 @@ import {
   ChevronsUpDown,
   MoreHorizontal,
 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import rehypeHighlight from "rehype-highlight";
-import "katex/dist/katex.min.css";
-import "highlight.js/styles/github-dark.css";
 import { AppShell } from "@/components/site/app-shell";
+import { MarkdownView } from "@/components/ai/markdown-view";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,7 +70,7 @@ const SUGGESTED = [
   { title: "Create quiz questions", subtitle: "Practice MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on " },
 ];
 
-const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png"];
+const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const DOC_TYPES = ["application/pdf"];
 
 const LS_META = "raman-chat-meta-v1"; // { pinned: string[], folders: {id,name}[], sessionFolder: {sid:fid} }
@@ -89,6 +83,21 @@ type ChatMeta = {
 };
 
 const defaultMeta: ChatMeta = { pinned: [], folders: [], sessionFolder: {}, expandedFolders: {} };
+
+function normalizeMime(name: string, type?: string | null) {
+  const lower = name.toLowerCase();
+  if (type === "image/jpg") return "image/jpeg";
+  if (type && type !== "application/octet-stream") return type;
+  if (/\.pdf$/i.test(lower)) return "application/pdf";
+  if (/\.jpe?g$/i.test(lower)) return "image/jpeg";
+  if (/\.png$/i.test(lower)) return "image/png";
+  if (/\.webp$/i.test(lower)) return "image/webp";
+  return type || "application/octet-stream";
+}
+
+function isRetryableAIError(code: string) {
+  return ["network", "timeout", "rate_limited", "upstream", "unknown"].includes(code);
+}
 
 function loadMeta(): ChatMeta {
   if (typeof window === "undefined") return defaultMeta;
@@ -311,33 +320,44 @@ function NovaTutor() {
 
 
       const { streamChat } = await import("@/lib/ai-client");
-      await streamChat(
-        {
-          surface: "tutor",
-          messages: history.map((m) => ({
-            role: m.role,
-            content: m.content,
-            attachments: (m.attachments ?? []).map((a) => ({
-              bucket: "tutor-uploads",
-              path: a.path,
-              name: a.name,
-              mimeType: a.type,
-            })),
-          })),
-        },
-        {
-          onDelta: (t) => {
-            acc += t;
-            setStreamingText(acc);
+      const payload = history.map((m) => ({
+        role: m.role,
+        content: m.content,
+        attachments: (m.attachments ?? []).map((a) => ({
+          bucket: "tutor-uploads",
+          path: a.path,
+          name: a.name,
+          mimeType: normalizeMime(a.name, a.type),
+        })),
+      }));
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        errBox.current = null;
+        acc = "";
+        setStreamingText(attempt === 0 ? "" : "Retrying the AI request…");
+        await streamChat(
+          { surface: "tutor", messages: payload },
+          {
+            onDelta: (t) => {
+              acc += t;
+              setStreamingText(acc);
+            },
+            onError: (e) => {
+              errBox.current = e;
+            },
           },
-          onError: (e) => {
-            errBox.current = e;
-          },
-        },
-      );
-      if (errBox.current && !acc) {
-        toast.error(errBox.current.message);
+        );
+        const currentErr = errBox.current as { code: string; message: string } | null;
+        if (!currentErr || acc || !isRetryableAIError(currentErr.code) || attempt === 1) break;
+        toast.error(`${currentErr.message} Retrying…`);
+      }
+      const finalErr = errBox.current as { code: string; message: string } | null;
+      if (finalErr && !acc) {
+        toast.error(`${finalErr.message} (${finalErr.code})`);
         return null;
+      }
+      if (finalErr && acc) {
+        toast.error(`${finalErr.message} (${finalErr.code})`);
       }
 
       return acc;
@@ -423,9 +443,9 @@ function NovaTutor() {
     const uploaded: Attachment[] = [];
     for (const f of files) {
       const ok =
-        IMAGE_TYPES.includes(f.type) || DOC_TYPES.includes(f.type) || /\.(pdf|jpe?g|png)$/i.test(f.name);
+        IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) || DOC_TYPES.includes(normalizeMime(f.name, f.type));
       if (!ok) {
-        toast.error(`${f.name}: only PDF, JPG, JPEG, PNG allowed`);
+        toast.error(`${f.name}: only PDF, JPG, JPEG, PNG, WEBP allowed`);
         continue;
       }
       if (f.size > 20 * 1024 * 1024) {
@@ -448,7 +468,7 @@ function NovaTutor() {
       }
       setUploadProgress({ name: f.name, pct: 100 });
       setTimeout(() => setUploadProgress(null), 350);
-      uploaded.push({ name: f.name, path, type: f.type, size: f.size });
+      uploaded.push({ name: f.name, path, type: normalizeMime(f.name, f.type), size: f.size });
     }
     if (uploaded.length) {
       setPendingFiles((p) => [...p, ...uploaded]);
@@ -1021,7 +1041,7 @@ function NovaTutor() {
                   <input
                     ref={imageInputRef}
                     type="file"
-                    accept="image/jpeg,image/jpg,image/png"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
                     multiple
                     className="hidden"
                     onChange={(e) => {
@@ -1034,7 +1054,7 @@ function NovaTutor() {
                   </ComposerIconBtn>
                   <ComposerIconBtn
                     onClick={() => imageInputRef.current?.click()}
-                    title="Upload image (JPG, PNG)"
+                    title="Upload image (JPG, PNG, WEBP)"
                   >
                     <ImageIcon className="size-4" />
                   </ComposerIconBtn>
@@ -1151,19 +1171,6 @@ function FilePreview({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
       <button onClick={onRemove} className="hover:opacity-70">
         <X className="size-3.5" />
       </button>
-    </div>
-  );
-}
-
-function MarkdownView({ text }: { text: string }) {
-  return (
-    <div className="prose prose-sm dark:prose-invert max-w-none prose-pre:bg-slate-900 prose-pre:text-slate-100 prose-pre:rounded-xl prose-pre:p-3 prose-code:before:hidden prose-code:after:hidden prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-headings:font-heading prose-table:text-sm prose-th:bg-muted">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
-      >
-        {text}
-      </ReactMarkdown>
     </div>
   );
 }

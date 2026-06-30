@@ -88,6 +88,93 @@ function makeOffscreen(): HTMLDivElement {
   return host;
 }
 
+function applyPdfSafeStyles(host: HTMLElement, doc: Document = document) {
+  // html2canvas does not understand modern CSS color functions such as oklch().
+  // The app theme uses OKLCH variables globally, so the cloned document must be
+  // forced onto plain RGB/HEX values before html2canvas starts parsing styles.
+  const vars: Record<string, string> = {
+    "--background": "#ffffff",
+    "--foreground": "#0f172a",
+    "--card": "#ffffff",
+    "--card-foreground": "#0f172a",
+    "--popover": "#ffffff",
+    "--popover-foreground": "#0f172a",
+    "--primary": "#2563eb",
+    "--primary-foreground": "#ffffff",
+    "--brand": "#2563eb",
+    "--brand-foreground": "#ffffff",
+    "--brand-soft": "#eff6ff",
+    "--secondary": "#f8fafc",
+    "--secondary-foreground": "#0f172a",
+    "--muted": "#f1f5f9",
+    "--muted-foreground": "#64748b",
+    "--accent": "#eef2ff",
+    "--accent-foreground": "#3730a3",
+    "--border": "#e2e8f0",
+    "--input": "#e2e8f0",
+    "--ring": "#2563eb",
+  };
+  // Scrub app-level stylesheets that still contain OKLCH tokens. html2canvas
+  // parses stylesheet declarations too, not only computed/inline styles, so
+  // leaving the Tailwind theme sheet in the cloned document can still fail even
+  // after the PDF node has safe inline RGB values. Keep KaTeX/highlight sheets.
+  for (const style of Array.from(doc.querySelectorAll<HTMLStyleElement>("style"))) {
+    if (style.textContent?.includes("oklch(")) {
+      style.textContent = style.textContent.replace(/oklch\([^)]*\)/g, "#ffffff");
+    }
+  }
+  for (const [k, v] of Object.entries(vars)) {
+    doc.documentElement.style.setProperty(k, v);
+    doc.body?.style.setProperty(k, v);
+    host.style.setProperty(k, v);
+  }
+  host.style.backgroundColor = "#ffffff";
+  host.style.color = "#0f172a";
+  host.style.borderColor = "#e2e8f0";
+  host.style.boxShadow = "none";
+  host.style.textShadow = "none";
+
+  const all = [host, ...Array.from(host.querySelectorAll<HTMLElement>("*"))];
+  for (const el of all) {
+    el.classList.remove("dark");
+    el.style.color = "#0f172a";
+    el.style.borderColor = "#e2e8f0";
+    el.style.boxShadow = "none";
+    el.style.textShadow = "none";
+    if (el.tagName === "PRE") {
+      el.style.backgroundColor = "#0f172a";
+      el.style.color = "#f8fafc";
+      el.style.borderRadius = "8px";
+      el.style.padding = "12px";
+      el.style.overflow = "visible";
+      el.style.whiteSpace = "pre-wrap";
+    } else if (el.tagName === "CODE") {
+      el.style.backgroundColor = el.closest("pre") ? "transparent" : "#f1f5f9";
+      el.style.color = el.closest("pre") ? "#f8fafc" : "#334155";
+    } else if (el.tagName === "TH") {
+      el.style.backgroundColor = "#f1f5f9";
+      el.style.color = "#0f172a";
+    } else if (el.tagName === "TD") {
+      el.style.backgroundColor = "#ffffff";
+    } else {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent" || bg.includes("oklch")) {
+        el.style.backgroundColor = "transparent";
+      }
+    }
+  }
+  for (const katex of host.querySelectorAll<HTMLElement>(".katex-display")) {
+    katex.style.overflow = "visible";
+    katex.style.whiteSpace = "normal";
+  }
+  for (const table of host.querySelectorAll<HTMLElement>("table")) {
+    table.style.display = "table";
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+    table.style.overflow = "visible";
+  }
+}
+
 async function waitForFonts() {
   // KaTeX glyphs use webfonts; ensure they're loaded before snapshotting.
   if (typeof document !== "undefined" && (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts) {
@@ -129,6 +216,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
       ),
     );
     await waitForFonts();
+    applyPdfSafeStyles(host);
 
     const nodes = Array.from(
       host.querySelectorAll<HTMLDivElement>("[data-pdf-section]"),
@@ -150,10 +238,18 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
 
     const drawChrome = (p: number) => {
       // Header
+      pdf.setFillColor(37, 99, 235);
+      pdf.roundedRect(MARGIN_MM, MARGIN_MM - 1, 8, 8, 2, 2, "F");
+      pdf.setFillColor(124, 58, 237);
+      pdf.circle(MARGIN_MM + 6.1, MARGIN_MM + 1.4, 2.2, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(7);
+      pdf.text("A", MARGIN_MM + 4, MARGIN_MM + 4.2, { align: "center" });
       pdf.setFont("helvetica", "bold");
       pdf.setFontSize(11);
-      pdf.setTextColor(79, 70, 229);
-      pdf.text(brand, MARGIN_MM, MARGIN_MM + 4);
+      pdf.setTextColor(37, 99, 235);
+      pdf.text(brand, MARGIN_MM + 11, MARGIN_MM + 4);
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
       pdf.setTextColor(100, 116, 139);
@@ -203,6 +299,7 @@ export async function exportNotesToPDF(opts: Options): Promise<void> {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true,
+        onclone: (doc, clonedNode) => applyPdfSafeStyles(clonedNode as HTMLElement, doc),
         logging: false,
       });
       const imgWmm = bodyWidth;

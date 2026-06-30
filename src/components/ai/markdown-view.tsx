@@ -16,6 +16,12 @@ export function MarkdownView({
   text: string;
   className?: string;
 }) {
+  const normalizedText = text
+    // Gemini and many textbooks commonly emit LaTeX with \(...\) / \[...\].
+    // remark-math only parses dollar delimiters, so normalize before rendering.
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_, eq) => `$$\n${eq.trim()}\n$$`)
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_, eq) => `$${eq.trim()}$`);
+
   return (
     <div
       className={
@@ -34,7 +40,7 @@ export function MarkdownView({
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
       >
-        {text}
+        {normalizedText}
       </ReactMarkdown>
     </div>
   );

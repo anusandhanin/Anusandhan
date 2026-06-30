@@ -112,19 +112,23 @@ function GamificationHub() {
       </section>
 
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-card border border-border rounded-2xl p-1 overflow-x-auto">
-        {[
-          { id: "overview", label: "Overview", icon: BarChart3 },
-          { id: "achievements", label: "Achievements", icon: Award },
-          { id: "challenges", label: "Challenges", icon: Target },
-          { id: "leaderboard", label: "Leaderboards", icon: Trophy },
-          { id: "profile", label: "Profile", icon: Users },
-        ].map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id as any)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${tab === t.id ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
-            <t.icon className="size-4" /> {t.label}
-          </button>
-        ))}
+      <div className="relative mb-6 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-r from-surface to-transparent sm:hidden" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-l from-surface to-transparent sm:hidden" />
+        <div className="flex gap-1 bg-card border border-border rounded-2xl p-1 overflow-x-auto scrollbar-hide snap-x snap-mandatory overscroll-x-contain">
+          {[
+            { id: "overview", label: "Overview", icon: BarChart3 },
+            { id: "achievements", label: "Achievements", icon: Award },
+            { id: "challenges", label: "Challenges", icon: Target },
+            { id: "leaderboard", label: "Leaderboards", icon: Trophy },
+            { id: "profile", label: "Profile", icon: Users },
+          ].map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id as any)}
+              className={`flex min-h-12 items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition shrink-0 snap-start ${tab === t.id ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
+              <t.icon className="size-4" /> {t.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tab === "overview" && <Overview state={state} level={level} doActivity={doActivity} useFreeze={useFreeze} reset={reset} />}

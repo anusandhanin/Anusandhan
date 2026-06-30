@@ -71,10 +71,12 @@ async function callGemini(
   attempt = 0,
 ): Promise<Response> {
   const key = getKey();
+  const separator = path.includes("?") ? "&" : "?";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${path}${separator}key=${encodeURIComponent(key)}`;
   const { signal, cancel } = combineSignal(TIMEOUT_MS, external);
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${path}?key=${key}`,
+      url,
       {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -185,7 +187,8 @@ export function createGeminiProvider(model: string = DEFAULT_MODEL): AIProvider 
           try {
             const text = extractText(JSON.parse(payload));
             if (text) yield text;
-          } catch {
+          } catch (err) {
+            if (err instanceof AIError) throw err;
             // ignore partial json
           }
         }
