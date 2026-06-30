@@ -523,10 +523,11 @@ function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => voi
       }));
       const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
       if (e2) throw e2;
-      toast.success("Deck generated ✨");
+      toast.success("✅ Flashcards ready");
       onCreated(deck.id);
     } catch (e: any) {
-      toast.error(e.message ?? "Failed to generate deck");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { description: fe.body });
     } finally {
       setBusy(false);
     }
