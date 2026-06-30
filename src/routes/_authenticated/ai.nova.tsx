@@ -749,7 +749,7 @@ function NovaTutor() {
   return (
     <AppShell>
       <div
-        className="flex h-[calc(100vh-7rem)] gap-3 relative"
+        className="flex h-[calc(100dvh-9.5rem)] md:h-[calc(100vh-7rem)] gap-3 relative"
         onDragEnter={onDragEnter}
         onDragLeave={onDragLeave}
         onDragOver={onDragOver}
