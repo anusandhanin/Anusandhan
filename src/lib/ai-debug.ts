@@ -88,6 +88,18 @@ export function publishAIDebug(entry: AIDebugEntry) {
   console.log("Complete response:", safe.response);
   if (safe.providerResponse) console.log("Provider response:", safe.providerResponse);
   if (safe.stack) console.log("Stack trace:", safe.stack);
+  if (safe.errorCode || safe.errorMessage) {
+    const error = new Error(safe.errorMessage ?? "AI request failed") as Error & {
+      code?: string;
+      status?: number;
+      providerResponse?: unknown;
+    };
+    error.code = safe.errorCode;
+    error.status = safe.httpStatus;
+    error.providerResponse = safe.providerResponse;
+    if (safe.stack) error.stack = safe.stack;
+    console.error("Actual error object:", error);
+  }
   console.groupEnd();
 }
 
@@ -112,5 +124,4 @@ export function logAIError(error: unknown, context: Partial<AIDebugEntry>) {
     surface: context.surface,
     attempt: context.attempt,
   });
-  console.error("[AI Debug] Actual error object", error);
 }
