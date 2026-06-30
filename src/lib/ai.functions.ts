@@ -6,17 +6,39 @@
 // so each wrapper accepts that same shape for a drop-in swap.
 
 import { supabase } from "@/integrations/supabase/client";
+import { classifyAIFailure, logAIError, publishAIDebug } from "@/lib/ai-debug";
 
 const RETRYABLE = new Set(["network", "timeout", "rate_limited", "upstream", "unknown"]);
 
 async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;
-  if (!token) throw new Error("Sign in to use AI features.");
+  if (!token) {
+    const err = new Error("Sign in to use AI features.") as Error & { code?: string; status?: number };
+    err.code = "unauthorized";
+    err.status = 401;
+    logAIError(err, {
+      endpoint: "/api/ai/generate",
+      requestStarted: new Date().toISOString(),
+      responseReceived: new Date().toISOString(),
+      httpStatus: 401,
+      errorCode: "unauthorized",
+      errorMessage: err.message,
+      failureType: "Authentication/API key issue (401/403)",
+      request: { kind, ...(input as Record<string, unknown>) },
+      provider: "server-selected",
+      model: "server-selected",
+    });
+    throw err;
+  }
 
   const MAX = 3;
-  let lastErr: { code: string; message: string } | null = null;
+  let lastErr: { code: string; message: string; status?: number; response?: unknown; stack?: string } | null = null;
+  const providerMeta = { provider: "server-selected", model: "server-selected" };
   for (let attempt = 0; attempt < MAX; attempt++) {
+    const debugId = crypto.randomUUID();
+    const requestStarted = new Date().toISOString();
+    const requestBody = { kind, ...(input as Record<string, unknown>) };
     let res: Response;
     try {
       res = await fetch("/api/ai/generate", {
@@ -25,25 +47,76 @@ async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
           "content-type": "application/json",
           authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ kind, ...(input as Record<string, unknown>) }),
+        body: JSON.stringify(requestBody),
       });
-    } catch {
-      lastErr = { code: "network", message: "Couldn't reach the AI service." };
+    } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
+      lastErr = { code: "network", message: "Couldn't reach the AI service.", stack: err.stack };
+      logAIError(err, {
+        id: debugId,
+        endpoint: "/api/ai/generate",
+        requestStarted,
+        responseReceived: new Date().toISOString(),
+        errorCode: "network",
+        errorMessage: lastErr.message,
+        failureType: "Network error",
+        request: requestBody,
+        attempt: attempt + 1,
+        ...providerMeta,
+      });
       if (attempt < MAX - 1) { await new Promise((r) => setTimeout(r, 600 * (attempt + 1))); continue; }
       break;
     }
     const json = await res.json().catch(() => ({} as Record<string, unknown>));
-    if (res.ok) return json as TOut;
+    const responseReceived = new Date().toISOString();
+    const meta = (json as { debug?: { provider?: string; model?: string } })?.debug;
+    providerMeta.provider = meta?.provider ?? providerMeta.provider;
+    providerMeta.model = meta?.model ?? providerMeta.model;
+    if (res.ok) {
+      publishAIDebug({
+        id: debugId,
+        endpoint: "/api/ai/generate",
+        requestStarted,
+        responseReceived,
+        httpStatus: res.status,
+        request: requestBody,
+        response: json,
+        attempt: attempt + 1,
+        ...providerMeta,
+      });
+      return json as TOut;
+    }
     const errObj = (json as { error?: { code?: string; message?: string } })?.error || {};
     lastErr = {
       code: errObj.code || "unknown",
       message: errObj.message || `Request failed (${res.status})`,
+      status: res.status,
+      response: json,
+      stack: new Error(errObj.message || `Request failed (${res.status})`).stack,
     };
+    publishAIDebug({
+      id: debugId,
+      endpoint: "/api/ai/generate",
+      requestStarted,
+      responseReceived,
+      httpStatus: res.status,
+      errorCode: lastErr.code,
+      errorMessage: lastErr.message,
+      failureType: classifyAIFailure(res.status, lastErr.code, lastErr.message),
+      request: requestBody,
+      response: json,
+      providerResponse: (json as { debug?: { providerResponse?: unknown } })?.debug?.providerResponse,
+      stack: lastErr.stack,
+      attempt: attempt + 1,
+      ...providerMeta,
+    });
     if (!RETRYABLE.has(lastErr.code) || attempt === MAX - 1) break;
     await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
   }
-  const err = new Error(lastErr?.message || "The AI couldn't complete that request. Please try again.") as Error & { code?: string };
+  const err = new Error(lastErr?.message || "The AI couldn't complete that request. Please try again.") as Error & { code?: string; status?: number; response?: unknown };
   err.code = lastErr?.code || "unknown";
+  err.status = lastErr?.status;
+  err.response = lastErr?.response;
   throw err;
 }
 

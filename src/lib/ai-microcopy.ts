@@ -2,6 +2,7 @@
 // Keep the tone calm, warm, student-focused. Never leak technical jargon.
 
 import { useEffect, useRef, useState } from "react";
+import { classifyAIFailure } from "@/lib/ai-debug";
 
 // ── Loading message pools ────────────────────────────────────────────────
 export const THINKING_MESSAGES = [
@@ -95,6 +96,15 @@ export function friendlyError(
   code: string | undefined | null,
   fallback?: string,
 ): FriendlyError {
+  if (import.meta.env.DEV) {
+    const type = classifyAIFailure(undefined, code ?? undefined, fallback);
+    return {
+      title: `AI debug: ${type}`,
+      body: [code ? `Code: ${code}` : null, fallback ? `Message: ${fallback}` : null]
+        .filter(Boolean)
+        .join(" • ") || "Check the AI Debug panel and browser console for full request/response details.",
+    };
+  }
   switch (code) {
     case "network":
     case "offline":

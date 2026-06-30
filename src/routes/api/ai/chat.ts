@@ -18,6 +18,13 @@ import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 
+const AI_DEBUG = process.env.NODE_ENV !== "production";
+
+function providerMeta(provider: ReturnType<typeof getAIProvider>) {
+  const [providerName, ...modelParts] = provider.name.split(":");
+  return { provider: providerName || provider.name, model: modelParts.join(":") || provider.name };
+}
+
 const AttachmentSchema = z.object({
   bucket: z.string().min(1).max(100),
   path: z.string().min(1).max(500),
@@ -82,6 +89,7 @@ export const Route = createFileRoute("/api/ai/chat")({
             : PROMPTS.tutor;
 
           const provider = getAIProvider();
+          const meta = providerMeta(provider);
           const encoder = new TextEncoder();
           const stream = new ReadableStream({
             async start(controller) {
@@ -92,9 +100,13 @@ export const Route = createFileRoute("/api/ai/chat")({
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
               } catch (err) {
                 const safe = err instanceof AIError
-                  ? { code: err.code, message: err.message }
+                  ? {
+                      code: err.code,
+                      message: err.message,
+                      ...(AI_DEBUG ? { ...meta, ...(err.debug ?? {}), stack: err.stack } : {}),
+                    }
                   : { code: "unknown", message: "Something went wrong." };
-                safeLog("chat", { surface: body.surface, error: String(err) });
+                safeLog("chat", { surface: body.surface, error: String(err), stack: err instanceof Error ? err.stack : undefined, debug: err instanceof AIError ? err.debug : undefined });
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: safe })}\n\n`));
               } finally {
                 controller.close();
@@ -107,12 +119,16 @@ export const Route = createFileRoute("/api/ai/chat")({
               "content-type": "text/event-stream; charset=utf-8",
               "cache-control": "no-cache, no-transform",
               "x-accel-buffering": "no",
+              ...(AI_DEBUG ? { "x-ai-provider": meta.provider, "x-ai-model": meta.model } : {}),
             },
           });
         } catch (err) {
           const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.");
           return new Response(
-            JSON.stringify({ error: { code: e.code, message: e.message } }),
+            JSON.stringify({
+              error: { code: e.code, message: e.message },
+              ...(AI_DEBUG ? { debug: { ...(e.debug ?? {}), stack: err instanceof Error ? err.stack : undefined } } : {}),
+            }),
             { status: e.status, headers: { "content-type": "application/json" } },
           );
         }
