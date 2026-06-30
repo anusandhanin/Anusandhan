@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Trophy, Sparkles, Zap, FileText, Wand2, Layers,
-  GraduationCap, CalendarRange, Bot, ChevronRight, Target,
+  GraduationCap, CalendarRange, Bot, ChevronRight, Target, Award, Clock, BookOpenCheck,
 } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer, Tooltip } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
@@ -19,14 +19,33 @@ function xpForLevel(level: number) {
   return Math.max(0, (level - 1) ** 2 * 100);
 }
 
-const QUICK_ACTIONS = [
-  { to: "/ai/nova", label: "AI Tutor", icon: Bot, tint: "from-blue-500 to-indigo-500" },
-  { to: "/ai/notes", label: "Notes", icon: FileText, tint: "from-cyan-500 to-blue-500" },
-  { to: "/ai/quiz-studio", label: "Quiz", icon: Wand2, tint: "from-violet-500 to-fuchsia-500" },
-  { to: "/ai/flashcards-studio", label: "Flashcards", icon: Layers, tint: "from-pink-500 to-rose-500" },
-  { to: "/ai/study-planner", label: "Planner", icon: CalendarRange, tint: "from-emerald-500 to-teal-500" },
-  { to: "/ai/mock-tests", label: "Mock Tests", icon: GraduationCap, tint: "from-amber-500 to-orange-500" },
-] as const;
+type QuickAction = {
+  to: string; label: string; subtitle: string; icon: any; tint: string;
+};
+
+const QUICK_ACTIONS: QuickAction[] = [
+  { to: "/ai/nova",              label: "AI Tutor",   subtitle: "Ask anything",     icon: Bot,            tint: "from-blue-500 to-indigo-500" },
+  { to: "/ai/notes",             label: "Notes",      subtitle: "Generate notes",   icon: FileText,       tint: "from-cyan-500 to-blue-500" },
+  { to: "/ai/quiz-studio",       label: "Quiz",       subtitle: "Practice tests",   icon: Wand2,          tint: "from-violet-500 to-fuchsia-500" },
+  { to: "/ai/flashcards-studio", label: "Flashcards", subtitle: "Quick revision",   icon: Layers,         tint: "from-pink-500 to-rose-500" },
+  { to: "/ai/study-planner",     label: "Planner",    subtitle: "Study goals",      icon: CalendarRange,  tint: "from-emerald-500 to-teal-500" },
+  { to: "/ai/mock-tests",        label: "Mock Tests", subtitle: "Exam practice",    icon: GraduationCap,  tint: "from-amber-500 to-orange-500" },
+];
+
+const RECOMMENDED = [
+  { to: "/ai/doubt-solver",  label: "Doubt Solver", desc: "Stuck on a problem? Get instant help.", icon: Sparkles, tint: "from-sky-500 to-indigo-500" },
+  { to: "/ai/mind-maps",     label: "Mind Maps",    desc: "Visualise concepts into a clean map.",  icon: BookOpenCheck, tint: "from-indigo-500 to-blue-500" },
+  { to: "/mentor",           label: "Raman Mentor", desc: "Your AI learning intelligence layer.",  icon: Award,    tint: "from-violet-600 to-blue-600" },
+];
+
+function greetingFor(date = new Date()) {
+  const h = date.getHours();
+  if (h < 5) return "Burning the midnight oil";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  if (h < 21) return "Good evening";
+  return "Good night";
+}
 
 function Dashboard() {
   const { user } = useAuth();
@@ -90,34 +109,56 @@ function Dashboard() {
   const pct = Math.min(100, Math.round((inLevel / span) * 100));
   const currentStreak = streak?.current_streak ?? 0;
 
+  // Daily goal: 3 quizzes a day (today's count)
+  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+  const todayAttempts = attempts.filter((a) => new Date(a.created_at as string) >= startOfDay).length;
+  const dailyGoal = 3;
+  const goalPct = Math.min(100, Math.round((todayAttempts / dailyGoal) * 100));
+
+  const last = attempts[0];
+  const hasActivity = !!last;
+
   return (
     <AppShell>
-      <div className="space-y-5 md:space-y-6">
+      <div className="space-y-5 md:space-y-6 max-w-2xl mx-auto">
         {/* Greeting */}
         <header className="px-1">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">Welcome back</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">{greetingFor()}</p>
           <h1 className="font-heading text-[26px] md:text-3xl font-extrabold leading-tight mt-0.5">
             Hi, {firstName} <span className="inline-block">👋</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">You're one quiz closer to your goal.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {hasActivity ? "You're one quiz closer to your goal." : "Let's start your learning journey today."}
+          </p>
         </header>
 
-        {/* Streak strip */}
-        <section className="rounded-3xl border border-orange-200/50 dark:border-orange-900/40 bg-gradient-to-r from-orange-50 via-amber-50 to-rose-50 dark:from-orange-950/40 dark:via-amber-950/40 dark:to-rose-950/40 p-4 flex items-center gap-4">
-          <div className="size-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white grid place-items-center shadow-md shrink-0">
-            <Flame className="size-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="font-heading text-xl font-extrabold leading-none">
-              {currentStreak} day{currentStreak === 1 ? "" : "s"} streak
+        {/* Streak + Daily Goal pair */}
+        <section className="grid grid-cols-2 gap-3">
+          <div className="rounded-3xl border border-orange-200/50 dark:border-orange-900/40 bg-gradient-to-br from-orange-50 to-rose-50 dark:from-orange-950/40 dark:to-rose-950/40 p-4">
+            <div className="flex items-center gap-2.5">
+              <div className="size-10 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white grid place-items-center shadow-md">
+                <Flame className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="font-heading text-xl font-extrabold leading-none">{currentStreak}</div>
+                <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Day streak</div>
+              </div>
             </div>
-            <div className="text-xs text-muted-foreground mt-1">
-              {currentStreak > 0 ? "Keep the fire alive — practice today!" : "Start a streak by completing a quiz today."}
+          </div>
+          <div className="rounded-3xl border border-emerald-200/50 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 p-4">
+            <div className="flex items-center gap-2.5">
+              <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white grid place-items-center shadow-md">
+                <Target className="size-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-heading text-xl font-extrabold leading-none">{todayAttempts}/{dailyGoal}</div>
+                <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Daily goal</div>
+              </div>
+            </div>
+            <div className="mt-2.5 h-1.5 bg-emerald-100 dark:bg-emerald-950/60 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700" style={{ width: `${goalPct}%` }} />
             </div>
           </div>
-          <Link to="/challenges" className="shrink-0 px-3 h-9 rounded-full bg-foreground text-background text-xs font-bold inline-flex items-center gap-1 active:scale-95 transition">
-            Challenge
-          </Link>
         </section>
 
         {/* Continue learning hero */}
@@ -127,35 +168,56 @@ function Dashboard() {
             <div className="absolute -left-8 -bottom-10 size-40 rounded-full bg-white/10 blur-2xl" />
             <div className="relative">
               <div className="text-[11px] uppercase tracking-widest opacity-90 font-bold">Continue learning</div>
-              <h2 className="font-heading text-2xl font-extrabold mt-1">Chat with Raman</h2>
-              <p className="text-sm opacity-90 mt-1 max-w-sm">Pick up where you left off, or ask anything — Raman remembers your context.</p>
+              {hasActivity ? (
+                <>
+                  <h2 className="font-heading text-2xl font-extrabold mt-1">Chat with Raman</h2>
+                  <p className="text-sm opacity-90 mt-1 max-w-sm">
+                    Last quiz scored {Math.round(Number(last.score) || 0)}% — Raman has follow-up questions ready for you.
+                  </p>
+                  <div className="mt-3 flex items-center gap-3 text-[11px] opacity-90">
+                    <span className="inline-flex items-center gap-1"><Clock className="size-3" /> ~5 min</span>
+                    <span>•</span>
+                    <span>{accuracy}% accuracy</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-heading text-2xl font-extrabold mt-1">Welcome to Anusandhan</h2>
+                  <p className="text-sm opacity-90 mt-1 max-w-sm">
+                    Start with Raman, your AI study companion. Ask anything, anytime.
+                  </p>
+                </>
+              )}
               <div className="mt-4 inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white text-indigo-600 font-bold text-sm shadow-md group-active:scale-95 transition">
-                Resume <ChevronRight className="size-4" />
+                {hasActivity ? "Resume" : "Get started"} <ChevronRight className="size-4" />
               </div>
             </div>
           </section>
         </Link>
 
-        {/* Quick actions */}
+        {/* Quick AI Tools */}
         <section>
-          <SectionTitle title="Quick actions" />
-          <div className="grid grid-cols-3 gap-3">
+          <SectionTitle title="Quick AI tools" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {QUICK_ACTIONS.map((a) => (
               <Link
                 key={a.to}
                 to={a.to}
-                className="group rounded-3xl border border-border bg-card p-3 active:scale-[0.97] transition-transform shadow-sm flex flex-col items-center justify-center min-h-[96px] gap-2"
+                className="group rounded-3xl border border-border bg-card p-4 active:scale-[0.97] transition-transform duration-150 shadow-sm flex flex-col gap-2 min-h-[112px]"
               >
                 <div className={`size-11 rounded-2xl bg-gradient-to-br ${a.tint} text-white grid place-items-center shadow-md`}>
                   <a.icon className="size-[20px]" />
                 </div>
-                <div className="text-[12px] font-semibold text-center leading-tight">{a.label}</div>
+                <div className="mt-auto">
+                  <div className="text-[14px] font-bold leading-tight">{a.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{a.subtitle}</div>
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* Progress */}
+        {/* Progress snapshot */}
         <section className="rounded-3xl border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading text-lg font-bold">Your progress</h2>
@@ -183,7 +245,56 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* Score trend (compact on mobile) */}
+        {/* Recently opened (recent attempts) */}
+        {attempts.length > 0 && (
+          <section className="rounded-3xl border border-border bg-card p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-heading text-lg font-bold">Recently opened</h2>
+              <Link to="/quizzes" className="text-xs font-bold text-brand">All</Link>
+            </div>
+            <ul className="divide-y divide-border">
+              {attempts.slice(0, 4).map((a, i) => (
+                <li key={i} className="flex items-center gap-3 py-2.5">
+                  <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
+                    <BookOpenCheck className="size-4 text-foreground/70" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-semibold truncate">Quiz attempt #{attempts.length - i}</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {new Date(a.created_at as string).toLocaleDateString()} · {a.correct_count}/{a.total_count} correct
+                    </div>
+                  </div>
+                  <div className="text-sm font-bold shrink-0">{Math.round(Number(a.score) || 0)}%</div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Recommended */}
+        <section>
+          <SectionTitle title="Recommended for you" />
+          <div className="space-y-3">
+            {RECOMMENDED.map((r) => (
+              <Link
+                key={r.to}
+                to={r.to}
+                className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 active:scale-[0.99] transition"
+              >
+                <div className={`size-11 rounded-2xl bg-gradient-to-br ${r.tint} text-white grid place-items-center shadow-md shrink-0`}>
+                  <r.icon className="size-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-bold text-[15px] leading-tight truncate">{r.label}</div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{r.desc}</div>
+                </div>
+                <ChevronRight className="size-4 text-muted-foreground shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Score trend */}
         {chartData.length > 0 && (
           <section className="rounded-3xl border border-border bg-card p-5">
             <div className="flex items-center justify-between mb-3">
