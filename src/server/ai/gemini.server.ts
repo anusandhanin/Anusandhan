@@ -50,8 +50,18 @@ function toGeminiContents(messages: AIMessage[]): { contents: GeminiContent[]; s
 
 function getKey(): string {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new AIError("no_key", "AI service is not configured.", 500);
+  if (!key) throw new AIError("no_key", "AI service is not configured.", 500, { provider: "gemini", model: DEFAULT_MODEL });
   return key;
+}
+
+function providerDebug(model: string, status?: number, responseText?: string) {
+  let providerResponse: unknown = responseText?.slice(0, 2_000) ?? null;
+  if (responseText) {
+    try {
+      providerResponse = JSON.parse(responseText);
+    } catch { /* keep text snippet */ }
+  }
+  return { provider: "gemini", model, providerStatus: status, providerResponse };
 }
 
 function combineSignal(timeoutMs: number, external?: AbortSignal): { signal: AbortSignal; cancel: () => void } {
@@ -65,6 +75,7 @@ function combineSignal(timeoutMs: number, external?: AbortSignal): { signal: Abo
 }
 
 async function callGemini(
+  model: string,
   path: string,
   body: Record<string, unknown>,
   external: AbortSignal | undefined,
@@ -89,14 +100,16 @@ async function callGemini(
         const backoff = 400 * Math.pow(2, attempt) + Math.floor(Math.random() * 400);
         await new Promise((r) => setTimeout(r, backoff));
         cancel();
-        return callGemini(path, body, external, attempt + 1);
+        return callGemini(model, path, body, external, attempt + 1);
       }
+      const text = await res.text().catch(() => "");
       throw new AIError(
         res.status === 429 ? "rate_limited" : "upstream",
         res.status === 429
           ? "We're getting a lot of requests right now. Please try again in a moment."
           : "The AI service had a hiccup. Please try again.",
         res.status,
+        providerDebug(model, res.status, text),
       );
     }
     if (!res.ok) {
@@ -110,19 +123,19 @@ async function callGemini(
         if (j?.error?.message) detail = j.error.message.slice(0, 240);
       } catch { /* ignore */ }
       if (res.status === 400) {
-        throw new AIError("invalid_input", detail || "The AI rejected this request. Try a shorter prompt or different file.", 400);
+        throw new AIError("invalid_input", detail || "The AI rejected this request. Try a shorter prompt or different file.", 400, providerDebug(model, res.status, text));
       }
-      if (res.status === 401 || res.status === 403) throw new AIError("unauthorized", "AI service rejected the request.", 502);
-      throw new AIError("upstream", detail || "AI service error.", 502);
+      if (res.status === 401 || res.status === 403) throw new AIError("provider_auth", "AI service rejected the request.", res.status, providerDebug(model, res.status, text));
+      throw new AIError("upstream", detail || "AI service error.", 502, providerDebug(model, res.status, text));
     }
     return res;
   } catch (err) {
     if (err instanceof AIError) throw err;
     if ((err as { name?: string }).name === "AbortError") {
-      throw new AIError("timeout", "The AI request timed out.", 504);
+      throw new AIError("timeout", "The AI request timed out.", 504, providerDebug(model));
     }
     safeLog("gemini", { error: String(err) });
-    throw new AIError("upstream", "AI service is unreachable.", 502);
+    throw new AIError("upstream", "AI service is unreachable.", 502, providerDebug(model));
   } finally {
     cancel();
   }
@@ -154,7 +167,7 @@ export function createGeminiProvider(model: string = DEFAULT_MODEL): AIProvider 
       if (system || opts.system) {
         body.systemInstruction = { role: "system", parts: [{ text: [opts.system, system].filter(Boolean).join("\n\n") }] };
       }
-      const res = await callGemini(`${model}:generateContent`, body, opts.signal);
+      const res = await callGemini(model, `${model}:generateContent`, body, opts.signal);
       return extractText(await res.json());
     },
 
@@ -170,7 +183,7 @@ export function createGeminiProvider(model: string = DEFAULT_MODEL): AIProvider 
       if (system || opts.system) {
         body.systemInstruction = { role: "system", parts: [{ text: [opts.system, system].filter(Boolean).join("\n\n") }] };
       }
-      const res = await callGemini(`${model}:streamGenerateContent?alt=sse`, body, opts.signal);
+      const res = await callGemini(model, `${model}:streamGenerateContent?alt=sse`, body, opts.signal);
       if (!res.body) return;
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -211,7 +224,7 @@ export function createGeminiProvider(model: string = DEFAULT_MODEL): AIProvider 
       if (system || opts.system) {
         body.systemInstruction = { role: "system", parts: [{ text: [opts.system, system].filter(Boolean).join("\n\n") }] };
       }
-      const res = await callGemini(`${model}:generateContent`, body, opts.signal);
+      const res = await callGemini(model, `${model}:generateContent`, body, opts.signal);
       const text = extractText(await res.json());
       let parsed: unknown;
       try {
