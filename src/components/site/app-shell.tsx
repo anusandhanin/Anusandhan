@@ -54,6 +54,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
 
 import { MobileTopBar } from "./mobile-top-bar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAdmin } = useAuth();
@@ -116,6 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="print:hidden">
         <MobileBottomNav />
       </div>
+      <AIDebugPanel />
     </div>
   );
 }
