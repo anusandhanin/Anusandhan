@@ -97,10 +97,19 @@ async function callGemini(
     }
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      safeLog("gemini", { status: res.status, snippet: text.slice(0, 200) });
-      if (res.status === 400) throw new AIError("invalid_input", "Your request couldn't be processed.", 400);
+      safeLog("gemini", { status: res.status, snippet: text.slice(0, 400) });
+      // Extract human-readable detail from Gemini's error envelope so the
+      // client sees something more useful than "Your request couldn't be processed."
+      let detail = "";
+      try {
+        const j = JSON.parse(text) as { error?: { message?: string; status?: string } };
+        if (j?.error?.message) detail = j.error.message.slice(0, 240);
+      } catch { /* ignore */ }
+      if (res.status === 400) {
+        throw new AIError("invalid_input", detail || "The AI rejected this request. Try a shorter prompt or different file.", 400);
+      }
       if (res.status === 401 || res.status === 403) throw new AIError("unauthorized", "AI service rejected the request.", 502);
-      throw new AIError("upstream", "AI service error.", 502);
+      throw new AIError("upstream", detail || "AI service error.", 502);
     }
     return res;
   } catch (err) {
