@@ -11,6 +11,12 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { exportNotesToPDF } from "@/lib/pdf-export";
+import {
+  NOTES_MESSAGES,
+  PDF_MESSAGES,
+  friendlyError,
+  pickEncouragement,
+} from "@/lib/ai-microcopy";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
