@@ -1027,18 +1027,7 @@ function NovaTutor() {
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="max-w-3xl mx-auto">
               {uploadProgress && (
-                <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
-                  <UploadCloud className="size-3.5 text-brand shrink-0" />
-                  <span className="text-xs font-medium text-brand truncate flex-1">
-                    Uploading {uploadProgress.name}…
-                  </span>
-                  <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-brand transition-all"
-                      style={{ width: `${uploadProgress.pct}%` }}
-                    />
-                  </div>
-                </div>
+                <UploadStatus name={uploadProgress.name} pct={uploadProgress.pct} />
               )}
 
               {pendingFiles.length > 0 && (
