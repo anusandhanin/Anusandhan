@@ -437,8 +437,9 @@ function AINotesPage() {
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand text-brand-foreground text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 disabled:opacity-60 min-h-11"
                   >
                     {exportingPDF ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
-                    <span className="hidden xs:inline sm:inline">Download PDF</span>
-                    <span className="xs:hidden sm:hidden">PDF</span>
+                    <span className="hidden sm:inline">Download PDF</span>
+                    <span className="sm:hidden">PDF</span>
+
                   </button>
                   <NoteOverflowMenu
                     pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
