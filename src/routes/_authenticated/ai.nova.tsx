@@ -347,15 +347,17 @@ function NovaTutor() {
             },
           },
         );
-        if (!errBox.current || acc || !isRetryableAIError(errBox.current.code) || attempt === 1) break;
-        toast.error(`${errBox.current.message} Retrying…`);
+        const currentErr = errBox.current as { code: string; message: string } | null;
+        if (!currentErr || acc || !isRetryableAIError(currentErr.code) || attempt === 1) break;
+        toast.error(`${currentErr.message} Retrying…`);
       }
-      if (errBox.current && !acc) {
-        toast.error(`${errBox.current.message} (${errBox.current.code})`);
+      const finalErr = errBox.current as { code: string; message: string } | null;
+      if (finalErr && !acc) {
+        toast.error(`${finalErr.message} (${finalErr.code})`);
         return null;
       }
-      if (errBox.current && acc) {
-        toast.error(`${errBox.current.message} (${errBox.current.code})`);
+      if (finalErr && acc) {
+        toast.error(`${finalErr.message} (${finalErr.code})`);
       }
 
       return acc;

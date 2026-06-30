@@ -61,15 +61,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-surface overflow-x-hidden">
       {/* Desktop header (lg+) */}
-      <div className="hidden lg:block">
+      <div className="hidden lg:block print:hidden">
         <SiteHeader />
       </div>
       {/* Mobile / tablet top bar */}
-      <MobileTopBar />
+      <div className="print:hidden">
+        <MobileTopBar />
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 py-4 lg:py-6 grid lg:grid-cols-[240px_1fr] gap-6 pb-28 lg:pb-6">
         {/* Sidebar — desktop only */}
-        <aside className="hidden lg:block lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+        <aside className="hidden lg:block lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto print:hidden">
           <nav className="bg-card border border-border rounded-2xl p-3 space-y-4">
             {sections.map((s) => (
               <div key={s.label}>
@@ -111,7 +113,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
         <main className="min-w-0">{children}</main>
       </div>
-      <MobileBottomNav />
+      <div className="print:hidden">
+        <MobileBottomNav />
+      </div>
     </div>
   );
 }

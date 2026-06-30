@@ -158,15 +158,34 @@
 }
 
 @media print {
-  nav, aside, footer, header, .print\:hidden {
-    display: none !important;
+  @page {
+    size: A4;
+    margin: 16mm;
   }
+
   .print\:block {
     display: block !important;
   }
+  html,
   body {
-    background: white !important;
-    color: black !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  [data-print-document],
+  [data-print-document] * {
+    visibility: visible !important;
+  }
+  [data-print-document] {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
   }
   main {
     padding: 0 !important;

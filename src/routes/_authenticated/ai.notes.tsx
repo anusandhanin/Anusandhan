@@ -313,7 +313,11 @@ function AINotesPage() {
     }
   }
 
-  function printNotes() { window.print(); }
+  async function printNotes() {
+    if (!content.trim()) { toast.error("Nothing to print yet"); return; }
+    await new Promise((r) => requestAnimationFrame(r));
+    window.print();
+  }
 
   return (
     <AppShell>
@@ -390,7 +394,23 @@ function AINotesPage() {
               generating={generating} onGenerate={generate}
             />
           ) : (
-            <article className="bg-card border border-border rounded-2xl overflow-hidden">
+            <article className="bg-card border border-border rounded-2xl overflow-hidden" data-print-document>
+              <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
+                <div className="flex items-center justify-between gap-6">
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-xl bg-slate-900 text-white grid place-items-center font-bold">A</div>
+                    <div>
+                      <div className="font-heading text-lg font-bold text-slate-950">Anusandhan</div>
+                      <div className="text-xs text-slate-500">AI learning notes</div>
+                    </div>
+                  </div>
+                  <div className="text-right text-xs text-slate-500">
+                    <div>{new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</div>
+                    <div>{topic || FORMATS.find((f) => f.id === format)?.label}</div>
+                  </div>
+                </div>
+                <h1 className="mt-6 font-heading text-2xl font-bold text-slate-950">{title}</h1>
+              </div>
               <header className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center gap-3 print:hidden">
                 <div className="flex-1 min-w-0">
                   {editingTitle ? (
