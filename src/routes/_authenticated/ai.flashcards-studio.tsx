@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/ai-microcopy";
 import jsPDF from "jspdf";
 import {
   Sparkles, Layers, Plus, Search, Pin, PinOff, Trash2, Copy, Pencil, Star,
@@ -522,10 +523,11 @@ function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => voi
       }));
       const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
       if (e2) throw e2;
-      toast.success("Deck generated ✨");
+      toast.success("✅ Flashcards ready");
       onCreated(deck.id);
     } catch (e: any) {
-      toast.error(e.message ?? "Failed to generate deck");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { description: fe.body });
     } finally {
       setBusy(false);
     }

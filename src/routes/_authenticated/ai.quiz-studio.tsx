@@ -9,6 +9,7 @@ import {
   Download, Printer, Share2, ArrowLeft, BarChart3, ListChecks,
 } from "lucide-react";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/ai-microcopy";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -491,10 +492,13 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
       return data.id as string;
     },
     onSuccess: (id) => {
-      toast.success("Quiz generated");
+      toast.success("✅ Quiz generated");
       onCreated(id);
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: any) => {
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { description: fe.body });
+    },
   });
 
 

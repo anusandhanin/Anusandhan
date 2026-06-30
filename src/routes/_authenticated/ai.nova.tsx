@@ -40,6 +40,16 @@ import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {
+  THINKING_MESSAGES,
+  READING_MESSAGES,
+  UPLOAD_MESSAGES,
+  LONG_REQUEST_LINES,
+  friendlyError,
+  pickEncouragement,
+  useElapsedSeconds,
+  useRotatingMessage,
+} from "@/lib/ai-microcopy";
 
 export const Route = createFileRoute("/_authenticated/ai/nova")({
   head: () => ({
@@ -137,6 +147,8 @@ function NovaTutor() {
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const [retryAttempt, setRetryAttempt] = useState(0);
+  const [isReading, setIsReading] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -315,6 +327,9 @@ function NovaTutor() {
   const runAIStream = useCallback(
     async (history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[]) => {
       setStreamingText("");
+      setRetryAttempt(0);
+      const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
+      setIsReading(hasAttachments);
       let acc = "";
       const errBox: { current: { code: string; message: string } | null } = { current: null };
 
@@ -335,12 +350,14 @@ function NovaTutor() {
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         errBox.current = null;
         acc = "";
-        setStreamingText(attempt === 0 ? "" : `Raman is retrying… (attempt ${attempt + 1} of ${MAX_ATTEMPTS})`);
+        setRetryAttempt(attempt);
+        setStreamingText("");
         await streamChat(
           { surface: "tutor", messages: payload },
           {
             onDelta: (t) => {
               acc += t;
+              if (acc) setIsReading(false);
               setStreamingText(acc);
             },
             onError: (e) => {
@@ -351,18 +368,20 @@ function NovaTutor() {
         const currentErr = errBox.current as { code: string; message: string } | null;
         if (!currentErr || acc) break;
         if (!isRetryableAIError(currentErr.code) || attempt === MAX_ATTEMPTS - 1) break;
-        // brief backoff before retrying
         await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
       }
+      setIsReading(false);
       const finalErr = errBox.current as { code: string; message: string } | null;
       if (finalErr && !acc) {
-        // Throw so the calling mutation goes to onError and preserves the draft.
-        throw new Error(finalErr.message || "Raman couldn't respond. Please try again.");
+        const err = new Error(finalErr.message || "Raman couldn't respond. Please try again.") as Error & { code?: string };
+        err.code = finalErr.code;
+        throw err;
       }
-      if (finalErr && acc) {
-        toast.error(finalErr.message);
+      if (!acc) {
+        const err = new Error("Empty response") as Error & { code?: string };
+        err.code = "empty";
+        throw err;
       }
-
       return acc;
     },
     [],
@@ -412,16 +431,22 @@ function NovaTutor() {
     onSuccess: () => {
       setDraft("");
       setPendingFiles([]);
+      setRetryAttempt(0);
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
       qc.invalidateQueries({ queryKey: ["nova-sessions"] });
+      const cheer = pickEncouragement();
+      if (cheer) toast(cheer, { duration: 2200 });
     },
-    onError: (err: Error, vars) => {
+    onError: (err: Error & { code?: string }, vars) => {
       // Keep the user's typed input and attachments so they can retry.
       setStreamingText("");
+      setRetryAttempt(0);
       if (!draft && vars?.content && vars.content !== "(attached files)") setDraft(vars.content);
       qc.invalidateQueries({ queryKey: ["nova-messages", activeId] });
-      toast.error(err.message || "Raman couldn't respond. Please try again.", {
-        duration: 8000,
+      const fe = friendlyError(err.code, err.message);
+      toast.error(fe.title, {
+        description: fe.body,
+        duration: 9000,
         action: {
           label: "Retry",
           onClick: () => send.mutate(vars),
@@ -993,7 +1018,7 @@ function NovaTutor() {
                   />
                 ))}
                 {send.isPending &&
-                  (streamingText ? <StreamingMessage text={streamingText} /> : <TypingIndicator />)}
+                  (streamingText ? <StreamingMessage text={streamingText} /> : <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />)}
               </div>
             )}
           </div>
@@ -1002,18 +1027,7 @@ function NovaTutor() {
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="max-w-3xl mx-auto">
               {uploadProgress && (
-                <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
-                  <UploadCloud className="size-3.5 text-brand shrink-0" />
-                  <span className="text-xs font-medium text-brand truncate flex-1">
-                    Uploading {uploadProgress.name}…
-                  </span>
-                  <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-brand transition-all"
-                      style={{ width: `${uploadProgress.pct}%` }}
-                    />
-                  </div>
-                </div>
+                <UploadStatus name={uploadProgress.name} pct={uploadProgress.pct} />
               )}
 
               {pendingFiles.length > 0 && (
@@ -1275,18 +1289,62 @@ function StreamingMessage({ text }: { text: string }) {
   );
 }
 
-function TypingIndicator() {
+function TypingIndicator({ retryAttempt = 0, reading = false }: { retryAttempt?: number; reading?: boolean }) {
+  const pool = reading ? READING_MESSAGES : THINKING_MESSAGES;
+  const rotating = useRotatingMessage(pool, retryAttempt === 0, 2400);
+  const elapsed = useElapsedSeconds(true);
+  const longHint = elapsed >= 8
+    ? LONG_REQUEST_LINES[Math.min(LONG_REQUEST_LINES.length - 1, Math.floor((elapsed - 8) / 6))]
+    : null;
+  const label = retryAttempt > 0
+    ? `Raman is experiencing high demand — retrying (attempt ${retryAttempt + 1} of 3)…`
+    : rotating;
   return (
     <div className="flex gap-3 animate-in fade-in">
       <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
         <Sparkles className="size-4" />
       </div>
-      <div className="px-4 py-3.5 rounded-2xl rounded-tl-md bg-surface border border-border">
-        <div className="flex gap-1">
-          <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "0ms" }} />
-          <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
-          <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
+      <div className="min-w-0 flex-1">
+        <div className="px-4 py-3 rounded-2xl rounded-tl-md bg-surface border border-border inline-block">
+          <div className="flex items-center gap-2.5">
+            <div className="flex gap-1">
+              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
+            <span
+              key={label}
+              className="text-sm text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-300"
+              role="status"
+              aria-live="polite"
+            >
+              {label}
+            </span>
+          </div>
         </div>
+        {longHint ? (
+          <p key={longHint} className="mt-1.5 ml-1 text-xs text-muted-foreground/80 animate-in fade-in">
+            {longHint}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function UploadStatus({ name, pct }: { name: string; pct: number }) {
+  const rotating = useRotatingMessage(UPLOAD_MESSAGES, true, 1800);
+  return (
+    <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1" role="status" aria-live="polite">
+      <UploadCloud className="size-3.5 text-brand shrink-0" />
+      <div className="flex-1 min-w-0">
+        <p key={rotating} className="text-xs font-medium text-brand truncate animate-in fade-in">
+          {rotating}
+        </p>
+        <p className="text-[10px] text-brand/70 truncate">{name}</p>
+      </div>
+      <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
+        <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

@@ -11,6 +11,12 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { exportNotesToPDF } from "@/lib/pdf-export";
+import {
+  NOTES_MESSAGES,
+  PDF_MESSAGES,
+  friendlyError,
+  pickEncouragement,
+} from "@/lib/ai-microcopy";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -198,6 +204,17 @@ function AINotesPage() {
     setUploads((u) => u.filter((x) => x.id !== id));
   }
 
+  /** Rotates the message of an in-flight sonner loading toast. */
+  function rotateToast(id: string | number, pool: string[], intervalMs = 2200) {
+    let i = Math.floor(Math.random() * pool.length);
+    toast.loading(pool[i], { id });
+    const handle = setInterval(() => {
+      i = (i + 1) % pool.length;
+      toast.loading(pool[i], { id });
+    }, intervalMs);
+    return () => clearInterval(handle);
+  }
+
   async function uploadFilesToBucket(): Promise<{ bucket: string; path: string; name: string; mimeType: string }[]> {
     if (!user || uploads.length === 0) return [];
     const refs: { bucket: string; path: string; name: string; mimeType: string }[] = [];
@@ -216,6 +233,8 @@ function AINotesPage() {
       return;
     }
     setGenerating(true);
+    const tid = toast.loading(NOTES_MESSAGES[0]);
+    const stop = rotateToast(tid, NOTES_MESSAGES);
     try {
       const attachments = await uploadFilesToBucket();
       const { generateNotes } = await import("@/lib/ai.functions");
@@ -233,14 +252,18 @@ function AINotesPage() {
         content: md,
         source_files: uploads.map((u) => ({ name: u.file.name, size: u.file.size, type: u.file.type })),
       }).select().single();
-      if (error) { toast.error(error.message); return; }
+      if (error) { toast.error("Couldn't save your notes", { id: tid, description: "Please try again in a moment." }); return; }
       qc.invalidateQueries({ queryKey: ["ai-notes"] });
       setActiveNoteId(data.id);
       setUploads([]);
-      toast.success("Notes generated");
+      toast.success("✅ Notes created successfully", { id: tid });
+      const cheer = pickEncouragement();
+      if (cheer) setTimeout(() => toast(cheer, { duration: 2200 }), 600);
     } catch (e: any) {
-      toast.error(e?.message || "Generation failed");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { id: tid, description: fe.body });
     } finally {
+      stop();
       setGenerating(false);
     }
   }
@@ -248,14 +271,18 @@ function AINotesPage() {
   async function regenerate() {
     if (!activeNoteId) return;
     setGenerating(true);
+    const tid = toast.loading(NOTES_MESSAGES[0]);
+    const stop = rotateToast(tid, NOTES_MESSAGES);
     try {
       const { generateNotes } = await import("@/lib/ai.functions");
       const res: any = await generateNotes({ data: { topic: topic.trim() || title, format } });
       setContent(res.content || "");
-      toast.success("Notes regenerated");
+      toast.success("✅ Notes regenerated", { id: tid });
     } catch (e: any) {
-      toast.error(e?.message || "Regeneration failed");
+      const fe = friendlyError(e?.code, e?.message);
+      toast.error(fe.title, { id: tid, description: fe.body });
     } finally {
+      stop();
       setGenerating(false);
     }
   }
@@ -297,7 +324,8 @@ function AINotesPage() {
   async function downloadPDF() {
     if (!content.trim()) { toast.error("Nothing to export yet"); return; }
     setExportingPDF(true);
-    const t = toast.loading("Building your PDF…");
+    const t = toast.loading(PDF_MESSAGES[0]);
+    const stop = rotateToast(t, PDF_MESSAGES, 1600);
     try {
       await exportNotesToPDF({
         title: title || "Anusandhan Notes",
@@ -305,11 +333,12 @@ function AINotesPage() {
         markdown: content,
         brand: "Anusandhan",
       });
-      toast.success("PDF downloaded", { id: t });
+      toast.success("✅ PDF downloaded", { id: t });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "PDF export failed";
-      toast.error(msg, { id: t });
+      const fe = friendlyError("server", e instanceof Error ? e.message : undefined);
+      toast.error(fe.title, { id: t, description: fe.body });
     } finally {
+      stop();
       setExportingPDF(false);
     }
   }
