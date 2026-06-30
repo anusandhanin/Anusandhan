@@ -496,7 +496,6 @@ function CreateView({ folders, onCancel, onCreated }: { folders: any[]; onCancel
       onCreated(id);
     },
     onError: (e: any) => {
-      const { friendlyError } = require("@/lib/ai-microcopy") as typeof import("@/lib/ai-microcopy");
       const fe = friendlyError(e?.code, e?.message);
       toast.error(fe.title, { description: fe.body });
     },
