@@ -49,9 +49,9 @@ export function MobileTopBar() {
 
   return (
     <>
-      <header className="md:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border/60">
-        <div className="px-4 h-14 flex items-center justify-between gap-3">
-          <Link to="/dashboard" className="flex items-center gap-2 shrink-0" aria-label="Anusandhan home">
+      <header className="lg:hidden sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border/60">
+        <div className="px-3 h-14 flex items-center justify-between gap-2">
+          <Link to="/dashboard" className="h-11 min-w-11 px-1 grid place-items-center shrink-0 rounded-2xl active:scale-95 transition" aria-label="Anusandhan home">
             <div className="size-9 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-md shadow-indigo-500/30">
               <Sparkles className="size-[18px]" />
             </div>
@@ -59,26 +59,28 @@ export function MobileTopBar() {
           <h1 className="flex-1 min-w-0 truncate text-center font-heading text-base font-bold">
             {title}
           </h1>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={() => search.setOpen(true)}
-              className="size-10 grid place-items-center rounded-full hover:bg-muted active:scale-95 transition"
+              className="size-11 grid place-items-center rounded-full hover:bg-muted active:scale-95 transition"
               aria-label="Search"
             >
               <Search className="size-[18px]" />
             </button>
             <button
-              className="size-10 grid place-items-center rounded-full hover:bg-muted active:scale-95 transition relative"
+              className="size-11 grid place-items-center rounded-full hover:bg-muted active:scale-95 transition relative"
               aria-label="Notifications"
             >
               <Bell className="size-[18px]" />
             </button>
             <Link
               to="/profile"
-              className="size-10 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center font-bold text-sm shadow-md shadow-indigo-500/30"
+              className="size-11 grid place-items-center shrink-0 rounded-full active:scale-95 transition"
               aria-label="Profile"
             >
-              {initial}
+              <span className="size-9 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center font-bold text-sm shadow-md shadow-indigo-500/30">
+                {initial}
+              </span>
             </Link>
           </div>
         </div>

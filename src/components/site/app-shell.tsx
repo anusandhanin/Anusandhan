@@ -59,17 +59,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
   return (
-    <div className="min-h-screen bg-surface">
-      {/* Desktop / tablet header */}
-      <div className="hidden md:block">
+    <div className="min-h-screen bg-surface overflow-x-hidden">
+      {/* Desktop header (lg+) */}
+      <div className="hidden lg:block">
         <SiteHeader />
       </div>
-      {/* Mobile top bar */}
+      {/* Mobile / tablet top bar */}
       <MobileTopBar />
 
-      <div className="max-w-7xl mx-auto px-4 py-5 md:py-6 grid lg:grid-cols-[240px_1fr] gap-6 pb-28 md:pb-6">
+      <div className="max-w-7xl mx-auto px-4 py-4 lg:py-6 grid lg:grid-cols-[240px_1fr] gap-6 pb-28 lg:pb-6">
         {/* Sidebar — desktop only */}
-        <aside className="hidden md:block lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+        <aside className="hidden lg:block lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
           <nav className="bg-card border border-border rounded-2xl p-3 space-y-4">
             {sections.map((s) => (
               <div key={s.label}>

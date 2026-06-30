@@ -32,7 +32,7 @@ export function StudySheet({ open, onClose }: { open: boolean; onClose: () => vo
 
   if (!open) return null;
   return (
-    <div className="md:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true">
+    <div className="lg:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true">
       <button
         type="button"
         onClick={onClose}

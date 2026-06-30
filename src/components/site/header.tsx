@@ -15,65 +15,71 @@ export function SiteHeader() {
   return (
     <>
     <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 px-3 sm:px-4 py-3">
+        <Link to="/" className="flex items-center gap-2 min-w-0 shrink">
+          <div className="size-9 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
             <Sparkles className="size-5" />
           </div>
-          <span className="font-heading text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">Anusandhan</span>
-
+          <span className="font-heading text-base sm:text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent truncate">Anusandhan</span>
         </Link>
 
-        <div className="hidden md:flex gap-8 text-sm font-medium text-muted-foreground">
+        <div className="hidden md:flex gap-6 lg:gap-8 text-sm font-medium text-muted-foreground">
           <Link to="/categories" className="hover:text-foreground transition-colors">Categories</Link>
           <Link to="/leaderboard" className="hover:text-foreground transition-colors">Leaderboard</Link>
           <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
           <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={() => search.setOpen(true)}
             aria-label="Search"
-            className="flex items-center gap-2 px-3 h-9 rounded-full bg-muted/60 hover:bg-muted text-xs text-muted-foreground transition"
+            className="hidden sm:flex items-center gap-2 px-3 h-10 rounded-full bg-muted/60 hover:bg-muted text-xs text-muted-foreground transition"
           >
             <Search className="size-4" />
             <span className="hidden sm:inline">Search</span>
             <kbd className="hidden md:inline text-[10px] px-1 py-0.5 bg-background rounded font-mono">⌘K</kbd>
           </button>
           <button
+            onClick={() => search.setOpen(true)}
+            aria-label="Search"
+            className="sm:hidden size-11 grid place-items-center rounded-full hover:bg-muted transition"
+          >
+            <Search className="size-[18px]" />
+          </button>
+          <button
             onClick={toggle}
             aria-label="Toggle theme"
-            className="size-9 grid place-items-center rounded-full hover:bg-muted transition"
+            className="size-11 grid place-items-center rounded-full hover:bg-muted transition"
           >
-            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
           </button>
           {user ? (
             <>
               <Link
                 to="/dashboard"
-                className="hidden sm:inline-flex px-4 py-2 text-sm font-semibold bg-brand text-brand-foreground rounded-full shadow-brand"
+                className="hidden md:inline-flex px-4 h-10 items-center text-sm font-semibold bg-brand text-brand-foreground rounded-full shadow-brand"
               >
                 Dashboard
               </Link>
               <button
                 onClick={async () => { await signOut(); navigate({ to: "/" }); }}
-                className="size-9 grid place-items-center rounded-full hover:bg-muted"
+                className="hidden md:grid size-11 place-items-center rounded-full hover:bg-muted"
                 aria-label="Sign out"
               >
-                <LogOut className="size-4" />
+                <LogOut className="size-[18px]" />
               </button>
             </>
           ) : (
             <>
-              <Link to="/auth" className="hidden sm:inline-block px-4 py-2 text-sm font-semibold text-muted-foreground">Login</Link>
-              <Link to="/auth" className="px-5 py-2 text-sm font-semibold bg-brand text-brand-foreground rounded-full shadow-brand">
+              <Link to="/auth" className="hidden sm:inline-flex items-center h-10 px-4 text-sm font-semibold text-muted-foreground">Login</Link>
+              <Link to="/auth" className="inline-flex items-center h-10 px-4 sm:px-5 text-sm font-semibold bg-brand text-brand-foreground rounded-full shadow-brand whitespace-nowrap">
                 Get Started
               </Link>
             </>
           )}
-          <button className="md:hidden size-9 grid place-items-center rounded-full hover:bg-muted" onClick={() => setOpen((o) => !o)} aria-label="Menu">
-            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+          <button className="md:hidden size-11 grid place-items-center rounded-full hover:bg-muted" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+            {open ? <X className="size-[18px]" /> : <Menu className="size-[18px]" />}
           </button>
         </div>
       </div>

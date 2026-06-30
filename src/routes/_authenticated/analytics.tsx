@@ -668,9 +668,9 @@ function PlaceholderTag() {
 
 function Segmented({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { v: string; l: string }[] }) {
   return (
-    <div className="inline-flex bg-muted rounded-xl p-1 text-xs font-semibold">
+    <div className="inline-flex max-w-full overflow-x-auto bg-muted rounded-xl p-1 text-xs font-semibold scrollbar-none">
       {options.map((o) => (
-        <button key={o.v} onClick={() => onChange(o.v)} className={`px-3 py-1.5 rounded-lg transition ${value === o.v ? "bg-card shadow-sm" : "text-muted-foreground"}`}>{o.l}</button>
+        <button key={o.v} onClick={() => onChange(o.v)} className={`shrink-0 px-3 py-1.5 rounded-lg transition ${value === o.v ? "bg-card shadow-sm" : "text-muted-foreground"}`}>{o.l}</button>
       ))}
     </div>
   );
