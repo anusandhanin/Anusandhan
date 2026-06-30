@@ -124,4 +124,5 @@ export function logAIError(error: unknown, context: Partial<AIDebugEntry>) {
     surface: context.surface,
     attempt: context.attempt,
   });
+  console.error("[AI Debug] Raw error object", error);
 }
