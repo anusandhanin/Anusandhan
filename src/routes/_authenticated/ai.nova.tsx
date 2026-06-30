@@ -831,7 +831,7 @@ function NovaTutor() {
       >
         {/* Desktop sidebar */}
         <aside
-          className={`hidden md:block ${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
+          className={`hidden lg:block ${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
         >
           {SidebarInner}
         </aside>
@@ -839,7 +839,7 @@ function NovaTutor() {
         {/* Mobile sidebar */}
         {mobileSidebarOpen && (
           <div
-            className="md:hidden fixed inset-0 z-40 bg-black/40 animate-in fade-in"
+            className="lg:hidden fixed inset-0 z-40 bg-black/40 animate-in fade-in"
             onClick={() => setMobileSidebarOpen(false)}
           >
             <div
@@ -866,14 +866,14 @@ function NovaTutor() {
           <header className="px-3 sm:px-6 py-3 border-b border-border flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
+              className="lg:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
               aria-label="Open sidebar"
             >
               <Menu className="size-4" />
             </button>
             <button
               onClick={() => setSidebarOpen((s) => !s)}
-              className="hidden md:grid size-9 rounded-lg hover:bg-muted place-items-center shrink-0"
+              className="hidden lg:grid size-9 rounded-lg hover:bg-muted place-items-center shrink-0"
               aria-label="Toggle sidebar"
             >
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
