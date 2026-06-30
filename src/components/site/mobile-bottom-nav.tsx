@@ -29,10 +29,10 @@ export function MobileBottomNav() {
   const isStudyActive = studyPrefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   const itemClass = (active: boolean) =>
-    `relative flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 rounded-2xl px-2 transition-all duration-300 ${
+    `relative flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 rounded-2xl px-2 transition-all duration-300 ease-out will-change-transform ${
       active
-        ? "bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md shadow-indigo-500/30 scale-[1.04]"
-        : "text-muted-foreground active:scale-95"
+        ? "bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-lg shadow-indigo-500/40 scale-[1.08] -translate-y-0.5"
+        : "text-muted-foreground active:scale-90"
     }`;
 
   return (
