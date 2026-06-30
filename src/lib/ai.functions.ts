@@ -7,25 +7,42 @@
 
 import { supabase } from "@/integrations/supabase/client";
 
+const RETRYABLE = new Set(["network", "timeout", "rate_limited", "upstream", "unknown"]);
+
 async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;
   if (!token) throw new Error("Sign in to use AI features.");
-  const res = await fetch("/api/ai/generate", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ kind, ...(input as Record<string, unknown>) }),
-  });
-  const json = await res.json().catch(() => ({} as Record<string, unknown>));
-  if (!res.ok) {
-    const msg = (json as { error?: { message?: string } })?.error?.message
-      || `Request failed (${res.status})`;
-    throw new Error(msg);
+
+  const MAX = 3;
+  let lastErr: { code: string; message: string } | null = null;
+  for (let attempt = 0; attempt < MAX; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch("/api/ai/generate", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ kind, ...(input as Record<string, unknown>) }),
+      });
+    } catch {
+      lastErr = { code: "network", message: "Couldn't reach the AI service." };
+      if (attempt < MAX - 1) { await new Promise((r) => setTimeout(r, 600 * (attempt + 1))); continue; }
+      break;
+    }
+    const json = await res.json().catch(() => ({} as Record<string, unknown>));
+    if (res.ok) return json as TOut;
+    const errObj = (json as { error?: { code?: string; message?: string } })?.error || {};
+    lastErr = {
+      code: errObj.code || "unknown",
+      message: errObj.message || `Request failed (${res.status})`,
+    };
+    if (!RETRYABLE.has(lastErr.code) || attempt === MAX - 1) break;
+    await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
   }
-  return json as TOut;
+  throw new Error(lastErr?.message || "The AI couldn't complete that request. Please try again.");
 }
 
 type Wrap<I> = (args: { data: I }) => Promise<unknown>;
