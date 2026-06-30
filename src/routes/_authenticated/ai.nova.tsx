@@ -327,6 +327,9 @@ function NovaTutor() {
   const runAIStream = useCallback(
     async (history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[]) => {
       setStreamingText("");
+      setRetryAttempt(0);
+      const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
+      setIsReading(hasAttachments);
       let acc = "";
       const errBox: { current: { code: string; message: string } | null } = { current: null };
 
@@ -347,12 +350,14 @@ function NovaTutor() {
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         errBox.current = null;
         acc = "";
-        setStreamingText(attempt === 0 ? "" : `Raman is retrying… (attempt ${attempt + 1} of ${MAX_ATTEMPTS})`);
+        setRetryAttempt(attempt);
+        setStreamingText("");
         await streamChat(
           { surface: "tutor", messages: payload },
           {
             onDelta: (t) => {
               acc += t;
+              if (acc) setIsReading(false);
               setStreamingText(acc);
             },
             onError: (e) => {
@@ -363,18 +368,20 @@ function NovaTutor() {
         const currentErr = errBox.current as { code: string; message: string } | null;
         if (!currentErr || acc) break;
         if (!isRetryableAIError(currentErr.code) || attempt === MAX_ATTEMPTS - 1) break;
-        // brief backoff before retrying
         await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
       }
+      setIsReading(false);
       const finalErr = errBox.current as { code: string; message: string } | null;
       if (finalErr && !acc) {
-        // Throw so the calling mutation goes to onError and preserves the draft.
-        throw new Error(finalErr.message || "Raman couldn't respond. Please try again.");
+        const err = new Error(finalErr.message || "Raman couldn't respond. Please try again.") as Error & { code?: string };
+        err.code = finalErr.code;
+        throw err;
       }
-      if (finalErr && acc) {
-        toast.error(finalErr.message);
+      if (!acc) {
+        const err = new Error("Empty response") as Error & { code?: string };
+        err.code = "empty";
+        throw err;
       }
-
       return acc;
     },
     [],
