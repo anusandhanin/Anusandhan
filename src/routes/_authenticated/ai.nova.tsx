@@ -34,6 +34,16 @@ import {
   Moon,
   ChevronsUpDown,
   MoreHorizontal,
+  Zap,
+  Flame,
+  Trophy,
+  Target,
+  Star,
+  BookOpenCheck,
+  Layers,
+  Network,
+  Circle,
+  CheckCircle2,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
