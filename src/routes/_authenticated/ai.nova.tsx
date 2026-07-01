@@ -1084,7 +1084,7 @@ function NovaTutor() {
             onClick={() => setMobileSidebarOpen(false)}
           >
             <div
-              className="absolute left-0 top-0 bottom-0 w-72 p-2 animate-in slide-in-from-left"
+              className="absolute left-0 top-0 bottom-0 w-80 max-w-[86vw] p-2 animate-in slide-in-from-left"
               onClick={(e) => e.stopPropagation()}
             >
               {SidebarInner}
