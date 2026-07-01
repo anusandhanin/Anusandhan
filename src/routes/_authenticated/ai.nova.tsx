@@ -303,7 +303,7 @@ function NovaTutor() {
     mutationFn: async () => {
       const { data, error } = await supabase
         .from("ai_tutor_sessions")
-        .insert({ user_id: user!.id, title: "New chat with Raman" })
+        .insert({ user_id: user!.id, title: "Untitled chat" })
         .select()
         .single();
       if (error) throw error;
