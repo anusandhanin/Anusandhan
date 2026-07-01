@@ -790,43 +790,122 @@ function NovaTutor() {
     );
   };
 
+  const xp = game?.xp ?? 0;
+  const level = levelForXp(xp);
+  const xpFloor = xpForLevel(level);
+  const xpCeil = xpForLevel(level + 1);
+  const xpPct = xpCeil > xpFloor ? Math.min(100, Math.round(((xp - xpFloor) / (xpCeil - xpFloor)) * 100)) : 0;
+  const streak = game?.streak ?? 0;
+  const displayName =
+    (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ||
+    user?.email?.split("@")[0] ||
+    "Learner";
+  const initial = displayName[0]?.toUpperCase() ?? "A";
+
+  const DAILY_GOALS = [
+    { id: "study_20", label: "Study 20 minutes" },
+    { id: "one_quiz", label: "Take 1 quiz" },
+    { id: "ask_raman", label: "Ask Raman a question" },
+  ];
+  const goalKey = (id: string) => `${todayKey}:${id}`;
+  const goalDone = (id: string) => !!dailyGoalDone[goalKey(id)];
+  const toggleGoal = (id: string) =>
+    setDailyGoalDone((p) => ({ ...p, [goalKey(id)]: !p[goalKey(id)] }));
+  const goalsCompleted = DAILY_GOALS.filter((g) => goalDone(g.id)).length;
+
+  const QUICK_ACTIONS: { icon: typeof Bot; label: string; onClick?: () => void; to?: string; tint: string }[] = [
+    { icon: Bot, label: "Ask Raman", onClick: () => { newSession.mutate(); textareaRef.current?.focus(); }, tint: "from-blue-500 to-indigo-500" },
+    { icon: UploadCloud, label: "Upload PDF", onClick: () => fileInputRef.current?.click(), tint: "from-sky-500 to-cyan-500" },
+    { icon: FileText, label: "Generate Notes", to: "/ai/notes", tint: "from-emerald-500 to-teal-500" },
+    { icon: BookOpenCheck, label: "Create Quiz", to: "/ai/quiz-studio", tint: "from-amber-500 to-orange-500" },
+    { icon: Layers, label: "Flashcards", to: "/ai/flashcards-studio", tint: "from-fuchsia-500 to-pink-500" },
+    { icon: Network, label: "Mind Map", to: "/ai/mind-maps", tint: "from-violet-500 to-purple-500" },
+  ];
+
   const SidebarInner = (
-    <div className="h-full bg-card border border-border rounded-3xl p-3 flex flex-col min-h-0 w-full sm:w-72">
+    <div className="h-full w-full sm:w-80 flex flex-col min-h-0 rounded-3xl border border-border/60 bg-gradient-to-b from-card/95 to-card/70 backdrop-blur-xl shadow-[0_10px_40px_-12px_rgba(30,64,175,0.25)] p-3 overflow-hidden">
+      {/* Welcome */}
+      <div className="relative overflow-hidden rounded-2xl p-3 mb-3 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 border border-white/40 dark:border-white/10">
+        <div className="flex items-center gap-3">
+          <div className="relative shrink-0">
+            <div className="size-11 rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white text-sm font-bold shadow-md ring-2 ring-white/60 dark:ring-white/10">
+              {initial}
+            </div>
+            <div className="absolute -bottom-1 -right-1 size-5 rounded-full bg-amber-400 text-[10px] font-bold grid place-items-center text-amber-950 shadow ring-2 ring-card">
+              {level}
+            </div>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] text-muted-foreground">Welcome back,</div>
+            <div className="text-sm font-bold truncate">{displayName}</div>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
+          <div className="rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 py-1.5 px-1">
+            <div className="flex items-center justify-center gap-1 text-orange-500"><Flame className="size-3" /><span className="text-[10px] font-bold">{streak}</span></div>
+            <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">Streak</div>
+          </div>
+          <div className="rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 py-1.5 px-1">
+            <div className="flex items-center justify-center gap-1 text-brand"><Zap className="size-3" /><span className="text-[10px] font-bold">{xp}</span></div>
+            <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">XP</div>
+          </div>
+          <div className="rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 py-1.5 px-1">
+            <div className="flex items-center justify-center gap-1 text-violet-600"><Trophy className="size-3" /><span className="text-[10px] font-bold">L{level}</span></div>
+            <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">Level</div>
+          </div>
+        </div>
+      </div>
+
+      {/* New chat */}
       <button
         onClick={() => newSession.mutate()}
-        className="flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white rounded-xl font-semibold text-sm hover:opacity-90 transition mb-2.5 shadow-sm"
+        className="group relative flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white rounded-2xl font-semibold text-sm shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition mb-3"
       >
         <Plus className="size-4" /> New chat
+        <span className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 group-hover:opacity-100 transition" />
       </button>
 
-      <div className="relative mb-2">
-        <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      {/* Search */}
+      <div className="relative mb-3">
+        <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search chats"
-          className="w-full bg-surface border border-border rounded-lg pl-8 pr-2 py-1.5 text-xs focus:outline-none focus:border-brand"
+          className="w-full bg-white/60 dark:bg-white/5 border border-border/70 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition"
         />
       </div>
 
-      <div className="flex items-center justify-between px-1 mb-1.5">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-          Folders
-        </span>
-        <button
-          onClick={createFolder}
-          className="text-muted-foreground hover:text-brand transition"
-          title="New folder"
-        >
-          <FolderPlus className="size-3.5" />
-        </button>
-      </div>
+      <div className="overflow-y-auto flex-1 -mr-1 pr-1 space-y-4">
+        {/* Quick Actions */}
+        <div>
+          <div className="flex items-center justify-between px-1 mb-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Quick actions</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {QUICK_ACTIONS.map((a) => {
+              const Content = (
+                <div className="group h-full rounded-xl border border-border/60 bg-white/60 dark:bg-white/5 hover:bg-white/90 dark:hover:bg-white/10 hover:border-brand/50 hover:-translate-y-0.5 transition p-2 flex flex-col items-center justify-center gap-1 text-center">
+                  <div className={`size-7 rounded-lg bg-gradient-to-br ${a.tint} grid place-items-center text-white shadow-sm`}>
+                    <a.icon className="size-3.5" />
+                  </div>
+                  <span className="text-[10px] font-semibold leading-tight">{a.label}</span>
+                </div>
+              );
+              return a.to ? (
+                <Link key={a.label} to={a.to} className="block" onClick={() => setMobileSidebarOpen(false)}>{Content}</Link>
+              ) : (
+                <button key={a.label} type="button" onClick={a.onClick} className="text-left">{Content}</button>
+              );
+            })}
+          </div>
+        </div>
 
-      <div className="overflow-y-auto flex-1 space-y-3 pr-1 -mr-1">
+        {/* Favorites */}
         {pinnedList.length > 0 && (
           <div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 mb-1 flex items-center gap-1">
-              <Pin className="size-3" /> Pinned
+              <Star className="size-3 text-amber-500" /> Favorites
             </div>
             <div className="space-y-0.5">
               {pinnedList.map((s) => <SessionRow key={s.id} s={s} />)}
@@ -834,42 +913,59 @@ function NovaTutor() {
           </div>
         )}
 
-        {folderGroups.map((g) => (
-          <div key={g.folder.id}>
-            <div className="flex items-center gap-1 px-1.5 mb-1 group/folder">
-              <button
-                onClick={() => toggleFolder(g.folder.id)}
-                className="flex items-center gap-1 text-[11px] font-semibold flex-1 hover:text-brand transition"
-              >
-                {meta.expandedFolders[g.folder.id] !== false ? (
-                  <ChevronDown className="size-3" />
-                ) : (
-                  <ChevronRight className="size-3" />
-                )}
-                <Folder className="size-3.5" />
-                <span className="truncate">{g.folder.name}</span>
-                <span className="text-muted-foreground font-normal">({g.sessions.length})</span>
-              </button>
-              <button
-                onClick={() => deleteFolder(g.folder.id)}
-                className="opacity-0 group-hover/folder:opacity-100 transition text-muted-foreground hover:text-destructive"
-                title="Delete folder"
-              >
-                <Trash2 className="size-3" />
-              </button>
-            </div>
-            {meta.expandedFolders[g.folder.id] !== false && (
-              <div className="space-y-0.5 ml-1">
-                {g.sessions.length ? (
-                  g.sessions.map((s) => <SessionRow key={s.id} s={s} />)
-                ) : (
-                  <div className="text-[11px] text-muted-foreground px-3 py-1">Empty</div>
-                )}
-              </div>
-            )}
+        {/* Study Collections (Folders) */}
+        <div>
+          <div className="flex items-center justify-between px-1 mb-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Study collections</span>
+            <button
+              onClick={createFolder}
+              className="text-muted-foreground hover:text-brand transition"
+              title="New collection"
+            >
+              <FolderPlus className="size-3.5" />
+            </button>
           </div>
-        ))}
+          {folderGroups.length === 0 && (
+            <div className="text-[11px] text-muted-foreground px-2 py-1">Create a collection to group chats by subject.</div>
+          )}
+          {folderGroups.map((g) => (
+            <div key={g.folder.id} className="mb-1">
+              <div className="flex items-center gap-1 px-1.5 mb-1 group/folder">
+                <button
+                  onClick={() => toggleFolder(g.folder.id)}
+                  className="flex items-center gap-1 text-[11px] font-semibold flex-1 hover:text-brand transition"
+                >
+                  {meta.expandedFolders[g.folder.id] !== false ? (
+                    <ChevronDown className="size-3" />
+                  ) : (
+                    <ChevronRight className="size-3" />
+                  )}
+                  <Folder className="size-3.5" />
+                  <span className="truncate">{g.folder.name}</span>
+                  <span className="text-muted-foreground font-normal">({g.sessions.length})</span>
+                </button>
+                <button
+                  onClick={() => deleteFolder(g.folder.id)}
+                  className="opacity-0 group-hover/folder:opacity-100 transition text-muted-foreground hover:text-destructive"
+                  title="Delete collection"
+                >
+                  <Trash2 className="size-3" />
+                </button>
+              </div>
+              {meta.expandedFolders[g.folder.id] !== false && (
+                <div className="space-y-0.5 ml-1">
+                  {g.sessions.length ? (
+                    g.sessions.map((s) => <SessionRow key={s.id} s={s} />)
+                  ) : (
+                    <div className="text-[11px] text-muted-foreground px-3 py-1">Empty</div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
 
+        {/* Chats grouped by recency */}
         {[
           { label: "Today", list: unfiledGroups.today },
           { label: "Previous 7 days", list: unfiledGroups.week },
@@ -886,8 +982,8 @@ function NovaTutor() {
         )}
 
         {!sessions.length && (
-          <div className="text-center text-xs text-muted-foreground p-6">
-            No chats yet. Start a new conversation with Raman!
+          <div className="text-center text-xs text-muted-foreground p-4">
+            No chats yet. Start a new conversation with Raman.
           </div>
         )}
         {sessions.length > 0 &&
@@ -895,14 +991,59 @@ function NovaTutor() {
           folderGroups.every((g) => g.sessions.length === 0) &&
           !unfiledGroups.today.length &&
           !unfiledGroups.week.length &&
-          !unfiledGroups.older.length && (
-            <div className="text-center text-xs text-muted-foreground p-4">No chats match "{searchTerm}".</div>
+          !unfiledGroups.older.length &&
+          searchTerm && (
+            <div className="text-center text-xs text-muted-foreground p-3">No chats match "{searchTerm}".</div>
           )}
+
+        {/* Progress card */}
+        <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-blue-500/5 via-indigo-500/5 to-violet-500/10 p-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Progress</span>
+            <Link to="/gamification" onClick={() => setMobileSidebarOpen(false)} className="text-[10px] font-semibold text-brand hover:underline">View all</Link>
+          </div>
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-xs font-bold">Level {level}</span>
+            <span className="text-[10px] text-muted-foreground">{xp - xpFloor}/{Math.max(1, xpCeil - xpFloor)} XP</span>
+          </div>
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <div className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 transition-all duration-500" style={{ width: `${xpPct}%` }} />
+          </div>
+          <div className="mt-2.5 flex items-center gap-2 text-[11px]">
+            <div className="flex items-center gap-1 text-orange-500"><Flame className="size-3" /><span className="font-semibold">{streak}d</span></div>
+            <span className="text-muted-foreground">·</span>
+            <div className="flex items-center gap-1 text-muted-foreground truncate"><Target className="size-3" /><span className="truncate">Next: Level {level + 1}</span></div>
+          </div>
+        </div>
+
+        {/* Daily Goal */}
+        <div className="rounded-2xl border border-border/60 bg-card/60 p-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Daily goal</span>
+            <span className="text-[10px] font-bold text-brand">{goalsCompleted}/{DAILY_GOALS.length}</span>
+          </div>
+          <div className="space-y-1">
+            {DAILY_GOALS.map((g) => {
+              const done = goalDone(g.id);
+              return (
+                <button
+                  key={g.id}
+                  onClick={() => toggleGoal(g.id)}
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-left transition ${done ? "bg-brand-soft/60" : "hover:bg-muted"}`}
+                >
+                  {done ? <CheckCircle2 className="size-3.5 text-brand shrink-0" /> : <Circle className="size-3.5 text-muted-foreground shrink-0" />}
+                  <span className={`flex-1 truncate ${done ? "line-through text-muted-foreground" : ""}`}>{g.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      <div className="border-t border-border pt-3 mt-2 flex items-center gap-2 px-1">
+      {/* Footer */}
+      <div className="border-t border-border/60 pt-3 mt-3 flex items-center gap-2 px-1">
         <div className="size-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white text-xs font-bold shrink-0">
-          {user?.email?.[0]?.toUpperCase() ?? "A"}
+          {initial}
         </div>
         <div className="text-xs truncate flex-1 min-w-0">
           <div className="font-semibold truncate">{user?.email}</div>
