@@ -78,6 +78,10 @@ const SUGGESTED = [
   { title: "Prepare for an exam", subtitle: "Build a study plan", icon: "🎯", prompt: "Help me prepare for " },
   { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on " },
   { title: "Create quiz questions", subtitle: "Practice MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on " },
+  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on " },
+  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for " },
+  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about " },
+  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for " },
 ];
 
 const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
