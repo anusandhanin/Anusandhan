@@ -78,6 +78,10 @@ const SUGGESTED = [
   { title: "Prepare for an exam", subtitle: "Build a study plan", icon: "🎯", prompt: "Help me prepare for " },
   { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on " },
   { title: "Create quiz questions", subtitle: "Practice MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on " },
+  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on " },
+  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for " },
+  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about " },
+  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for " },
 ];
 
 const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -973,19 +977,19 @@ function NovaTutor() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-16 animate-in fade-in duration-500">
-                <div className="text-center mb-8">
-                  <div className="size-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white mb-4 shadow-lg">
-                    <Bot className="size-8" />
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-6 animate-in fade-in duration-500">
+                <div className="text-center mb-6">
+                  <div className="size-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white mb-3 shadow-lg">
+                    <Bot className="size-7" />
                   </div>
-                  <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                  <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
                     Hi, I'm Raman.
                   </h2>
                   <p className="text-sm text-muted-foreground">
-                    Your AI learning companion. Ask me anything, or pick a prompt to begin.
+                    Your AI learning companion. Pick a prompt or type your own.
                   </p>
                 </div>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {SUGGESTED.map((p) => (
                     <button
                       key={p.title}
@@ -993,13 +997,13 @@ function NovaTutor() {
                         setDraft(p.prompt);
                         textareaRef.current?.focus();
                       }}
-                      className="group text-left px-4 py-3.5 bg-surface border border-border rounded-2xl hover:border-brand hover:shadow-md hover:-translate-y-0.5 transition-all"
+                      className="group text-left px-3 py-3 sm:px-4 sm:py-3.5 bg-surface border border-border rounded-2xl hover:border-brand hover:shadow-md hover:-translate-y-0.5 transition-all"
                     >
-                      <div className="flex items-start gap-3">
-                        <span className="text-xl">{p.icon}</span>
+                      <div className="flex items-start gap-2.5">
+                        <span className="text-xl leading-none">{p.icon}</span>
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold">{p.title}</div>
-                          <div className="text-xs text-muted-foreground">{p.subtitle}</div>
+                          <div className="text-sm font-semibold leading-tight">{p.title}</div>
+                          <div className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-2">{p.subtitle}</div>
                         </div>
                       </div>
                     </button>
