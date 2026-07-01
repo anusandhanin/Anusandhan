@@ -1072,7 +1072,7 @@ function NovaTutor() {
       >
         {/* Desktop sidebar */}
         <aside
-          className={`hidden lg:block ${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
+          className={`hidden lg:block ${sidebarOpen ? "w-80" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
         >
           {SidebarInner}
         </aside>
