@@ -164,6 +164,20 @@ function NovaTutor() {
   const [voiceSupported, setVoiceSupported] = useState(false);
   const [retryAttempt, setRetryAttempt] = useState(0);
   const [isReading, setIsReading] = useState(false);
+  const [game, setGame] = useState<GameState | null>(null);
+  const [dailyGoalDone, setDailyGoalDone] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setGame(loadGame());
+    try {
+      const raw = localStorage.getItem("raman-daily-goal-v1");
+      if (raw) setDailyGoalDone(JSON.parse(raw));
+    } catch { /* noop */ }
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem("raman-daily-goal-v1", JSON.stringify(dailyGoalDone)); } catch { /* noop */ }
+  }, [dailyGoalDone]);
+  const todayKey = new Date().toISOString().slice(0, 10);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
