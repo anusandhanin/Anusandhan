@@ -440,7 +440,16 @@ function NovaTutor() {
           content: reply,
         });
       }
-      await supabase.from("ai_tutor_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sid!);
+      // Auto-title from first user prompt if the session still has a default name
+      if (messages.length === 0 && content && content !== "(attached files)") {
+        const smart = content.replace(/\s+/g, " ").trim().slice(0, 60);
+        await supabase
+          .from("ai_tutor_sessions")
+          .update({ title: smart, updated_at: new Date().toISOString() })
+          .eq("id", sid!);
+      } else {
+        await supabase.from("ai_tutor_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sid!);
+      }
       setStreamingText("");
     },
     onSuccess: () => {
