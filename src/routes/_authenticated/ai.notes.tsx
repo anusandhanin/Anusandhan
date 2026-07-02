@@ -23,6 +23,7 @@ import {
 } from "@/lib/ai-microcopy";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { recordLearningEvent } from "@/lib/learning-engine";
 
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
