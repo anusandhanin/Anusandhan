@@ -83,17 +83,20 @@ type Msg = {
 type Session = { id: string; title: string; updated_at: string; created_at: string };
 
 const SUGGESTED = [
-  { title: "Explain a concept", subtitle: "Break it down step by step", icon: "📘", prompt: "Explain the concept of " },
-  { title: "Summarize this PDF", subtitle: "Pull out the key ideas", icon: "📄", prompt: "Summarize this PDF: " },
-  { title: "Solve a math problem", subtitle: "Show every working step", icon: "➗", prompt: "Solve this problem: " },
-  { title: "Prepare for an exam", subtitle: "Build a study plan", icon: "🎯", prompt: "Help me prepare for " },
-  { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on " },
-  { title: "Create quiz questions", subtitle: "Practice MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on " },
-  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on " },
-  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for " },
-  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about " },
-  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for " },
+  { title: "Explain a concept", subtitle: "Break it down step by step", icon: "📘", prompt: "Explain the concept of ", tint: "from-blue-500/15 to-blue-500/5", ring: "hover:border-blue-400/60", dot: "bg-blue-500" },
+  { title: "Summarize this PDF", subtitle: "Pull out the key ideas", icon: "📄", prompt: "Summarize this PDF: ", tint: "from-cyan-500/15 to-cyan-500/5", ring: "hover:border-cyan-400/60", dot: "bg-cyan-500" },
+  { title: "Solve a math problem", subtitle: "Show every working step", icon: "➗", prompt: "Solve this problem: ", tint: "from-sky-500/15 to-sky-500/5", ring: "hover:border-sky-400/60", dot: "bg-sky-500" },
+  { title: "Practice questions", subtitle: "Test what you've learned", icon: "🎯", prompt: "Give me practice questions on ", tint: "from-rose-500/15 to-rose-500/5", ring: "hover:border-rose-400/60", dot: "bg-rose-500" },
+  { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on ", tint: "from-violet-500/15 to-violet-500/5", ring: "hover:border-violet-400/60", dot: "bg-violet-500" },
+  { title: "Quiz me", subtitle: "MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on ", tint: "from-pink-500/15 to-pink-500/5", ring: "hover:border-pink-400/60", dot: "bg-pink-500" },
+  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on ", tint: "from-orange-500/15 to-orange-500/5", ring: "hover:border-orange-400/60", dot: "bg-orange-500" },
+  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for ", tint: "from-emerald-500/15 to-emerald-500/5", ring: "hover:border-emerald-400/60", dot: "bg-emerald-500" },
+  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about ", tint: "from-teal-500/15 to-teal-500/5", ring: "hover:border-teal-400/60", dot: "bg-teal-500" },
+  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for ", tint: "from-green-500/15 to-green-500/5", ring: "hover:border-green-400/60", dot: "bg-green-500" },
 ];
+
+const SUBJECT_SUGGESTIONS = ["Physics", "Chemistry", "Mathematics", "Programming", "SSC", "UPSC", "JEE", "NEET"];
+
 
 const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const DOC_TYPES = ["application/pdf"];
