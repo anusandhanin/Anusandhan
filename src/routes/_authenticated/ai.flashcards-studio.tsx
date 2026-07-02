@@ -817,7 +817,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         event_type: "flashcard_reviewed",
         source: "flashcards-studio",
         subject: deck?.subject ?? null,
-        topic: deck?.topic ?? null,
+        topic: null,
         score: correct * 100,
         duration_seconds: elapsed,
         metadata: { deck_id: deckId, card_id: card.id, rating: kind },
