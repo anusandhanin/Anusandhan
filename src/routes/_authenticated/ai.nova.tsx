@@ -1083,8 +1083,48 @@ function NovaTutor() {
     </div>
   );
 
+  // Right-side desktop context: attachments in current chat, outline of assistant messages,
+  // and cross-tool recommendations. Rendered only on lg+ via AppShell's desktopContext slot.
+  const currentAttachments: Attachment[] = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Attachment[] = [];
+    for (const m of messages) {
+      for (const a of m.attachments ?? []) {
+        if (seen.has(a.path)) continue;
+        seen.add(a.path);
+        out.push(a);
+      }
+    }
+    return out;
+  }, [messages]);
+
+  const outline = useMemo(() => {
+    const items: { id: string; text: string; level: number }[] = [];
+    for (const m of messages) {
+      if (m.role !== "assistant") continue;
+      const lines = m.content.split("\n");
+      for (const line of lines) {
+        const h = /^(#{1,3})\s+(.+?)\s*$/.exec(line);
+        if (h) items.push({ id: m.id + ":" + items.length, text: h[2].replace(/[*_`]/g, ""), level: h[1].length });
+      }
+    }
+    return items.slice(0, 20);
+  }, [messages]);
+
+  const desktopContext = (
+    <TutorContextPanel
+      attachments={currentAttachments}
+      outline={outline}
+      hasChat={!!messages.length}
+      onQuickAction={(prompt: string) => {
+        setDraft(prompt);
+        textareaRef.current?.focus();
+      }}
+    />
+  );
+
   return (
-    <AppShell>
+    <AppShell desktopContext={desktopContext} desktopContextTitle="Study context">
       <div
         className="flex h-[calc(100dvh-9.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100vh-7rem)] gap-3 relative"
         onDragEnter={onDragEnter}
@@ -1174,7 +1214,7 @@ function NovaTutor() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-8 animate-in fade-in duration-500">
+              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 animate-in fade-in duration-500">
                 {/* Compact hero (~40% shorter) */}
                 <div className="flex items-center gap-3 mb-5">
                   <div className="size-11 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
@@ -1250,7 +1290,7 @@ function NovaTutor() {
               </div>
 
             ) : (
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 {messages.map((m) => (
                   <MessageRow
                     key={m.id}
@@ -1268,7 +1308,7 @@ function NovaTutor() {
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
-            <div className="max-w-3xl mx-auto">
+            <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto">
               {uploadProgress && (
                 <UploadStatus name={uploadProgress.name} pct={uploadProgress.pct} />
               )}
@@ -1296,7 +1336,22 @@ function NovaTutor() {
                       submit();
                     }
                   }}
-                  placeholder="Message Raman… (Shift+Enter for new line, drag files to attach)"
+                  onPaste={(e) => {
+                    const files: File[] = [];
+                    for (const item of Array.from(e.clipboardData?.items ?? [])) {
+                      if (item.kind === "file") {
+                        const f = item.getAsFile();
+                        if (f && (IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) || DOC_TYPES.includes(normalizeMime(f.name, f.type)))) {
+                          files.push(f);
+                        }
+                      }
+                    }
+                    if (files.length) {
+                      e.preventDefault();
+                      uploadFiles(files);
+                    }
+                  }}
+                  placeholder="Message Raman… (Shift+Enter for new line, drag or paste files)"
                   rows={1}
                   className="w-full resize-none bg-transparent px-4 pt-3.5 pb-12 text-sm focus:outline-none max-h-[200px]"
                 />
@@ -1647,6 +1702,138 @@ function UploadStatus({ name, pct }: { name: string; pct: number }) {
       <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
         <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
       </div>
+    </div>
+  );
+}
+
+const RECOMMENDATIONS: { icon: string; label: string; prompt: string }[] = [
+  { icon: "📝", label: "Summarize this chat", prompt: "Summarize the key points from this conversation as concise study notes." },
+  { icon: "🧠", label: "Quiz me on this", prompt: "Create 5 MCQ quiz questions based on what we discussed. Include answers and short explanations." },
+  { icon: "🗂", label: "Make flashcards", prompt: "Turn the important ideas from this chat into 10 spaced-repetition flashcards (question → answer)." },
+  { icon: "🗺", label: "Draw a mind map", prompt: "Generate a mind map (markdown outline) of the topics we covered." },
+  { icon: "🎯", label: "Practice problems", prompt: "Give me 3 practice problems on this topic, from easy to hard, with worked solutions." },
+];
+
+function TutorContextPanel({
+  attachments,
+  outline,
+  hasChat,
+  onQuickAction,
+}: {
+  attachments: Attachment[];
+  outline: { id: string; text: string; level: number }[];
+  hasChat: boolean;
+  onQuickAction: (prompt: string) => void;
+}) {
+  return (
+    <div className="space-y-4 text-sm">
+      {/* Attachments */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <Paperclip className="size-3" /> Attachments
+          <span className="ml-auto text-muted-foreground/70">{attachments.length}</span>
+        </h3>
+        {attachments.length ? (
+          <ul className="space-y-1.5">
+            {attachments.map((a) => {
+              const isImage = a.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(a.name);
+              return (
+                <li
+                  key={a.path}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted transition"
+                >
+                  <span className="size-7 shrink-0 rounded-md bg-brand-soft text-brand grid place-items-center">
+                    {isImage ? <ImageIcon className="size-3.5" /> : <FileText className="size-3.5" />}
+                  </span>
+                  <span className="text-xs truncate flex-1" title={a.name}>{a.name}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground leading-snug">
+            PDFs and images you attach in this chat will appear here.
+          </p>
+        )}
+      </section>
+
+      {/* Conversation outline */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <MessageSquare className="size-3" /> Outline
+        </h3>
+        {outline.length ? (
+          <ul className="space-y-0.5 border-l border-border/60 pl-3">
+            {outline.map((o) => (
+              <li
+                key={o.id}
+                className={`text-xs leading-snug truncate ${
+                  o.level === 1
+                    ? "font-semibold text-foreground"
+                    : o.level === 2
+                      ? "text-foreground/90"
+                      : "text-muted-foreground pl-2"
+                }`}
+                title={o.text}
+              >
+                {o.text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground leading-snug">
+            Section headings from Raman's answers will show up here so you can jump around long replies.
+          </p>
+        )}
+      </section>
+
+      {/* Raman recommends */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <Sparkles className="size-3 text-amber-500" /> Raman recommends
+        </h3>
+        {hasChat ? (
+          <div className="space-y-1.5">
+            {RECOMMENDATIONS.map((r) => (
+              <button
+                key={r.label}
+                type="button"
+                onClick={() => onQuickAction(r.prompt)}
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-border/60 bg-card hover:bg-muted hover:border-brand/50 hover:-translate-y-0.5 transition text-left text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="text-sm leading-none">{r.icon}</span>
+                <span className="flex-1 truncate">{r.label}</span>
+                <ChevronRight className="size-3 text-muted-foreground" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground leading-snug">
+            Start a conversation and Raman will suggest quizzes, flashcards, and study plans based on what you're learning.
+          </p>
+        )}
+      </section>
+
+      {/* Continue learning */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+          Continue learning
+        </h3>
+        <div className="grid grid-cols-2 gap-1.5">
+          <Link to="/ai/notes" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <FileText className="size-3.5 text-violet-500" /> Notes
+          </Link>
+          <Link to="/ai/quiz-studio" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <BookOpenCheck className="size-3.5 text-amber-500" /> Quizzes
+          </Link>
+          <Link to="/ai/flashcards-studio" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <Layers className="size-3.5 text-pink-500" /> Flashcards
+          </Link>
+          <Link to="/ai/mind-maps" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <Network className="size-3.5 text-emerald-500" /> Mind maps
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
