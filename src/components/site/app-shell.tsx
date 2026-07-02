@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
 import { useAuth } from "@/lib/auth";
 import { DesktopShell } from "./desktop-shell";
+import { DesktopAuthHeader } from "./desktop-auth-header";
 
 const sections: { label: string; items: { to: string; label: string; icon: any; badge?: string }[] }[] = [
   {
