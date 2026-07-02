@@ -14,6 +14,7 @@ import {
   Type, FileQuestion, Filter, ArrowUpDown, Menu,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
