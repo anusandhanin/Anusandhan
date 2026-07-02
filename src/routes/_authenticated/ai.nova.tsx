@@ -1083,8 +1083,48 @@ function NovaTutor() {
     </div>
   );
 
+  // Right-side desktop context: attachments in current chat, outline of assistant messages,
+  // and cross-tool recommendations. Rendered only on lg+ via AppShell's desktopContext slot.
+  const currentAttachments: Attachment[] = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Attachment[] = [];
+    for (const m of messages) {
+      for (const a of m.attachments ?? []) {
+        if (seen.has(a.path)) continue;
+        seen.add(a.path);
+        out.push(a);
+      }
+    }
+    return out;
+  }, [messages]);
+
+  const outline = useMemo(() => {
+    const items: { id: string; text: string; level: number }[] = [];
+    for (const m of messages) {
+      if (m.role !== "assistant") continue;
+      const lines = m.content.split("\n");
+      for (const line of lines) {
+        const h = /^(#{1,3})\s+(.+?)\s*$/.exec(line);
+        if (h) items.push({ id: m.id + ":" + items.length, text: h[2].replace(/[*_`]/g, ""), level: h[1].length });
+      }
+    }
+    return items.slice(0, 20);
+  }, [messages]);
+
+  const desktopContext = (
+    <TutorContextPanel
+      attachments={currentAttachments}
+      outline={outline}
+      hasChat={!!messages.length}
+      onQuickAction={(prompt) => {
+        setDraft(prompt);
+        textareaRef.current?.focus();
+      }}
+    />
+  );
+
   return (
-    <AppShell>
+    <AppShell desktopContext={desktopContext} desktopContextTitle="Study context">
       <div
         className="flex h-[calc(100dvh-9.5rem-env(safe-area-inset-bottom))] lg:h-[calc(100vh-7rem)] gap-3 relative"
         onDragEnter={onDragEnter}
