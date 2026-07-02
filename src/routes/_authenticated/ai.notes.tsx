@@ -307,6 +307,13 @@ function AINotesPage() {
       if (error) { toast.error("Couldn't save your notes", { id: tid, description: "Please try again in a moment." }); return; }
       qc.invalidateQueries({ queryKey: ["ai-notes"] });
       setActiveNoteId(data.id);
+      void recordLearningEvent({
+        event_type: "note_created",
+        source: "ai-notes",
+        subject: inferredSubject,
+        topic: topic.trim() || null,
+        metadata: { note_id: data.id, format, reading_time_minutes: readingTime },
+      });
       setUploads([]);
       toast.success("✅ Notes created successfully", { id: tid });
       const cheer = pickEncouragement();
