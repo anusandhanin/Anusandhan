@@ -1489,26 +1489,27 @@ function ContinueLearning({ lastChat, onOpenChat }: { lastChat?: Session; onOpen
       <div className="flex items-center gap-1.5 mb-2 px-0.5">
         <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">📖 Continue learning</span>
       </div>
-      <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
-        <div className="flex gap-2.5 pb-2 min-w-min">
+      <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none lg:mx-0 lg:px-0 lg:overflow-visible">
+        <div className="flex gap-2.5 pb-2 min-w-min lg:grid lg:grid-cols-2 xl:grid-cols-4 lg:gap-2 lg:min-w-0 lg:pb-0">
           {items.map((it) => {
             const inner = (
-              <div className={`group h-full w-[180px] sm:w-[200px] rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}>
+              <div className={`group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 lg:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}>
                 <div className="flex items-center gap-2">
                   <span className="text-lg leading-none">{it.icon}</span>
                   <div className="text-[13px] font-semibold truncate">{it.label}</div>
                 </div>
-                <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{it.sub}</div>
+                <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2 lg:line-clamp-1">{it.sub}</div>
               </div>
             );
             return it.to ? (
-              <Link key={it.key} to={it.to} className="shrink-0">{inner}</Link>
+              <Link key={it.key} to={it.to} className="shrink-0 lg:shrink lg:block">{inner}</Link>
             ) : (
-              <button key={it.key} type="button" onClick={it.onClick} className="shrink-0 text-left">{inner}</button>
+              <button key={it.key} type="button" onClick={it.onClick} className="shrink-0 text-left lg:shrink lg:block lg:w-full">{inner}</button>
             );
           })}
         </div>
       </div>
+
     </div>
   );
 }
