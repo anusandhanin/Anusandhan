@@ -1116,7 +1116,7 @@ function NovaTutor() {
       attachments={currentAttachments}
       outline={outline}
       hasChat={!!messages.length}
-      onQuickAction={(prompt) => {
+      onQuickAction={(prompt: string) => {
         setDraft(prompt);
         textareaRef.current?.focus();
       }}
