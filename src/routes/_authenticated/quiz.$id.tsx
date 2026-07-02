@@ -7,6 +7,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { RewardModal, type RewardSummary } from "@/components/gamification/reward-modal";
+import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 
 export const Route = createFileRoute("/_authenticated/quiz/$id")({
