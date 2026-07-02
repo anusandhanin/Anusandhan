@@ -80,7 +80,7 @@ export function DesktopSidebar({
   return (
     <aside
       className={cn(
-        "hidden lg:flex flex-col shrink-0 h-[calc(100dvh-1rem)] sticky top-2 my-2 ml-2",
+        "hidden lg:flex flex-col shrink-0 h-[calc(100dvh-5.5rem)] sticky top-[72px] my-3 ml-3",
         "rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl shadow-sm",
         "transition-[width] duration-300 ease-out",
         collapsed ? "w-[72px]" : "w-[280px] xl:w-[300px]",
