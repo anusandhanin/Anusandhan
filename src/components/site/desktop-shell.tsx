@@ -8,20 +8,22 @@ export function DesktopShell({
   children,
   contextPanel,
   contextTitle,
+  hideBreadcrumbs,
 }: {
   children: ReactNode;
   contextPanel?: ReactNode;
   contextTitle?: string;
+  hideBreadcrumbs?: boolean;
 }) {
   const { leftCollapsed, toggleLeft, rightCollapsed, toggleRight } = useDesktopPanels();
 
   return (
-    <div className="hidden lg:flex min-h-[calc(100dvh-0.5rem)] w-full">
+    <div className="hidden lg:flex min-h-[calc(100dvh-3.5rem)] w-full">
       <DesktopSidebar collapsed={leftCollapsed} onToggle={toggleLeft} />
 
       <main className="flex-1 min-w-0 py-4 px-4 xl:px-6">
         <div className="mx-auto w-full max-w-[1400px] 2xl:max-w-[1600px]">
-          <DesktopBreadcrumbs />
+          {!hideBreadcrumbs && <DesktopBreadcrumbs />}
           {children}
         </div>
       </main>
