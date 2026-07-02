@@ -79,53 +79,82 @@ export function DesktopSidebar({
   const { pathname } = useLocation();
 
   return (
+    <TooltipProvider delayDuration={150}>
     <aside
       className={cn(
-        "hidden lg:flex flex-col shrink-0 h-[calc(100dvh-5.5rem)] sticky top-[72px] my-3 ml-3",
+        "hidden lg:flex flex-col shrink-0 h-[calc(100dvh-4.5rem)] sticky top-[64px] my-2 ml-3",
         "rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl shadow-sm",
         "transition-[width] duration-300 ease-out",
-        collapsed ? "w-[72px]" : "w-[280px] xl:w-[300px]",
+        collapsed ? "w-[68px]" : "w-[264px] xl:w-[288px]",
       )}
     >
       {/* Header */}
-      <div className={cn("flex items-center gap-2 px-3 pt-3 pb-2", collapsed && "justify-center")}>
-        <Link to="/" className="flex items-center gap-2 min-w-0">
-          <div className="size-9 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md">
-            <Sparkles className="size-5" />
-          </div>
-          {!collapsed && (
-            <span className="font-heading text-lg font-bold tracking-tight bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent truncate">
-              Anusandhan
-            </span>
-          )}
-        </Link>
-        {!collapsed && (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label="Collapse sidebar"
-            className="ml-auto size-8 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition"
-          >
-            <ChevronsLeft className="size-4" />
-          </button>
+      <div className={cn("flex items-center gap-2 px-3 pt-3 pb-2", collapsed && "justify-center px-2")}>
+        {!collapsed ? (
+          <>
+            <Link to="/" className="flex items-center gap-2 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+              <div className="size-8 shrink-0 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md">
+                <Sparkles className="size-4" />
+              </div>
+              <span className="font-heading text-base font-bold tracking-tight bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent truncate">
+                Anusandhan
+              </span>
+            </Link>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onToggle}
+                  aria-label="Collapse sidebar"
+                  className="ml-auto size-8 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ChevronsLeft className="size-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Collapse sidebar</TooltipContent>
+            </Tooltip>
+          </>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-label="Expand sidebar"
+                className="size-9 grid place-items-center rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white shadow-md hover:shadow-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Sparkles className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right">Expand sidebar</TooltipContent>
+          </Tooltip>
         )}
       </div>
 
       {/* New chat CTA */}
-      <div className={cn("px-3", collapsed ? "pb-2" : "pb-3")}>
-        <Link
-          to="/ai/nova"
-          className={cn(
-            "group flex items-center gap-2 rounded-xl px-3 h-10 text-sm font-semibold text-white",
-            "bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600",
-            "shadow-md hover:shadow-lg hover:-translate-y-0.5 transition",
-            collapsed && "justify-center px-0",
-          )}
-          title="New chat"
-        >
-          <Plus className="size-4 shrink-0" />
-          {!collapsed && <span>New Chat</span>}
-        </Link>
+      <div className={cn("px-3", collapsed ? "pb-2 px-2" : "pb-3")}>
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                to="/ai/nova"
+                aria-label="New chat"
+                className="flex items-center justify-center h-10 rounded-xl text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 shadow-md hover:shadow-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Plus className="size-4" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right">New chat</TooltipContent>
+          </Tooltip>
+        ) : (
+          <Link
+            to="/ai/nova"
+            className="group flex items-center gap-2 rounded-xl px-3 h-10 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Plus className="size-4 shrink-0" />
+            <span>New Chat</span>
+          </Link>
+        )}
       </div>
 
       {/* Search chats (visual entry — routes to tutor) */}
@@ -133,7 +162,7 @@ export function DesktopSidebar({
         <div className="px-3 pb-2">
           <Link
             to="/ai/nova"
-            className="flex items-center gap-2 h-9 px-3 rounded-lg bg-muted/60 hover:bg-muted text-xs text-muted-foreground transition"
+            className="flex items-center gap-2 h-9 px-3 rounded-lg bg-muted/60 hover:bg-muted text-xs text-muted-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search className="size-3.5" />
             <span>Search chats…</span>
@@ -156,20 +185,27 @@ export function DesktopSidebar({
             <div className="flex flex-col gap-0.5">
               {section.items.map((n) => {
                 const active = pathname === n.to || pathname.startsWith(n.to + "/");
-                return (
+                const link = (
                   <Link
                     key={n.to}
                     to={n.to}
-                    title={collapsed ? n.label : undefined}
+                    aria-label={n.label}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group flex items-center gap-3 rounded-xl text-sm font-medium transition",
-                      collapsed ? "h-10 justify-center mx-1" : "px-3 h-10 mx-1",
+                      "group relative flex items-center gap-3 rounded-xl text-sm font-medium transition mx-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      collapsed ? "h-10 justify-center" : "px-3 h-10",
                       active
-                        ? "bg-brand text-brand-foreground shadow-sm"
+                        ? "bg-brand-soft text-brand"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
-                    <n.icon className="size-4 shrink-0" />
+                    {active && (
+                      <span
+                        aria-hidden
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-r-full bg-brand"
+                      />
+                    )}
+                    <n.icon className={cn("size-4 shrink-0", active && "text-brand")} />
                     {!collapsed && (
                       <>
                         <span className="flex-1 truncate">{n.label}</span>
@@ -177,9 +213,7 @@ export function DesktopSidebar({
                           <span
                             className={cn(
                               "text-[9px] px-1.5 py-0.5 rounded-full font-bold",
-                              active
-                                ? "bg-brand-foreground/20"
-                                : "bg-brand-soft text-brand",
+                              active ? "bg-brand text-brand-foreground" : "bg-brand-soft text-brand",
                             )}
                           >
                             {n.badge}
@@ -188,6 +222,21 @@ export function DesktopSidebar({
                       </>
                     )}
                   </Link>
+                );
+                return collapsed ? (
+                  <Tooltip key={n.to}>
+                    <TooltipTrigger asChild>{link}</TooltipTrigger>
+                    <TooltipContent side="right" className="flex items-center gap-2">
+                      {n.label}
+                      {n.badge && (
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-brand-soft text-brand font-bold">
+                          {n.badge}
+                        </span>
+                      )}
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  link
                 );
               })}
             </div>
@@ -221,20 +270,37 @@ export function DesktopSidebar({
                 Admin
               </div>
             )}
-            <Link
-              to="/admin"
-              title={collapsed ? "Admin" : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-xl text-sm font-medium transition mx-1",
-                collapsed ? "h-10 justify-center" : "px-3 h-10",
-                pathname.startsWith("/admin")
-                  ? "bg-brand text-brand-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              <Shield className="size-4 shrink-0" />
-              {!collapsed && <span>Admin Panel</span>}
-            </Link>
+            {(() => {
+              const active = pathname.startsWith("/admin");
+              const el = (
+                <Link
+                  to="/admin"
+                  aria-label="Admin Panel"
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex items-center gap-3 rounded-xl text-sm font-medium transition mx-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    collapsed ? "h-10 justify-center" : "px-3 h-10",
+                    active
+                      ? "bg-brand-soft text-brand"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  {active && (
+                    <span aria-hidden className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-r-full bg-brand" />
+                  )}
+                  <Shield className="size-4 shrink-0" />
+                  {!collapsed && <span>Admin Panel</span>}
+                </Link>
+              );
+              return collapsed ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>{el}</TooltipTrigger>
+                  <TooltipContent side="right">Admin Panel</TooltipContent>
+                </Tooltip>
+              ) : (
+                el
+              );
+            })()}
           </div>
         )}
       </nav>
@@ -242,17 +308,23 @@ export function DesktopSidebar({
       {/* Footer */}
       {collapsed ? (
         <div className="p-2 border-t border-border/60">
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label="Expand sidebar"
-            className="w-full h-10 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition"
-          >
-            <ChevronsRight className="size-4" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-label="Expand sidebar"
+                className="w-full h-10 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ChevronsRight className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right">Expand sidebar</TooltipContent>
+          </Tooltip>
         </div>
       ) : null}
     </aside>
+    </TooltipProvider>
   );
 }
 
