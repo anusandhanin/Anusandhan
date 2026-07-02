@@ -1381,6 +1381,64 @@ function ComposerIconBtn({
   );
 }
 
+function ContinueLearning({ lastChat, onOpenChat }: { lastChat?: Session; onOpenChat: (id: string) => void }) {
+  const items: { key: string; icon: string; label: string; sub: string; to?: string; onClick?: () => void; tint: string }[] = [];
+  if (lastChat) {
+    items.push({
+      key: "chat",
+      icon: "💬",
+      label: "Continue chat",
+      sub: lastChat.title,
+      onClick: () => onOpenChat(lastChat.id),
+      tint: "from-blue-500/15 to-indigo-500/5",
+    });
+  }
+  // Recent modules — link out; each module page shows the most recent item.
+  items.push(
+    { key: "notes", icon: "📝", label: "AI Notes", sub: "Pick up where you left off", to: "/ai/notes", tint: "from-violet-500/15 to-violet-500/5" },
+    { key: "quiz", icon: "🧠", label: "Quizzes", sub: "Resume your last quiz", to: "/ai/quiz-studio", tint: "from-pink-500/15 to-pink-500/5" },
+    { key: "flash", icon: "🗂", label: "Flashcards", sub: "Continue reviewing", to: "/ai/flashcards-studio", tint: "from-orange-500/15 to-orange-500/5" },
+  );
+
+  if (!lastChat && items.length === 3) {
+    // Onboarding hint
+    return (
+      <div className="rounded-2xl border border-dashed border-border/70 bg-gradient-to-br from-blue-500/5 to-violet-500/5 px-4 py-3 mb-1 text-xs text-muted-foreground">
+        ✨ Start your first chat, upload a PDF, or generate notes — your recent activity will appear here.
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 mb-2 px-0.5">
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">📖 Continue learning</span>
+      </div>
+      <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
+        <div className="flex gap-2.5 pb-2 min-w-min">
+          {items.map((it) => {
+            const inner = (
+              <div className={`group h-full w-[180px] sm:w-[200px] rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg leading-none">{it.icon}</span>
+                  <div className="text-[13px] font-semibold truncate">{it.label}</div>
+                </div>
+                <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{it.sub}</div>
+              </div>
+            );
+            return it.to ? (
+              <Link key={it.key} to={it.to} className="shrink-0">{inner}</Link>
+            ) : (
+              <button key={it.key} type="button" onClick={it.onClick} className="shrink-0 text-left">{inner}</button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 function FilePreview({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
   const isImage = f.type.startsWith("image/") || /\.(jpe?g|png)$/i.test(f.name);
   const [url, setUrl] = useState<string | null>(null);
