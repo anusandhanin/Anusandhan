@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
 import { useAuth } from "@/lib/auth";
+import { DesktopShell } from "./desktop-shell";
 
 const sections: { label: string; items: { to: string; label: string; icon: any; badge?: string }[] }[] = [
   {
@@ -56,35 +57,52 @@ import { MobileTopBar } from "./mobile-top-bar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  desktopContext,
+  desktopContextTitle,
+}: {
+  children: ReactNode;
+  /** Optional right-side context panel content shown on desktop (lg+). */
+  desktopContext?: ReactNode;
+  /** Optional title for the desktop context panel header. */
+  desktopContextTitle?: string;
+}) {
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
+
   return (
     <div className="min-h-screen bg-surface overflow-x-hidden">
-      {/* Desktop header (lg+) */}
+      {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
       <div className="hidden lg:block print:hidden">
         <SiteHeader />
       </div>
-      {/* Mobile / tablet top bar */}
-      <div className="print:hidden">
-        <MobileTopBar />
+      <div className="hidden lg:block print:hidden">
+        <DesktopShell contextPanel={desktopContext} contextTitle={desktopContextTitle}>
+          {children}
+        </DesktopShell>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-4 lg:py-6 grid lg:grid-cols-[240px_1fr] gap-6 pb-28 lg:pb-6">
-        {/* Sidebar — desktop only */}
-        <aside className="hidden lg:block lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto print:hidden">
+      {/* ─────────────── Mobile / tablet (<lg) — preserved exactly ─────────────── */}
+      <div className="lg:hidden print:hidden">
+        <MobileTopBar />
+      </div>
+      <div className="lg:hidden max-w-7xl mx-auto px-4 py-4 grid gap-6 pb-28">
+        {/* Legacy sidebar retained for reference / print layouts — hidden on all runtime viewports.
+            Mobile navigation is provided by MobileTopBar + MobileBottomNav. */}
+        <aside className="hidden print:hidden">
           <nav className="bg-card border border-border rounded-2xl p-3 space-y-4">
             {sections.map((s) => (
               <div key={s.label}>
                 <div className="px-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{s.label}</div>
-                <div className="flex lg:flex-col gap-1 overflow-x-auto">
+                <div className="flex flex-col gap-1">
                   {s.items.map((n) => {
                     const active = pathname === n.to || pathname.startsWith(n.to + "/");
                     return (
                       <Link
                         key={n.to}
                         to={n.to}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition shrink-0 ${active ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${active ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
                       >
                         <n.icon className="size-4" />
                         <span className="flex-1">{n.label}</span>
@@ -114,9 +132,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
         <main className="min-w-0">{children}</main>
       </div>
-      <div className="print:hidden">
+      <div className="lg:hidden print:hidden">
         <MobileBottomNav />
       </div>
+
+      {/* Print layout — full content, no chrome */}
+      <div className="hidden print:block">
+        <main>{children}</main>
+      </div>
+
       <AIDebugPanel />
     </div>
   );

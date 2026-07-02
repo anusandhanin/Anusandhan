@@ -1,41 +1,51 @@
-## Mobile-First Redesign of Anusandhan
+## Phase 5A — Desktop UI/UX Foundation
 
-Scope: redesign the mobile UI/UX only. No backend, route, or feature changes. All existing pages, AI tools, gamification, auth, admin, and Supabase logic remain intact. Desktop layouts continue to work — mobile gets a dedicated shell.
+Transform Anusandhan's desktop (≥1024px) into a premium three-column workspace while leaving mobile, tablet, routes, backend, auth, and AI logic untouched.
 
-### 1. New mobile shell (replaces crowded sidebar on small screens)
+This scope is large. To ship well, I'll break it into **4 sequential sub-phases**. Please confirm the order or pick a starting point.
 
-- `src/components/site/mobile-bottom-nav.tsx` — fixed bottom nav, glass blur, rounded-3xl floating pill, 5 tabs: Home (`/dashboard`), AI Tutor (`/ai/nova`), Study (`/ai/notes`-hub via a sheet), Progress (`/gamification`), Profile (`/profile`). Active indicator pill with spring animation, 48px+ tap targets, safe-area insets.
-- `src/components/site/mobile-top-bar.tsx` — minimal sticky top bar: logo + page title (from route context) + notifications icon + avatar. Replaces the multi-row sidebar/header stack on mobile.
-- `src/components/site/study-sheet.tsx` — bottom sheet opened from the "Study" tab listing all study tools (Notes, Quiz Studio, Flashcards, Mock Tests, Study Planner, Mind Maps, Infographics, Doubt Solver). This preserves access to every existing tool without crowding the bar.
-- Update `src/components/site/app-shell.tsx`: on `md:` and below, hide the left sidebar + desktop header; render `MobileTopBar` + content + `MobileBottomNav`. Above `md:`, keep the current shell unchanged. Add bottom padding so content clears the floating nav.
+---
 
-### 2. Mobile dashboard
+### Sub-phase 5A.1 — Desktop Shell Foundation (ship first)
+The shared chrome that every other screen sits inside. Highest leverage.
 
-- Rework `src/routes/_authenticated/dashboard.tsx` mobile layout: greeting → streak strip → "Continue learning" hero card → 2×3 quick-actions grid (AI Tutor, Notes, Quiz, Flashcards, Study Planner, Mock Tests) → progress ring section → upcoming tasks → achievements row → recent activity. Vertical stack, 20px gaps, rounded-3xl glass cards, gradient accents. Desktop layout preserved via `md:` breakpoints.
+- New `DesktopShell` (lg+ only) wrapping `AppShell` children when a route opts in:
+  - **Left rail (~320px)**: logo, workspace switcher, primary nav (Dashboard / Tutor / Study / Progress / Profile), Search Chats, Recent Chats, Study Collections, Favorites, gradient "New Chat" button. Collapsible to ~72px icon rail with smooth transition + persisted state in `localStorage`.
+  - **Center**: `max-w-[1400px]` on standard, `2xl:max-w-[1600px]` on large; adaptive gutters; removes today's narrow `max-w-7xl` cap on desktop only.
+  - **Right context panel (~340px)**: collapsible, per-route slot (`<DesktopContext>`) that each workspace fills. Empty by default; hidden entirely when a route provides no content.
+- Breadcrumbs component above center column driven by route matches.
+- Preserve mobile: everything gated on `hidden lg:grid` / `lg:block`; mobile top bar + bottom nav stay exactly as-is.
+- Shared premium tokens: glass card utility, hover elevation, focus ring — added to `src/styles.css` as `@utility` classes so all workspaces inherit.
 
-### 3. New profile page
+### Sub-phase 5A.2 — Raman Tutor Desktop
+- Left: conversation history (already exists, promoted into shell rail).
+- Center: chat + suggestions + sticky composer, widened.
+- Right context: attachments, suggested resources, conversation outline. Drag-and-drop upload zone on center.
 
-- `src/routes/_authenticated/profile.tsx` — avatar, name, level, XP bar, streak, subscription badge, stats grid, links to Certificates / Bookmarks / Downloads / Settings / Help, premium upgrade gradient card, logout button. Reuses existing auth + gamification data.
+### Sub-phase 5A.3 — AI Notes + Quiz Studio + Flashcards Desktop
+- **Notes**: library rail | editor (widened, formatting toolbar sticky) | properties panel (subject, tags, reading time, model, export, Raman recommends). Optional split view PDF ↔ notes.
+- **Quiz Studio**: question column | navigator + timer + progress + score panel.
+- **Flashcards**: grid + study modes, folders/decks/bookmarks rail, difficulty filters, review progress panel.
 
-### 4. AI Tutor mobile polish
+### Sub-phase 5A.4 — Progress Dashboard + Mind Maps/Infographics Polish
+- Dashboard: streak, XP, study time, subject progress, recent activity, achievements, charts using existing Recharts.
+- Mind Maps: canvas gets full center width, tool palette in right panel.
+- Infographics: visual workspace widened, asset panel right.
 
-- Refine `src/routes/_authenticated/ai.nova.tsx` for mobile: sticky composer with attachment + voice (UI only) + send, larger chat bubbles, suggested-prompt chips above input on empty state, smooth auto-scroll, safe-area padding so it clears the bottom nav. Desktop workspace untouched.
+---
 
-### 5. Design tokens & typography
+### Technical notes
+- New files: `src/components/site/desktop-shell.tsx`, `src/components/site/desktop-sidebar.tsx`, `src/components/site/desktop-context-panel.tsx`, `src/components/site/desktop-breadcrumbs.tsx`, `src/hooks/use-desktop-panels.ts` (persisted collapse state).
+- `AppShell` gets a `desktopContext?: ReactNode` prop; on `lg+` it renders `DesktopShell`, on `<lg` it renders today's layout unchanged.
+- No route changes, no schema changes, no server function changes.
+- Tailwind v4 tokens only; no hardcoded colors.
+- All animations via existing `transition-*` + `animate-in` utilities; no new deps.
 
-- Extend `src/styles.css` with mobile-tuned spacing utilities, a `.glass-card` utility, and slightly larger mobile heading scale. Keep existing tokens; only add.
+### Acceptance
+- Mobile (<1024px) pixel-identical to today.
+- `lg+` shows three-column shell with collapsible left/right, breadcrumbs, wider center.
+- No console errors, no route regressions.
 
-### 6. Responsiveness pass
+---
 
-- Verify 320–430px via Playwright screenshots on Dashboard, AI Tutor, Profile, and one Study tool. Fix any overflow with `min-w-0` / `truncate` / grid patterns.
-
-### Out of scope
-
-- No new features, no AI logic changes, no route renames, no DB migrations, no removal of any existing page or tool.
-
-### Files touched
-
-New: `mobile-bottom-nav.tsx`, `mobile-top-bar.tsx`, `study-sheet.tsx`, `routes/_authenticated/profile.tsx`.
-Modified: `app-shell.tsx`, `dashboard.tsx`, `ai.nova.tsx`, `styles.css`.
-
-Proceed?
+**Which sub-phase should I ship this turn?** Recommended: **5A.1 (Desktop Shell Foundation)** — nothing else lands cleanly without it.
