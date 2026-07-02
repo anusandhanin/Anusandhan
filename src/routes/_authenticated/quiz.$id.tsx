@@ -7,6 +7,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { RewardModal, type RewardSummary } from "@/components/gamification/reward-modal";
+import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 
 export const Route = createFileRoute("/_authenticated/quiz/$id")({
@@ -85,6 +86,22 @@ function QuizRunner() {
     const res = submitData as { score: number; correct_count: number; total_count: number; correct_answers: Record<string, number> };
     setCorrectMap(res.correct_answers ?? {});
     setServerResult({ score: Number(res.score), correct: res.correct_count, total: res.total_count });
+
+    // Learning Engine: emit event + bump matching AI challenges + progress today's mission.
+    void (async () => {
+      const pct = res.total_count > 0 ? (res.correct_count / res.total_count) * 100 : 0;
+      await recordLearningEvent({
+        event_type: "quiz_attempted",
+        source: "quiz",
+        subject: quiz.subject_id ?? undefined,
+        score: Math.round(pct),
+        duration_seconds: quiz.duration_seconds - remaining,
+        metadata: { quiz_id: quiz.id, correct: res.correct_count, total: res.total_count },
+      });
+      await bumpChallengeProgress("quiz");
+      await syncMissionProgress();
+    })();
+
 
     // Read post-trigger state
     const [{ data: xpAfter }, { data: streakRow }, { data: badgesAfter }, { data: dailyEvents }] = await Promise.all([

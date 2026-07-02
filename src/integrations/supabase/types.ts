@@ -831,6 +831,54 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_missions: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          difficulty: string | null
+          estimated_minutes: number | null
+          generated_by: string
+          id: string
+          mission_date: string
+          status: string
+          summary: string | null
+          tasks: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          difficulty?: string | null
+          estimated_minutes?: number | null
+          generated_by?: string
+          id?: string
+          mission_date: string
+          status?: string
+          summary?: string | null
+          tasks?: Json
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          difficulty?: string | null
+          estimated_minutes?: number | null
+          generated_by?: string
+          id?: string
+          mission_date?: string
+          status?: string
+          summary?: string | null
+          tasks?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       flashcards: {
         Row: {
           back: string
@@ -872,6 +920,108 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      learner_stats: {
+        Row: {
+          ai_confidence_score: number | null
+          created_at: string
+          events_seen: number
+          last_computed_at: string
+          last_event_at: string | null
+          learning_momentum: number | null
+          preferred_learning_style: string | null
+          preferred_time_of_day: string | null
+          recommended_next_topic: string | null
+          revision_health: number | null
+          strong_topics: Json
+          study_consistency: number | null
+          subject_mastery: Json
+          updated_at: string
+          user_id: string
+          version: number
+          weak_topics: Json
+        }
+        Insert: {
+          ai_confidence_score?: number | null
+          created_at?: string
+          events_seen?: number
+          last_computed_at?: string
+          last_event_at?: string | null
+          learning_momentum?: number | null
+          preferred_learning_style?: string | null
+          preferred_time_of_day?: string | null
+          recommended_next_topic?: string | null
+          revision_health?: number | null
+          strong_topics?: Json
+          study_consistency?: number | null
+          subject_mastery?: Json
+          updated_at?: string
+          user_id: string
+          version?: number
+          weak_topics?: Json
+        }
+        Update: {
+          ai_confidence_score?: number | null
+          created_at?: string
+          events_seen?: number
+          last_computed_at?: string
+          last_event_at?: string | null
+          learning_momentum?: number | null
+          preferred_learning_style?: string | null
+          preferred_time_of_day?: string | null
+          recommended_next_topic?: string | null
+          revision_health?: number | null
+          strong_topics?: Json
+          study_consistency?: number | null
+          subject_mastery?: Json
+          updated_at?: string
+          user_id?: string
+          version?: number
+          weak_topics?: Json
+        }
+        Relationships: []
+      }
+      learning_events: {
+        Row: {
+          created_at: string
+          duration_seconds: number | null
+          event_type: string
+          id: string
+          metadata: Json
+          occurred_at: string
+          score: number | null
+          source: string | null
+          subject: string | null
+          topic: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number | null
+          event_type: string
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          score?: number | null
+          source?: string | null
+          subject?: string | null
+          topic?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number | null
+          event_type?: string
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          score?: number | null
+          source?: string | null
+          subject?: string | null
+          topic?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       nova_goals: {
         Row: {
@@ -1504,6 +1654,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_daily_ai_challenges: {
+        Row: {
+          challenge_date: string
+          challenge_type: string
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          id: string
+          metadata: Json
+          progress: number
+          target_value: number
+          title: string
+          updated_at: string
+          user_id: string
+          xp_reward: number
+        }
+        Insert: {
+          challenge_date: string
+          challenge_type: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json
+          progress?: number
+          target_value?: number
+          title: string
+          updated_at?: string
+          user_id: string
+          xp_reward?: number
+        }
+        Update: {
+          challenge_date?: string
+          challenge_type?: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json
+          progress?: number
+          target_value?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+          xp_reward?: number
+        }
+        Relationships: []
       }
       user_daily_challenges: {
         Row: {

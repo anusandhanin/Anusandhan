@@ -50,6 +50,7 @@ import { MarkdownView } from "@/components/ai/markdown-view";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
+import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import {
   THINKING_MESSAGES,
@@ -440,6 +441,15 @@ function NovaTutor() {
         attachments: attachments as never,
       });
       qc.invalidateQueries({ queryKey: ["nova-messages", sid] });
+      void (async () => {
+        await recordLearningEvent({
+          event_type: "raman_message",
+          source: "nova",
+          metadata: { session_id: sid, has_attachments: (attachments?.length ?? 0) > 0 },
+        });
+        await bumpChallengeProgress("tutor");
+        await syncMissionProgress();
+      })();
       const history = [
         ...messages.map((m) => ({
           role: m.role as "user" | "assistant",
