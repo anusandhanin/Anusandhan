@@ -346,9 +346,18 @@ function FlashcardsStudio() {
           ))}
         </div>
       )}
+      <RamanRecommends
+        items={[
+          { key: "notes", icon: "📝", label: "Generate notes", sub: "Rich study notes", to: "/ai/notes" },
+          { key: "quiz", icon: "🧠", label: "Practice quiz", sub: "Test yourself", to: "/ai/quiz-studio" },
+          { key: "mind", icon: "🗺", label: "Mind map", sub: "See the big picture", to: "/ai/mind-maps" },
+          { key: "tutor", icon: "💬", label: "Ask Raman", sub: "Clarify a doubt", to: "/ai/nova" },
+        ]}
+      />
     </AppShell>
   );
 }
+
 
 // ---------------- Sub-components ----------------
 function StatTile({ icon: Icon, label, value, tone }: { icon: any; label: string; value: any; tone: string }) {
