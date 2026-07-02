@@ -6,10 +6,14 @@ import {
   FileText, FileImage, FileType2, Upload, X, Sparkles, Copy, Download,
   Printer, RefreshCw, Pin, PinOff, Trash2, Search, Plus, Folder, FolderPlus,
   Save, Loader2, Pencil, FileDown, Wand2, ChevronRight, Menu, MoreVertical,
+  Star, ArrowUpDown, Tag as TagIcon, Clock, Cpu, BookOpen,
 } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { EmptyState } from "@/components/ai/shared/empty-state";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
 import { exportNotesToPDF } from "@/lib/pdf-export";
 import {
   NOTES_MESSAGES,
@@ -19,6 +23,7 @@ import {
 } from "@/lib/ai-microcopy";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
   head: () => ({ meta: [{ title: "AI Notes Generator — Anusandhan" }] }),
@@ -89,13 +94,17 @@ function placeholderNotes(topic: string, format: NoteFormat, files: { name: stri
   return banner + body[format] + `\n\n---\n\n*Placeholder content. Connect OpenAI to generate notes from your actual uploads.*`;
 }
 
+type SortKey = "recent" | "opened" | "created" | "title";
+
 function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned">("all");
+  const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<SortKey>("recent");
+  const [subjectFilter, setSubjectFilter] = useState<string>("");
 
   const [topic, setTopic] = useState("");
   const [format, setFormat] = useState<NoteFormat>("short");
@@ -130,22 +139,49 @@ function AINotesPage() {
     },
   });
 
+  const allSubjects = useMemo(() => {
+    const set = new Set<string>();
+    for (const n of notes) if (n.subject) set.add(n.subject);
+    return Array.from(set).sort();
+  }, [notes]);
+
   const filteredNotes = useMemo(() => {
     let list = notes;
     if (activeFolderId === "pinned") list = list.filter((n) => n.pinned);
+    else if (activeFolderId === "favorites") list = list.filter((n) => n.favorited);
+    else if (activeFolderId === "recent") list = [...list]
+      .filter((n) => n.last_opened_at)
+      .sort((a, b) => (b.last_opened_at ?? "").localeCompare(a.last_opened_at ?? ""))
+      .slice(0, 20);
     else if (activeFolderId !== "all") list = list.filter((n) => n.folder_id === activeFolderId);
+    if (subjectFilter) list = list.filter((n) => n.subject === subjectFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((n) =>
         n.title.toLowerCase().includes(q) ||
         (n.content ?? "").toLowerCase().includes(q) ||
-        (n.topic ?? "").toLowerCase().includes(q)
+        (n.topic ?? "").toLowerCase().includes(q) ||
+        (n.subject ?? "").toLowerCase().includes(q) ||
+        (n.tags ?? []).some((t: string) => t.toLowerCase().includes(q))
       );
     }
-    return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned));
-  }, [notes, activeFolderId, search]);
+    const sorted = [...list].sort((a, b) => {
+      if (sortBy === "opened") {
+        return (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? "");
+      }
+      if (sortBy === "created") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+      if (sortBy === "title") return (a.title ?? "").localeCompare(b.title ?? "");
+      return (b.updated_at ?? "").localeCompare(a.updated_at ?? "");
+    });
+    // Pins float to the top when viewing "all"
+    if (activeFolderId === "all") {
+      sorted.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+    }
+    return sorted;
+  }, [notes, activeFolderId, search, sortBy, subjectFilter]);
 
-  // load active note into editor
+
+  // load active note into editor + touch last_opened_at
   useEffect(() => {
     if (!activeNoteId) return;
     const n = notes.find((x) => x.id === activeNoteId);
@@ -156,7 +192,14 @@ function AINotesPage() {
     setFormat((n.format as NoteFormat) ?? "short");
     lastSavedRef.current = { title: n.title, content: n.content ?? "" };
     setAutoSaveState("saved");
-  }, [activeNoteId, notes]);
+    // fire-and-forget: record recency
+    supabase
+      .from("ai_notes")
+      .update({ last_opened_at: new Date().toISOString() })
+      .eq("id", activeNoteId)
+      .then(() => qc.invalidateQueries({ queryKey: ["ai-notes"] }));
+  }, [activeNoteId, notes, qc]);
+
 
   // auto-save (debounced) for active note
   useEffect(() => {
@@ -243,15 +286,24 @@ function AINotesPage() {
       const newTitle = topic.trim()
         ? `${FORMATS.find((f) => f.id === format)!.label}: ${topic.trim()}`
         : `${FORMATS.find((f) => f.id === format)!.label}`;
+      const wordCount = md.trim().split(/\s+/).filter(Boolean).length;
+      const readingTime = Math.max(1, Math.round(wordCount / 200));
+      const inferredSubject = (topic.trim().split(/[:\-—,]/)[0] || "").trim().slice(0, 40) || null;
+      const modelUsed = res?.debug?.model ?? res?.model ?? "gemini-2.5-flash";
       const { data, error } = await supabase.from("ai_notes").insert({
         user_id: user!.id,
-        folder_id: activeFolderId !== "all" && activeFolderId !== "pinned" ? activeFolderId : null,
+        folder_id: activeFolderId !== "all" && activeFolderId !== "pinned" && activeFolderId !== "favorites" && activeFolderId !== "recent" ? activeFolderId : null,
         title: newTitle,
         topic: topic.trim() || null,
         format,
         content: md,
         source_files: uploads.map((u) => ({ name: u.file.name, size: u.file.size, type: u.file.type })),
+        subject: inferredSubject,
+        reading_time_minutes: readingTime,
+        ai_model: modelUsed,
+        last_opened_at: new Date().toISOString(),
       }).select().single();
+
       if (error) { toast.error("Couldn't save your notes", { id: tid, description: "Please try again in a moment." }); return; }
       qc.invalidateQueries({ queryKey: ["ai-notes"] });
       setActiveNoteId(data.id);
@@ -299,6 +351,28 @@ function AINotesPage() {
     await supabase.from("ai_notes").update({ pinned: !pinned }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["ai-notes"] });
   }
+
+  async function toggleFav(id: string, favorited: boolean) {
+    await supabase.from("ai_notes").update({ favorited: !favorited }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+  }
+
+  async function editSubject(id: string, current: string | null) {
+    const v = prompt("Subject (e.g. Physics, Biology, History)", current ?? "");
+    if (v === null) return;
+    await supabase.from("ai_notes").update({ subject: v.trim() || null }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+  }
+
+  async function editTags(id: string, current: string[]) {
+    const v = prompt("Comma-separated tags", (current ?? []).join(", "));
+    if (v === null) return;
+    const tags = v.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 10);
+    await supabase.from("ai_notes").update({ tags }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+  }
+
+
 
   async function createFolder() {
     const name = prompt("Folder name");
@@ -377,37 +451,104 @@ function AINotesPage() {
           </div>
           <div className="space-y-0.5 mb-2">
             <FolderRow active={activeFolderId === "all"} onClick={() => setActiveFolderId("all")} icon={Folder} label="All notes" count={notes.length} />
+            <FolderRow active={activeFolderId === "recent"} onClick={() => setActiveFolderId("recent")} icon={Clock} label="Recently used" count={notes.filter((n) => n.last_opened_at).length} />
             <FolderRow active={activeFolderId === "pinned"} onClick={() => setActiveFolderId("pinned")} icon={Pin} label="Pinned" count={notes.filter((n) => n.pinned).length} />
+            <FolderRow active={activeFolderId === "favorites"} onClick={() => setActiveFolderId("favorites")} icon={Star} label="Favorites" count={notes.filter((n) => n.favorited).length} />
             {folders.map((f) => (
               <FolderRow key={f.id} active={activeFolderId === f.id} onClick={() => setActiveFolderId(f.id)} icon={Folder} label={f.name} count={notes.filter((n) => n.folder_id === f.id).length} />
             ))}
           </div>
-          <div className="flex-1 overflow-y-auto -mx-1 px-1 border-t border-border pt-2 space-y-1">
+
+          {/* Filter + sort */}
+          <div className="grid grid-cols-2 gap-1.5 mb-2">
+            <label className="relative">
+              <BookOpen className="absolute left-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground pointer-events-none" />
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                className="w-full appearance-none pl-6 pr-2 py-1.5 text-[11px] bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">All subjects</option>
+                {allSubjects.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="relative">
+              <ArrowUpDown className="absolute left-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground pointer-events-none" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortKey)}
+                className="w-full appearance-none pl-6 pr-2 py-1.5 text-[11px] bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="recent">Recently updated</option>
+                <option value="opened">Recently opened</option>
+                <option value="created">Newest first</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="flex-1 overflow-y-auto -mx-1 px-1 border-t border-border pt-2 space-y-1.5">
             {filteredNotes.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-6">No notes yet.</p>
+              <p className="text-xs text-muted-foreground text-center py-6">No notes match your filters.</p>
             ) : filteredNotes.map((n) => (
               <div key={n.id}
                 role="button" tabIndex={0}
                 onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveNoteId(n.id); setSidebarOpen(false); } }}
-                className={`w-full text-left p-2.5 rounded-lg text-xs group transition cursor-pointer ${activeNoteId === n.id ? "bg-brand-soft" : "hover:bg-muted"}`}>
+                className={`w-full text-left p-2.5 rounded-xl text-xs group transition cursor-pointer border ${activeNoteId === n.id ? "bg-brand-soft border-brand/40" : "border-transparent hover:bg-muted hover:border-border"}`}>
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1">
                       {n.pinned && <Pin className="size-3 text-brand shrink-0" />}
+                      {n.favorited && <Star className="size-3 text-amber-500 fill-amber-500 shrink-0" />}
                       <p className="font-semibold truncate">{n.title}</p>
                     </div>
-                    <p className="text-muted-foreground truncate mt-0.5">{(n.content || "").replace(/[#*`>]/g, "").slice(0, 60)}</p>
+                    <div className="flex flex-wrap items-center gap-1 mt-1 text-[10px] text-muted-foreground">
+                      {n.subject && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-brand/10 text-brand font-medium">
+                          <BookOpen className="size-2.5" />{n.subject}
+                        </span>
+                      )}
+                      <span>{new Date(n.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+                      {n.reading_time_minutes && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <Clock className="size-2.5" />{n.reading_time_minutes}m
+                        </span>
+                      )}
+                      {n.ai_model && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <Cpu className="size-2.5" />{String(n.ai_model).replace("gemini-2.5-", "g-")}
+                        </span>
+                      )}
+                    </div>
+                    {n.tags && n.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {n.tags.slice(0, 3).map((t: string) => (
+                          <span key={t} className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">#{t}</span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <button type="button" onClick={(e) => { e.stopPropagation(); deleteNote(n.id); }}
-                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-destructive/10 rounded">
-                    <Trash2 className="size-3 text-destructive" />
-                  </button>
+                  <div className="flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 shrink-0">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); toggleFav(n.id, n.favorited); }} title={n.favorited ? "Unfavorite" : "Favorite"} className="p-1 hover:bg-amber-500/10 rounded">
+                      <Star className={`size-3 ${n.favorited ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`} />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); editTags(n.id, n.tags ?? []); }} title="Edit tags" className="p-1 hover:bg-brand/10 rounded">
+                      <TagIcon className="size-3 text-muted-foreground" />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); editSubject(n.id, n.subject); }} title="Edit subject" className="p-1 hover:bg-brand/10 rounded">
+                      <BookOpen className="size-3 text-muted-foreground" />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); deleteNote(n.id); }} title="Delete" className="p-1 hover:bg-destructive/10 rounded">
+                      <Trash2 className="size-3 text-destructive" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </aside>
+
 
         {/* Main */}
         <section className="min-w-0">
@@ -416,14 +557,47 @@ function AINotesPage() {
           </button>
 
           {!activeNoteId ? (
-            <GeneratorPanel
-              topic={topic} setTopic={setTopic}
-              format={format} setFormat={setFormat}
-              uploads={uploads} setUploads={setUploads}
-              handleFiles={handleFiles} removeUpload={removeUpload}
-              generating={generating} onGenerate={generate}
-            />
+            <div className="space-y-5">
+              {notes.length === 0 ? (
+                <EmptyState
+                  icon="📝"
+                  title="No notes yet"
+                  subtitle="Generate your first AI Notes — type a topic, upload a PDF or image, and Raman drafts study-ready notes in seconds."
+                />
+              ) : (
+                <ContinueLearningStrip
+                  items={notes
+                    .slice()
+                    .sort((a, b) => (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? ""))
+                    .slice(0, 5)
+                    .map((n) => ({
+                      key: n.id,
+                      icon: "📝",
+                      label: n.title,
+                      sub: `${n.subject ?? "General"} · ${n.reading_time_minutes ?? "—"}m read`,
+                      onClick: () => setActiveNoteId(n.id),
+                    }))}
+                />
+              )}
+              <GeneratorPanel
+                topic={topic} setTopic={setTopic}
+                format={format} setFormat={setFormat}
+                uploads={uploads} setUploads={setUploads}
+                handleFiles={handleFiles} removeUpload={removeUpload}
+                generating={generating} onGenerate={generate}
+              />
+              <RamanRecommends
+                items={[
+                  { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
+                  { key: "flash", icon: "🗂", label: "Generate flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
+                  { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize the topic", to: "/ai/mind-maps" },
+                  { key: "info", icon: "📊", label: "Design an infographic", sub: "One-glance summary", to: "/ai/infographics" },
+                  { key: "tutor", icon: "💬", label: "Ask Raman a question", sub: "Deepen understanding", to: "/ai/nova" },
+                ]}
+              />
+            </div>
           ) : (
+
             <article className="bg-card border border-border rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">

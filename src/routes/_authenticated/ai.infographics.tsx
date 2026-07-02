@@ -12,6 +12,7 @@ import {
   ChevronRight, Check, Heart, Bookmark, ArrowRight, MousePointer2,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
@@ -398,9 +399,18 @@ function InfographicsStudio() {
           onDownloadInc={() => update(editing.id, { downloads: editing.downloads + 1 })}
         />
       )}
+      <RamanRecommends
+        items={[
+          { key: "notes", icon: "📝", label: "Generate notes", sub: "Full notes on the topic", to: "/ai/notes" },
+          { key: "quiz", icon: "🧠", label: "Practice quiz", sub: "Test the concepts", to: "/ai/quiz-studio" },
+          { key: "flash", icon: "🗂", label: "Flashcards", sub: "Memorize the key points", to: "/ai/flashcards-studio" },
+          { key: "mind", icon: "🗺", label: "Mind map", sub: "Visualize connections", to: "/ai/mind-maps" },
+        ]}
+      />
     </AppShell>
   );
 }
+
 
 // ---------- Library View ----------
 function Library({

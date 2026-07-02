@@ -352,42 +352,60 @@ export type Database = {
       }
       ai_notes: {
         Row: {
+          ai_model: string | null
           content: string
           created_at: string
+          favorited: boolean
           folder_id: string | null
           format: string
           id: string
+          last_opened_at: string | null
           metadata: Json
           pinned: boolean
+          reading_time_minutes: number | null
           source_files: Json
+          subject: string | null
+          tags: string[]
           title: string
           topic: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          ai_model?: string | null
           content?: string
           created_at?: string
+          favorited?: boolean
           folder_id?: string | null
           format?: string
           id?: string
+          last_opened_at?: string | null
           metadata?: Json
           pinned?: boolean
+          reading_time_minutes?: number | null
           source_files?: Json
+          subject?: string | null
+          tags?: string[]
           title?: string
           topic?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          ai_model?: string | null
           content?: string
           created_at?: string
+          favorited?: boolean
           folder_id?: string | null
           format?: string
           id?: string
+          last_opened_at?: string | null
           metadata?: Json
           pinned?: boolean
+          reading_time_minutes?: number | null
           source_files?: Json
+          subject?: string | null
+          tags?: string[]
           title?: string
           topic?: string | null
           updated_at?: string
