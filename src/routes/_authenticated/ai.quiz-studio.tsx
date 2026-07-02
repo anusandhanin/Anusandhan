@@ -11,6 +11,7 @@ import {
 import { toast } from "sonner";
 import { friendlyError } from "@/lib/ai-microcopy";
 import { AppShell } from "@/components/site/app-shell";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import jsPDF from "jspdf";
