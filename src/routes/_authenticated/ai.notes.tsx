@@ -286,15 +286,24 @@ function AINotesPage() {
       const newTitle = topic.trim()
         ? `${FORMATS.find((f) => f.id === format)!.label}: ${topic.trim()}`
         : `${FORMATS.find((f) => f.id === format)!.label}`;
+      const wordCount = md.trim().split(/\s+/).filter(Boolean).length;
+      const readingTime = Math.max(1, Math.round(wordCount / 200));
+      const inferredSubject = (topic.trim().split(/[:\-—,]/)[0] || "").trim().slice(0, 40) || null;
+      const modelUsed = res?.debug?.model ?? res?.model ?? "gemini-2.5-flash";
       const { data, error } = await supabase.from("ai_notes").insert({
         user_id: user!.id,
-        folder_id: activeFolderId !== "all" && activeFolderId !== "pinned" ? activeFolderId : null,
+        folder_id: activeFolderId !== "all" && activeFolderId !== "pinned" && activeFolderId !== "favorites" && activeFolderId !== "recent" ? activeFolderId : null,
         title: newTitle,
         topic: topic.trim() || null,
         format,
         content: md,
         source_files: uploads.map((u) => ({ name: u.file.name, size: u.file.size, type: u.file.type })),
+        subject: inferredSubject,
+        reading_time_minutes: readingTime,
+        ai_model: modelUsed,
+        last_opened_at: new Date().toISOString(),
       }).select().single();
+
       if (error) { toast.error("Couldn't save your notes", { id: tid, description: "Please try again in a moment." }); return; }
       qc.invalidateQueries({ queryKey: ["ai-notes"] });
       setActiveNoteId(data.id);
