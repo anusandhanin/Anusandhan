@@ -929,8 +929,27 @@ function NovaTutor() {
             </button>
           </div>
           {folderGroups.length === 0 && (
-            <div className="text-[11px] text-muted-foreground px-2 py-1">Create a collection to group chats by subject.</div>
+            <div className="px-1.5">
+              <div className="text-[11px] text-muted-foreground mb-1.5">Group chats by subject:</div>
+              <div className="flex flex-wrap gap-1">
+                {SUBJECT_SUGGESTIONS.map((name) => (
+                  <button
+                    key={name}
+                    onClick={() =>
+                      setMeta((m) => ({
+                        ...m,
+                        folders: [...m.folders, { id: crypto.randomUUID(), name }],
+                      }))
+                    }
+                    className="text-[10.5px] px-2 py-0.5 rounded-full border border-border/60 bg-white/60 dark:bg-white/5 hover:border-brand hover:text-brand transition"
+                  >
+                    + {name}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
+
           {folderGroups.map((g) => (
             <div key={g.folder.id} className="mb-1">
               <div className="flex items-center gap-1 px-1.5 mb-1 group/folder">
