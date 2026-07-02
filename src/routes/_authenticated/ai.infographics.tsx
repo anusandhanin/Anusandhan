@@ -12,6 +12,7 @@ import {
   ChevronRight, Check, Heart, Bookmark, ArrowRight, MousePointer2,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
