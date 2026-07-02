@@ -71,14 +71,20 @@ export function AppShell({
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
 
+  const { user } = useAuth();
+
   return (
     <div className="min-h-screen bg-surface overflow-x-hidden">
       {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
       <div className="hidden lg:block print:hidden">
-        <SiteHeader />
+        {user ? <DesktopAuthHeader /> : <SiteHeader />}
       </div>
       <div className="hidden lg:block print:hidden">
-        <DesktopShell contextPanel={desktopContext} contextTitle={desktopContextTitle}>
+        <DesktopShell
+          contextPanel={desktopContext}
+          contextTitle={desktopContextTitle}
+          hideBreadcrumbs={!!user}
+        >
           {children}
         </DesktopShell>
       </div>
