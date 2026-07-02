@@ -50,6 +50,7 @@ import { MarkdownView } from "@/components/ai/markdown-view";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
+import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import {
   THINKING_MESSAGES,
