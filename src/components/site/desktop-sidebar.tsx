@@ -305,24 +305,7 @@ export function DesktopSidebar({
         )}
       </nav>
 
-      {/* Footer */}
-      {collapsed ? (
-        <div className="p-2 border-t border-border/60">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={onToggle}
-                aria-label="Expand sidebar"
-                className="w-full h-10 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <ChevronsRight className="size-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">Expand sidebar</TooltipContent>
-          </Tooltip>
-        </div>
-      ) : null}
+      {/* Footer intentionally empty — collapse toggle lives in header to avoid duplication. */}
     </aside>
     </TooltipProvider>
   );

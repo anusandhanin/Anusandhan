@@ -55,7 +55,7 @@ function Challenges() {
         </div>
       </header>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
         {challenges.map((c) => {
           const p = progressFor(c.id);
           const done = !!p?.completed_at;

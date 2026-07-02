@@ -68,7 +68,7 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      <div className="space-y-5 max-w-2xl mx-auto">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-5 lg:space-y-0 lg:columns-2 lg:gap-5 xl:gap-6 [&>*]:lg:break-inside-avoid [&>*]:lg:mb-5 xl:[&>*]:mb-6">
         {/* Identity card */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white p-6 shadow-xl">
           <div className="absolute -right-12 -top-12 size-48 rounded-full bg-white/15 blur-2xl" />
