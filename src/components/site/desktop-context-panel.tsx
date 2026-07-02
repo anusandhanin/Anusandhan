@@ -16,7 +16,7 @@ export function DesktopContextPanel({
   return (
     <aside
       className={cn(
-        "hidden lg:flex flex-col shrink-0 h-[calc(100dvh-1rem)] sticky top-2 my-2 mr-2",
+        "hidden lg:flex flex-col shrink-0 h-[calc(100dvh-5.5rem)] sticky top-[72px] my-3 mr-3",
         "rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl shadow-sm",
         "transition-[width] duration-300 ease-out overflow-hidden",
         collapsed ? "w-[52px]" : "w-[320px] xl:w-[360px]",
