@@ -83,17 +83,20 @@ type Msg = {
 type Session = { id: string; title: string; updated_at: string; created_at: string };
 
 const SUGGESTED = [
-  { title: "Explain a concept", subtitle: "Break it down step by step", icon: "📘", prompt: "Explain the concept of " },
-  { title: "Summarize this PDF", subtitle: "Pull out the key ideas", icon: "📄", prompt: "Summarize this PDF: " },
-  { title: "Solve a math problem", subtitle: "Show every working step", icon: "➗", prompt: "Solve this problem: " },
-  { title: "Prepare for an exam", subtitle: "Build a study plan", icon: "🎯", prompt: "Help me prepare for " },
-  { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on " },
-  { title: "Create quiz questions", subtitle: "Practice MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on " },
-  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on " },
-  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for " },
-  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about " },
-  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for " },
+  { title: "Explain a concept", subtitle: "Break it down step by step", icon: "📘", prompt: "Explain the concept of ", tint: "from-blue-500/15 to-blue-500/5", ring: "hover:border-blue-400/60", dot: "bg-blue-500" },
+  { title: "Summarize this PDF", subtitle: "Pull out the key ideas", icon: "📄", prompt: "Summarize this PDF: ", tint: "from-cyan-500/15 to-cyan-500/5", ring: "hover:border-cyan-400/60", dot: "bg-cyan-500" },
+  { title: "Solve a math problem", subtitle: "Show every working step", icon: "➗", prompt: "Solve this problem: ", tint: "from-sky-500/15 to-sky-500/5", ring: "hover:border-sky-400/60", dot: "bg-sky-500" },
+  { title: "Practice questions", subtitle: "Test what you've learned", icon: "🎯", prompt: "Give me practice questions on ", tint: "from-rose-500/15 to-rose-500/5", ring: "hover:border-rose-400/60", dot: "bg-rose-500" },
+  { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on ", tint: "from-violet-500/15 to-violet-500/5", ring: "hover:border-violet-400/60", dot: "bg-violet-500" },
+  { title: "Quiz me", subtitle: "MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on ", tint: "from-pink-500/15 to-pink-500/5", ring: "hover:border-pink-400/60", dot: "bg-pink-500" },
+  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on ", tint: "from-orange-500/15 to-orange-500/5", ring: "hover:border-orange-400/60", dot: "bg-orange-500" },
+  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for ", tint: "from-emerald-500/15 to-emerald-500/5", ring: "hover:border-emerald-400/60", dot: "bg-emerald-500" },
+  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about ", tint: "from-teal-500/15 to-teal-500/5", ring: "hover:border-teal-400/60", dot: "bg-teal-500" },
+  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for ", tint: "from-green-500/15 to-green-500/5", ring: "hover:border-green-400/60", dot: "bg-green-500" },
 ];
+
+const SUBJECT_SUGGESTIONS = ["Physics", "Chemistry", "Mathematics", "Programming", "SSC", "UPSC", "JEE", "NEET"];
+
 
 const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const DOC_TYPES = ["application/pdf"];
@@ -926,8 +929,27 @@ function NovaTutor() {
             </button>
           </div>
           {folderGroups.length === 0 && (
-            <div className="text-[11px] text-muted-foreground px-2 py-1">Create a collection to group chats by subject.</div>
+            <div className="px-1.5">
+              <div className="text-[11px] text-muted-foreground mb-1.5">Group chats by subject:</div>
+              <div className="flex flex-wrap gap-1">
+                {SUBJECT_SUGGESTIONS.map((name) => (
+                  <button
+                    key={name}
+                    onClick={() =>
+                      setMeta((m) => ({
+                        ...m,
+                        folders: [...m.folders, { id: crypto.randomUUID(), name }],
+                      }))
+                    }
+                    className="text-[10.5px] px-2 py-0.5 rounded-full border border-border/60 bg-white/60 dark:bg-white/5 hover:border-brand hover:text-brand transition"
+                  >
+                    + {name}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
+
           {folderGroups.map((g) => (
             <div key={g.folder.id} className="mb-1">
               <div className="flex items-center gap-1 px-1.5 mb-1 group/folder">
@@ -1152,17 +1174,31 @@ function NovaTutor() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-6 animate-in fade-in duration-500">
-                <div className="text-center mb-6">
-                  <div className="size-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white mb-3 shadow-lg">
-                    <Bot className="size-7" />
+              <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-8 animate-in fade-in duration-500">
+                {/* Compact hero (~40% shorter) */}
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="size-11 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
+                    <span className="text-lg">🤖</span>
                   </div>
-                  <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                    Hi, I'm Raman.
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    Your AI learning companion. Pick a prompt or type your own.
-                  </p>
+                  <div className="min-w-0">
+                    <h2 className="font-heading text-lg sm:text-xl font-bold leading-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                      Raman — Your AI Learning Companion
+                    </h2>
+                    <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug">
+                      Ask questions, upload PDFs, create notes, quizzes, flashcards, mind maps and more.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Continue Learning */}
+                <ContinueLearning
+                  lastChat={sessions[0]}
+                  onOpenChat={(id) => setActiveId(id)}
+                />
+
+                {/* Capability cards */}
+                <div className="flex items-center justify-between mb-2 mt-5">
+                  <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Capabilities</span>
                 </div>
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {SUGGESTED.map((p) => (
@@ -1172,19 +1208,47 @@ function NovaTutor() {
                         setDraft(p.prompt);
                         textareaRef.current?.focus();
                       }}
-                      className="group text-left px-3 py-3 sm:px-4 sm:py-3.5 bg-surface border border-border rounded-2xl hover:border-brand hover:shadow-md hover:-translate-y-0.5 transition-all"
+                      className={`group relative overflow-hidden text-left min-h-[64px] px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-2xl border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md shadow-sm ${p.ring} hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 transition-all duration-200`}
                     >
+                      <span className={`absolute left-0 top-0 h-full w-0.5 ${p.dot} opacity-70`} />
                       <div className="flex items-start gap-2.5">
-                        <span className="text-xl leading-none">{p.icon}</span>
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold leading-tight">{p.title}</div>
-                          <div className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-2">{p.subtitle}</div>
+                        <span className="text-xl leading-none shrink-0">{p.icon}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13px] sm:text-sm font-semibold leading-tight truncate">{p.title}</div>
+                          <div className="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{p.subtitle}</div>
                         </div>
                       </div>
+                      <span className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-active:opacity-100 bg-white/20 dark:bg-white/5 transition-opacity duration-300" />
                     </button>
                   ))}
                 </div>
+
+                {/* Raman Recommends — horizontal scroll */}
+                <div className="mt-6">
+                  <div className="flex items-center gap-1.5 mb-2 px-0.5">
+                    <Sparkles className="size-3.5 text-amber-500" />
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Raman recommends</span>
+                  </div>
+                  <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
+                    <div className="flex gap-2 pb-2 min-w-min">
+                      {SUGGESTED.map((p) => (
+                        <button
+                          key={"rec-" + p.title}
+                          onClick={() => {
+                            setDraft(p.prompt);
+                            textareaRef.current?.focus();
+                          }}
+                          className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-full border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all`}
+                        >
+                          <span className="text-sm leading-none">{p.icon}</span>
+                          <span className="whitespace-nowrap">{p.title}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
+
             ) : (
               <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 {messages.map((m) => (
@@ -1335,6 +1399,64 @@ function ComposerIconBtn({
     </button>
   );
 }
+
+function ContinueLearning({ lastChat, onOpenChat }: { lastChat?: Session; onOpenChat: (id: string) => void }) {
+  const items: { key: string; icon: string; label: string; sub: string; to?: string; onClick?: () => void; tint: string }[] = [];
+  if (lastChat) {
+    items.push({
+      key: "chat",
+      icon: "💬",
+      label: "Continue chat",
+      sub: lastChat.title,
+      onClick: () => onOpenChat(lastChat.id),
+      tint: "from-blue-500/15 to-indigo-500/5",
+    });
+  }
+  // Recent modules — link out; each module page shows the most recent item.
+  items.push(
+    { key: "notes", icon: "📝", label: "AI Notes", sub: "Pick up where you left off", to: "/ai/notes", tint: "from-violet-500/15 to-violet-500/5" },
+    { key: "quiz", icon: "🧠", label: "Quizzes", sub: "Resume your last quiz", to: "/ai/quiz-studio", tint: "from-pink-500/15 to-pink-500/5" },
+    { key: "flash", icon: "🗂", label: "Flashcards", sub: "Continue reviewing", to: "/ai/flashcards-studio", tint: "from-orange-500/15 to-orange-500/5" },
+  );
+
+  if (!lastChat && items.length === 3) {
+    // Onboarding hint
+    return (
+      <div className="rounded-2xl border border-dashed border-border/70 bg-gradient-to-br from-blue-500/5 to-violet-500/5 px-4 py-3 mb-1 text-xs text-muted-foreground">
+        ✨ Start your first chat, upload a PDF, or generate notes — your recent activity will appear here.
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 mb-2 px-0.5">
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">📖 Continue learning</span>
+      </div>
+      <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
+        <div className="flex gap-2.5 pb-2 min-w-min">
+          {items.map((it) => {
+            const inner = (
+              <div className={`group h-full w-[180px] sm:w-[200px] rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg leading-none">{it.icon}</span>
+                  <div className="text-[13px] font-semibold truncate">{it.label}</div>
+                </div>
+                <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{it.sub}</div>
+              </div>
+            );
+            return it.to ? (
+              <Link key={it.key} to={it.to} className="shrink-0">{inner}</Link>
+            ) : (
+              <button key={it.key} type="button" onClick={it.onClick} className="shrink-0 text-left">{inner}</button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 function FilePreview({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
   const isImage = f.type.startsWith("image/") || /\.(jpe?g|png)$/i.test(f.name);
