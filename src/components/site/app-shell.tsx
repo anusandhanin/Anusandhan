@@ -74,6 +74,7 @@ export function AppShell({
   const { pathname } = useLocation();
 
   const { user } = useAuth();
+  useOnboardingGate();
 
   return (
     <div className="min-h-screen bg-surface overflow-x-hidden">
