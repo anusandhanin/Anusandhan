@@ -811,6 +811,19 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
 
     await supabase.from("ai_flashcard_decks").update({ review_count: (deck?.review_count ?? 0) + 1 }).eq("id", deckId);
     qc.invalidateQueries({ queryKey: ["fc-reviews-deck", deckId] });
+    void (async () => {
+      await recordLearningEvent({
+        event_type: "flashcard_reviewed",
+        source: "flashcards-studio",
+        subject: deck?.subject ?? null,
+        topic: deck?.topic ?? null,
+        score: correct * 100,
+        duration_seconds: elapsed,
+        metadata: { deck_id: deckId, card_id: card.id, rating: kind },
+      });
+      await bumpChallengeProgress("flashcards");
+      await syncMissionProgress();
+    })();
 
     setFlipped(false);
     if (idx < order.length - 1) next();
