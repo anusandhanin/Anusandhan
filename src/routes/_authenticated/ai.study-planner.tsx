@@ -926,6 +926,16 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
     mutationFn: async (it: any) => {
       const { error } = await supabase.from("study_plan_items").update({ completed: !it.completed }).eq("id", it.id);
       if (error) throw error;
+      if (!it.completed) {
+        const { recordLearningEvent, syncMissionProgress } = await import("@/lib/learning-engine");
+        await recordLearningEvent({
+          event_type: "planner_task_completed",
+          source: "study-planner",
+          topic: it.title ?? null,
+          metadata: { plan_id: planId, item_id: it.id },
+        });
+        await syncMissionProgress();
+      }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sp-items", planId] }),
   });

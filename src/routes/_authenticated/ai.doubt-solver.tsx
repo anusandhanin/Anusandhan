@@ -9,6 +9,7 @@ import {
   DOUBT_MODES, type DoubtMode, type DoubtThread, type DoubtMessage,
   loadDoubts, saveDoubts, placeholderAnswer,
 } from "@/lib/doubt-solver";
+import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/ai/doubt-solver")({
   head: () => ({ meta: [{ title: "AI Doubt Solver — Anusandhan" }] }),
@@ -100,8 +101,17 @@ function DoubtSolver() {
       ? { ...t, messages: [...t.messages, aiMsg], updatedAt: Date.now() }
       : t));
     setBusy(false);
-
+    void (async () => {
+      await recordLearningEvent({
+        event_type: "doubt_solved",
+        source: "doubt-solver",
+        subtopic: mode,
+        metadata: { thread_id: cur!.id, attachments: files.length },
+      });
+      await syncMissionProgress();
+    })();
   };
+
 
   const QUICK = [
     { icon: FileText, label: "Generate Notes" },
