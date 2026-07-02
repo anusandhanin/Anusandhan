@@ -94,13 +94,17 @@ function placeholderNotes(topic: string, format: NoteFormat, files: { name: stri
   return banner + body[format] + `\n\n---\n\n*Placeholder content. Connect OpenAI to generate notes from your actual uploads.*`;
 }
 
+type SortKey = "recent" | "opened" | "created" | "title";
+
 function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned">("all");
+  const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<SortKey>("recent");
+  const [subjectFilter, setSubjectFilter] = useState<string>("");
 
   const [topic, setTopic] = useState("");
   const [format, setFormat] = useState<NoteFormat>("short");
@@ -135,20 +139,47 @@ function AINotesPage() {
     },
   });
 
+  const allSubjects = useMemo(() => {
+    const set = new Set<string>();
+    for (const n of notes) if (n.subject) set.add(n.subject);
+    return Array.from(set).sort();
+  }, [notes]);
+
   const filteredNotes = useMemo(() => {
     let list = notes;
     if (activeFolderId === "pinned") list = list.filter((n) => n.pinned);
+    else if (activeFolderId === "favorites") list = list.filter((n) => n.favorited);
+    else if (activeFolderId === "recent") list = [...list]
+      .filter((n) => n.last_opened_at)
+      .sort((a, b) => (b.last_opened_at ?? "").localeCompare(a.last_opened_at ?? ""))
+      .slice(0, 20);
     else if (activeFolderId !== "all") list = list.filter((n) => n.folder_id === activeFolderId);
+    if (subjectFilter) list = list.filter((n) => n.subject === subjectFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((n) =>
         n.title.toLowerCase().includes(q) ||
         (n.content ?? "").toLowerCase().includes(q) ||
-        (n.topic ?? "").toLowerCase().includes(q)
+        (n.topic ?? "").toLowerCase().includes(q) ||
+        (n.subject ?? "").toLowerCase().includes(q) ||
+        (n.tags ?? []).some((t: string) => t.toLowerCase().includes(q))
       );
     }
-    return [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned));
-  }, [notes, activeFolderId, search]);
+    const sorted = [...list].sort((a, b) => {
+      if (sortBy === "opened") {
+        return (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? "");
+      }
+      if (sortBy === "created") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+      if (sortBy === "title") return (a.title ?? "").localeCompare(b.title ?? "");
+      return (b.updated_at ?? "").localeCompare(a.updated_at ?? "");
+    });
+    // Pins float to the top when viewing "all"
+    if (activeFolderId === "all") {
+      sorted.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+    }
+    return sorted;
+  }, [notes, activeFolderId, search, sortBy, subjectFilter]);
+
 
   // load active note into editor
   useEffect(() => {
