@@ -1336,7 +1336,22 @@ function NovaTutor() {
                       submit();
                     }
                   }}
-                  placeholder="Message Raman… (Shift+Enter for new line, drag files to attach)"
+                  onPaste={(e) => {
+                    const files: File[] = [];
+                    for (const item of Array.from(e.clipboardData?.items ?? [])) {
+                      if (item.kind === "file") {
+                        const f = item.getAsFile();
+                        if (f && (IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) || DOC_TYPES.includes(normalizeMime(f.name, f.type)))) {
+                          files.push(f);
+                        }
+                      }
+                    }
+                    if (files.length) {
+                      e.preventDefault();
+                      uploadFiles(files);
+                    }
+                  }}
+                  placeholder="Message Raman… (Shift+Enter for new line, drag or paste files)"
                   rows={1}
                   className="w-full resize-none bg-transparent px-4 pt-3.5 pb-12 text-sm focus:outline-none max-h-[200px]"
                 />
