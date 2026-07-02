@@ -181,7 +181,7 @@ function AINotesPage() {
   }, [notes, activeFolderId, search, sortBy, subjectFilter]);
 
 
-  // load active note into editor
+  // load active note into editor + touch last_opened_at
   useEffect(() => {
     if (!activeNoteId) return;
     const n = notes.find((x) => x.id === activeNoteId);
@@ -192,7 +192,14 @@ function AINotesPage() {
     setFormat((n.format as NoteFormat) ?? "short");
     lastSavedRef.current = { title: n.title, content: n.content ?? "" };
     setAutoSaveState("saved");
-  }, [activeNoteId, notes]);
+    // fire-and-forget: record recency
+    supabase
+      .from("ai_notes")
+      .update({ last_opened_at: new Date().toISOString() })
+      .eq("id", activeNoteId)
+      .then(() => qc.invalidateQueries({ queryKey: ["ai-notes"] }));
+  }, [activeNoteId, notes, qc]);
+
 
   // auto-save (debounced) for active note
   useEffect(() => {
