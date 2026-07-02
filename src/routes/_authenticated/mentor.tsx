@@ -786,14 +786,14 @@ function MentorPage() {
 
         <QuickActionsBar />
 
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+        <div className="flex gap-2 overflow-x-auto lg:overflow-visible lg:flex-wrap pb-1 -mx-1 px-1">
           {TABS.map((t) => {
             const active = tab === t.key;
             return (
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition border ${active ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white border-transparent shadow-md" : "bg-card border-border hover:bg-muted"}`}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 lg:py-2 rounded-xl text-sm font-medium transition border ${active ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white border-transparent shadow-md" : "bg-card border-border hover:bg-muted"}`}
               >
                 <t.icon className="size-4" /> {t.label}
                 {t.badge && <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${active ? "bg-white/25" : "bg-amber-100 text-amber-700"}`}>{t.badge}</span>}

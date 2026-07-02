@@ -120,11 +120,11 @@ function Dashboard() {
 
   return (
     <AppShell>
-      <div className="space-y-5 md:space-y-6 max-w-2xl mx-auto">
+      <div className="mx-auto max-w-2xl lg:max-w-none space-y-5 md:space-y-6 lg:space-y-0 lg:columns-2 lg:gap-5 xl:gap-6 [&>*]:lg:break-inside-avoid [&>*]:lg:mb-5 xl:[&>*]:mb-6">
         {/* Greeting */}
         <header className="px-1">
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">{greetingFor()}</p>
-          <h1 className="font-heading text-[26px] md:text-3xl font-extrabold leading-tight mt-0.5">
+          <h1 className="font-heading text-[26px] md:text-3xl lg:text-2xl font-extrabold leading-tight mt-0.5">
             Hi, {firstName} <span className="inline-block">👋</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
