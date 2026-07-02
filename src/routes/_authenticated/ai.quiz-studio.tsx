@@ -181,7 +181,16 @@ function QuizStudio() {
           onBack={() => setView("library")}
         />
       )}
+      <RamanRecommends
+        items={[
+          { key: "notes", icon: "📝", label: "Generate notes", sub: "Turn any topic into structured notes", to: "/ai/notes" },
+          { key: "flash", icon: "🗂", label: "Create flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
+          { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize connections", to: "/ai/mind-maps" },
+          { key: "tutor", icon: "💬", label: "Ask Raman", sub: "Deepen understanding", to: "/ai/nova" },
+        ]}
+      />
     </AppShell>
+
   );
 }
 
