@@ -440,6 +440,15 @@ function NovaTutor() {
         attachments: attachments as never,
       });
       qc.invalidateQueries({ queryKey: ["nova-messages", sid] });
+      void (async () => {
+        await recordLearningEvent({
+          event_type: "raman_message",
+          source: "nova",
+          metadata: { session_id: sid, has_attachments: (attachments?.length ?? 0) > 0 },
+        });
+        await bumpChallengeProgress("tutor");
+        await syncMissionProgress();
+      })();
       const history = [
         ...messages.map((m) => ({
           role: m.role as "user" | "assistant",
