@@ -11,6 +11,7 @@ import {
   Edit3, X, Move, ZoomIn as ZoomInIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
