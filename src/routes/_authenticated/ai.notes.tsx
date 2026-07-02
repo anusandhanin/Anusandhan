@@ -352,6 +352,28 @@ function AINotesPage() {
     qc.invalidateQueries({ queryKey: ["ai-notes"] });
   }
 
+  async function toggleFav(id: string, favorited: boolean) {
+    await supabase.from("ai_notes").update({ favorited: !favorited }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+  }
+
+  async function editSubject(id: string, current: string | null) {
+    const v = prompt("Subject (e.g. Physics, Biology, History)", current ?? "");
+    if (v === null) return;
+    await supabase.from("ai_notes").update({ subject: v.trim() || null }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+  }
+
+  async function editTags(id: string, current: string[]) {
+    const v = prompt("Comma-separated tags", (current ?? []).join(", "));
+    if (v === null) return;
+    const tags = v.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 10);
+    await supabase.from("ai_notes").update({ tags }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+  }
+
+
+
   async function createFolder() {
     const name = prompt("Folder name");
     if (!name) return;
