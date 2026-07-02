@@ -1214,7 +1214,7 @@ function NovaTutor() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-8 animate-in fade-in duration-500">
+              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 animate-in fade-in duration-500">
                 {/* Compact hero (~40% shorter) */}
                 <div className="flex items-center gap-3 mb-5">
                   <div className="size-11 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
@@ -1290,7 +1290,7 @@ function NovaTutor() {
               </div>
 
             ) : (
-              <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 {messages.map((m) => (
                   <MessageRow
                     key={m.id}
@@ -1308,7 +1308,7 @@ function NovaTutor() {
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
-            <div className="max-w-3xl mx-auto">
+            <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto">
               {uploadProgress && (
                 <UploadStatus name={uploadProgress.name} pct={uploadProgress.pct} />
               )}
