@@ -924,18 +924,30 @@ export type Database = {
       learner_stats: {
         Row: {
           ai_confidence_score: number | null
+          attention_span: number | null
+          burnout_risk: number | null
+          confidence_trend: Json
           created_at: string
           events_seen: number
+          exam_readiness: number | null
+          knowledge_retention: number | null
           last_computed_at: string
           last_event_at: string | null
           learning_momentum: number | null
+          learning_velocity: number | null
+          motivation_level: number | null
           preferred_learning_style: string | null
           preferred_time_of_day: string | null
+          productivity_trend: Json
+          quiz_performance_trend: Json
+          recommendation_confidence: number | null
+          recommendations: Json
           recommended_next_topic: string | null
           revision_health: number | null
           strong_topics: Json
           study_consistency: number | null
           subject_mastery: Json
+          trends: Json
           updated_at: string
           user_id: string
           version: number
@@ -943,18 +955,30 @@ export type Database = {
         }
         Insert: {
           ai_confidence_score?: number | null
+          attention_span?: number | null
+          burnout_risk?: number | null
+          confidence_trend?: Json
           created_at?: string
           events_seen?: number
+          exam_readiness?: number | null
+          knowledge_retention?: number | null
           last_computed_at?: string
           last_event_at?: string | null
           learning_momentum?: number | null
+          learning_velocity?: number | null
+          motivation_level?: number | null
           preferred_learning_style?: string | null
           preferred_time_of_day?: string | null
+          productivity_trend?: Json
+          quiz_performance_trend?: Json
+          recommendation_confidence?: number | null
+          recommendations?: Json
           recommended_next_topic?: string | null
           revision_health?: number | null
           strong_topics?: Json
           study_consistency?: number | null
           subject_mastery?: Json
+          trends?: Json
           updated_at?: string
           user_id: string
           version?: number
@@ -962,18 +986,30 @@ export type Database = {
         }
         Update: {
           ai_confidence_score?: number | null
+          attention_span?: number | null
+          burnout_risk?: number | null
+          confidence_trend?: Json
           created_at?: string
           events_seen?: number
+          exam_readiness?: number | null
+          knowledge_retention?: number | null
           last_computed_at?: string
           last_event_at?: string | null
           learning_momentum?: number | null
+          learning_velocity?: number | null
+          motivation_level?: number | null
           preferred_learning_style?: string | null
           preferred_time_of_day?: string | null
+          productivity_trend?: Json
+          quiz_performance_trend?: Json
+          recommendation_confidence?: number | null
+          recommendations?: Json
           recommended_next_topic?: string | null
           revision_health?: number | null
           strong_topics?: Json
           study_consistency?: number | null
           subject_mastery?: Json
+          trends?: Json
           updated_at?: string
           user_id?: string
           version?: number
@@ -983,42 +1019,125 @@ export type Database = {
       }
       learning_events: {
         Row: {
+          accuracy: number | null
+          completion_percentage: number | null
+          confidence: number | null
           created_at: string
+          device_type: string | null
+          difficulty: string | null
           duration_seconds: number | null
           event_type: string
           id: string
           metadata: Json
           occurred_at: string
           score: number | null
+          session_id: string | null
           source: string | null
           subject: string | null
+          subtopic: string | null
           topic: string | null
           user_id: string
         }
         Insert: {
+          accuracy?: number | null
+          completion_percentage?: number | null
+          confidence?: number | null
           created_at?: string
+          device_type?: string | null
+          difficulty?: string | null
           duration_seconds?: number | null
           event_type: string
           id?: string
           metadata?: Json
           occurred_at?: string
           score?: number | null
+          session_id?: string | null
           source?: string | null
           subject?: string | null
+          subtopic?: string | null
           topic?: string | null
           user_id: string
         }
         Update: {
+          accuracy?: number | null
+          completion_percentage?: number | null
+          confidence?: number | null
           created_at?: string
+          device_type?: string | null
+          difficulty?: string | null
           duration_seconds?: number | null
           event_type?: string
           id?: string
           metadata?: Json
           occurred_at?: string
           score?: number | null
+          session_id?: string | null
           source?: string | null
           subject?: string | null
+          subtopic?: string | null
           topic?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "learning_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_sessions: {
+        Row: {
+          completion_rate: number | null
+          created_at: string
+          device_type: string | null
+          duration_seconds: number | null
+          ended_at: string | null
+          event_count: number
+          focus_score: number | null
+          id: string
+          interruption_count: number
+          metadata: Json
+          productivity_score: number | null
+          started_at: string
+          subjects: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completion_rate?: number | null
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          event_count?: number
+          focus_score?: number | null
+          id?: string
+          interruption_count?: number
+          metadata?: Json
+          productivity_score?: number | null
+          started_at?: string
+          subjects?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completion_rate?: number | null
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          event_count?: number
+          focus_score?: number | null
+          id?: string
+          interruption_count?: number
+          metadata?: Json
+          productivity_score?: number | null
+          started_at?: string
+          subjects?: Json
+          updated_at?: string
           user_id?: string
         }
         Relationships: []

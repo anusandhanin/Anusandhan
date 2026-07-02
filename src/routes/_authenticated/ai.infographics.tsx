@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
@@ -625,6 +626,15 @@ function Generator({ folders, onCancel, onCreate }: any) {
         }
       }
       onCreate(g);
+      void (async () => {
+        await recordLearningEvent({
+          event_type: "infographic_created",
+          source: "infographics",
+          topic: title,
+          metadata: { template, theme, orientation, attachments: files.length },
+        });
+        await syncMissionProgress();
+      })();
     } catch (e: any) {
       toast.error(e?.message || "AI generation failed");
       const g = emptyInfographic(template, topic || "New Infographic", theme);

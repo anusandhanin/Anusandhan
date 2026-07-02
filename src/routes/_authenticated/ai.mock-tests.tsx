@@ -18,6 +18,7 @@ import {
   type MockTest, type MockFolder, type MockAttempt, type MockAnswerState,
 } from "@/lib/mock-tests";
 import { RecoveryView } from "@/components/mock-tests/intelligence-view";
+import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({ meta: [{ title: "AI Mock Test Studio — Anusandhan" }] }),
@@ -748,7 +749,20 @@ function Creator({
     }
     setLoading(false);
     onCreated(t);
+    void (async () => {
+      await recordLearningEvent({
+        event_type: "mock_test_attempted",
+        source: "mock-tests",
+        subject: subject || null,
+        topic: sourceLabel || title || null,
+        difficulty,
+        metadata: { exam, count, duration_minutes: duration, types },
+      });
+      await bumpChallengeProgress("mini_mock");
+      await syncMissionProgress();
+    })();
   };
+
 
 
   return (

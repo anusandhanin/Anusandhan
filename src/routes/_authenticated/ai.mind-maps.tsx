@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
@@ -539,6 +540,15 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
         };
       }
       onCreate(title, layout, theme, preRoot);
+      void (async () => {
+        await recordLearningEvent({
+          event_type: "mindmap_created",
+          source: "mind-maps",
+          topic: title,
+          metadata: { layout, theme, attachments: files.length },
+        });
+        await syncMissionProgress();
+      })();
     } catch (e: any) {
       toast.error(e?.message || "AI generation failed; using starter map");
       onCreate(title, layout, theme);

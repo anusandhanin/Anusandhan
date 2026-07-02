@@ -64,5 +64,18 @@ export function addBookmark(b: Omit<Bookmark, "id" | "createdAt" | "tags" | "fol
     tags: [], folderId: null, ...b,
   } as Bookmark;
   saveBookmarks([item, ...list]);
+  // Learning Engine: fire-and-forget event so bookmarking flows through the
+  // same personalization pipeline as everything else.
+  void (async () => {
+    try {
+      const { recordLearningEvent } = await import("@/lib/learning-engine");
+      await recordLearningEvent({
+        event_type: "bookmark_added",
+        source: "bookmarks",
+        metadata: { kind: item.kind, title: item.title },
+      });
+    } catch { /* ignore */ }
+  })();
   return item;
 }
+

@@ -3,12 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Trophy, Sparkles, Zap, FileText, Wand2, Layers,
   GraduationCap, CalendarRange, Bot, ChevronRight, Target, Award, Clock, BookOpenCheck,
+  CheckCircle2, Circle, Rocket, Brain, TrendingUp, Lightbulb,
 } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer, Tooltip } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
 import { NovaCompanion } from "@/components/nova/nova-companion";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useLearningEngine, type MissionTask } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Anusandhan" }] }),
@@ -19,9 +21,7 @@ function xpForLevel(level: number) {
   return Math.max(0, (level - 1) ** 2 * 100);
 }
 
-type QuickAction = {
-  to: string; label: string; subtitle: string; icon: any; tint: string;
-};
+type QuickAction = { to: string; label: string; subtitle: string; icon: any; tint: string };
 
 const QUICK_ACTIONS: QuickAction[] = [
   { to: "/ai/nova",              label: "AI Tutor",   subtitle: "Ask anything",     icon: Bot,            tint: "from-blue-500 to-indigo-500" },
@@ -30,12 +30,6 @@ const QUICK_ACTIONS: QuickAction[] = [
   { to: "/ai/flashcards-studio", label: "Flashcards", subtitle: "Quick revision",   icon: Layers,         tint: "from-pink-500 to-rose-500" },
   { to: "/ai/study-planner",     label: "Planner",    subtitle: "Study goals",      icon: CalendarRange,  tint: "from-emerald-500 to-teal-500" },
   { to: "/ai/mock-tests",        label: "Mock Tests", subtitle: "Exam practice",    icon: GraduationCap,  tint: "from-amber-500 to-orange-500" },
-];
-
-const RECOMMENDED = [
-  { to: "/ai/doubt-solver",  label: "Doubt Solver", desc: "Stuck on a problem? Get instant help.", icon: Sparkles, tint: "from-sky-500 to-indigo-500" },
-  { to: "/ai/mind-maps",     label: "Mind Maps",    desc: "Visualise concepts into a clean map.",  icon: BookOpenCheck, tint: "from-indigo-500 to-blue-500" },
-  { to: "/mentor",           label: "Raman Mentor", desc: "Your AI learning intelligence layer.",  icon: Award,    tint: "from-violet-600 to-blue-600" },
 ];
 
 function greetingFor(date = new Date()) {
@@ -52,6 +46,10 @@ function Dashboard() {
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
+
+  // Learning Engine is the single source of truth for mission + challenges +
+  // learner stats + recommendations.
+  const { stats, mission, challenges, recommendations } = useLearningEngine();
 
   const { data: attempts = [] } = useQuery({
     queryKey: ["my-attempts", user?.id],
@@ -97,7 +95,6 @@ function Dashboard() {
   const totalCorrect = attempts.reduce((a, x) => a + (x.correct_count ?? 0), 0);
   const totalQ = attempts.reduce((a, x) => a + (x.total_count ?? 0), 0);
   const accuracy = totalQ ? Math.round((totalCorrect / totalQ) * 100) : 0;
-
   const chartData = [...attempts].reverse().map((a, i) => ({ name: `#${i + 1}`, score: Number(a.score) || 0 }));
 
   const level = xp?.level ?? 1;
@@ -109,11 +106,16 @@ function Dashboard() {
   const pct = Math.min(100, Math.round((inLevel / span) * 100));
   const currentStreak = streak?.current_streak ?? 0;
 
-  // Daily goal: 3 quizzes a day (today's count)
-  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
-  const todayAttempts = attempts.filter((a) => new Date(a.created_at as string) >= startOfDay).length;
-  const dailyGoal = 3;
-  const goalPct = Math.min(100, Math.round((todayAttempts / dailyGoal) * 100));
+  const missionTasks = ((mission?.tasks as unknown as MissionTask[]) ?? []);
+  const missionProgress = missionTasks.length
+    ? Math.round((missionTasks.filter((t) => t.done).length / missionTasks.length) * 100)
+    : 0;
+
+  const readiness = Math.round(Number(stats?.exam_readiness ?? 0) * 100);
+  const momentum = Math.round(Number(stats?.learning_momentum ?? 0) * 100);
+  const consistency = Math.round(Number(stats?.study_consistency ?? 0) * 100);
+  const weak = (stats?.weak_topics as string[] | null) ?? [];
+  const strong = (stats?.strong_topics as string[] | null) ?? [];
 
   const last = attempts[0];
   const hasActivity = !!last;
@@ -128,7 +130,7 @@ function Dashboard() {
             Hi, {firstName} <span className="inline-block">👋</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {hasActivity ? "You're one quiz closer to your goal." : "Let's start your learning journey today."}
+            {recommendations?.mentor_advice ?? (hasActivity ? "You're one quiz closer to your goal." : "Let's start your learning journey today.")}
           </p>
         </header>
 
@@ -151,49 +153,148 @@ function Dashboard() {
                 <Target className="size-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-heading text-xl font-extrabold leading-none">{todayAttempts}/{dailyGoal}</div>
-                <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Daily goal</div>
+                <div className="font-heading text-xl font-extrabold leading-none">{missionProgress}%</div>
+                <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Today's mission</div>
               </div>
             </div>
             <div className="mt-2.5 h-1.5 bg-emerald-100 dark:bg-emerald-950/60 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700" style={{ width: `${goalPct}%` }} />
+              <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700" style={{ width: `${missionProgress}%` }} />
             </div>
           </div>
         </section>
 
-        {/* Continue learning hero */}
-        <Link to="/ai/nova" className="block group">
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white p-5 shadow-xl shadow-indigo-500/20">
-            <div className="absolute -right-10 -top-10 size-44 rounded-full bg-white/15 blur-2xl" />
-            <div className="absolute -left-8 -bottom-10 size-40 rounded-full bg-white/10 blur-2xl" />
-            <div className="relative">
-              <div className="text-[11px] uppercase tracking-widest opacity-90 font-bold">Continue learning</div>
-              {hasActivity ? (
-                <>
-                  <h2 className="font-heading text-2xl font-extrabold mt-1">Chat with Raman</h2>
-                  <p className="text-sm opacity-90 mt-1 max-w-sm">
-                    Last quiz scored {Math.round(Number(last.score) || 0)}% — Raman has follow-up questions ready for you.
-                  </p>
-                  <div className="mt-3 flex items-center gap-3 text-[11px] opacity-90">
-                    <span className="inline-flex items-center gap-1"><Clock className="size-3" /> ~5 min</span>
-                    <span>•</span>
-                    <span>{accuracy}% accuracy</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h2 className="font-heading text-2xl font-extrabold mt-1">Welcome to Anusandhan</h2>
-                  <p className="text-sm opacity-90 mt-1 max-w-sm">
-                    Start with Raman, your AI study companion. Ask anything, anytime.
-                  </p>
-                </>
+        {/* Today's Mission — hero */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white p-5 shadow-xl shadow-indigo-500/20">
+          <div className="absolute -right-10 -top-10 size-44 rounded-full bg-white/15 blur-2xl" />
+          <div className="relative">
+            <div className="flex items-center justify-between">
+              <div className="text-[11px] uppercase tracking-widest opacity-90 font-bold">Today's Mission</div>
+              {mission?.difficulty && (
+                <span className="text-[10px] uppercase tracking-wider bg-white/20 px-2 py-1 rounded-full font-bold">
+                  {mission.difficulty}
+                </span>
               )}
-              <div className="mt-4 inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white text-indigo-600 font-bold text-sm shadow-md group-active:scale-95 transition">
-                {hasActivity ? "Resume" : "Get started"} <ChevronRight className="size-4" />
+            </div>
+            <h2 className="font-heading text-2xl font-extrabold mt-1">{mission?.title ?? "Warm up your day"}</h2>
+            <p className="text-sm opacity-90 mt-1 max-w-sm">{mission?.summary ?? "Your personalized mission will appear here once you start learning."}</p>
+            {missionTasks.length > 0 && (
+              <ul className="mt-4 space-y-2">
+                {missionTasks.slice(0, 4).map((t) => (
+                  <li key={t.id} className="flex items-start gap-2 text-sm">
+                    {t.done ? <CheckCircle2 className="size-4 mt-0.5 shrink-0" /> : <Circle className="size-4 mt-0.5 shrink-0 opacity-70" />}
+                    <span className={t.done ? "line-through opacity-75" : ""}>
+                      {t.label}
+                      {t.target > 1 && <span className="opacity-70"> ({t.progress}/{t.target})</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-4 flex items-center gap-3 text-[11px] opacity-90">
+              {mission?.estimated_minutes && (
+                <span className="inline-flex items-center gap-1"><Clock className="size-3" /> ~{mission.estimated_minutes} min</span>
+              )}
+              <Link to="/ai/nova" className="ml-auto inline-flex items-center gap-2 px-4 h-9 rounded-full bg-white text-indigo-600 font-bold text-sm shadow-md">
+                Start now <ChevronRight className="size-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* AI Daily Challenges */}
+        {challenges.length > 0 && (
+          <section className="rounded-3xl border border-border bg-card p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-heading text-lg font-bold flex items-center gap-2"><Rocket className="size-4 text-brand" /> AI Challenges</h2>
+              <span className="text-[11px] text-muted-foreground">{challenges.filter((c) => c.completed_at).length}/{challenges.length} done</span>
+            </div>
+            <ul className="space-y-2.5">
+              {challenges.map((c) => {
+                const cpct = Math.min(100, Math.round((c.progress / Math.max(1, c.target_value)) * 100));
+                const done = !!c.completed_at;
+                return (
+                  <li key={c.id} className={`rounded-2xl border p-3 ${done ? "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/40" : "border-border bg-muted/30"}`}>
+                    <div className="flex items-center gap-3">
+                      <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${done ? "bg-emerald-500 text-white" : "bg-brand-soft text-brand"}`}>
+                        {done ? <CheckCircle2 className="size-4" /> : <Sparkles className="size-4" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-bold truncate">{c.title}</div>
+                        <div className="text-[11px] text-muted-foreground line-clamp-1">{c.description}</div>
+                      </div>
+                      <div className="text-[11px] font-bold text-brand shrink-0">+{c.xp_reward} XP</div>
+                    </div>
+                    <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-emerald-500" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`} style={{ width: `${cpct}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {/* Raman's Recommendations */}
+        {recommendations && (
+          <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-50 to-blue-50 dark:from-violet-950/30 dark:to-blue-950/30 p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="size-9 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white grid place-items-center shadow-md">
+                <Brain className="size-4" />
+              </div>
+              <div>
+                <h2 className="font-heading text-lg font-bold leading-tight">Raman recommends</h2>
+                <p className="text-[11px] text-muted-foreground">Personalized for you today</p>
               </div>
             </div>
+            <p className="text-sm mb-3 leading-relaxed">{recommendations.mentor_advice}</p>
+            <div className="space-y-2">
+              {recommendations.recommended_quiz && (
+                <RecoLink to="/ai/quiz-studio" icon={Wand2} label={recommendations.recommended_quiz.topic ? `Quiz: ${recommendations.recommended_quiz.topic}` : "Practice quiz"} sub={`${recommendations.recommended_quiz.difficulty} difficulty`} />
+              )}
+              {recommendations.recommended_flashcards && (
+                <RecoLink to="/ai/flashcards-studio" icon={Layers} label={recommendations.recommended_flashcards.topic ? `Flashcards: ${recommendations.recommended_flashcards.topic}` : "Flashcard warm-up"} sub={`${recommendations.recommended_flashcards.count} cards`} />
+              )}
+              {recommendations.recommended_revision?.topic && (
+                <RecoLink to="/ai/notes" icon={BookOpenCheck} label={`Revise ${recommendations.recommended_revision.topic}`} sub={recommendations.recommended_revision.reason} />
+              )}
+            </div>
           </section>
-        </Link>
+        )}
+
+        {/* Learner insights */}
+        {(readiness > 0 || momentum > 0 || weak.length > 0) && (
+          <section className="rounded-3xl border border-border bg-card p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-heading text-lg font-bold flex items-center gap-2"><TrendingUp className="size-4 text-brand" /> Your learning</h2>
+              <Link to="/analytics" className="text-xs font-bold text-brand">Details</Link>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <InsightStat label="Readiness" value={`${readiness}%`} tint="from-emerald-500 to-teal-500" />
+              <InsightStat label="Momentum" value={`${momentum}%`} tint="from-indigo-500 to-violet-500" />
+              <InsightStat label="Consistency" value={`${consistency}%`} tint="from-orange-500 to-rose-500" />
+            </div>
+            {weak.length > 0 && (
+              <div className="mb-3">
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5">Weak topics</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {weak.slice(0, 4).map((t) => (
+                    <span key={t} className="text-xs bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 px-2.5 py-1 rounded-full font-semibold">{t}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {strong.length > 0 && (
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5">Strong topics</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {strong.slice(0, 4).map((t) => (
+                    <span key={t} className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-1 rounded-full font-semibold">{t}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Quick AI Tools */}
         <section>
@@ -203,7 +304,7 @@ function Dashboard() {
               <Link
                 key={a.to}
                 to={a.to}
-                className="group rounded-3xl border border-border bg-card p-4 active:scale-[0.97] transition-transform duration-150 shadow-sm flex flex-col gap-2 min-h-[112px]"
+                className="group rounded-3xl border border-border bg-card p-4 active:scale-[0.97] hover:border-brand/40 transition-all duration-150 shadow-sm flex flex-col gap-2 min-h-[112px]"
               >
                 <div className={`size-11 rounded-2xl bg-gradient-to-br ${a.tint} text-white grid place-items-center shadow-md`}>
                   <a.icon className="size-[20px]" />
@@ -245,7 +346,7 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* Recently opened (recent attempts) */}
+        {/* Recently opened */}
         {attempts.length > 0 && (
           <section className="rounded-3xl border border-border bg-card p-5">
             <div className="flex items-center justify-between mb-3">
@@ -270,29 +371,6 @@ function Dashboard() {
             </ul>
           </section>
         )}
-
-        {/* Recommended */}
-        <section>
-          <SectionTitle title="Recommended for you" />
-          <div className="space-y-3">
-            {RECOMMENDED.map((r) => (
-              <Link
-                key={r.to}
-                to={r.to}
-                className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 active:scale-[0.99] transition"
-              >
-                <div className={`size-11 rounded-2xl bg-gradient-to-br ${r.tint} text-white grid place-items-center shadow-md shrink-0`}>
-                  <r.icon className="size-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-bold text-[15px] leading-tight truncate">{r.label}</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{r.desc}</div>
-                </div>
-                <ChevronRight className="size-4 text-muted-foreground shrink-0" />
-              </Link>
-            ))}
-          </div>
-        </section>
 
         {/* Score trend */}
         {chartData.length > 0 && (
@@ -359,5 +437,27 @@ function MiniStat({ icon: Icon, label, value }: { icon: any; label: string; valu
       <div className="font-heading text-base font-extrabold leading-none">{value}</div>
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 font-semibold">{label}</div>
     </div>
+  );
+}
+
+function InsightStat({ label, value, tint }: { label: string; value: string; tint: string }) {
+  return (
+    <div className="rounded-2xl bg-muted/40 p-3 text-center">
+      <div className={`font-heading text-lg font-extrabold leading-none bg-gradient-to-br ${tint} bg-clip-text text-transparent`}>{value}</div>
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 font-semibold">{label}</div>
+    </div>
+  );
+}
+
+function RecoLink({ to, icon: Icon, label, sub }: { to: string; icon: any; label: string; sub: string }) {
+  return (
+    <Link to={to} className="flex items-center gap-3 rounded-2xl bg-card/80 border border-border/60 p-3 hover:border-brand/40 transition">
+      <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center shrink-0"><Icon className="size-4" /></div>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-bold truncate">{label}</div>
+        <div className="text-[11px] text-muted-foreground line-clamp-1">{sub}</div>
+      </div>
+      <ChevronRight className="size-4 text-muted-foreground shrink-0" />
+    </Link>
   );
 }
