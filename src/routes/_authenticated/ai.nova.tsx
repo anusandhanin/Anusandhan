@@ -1214,14 +1214,14 @@ function NovaTutor() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 animate-in fade-in duration-500">
+              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 lg:pt-3 lg:pb-4 animate-in fade-in duration-500">
                 {/* Compact hero (~40% shorter) */}
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="size-11 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
+                <div className="flex items-center gap-3 mb-5 lg:mb-3">
+                  <div className="size-11 lg:size-10 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
                     <span className="text-lg">🤖</span>
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-heading text-lg sm:text-xl font-bold leading-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                    <h2 className="font-heading text-lg sm:text-xl lg:text-lg font-bold leading-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
                       Raman — Your AI Learning Companion
                     </h2>
                     <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug">
@@ -1237,10 +1237,10 @@ function NovaTutor() {
                 />
 
                 {/* Capability cards */}
-                <div className="flex items-center justify-between mb-2 mt-5">
+                <div className="flex items-center justify-between mb-2 mt-5 lg:mt-3">
                   <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Capabilities</span>
                 </div>
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5 lg:gap-2">
                   {SUGGESTED.map((p) => (
                     <button
                       key={p.title}
@@ -1248,7 +1248,7 @@ function NovaTutor() {
                         setDraft(p.prompt);
                         textareaRef.current?.focus();
                       }}
-                      className={`group relative overflow-hidden text-left min-h-[64px] px-3 py-2.5 sm:px-3.5 sm:py-3 rounded-2xl border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md shadow-sm ${p.ring} hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 transition-all duration-200`}
+                      className={`group relative overflow-hidden text-left min-h-[64px] lg:min-h-[56px] px-3 py-2.5 sm:px-3.5 sm:py-3 lg:py-2 rounded-2xl border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md shadow-sm ${p.ring} hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 transition-all duration-200`}
                     >
                       <span className={`absolute left-0 top-0 h-full w-0.5 ${p.dot} opacity-70`} />
                       <div className="flex items-start gap-2.5">
@@ -1263,14 +1263,14 @@ function NovaTutor() {
                   ))}
                 </div>
 
-                {/* Raman Recommends — horizontal scroll */}
-                <div className="mt-6">
+                {/* Raman Recommends — horizontal scroll on mobile, wrap on desktop */}
+                <div className="mt-6 lg:mt-4">
                   <div className="flex items-center gap-1.5 mb-2 px-0.5">
                     <Sparkles className="size-3.5 text-amber-500" />
                     <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Raman recommends</span>
                   </div>
-                  <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none">
-                    <div className="flex gap-2 pb-2 min-w-min">
+                  <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none lg:mx-0 lg:px-0 lg:overflow-visible">
+                    <div className="flex gap-2 pb-2 min-w-min lg:flex-wrap lg:min-w-0 lg:pb-0">
                       {SUGGESTED.map((p) => (
                         <button
                           key={"rec-" + p.title}
@@ -1278,7 +1278,7 @@ function NovaTutor() {
                             setDraft(p.prompt);
                             textareaRef.current?.focus();
                           }}
-                          className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-full border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all`}
+                          className={`shrink-0 flex items-center gap-2 px-3 py-2 lg:py-1.5 rounded-full border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all`}
                         >
                           <span className="text-sm leading-none">{p.icon}</span>
                           <span className="whitespace-nowrap">{p.title}</span>
@@ -1288,6 +1288,7 @@ function NovaTutor() {
                   </div>
                 </div>
               </div>
+
 
             ) : (
               <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
