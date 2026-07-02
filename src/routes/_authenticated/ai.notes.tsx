@@ -6,10 +6,14 @@ import {
   FileText, FileImage, FileType2, Upload, X, Sparkles, Copy, Download,
   Printer, RefreshCw, Pin, PinOff, Trash2, Search, Plus, Folder, FolderPlus,
   Save, Loader2, Pencil, FileDown, Wand2, ChevronRight, Menu, MoreVertical,
+  Star, ArrowUpDown, Tag as TagIcon, Clock, Cpu, BookOpen,
 } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { EmptyState } from "@/components/ai/shared/empty-state";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
 import { exportNotesToPDF } from "@/lib/pdf-export";
 import {
   NOTES_MESSAGES,
@@ -19,6 +23,7 @@ import {
 } from "@/lib/ai-microcopy";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
   head: () => ({ meta: [{ title: "AI Notes Generator — Anusandhan" }] }),
