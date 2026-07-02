@@ -1705,3 +1705,135 @@ function UploadStatus({ name, pct }: { name: string; pct: number }) {
     </div>
   );
 }
+
+const RECOMMENDATIONS: { icon: string; label: string; prompt: string }[] = [
+  { icon: "📝", label: "Summarize this chat", prompt: "Summarize the key points from this conversation as concise study notes." },
+  { icon: "🧠", label: "Quiz me on this", prompt: "Create 5 MCQ quiz questions based on what we discussed. Include answers and short explanations." },
+  { icon: "🗂", label: "Make flashcards", prompt: "Turn the important ideas from this chat into 10 spaced-repetition flashcards (question → answer)." },
+  { icon: "🗺", label: "Draw a mind map", prompt: "Generate a mind map (markdown outline) of the topics we covered." },
+  { icon: "🎯", label: "Practice problems", prompt: "Give me 3 practice problems on this topic, from easy to hard, with worked solutions." },
+];
+
+function TutorContextPanel({
+  attachments,
+  outline,
+  hasChat,
+  onQuickAction,
+}: {
+  attachments: Attachment[];
+  outline: { id: string; text: string; level: number }[];
+  hasChat: boolean;
+  onQuickAction: (prompt: string) => void;
+}) {
+  return (
+    <div className="space-y-4 text-sm">
+      {/* Attachments */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <Paperclip className="size-3" /> Attachments
+          <span className="ml-auto text-muted-foreground/70">{attachments.length}</span>
+        </h3>
+        {attachments.length ? (
+          <ul className="space-y-1.5">
+            {attachments.map((a) => {
+              const isImage = a.type.startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(a.name);
+              return (
+                <li
+                  key={a.path}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted transition"
+                >
+                  <span className="size-7 shrink-0 rounded-md bg-brand-soft text-brand grid place-items-center">
+                    {isImage ? <ImageIcon className="size-3.5" /> : <FileText className="size-3.5" />}
+                  </span>
+                  <span className="text-xs truncate flex-1" title={a.name}>{a.name}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground leading-snug">
+            PDFs and images you attach in this chat will appear here.
+          </p>
+        )}
+      </section>
+
+      {/* Conversation outline */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <MessageSquare className="size-3" /> Outline
+        </h3>
+        {outline.length ? (
+          <ul className="space-y-0.5 border-l border-border/60 pl-3">
+            {outline.map((o) => (
+              <li
+                key={o.id}
+                className={`text-xs leading-snug truncate ${
+                  o.level === 1
+                    ? "font-semibold text-foreground"
+                    : o.level === 2
+                      ? "text-foreground/90"
+                      : "text-muted-foreground pl-2"
+                }`}
+                title={o.text}
+              >
+                {o.text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground leading-snug">
+            Section headings from Raman's answers will show up here so you can jump around long replies.
+          </p>
+        )}
+      </section>
+
+      {/* Raman recommends */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <Sparkles className="size-3 text-amber-500" /> Raman recommends
+        </h3>
+        {hasChat ? (
+          <div className="space-y-1.5">
+            {RECOMMENDATIONS.map((r) => (
+              <button
+                key={r.label}
+                type="button"
+                onClick={() => onQuickAction(r.prompt)}
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-border/60 bg-card hover:bg-muted hover:border-brand/50 hover:-translate-y-0.5 transition text-left text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="text-sm leading-none">{r.icon}</span>
+                <span className="flex-1 truncate">{r.label}</span>
+                <ChevronRight className="size-3 text-muted-foreground" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground leading-snug">
+            Start a conversation and Raman will suggest quizzes, flashcards, and study plans based on what you're learning.
+          </p>
+        )}
+      </section>
+
+      {/* Continue learning */}
+      <section>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+          Continue learning
+        </h3>
+        <div className="grid grid-cols-2 gap-1.5">
+          <Link to="/ai/notes" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <FileText className="size-3.5 text-violet-500" /> Notes
+          </Link>
+          <Link to="/ai/quiz-studio" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <BookOpenCheck className="size-3.5 text-amber-500" /> Quizzes
+          </Link>
+          <Link to="/ai/flashcards-studio" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <Layers className="size-3.5 text-pink-500" /> Flashcards
+          </Link>
+          <Link to="/ai/mind-maps" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+            <Network className="size-3.5 text-emerald-500" /> Mind maps
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
