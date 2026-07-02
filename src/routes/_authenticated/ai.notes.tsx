@@ -557,14 +557,47 @@ function AINotesPage() {
           </button>
 
           {!activeNoteId ? (
-            <GeneratorPanel
-              topic={topic} setTopic={setTopic}
-              format={format} setFormat={setFormat}
-              uploads={uploads} setUploads={setUploads}
-              handleFiles={handleFiles} removeUpload={removeUpload}
-              generating={generating} onGenerate={generate}
-            />
+            <div className="space-y-5">
+              {notes.length === 0 ? (
+                <EmptyState
+                  icon="📝"
+                  title="No notes yet"
+                  subtitle="Generate your first AI Notes — type a topic, upload a PDF or image, and Raman drafts study-ready notes in seconds."
+                />
+              ) : (
+                <ContinueLearningStrip
+                  items={notes
+                    .slice()
+                    .sort((a, b) => (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? ""))
+                    .slice(0, 5)
+                    .map((n) => ({
+                      key: n.id,
+                      icon: "📝",
+                      label: n.title,
+                      sub: `${n.subject ?? "General"} · ${n.reading_time_minutes ?? "—"}m read`,
+                      onClick: () => setActiveNoteId(n.id),
+                    }))}
+                />
+              )}
+              <GeneratorPanel
+                topic={topic} setTopic={setTopic}
+                format={format} setFormat={setFormat}
+                uploads={uploads} setUploads={setUploads}
+                handleFiles={handleFiles} removeUpload={removeUpload}
+                generating={generating} onGenerate={generate}
+              />
+              <RamanRecommends
+                items={[
+                  { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
+                  { key: "flash", icon: "🗂", label: "Generate flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
+                  { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize the topic", to: "/ai/mind-maps" },
+                  { key: "info", icon: "📊", label: "Design an infographic", sub: "One-glance summary", to: "/ai/infographics" },
+                  { key: "tutor", icon: "💬", label: "Ask Raman a question", sub: "Deepen understanding", to: "/ai/nova" },
+                ]}
+              />
+            </div>
           ) : (
+
             <article className="bg-card border border-border rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">
