@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.on_learning_event() FROM PUBLIC, anon, authenticated;
