@@ -451,37 +451,104 @@ function AINotesPage() {
           </div>
           <div className="space-y-0.5 mb-2">
             <FolderRow active={activeFolderId === "all"} onClick={() => setActiveFolderId("all")} icon={Folder} label="All notes" count={notes.length} />
+            <FolderRow active={activeFolderId === "recent"} onClick={() => setActiveFolderId("recent")} icon={Clock} label="Recently used" count={notes.filter((n) => n.last_opened_at).length} />
             <FolderRow active={activeFolderId === "pinned"} onClick={() => setActiveFolderId("pinned")} icon={Pin} label="Pinned" count={notes.filter((n) => n.pinned).length} />
+            <FolderRow active={activeFolderId === "favorites"} onClick={() => setActiveFolderId("favorites")} icon={Star} label="Favorites" count={notes.filter((n) => n.favorited).length} />
             {folders.map((f) => (
               <FolderRow key={f.id} active={activeFolderId === f.id} onClick={() => setActiveFolderId(f.id)} icon={Folder} label={f.name} count={notes.filter((n) => n.folder_id === f.id).length} />
             ))}
           </div>
-          <div className="flex-1 overflow-y-auto -mx-1 px-1 border-t border-border pt-2 space-y-1">
+
+          {/* Filter + sort */}
+          <div className="grid grid-cols-2 gap-1.5 mb-2">
+            <label className="relative">
+              <BookOpen className="absolute left-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground pointer-events-none" />
+              <select
+                value={subjectFilter}
+                onChange={(e) => setSubjectFilter(e.target.value)}
+                className="w-full appearance-none pl-6 pr-2 py-1.5 text-[11px] bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">All subjects</option>
+                {allSubjects.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="relative">
+              <ArrowUpDown className="absolute left-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground pointer-events-none" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortKey)}
+                className="w-full appearance-none pl-6 pr-2 py-1.5 text-[11px] bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="recent">Recently updated</option>
+                <option value="opened">Recently opened</option>
+                <option value="created">Newest first</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="flex-1 overflow-y-auto -mx-1 px-1 border-t border-border pt-2 space-y-1.5">
             {filteredNotes.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-6">No notes yet.</p>
+              <p className="text-xs text-muted-foreground text-center py-6">No notes match your filters.</p>
             ) : filteredNotes.map((n) => (
               <div key={n.id}
                 role="button" tabIndex={0}
                 onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveNoteId(n.id); setSidebarOpen(false); } }}
-                className={`w-full text-left p-2.5 rounded-lg text-xs group transition cursor-pointer ${activeNoteId === n.id ? "bg-brand-soft" : "hover:bg-muted"}`}>
+                className={`w-full text-left p-2.5 rounded-xl text-xs group transition cursor-pointer border ${activeNoteId === n.id ? "bg-brand-soft border-brand/40" : "border-transparent hover:bg-muted hover:border-border"}`}>
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1">
                       {n.pinned && <Pin className="size-3 text-brand shrink-0" />}
+                      {n.favorited && <Star className="size-3 text-amber-500 fill-amber-500 shrink-0" />}
                       <p className="font-semibold truncate">{n.title}</p>
                     </div>
-                    <p className="text-muted-foreground truncate mt-0.5">{(n.content || "").replace(/[#*`>]/g, "").slice(0, 60)}</p>
+                    <div className="flex flex-wrap items-center gap-1 mt-1 text-[10px] text-muted-foreground">
+                      {n.subject && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-brand/10 text-brand font-medium">
+                          <BookOpen className="size-2.5" />{n.subject}
+                        </span>
+                      )}
+                      <span>{new Date(n.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+                      {n.reading_time_minutes && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <Clock className="size-2.5" />{n.reading_time_minutes}m
+                        </span>
+                      )}
+                      {n.ai_model && (
+                        <span className="inline-flex items-center gap-0.5">
+                          <Cpu className="size-2.5" />{String(n.ai_model).replace("gemini-2.5-", "g-")}
+                        </span>
+                      )}
+                    </div>
+                    {n.tags && n.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {n.tags.slice(0, 3).map((t: string) => (
+                          <span key={t} className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">#{t}</span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <button type="button" onClick={(e) => { e.stopPropagation(); deleteNote(n.id); }}
-                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-destructive/10 rounded">
-                    <Trash2 className="size-3 text-destructive" />
-                  </button>
+                  <div className="flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 shrink-0">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); toggleFav(n.id, n.favorited); }} title={n.favorited ? "Unfavorite" : "Favorite"} className="p-1 hover:bg-amber-500/10 rounded">
+                      <Star className={`size-3 ${n.favorited ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}`} />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); editTags(n.id, n.tags ?? []); }} title="Edit tags" className="p-1 hover:bg-brand/10 rounded">
+                      <TagIcon className="size-3 text-muted-foreground" />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); editSubject(n.id, n.subject); }} title="Edit subject" className="p-1 hover:bg-brand/10 rounded">
+                      <BookOpen className="size-3 text-muted-foreground" />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); deleteNote(n.id); }} title="Delete" className="p-1 hover:bg-destructive/10 rounded">
+                      <Trash2 className="size-3 text-destructive" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </aside>
+
 
         {/* Main */}
         <section className="min-w-0">
