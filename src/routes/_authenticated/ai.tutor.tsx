@@ -1,8 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import {
-  Sparkles,
   Send,
   Plus,
   MessageSquare,
@@ -26,6 +25,9 @@ import {
   Network,
   HelpCircle,
   Wand2,
+  Languages,
+  ChevronsDown,
+  ChevronsUp,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -45,6 +47,29 @@ type Msg = {
   content: string;
   created_at: string;
   attachments?: Attachment[] | null;
+};
+
+type PersonalizationContext = {
+  fullName?: string | null;
+  academic?: Record<string, unknown>;
+  preferences?: Record<string, unknown>;
+  stats?: {
+    weakTopics?: unknown;
+    strongTopics?: unknown;
+    recommendedNextTopic?: string | null;
+    preferredLearningStyle?: string | null;
+    subjectMastery?: unknown;
+    quizTrend?: unknown;
+    examReadiness?: number | null;
+    studyConsistency?: number | null;
+  } | null;
+  recentEvents?: {
+    event_type: string;
+    subject: string | null;
+    topic: string | null;
+    score: number | null;
+    accuracy: number | null;
+  }[];
 };
 
 const SUGGESTED = [
@@ -72,6 +97,7 @@ type LevelId = (typeof LEVELS)[number]["id"];
 // Explanation modes — per-answer teaching style.
 const MODES = [
   { id: "simple", label: "Simple", hint: "Explain like I'm new to this." },
+  { id: "summary", label: "1-min summary", hint: "Give a one-minute summary with only the essentials." },
   { id: "detailed", label: "Detailed", hint: "Give a full, thorough explanation." },
   { id: "exam", label: "Exam-oriented", hint: "Answer as a topper would in an exam, with mark-weight cues." },
   { id: "step", label: "Step-by-step", hint: "Break the solution into numbered steps." },
@@ -86,10 +112,97 @@ const FOLLOWUPS: { label: string; prompt: string; icon: typeof HelpCircle }[] = 
   { label: "Practice questions", prompt: "Give me 3 practice questions on this, with solutions hidden below.", icon: ClipboardList },
   { label: "Common mistakes", prompt: "What are the most common mistakes students make on this topic?", icon: HelpCircle },
   { label: "Mini quiz", prompt: "Quiz me with 5 quick MCQs on this. Give me the answers only after I've tried.", icon: Wand2 },
-  { label: "Explain simpler", prompt: "Explain the same idea again, but even simpler with an example.", icon: Sparkles },
+  { label: "Explain simpler", prompt: "Explain the same idea again, but even simpler with an example.", icon: GraduationCap },
 ];
 
-function buildDirective(level: LevelId, mode: ModeId | null): string {
+type ContextActionId =
+  | "notes"
+  | "flashcards"
+  | "practice"
+  | "quiz"
+  | "mindmap"
+  | "diagram"
+  | "pyq"
+  | "translate"
+  | "simplify"
+  | "expand"
+  | "continue";
+
+const CONTEXT_ACTIONS: {
+  id: ContextActionId;
+  label: string;
+  prompt: string;
+  icon: typeof HelpCircle;
+  modeOverride?: ModeId | null;
+  highlight?: boolean;
+}[] = [
+  { id: "notes", label: "Generate notes", icon: BookMarked, highlight: true, prompt: "Convert Raman's previous answer into polished notebook notes with headings, formula callouts, exam tips, common mistakes, a quick recap, and revision checklist." },
+  { id: "flashcards", label: "Flashcards", icon: ClipboardList, prompt: "Create 8 active-recall flashcards from Raman's previous answer. Use a two-column table: Front | Back." },
+  { id: "practice", label: "Practice", icon: ClipboardList, prompt: "Generate 5 practice questions from Raman's previous answer. Include hints first, then answers under a separate heading." },
+  { id: "quiz", label: "Quiz", icon: Wand2, modeOverride: "exam", prompt: "Create a short exam-style quiz from Raman's previous answer with marks, options where useful, and an answer key at the end." },
+  { id: "mindmap", label: "Mind map", icon: Network, prompt: "Create a clear text mind map from Raman's previous answer using nested bullets and short labels." },
+  { id: "diagram", label: "Diagram", icon: Bot, modeOverride: "visual", prompt: "Explain Raman's previous answer with a compact labelled SVG diagram where it helps. Use a fenced svg block and add a short explanation below it." },
+  { id: "pyq", label: "PYQs", icon: HelpCircle, modeOverride: "exam", prompt: "Show previous-year-style questions related to Raman's previous answer. If exact exam/year data is not available, say so and provide realistic PYQ-style practice instead." },
+  { id: "translate", label: "Translate", icon: Languages, prompt: "Translate Raman's previous answer into the student's preferred language. Preserve formulas, tables, and headings." },
+  { id: "simplify", label: "Simplify", icon: ChevronsDown, modeOverride: "simple", prompt: "Make Raman's previous answer easier with simpler words, a real-life example, and one Try This question." },
+  { id: "expand", label: "Expand", icon: ChevronsUp, modeOverride: "detailed", prompt: "Expand Raman's previous answer into a deeper explanation with reasoning, examples, common mistakes, and exam tips." },
+  { id: "continue", label: "Continue", icon: MessageSquare, prompt: "Continue teaching from Raman's previous answer. Add the next logical concept and ask one active-learning question." },
+];
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function compact(value: unknown): string | null {
+  if (value == null) return null;
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (Array.isArray(value)) {
+    const items = value.slice(0, 4).map((item) => {
+      if (typeof item === "string" || typeof item === "number") return String(item);
+      const rec = asRecord(item);
+      return String(rec.topic ?? rec.name ?? rec.subject ?? JSON.stringify(item)).slice(0, 70);
+    }).filter(Boolean);
+    return items.length ? items.join(", ") : null;
+  }
+  const entries = Object.entries(asRecord(value)).slice(0, 4).map(([key, val]) => `${key}: ${compact(val) ?? String(val).slice(0, 40)}`);
+  return entries.length ? entries.join(", ") : null;
+}
+
+function readText(record: Record<string, unknown> | undefined, key: string): string | null {
+  const value = record?.[key];
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function buildPersonalizationDirective(ctx?: PersonalizationContext | null): string {
+  if (!ctx) return "";
+  const bits: string[] = [];
+  if (ctx.fullName) bits.push(`Student name: ${ctx.fullName}`);
+  const academic = ctx.academic ?? {};
+  const preferences = ctx.preferences ?? {};
+  const academicBits = [
+    readText(academic, "class_or_degree"),
+    readText(academic, "course"),
+    readText(academic, "board_or_university"),
+    readText(academic, "exam"),
+  ].filter(Boolean).join(" · ");
+  if (academicBits) bits.push(`Academic context: ${academicBits}`);
+  const language = readText(preferences, "language");
+  const learningStyle = readText(preferences, "learning_style") ?? ctx.stats?.preferredLearningStyle;
+  const goal = readText(preferences, "primary_goal");
+  if (language) bits.push(`Preferred language: ${language}`);
+  if (learningStyle) bits.push(`Learning style: ${learningStyle}`);
+  if (goal) bits.push(`Goal: ${goal}`);
+  const weak = compact(ctx.stats?.weakTopics);
+  const strong = compact(ctx.stats?.strongTopics);
+  if (weak) bits.push(`Weak topics: ${weak}`);
+  if (strong) bits.push(`Strong topics: ${strong}`);
+  if (ctx.stats?.recommendedNextTopic) bits.push(`Recommended next topic: ${ctx.stats.recommendedNextTopic}`);
+  const recent = ctx.recentEvents?.slice(0, 3).map((e) => [e.event_type, e.subject, e.topic].filter(Boolean).join("/"));
+  if (recent?.length) bits.push(`Recent study activity: ${recent.join(", ")}`);
+  return bits.length ? `Learner context: ${bits.join(" | ")}. Use this subtly; do not expose private analytics unless directly relevant.` : "";
+}
+
+function buildDirective(level: LevelId, mode: ModeId | null, ctx?: PersonalizationContext | null): string {
   const bits: string[] = [];
   if (level !== "auto") {
     const l = LEVELS.find((x) => x.id === level)!;
@@ -99,7 +212,14 @@ function buildDirective(level: LevelId, mode: ModeId | null): string {
     const m = MODES.find((x) => x.id === mode)!;
     bits.push(`Mode: ${m.label}. ${m.hint}`);
   }
+  const personalization = buildPersonalizationDirective(ctx);
+  if (personalization) bits.push(personalization);
   return bits.length ? `\n\n---\n${bits.join(" ")}` : "";
+}
+
+function buildContextActionPrompt(action: ContextActionId, source: Msg): string {
+  const config = CONTEXT_ACTIONS.find((x) => x.id === action)!;
+  return `${config.prompt}\n\nUse this previous Raman answer as the source material:\n\n"""\n${source.content.slice(0, 7000)}\n"""`;
 }
 
 function AITutor() {
