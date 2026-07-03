@@ -673,18 +673,38 @@ function AINotesPage() {
                   </div>
                 ) : (
                   <div id="printable-note" className="mx-auto max-w-3xl">
-                    <NotebookPage
-                      title={title}
-                      subject={topic || undefined}
-                      chapter={FORMATS.find((f) => f.id === format)?.label}
-                      updatedAt={notes.find((n) => n.id === activeNoteId)?.updated_at ?? null}
-                      pageNumber={1}
-                    >
-                      <NotebookMarkdown text={content} />
-                    </NotebookPage>
+                    {(() => {
+                      const activeNote = notes.find((n) => n.id === activeNoteId);
+                      const words = (content ?? "").trim().split(/\s+/).filter(Boolean).length;
+                      const reading = Math.max(1, Math.round(words / 200));
+                      const difficulty: "Beginner" | "Intermediate" | "Advanced" =
+                        format === "detailed" || format === "exam" ? "Advanced"
+                        : format === "short" || format === "bullets" ? "Beginner"
+                        : "Intermediate";
+                      const studentName =
+                        (user?.user_metadata?.full_name as string | undefined) ||
+                        user?.email?.split("@")[0];
+                      return (
+                        <NotebookPage
+                          title={title}
+                          subject={activeNote?.subject || topic || undefined}
+                          chapter={FORMATS.find((f) => f.id === format)?.label}
+                          updatedAt={activeNote?.updated_at ?? null}
+                          pageNumber={1}
+                          totalPages={1}
+                          studentName={studentName}
+                          readingMinutes={activeNote?.reading_time_minutes ?? reading}
+                          difficulty={difficulty}
+                          showCover
+                        >
+                          <NotebookMarkdown text={content} />
+                        </NotebookPage>
+                      );
+                    })()}
                     {/* Hidden mirror for PDF export path which reads MarkdownView styling */}
                     <div className="hidden print:hidden"><MarkdownView text={content} /></div>
                   </div>
+
                 )}
               </div>
             </article>
