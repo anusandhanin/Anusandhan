@@ -50,10 +50,12 @@ export function FlashcardsAnalytics({ onExit }: { onExit: () => void }) {
 
     // Current retention for each reviewed card
     const retentions = reviews.map((r: any) => {
-      if (r.retention != null && r.last_reviewed_at) {
-        const daysSince = (now - +new Date(r.last_reviewed_at)) / 86400000;
-        const s = Number(r.stability) || 1;
-        return estimateRetention(daysSince, s);
+      if (r.last_reviewed_at) {
+        return estimateRetention({
+          last_reviewed_at: r.last_reviewed_at,
+          stability: Number(r.stability) || Number(r.interval_days) || 1,
+          interval_days: Number(r.interval_days) || 1,
+        });
       }
       return Number(r.retention) || 0.9;
     });
@@ -69,9 +71,10 @@ export function FlashcardsAnalytics({ onExit }: { onExit: () => void }) {
       const deckId = deckByCard.get(r.card_id);
       const subject = (deckById.get(deckId) as any)?.subject || "General";
       const cur = bySubject.get(subject) ?? { total: 0, ret: 0, correct: 0, reviews: 0 };
-      const daysSince = r.last_reviewed_at ? (now - +new Date(r.last_reviewed_at)) / 86400000 : 0;
-      const s = Number(r.stability) || 1;
-      cur.ret += r.retention != null && r.last_reviewed_at ? estimateRetention(daysSince, s) : (Number(r.retention) || 0.9);
+      const ret = r.last_reviewed_at
+        ? estimateRetention({ last_reviewed_at: r.last_reviewed_at, stability: Number(r.stability) || Number(r.interval_days) || 1 })
+        : (Number(r.retention) || 0.9);
+      cur.ret += ret;
       cur.total += 1;
       cur.correct += r.correct_count || 0;
       cur.reviews += (r.correct_count || 0) + (r.incorrect_count || 0);
