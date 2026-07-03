@@ -742,7 +742,7 @@ function AITutor() {
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
             </button>
             <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white">
-              <Sparkles className="size-4" />
+              <GraduationCap className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="font-heading font-bold text-sm sm:text-base">Raman · AI Tutor</h1>
@@ -813,11 +813,26 @@ function AITutor() {
                     onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
                     onQuickReply={(prompt) => submit({ prompt })}
                     onSaveToNotebook={() => saveToNotebook.mutate(m)}
-                    onSendToTool={(kind) => sendToTool(kind, m)}
+                    onContextAction={(action) => runContextAction(action, m)}
                     savingToNotebook={saveToNotebook.isPending}
+                    actionDisabled={send.isPending || regenerate.isPending}
                   />
                 ))}
-                {send.isPending && <TypingIndicator />}
+                {streamingReply?.content ? (
+                  <MessageRow
+                    key={streamingReply.id}
+                    m={{ id: streamingReply.id, role: "assistant", content: streamingReply.content, created_at: new Date().toISOString() }}
+                    copied={false}
+                    onCopy={() => navigator.clipboard.writeText(streamingReply.content)}
+                    onRegenerate={() => undefined}
+                    onQuickReply={() => undefined}
+                    onSaveToNotebook={() => undefined}
+                    onContextAction={() => undefined}
+                    savingToNotebook={false}
+                    actionDisabled
+                    isStreaming
+                  />
+                ) : send.isPending || regenerate.isPending ? <TypingIndicator /> : null}
               </div>
             )}
           </div>
