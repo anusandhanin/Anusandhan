@@ -162,9 +162,9 @@ export function SearchPanel({
   const rerank = useCallback((rows: SearchHit[]): SearchHit[] => {
     // Preserve strong server ranking, only tie-break within 2% similarity.
     const currentChapter = docIndex?.sections?.find(
-      (s) => s.page_start != null && s.page_start <= currentPage &&
+      (s) => s.level === 1 && s.page_start != null && s.page_start <= currentPage &&
         (s.page_end == null || s.page_end >= currentPage),
-    )?.chapter_title;
+    )?.title;
     return [...rows]
       .map((r, i) => {
         let bonus = 0;
