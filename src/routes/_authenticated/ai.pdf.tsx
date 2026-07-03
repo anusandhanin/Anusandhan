@@ -1030,6 +1030,15 @@ function PdfTeacher() {
           onDismiss={() => { setSelection(null); window.getSelection()?.removeAllRanges(); }}
         />
       )}
+      <SearchPanel
+        open={showSearch}
+        onClose={() => setShowSearch(false)}
+        documentId={documentId}
+        docIndex={docIndex}
+        indexingReady={chunkIndexReady && !chunkIndexing}
+        currentPage={page}
+        onJumpToPage={(p) => { gotoPage(p); setMobileTab("read"); }}
+      />
     </AppShell>
   );
 }
