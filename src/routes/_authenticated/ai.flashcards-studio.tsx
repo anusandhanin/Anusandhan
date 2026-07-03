@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
+import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
 // ---------------- Types ----------------
 type CardType = "definition" | "qa" | "fill" | "formula" | "image" | "tf" | "oneword";
 type SourceType = "topic" | "notes" | "pdf" | "image" | "quiz";
-type View = "library" | "create" | "study" | "stats";
+type View = "library" | "create" | "study" | "stats" | "session";
 
 const CARD_TYPES: { id: CardType; label: string; icon: any; desc: string }[] = [
   { id: "definition", label: "Definition", icon: BookOpen, desc: "Term → meaning" },
