@@ -66,6 +66,14 @@ const BodySchema = z.discriminatedUnion("kind", [
     ]),
     context: z.string().min(1).max(20_000),
   }),
+  z.object({
+    kind: z.literal("ramanCard"),
+    action: z.enum(["explain", "why", "example", "simplify", "translate", "mnemonic"]),
+    front: z.string().min(1).max(2_000),
+    back: z.string().min(1).max(4_000),
+    subject: z.string().max(120).optional(),
+    language: z.string().max(40).optional(),
+  }),
 ]);
 
 const QuizSchema = {
