@@ -1188,6 +1188,17 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
           </button>
         </div>
 
+        {/* Source + Raman actions (visible once flipped) */}
+        {flipped && (
+          <div className="mb-4 space-y-3 motion-safe:animate-fade-in">
+            <div className="flex items-center gap-2 flex-wrap">
+              <SourceBadge card={card} compact />
+            </div>
+            <RamanCardActions card={{ front: card.front, back: card.back, subject: (deck as any)?.subject ?? null }} />
+          </div>
+        )}
+
+
         {/* rating */}
         {flipped && (() => {
           const prior: any = reviews.find((r: any) => r.card_id === card.id);
