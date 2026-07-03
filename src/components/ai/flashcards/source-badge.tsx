@@ -3,7 +3,7 @@ import { FileText, FileType2, FileQuestion, Sparkles, Pencil, Brain, ArrowUpRigh
 export type FlashcardSource = {
   source_type?: string | null;
   source_id?: string | null;
-  source_ref?: Record<string, any> | null;
+  source_ref?: unknown;
 };
 
 type Meta = { label: string; icon: any; tone: string; href?: string | null };
