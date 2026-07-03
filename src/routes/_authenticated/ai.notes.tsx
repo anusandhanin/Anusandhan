@@ -666,13 +666,25 @@ function AINotesPage() {
                 </div>
               </header>
 
-              <div className="p-5 sm:p-8 print:p-0">
+              <div className="p-4 sm:p-6 lg:p-8 print:p-0 bg-gradient-to-b from-muted/30 to-transparent">
                 {generating ? (
                   <div className="flex items-center gap-3 text-muted-foreground py-12 justify-center">
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
                   </div>
                 ) : (
-                  <div id="printable-note"><MarkdownView text={content} /></div>
+                  <div id="printable-note" className="mx-auto max-w-3xl">
+                    <NotebookPage
+                      title={title}
+                      subject={topic || undefined}
+                      chapter={FORMATS.find((f) => f.id === format)?.label}
+                      updatedAt={notes.find((n) => n.id === activeNoteId)?.updated_at ?? null}
+                      pageNumber={1}
+                    >
+                      <NotebookMarkdown text={content} />
+                    </NotebookPage>
+                    {/* Hidden mirror for PDF export path which reads MarkdownView styling */}
+                    <div className="hidden print:hidden"><MarkdownView text={content} /></div>
+                  </div>
                 )}
               </div>
             </article>
