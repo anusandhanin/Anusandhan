@@ -236,36 +236,56 @@ function PdfTeacher() {
     if (!pdf) return;
     const container = readerWrapRef.current;
     if (!container) return;
+    let rafId = 0;
     function pickup() {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) { setSelection(null); return; }
       const text = sel.toString().trim();
       if (text.length < 2) { setSelection(null); return; }
       const range = sel.getRangeAt(0);
-      // Only capture selections that start inside the reader panel.
       const anchor = range.commonAncestorContainer;
       const node: Node | null = anchor.nodeType === 1 ? (anchor as Element) : anchor.parentElement;
       if (!node || !container!.contains(node)) { setSelection(null); return; }
       const rect = range.getBoundingClientRect();
       if (rect.width < 2 && rect.height < 2) { setSelection(null); return; }
-      setSelection({ text, rect });
+      setSelection({ text, rect, range: range.cloneRange() });
     }
     function onMouseUp() { setTimeout(pickup, 0); }
     function onKeyUp(e: KeyboardEvent) {
       if (e.shiftKey || e.key.startsWith("Arrow")) setTimeout(pickup, 0);
     }
-    function onScroll() { setSelection(null); }
+    // Polish: keep the toolbar attached to the passage as the user scrolls
+    // instead of nuking it. rAF-throttled to stay at 60fps.
+    function onScroll() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        setSelection((prev) => {
+          if (!prev) return prev;
+          const r = prev.range.getBoundingClientRect();
+          if (r.width < 2 && r.height < 2) return null; // scrolled entirely off-screen / range died
+          if (r.top === prev.rect.top && r.left === prev.rect.left) return prev;
+          return { ...prev, rect: r };
+        });
+      });
+    }
     container.addEventListener("mouseup", onMouseUp);
     container.addEventListener("keyup", onKeyUp);
     container.addEventListener("touchend", onMouseUp);
     container.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       container.removeEventListener("mouseup", onMouseUp);
       container.removeEventListener("keyup", onKeyUp);
       container.removeEventListener("touchend", onMouseUp);
       container.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [pdf]);
+
 
 
   const handleFile = useCallback(async (file: File) => {
