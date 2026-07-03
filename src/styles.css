@@ -1000,3 +1000,25 @@
   .notebook-page__footer { margin-top: 1.5rem; font-size: 10.5px; }
 }
 
+/* Chat-scoped notebook prose: tighter rhythm, no paper texture. */
+.notebook-prose--chat {
+  font-family: var(--paper-sans);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.notebook-prose--chat > * + * { margin-top: 0.7rem; }
+.notebook-prose--chat h1 { font-size: 1.25rem; margin-top: 1rem; }
+.notebook-prose--chat h2 { font-size: 1.12rem; margin-top: 1rem; padding-bottom: 0.25rem; }
+.notebook-prose--chat h3 { font-size: 1rem; margin-top: 0.85rem; }
+.notebook-prose--chat h4 { font-size: 0.95rem; margin-top: 0.75rem; }
+.notebook-prose--chat .notebook-callout { margin: 0.75rem 0; padding: 0.7rem 0.85rem 0.7rem 2.85rem; }
+.notebook-prose--chat .notebook-callout__icon { width: 1.55rem; height: 1.55rem; top: 0.65rem; left: 0.55rem; }
+.notebook-prose--chat .notebook-diagram { margin: 0.85rem 0; padding: 0.65rem 0.75rem; }
+.notebook-prose--chat pre { font-size: 0.85em; padding: 0.75rem 0.9rem; }
+.notebook-prose--chat table { font-size: 0.88em; }
+
+/* Hide scrollbar on horizontal chip strips. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+
