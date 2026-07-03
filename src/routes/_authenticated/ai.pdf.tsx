@@ -381,6 +381,9 @@ function PdfTeacher() {
     setDocumentId(null);
     setRecentPages([]);
     setShowToc(false);
+    setShowSearch(false);
+    setChunkIndexReady(false);
+    setChunkIndexing(false);
     setSelection(null);
     setMarks([]);
   };
