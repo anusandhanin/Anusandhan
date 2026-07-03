@@ -1484,6 +1484,53 @@ export type Database = {
           },
         ]
       }
+      pdf_selection_marks: {
+        Row: {
+          chapter_title: string | null
+          color: string | null
+          created_at: string
+          document_id: string
+          id: string
+          kind: string
+          note: string | null
+          page: number
+          selected_text: string
+          user_id: string
+        }
+        Insert: {
+          chapter_title?: string | null
+          color?: string | null
+          created_at?: string
+          document_id: string
+          id?: string
+          kind: string
+          note?: string | null
+          page: number
+          selected_text: string
+          user_id: string
+        }
+        Update: {
+          chapter_title?: string | null
+          color?: string | null
+          created_at?: string
+          document_id?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          page?: number
+          selected_text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdf_selection_marks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
