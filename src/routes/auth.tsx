@@ -1,10 +1,23 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { GraduationCap, Loader2 } from "lucide-react";
+import { GraduationCap, Loader2, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/auth";
+
+function friendlyAuthError(raw: string | undefined): string {
+  const m = (raw ?? "").toLowerCase();
+  if (!m) return "Something went wrong. Please try again.";
+  if (m.includes("invalid login") || m.includes("invalid credentials")) return "Email or password is incorrect.";
+  if (m.includes("email not confirmed")) return "Please confirm your email — check your inbox for the link.";
+  if (m.includes("already registered") || m.includes("user already")) return "An account with this email already exists. Try signing in instead.";
+  if (m.includes("password") && m.includes("6")) return "Password must be at least 6 characters.";
+  if (m.includes("rate") && m.includes("limit")) return "Too many attempts. Please wait a moment and try again.";
+  if (m.includes("network") || m.includes("failed to fetch")) return "Network hiccup — check your connection and retry.";
+  return raw ?? "Something went wrong.";
+}
+
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -21,7 +34,9 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -51,7 +66,8 @@ function AuthPage() {
         navigate({ to: "/dashboard" });
       }
     } catch (err: any) {
-      toast.error(err.message ?? "Authentication failed");
+      toast.error(friendlyAuthError(err?.message));
+
     } finally {
       setLoading(false);
     }
@@ -61,8 +77,9 @@ function AuthPage() {
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) {
-      toast.error(result.error.message ?? "Google sign-in failed");
+      toast.error(friendlyAuthError(result.error.message));
       setLoading(false);
+
       return;
     }
     if (result.redirected) return;
@@ -119,11 +136,24 @@ function AuthPage() {
               placeholder="you@email.com"
               className="w-full px-4 py-3 bg-background border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
             />
-            <input
-              type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password (min 6 chars)"
-              className="w-full px-4 py-3 bg-background border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password (min 6 chars)"
+                aria-label="Password"
+                className="w-full px-4 py-3 pr-12 bg-background border border-input rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-r-xl"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+
             <button
               type="submit" disabled={loading}
               className="w-full py-3 bg-brand text-brand-foreground font-semibold rounded-xl shadow-brand hover:scale-[1.01] transition disabled:opacity-50 flex items-center justify-center gap-2"
