@@ -970,6 +970,35 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
           </div>
         </header>
 
+        {/* smart categories */}
+        <div className="mb-4 -mx-1 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {([
+            ["all",       "All",                "🎯", rawCards.length],
+            ["critical",  CATEGORY_META.critical.label,  CATEGORY_META.critical.icon,  categoryCounts.critical],
+            ["high_risk", CATEGORY_META.high_risk.label, CATEGORY_META.high_risk.icon, categoryCounts.high_risk],
+            ["due",       CATEGORY_META.due.label,       CATEGORY_META.due.icon,       categoryCounts.due],
+            ["recent",    CATEGORY_META.recent.label,    CATEGORY_META.recent.icon,    categoryCounts.recent],
+            ["mastered",  CATEGORY_META.mastered.label,  CATEGORY_META.mastered.icon,  categoryCounts.mastered],
+            ["new",       CATEGORY_META.new.label,       CATEGORY_META.new.icon,       categoryCounts.new],
+          ] as const).map(([key, label, icon, count]) => {
+            const active = categoryFilter === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setCategoryFilter(key as SmartCategory | "all")}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-full border text-xs font-semibold transition ${
+                  active ? "bg-brand text-white border-brand" : "bg-card border-border hover:bg-muted"
+                }`}
+              >
+                <span>{icon}</span>
+                <span>{label}</span>
+                <span className={`text-[10px] px-1.5 rounded-full ${active ? "bg-white/20" : "bg-muted text-muted-foreground"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+
         {/* progress */}
         <div className="mb-4">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
