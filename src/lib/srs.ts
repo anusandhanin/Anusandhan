@@ -7,6 +7,8 @@ export interface SrsState {
   ease: number;          // ease factor (min 1.3)
   interval_days: number; // current interval in days
   repetitions: number;   // consecutive successful reviews
+  stability?: number;    // FSRS-lite: durability in days (memory half-life)
+  difficulty?: number;   // FSRS-lite: 1 (easy) .. 10 (hard)
 }
 
 export interface SrsResult extends SrsState {
@@ -14,6 +16,9 @@ export interface SrsResult extends SrsState {
   level: "learning" | "reviewing" | "mastered";
   status: "again" | "hard" | "good" | "easy";
   correct: 0 | 1;
+  stability: number;
+  difficulty: number;
+  retention: number;      // predicted retention right before this review
 }
 
 const DAY_MS = 86_400_000;
