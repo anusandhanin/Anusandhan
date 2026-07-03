@@ -1,8 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import {
-  Sparkles,
   Send,
   Plus,
   MessageSquare,
@@ -26,6 +25,9 @@ import {
   Network,
   HelpCircle,
   Wand2,
+  Languages,
+  ChevronsDown,
+  ChevronsUp,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -45,6 +47,29 @@ type Msg = {
   content: string;
   created_at: string;
   attachments?: Attachment[] | null;
+};
+
+type PersonalizationContext = {
+  fullName?: string | null;
+  academic?: Record<string, unknown>;
+  preferences?: Record<string, unknown>;
+  stats?: {
+    weakTopics?: unknown;
+    strongTopics?: unknown;
+    recommendedNextTopic?: string | null;
+    preferredLearningStyle?: string | null;
+    subjectMastery?: unknown;
+    quizTrend?: unknown;
+    examReadiness?: number | null;
+    studyConsistency?: number | null;
+  } | null;
+  recentEvents?: {
+    event_type: string;
+    subject: string | null;
+    topic: string | null;
+    score: number | null;
+    accuracy: number | null;
+  }[];
 };
 
 const SUGGESTED = [
@@ -72,6 +97,7 @@ type LevelId = (typeof LEVELS)[number]["id"];
 // Explanation modes — per-answer teaching style.
 const MODES = [
   { id: "simple", label: "Simple", hint: "Explain like I'm new to this." },
+  { id: "summary", label: "1-min summary", hint: "Give a one-minute summary with only the essentials." },
   { id: "detailed", label: "Detailed", hint: "Give a full, thorough explanation." },
   { id: "exam", label: "Exam-oriented", hint: "Answer as a topper would in an exam, with mark-weight cues." },
   { id: "step", label: "Step-by-step", hint: "Break the solution into numbered steps." },
@@ -86,10 +112,97 @@ const FOLLOWUPS: { label: string; prompt: string; icon: typeof HelpCircle }[] = 
   { label: "Practice questions", prompt: "Give me 3 practice questions on this, with solutions hidden below.", icon: ClipboardList },
   { label: "Common mistakes", prompt: "What are the most common mistakes students make on this topic?", icon: HelpCircle },
   { label: "Mini quiz", prompt: "Quiz me with 5 quick MCQs on this. Give me the answers only after I've tried.", icon: Wand2 },
-  { label: "Explain simpler", prompt: "Explain the same idea again, but even simpler with an example.", icon: Sparkles },
+  { label: "Explain simpler", prompt: "Explain the same idea again, but even simpler with an example.", icon: GraduationCap },
 ];
 
-function buildDirective(level: LevelId, mode: ModeId | null): string {
+type ContextActionId =
+  | "notes"
+  | "flashcards"
+  | "practice"
+  | "quiz"
+  | "mindmap"
+  | "diagram"
+  | "pyq"
+  | "translate"
+  | "simplify"
+  | "expand"
+  | "continue";
+
+const CONTEXT_ACTIONS: {
+  id: ContextActionId;
+  label: string;
+  prompt: string;
+  icon: typeof HelpCircle;
+  modeOverride?: ModeId | null;
+  highlight?: boolean;
+}[] = [
+  { id: "notes", label: "Generate notes", icon: BookMarked, highlight: true, prompt: "Convert Raman's previous answer into polished notebook notes with headings, formula callouts, exam tips, common mistakes, a quick recap, and revision checklist." },
+  { id: "flashcards", label: "Flashcards", icon: ClipboardList, prompt: "Create 8 active-recall flashcards from Raman's previous answer. Use a two-column table: Front | Back." },
+  { id: "practice", label: "Practice", icon: ClipboardList, prompt: "Generate 5 practice questions from Raman's previous answer. Include hints first, then answers under a separate heading." },
+  { id: "quiz", label: "Quiz", icon: Wand2, modeOverride: "exam", prompt: "Create a short exam-style quiz from Raman's previous answer with marks, options where useful, and an answer key at the end." },
+  { id: "mindmap", label: "Mind map", icon: Network, prompt: "Create a clear text mind map from Raman's previous answer using nested bullets and short labels." },
+  { id: "diagram", label: "Diagram", icon: Bot, modeOverride: "visual", prompt: "Explain Raman's previous answer with a compact labelled SVG diagram where it helps. Use a fenced svg block and add a short explanation below it." },
+  { id: "pyq", label: "PYQs", icon: HelpCircle, modeOverride: "exam", prompt: "Show previous-year-style questions related to Raman's previous answer. If exact exam/year data is not available, say so and provide realistic PYQ-style practice instead." },
+  { id: "translate", label: "Translate", icon: Languages, prompt: "Translate Raman's previous answer into the student's preferred language. Preserve formulas, tables, and headings." },
+  { id: "simplify", label: "Simplify", icon: ChevronsDown, modeOverride: "simple", prompt: "Make Raman's previous answer easier with simpler words, a real-life example, and one Try This question." },
+  { id: "expand", label: "Expand", icon: ChevronsUp, modeOverride: "detailed", prompt: "Expand Raman's previous answer into a deeper explanation with reasoning, examples, common mistakes, and exam tips." },
+  { id: "continue", label: "Continue", icon: MessageSquare, prompt: "Continue teaching from Raman's previous answer. Add the next logical concept and ask one active-learning question." },
+];
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function compact(value: unknown): string | null {
+  if (value == null) return null;
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (Array.isArray(value)) {
+    const items = value.slice(0, 4).map((item) => {
+      if (typeof item === "string" || typeof item === "number") return String(item);
+      const rec = asRecord(item);
+      return String(rec.topic ?? rec.name ?? rec.subject ?? JSON.stringify(item)).slice(0, 70);
+    }).filter(Boolean);
+    return items.length ? items.join(", ") : null;
+  }
+  const entries = Object.entries(asRecord(value)).slice(0, 4).map(([key, val]) => `${key}: ${compact(val) ?? String(val).slice(0, 40)}`);
+  return entries.length ? entries.join(", ") : null;
+}
+
+function readText(record: Record<string, unknown> | undefined, key: string): string | null {
+  const value = record?.[key];
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function buildPersonalizationDirective(ctx?: PersonalizationContext | null): string {
+  if (!ctx) return "";
+  const bits: string[] = [];
+  if (ctx.fullName) bits.push(`Student name: ${ctx.fullName}`);
+  const academic = ctx.academic ?? {};
+  const preferences = ctx.preferences ?? {};
+  const academicBits = [
+    readText(academic, "class_or_degree"),
+    readText(academic, "course"),
+    readText(academic, "board_or_university"),
+    readText(academic, "exam"),
+  ].filter(Boolean).join(" · ");
+  if (academicBits) bits.push(`Academic context: ${academicBits}`);
+  const language = readText(preferences, "language");
+  const learningStyle = readText(preferences, "learning_style") ?? ctx.stats?.preferredLearningStyle;
+  const goal = readText(preferences, "primary_goal");
+  if (language) bits.push(`Preferred language: ${language}`);
+  if (learningStyle) bits.push(`Learning style: ${learningStyle}`);
+  if (goal) bits.push(`Goal: ${goal}`);
+  const weak = compact(ctx.stats?.weakTopics);
+  const strong = compact(ctx.stats?.strongTopics);
+  if (weak) bits.push(`Weak topics: ${weak}`);
+  if (strong) bits.push(`Strong topics: ${strong}`);
+  if (ctx.stats?.recommendedNextTopic) bits.push(`Recommended next topic: ${ctx.stats.recommendedNextTopic}`);
+  const recent = ctx.recentEvents?.slice(0, 3).map((e) => [e.event_type, e.subject, e.topic].filter(Boolean).join("/"));
+  if (recent?.length) bits.push(`Recent study activity: ${recent.join(", ")}`);
+  return bits.length ? `Learner context: ${bits.join(" | ")}. Use this subtly; do not expose private analytics unless directly relevant.` : "";
+}
+
+function buildDirective(level: LevelId, mode: ModeId | null, ctx?: PersonalizationContext | null): string {
   const bits: string[] = [];
   if (level !== "auto") {
     const l = LEVELS.find((x) => x.id === level)!;
@@ -99,16 +212,23 @@ function buildDirective(level: LevelId, mode: ModeId | null): string {
     const m = MODES.find((x) => x.id === mode)!;
     bits.push(`Mode: ${m.label}. ${m.hint}`);
   }
+  const personalization = buildPersonalizationDirective(ctx);
+  if (personalization) bits.push(personalization);
   return bits.length ? `\n\n---\n${bits.join(" ")}` : "";
+}
+
+function buildContextActionPrompt(action: ContextActionId, source: Msg): string {
+  const config = CONTEXT_ACTIONS.find((x) => x.id === action)!;
+  return `${config.prompt}\n\nUse this previous Raman answer as the source material:\n\n"""\n${source.content.slice(0, 7000)}\n"""`;
 }
 
 function AITutor() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [pendingFiles, setPendingFiles] = useState<Attachment[]>([]);
+  const [streamingReply, setStreamingReply] = useState<{ id: string; content: string } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [level, setLevel] = useState<LevelId>("auto");
@@ -151,9 +271,49 @@ function AITutor() {
     },
   });
 
+  const { data: learnerContext } = useQuery({
+    queryKey: ["raman-learner-context", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<PersonalizationContext> => {
+      const [profileRes, statsRes, eventsRes] = await Promise.all([
+        supabase.from("profiles").select("full_name, learner_profile").eq("id", user!.id).maybeSingle(),
+        supabase
+          .from("learner_stats")
+          .select("weak_topics, strong_topics, subject_mastery, preferred_learning_style, recommended_next_topic, quiz_performance_trend, exam_readiness, study_consistency")
+          .eq("user_id", user!.id)
+          .maybeSingle(),
+        supabase
+          .from("learning_events")
+          .select("event_type, subject, topic, score, accuracy")
+          .eq("user_id", user!.id)
+          .order("occurred_at", { ascending: false })
+          .limit(6),
+      ]);
+      const learnerProfile = asRecord(profileRes.data?.learner_profile);
+      return {
+        fullName: profileRes.data?.full_name ?? null,
+        academic: asRecord(learnerProfile.academic),
+        preferences: asRecord(learnerProfile.preferences),
+        stats: statsRes.data
+          ? {
+              weakTopics: statsRes.data.weak_topics,
+              strongTopics: statsRes.data.strong_topics,
+              recommendedNextTopic: statsRes.data.recommended_next_topic,
+              preferredLearningStyle: statsRes.data.preferred_learning_style,
+              subjectMastery: statsRes.data.subject_mastery,
+              quizTrend: statsRes.data.quiz_performance_trend,
+              examReadiness: statsRes.data.exam_readiness,
+              studyConsistency: statsRes.data.study_consistency,
+            }
+          : null,
+        recentEvents: eventsRes.data ?? [],
+      };
+    },
+  });
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  }, [messages, streamingReply?.content]);
 
   useEffect(() => {
     const ta = textareaRef.current;
@@ -165,6 +325,12 @@ function AITutor() {
   useEffect(() => {
     textareaRef.current?.focus();
   }, [activeId]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches) {
+      setSidebarOpen(false);
+    }
+  }, []);
 
   const newSession = useMutation({
     mutationFn: async () => {
@@ -195,13 +361,14 @@ function AITutor() {
   const runAIStream = async (
     history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
     modeOverride?: ModeId | null,
+    onProgress?: (text: string) => void,
   ): Promise<string | null> => {
     const { streamChat } = await import("@/lib/ai-client");
     let acc = "";
     const errBox: { current: { code: string; message: string } | null } = { current: null };
     // Prepend adaptive directive to the last user turn so Raman honours level + mode.
     const activeMode = modeOverride === undefined ? mode : modeOverride;
-    const directive = buildDirective(level, activeMode);
+    const directive = buildDirective(level, activeMode, learnerContext);
     const outbound = directive
       ? history.map((m, i) =>
           i === history.length - 1 && m.role === "user"
@@ -227,6 +394,7 @@ function AITutor() {
       {
         onDelta: (t) => {
           acc += t;
+          onProgress?.(acc);
         },
         onError: (e) => {
           errBox.current = e;
@@ -252,21 +420,24 @@ function AITutor() {
     }) => {
       let sid = activeId;
       if (!sid) {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("ai_tutor_sessions")
           .insert({ user_id: user!.id, title: content.slice(0, 40) || "New chat" })
           .select()
           .single();
+        if (error) throw error;
         sid = data!.id;
         setActiveId(sid);
       }
-      await supabase.from("ai_tutor_messages").insert({
+      const { data: userMessage, error: userMessageError } = await supabase.from("ai_tutor_messages").insert({
         session_id: sid!,
         user_id: user!.id,
         role: "user",
         content,
         attachments: attachments as never,
-      });
+      }).select().single();
+      if (userMessageError) throw userMessageError;
+      qc.setQueryData<Msg[]>(["tutor-messages", sid], (old = []) => [...old, userMessage as Msg]);
       const history = [
         ...messages.map((m) => ({
           role: m.role as "user" | "assistant",
@@ -275,25 +446,35 @@ function AITutor() {
         })),
         { role: "user" as const, content, attachments },
       ];
-      const reply = await runAIStream(history, modeOverride);
+      const streamId = `stream-${crypto.randomUUID()}`;
+      setStreamingReply({ id: streamId, content: "" });
+      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
       if (reply) {
-        await supabase.from("ai_tutor_messages").insert({
+        const { error } = await supabase.from("ai_tutor_messages").insert({
           session_id: sid!,
           user_id: user!.id,
           role: "assistant",
           content: reply,
         });
+        if (error) throw error;
       }
       await supabase
         .from("ai_tutor_sessions")
         .update({ updated_at: new Date().toISOString() })
         .eq("id", sid!);
+      return sid;
     },
-    onSuccess: () => {
+    onSuccess: (sid) => {
       setDraft("");
       setPendingFiles([]);
-      qc.invalidateQueries({ queryKey: ["tutor-messages", activeId] });
+      setStreamingReply(null);
+      qc.invalidateQueries({ queryKey: ["tutor-messages", sid] });
       qc.invalidateQueries({ queryKey: ["tutor-sessions"] });
+      setTimeout(() => textareaRef.current?.focus(), 40);
+    },
+    onError: (e: Error) => {
+      setStreamingReply(null);
+      toast.error(e.message || "Raman couldn't respond. Please try again.");
     },
   });
 
@@ -305,18 +486,32 @@ function AITutor() {
         content: m.content,
         attachments: (m.attachments ?? undefined) as Attachment[] | undefined,
       }));
-      const reply = await runAIStream(history, modeOverride);
-      await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
+      const streamId = `regen-${msg.id}`;
+      setStreamingReply({ id: streamId, content: "" });
+      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
+      if (!reply) return activeId;
+      const { error: deleteError } = await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
+      if (deleteError) throw deleteError;
       if (reply) {
-        await supabase.from("ai_tutor_messages").insert({
+        const { error } = await supabase.from("ai_tutor_messages").insert({
           session_id: activeId!,
           user_id: user!.id,
           role: "assistant",
           content: reply,
         });
+        if (error) throw error;
       }
+      return activeId;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tutor-messages", activeId] }),
+    onSuccess: (sid) => {
+      setStreamingReply(null);
+      qc.invalidateQueries({ queryKey: ["tutor-messages", sid] });
+      setTimeout(() => textareaRef.current?.focus(), 40);
+    },
+    onError: (e: Error) => {
+      setStreamingReply(null);
+      toast.error(e.message || "Could not regenerate Raman's answer.");
+    },
   });
 
   const saveToNotebook = useMutation({
@@ -382,25 +577,9 @@ function AITutor() {
     [draft, pendingFiles, send],
   );
 
-  // Notebook integration — jump to a target AI tool with the topic pre-seeded.
-  const sendToTool = (
-    kind: "flashcards" | "quiz" | "mindmap",
-    m: Msg,
-  ) => {
-    const topic = m.content
-      .split("\n")
-      .find((l) => l.trim())
-      ?.replace(/^#+\s*/, "")
-      .slice(0, 120) ?? "";
-    try {
-      sessionStorage.setItem("raman:seed", JSON.stringify({ topic, content: m.content, kind }));
-    } catch { /* ignore */ }
-    const routes = {
-      flashcards: "/ai/smart-flashcards",
-      quiz: "/ai/quiz-studio",
-      mindmap: "/ai/mind-maps",
-    } as const;
-    navigate({ to: routes[kind] });
+  const runContextAction = (action: ContextActionId, m: Msg) => {
+    const config = CONTEXT_ACTIONS.find((x) => x.id === action)!;
+    submit({ prompt: buildContextActionPrompt(action, m), modeOverride: config.modeOverride });
   };
 
   const grouped = useMemo(() => {
@@ -471,8 +650,9 @@ function AITutor() {
     <AppShell>
       <div className="flex h-[calc(100vh-7rem)] gap-3">
         {/* Sidebar */}
+        {sidebarOpen && <button type="button" aria-label="Close chat history" className="fixed inset-0 z-20 bg-background/55 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />}
         <aside
-          className={`${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
+          className={`${sidebarOpen ? "fixed left-3 top-3 bottom-3 z-30 w-72 lg:static lg:z-auto" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
         >
           <div className="h-full bg-card border border-border rounded-3xl p-3 flex flex-col min-h-0 w-72">
             <button
@@ -569,7 +749,7 @@ function AITutor() {
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
             </button>
             <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white">
-              <Sparkles className="size-4" />
+              <GraduationCap className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="font-heading font-bold text-sm sm:text-base">Raman · AI Tutor</h1>
@@ -640,11 +820,26 @@ function AITutor() {
                     onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
                     onQuickReply={(prompt) => submit({ prompt })}
                     onSaveToNotebook={() => saveToNotebook.mutate(m)}
-                    onSendToTool={(kind) => sendToTool(kind, m)}
+                    onContextAction={(action) => runContextAction(action, m)}
                     savingToNotebook={saveToNotebook.isPending}
+                    actionDisabled={send.isPending || regenerate.isPending}
                   />
                 ))}
-                {send.isPending && <TypingIndicator />}
+                {streamingReply?.content ? (
+                  <MessageRow
+                    key={streamingReply.id}
+                    m={{ id: streamingReply.id, role: "assistant", content: streamingReply.content, created_at: new Date().toISOString() }}
+                    copied={false}
+                    onCopy={() => navigator.clipboard.writeText(streamingReply.content)}
+                    onRegenerate={() => undefined}
+                    onQuickReply={() => undefined}
+                    onSaveToNotebook={() => undefined}
+                    onContextAction={() => undefined}
+                    savingToNotebook={false}
+                    actionDisabled
+                    isStreaming
+                  />
+                ) : send.isPending || regenerate.isPending ? <TypingIndicator /> : null}
               </div>
             )}
           </div>
@@ -822,8 +1017,10 @@ function MessageRow({
   onRegenerate,
   onQuickReply,
   onSaveToNotebook,
-  onSendToTool,
+  onContextAction,
   savingToNotebook,
+  actionDisabled,
+  isStreaming,
 }: {
   m: Msg;
   copied: boolean;
@@ -831,8 +1028,10 @@ function MessageRow({
   onRegenerate: (modeOverride?: ModeId | null) => void;
   onQuickReply: (prompt: string) => void;
   onSaveToNotebook: () => void;
-  onSendToTool: (kind: "flashcards" | "quiz" | "mindmap") => void;
+  onContextAction: (action: ContextActionId) => void;
   savingToNotebook: boolean;
+  actionDisabled?: boolean;
+  isStreaming?: boolean;
 }) {
   const isUser = m.role === "user";
   return (
@@ -844,7 +1043,7 @@ function MessageRow({
             : "bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white"
         }`}
       >
-        {isUser ? <UserIcon className="size-4" /> : <Sparkles className="size-4" />}
+        {isUser ? <UserIcon className="size-4" /> : <GraduationCap className="size-4" />}
       </div>
       <div className={`min-w-0 ${isUser ? "max-w-[85%] items-end" : "flex-1 items-start"} flex flex-col gap-1.5`}>
         {m.attachments && m.attachments.length > 0 && (
@@ -861,10 +1060,10 @@ function MessageRow({
           </div>
         )}
         <div
-          className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+          className={`text-sm leading-relaxed ${
             isUser
-              ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-tr-md"
-              : "bg-surface border border-border rounded-tl-md"
+              ? "px-4 py-3 rounded-2xl bg-brand text-brand-foreground rounded-tr-md shadow-sm"
+              : "w-full px-1 py-1"
           }`}
         >
           {isUser ? (
@@ -877,14 +1076,36 @@ function MessageRow({
           )}
         </div>
 
-        {!isUser && (
+        {!isUser && !isStreaming && (
           <>
-            {/* Notebook + tool integration actions */}
+            {/* Mode switching for the same answer */}
             <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
-              <ActionChip icon={BookMarked} label={savingToNotebook ? "Saving…" : "Save to Notebook"} onClick={onSaveToNotebook} disabled={savingToNotebook} highlight />
-              <ActionChip icon={ClipboardList} label="Flashcards" onClick={() => onSendToTool("flashcards")} />
-              <ActionChip icon={Wand2} label="Quiz" onClick={() => onSendToTool("quiz")} />
-              <ActionChip icon={Network} label="Mind map" onClick={() => onSendToTool("mindmap")} />
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mr-0.5">Teach as</span>
+              {MODES.map((modeOption) => (
+                <button
+                  key={modeOption.id}
+                  onClick={() => onRegenerate(modeOption.id)}
+                  disabled={actionDisabled}
+                  title={modeOption.hint}
+                  className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-full border border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
+                >
+                  {modeOption.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Inline contextual learning actions */}
+            <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
+              {CONTEXT_ACTIONS.map((action) => (
+                <ActionChip
+                  key={action.id}
+                  icon={action.icon}
+                  label={action.label}
+                  onClick={() => onContextAction(action.id)}
+                  disabled={actionDisabled}
+                  highlight={action.highlight}
+                />
+              ))}
             </div>
 
             {/* Follow-up suggestions */}
@@ -893,7 +1114,8 @@ function MessageRow({
                 <button
                   key={f.label}
                   onClick={() => onQuickReply(f.prompt)}
-                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-border text-muted-foreground hover:text-brand hover:border-brand transition"
+                  disabled={actionDisabled}
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
                 >
                   <f.icon className="size-3" /> {f.label}
                 </button>
@@ -911,9 +1133,17 @@ function MessageRow({
               </button>
               <button
                 onClick={() => onRegenerate()}
-                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition"
+                disabled={actionDisabled}
+                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition disabled:opacity-45"
               >
                 <RefreshCw className="size-3" /> Regenerate
+              </button>
+              <button
+                onClick={onSaveToNotebook}
+                disabled={savingToNotebook || actionDisabled}
+                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition disabled:opacity-45"
+              >
+                <BookMarked className="size-3" /> {savingToNotebook ? "Saving…" : "Save"}
               </button>
             </div>
           </>
@@ -955,7 +1185,7 @@ function TypingIndicator() {
   return (
     <div className="flex gap-3">
       <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
-        <Sparkles className="size-4" />
+        <GraduationCap className="size-4" />
       </div>
       <div className="px-4 py-3.5 rounded-2xl rounded-tl-md bg-surface border border-border">
         <div className="flex gap-1">
