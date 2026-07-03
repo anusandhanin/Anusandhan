@@ -172,7 +172,18 @@ function ProfilePage() {
           pct={pct}
           inLevel={inLevel}
           span={span}
+          onEditAvatar={() => setUploadOpen(true)}
         />
+
+        {user && (
+          <AvatarUploader
+            open={uploadOpen}
+            onOpenChange={setUploadOpen}
+            userId={user.id}
+            onSaved={() => qc.invalidateQueries({ queryKey: ["profile-row", user.id] })}
+          />
+        )}
+
 
         {/* ============ Quick stats (below card, secondary) ============ */}
         <section className="grid grid-cols-3 gap-3">
