@@ -326,6 +326,12 @@ function AITutor() {
     textareaRef.current?.focus();
   }, [activeId]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches) {
+      setSidebarOpen(false);
+    }
+  }, []);
+
   const newSession = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase
@@ -644,8 +650,9 @@ function AITutor() {
     <AppShell>
       <div className="flex h-[calc(100vh-7rem)] gap-3">
         {/* Sidebar */}
+        {sidebarOpen && <button type="button" aria-label="Close chat history" className="fixed inset-0 z-20 bg-background/55 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />}
         <aside
-          className={`${sidebarOpen ? "w-72" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
+          className={`${sidebarOpen ? "fixed left-3 top-3 bottom-3 z-30 w-72 lg:static lg:z-auto" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`}
         >
           <div className="h-full bg-card border border-border rounded-3xl p-3 flex flex-col min-h-0 w-72">
             <button
@@ -813,7 +820,7 @@ function AITutor() {
                     onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
                     onQuickReply={(prompt) => submit({ prompt })}
                     onSaveToNotebook={() => saveToNotebook.mutate(m)}
-                    onContextAction={(action: ContextActionId) => runContextAction(action, m)}
+                    onContextAction={(action) => runContextAction(action, m)}
                     savingToNotebook={saveToNotebook.isPending}
                     actionDisabled={send.isPending || regenerate.isPending}
                   />
@@ -1053,10 +1060,10 @@ function MessageRow({
           </div>
         )}
         <div
-          className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+          className={`text-sm leading-relaxed ${
             isUser
-              ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-tr-md"
-              : "bg-surface border border-border rounded-tl-md"
+              ? "px-4 py-3 rounded-2xl bg-brand text-brand-foreground rounded-tr-md shadow-sm"
+              : "w-full px-1 py-1"
           }`}
         >
           {isUser ? (
