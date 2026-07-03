@@ -11,10 +11,13 @@ import {
   RotateCw, ThumbsUp, ThumbsDown, HelpCircle, Download, Printer, FileDown,
   Brain, Flame, Target, Clock, TrendingUp, Award, Loader2, ArrowLeft,
   CheckCircle2, BookOpen, Hash, Image as ImageIcon, Calculator, ToggleLeft,
-  Type, FileQuestion, Filter, ArrowUpDown, Menu,
+  Type, FileQuestion, Filter, ArrowUpDown, Menu, BarChart3,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { RamanCardActions } from "@/components/ai/flashcards/raman-card-actions";
+import { SourceBadge } from "@/components/ai/flashcards/source-badge";
+import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
@@ -113,6 +116,9 @@ function FlashcardsStudio() {
   const [filterSubject, setFilterSubject] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [seedTopic, setSeedTopic] = useState<string>("");
+  const [seedSource, setSeedSource] = useState<{
+    source_type: string; source_id?: string | null; source_ref?: Record<string, any> | null;
+  } | null>(null);
 
   // Phase 4.3 — consume PDF selection handoff.
   useEffect(() => {
@@ -122,10 +128,36 @@ function FlashcardsStudio() {
       const seed = consumeSeed("flashcards");
       if (!seed || cancelled) return;
       setSeedTopic(makeSeedTopic(seed));
+      setSeedSource({
+        source_type: "pdf",
+        source_id: (seed as any).docId ?? null,
+        source_ref: { title: seed.docTitle, page: (seed as any).page ?? null },
+      });
       setView("create");
       toast.success(`Seeded from "${seed.docTitle}" — click Generate.`);
     })();
     return () => { cancelled = true; };
+  }, []);
+
+  // Phase 6.3 — accept cross-module handoff via URL search params.
+  // e.g. /ai/flashcards-studio?from=notes&sid=<noteId>&title=Photosynthesis
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const from = params.get("from");
+    if (!from) return;
+    const sid = params.get("sid");
+    const title = params.get("title") ?? "";
+    const seedText = params.get("seed") ?? "";
+    setSeedTopic(title || seedText);
+    setSeedSource({
+      source_type: from,
+      source_id: sid,
+      source_ref: { title: title || null, ...(params.get("page") ? { page: Number(params.get("page")) } : {}) },
+    });
+    setView("create");
+    // Clear the URL so a refresh doesn't reseed.
+    window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
 
@@ -316,14 +348,23 @@ function FlashcardsStudio() {
     return <DailySessionMode plan={dailyPlan} onExit={() => { setView("library"); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-all-cards"] }); }} />;
   }
 
+  if (view === "stats") {
+    return (
+      <AppShell>
+        <FlashcardsAnalytics onExit={() => setView("library")} />
+      </AppShell>
+    );
+  }
+
   if (view === "create") {
     return (
       <AppShell>
         <CreateDeckPanel
-          onCancel={() => { setView("library"); setSeedTopic(""); }}
-          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); }}
+          onCancel={() => { setView("library"); setSeedTopic(""); setSeedSource(null); }}
+          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); setSeedSource(null); }}
           folders={folders}
           initialTopic={seedTopic}
+          initialSource={seedSource}
         />
       </AppShell>
     );
@@ -342,13 +383,23 @@ function FlashcardsStudio() {
             <p className="text-muted-foreground text-xs sm:text-sm">Generate, study, and master with Raman's smart cards.</p>
           </div>
         </div>
-        <button
-          onClick={() => setView("create")}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft"
-        >
-          <Plus className="size-4" /> New Deck
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setView("stats")}
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-border hover:bg-muted font-semibold text-sm min-h-11"
+            aria-label="Open memory analytics"
+          >
+            <BarChart3 className="size-4" /> <span className="hidden sm:inline">Analytics</span>
+          </button>
+          <button
+            onClick={() => setView("create")}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft min-h-11"
+          >
+            <Plus className="size-4" /> <span className="hidden sm:inline">New Deck</span><span className="sm:hidden">New</span>
+          </button>
+        </div>
       </header>
+
 
       {/* Stats */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
@@ -565,7 +616,8 @@ function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, 
 }
 
 // ---------------- Create Panel ----------------
-function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[]; initialTopic?: string }) {
+type CreateSeedSource = { source_type: string; source_id?: string | null; source_ref?: Record<string, any> | null } | null;
+function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSource }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[]; initialTopic?: string; initialSource?: CreateSeedSource }) {
   const { user } = useAuth();
   const [source, setSource] = useState<SourceType>("topic");
   const [topic, setTopic] = useState(initialTopic ?? "");
@@ -636,11 +688,15 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic }: { onCan
       if (error) throw error;
 
       const fallback = aiCards.length ? aiCards : makePlaceholderCards({ topic: topic || title, count, types });
+      const cardSourceType = initialSource?.source_type ?? "manual";
+      const cardSourceId = initialSource?.source_id ?? null;
+      const cardSourceRef = initialSource?.source_ref ?? {};
       const rows = fallback.map((c: any, i: number) => ({
         user_id: user.id, deck_id: deck.id,
         card_type: c.card_type ?? types[i % types.length] ?? "qa",
         front: String(c.front ?? ""), back: String(c.back ?? ""),
         hint: c.hint ?? null, formula: c.formula ?? null, sort_order: i,
+        source_type: cardSourceType, source_id: cardSourceId, source_ref: cardSourceRef,
       }));
       const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
       if (e2) throw e2;
@@ -1132,6 +1188,17 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
           </button>
         </div>
 
+        {/* Source + Raman actions (visible once flipped) */}
+        {flipped && (
+          <div className="mb-4 space-y-3 motion-safe:animate-fade-in">
+            <div className="flex items-center gap-2 flex-wrap">
+              <SourceBadge card={card} compact />
+            </div>
+            <RamanCardActions card={{ front: card.front, back: card.back, subject: (deck as any)?.subject ?? null }} />
+          </div>
+        )}
+
+
         {/* rating */}
         {flipped && (() => {
           const prior: any = reviews.find((r: any) => r.card_id === card.id);
@@ -1400,6 +1467,17 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
           </div>
         </button>
       </div>
+
+      {flipped && (
+        <div className="mb-4 space-y-3 motion-safe:animate-fade-in">
+          <div className="flex items-center gap-2 flex-wrap">
+            <SourceBadge card={card} compact />
+          </div>
+          <RamanCardActions card={{ front: card.front, back: card.back }} />
+        </div>
+      )}
+
+
 
       {flipped && (() => {
         const prior: any = reviews.find((r: any) => r.card_id === card.id);

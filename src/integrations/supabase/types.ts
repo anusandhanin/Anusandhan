@@ -233,6 +233,9 @@ export type Database = {
           id: string
           image_url: string | null
           sort_order: number
+          source_id: string | null
+          source_ref: Json
+          source_type: string
           updated_at: string
           user_id: string
         }
@@ -248,6 +251,9 @@ export type Database = {
           id?: string
           image_url?: string | null
           sort_order?: number
+          source_id?: string | null
+          source_ref?: Json
+          source_type?: string
           updated_at?: string
           user_id: string
         }
@@ -263,6 +269,9 @@ export type Database = {
           id?: string
           image_url?: string | null
           sort_order?: number
+          source_id?: string | null
+          source_ref?: Json
+          source_type?: string
           updated_at?: string
           user_id?: string
         }

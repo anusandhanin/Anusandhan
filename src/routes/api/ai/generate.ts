@@ -66,6 +66,14 @@ const BodySchema = z.discriminatedUnion("kind", [
     ]),
     context: z.string().min(1).max(20_000),
   }),
+  z.object({
+    kind: z.literal("ramanCard"),
+    action: z.enum(["explain", "why", "example", "simplify", "translate", "mnemonic"]),
+    front: z.string().min(1).max(2_000),
+    back: z.string().min(1).max(4_000),
+    subject: z.string().max(120).optional(),
+    language: z.string().max(40).optional(),
+  }),
 ]);
 
 const QuizSchema = {
@@ -274,6 +282,12 @@ async function dispatch(
     }
     case "doubt": {
       return { mode: body.mode, content: await runText(PROMPTS.doubt(body.mode), body.question) };
+    }
+    case "ramanCard": {
+      const langLine = body.language ? `Respond in: ${body.language}\n` : "";
+      const subjLine = body.subject ? `Subject: ${body.subject}\n` : "";
+      const prompt = `Action: ${body.action}\n${subjLine}${langLine}Card front:\n${body.front}\n\nCard back:\n${body.back}`;
+      return { action: body.action, content: await runText(PROMPTS.ramanCard, prompt) };
     }
     default: {
       // Plain text prompts keyed by name.
