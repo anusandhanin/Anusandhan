@@ -110,6 +110,22 @@ function FlashcardsStudio() {
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "reviewed" | "alpha">("newest");
   const [filterSubject, setFilterSubject] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [seedTopic, setSeedTopic] = useState<string>("");
+
+  // Phase 4.3 — consume PDF selection handoff.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic: makeSeedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("flashcards");
+      if (!seed || cancelled) return;
+      setSeedTopic(makeSeedTopic(seed));
+      setView("create");
+      toast.success(`Seeded from "${seed.docTitle}" — click Generate.`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
 
   // Decks
   const { data: decks = [], isLoading: decksLoading } = useQuery({
