@@ -681,6 +681,44 @@ export type Database = {
           },
         ]
       }
+      answer_confidence: {
+        Row: {
+          attempt_id: string | null
+          confidence: string
+          created_at: string
+          id: string
+          question_id: string | null
+          user_id: string
+          was_correct: boolean
+        }
+        Insert: {
+          attempt_id?: string | null
+          confidence: string
+          created_at?: string
+          id?: string
+          question_id?: string | null
+          user_id: string
+          was_correct: boolean
+        }
+        Update: {
+          attempt_id?: string | null
+          confidence?: string
+          created_at?: string
+          id?: string
+          question_id?: string | null
+          user_id?: string
+          was_correct?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "answer_confidence_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       badges: {
         Row: {
           created_at: string
@@ -1362,6 +1400,83 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      mistakes: {
+        Row: {
+          chapter: string | null
+          concept_id: string | null
+          correct_answer: string | null
+          created_at: string
+          difficulty: number
+          explanation: string | null
+          frequency: number
+          id: string
+          last_seen_at: string
+          mastery: number
+          mistake_type: string
+          next_review_at: string
+          question_id: string | null
+          question_text: string
+          quiz_id: string | null
+          resolved_at: string | null
+          subject: string | null
+          updated_at: string
+          user_answer: string | null
+          user_id: string
+        }
+        Insert: {
+          chapter?: string | null
+          concept_id?: string | null
+          correct_answer?: string | null
+          created_at?: string
+          difficulty?: number
+          explanation?: string | null
+          frequency?: number
+          id?: string
+          last_seen_at?: string
+          mastery?: number
+          mistake_type?: string
+          next_review_at?: string
+          question_id?: string | null
+          question_text: string
+          quiz_id?: string | null
+          resolved_at?: string | null
+          subject?: string | null
+          updated_at?: string
+          user_answer?: string | null
+          user_id: string
+        }
+        Update: {
+          chapter?: string | null
+          concept_id?: string | null
+          correct_answer?: string | null
+          created_at?: string
+          difficulty?: number
+          explanation?: string | null
+          frequency?: number
+          id?: string
+          last_seen_at?: string
+          mastery?: number
+          mistake_type?: string
+          next_review_at?: string
+          question_id?: string | null
+          question_text?: string
+          quiz_id?: string | null
+          resolved_at?: string | null
+          subject?: string | null
+          updated_at?: string
+          user_answer?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mistakes_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       nova_goals: {
         Row: {
@@ -2575,11 +2690,22 @@ export type Database = {
           title: string
         }[]
       }
+      generate_weekly_report: { Args: { _user_id?: string }; Returns: Json }
       get_concept_explanation: {
         Args: { _slug: string; _user_id?: string }
         Returns: Json
       }
       get_learning_insights: { Args: { _user_id?: string }; Returns: Json }
+      get_learning_timeline: {
+        Args: { _limit?: number; _subject?: string; _user_id?: string }
+        Returns: {
+          at: string
+          detail: string
+          kind: string
+          subject: string
+          title: string
+        }[]
+      }
       get_quiz_questions: {
         Args: { _quiz_id: string }
         Returns: {
