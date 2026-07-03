@@ -18,7 +18,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
-import { reviewSrs, isDue, type SrsGrade } from "@/lib/srs";
+import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -743,19 +743,39 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [sessionStartedAt] = useState(Date.now());
   const [stats, setStats] = useState({ correct: 0, incorrect: 0, time: 0 });
   const [dueOnly, setDueOnly] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<SmartCategory | "all">("all");
+
+  const categoryByCard = useMemo(() => {
+    const m = new Map<string, SmartCategory>();
+    const reviewByCard = new Map(reviews.map((r: any) => [r.card_id, r]));
+    for (const c of rawCards) m.set(c.id, categorizeCard(reviewByCard.get(c.id) ?? null));
+    return m;
+  }, [rawCards, reviews]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<SmartCategory, number> = {
+      critical: 0, high_risk: 0, due: 0, recent: 0, mastered: 0, new: 0,
+    };
+    for (const cat of categoryByCard.values()) counts[cat]++;
+    return counts;
+  }, [categoryByCard]);
 
   useEffect(() => {
     const reviewByCard = new Map(reviews.map((r: any) => [r.card_id, r]));
     const indices = rawCards
       .map((_, i) => i)
       .filter((i) => {
-        if (!dueOnly) return true;
-        const r: any = reviewByCard.get(rawCards[i].id);
-        return isDue(r?.next_review_at ?? null);
+        const card = rawCards[i];
+        if (categoryFilter !== "all" && categoryByCard.get(card.id) !== categoryFilter) return false;
+        if (dueOnly) {
+          const r: any = reviewByCard.get(card.id);
+          return isDue(r?.next_review_at ?? null);
+        }
+        return true;
       });
     setOrder(indices);
     setIdx(0);
-  }, [rawCards, reviews, dueOnly]);
+  }, [rawCards, reviews, dueOnly, categoryFilter, categoryByCard]);
 
   useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
 
@@ -829,6 +849,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
       user_id: user.id, card_id: card.id, deck_id: deckId,
       status: srs.status, level: srs.level,
       ease: srs.ease, interval_days: srs.interval_days, repetitions: srs.repetitions,
+      stability: srs.stability, difficulty: srs.difficulty, retention: srs.retention,
       correct_count: (prior?.correct_count ?? 0) + srs.correct,
       incorrect_count: (prior?.incorrect_count ?? 0) + (srs.correct ? 0 : 1),
       time_spent_seconds: (prior?.time_spent_seconds ?? 0) + elapsed,
@@ -893,15 +914,16 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   function printCards() { window.print(); }
 
   if (!card) {
-    if (dueOnly && rawCards.length > 0) {
+    if ((dueOnly || categoryFilter !== "all") && rawCards.length > 0) {
+      const label = categoryFilter === "all" ? "due" : CATEGORY_META[categoryFilter].label.toLowerCase();
       return (
         <AppShell>
           <div className="text-center py-20 max-w-md mx-auto">
             <CheckCircle2 className="size-10 mx-auto text-success mb-3" />
             <h2 className="font-heading text-xl font-bold mb-1">All caught up!</h2>
-            <p className="text-muted-foreground text-sm mb-5">No cards are due in this deck right now.</p>
+            <p className="text-muted-foreground text-sm mb-5">No {label} cards in this deck right now.</p>
             <div className="flex items-center justify-center gap-2">
-              <button onClick={() => setDueOnly(false)} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Study all cards</button>
+              <button onClick={() => { setDueOnly(false); setCategoryFilter("all"); }} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Study all cards</button>
               <button onClick={onExit} className="px-4 py-2 rounded-xl border border-border text-sm font-semibold">Back to library</button>
             </div>
           </div>
@@ -948,6 +970,35 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             </button>
           </div>
         </header>
+
+        {/* smart categories */}
+        <div className="mb-4 -mx-1 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {([
+            ["all",       "All",                "🎯", rawCards.length],
+            ["critical",  CATEGORY_META.critical.label,  CATEGORY_META.critical.icon,  categoryCounts.critical],
+            ["high_risk", CATEGORY_META.high_risk.label, CATEGORY_META.high_risk.icon, categoryCounts.high_risk],
+            ["due",       CATEGORY_META.due.label,       CATEGORY_META.due.icon,       categoryCounts.due],
+            ["recent",    CATEGORY_META.recent.label,    CATEGORY_META.recent.icon,    categoryCounts.recent],
+            ["mastered",  CATEGORY_META.mastered.label,  CATEGORY_META.mastered.icon,  categoryCounts.mastered],
+            ["new",       CATEGORY_META.new.label,       CATEGORY_META.new.icon,       categoryCounts.new],
+          ] as const).map(([key, label, icon, count]) => {
+            const active = categoryFilter === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setCategoryFilter(key as SmartCategory | "all")}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-full border text-xs font-semibold transition ${
+                  active ? "bg-brand text-white border-brand" : "bg-card border-border hover:bg-muted"
+                }`}
+              >
+                <span>{icon}</span>
+                <span>{label}</span>
+                <span className={`text-[10px] px-1.5 rounded-full ${active ? "bg-white/20" : "bg-muted text-muted-foreground"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
 
         {/* progress */}
         <div className="mb-4">

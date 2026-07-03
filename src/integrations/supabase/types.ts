@@ -142,6 +142,7 @@ export type Database = {
           correct_count: number
           created_at: string
           deck_id: string
+          difficulty: number
           ease: number
           id: string
           incorrect_count: number
@@ -151,6 +152,8 @@ export type Database = {
           level: string
           next_review_at: string | null
           repetitions: number
+          retention: number
+          stability: number
           status: string
           time_spent_seconds: number
           updated_at: string
@@ -161,6 +164,7 @@ export type Database = {
           correct_count?: number
           created_at?: string
           deck_id: string
+          difficulty?: number
           ease?: number
           id?: string
           incorrect_count?: number
@@ -170,6 +174,8 @@ export type Database = {
           level?: string
           next_review_at?: string | null
           repetitions?: number
+          retention?: number
+          stability?: number
           status?: string
           time_spent_seconds?: number
           updated_at?: string
@@ -180,6 +186,7 @@ export type Database = {
           correct_count?: number
           created_at?: string
           deck_id?: string
+          difficulty?: number
           ease?: number
           id?: string
           incorrect_count?: number
@@ -189,6 +196,8 @@ export type Database = {
           level?: string
           next_review_at?: string | null
           repetitions?: number
+          retention?: number
+          stability?: number
           status?: string
           time_spent_seconds?: number
           updated_at?: string
