@@ -1,16 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useRef, useState } from "react";
 import {
   Flame, Trophy, Award, Settings, LogOut, Bookmark, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
-  Compass, BookOpen, Calendar, Rocket,
+  Compass, BookOpen, Calendar, Rocket, Camera,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
+import { AvatarUploader } from "@/components/profile/avatar-uploader";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Your Student ID — Anusandhan" }] }),
