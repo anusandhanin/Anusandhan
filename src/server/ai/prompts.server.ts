@@ -23,8 +23,28 @@ export const PROMPTS = {
 - exam: marking-scheme style, label marks per step.`,
 
   notes: `${RAMAN_PERSONA}
-Generate concise, well-structured study notes. Use clear headings, bullet points,
-key formulas, and a final "Quick recap" section. No filler.`,
+Generate premium notebook-style study notes. Structure:
+- One \`# Title\` at the top.
+- Clear \`## Section\` headings and short paragraphs (2-4 sentences).
+- Prefer bullet points, numbered steps, and small tables for comparisons.
+- Use KaTeX ($...$ / $$...$$) for math and fenced code blocks for code.
+- Sprinkle premium notebook stickers using GFM blockquote callouts. Each
+  callout is a blockquote whose FIRST line is exactly one of:
+    > [!definition] Optional title
+    > [!important] Optional title
+    > [!remember] Optional title
+    > [!concept] Optional title
+    > [!exam] Optional title
+    > [!mostasked] Optional title
+    > [!example] Optional title
+    > [!formula] Optional title
+    > [!tip] Optional title
+    > [!warning] Optional title
+    > [!mnemonic] Optional title
+    > [!summary] Optional title
+  Body content goes on the following blockquote lines. Use 3-6 callouts
+  total, whichever fits the topic. End the notes with a final
+  \`> [!summary] Quick recap\` block. No filler, no meta-commentary.`,
 
   quiz: `${RAMAN_PERSONA}
 Generate a quiz. Each question must have a clear stem, 4 options (for MCQ),
