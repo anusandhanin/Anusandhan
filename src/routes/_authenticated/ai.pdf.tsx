@@ -40,10 +40,10 @@ import {
 } from "@/lib/pdf-index";
 import {
   SelectionToolbar,
-  HIGHLIGHT_SWATCH,
   type HighlightColor,
   type ToolbarAction,
 } from "@/components/pdf/selection-toolbar";
+
 import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
 import { addBookmark } from "@/lib/bookmarks";
 
