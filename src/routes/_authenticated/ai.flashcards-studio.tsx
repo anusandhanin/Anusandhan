@@ -348,14 +348,23 @@ function FlashcardsStudio() {
     return <DailySessionMode plan={dailyPlan} onExit={() => { setView("library"); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-all-cards"] }); }} />;
   }
 
+  if (view === "stats") {
+    return (
+      <AppShell>
+        <FlashcardsAnalytics onExit={() => setView("library")} />
+      </AppShell>
+    );
+  }
+
   if (view === "create") {
     return (
       <AppShell>
         <CreateDeckPanel
-          onCancel={() => { setView("library"); setSeedTopic(""); }}
-          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); }}
+          onCancel={() => { setView("library"); setSeedTopic(""); setSeedSource(null); }}
+          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); setSeedSource(null); }}
           folders={folders}
           initialTopic={seedTopic}
+          initialSource={seedSource}
         />
       </AppShell>
     );
@@ -374,13 +383,23 @@ function FlashcardsStudio() {
             <p className="text-muted-foreground text-xs sm:text-sm">Generate, study, and master with Raman's smart cards.</p>
           </div>
         </div>
-        <button
-          onClick={() => setView("create")}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft"
-        >
-          <Plus className="size-4" /> New Deck
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setView("stats")}
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-border hover:bg-muted font-semibold text-sm min-h-11"
+            aria-label="Open memory analytics"
+          >
+            <BarChart3 className="size-4" /> <span className="hidden sm:inline">Analytics</span>
+          </button>
+          <button
+            onClick={() => setView("create")}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft min-h-11"
+          >
+            <Plus className="size-4" /> <span className="hidden sm:inline">New Deck</span><span className="sm:hidden">New</span>
+          </button>
+        </div>
       </header>
+
 
       {/* Stats */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
