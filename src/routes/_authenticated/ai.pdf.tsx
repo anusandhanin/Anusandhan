@@ -193,26 +193,28 @@ function PdfTeacher() {
   // Global keyboard navigation for the reader. Works anywhere on the page
   // except when typing in inputs / textareas / contenteditable. Adds
   // ←/→, j/k, PageUp/PageDown, Home/End for page nav, and t for TOC.
+  const gotoPageRef = useRef<(n: number) => void>(() => {});
   useEffect(() => {
     if (!pdf) return;
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const go = gotoPageRef.current;
       switch (e.key) {
         case "ArrowLeft":
         case "PageUp":
         case "k":
-          e.preventDefault(); gotoPage(page - 1); break;
+          e.preventDefault(); go(page - 1); break;
         case "ArrowRight":
         case "PageDown":
         case "j":
         case " ":
-          e.preventDefault(); gotoPage(page + 1); break;
+          e.preventDefault(); go(page + 1); break;
         case "Home":
-          e.preventDefault(); gotoPage(1); break;
+          e.preventDefault(); go(1); break;
         case "End":
-          if (numPages) { e.preventDefault(); gotoPage(numPages); }
+          if (numPages) { e.preventDefault(); go(numPages); }
           break;
         case "t":
         case "T":
@@ -221,7 +223,8 @@ function PdfTeacher() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pdf, page, numPages, gotoPage]);
+  }, [pdf, page, numPages]);
+
 
 
   // Debounced reading-progress persistence.
