@@ -225,10 +225,10 @@ function buildContextActionPrompt(action: ContextActionId, source: Msg): string 
 function AITutor() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [pendingFiles, setPendingFiles] = useState<Attachment[]>([]);
+  const [streamingReply, setStreamingReply] = useState<{ id: string; content: string } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [level, setLevel] = useState<LevelId>("auto");
