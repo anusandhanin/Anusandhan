@@ -936,6 +936,38 @@ export type Database = {
           },
         ]
       }
+      concept_exam_weights: {
+        Row: {
+          concept_id: string
+          exam_slug: string
+          frequency: number
+          notes: string | null
+          weight: number
+        }
+        Insert: {
+          concept_id: string
+          exam_slug: string
+          frequency?: number
+          notes?: string | null
+          weight?: number
+        }
+        Update: {
+          concept_id?: string
+          exam_slug?: string
+          frequency?: number
+          notes?: string | null
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "concept_exam_weights_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       concepts: {
         Row: {
           chapter: string | null
@@ -2533,6 +2565,21 @@ export type Database = {
         Args: { _attempts: number; _mastery: number }
         Returns: string
       }
+      find_root_blockers: {
+        Args: { _limit?: number; _user_id?: string }
+        Returns: {
+          blocks: number
+          concept_id: string
+          mastery: number
+          slug: string
+          title: string
+        }[]
+      }
+      get_concept_explanation: {
+        Args: { _slug: string; _user_id?: string }
+        Returns: Json
+      }
+      get_learning_insights: { Args: { _user_id?: string }; Returns: Json }
       get_quiz_questions: {
         Args: { _quiz_id: string }
         Returns: {
