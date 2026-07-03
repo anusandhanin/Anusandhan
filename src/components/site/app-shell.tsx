@@ -17,11 +17,13 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
     label: "Learn",
     items: [
       { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/learning-map", label: "AI Learning Map", icon: MapIcon, badge: "New" },
       { to: "/quizzes", label: "Quizzes", icon: BookOpenCheck },
       { to: "/flashcards", label: "Flashcards", icon: Layers },
       { to: "/notes", label: "Notes", icon: NotebookPen },
       { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
     ],
+
   },
   {
     label: "AI Tools",
