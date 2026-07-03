@@ -92,26 +92,25 @@ function QuizGeneratorPage() {
 
       let raw: any;
       try {
-        raw = (await generateQuiz({ data: {
+        raw = await generateQuiz({ data: {
           system: prompt.system,
           prompt: prompt.user,
           settings,
-        } });
+        } as any });
       } catch (err) {
         if (genId) await supabase.from("ai_quiz_generations").update({ status: "failed" }).eq("id", genId);
         throw err;
       }
-      // Server response may nest content variously; try common shapes.
-      const payload = raw?.content ?? raw?.text ?? raw?.result ?? raw?.data ?? raw;
+      const anyRaw: any = raw;
+      const payload = anyRaw?.content ?? anyRaw?.text ?? anyRaw?.result ?? anyRaw?.data ?? anyRaw;
       let questions = normalizeQuestions(payload, settings.formats);
       if (questions.length === 0) {
-        // One-shot retry with strict re-prompt.
         try {
-          const retry = await generateQuiz({ data: {
+          const retry: any = await generateQuiz({ data: {
             system: prompt.system,
             prompt: `${prompt.user}\n\nStrict reminder: respond ONLY as valid JSON. Do not include markdown fences.`,
             settings,
-          } });
+          } as any });
           const retryPayload = retry?.content ?? retry?.text ?? retry?.result ?? retry?.data ?? retry;
           questions = normalizeQuestions(retryPayload, settings.formats);
         } catch { /* fall through */ }
