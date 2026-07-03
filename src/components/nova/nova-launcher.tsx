@@ -118,9 +118,16 @@ export function NovaLauncher() {
     setSending(false);
   }
 
+  // Hide the floating launcher on immersive surfaces where it would overlap
+  // primary UI (quiz attempts, PDF reader, onboarding).
+  const hideOnRoute =
+    /^\/quiz\/|^\/ai\/pdf(\b|\/)|^\/onboarding(\b|\/)/.test(pathname);
+
   return (
     <>
       {/* Floating launcher */}
+      {!hideOnRoute && (
+
       <button
         onClick={() => setOpen(true)}
         aria-label="Open Raman, your AI learning companion"
@@ -134,6 +141,9 @@ export function NovaLauncher() {
           <span className="text-sm font-semibold pr-1">Ask Raman</span>
         </span>
       </button>
+      )}
+
+
 
       {/* Backdrop */}
       {open && <div className="fixed inset-0 z-[70] bg-slate-900/30 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)} />}
