@@ -319,9 +319,9 @@ async function headingHeuristic(pdf: PdfProxy, pagesToScan: number): Promise<Doc
   // Two-pass: collect all font sizes to find heading thresholds, then extract.
   const samples: Array<{ page: number; str: string; size: number; fontName?: string }> = [];
   for (let p = 1; p <= pagesToScan; p++) {
-    const page = await safe(() => pdf.getPage(p), null);
+    const page = await safe<PdfPageProxy | null>(() => pdf.getPage(p), null);
     if (!page) continue;
-    const content = await safe(() => page.getTextContent(), { items: [] });
+    const content = await safe<{ items: TextItem[] }>(() => page.getTextContent(), { items: [] });
     for (const it of content.items) {
       const s = (it.str ?? "").trim();
       if (!s || s.length > 140) continue;
