@@ -19,6 +19,20 @@ function QuizGenerator() {
   const [difficulty, setDifficulty] = useState("medium");
   const [count, setCount] = useState(10);
 
+  // Phase 4.3 — consume PDF selection handoff.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("quiz");
+      if (!seed || cancelled) return;
+      setTopic(seedTopic(seed));
+      toast.success(`Seeded from "${seed.docTitle}" — click Generate Quiz.`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+
   const { data: history = [] } = useQuery({
     queryKey: ["ai-quiz-gens", user?.id],
     enabled: !!user,
