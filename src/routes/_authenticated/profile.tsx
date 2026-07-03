@@ -105,6 +105,10 @@ function ProfilePage() {
   const learner = (profileRow?.learner_profile as Record<string, any> | null) ?? null;
   const track = learner?.exam || learner?.class || learner?.college || "Independent Learner";
   const memberSince = formatDate(user?.created_at);
+  const issueDate = user?.created_at ? new Date(user.created_at) : new Date();
+  const expiryDate = new Date(issueDate.getTime());
+  expiryDate.setFullYear(expiryDate.getFullYear() + 4);
+  const cardNumber = formatCardNumber(user?.id);
   const studentId = formatStudentId(user?.id, user?.created_at);
   const readiness = Math.round(Number(stats?.exam_readiness ?? 0) * 100);
   const mastery = (stats?.subject_mastery as Record<string, number> | null) ?? {};
