@@ -131,7 +131,7 @@ export function SourcePicker({ value, onChange, onExamPreset }: Props) {
             <Field label="PDF">
               <select value={value.pdfId || ""} onChange={(e) => {
                 const p = pdfs.find((x) => x.id === e.target.value);
-                set({ pdfId: p?.id, pdfTitle: p?.title, chapterTitle: undefined, pageStart: undefined, pageEnd: undefined });
+                set({ pdfId: p?.id, pdfTitle: p?.title ?? undefined, chapterTitle: undefined, pageStart: undefined, pageEnd: undefined });
               }} className="w-full px-3.5 py-3 bg-card border border-border rounded-xl text-sm min-h-11">
                 <option value="">Choose a PDF…</option>
                 {pdfs.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
