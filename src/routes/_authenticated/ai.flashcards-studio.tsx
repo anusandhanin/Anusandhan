@@ -791,7 +791,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, idx, fullscreen, flipped]);
 
-  const card = rawCards[order[idx] ?? 0];
+  const card = order.length ? rawCards[order[idx] ?? 0] : null;
   const progress = order.length ? Math.round(((idx + 1) / order.length) * 100) : 0;
 
   function next() {
