@@ -572,6 +572,39 @@ export type Database = {
           },
         ]
       }
+      ai_response_ratings: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json
+          rating: number
+          reason: string | null
+          ref_id: string | null
+          surface: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          rating: number
+          reason?: string | null
+          ref_id?: string | null
+          surface: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          rating?: number
+          reason?: string | null
+          ref_id?: string | null
+          surface?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_tutor_messages: {
         Row: {
           attachments: Json
@@ -678,6 +711,51 @@ export type Database = {
           slug?: string
           tier?: string
           xp_reward?: number
+        }
+        Relationships: []
+      }
+      beta_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          metadata: Json
+          rating: number | null
+          route: string | null
+          status: string
+          subject: string | null
+          updated_at: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          message: string
+          metadata?: Json
+          rating?: number | null
+          route?: string | null
+          status?: string
+          subject?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          metadata?: Json
+          rating?: number | null
+          route?: string | null
+          status?: string
+          subject?: string | null
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
