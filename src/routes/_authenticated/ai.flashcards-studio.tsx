@@ -971,22 +971,30 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         </div>
 
         {/* rating */}
-        {flipped && (
-          <div className="grid grid-cols-3 gap-2 mb-4 animate-fade-in">
-            <button onClick={() => rate("dont_know")}
-              className="py-3 rounded-xl bg-destructive/15 text-destructive hover:bg-destructive/25 font-bold text-sm flex items-center justify-center gap-1.5">
-              <ThumbsDown className="size-4" /> Don't Know <span className="opacity-60 text-[10px]">[1]</span>
+        {flipped && (() => {
+          const prior: any = reviews.find((r: any) => r.card_id === card.id);
+          const preview = (g: SrsGrade) => {
+            const s = reviewSrs(prior, g);
+            if (s.interval_days < 1) return "<1d";
+            if (s.interval_days < 30) return `${s.interval_days}d`;
+            if (s.interval_days < 365) return `${Math.round(s.interval_days / 30)}mo`;
+            return `${Math.round(s.interval_days / 365)}y`;
+          };
+          const btn = (g: SrsGrade, label: string, key: string, cls: string) => (
+            <button onClick={() => rate(g)} className={`py-3 rounded-xl font-bold text-sm flex flex-col items-center justify-center gap-0.5 ${cls}`}>
+              <span>{label} <span className="opacity-60 text-[10px]">[{key}]</span></span>
+              <span className="text-[10px] font-normal opacity-80">{preview(g)}</span>
             </button>
-            <button onClick={() => rate("review")}
-              className="py-3 rounded-xl bg-warning/15 text-warning hover:bg-warning/25 font-bold text-sm flex items-center justify-center gap-1.5">
-              🤔 Review Again <span className="opacity-60 text-[10px]">[2]</span>
-            </button>
-            <button onClick={() => rate("know")}
-              className="py-3 rounded-xl bg-success/15 text-success hover:bg-success/25 font-bold text-sm flex items-center justify-center gap-1.5">
-              <ThumbsUp className="size-4" /> Know <span className="opacity-60 text-[10px]">[3]</span>
-            </button>
-          </div>
-        )}
+          );
+          return (
+            <div className="grid grid-cols-4 gap-2 mb-4 animate-fade-in">
+              {btn("again", "Again", "1", "bg-destructive/15 text-destructive hover:bg-destructive/25")}
+              {btn("hard",  "Hard",  "2", "bg-warning/15 text-warning hover:bg-warning/25")}
+              {btn("good",  "Good",  "3", "bg-brand-soft text-brand hover:bg-brand-soft/70")}
+              {btn("easy",  "Easy",  "4", "bg-success/15 text-success hover:bg-success/25")}
+            </div>
+          );
+        })()}
 
         {/* nav */}
         <div className="flex items-center justify-between mb-6">
@@ -994,7 +1002,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted disabled:opacity-40 text-sm font-medium">
             <ChevronLeft className="size-4" /> Previous
           </button>
-          <span className="text-xs text-muted-foreground hidden sm:inline">Shortcuts: ← → Space 1 2 3 S F</span>
+          <span className="text-xs text-muted-foreground hidden sm:inline">Shortcuts: ← → Space 1 2 3 4 S F</span>
           <button onClick={next} disabled={idx === order.length - 1}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted disabled:opacity-40 text-sm font-medium">
             Next <ChevronRight className="size-4" />
