@@ -12,7 +12,7 @@ type Meta = { label: string; icon: any; tone: string; href?: string | null };
 function metaFor(src: FlashcardSource): Meta {
   const type = src.source_type || "manual";
   const id = src.source_id;
-  const ref = (src.source_ref ?? {}) as Record<string, any>;
+  const ref = (src.source_ref && typeof src.source_ref === "object" ? src.source_ref : {}) as Record<string, any>;
   switch (type) {
     case "notes":
     case "notebook":
