@@ -19,10 +19,13 @@ export function buildQuizPrompt(settings: QuizSettings): {
   const { source } = settings;
   const parts: string[] = [];
   parts.push(`Generate a ${settings.count}-question quiz.`);
-  parts.push(`Difficulty: ${settings.difficulty}. Language: ${settings.language}.`);
+  parts.push(`Difficulty: ${settings.difficulty}.`);
+  parts.push(languageInstruction(settings.language));
   if (settings.examStyle !== "custom") parts.push(`Exam style: ${settings.examStyle.toUpperCase()}.`);
   parts.push(`Question formats to include (mix appropriately): ${settings.formats.join(", ")}.`);
   parts.push(`Syllabus coverage target: ${Math.round(settings.syllabusCoverage * 100)}%.`);
+  parts.push(`CRITICAL: Every question must be UNIQUE. Do not repeat, rephrase, or duplicate any prompt, answer, or concept. If you cannot produce ${settings.count} distinct questions, return fewer rather than repeating.`);
+
 
   if (source.kind === "topic") parts.push(`Topic: ${source.topic || source.label}. Subject: ${source.subject || "general"}.`);
   else if (source.kind === "text") parts.push(`Base the quiz strictly on the following excerpt:\n"""\n${(source.text || "").slice(0, 8000)}\n"""`);
@@ -46,7 +49,19 @@ export function buildQuizPrompt(settings: QuizSettings): {
   };
 }
 
+function languageInstruction(lang: string): string {
+  const l = String(lang || "").toLowerCase();
+  if (l === "hindi" || l === "hi") {
+    return "Language: HINDI. Write every prompt, option, answer, and explanation in Devanagari Hindi. Do not mix English except for universally accepted scientific symbols (H2O, pH, etc.).";
+  }
+  if (l === "bilingual") {
+    return "Language: BILINGUAL (Hindi + English). For every prompt, option, and explanation, provide the English text first, then the Hindi translation in Devanagari on the next line prefixed with 'हिंदी: '.";
+  }
+  return "Language: ENGLISH. Use clear, exam-grade English only.";
+}
+
 // Best-effort normalize + validate a raw AI response into a question list.
+
 export function normalizeQuestions(raw: unknown, requested: QuestionKind[]): QuizQuestion[] {
   const root: any = typeof raw === "string" ? safeParse(raw) : raw;
   const list: any[] = Array.isArray(root?.questions) ? root.questions : Array.isArray(root) ? root : [];
