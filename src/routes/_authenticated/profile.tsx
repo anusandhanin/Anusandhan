@@ -352,6 +352,7 @@ function IdCard(props: {
   issueDate: string; expiryDate: string; cardNumber: string;
   level: number; rank: string; streak: number;
   shareUrl: string; pct: number; inLevel: number; span: number;
+  onEditAvatar?: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
 
