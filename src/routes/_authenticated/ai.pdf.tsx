@@ -226,6 +226,10 @@ function PdfTeacher() {
         case "t":
         case "T":
           e.preventDefault(); setShowToc((v) => !v); break;
+        case "/":
+        case "f":
+        case "F":
+          e.preventDefault(); setShowSearch((v) => !v); break;
       }
     }
     window.addEventListener("keydown", onKey);
