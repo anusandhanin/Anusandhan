@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Sparkles, X, Send, Flame, Target, BookOpenCheck, Lightbulb, Heart, Bot } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+
 
 type Msg = { id: string; role: "user" | "assistant"; content: string; created_at?: string };
 
@@ -36,8 +37,10 @@ const QUICK = [
 
 export function NovaLauncher() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -115,9 +118,16 @@ export function NovaLauncher() {
     setSending(false);
   }
 
+  // Hide the floating launcher on immersive surfaces where it would overlap
+  // primary UI (quiz attempts, PDF reader, onboarding).
+  const hideOnRoute =
+    /^\/quiz\/|^\/ai\/pdf(\b|\/)|^\/onboarding(\b|\/)/.test(pathname);
+
   return (
     <>
       {/* Floating launcher */}
+      {!hideOnRoute && (
+
       <button
         onClick={() => setOpen(true)}
         aria-label="Open Raman, your AI learning companion"
@@ -131,6 +141,9 @@ export function NovaLauncher() {
           <span className="text-sm font-semibold pr-1">Ask Raman</span>
         </span>
       </button>
+      )}
+
+
 
       {/* Backdrop */}
       {open && <div className="fixed inset-0 z-[70] bg-slate-900/30 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)} />}

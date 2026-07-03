@@ -20,7 +20,11 @@ export function MarkdownView({
     // Gemini and many textbooks commonly emit LaTeX with \(...\) / \[...\].
     // remark-math only parses dollar delimiters, so normalize before rendering.
     .replace(/\\\[([\s\S]*?)\\\]/g, (_, eq) => `$$\n${eq.trim()}\n$$`)
-    .replace(/\\\(([\s\S]*?)\\\)/g, (_, eq) => `$${eq.trim()}$`);
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_, eq) => `$${eq.trim()}$`)
+    // Preserve literal currency ($5) — escape any $ followed by a digit and
+    // not part of a math expression so remark-math skips it.
+    .replace(/(^|[\s(])\$(\d)/g, (_, pre, d) => `${pre}\\$${d}`);
+
 
   return (
     <div
