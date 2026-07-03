@@ -166,14 +166,19 @@ export const searchPdf = createServerFn({ method: "POST" })
     const [vec] = await embedBatch([data.query.trim().slice(0, 4000)]);
     if (!vec) return { hits: [] as SearchHit[] };
 
-    const { data: rows, error } = await supabase.rpc("match_pdf_chunks", {
+    const rpcArgs: Record<string, unknown> = {
       _query_embedding: toVectorLiteral(vec),
       _document_id: data.documentId,
       _match_count: Math.min(Math.max(data.limit ?? 8, 1), 40),
       _kinds: data.kinds && data.kinds.length > 0 ? data.kinds : null,
       _min_page: data.pageRange?.[0] ?? null,
       _max_page: data.pageRange?.[1] ?? null,
-    });
+    };
+    // Types are regenerated after the migration runs; cast here so this file
+    // compiles in the current turn.
+    const { data: rows, error } = await (supabase.rpc as unknown as (
+      fn: string, args: Record<string, unknown>,
+    ) => Promise<{ data: SearchHit[] | null; error: unknown }>)("match_pdf_chunks", rpcArgs);
     if (error) throw error;
 
     const hits = (rows ?? []) as SearchHit[];
