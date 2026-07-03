@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { FileText, FileType2, FileQuestion, Sparkles, Pencil, Brain, ArrowUpRight } from "lucide-react";
 
 export type FlashcardSource = {
