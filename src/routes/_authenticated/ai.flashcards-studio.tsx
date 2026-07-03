@@ -1468,6 +1468,17 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
         </button>
       </div>
 
+      {flipped && (
+        <div className="mb-4 space-y-3 motion-safe:animate-fade-in">
+          <div className="flex items-center gap-2 flex-wrap">
+            <SourceBadge card={card} compact />
+          </div>
+          <RamanCardActions card={{ front: card.front, back: card.back }} />
+        </div>
+      )}
+
+
+
       {flipped && (() => {
         const prior: any = reviews.find((r: any) => r.card_id === card.id);
         const preview = (g: SrsGrade) => {
