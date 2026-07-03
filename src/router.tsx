@@ -1,6 +1,54 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRouter, Link, useRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+
+function DefaultError({ error, reset }: { error: Error; reset: () => void }) {
+  const router = useRouter();
+  return (
+    <div className="min-h-[60vh] grid place-items-center px-4">
+      <div className="max-w-md text-center space-y-3">
+        <h2 className="text-lg font-heading font-bold">This page didn't load</h2>
+        <p className="text-sm text-muted-foreground">
+          {error?.message?.slice(0, 200) || "Something went wrong. Please try again."}
+        </p>
+        <div className="flex justify-center gap-2 pt-2">
+          <button
+            onClick={() => { router.invalidate(); reset(); }}
+            className="h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Try again
+          </button>
+          <Link
+            to="/"
+            className="h-11 px-5 rounded-full border border-border bg-background text-sm font-semibold grid place-items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Go home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DefaultNotFound() {
+  return (
+    <div className="min-h-[60vh] grid place-items-center px-4">
+      <div className="max-w-md text-center space-y-3">
+        <div className="text-5xl font-heading font-extrabold">404</div>
+        <h2 className="text-lg font-heading font-bold">Page not found</h2>
+        <p className="text-sm text-muted-foreground">
+          The page you're looking for doesn't exist or was moved.
+        </p>
+        <Link
+          to="/"
+          className="inline-flex h-11 px-5 items-center rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Go home
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export const getRouter = () => {
   const queryClient = new QueryClient();
@@ -10,6 +58,8 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    defaultErrorComponent: DefaultError,
+    defaultNotFoundComponent: DefaultNotFound,
   });
 
   return router;

@@ -36,9 +36,9 @@ export function NotificationsInbox({ align = "end" }: { align?: "start" | "cente
         <button
           type="button"
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-          className="relative size-9 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="relative h-11 w-11 sm:h-9 sm:w-9 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Bell className="size-4" aria-hidden />
+          <Bell className="size-[18px] sm:size-4" aria-hidden />
           {unread > 0 && (
             <span
               className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-brand text-brand-foreground text-[10px] font-bold grid place-items-center"
