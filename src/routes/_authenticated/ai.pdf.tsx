@@ -415,17 +415,50 @@ function PdfTeacher() {
         if (Array.isArray(progress.recent_pages)) setRecentPages(progress.recent_pages);
       }
 
+      // Extract or reuse the structural index.
+      let effectiveIndex: DocIndex;
       if (existing) {
         setDocIndex(existing);
-        return;
+        effectiveIndex = existing;
+      } else {
+        setIndexing(true);
+        const idx = await extractDocIndex(proxy);
+        await saveDocIndex(user.id, docId, idx);
+        const withId: DocIndex = { documentId: docId, ...idx };
+        setDocIndex(withId);
+        effectiveIndex = withId;
+        const found = idx.sections.length;
+        if (found > 0) toast.success(`Raman mapped ${found} section${found === 1 ? "" : "s"} in this PDF.`);
       }
 
-      setIndexing(true);
-      const idx = await extractDocIndex(proxy);
-      await saveDocIndex(user.id, docId, idx);
-      setDocIndex({ documentId: docId, ...idx });
-      const found = idx.sections.length;
-      if (found > 0) toast.success(`Raman mapped ${found} section${found === 1 ? "" : "s"} in this PDF.`);
+      // Semantic index — resume from persisted state if it's already built.
+      const docClient = supabase as unknown as {
+        from: (t: string) => { select: (c: string) => { eq: (k: string, v: string) => { maybeSingle: () => Promise<{ data: { chunk_count?: number; indexed_at?: string | null } | null }> } } };
+      };
+      const { data: docRow } = await docClient.from("pdf_documents")
+        .select("chunk_count, indexed_at")
+        .eq("id", docId)
+        .maybeSingle();
+      if (docRow?.indexed_at && (docRow.chunk_count ?? 0) > 0) {
+        setChunkIndexReady(true);
+      } else {
+        // Fire-and-forget chunk build so the reader stays responsive.
+        setChunkIndexing(true);
+        void (async () => {
+          try {
+            const chunks = await extractPdfChunks(proxy, effectiveIndex);
+            if (chunks.length === 0) { setChunkIndexReady(true); return; }
+            await indexPdfChunks({ data: { documentId: docId, replace: true, chunks } });
+            setChunkIndexReady(true);
+            toast.success(`Search ready — ${chunks.length} passages indexed.`);
+          } catch (e) {
+            console.error("[pdf-search] index failed", e);
+            toast.error("Couldn't build search index — try again by reopening the PDF.");
+          } finally {
+            setChunkIndexing(false);
+          }
+        })();
+      }
     } catch (e) {
       console.error("[pdf-index] failed", e);
     } finally {
