@@ -4,7 +4,7 @@
 // headings on load, persists the canonical index to Postgres (hybrid model),
 // tracks reading progress, and grounds Raman in the whole document.
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Upload,
@@ -21,6 +21,7 @@ import {
   MessageSquare,
   List,
   ListTree,
+  Highlighter,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -37,12 +38,30 @@ import {
   saveReadingProgress,
   type DocIndex,
 } from "@/lib/pdf-index";
+import {
+  SelectionToolbar,
+  HIGHLIGHT_SWATCH,
+  type HighlightColor,
+  type ToolbarAction,
+} from "@/components/pdf/selection-toolbar";
+import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
+import { addBookmark } from "@/lib/bookmarks";
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
   head: () => ({ meta: [{ title: "AI PDF Teacher — Anusandhan" }] }),
   component: PdfTeacher,
 });
+
+type SelectionMark = {
+  id: string;
+  kind: "highlight" | "bookmark";
+  color: string | null;
+  page: number;
+  selected_text: string;
+  chapter_title: string | null;
+  created_at: string;
+};
 
 type UploadedPdf = {
   name: string;
