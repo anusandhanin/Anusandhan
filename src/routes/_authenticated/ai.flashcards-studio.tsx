@@ -18,6 +18,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
+import { reviewSrs, isDue, type SrsGrade } from "@/lib/srs";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -739,11 +740,22 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [autoplay, setAutoplay] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [startedAt, setStartedAt] = useState(Date.now());
+  const [sessionStartedAt] = useState(Date.now());
   const [stats, setStats] = useState({ correct: 0, incorrect: 0, time: 0 });
+  const [dueOnly, setDueOnly] = useState(false);
 
   useEffect(() => {
-    setOrder(rawCards.map((_, i) => i));
-  }, [rawCards]);
+    const reviewByCard = new Map(reviews.map((r: any) => [r.card_id, r]));
+    const indices = rawCards
+      .map((_, i) => i)
+      .filter((i) => {
+        if (!dueOnly) return true;
+        const r: any = reviewByCard.get(rawCards[i].id);
+        return isDue(r?.next_review_at ?? null);
+      });
+    setOrder(indices);
+    setIdx(0);
+  }, [rawCards, reviews, dueOnly]);
 
   useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
 
@@ -766,9 +778,10 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
       if (e.key === "ArrowRight") next();
       else if (e.key === "ArrowLeft") prev();
       else if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
-      else if (e.key === "1") rate("dont_know");
-      else if (e.key === "2") rate("review");
-      else if (e.key === "3") rate("know");
+      else if (flipped && e.key === "1") rate("again");
+      else if (flipped && e.key === "2") rate("hard");
+      else if (flipped && e.key === "3") rate("good");
+      else if (flipped && e.key === "4") rate("easy");
       else if (e.key === "s" || e.key === "S") shuffle();
       else if (e.key === "f" || e.key === "F") setFullscreen((v) => !v);
       else if (e.key === "Escape") { if (fullscreen) setFullscreen(false); else onExit(); }
@@ -776,9 +789,9 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, idx, fullscreen]);
+  }, [order, idx, fullscreen, flipped]);
 
-  const card = rawCards[order[idx] ?? 0];
+  const card = order.length ? rawCards[order[idx] ?? 0] : null;
   const progress = order.length ? Math.round(((idx + 1) / order.length) * 100) : 0;
 
   function next() {
@@ -800,30 +813,26 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     setIdx(n);
   }
 
-  async function rate(kind: "know" | "review" | "dont_know") {
+  async function rate(kind: SrsGrade) {
     if (!card || !user) return;
     const elapsed = Math.round((Date.now() - startedAt) / 1000);
-    const prior = reviews.find((r: any) => r.card_id === card.id);
-    const correct = kind === "know" ? 1 : 0;
-    const incorrect = kind === "dont_know" ? 1 : 0;
-    const repetitions = (prior?.repetitions ?? 0) + (kind === "know" ? 1 : 0);
-    let level: string;
-    if (kind === "dont_know") level = "learning";
-    else if (repetitions >= 5) level = "mastered";
-    else if (repetitions >= 2) level = "reviewing";
-    else level = "learning";
-    const interval = kind === "know" ? Math.max(1, (prior?.interval_days ?? 0) * 2 || 1) : 1;
-    const nextReview = new Date(Date.now() + interval * 86400000).toISOString();
+    const prior: any = reviews.find((r: any) => r.card_id === card.id);
+    const srs = reviewSrs(prior, kind);
 
-    setStats((s) => ({ correct: s.correct + correct, incorrect: s.incorrect + incorrect, time: s.time + elapsed }));
+    setStats((s) => ({
+      correct: s.correct + srs.correct,
+      incorrect: s.incorrect + (srs.correct ? 0 : 1),
+      time: s.time + elapsed,
+    }));
 
     await supabase.from("ai_flashcard_reviews").upsert({
       user_id: user.id, card_id: card.id, deck_id: deckId,
-      status: kind, level, repetitions, interval_days: interval,
-      correct_count: (prior?.correct_count ?? 0) + correct,
-      incorrect_count: (prior?.incorrect_count ?? 0) + incorrect,
+      status: srs.status, level: srs.level,
+      ease: srs.ease, interval_days: srs.interval_days, repetitions: srs.repetitions,
+      correct_count: (prior?.correct_count ?? 0) + srs.correct,
+      incorrect_count: (prior?.incorrect_count ?? 0) + (srs.correct ? 0 : 1),
       time_spent_seconds: (prior?.time_spent_seconds ?? 0) + elapsed,
-      last_rating: kind, next_review_at: nextReview,
+      last_rating: kind, next_review_at: srs.next_review_at,
       last_reviewed_at: new Date().toISOString(),
     }, { onConflict: "user_id,card_id" });
 
@@ -835,9 +844,9 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         source: "flashcards-studio",
         subject: deck?.subject ?? null,
         topic: null,
-        score: correct * 100,
+        score: srs.correct * 100,
         duration_seconds: elapsed,
-        metadata: { deck_id: deckId, card_id: card.id, rating: kind },
+        metadata: { deck_id: deckId, card_id: card.id, rating: kind, ease: srs.ease, interval_days: srs.interval_days },
       });
       await bumpChallengeProgress("flashcards");
       await syncMissionProgress();
@@ -845,7 +854,10 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
 
     setFlipped(false);
     if (idx < order.length - 1) next();
-    else toast.success(`Session complete! ${stats.correct + correct}/${order.length} known.`);
+    else {
+      const totalSec = Math.round((Date.now() - sessionStartedAt) / 1000);
+      toast.success(`Session complete! ${stats.correct + srs.correct}/${order.length} correct · ${Math.floor(totalSec / 60)}m ${totalSec % 60}s`);
+    }
   }
 
   function exportPDF() {
@@ -881,6 +893,21 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   function printCards() { window.print(); }
 
   if (!card) {
+    if (dueOnly && rawCards.length > 0) {
+      return (
+        <AppShell>
+          <div className="text-center py-20 max-w-md mx-auto">
+            <CheckCircle2 className="size-10 mx-auto text-success mb-3" />
+            <h2 className="font-heading text-xl font-bold mb-1">All caught up!</h2>
+            <p className="text-muted-foreground text-sm mb-5">No cards are due in this deck right now.</p>
+            <div className="flex items-center justify-center gap-2">
+              <button onClick={() => setDueOnly(false)} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Study all cards</button>
+              <button onClick={onExit} className="px-4 py-2 rounded-xl border border-border text-sm font-semibold">Back to library</button>
+            </div>
+          </div>
+        </AppShell>
+      );
+    }
     return (
       <AppShell>
         <div className="text-center py-20">
@@ -903,6 +930,10 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             <h2 className="font-heading text-lg font-bold truncate">{deck?.title}</h2>
           </div>
           <div className="flex items-center gap-1">
+            <button onClick={() => setDueOnly((v) => !v)} title="Due only"
+              className={`h-9 px-2.5 rounded-lg border border-border hover:bg-muted text-xs font-semibold ${dueOnly ? "bg-brand-soft text-brand border-brand/30" : ""}`}>
+              Due only
+            </button>
             <button onClick={shuffle} title="Shuffle (S)" className={`size-9 grid place-items-center rounded-lg border border-border hover:bg-muted ${shuffled ? "text-brand" : ""}`}>
               <Shuffle className="size-4" />
             </button>
@@ -959,22 +990,30 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         </div>
 
         {/* rating */}
-        {flipped && (
-          <div className="grid grid-cols-3 gap-2 mb-4 animate-fade-in">
-            <button onClick={() => rate("dont_know")}
-              className="py-3 rounded-xl bg-destructive/15 text-destructive hover:bg-destructive/25 font-bold text-sm flex items-center justify-center gap-1.5">
-              <ThumbsDown className="size-4" /> Don't Know <span className="opacity-60 text-[10px]">[1]</span>
+        {flipped && (() => {
+          const prior: any = reviews.find((r: any) => r.card_id === card.id);
+          const preview = (g: SrsGrade) => {
+            const s = reviewSrs(prior, g);
+            if (s.interval_days < 1) return "<1d";
+            if (s.interval_days < 30) return `${s.interval_days}d`;
+            if (s.interval_days < 365) return `${Math.round(s.interval_days / 30)}mo`;
+            return `${Math.round(s.interval_days / 365)}y`;
+          };
+          const btn = (g: SrsGrade, label: string, key: string, cls: string) => (
+            <button onClick={() => rate(g)} className={`py-3 rounded-xl font-bold text-sm flex flex-col items-center justify-center gap-0.5 ${cls}`}>
+              <span>{label} <span className="opacity-60 text-[10px]">[{key}]</span></span>
+              <span className="text-[10px] font-normal opacity-80">{preview(g)}</span>
             </button>
-            <button onClick={() => rate("review")}
-              className="py-3 rounded-xl bg-warning/15 text-warning hover:bg-warning/25 font-bold text-sm flex items-center justify-center gap-1.5">
-              🤔 Review Again <span className="opacity-60 text-[10px]">[2]</span>
-            </button>
-            <button onClick={() => rate("know")}
-              className="py-3 rounded-xl bg-success/15 text-success hover:bg-success/25 font-bold text-sm flex items-center justify-center gap-1.5">
-              <ThumbsUp className="size-4" /> Know <span className="opacity-60 text-[10px]">[3]</span>
-            </button>
-          </div>
-        )}
+          );
+          return (
+            <div className="grid grid-cols-4 gap-2 mb-4 animate-fade-in">
+              {btn("again", "Again", "1", "bg-destructive/15 text-destructive hover:bg-destructive/25")}
+              {btn("hard",  "Hard",  "2", "bg-warning/15 text-warning hover:bg-warning/25")}
+              {btn("good",  "Good",  "3", "bg-brand-soft text-brand hover:bg-brand-soft/70")}
+              {btn("easy",  "Easy",  "4", "bg-success/15 text-success hover:bg-success/25")}
+            </div>
+          );
+        })()}
 
         {/* nav */}
         <div className="flex items-center justify-between mb-6">
@@ -982,7 +1021,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted disabled:opacity-40 text-sm font-medium">
             <ChevronLeft className="size-4" /> Previous
           </button>
-          <span className="text-xs text-muted-foreground hidden sm:inline">Shortcuts: ← → Space 1 2 3 S F</span>
+          <span className="text-xs text-muted-foreground hidden sm:inline">Shortcuts: ← → Space 1 2 3 4 S F</span>
           <button onClick={next} disabled={idx === order.length - 1}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-muted disabled:opacity-40 text-sm font-medium">
             Next <ChevronRight className="size-4" />
