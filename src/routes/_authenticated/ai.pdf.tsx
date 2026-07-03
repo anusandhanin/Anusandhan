@@ -3,10 +3,7 @@
 // MVP scope (Phase 4.1): upload + paged reader + page-aware chat.
 
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Upload,
   ChevronLeft,
@@ -27,10 +24,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 
-// Pin worker to the installed pdfjs-dist version via CDN. React-pdf 10 uses
-// pdfjs-dist 6, which ships an ESM worker.
-pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
   head: () => ({ meta: [{ title: "AI PDF Teacher — Anusandhan" }] }),
@@ -47,6 +40,57 @@ type UploadedPdf = {
 type ChatMsg = { id: string; role: "user" | "assistant"; content: string };
 
 const BUCKET = "tutor-uploads";
+
+type BrowserPdfReaderProps = {
+  file: string;
+  pageNumber: number;
+  width: number;
+  onLoadSuccess: (doc: { numPages: number }) => void;
+  onLoadError: (error: Error) => void;
+};
+
+const BrowserPdfReader = lazy(async () => {
+  const [{ Document, Page, pdfjs }] = await Promise.all([
+    import("react-pdf"),
+    import("react-pdf/dist/Page/AnnotationLayer.css"),
+    import("react-pdf/dist/Page/TextLayer.css"),
+  ]);
+
+  // Pin worker to the installed pdfjs-dist version via CDN. This must run only
+  // in the browser because pdfjs touches DOMMatrix at module evaluation time.
+  pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+  return {
+    default: function BrowserPdfReaderComponent({
+      file,
+      pageNumber,
+      width,
+      onLoadSuccess,
+      onLoadError,
+    }: BrowserPdfReaderProps) {
+      return (
+        <Document
+          file={file}
+          onLoadSuccess={onLoadSuccess}
+          onLoadError={onLoadError}
+          loading={
+            <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading PDF…
+            </div>
+          }
+        >
+          <Page
+            pageNumber={pageNumber}
+            width={width}
+            renderTextLayer
+            renderAnnotationLayer
+            className="shadow-lg"
+          />
+        </Document>
+      );
+    },
+  };
+});
 
 function PdfTeacher() {
   const { user } = useAuth();
@@ -322,27 +366,24 @@ function PdfTeacher() {
       {/* Reader canvas */}
       <div ref={readerWrapRef} className="flex-1 overflow-auto px-4 py-6">
         <div className="mx-auto flex justify-center">
-          <Document
-            file={pdf.blobUrl}
-            onLoadSuccess={(d) => {
-              setNumPages(d.numPages);
-              setPage((p) => Math.min(p, d.numPages));
-            }}
-            onLoadError={(e) => toast.error(e.message || "Could not open PDF")}
-            loading={
+          <Suspense
+            fallback={
               <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" /> Loading PDF…
               </div>
             }
           >
-            <Page
+            <BrowserPdfReader
+              file={pdf.blobUrl}
               pageNumber={page}
               width={pageWidth * scale}
-              renderTextLayer
-              renderAnnotationLayer
-              className="shadow-lg"
+              onLoadSuccess={(d) => {
+                setNumPages(d.numPages);
+                setPage((p) => Math.min(p, d.numPages));
+              }}
+              onLoadError={(e) => toast.error(e.message || "Could not open PDF")}
             />
-          </Document>
+          </Suspense>
         </div>
       </div>
     </div>
