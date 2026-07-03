@@ -587,3 +587,224 @@
   .notebook-callout { break-inside: avoid; box-shadow: none; }
 }
 
+
+/* ============================================================
+   Notebook — Phase 2.2 refinements
+   Highlighter marks · handwritten annotations · cover · revision box
+============================================================ */
+
+/* --- Real highlighter marker effect --- */
+.notebook-prose mark.hl {
+  background: transparent;
+  color: inherit;
+  padding: 0.05em 0.15em;
+  border-radius: 2px;
+  background-image: linear-gradient(120deg,
+    var(--hl-color, oklch(0.92 0.15 95 / 0.65)) 0%,
+    var(--hl-color, oklch(0.92 0.15 95 / 0.65)) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 62%;
+  background-position: 0 88%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.notebook-prose mark.hl--yellow { --hl-color: oklch(0.92 0.17 96 / 0.55); }
+.notebook-prose mark.hl--green  { --hl-color: oklch(0.87 0.16 155 / 0.48); }
+.notebook-prose mark.hl--blue   { --hl-color: oklch(0.86 0.11 235 / 0.55); }
+.notebook-prose mark.hl--pink   { --hl-color: oklch(0.88 0.13 355 / 0.50); }
+.notebook-prose mark.hl--orange { --hl-color: oklch(0.88 0.15 65 / 0.55); }
+.dark .notebook-prose mark.hl {
+  --hl-color: oklch(0.55 0.15 95 / 0.35);
+  color: var(--paper-ink);
+}
+.dark .notebook-prose mark.hl--green  { --hl-color: oklch(0.55 0.14 155 / 0.35); }
+.dark .notebook-prose mark.hl--blue   { --hl-color: oklch(0.55 0.10 235 / 0.38); }
+.dark .notebook-prose mark.hl--pink   { --hl-color: oklch(0.55 0.13 355 / 0.35); }
+.dark .notebook-prose mark.hl--orange { --hl-color: oklch(0.55 0.14 65 / 0.38); }
+
+/* --- Sticky-note callout variant (canary yellow with peel shadow) --- */
+.notebook-callout--sticky {
+  --sticker: oklch(0.94 0.14 96);
+  --sticker-ink: oklch(0.35 0.14 65);
+  background: linear-gradient(160deg,
+    color-mix(in oklab, var(--sticker) 90%, white),
+    color-mix(in oklab, var(--sticker) 75%, black 4%));
+  border: 0;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.6) inset,
+    0 12px 22px -14px rgba(0,0,0,0.35),
+    0 2px 4px -2px rgba(0,0,0,0.15);
+  transform: rotate(-0.6deg);
+  font-family: "Caveat", var(--paper-serif);
+  font-size: 1.05em;
+  line-height: 1.5;
+}
+.notebook-callout--sticky .notebook-callout__title {
+  font-family: var(--paper-sans);
+  font-size: 0.7rem;
+}
+
+/* --- Handwritten teacher annotations in the right margin --- */
+.notebook-annotations {
+  position: absolute;
+  top: 4.5rem;
+  right: clamp(0.5rem, 1.5vw, 1.25rem);
+  bottom: 6rem;
+  width: clamp(4.5rem, 12vw, 8rem);
+  pointer-events: none;
+  z-index: 2;
+}
+.notebook-annotation {
+  position: absolute;
+  right: 0;
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  color: oklch(0.42 0.14 255);
+  line-height: 1.05;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  opacity: 0.88;
+  transform-origin: right center;
+}
+.dark .notebook-annotation {
+  color: oklch(0.78 0.14 240);
+  text-shadow: none;
+}
+.notebook-annotation::before {
+  content: "✍  ";
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+@media (max-width: 768px) {
+  .notebook-annotations { display: none; }
+}
+
+/* --- Cover strip above the notes --- */
+.notebook-cover {
+  position: relative;
+  margin: -0.5rem 0 1.5rem;
+  padding: 1rem 1.15rem 1.15rem;
+  border-radius: 14px;
+  background: linear-gradient(140deg,
+    oklch(0.32 0.11 260),
+    oklch(0.22 0.09 265));
+  color: oklch(0.96 0.02 95);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.08) inset,
+    0 14px 28px -18px rgba(30,20,10,0.55);
+  overflow: hidden;
+}
+.notebook-cover::after {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1200px 200px at 100% 0%, rgba(255,255,255,0.08), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 6px);
+  pointer-events: none;
+}
+.notebook-cover__ribbon {
+  position: relative;
+  display: inline-block;
+  font-family: var(--paper-sans);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, oklch(0.72 0.19 25) 60%, transparent);
+  color: white;
+  margin-bottom: 0.65rem;
+}
+.notebook-cover__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem 1rem;
+  font-family: var(--paper-sans);
+}
+.notebook-cover__grid > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notebook-cover__k {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  font-weight: 700;
+}
+.notebook-cover__v {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- End-of-note revision box --- */
+.notebook-revision {
+  position: relative;
+  margin: 2.25rem 0 0.5rem;
+  padding: 1.15rem 1.25rem 1.25rem 1.35rem;
+  border-radius: 14px;
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--paper-margin) 6%, var(--paper)),
+    color-mix(in oklab, var(--paper-margin) 3%, var(--paper)));
+  border: 1px solid color-mix(in oklab, var(--paper-margin) 22%, transparent);
+  box-shadow: 0 8px 22px -18px rgba(0,0,0,0.35);
+  font-family: var(--paper-sans);
+}
+.notebook-revision__title {
+  display: flex; align-items: center; gap: 0.55rem;
+  font-family: var(--paper-serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: color-mix(in oklab, var(--paper-margin) 45%, var(--paper-ink));
+  border-bottom: 1px dashed color-mix(in oklab, var(--paper-margin) 30%, transparent);
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+.notebook-revision__icon {
+  width: 1.6rem; height: 1.6rem;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--paper-margin) 22%, transparent);
+  font-size: 0.95rem;
+}
+.notebook-revision__block { margin-top: 0.65rem; }
+.notebook-revision__block:first-of-type { margin-top: 0; }
+.notebook-revision__k {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--paper-margin) 55%, var(--paper-ink-soft));
+  margin-bottom: 0.25rem;
+}
+.notebook-revision__block ul { list-style: disc; padding-left: 1.2rem; margin: 0; }
+.notebook-revision__block li { margin: 0.15rem 0; color: var(--paper-ink); }
+.notebook-revision__block p { margin: 0; color: var(--paper-ink); }
+.notebook-revision__formula {
+  display: inline-block;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  background: color-mix(in oklab, var(--paper-margin) 10%, var(--paper));
+  border: 1px solid color-mix(in oklab, var(--paper-margin) 18%, transparent);
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.95em;
+}
+.notebook-revision__checklist { list-style: none !important; padding-left: 0 !important; }
+.notebook-revision__checklist li {
+  display: flex; align-items: baseline; gap: 0.55rem;
+  padding: 0.2rem 0;
+}
+.notebook-revision__meta {
+  margin-top: 0.85rem;
+  font-size: 12px;
+  color: var(--paper-ink-muted);
+  border-top: 1px dashed color-mix(in oklab, var(--paper-margin) 22%, transparent);
+  padding-top: 0.5rem;
+}
