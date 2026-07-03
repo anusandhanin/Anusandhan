@@ -152,6 +152,9 @@ function PdfTeacher() {
   const [docIndex, setDocIndex] = useState<DocIndex | null>(null);
   const [indexing, setIndexing] = useState(false);
   const [showToc, setShowToc] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [chunkIndexReady, setChunkIndexReady] = useState(false);
+  const [chunkIndexing, setChunkIndexing] = useState(false);
   const [recentPages, setRecentPages] = useState<number[]>([]);
 
   // Selection + marks (Phase 4.3)
