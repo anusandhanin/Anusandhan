@@ -1316,9 +1316,79 @@ export type Database = {
         }
         Relationships: []
       }
+      pdf_chunks: {
+        Row: {
+          chapter_title: string | null
+          chunk_index: number
+          created_at: string
+          document_id: string
+          embedding: string | null
+          embedding_model: string | null
+          heading: string | null
+          id: string
+          kind: string
+          page: number
+          page_end: number | null
+          section_id: string | null
+          text: string
+          tokens: number | null
+          user_id: string
+        }
+        Insert: {
+          chapter_title?: string | null
+          chunk_index: number
+          created_at?: string
+          document_id: string
+          embedding?: string | null
+          embedding_model?: string | null
+          heading?: string | null
+          id?: string
+          kind?: string
+          page: number
+          page_end?: number | null
+          section_id?: string | null
+          text: string
+          tokens?: number | null
+          user_id: string
+        }
+        Update: {
+          chapter_title?: string | null
+          chunk_index?: number
+          created_at?: string
+          document_id?: string
+          embedding?: string | null
+          embedding_model?: string | null
+          heading?: string | null
+          id?: string
+          kind?: string
+          page?: number
+          page_end?: number | null
+          section_id?: string | null
+          text?: string
+          tokens?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdf_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pdf_chunks_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pdf_documents: {
         Row: {
           author: string | null
+          chunk_count: number
           created_at: string
           extracted_at: string | null
           extraction_source: string
@@ -1326,6 +1396,7 @@ export type Database = {
           file_name: string
           file_size: number | null
           id: string
+          indexed_at: string | null
           metadata: Json
           page_count: number | null
           storage_path: string
@@ -1336,6 +1407,7 @@ export type Database = {
         }
         Insert: {
           author?: string | null
+          chunk_count?: number
           created_at?: string
           extracted_at?: string | null
           extraction_source?: string
@@ -1343,6 +1415,7 @@ export type Database = {
           file_name: string
           file_size?: number | null
           id?: string
+          indexed_at?: string | null
           metadata?: Json
           page_count?: number | null
           storage_path: string
@@ -1353,6 +1426,7 @@ export type Database = {
         }
         Update: {
           author?: string | null
+          chunk_count?: number
           created_at?: string
           extracted_at?: string | null
           extraction_source?: string
@@ -1360,6 +1434,7 @@ export type Database = {
           file_name?: string
           file_size?: number | null
           id?: string
+          indexed_at?: string | null
           metadata?: Json
           page_count?: number | null
           storage_path?: string
@@ -1417,6 +1492,44 @@ export type Database = {
           },
           {
             foreignKeyName: "pdf_reading_progress_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pdf_search_history: {
+        Row: {
+          created_at: string
+          document_id: string | null
+          filters: Json
+          id: string
+          query: string
+          result_count: number | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_id?: string | null
+          filters?: Json
+          id?: string
+          query: string
+          result_count?: number | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string | null
+          filters?: Json
+          id?: string
+          query?: string
+          result_count?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdf_search_history_document_id_fkey"
             columns: ["document_id"]
             isOneToOne: false
             referencedRelation: "pdf_documents"
@@ -2195,6 +2308,27 @@ export type Database = {
         Returns: boolean
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
+      match_pdf_chunks: {
+        Args: {
+          _document_id: string
+          _kinds?: string[]
+          _match_count?: number
+          _max_page?: number
+          _min_page?: number
+          _query_embedding: string
+        }
+        Returns: {
+          chapter_title: string
+          chunk_index: number
+          heading: string
+          id: string
+          kind: string
+          page: number
+          page_end: number
+          similarity: number
+          text: string
+        }[]
+      }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
         Returns: Json
