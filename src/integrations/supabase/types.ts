@@ -894,6 +894,99 @@ export type Database = {
           },
         ]
       }
+      concept_edges: {
+        Row: {
+          created_at: string
+          from_concept: string
+          id: string
+          relation: string
+          to_concept: string
+          weight: number
+        }
+        Insert: {
+          created_at?: string
+          from_concept: string
+          id?: string
+          relation?: string
+          to_concept: string
+          weight?: number
+        }
+        Update: {
+          created_at?: string
+          from_concept?: string
+          id?: string
+          relation?: string
+          to_concept?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "concept_edges_from_concept_fkey"
+            columns: ["from_concept"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "concept_edges_to_concept_fkey"
+            columns: ["to_concept"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      concepts: {
+        Row: {
+          chapter: string | null
+          created_at: string
+          description: string | null
+          difficulty: number
+          est_minutes: number
+          exam_weight: number
+          id: string
+          importance: number
+          mastery_threshold: number
+          slug: string
+          source: string
+          subject: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          chapter?: string | null
+          created_at?: string
+          description?: string | null
+          difficulty?: number
+          est_minutes?: number
+          exam_weight?: number
+          id?: string
+          importance?: number
+          mastery_threshold?: number
+          slug: string
+          source?: string
+          subject: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          chapter?: string | null
+          created_at?: string
+          description?: string | null
+          difficulty?: number
+          est_minutes?: number
+          exam_weight?: number
+          id?: string
+          importance?: number
+          mastery_threshold?: number
+          slug?: string
+          source?: string
+          subject?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       daily_challenges: {
         Row: {
           challenge_date: string
@@ -2198,6 +2291,47 @@ export type Database = {
           },
         ]
       }
+      user_concept_mastery: {
+        Row: {
+          attempts: number
+          concept_id: string
+          correct: number
+          last_practiced_at: string | null
+          mastery: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          concept_id: string
+          correct?: number
+          last_practiced_at?: string | null
+          mastery?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          concept_id?: string
+          correct?: number
+          last_practiced_at?: string | null
+          mastery?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_concept_mastery_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_daily_ai_challenges: {
         Row: {
           challenge_date: string
@@ -2385,6 +2519,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      check_concept_prerequisites: {
+        Args: { _concept_slug: string; _user_id?: string }
+        Returns: {
+          mastery: number
+          prereq_id: string
+          prereq_slug: string
+          prereq_title: string
+          status: string
+        }[]
+      }
+      derive_mastery_status: {
+        Args: { _attempts: number; _mastery: number }
+        Returns: string
+      }
       get_quiz_questions: {
         Args: { _quiz_id: string }
         Returns: {
@@ -2425,6 +2573,7 @@ export type Database = {
           text: string
         }[]
       }
+      recompute_user_mastery: { Args: { _user_id?: string }; Returns: number }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
         Returns: Json
