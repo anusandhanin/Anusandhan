@@ -738,9 +738,18 @@ function PdfTeacher() {
             showToc ? "bg-muted text-primary" : ""
           }`}
           aria-label="Toggle table of contents"
-          title="Table of contents"
+          title="Table of contents (T)"
         >
           <ListTree className="h-4 w-4" />
+        </button>
+        <button
+          onClick={() => setShowSearch(true)}
+          className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
+          aria-label="Semantic search"
+          title="Search this document ( / )"
+          aria-keyshortcuts="/ Control+K"
+        >
+          <Search className="h-4 w-4" />
         </button>
         <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-4 w-4 shrink-0 text-primary" />
