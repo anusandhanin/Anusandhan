@@ -140,3 +140,12 @@ export const generateRevisionPack = wrap("revisionPack");
 export const explainQuestion = wrap("explain");
 export const analyzeMockAttempt = wrap("mockAnalysis");
 export const universalSearchSummarize = wrap("search");
+
+export type RamanCardAction = "explain" | "why" | "example" | "simplify" | "translate" | "mnemonic";
+export const ramanCardAction = wrap<{
+  action: RamanCardAction;
+  front: string;
+  back: string;
+  subject?: string;
+  language?: string;
+}>("ramanCard");
