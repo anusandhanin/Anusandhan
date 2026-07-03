@@ -1316,6 +1316,174 @@ export type Database = {
         }
         Relationships: []
       }
+      pdf_documents: {
+        Row: {
+          author: string | null
+          created_at: string
+          extracted_at: string | null
+          extraction_source: string
+          extraction_status: string
+          file_name: string
+          file_size: number | null
+          id: string
+          metadata: Json
+          page_count: number | null
+          storage_path: string
+          subject: string | null
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author?: string | null
+          created_at?: string
+          extracted_at?: string | null
+          extraction_source?: string
+          extraction_status?: string
+          file_name: string
+          file_size?: number | null
+          id?: string
+          metadata?: Json
+          page_count?: number | null
+          storage_path: string
+          subject?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author?: string | null
+          created_at?: string
+          extracted_at?: string | null
+          extraction_source?: string
+          extraction_status?: string
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          metadata?: Json
+          page_count?: number | null
+          storage_path?: string
+          subject?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pdf_reading_progress: {
+        Row: {
+          created_at: string
+          current_page: number
+          current_section_id: string | null
+          document_id: string
+          id: string
+          last_read_at: string
+          recent_pages: number[]
+          seconds_read: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_page?: number
+          current_section_id?: string | null
+          document_id: string
+          id?: string
+          last_read_at?: string
+          recent_pages?: number[]
+          seconds_read?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_page?: number
+          current_section_id?: string | null
+          document_id?: string
+          id?: string
+          last_read_at?: string
+          recent_pages?: number[]
+          seconds_read?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdf_reading_progress_current_section_id_fkey"
+            columns: ["current_section_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pdf_reading_progress_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pdf_sections: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          kind: string
+          level: number
+          page_end: number | null
+          page_start: number | null
+          parent_id: string | null
+          snippet: string | null
+          sort_order: number
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          kind?: string
+          level?: number
+          page_end?: number | null
+          page_start?: number | null
+          parent_id?: string | null
+          snippet?: string | null
+          sort_order?: number
+          title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          kind?: string
+          level?: number
+          page_end?: number | null
+          page_start?: number | null
+          parent_id?: string | null
+          snippet?: string | null
+          sort_order?: number
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdf_sections_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pdf_sections_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
