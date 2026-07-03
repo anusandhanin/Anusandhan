@@ -312,6 +312,10 @@ function FlashcardsStudio() {
     return <StudyMode deckId={activeDeckId} onExit={() => { setView("library"); setActiveDeckId(null); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-decks"] }); }} />;
   }
 
+  if (view === "session") {
+    return <DailySessionMode plan={dailyPlan} onExit={() => { setView("library"); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-all-cards"] }); }} />;
+  }
+
   if (view === "create") {
     return (
       <AppShell>
@@ -357,6 +361,42 @@ function FlashcardsStudio() {
         <StatTile icon={Clock} label="Avg / card" value={`${stats.avgTime}s`} tone="success" />
         <StatTile icon={Sparkles} label="Streak" value={`${stats.dailyReviews > 0 ? "🔥" : "—"}`} tone="warning" />
       </section>
+
+      {/* Today's Session */}
+      {dailyPlan.cards.length > 0 && (
+        <section className="mb-6 relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/10 via-purple-500/5 to-transparent p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand mb-1">
+                <Sparkles className="size-3.5" /> Raman's session for today
+              </div>
+              <h2 className="font-heading text-lg sm:text-xl font-bold mb-1 truncate">
+                {dailyPlan.cards.length} cards · ~{dailyPlan.estimatedMinutes} min
+              </h2>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(Object.keys(dailyPlan.counts) as SmartCategory[])
+                  .filter((k) => dailyPlan.counts[k] > 0)
+                  .map((k) => (
+                    <span key={k} className={`inline-flex items-center gap-1 px-2 h-6 rounded-full border text-[11px] font-semibold ${CATEGORY_META[k].tone}`}>
+                      <span>{CATEGORY_META[k].icon}</span>
+                      <span>{CATEGORY_META[k].label}</span>
+                      <span className="opacity-70">{dailyPlan.counts[k]}</span>
+                    </span>
+                  ))}
+                <span className="text-[11px] text-muted-foreground ml-1">
+                  Budget from {todayMission?.estimated_minutes ? "today's mission" : "your daily goal"}: {targetMinutes} min
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setView("session")}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft shrink-0"
+            >
+              <Play className="size-4" /> Start today's session
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Toolbar */}
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2 mb-4">
