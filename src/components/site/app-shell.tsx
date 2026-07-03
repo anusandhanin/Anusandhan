@@ -162,6 +162,7 @@ export function AppShell({
       </div>
 
       <AIDebugPanel />
+      <FeedbackLauncher />
     </div>
   );
 }
