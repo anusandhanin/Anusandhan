@@ -3,6 +3,7 @@ import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
   Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
   GraduationCap, BarChart3, Swords, Compass, Map as MapIcon,
+  AlertTriangle, GitCompare, Clock, LineChart,
 } from "lucide-react";
 
 import type { ReactNode } from "react";
@@ -18,6 +19,10 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
     items: [
       { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { to: "/learning-map", label: "AI Learning Map", icon: MapIcon, badge: "New" },
+      { to: "/mistake-book", label: "AI Mistake Book", icon: AlertTriangle, badge: "New" },
+      { to: "/comparator", label: "Concept Comparator", icon: GitCompare, badge: "New" },
+      { to: "/timeline", label: "Learning Timeline", icon: Clock, badge: "New" },
+      { to: "/weekly-report", label: "Weekly Report", icon: LineChart, badge: "New" },
       { to: "/quizzes", label: "Quizzes", icon: BookOpenCheck },
       { to: "/flashcards", label: "Flashcards", icon: Layers },
       { to: "/notes", label: "Notes", icon: NotebookPen },
