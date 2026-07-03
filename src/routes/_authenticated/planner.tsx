@@ -1,4 +1,8 @@
-import { createFileRoute, Link as RouterLink } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+// Dynamic hrefs (with query strings, etc.) aren't in the type-safe route union,
+// so wrap Link with a loose-typed alias just for those cases.
+const HrefLink = Link as unknown as React.FC<{ to: string; className?: string; children?: React.ReactNode }>;
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
