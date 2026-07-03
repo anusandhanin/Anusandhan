@@ -355,13 +355,14 @@ function AITutor() {
   const runAIStream = async (
     history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
     modeOverride?: ModeId | null,
+    onProgress?: (text: string) => void,
   ): Promise<string | null> => {
     const { streamChat } = await import("@/lib/ai-client");
     let acc = "";
     const errBox: { current: { code: string; message: string } | null } = { current: null };
     // Prepend adaptive directive to the last user turn so Raman honours level + mode.
     const activeMode = modeOverride === undefined ? mode : modeOverride;
-    const directive = buildDirective(level, activeMode);
+    const directive = buildDirective(level, activeMode, learnerContext);
     const outbound = directive
       ? history.map((m, i) =>
           i === history.length - 1 && m.role === "user"
@@ -387,6 +388,7 @@ function AITutor() {
       {
         onDelta: (t) => {
           acc += t;
+          onProgress?.(acc);
         },
         onError: (e) => {
           errBox.current = e;
