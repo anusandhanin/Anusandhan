@@ -62,6 +62,7 @@ import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 import { ErrorBoundary } from "./error-boundary";
 import { Suspense } from "react";
 import { LoadingState } from "@/components/ui/state";
+import { FeedbackLauncher } from "./feedback-launcher";
 
 export function AppShell({
   children,
