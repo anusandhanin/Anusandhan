@@ -660,6 +660,14 @@ function PdfTeacher() {
             <ZoomIn className="h-4 w-4" />
           </button>
           <div className="mx-1 h-5 w-px bg-border" />
+          {marks.length > 0 && (
+            <span
+              className="hidden items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
+              title={`${marks.length} highlight${marks.length === 1 ? "" : "s"} & bookmarks — visible in the Bookmarks module`}
+            >
+              <Highlighter className="h-3 w-3" /> {marks.length}
+            </span>
+          )}
           <button
             onClick={clearPdf}
             className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -670,6 +678,7 @@ function PdfTeacher() {
           </button>
         </div>
       </div>
+
 
       {/* Reader canvas */}
       <div ref={readerWrapRef} className="flex-1 overflow-auto px-4 py-6">
