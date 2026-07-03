@@ -40,10 +40,10 @@ import {
 } from "@/lib/pdf-index";
 import {
   SelectionToolbar,
-  HIGHLIGHT_SWATCH,
   type HighlightColor,
   type ToolbarAction,
 } from "@/components/pdf/selection-toolbar";
+
 import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
 import { addBookmark } from "@/lib/bookmarks";
 
@@ -151,8 +151,12 @@ function PdfTeacher() {
   const [recentPages, setRecentPages] = useState<number[]>([]);
 
   // Selection + marks (Phase 4.3)
-  const [selection, setSelection] = useState<{ text: string; rect: DOMRect } | null>(null);
+  // We keep the live Range around so we can reposition the toolbar on scroll
+  // instead of dismissing it (Phase 4.3 polish: selection persistence).
+  const [selection, setSelection] = useState<{ text: string; rect: DOMRect; range: Range } | null>(null);
   const [marks, setMarks] = useState<SelectionMark[]>([]);
+  const sendAbortRef = useRef<AbortController | null>(null);
+
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
@@ -185,6 +189,43 @@ function PdfTeacher() {
       if (pdf?.blobUrl) URL.revokeObjectURL(pdf.blobUrl);
     };
   }, [pdf?.blobUrl]);
+
+  // Global keyboard navigation for the reader. Works anywhere on the page
+  // except when typing in inputs / textareas / contenteditable. Adds
+  // ←/→, j/k, PageUp/PageDown, Home/End for page nav, and t for TOC.
+  const gotoPageRef = useRef<(n: number) => void>(() => {});
+  useEffect(() => {
+    if (!pdf) return;
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const go = gotoPageRef.current;
+      switch (e.key) {
+        case "ArrowLeft":
+        case "PageUp":
+        case "k":
+          e.preventDefault(); go(page - 1); break;
+        case "ArrowRight":
+        case "PageDown":
+        case "j":
+        case " ":
+          e.preventDefault(); go(page + 1); break;
+        case "Home":
+          e.preventDefault(); go(1); break;
+        case "End":
+          if (numPages) { e.preventDefault(); go(numPages); }
+          break;
+        case "t":
+        case "T":
+          e.preventDefault(); setShowToc((v) => !v); break;
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pdf, page, numPages]);
+
+
 
   // Debounced reading-progress persistence.
   useEffect(() => {
@@ -232,36 +273,56 @@ function PdfTeacher() {
     if (!pdf) return;
     const container = readerWrapRef.current;
     if (!container) return;
+    let rafId = 0;
     function pickup() {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) { setSelection(null); return; }
       const text = sel.toString().trim();
       if (text.length < 2) { setSelection(null); return; }
       const range = sel.getRangeAt(0);
-      // Only capture selections that start inside the reader panel.
       const anchor = range.commonAncestorContainer;
       const node: Node | null = anchor.nodeType === 1 ? (anchor as Element) : anchor.parentElement;
       if (!node || !container!.contains(node)) { setSelection(null); return; }
       const rect = range.getBoundingClientRect();
       if (rect.width < 2 && rect.height < 2) { setSelection(null); return; }
-      setSelection({ text, rect });
+      setSelection({ text, rect, range: range.cloneRange() });
     }
     function onMouseUp() { setTimeout(pickup, 0); }
     function onKeyUp(e: KeyboardEvent) {
       if (e.shiftKey || e.key.startsWith("Arrow")) setTimeout(pickup, 0);
     }
-    function onScroll() { setSelection(null); }
+    // Polish: keep the toolbar attached to the passage as the user scrolls
+    // instead of nuking it. rAF-throttled to stay at 60fps.
+    function onScroll() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        setSelection((prev) => {
+          if (!prev) return prev;
+          const r = prev.range.getBoundingClientRect();
+          if (r.width < 2 && r.height < 2) return null; // scrolled entirely off-screen / range died
+          if (r.top === prev.rect.top && r.left === prev.rect.left) return prev;
+          return { ...prev, rect: r };
+        });
+      });
+    }
     container.addEventListener("mouseup", onMouseUp);
     container.addEventListener("keyup", onKeyUp);
     container.addEventListener("touchend", onMouseUp);
     container.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       container.removeEventListener("mouseup", onMouseUp);
       container.removeEventListener("keyup", onKeyUp);
       container.removeEventListener("touchend", onMouseUp);
       container.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [pdf]);
+
 
 
   const handleFile = useCallback(async (file: File) => {
@@ -322,6 +383,8 @@ function PdfTeacher() {
       return [...prev.slice(-19), clamped];
     });
   }, [numPages]);
+  useEffect(() => { gotoPageRef.current = gotoPage; }, [gotoPage]);
+
 
   // Runs when the PDF proxy is available. Loads any cached index; otherwise
   // extracts and persists in the background so we never block the UI.
@@ -365,15 +428,20 @@ function PdfTeacher() {
 
   const currentSection = useMemo(() => currentSectionFor(docIndex, page), [docIndex, page]);
 
-  const sendMessage = async (text: string) => {
-    if (!text.trim() || !pdf || sending) return;
+  const sendMessage = useCallback(async (text: string) => {
+    if (!text.trim() || !pdf) return;
+    // Polish: rapid selections shouldn't jam the pipe. Cancel the in-flight
+    // turn's UI updates and start a fresh one instead of blocking.
+    sendAbortRef.current?.abort();
+    const controller = new AbortController();
+    sendAbortRef.current = controller;
+
     const userMsg: ChatMsg = { id: crypto.randomUUID(), role: "user", content: text.trim() };
     setMessages((m) => [...m, userMsg]);
     setDraft("");
     setSending(true);
     setStreaming("");
 
-    // Ground every turn in the whole document + the current page.
     const docContext = docContextForPrompt(docIndex, page);
     const pageContext = numPages
       ? `[Reading context — the student is on page ${page} of ${numPages} of "${pdf.name}"${
@@ -402,26 +470,32 @@ function PdfTeacher() {
         { surface: "tutor", messages: history },
         {
           onDelta: (t) => {
+            if (controller.signal.aborted) return;
             acc += t;
             setStreaming(acc);
           },
-          onError: (e) => {
-            errBox.current = e;
-          },
+          onError: (e) => { errBox.current = e; },
         },
       );
+      if (controller.signal.aborted) return;
       if (acc) {
         setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: acc }]);
       } else if (errBox.current) {
         toast.error(errBox.current.message);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Raman couldn't respond.");
+      if (!controller.signal.aborted) {
+        toast.error(e instanceof Error ? e.message : "Raman couldn't respond.");
+      }
     } finally {
-      setStreaming("");
-      setSending(false);
+      if (sendAbortRef.current === controller) {
+        setStreaming("");
+        setSending(false);
+        sendAbortRef.current = null;
+      }
     }
-  };
+  }, [pdf, docIndex, page, numPages, currentSection, messages]);
+
 
   const quickActions = useMemo(() => {
     const chapterLabel = currentSection?.title;
@@ -520,26 +594,48 @@ function PdfTeacher() {
         selected_text: text,
         chapter_title: chapterTitle,
       };
-      const client = supabase as unknown as {
-        from: (t: string) => { insert: (r: unknown) => { select: () => { single: () => Promise<{ data: SelectionMark | null; error: unknown }> } } };
+      // Optimistic UI: paint immediately, reconcile on server response, roll
+      // back on failure. Feels instant even on flaky networks.
+      const tempId = `temp-${crypto.randomUUID()}`;
+      const optimistic: SelectionMark = {
+        id: tempId,
+        kind: action,
+        color: row.color,
+        page,
+        selected_text: text,
+        chapter_title: chapterTitle,
+        created_at: new Date().toISOString(),
       };
-      const { data, error } = await client.from("pdf_selection_marks").insert(row).select().single();
-      if (error) { console.error(error); toast.error("Couldn't save — please try again"); return; }
-      if (data) setMarks((prev) => [data, ...prev]);
+      setMarks((prev) => [optimistic, ...prev]);
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
       if (action === "bookmark") {
         addBookmark({
           kind: "pdf",
           title: chapterTitle ? `${chapterTitle} · p.${page}` : `${pdf.name} · p.${page}`,
           preview: text.slice(0, 200),
         });
-        toast.success("Bookmarked — synced to your library");
+        toast.success("Bookmarked — syncing to your library");
       } else {
-        toast.success("Highlighted", { description: HIGHLIGHT_SWATCH[color ?? "yellow"] ? undefined : undefined });
+        toast.success("Highlighted");
       }
-      setSelection(null);
-      window.getSelection()?.removeAllRanges();
+      const client = supabase as unknown as {
+        from: (t: string) => { insert: (r: unknown) => { select: () => { single: () => Promise<{ data: SelectionMark | null; error: unknown }> } } };
+      };
+      const { data, error } = await client.from("pdf_selection_marks").insert(row).select().single();
+      if (error) {
+        console.error(error);
+        // Rollback the optimistic entry so the UI matches persisted truth.
+        setMarks((prev) => prev.filter((m) => m.id !== tempId));
+        toast.error("Couldn't save — please try again");
+        return;
+      }
+      if (data) {
+        setMarks((prev) => prev.map((m) => (m.id === tempId ? data : m)));
+      }
     }
   }, [selection, pdf, page, currentSection, user, documentId, navigate]);
+
 
 
   // ------------------------- EMPTY STATE -------------------------
