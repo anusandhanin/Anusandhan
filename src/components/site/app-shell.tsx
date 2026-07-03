@@ -2,8 +2,9 @@ import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
   Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
-  GraduationCap, BarChart3, Swords, Compass,
+  GraduationCap, BarChart3, Swords, Compass, Map as MapIcon,
 } from "lucide-react";
+
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
 import { useAuth } from "@/lib/auth";
