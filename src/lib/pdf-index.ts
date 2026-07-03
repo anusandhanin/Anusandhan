@@ -12,14 +12,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 // pdfjs types come through react-pdf's onLoadSuccess. We only touch a small
 // surface so we keep this typed loosely on purpose.
-type PdfProxy = {
-  numPages: number;
-  getMetadata: () => Promise<{ info?: Record<string, unknown>; metadata?: unknown }>;
-  getOutline: () => Promise<OutlineNode[] | null>;
-  getPage: (n: number) => Promise<PdfPageProxy>;
-  getPageIndex: (dest: unknown) => Promise<number>;
-  getDestination: (name: string) => Promise<unknown>;
-};
+// Kept loose on purpose — the real pdfjs proxy has a much bigger surface and
+// its .d.ts changes across versions. We only touch these methods.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PdfProxy = any;
 
 type PdfPageProxy = {
   getTextContent: () => Promise<{ items: Array<TextItem> }>;
