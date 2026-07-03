@@ -587,3 +587,267 @@
   .notebook-callout { break-inside: avoid; box-shadow: none; }
 }
 
+
+
+/* ============================================================
+   Notebook Phase 2.2 — highlighter, sticky notes, annotations,
+   hand-drawn diagrams, notebook cover.
+============================================================ */
+
+/* Realistic highlighter marker — soft transparent bands, slight skew. */
+.notebook-prose mark,
+.notebook-prose .hl-yellow,
+.notebook-prose .hl-green,
+.notebook-prose .hl-blue,
+.notebook-prose .hl-pink,
+.notebook-prose .hl-orange {
+  background: transparent;
+  color: inherit;
+  padding: 0.02em 0.18em;
+  border-radius: 3px;
+  background-image: linear-gradient(
+    100deg,
+    transparent 2%,
+    var(--hl, oklch(0.95 0.16 95 / 0.55)) 4%,
+    var(--hl, oklch(0.95 0.16 95 / 0.55)) 96%,
+    transparent 98%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 62%;
+  background-position: 0 82%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.notebook-prose .hl-yellow { --hl: oklch(0.94 0.17 95 / 0.55); }
+.notebook-prose .hl-green  { --hl: oklch(0.92 0.16 150 / 0.50); }
+.notebook-prose .hl-blue   { --hl: oklch(0.90 0.11 240 / 0.50); }
+.notebook-prose .hl-pink   { --hl: oklch(0.90 0.13 350 / 0.50); }
+.notebook-prose .hl-orange { --hl: oklch(0.90 0.16 55 / 0.55); }
+
+.dark .notebook-prose .hl-yellow { --hl: oklch(0.75 0.17 95 / 0.35); }
+.dark .notebook-prose .hl-green  { --hl: oklch(0.70 0.16 150 / 0.32); }
+.dark .notebook-prose .hl-blue   { --hl: oklch(0.72 0.13 240 / 0.35); }
+.dark .notebook-prose .hl-pink   { --hl: oklch(0.72 0.14 350 / 0.35); }
+.dark .notebook-prose .hl-orange { --hl: oklch(0.72 0.16 55 / 0.35); }
+
+/* Handwritten teacher annotation — blue ink margin note. */
+.notebook-annotate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.85rem 0;
+  padding: 0.15rem 0.55rem 0.2rem 0.5rem;
+  font-family: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  color: oklch(0.42 0.16 258);
+  transform: rotate(-2.2deg);
+  border-left: 2px solid oklch(0.55 0.22 258 / 0.55);
+  background: linear-gradient(180deg, transparent 55%, oklch(0.90 0.10 258 / 0.18));
+  border-radius: 3px;
+}
+.notebook-annotate__mark {
+  font-size: 1.1rem;
+  color: oklch(0.5 0.2 258);
+  transform: translateY(-1px);
+}
+.notebook-annotate__body {
+  font-family: var(--paper-serif);
+  font-size: 0.92rem;
+  color: var(--paper-ink-soft);
+  transform: rotate(2.2deg);
+  margin-top: 0.15rem;
+}
+.dark .notebook-annotate { color: oklch(0.82 0.14 258); border-left-color: oklch(0.75 0.18 258 / 0.6); }
+
+/* Sticky notes — small paper stickies with soft shadow and slight rotation. */
+.notebook-sticky {
+  --sticky-bg: oklch(0.94 0.13 95);
+  --sticky-ink: oklch(0.30 0.12 60);
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: min(20rem, 100%);
+  margin: 1.25rem 0 1.25rem auto;
+  padding: 0.75rem 0.9rem 0.85rem;
+  background: var(--sticky-bg);
+  color: var(--sticky-ink);
+  font-family: "Caveat", "Segoe Script", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  border-radius: 3px;
+  transform: rotate(-1.4deg);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.6) inset,
+    0 10px 18px -12px rgba(0,0,0,0.35),
+    0 2px 4px -2px rgba(0,0,0,0.15);
+}
+.notebook-sticky::before {
+  content: "";
+  position: absolute; top: -6px; left: 50%;
+  width: 42px; height: 12px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: linear-gradient(180deg,
+    oklch(0.85 0.02 90 / 0.55),
+    oklch(0.85 0.02 90 / 0.15));
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.notebook-sticky__title {
+  display: block;
+  font-family: var(--paper-sans);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 0.2rem;
+}
+.notebook-sticky__body p { margin: 0; }
+.notebook-sticky--yellow { --sticky-bg: oklch(0.94 0.13 95);  --sticky-ink: oklch(0.32 0.12 60); }
+.notebook-sticky--blue   { --sticky-bg: oklch(0.90 0.09 235); --sticky-ink: oklch(0.30 0.13 245); transform: rotate(1.2deg); }
+.notebook-sticky--green  { --sticky-bg: oklch(0.91 0.10 150); --sticky-ink: oklch(0.30 0.13 155); transform: rotate(-1.8deg); }
+.notebook-sticky--pink   { --sticky-bg: oklch(0.92 0.10 350); --sticky-ink: oklch(0.34 0.14 350); transform: rotate(1.6deg); }
+.notebook-sticky--red    { --sticky-bg: oklch(0.90 0.13 25);  --sticky-ink: oklch(0.35 0.16 25);  transform: rotate(-1deg); }
+.dark .notebook-sticky {
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 12px 22px -14px rgba(0,0,0,0.6);
+  filter: brightness(0.92);
+}
+
+/* Hand-drawn diagrams — SVG rendered inside a paper-friendly figure. */
+.notebook-diagram {
+  margin: 1.35rem auto;
+  padding: 1rem 1rem 0.85rem;
+  max-width: 100%;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(1.5rem - 1px),
+      color-mix(in oklab, var(--paper-margin) 8%, transparent) calc(1.5rem - 1px) 1.5rem
+    ),
+    var(--paper);
+  border: 1px dashed color-mix(in oklab, var(--paper-margin) 30%, transparent);
+  border-radius: 10px;
+  color: var(--paper-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+}
+.notebook-diagram svg {
+  max-width: 100%;
+  height: auto;
+  color: color-mix(in oklab, var(--paper-margin) 20%, var(--paper-ink));
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  font-family: "Caveat", var(--paper-sans);
+}
+.notebook-diagram svg text { fill: currentColor; stroke: none; font-size: 12px; }
+
+/* Notebook cover — appears above the first page. */
+.notebook-cover {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto 1.75rem;
+  padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 5vw, 3.5rem);
+  border-radius: 1.35rem;
+  color: oklch(0.97 0.02 250);
+  background:
+    radial-gradient(120% 80% at 100% 0%, oklch(0.55 0.22 258 / 0.55), transparent 60%),
+    radial-gradient(120% 80% at 0% 100%, oklch(0.35 0.15 258 / 0.55), transparent 55%),
+    linear-gradient(135deg, oklch(0.22 0.06 260), oklch(0.16 0.05 260));
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.06) inset,
+    0 30px 60px -30px rgba(15,20,45,0.55),
+    0 4px 12px -8px rgba(15,20,45,0.35);
+  overflow: hidden;
+  isolation: isolate;
+}
+.notebook-cover::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.notebook-cover__spine {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 10px;
+  background: linear-gradient(180deg,
+    oklch(0.42 0.18 258 / 0.9),
+    oklch(0.32 0.15 258 / 0.9));
+  border-right: 1px solid oklch(0.9 0.05 258 / 0.15);
+}
+.notebook-cover__inner { position: relative; z-index: 1; text-align: center; }
+.notebook-cover__eyebrow {
+  font-family: var(--paper-sans);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.notebook-cover__subject {
+  margin-top: 0.75rem;
+  font-family: var(--paper-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.notebook-cover__title {
+  margin-top: 0.4rem;
+  font-family: var(--paper-serif);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.notebook-cover__chapter {
+  margin-top: 0.5rem;
+  font-family: var(--paper-sans);
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.notebook-cover__brand {
+  margin: 1.25rem auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  font-family: var(--paper-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.notebook-cover__meta {
+  margin: 1.5rem auto 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.25rem;
+  max-width: 22rem;
+  text-align: left;
+  font-family: var(--paper-sans);
+  font-size: 0.85rem;
+}
+.notebook-cover__meta dt { opacity: 0.6; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.7rem; align-self: center; }
+.notebook-cover__meta dd { margin: 0; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .notebook-cover { border-radius: 1rem; }
+  .notebook-cover__meta { grid-template-columns: 1fr; gap: 0.1rem; }
+  .notebook-cover__meta dd { margin-bottom: 0.35rem; }
+  .notebook-sticky { margin-left: 0; }
+}
+
+@media print {
+  .notebook-cover { break-after: page; box-shadow: none; }
+  .notebook-annotate, .notebook-sticky { transform: none !important; }
+  .notebook-diagram { break-inside: avoid; }
+}

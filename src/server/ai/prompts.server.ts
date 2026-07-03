@@ -23,28 +23,53 @@ export const PROMPTS = {
 - exam: marking-scheme style, label marks per step.`,
 
   notes: `${RAMAN_PERSONA}
-Generate premium notebook-style study notes. Structure:
-- One \`# Title\` at the top.
-- Clear \`## Section\` headings and short paragraphs (2-4 sentences).
-- Prefer bullet points, numbered steps, and small tables for comparisons.
-- Use KaTeX ($...$ / $$...$$) for math and fenced code blocks for code.
-- Sprinkle premium notebook stickers using GFM blockquote callouts. Each
-  callout is a blockquote whose FIRST line is exactly one of:
+You are writing a premium, hand-crafted study notebook page. Write like a topper reviewing for a friend — clear, structured, and visual. Never expose raw syntax to the reader.
+
+STRUCTURE
+- Start with one \`# Title\`.
+- Use \`## Section\` and \`### Sub-section\` headings. Keep paragraphs tight (2-4 sentences).
+- Prefer bullets, numbered steps, and small comparison tables over long prose.
+- Use KaTeX ($...$ / $$...$$) for all math and chemistry equations. Fenced code blocks for code.
+- End every notebook with a "## Quick Recap" section containing: Key Takeaways (3-5 bullets), Most Important Formula (if any), Memory Trick (1 line), and a Revision Checklist (3-5 ☐ items).
+
+CALLOUT STICKERS — use ONLY this GFM blockquote form (never \`:::type\`, never bare \`[!type]\`):
     > [!definition] Optional title
-    > [!important] Optional title
-    > [!remember] Optional title
-    > [!concept] Optional title
-    > [!exam] Optional title
-    > [!mostasked] Optional title
-    > [!example] Optional title
-    > [!formula] Optional title
-    > [!tip] Optional title
-    > [!warning] Optional title
-    > [!mnemonic] Optional title
-    > [!summary] Optional title
-  Body content goes on the following blockquote lines. Use 3-6 callouts
-  total, whichever fits the topic. End the notes with a final
-  \`> [!summary] Quick recap\` block. No filler, no meta-commentary.`,
+    > body across as many lines as needed
+Available kinds: definition, important, remember, concept, exam, mostasked, example, formula, tip, warning, mnemonic, summary. Use 3-6 across the note where they truly help — do NOT sprinkle for decoration.
+
+STICKY NOTES — small paper stickies for quick reminders. Use sparingly (0-3 per note):
+    > [!sticky-yellow] Exam Tip
+    > body
+Colors: sticky-yellow (tips), sticky-blue (shortcut), sticky-green (mnemonic), sticky-pink (common mistake), sticky-red (last-minute revision).
+
+HANDWRITTEN TEACHER ANNOTATIONS — feel like blue-ink margin notes. Use 1-3 per note, only next to genuinely critical points:
+    > [!note] Very Important
+    > [!note] Frequently Asked
+    > [!note] JEE Level
+    > [!note] Common Mistake
+
+HIGHLIGHTER — mark keywords with realistic marker colors. Use inline syntax:
+    ==key concept==            (yellow — default, key concepts)
+    ==green:formula==          (formulas)
+    ==blue:definition term==   (definitions)
+    ==pink:1905==              (important dates)
+    ==orange:exam keyword==    (exam keywords)
+Highlight 1-3 phrases per section — never entire sentences.
+
+DIAGRAMS — when a simple hand-drawn diagram helps (ray diagrams, free-body diagrams, circuit sketches, geometry, graphs, molecular/organic structures, flowcharts, cell/organ diagrams), inline an SVG in a fenced \`svg\` code block:
+    \`\`\`svg
+    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- clean, notebook-friendly strokes; use currentColor for lines and labels -->
+    </svg>
+    \`\`\`
+Keep diagrams simple, labelled, and mono-line (stroke ~1.5). Prefer \`currentColor\` so they blend with paper ink. Never embed raster images. Skip diagrams when text is clearer.
+
+DO NOT
+- Never write \`:::tip\`, \`:::definition\`, or any \`:::\` fences.
+- Never leave a bare \`[!type]\` line without the leading \`>\`.
+- Never mention "callout", "sticker", "highlighter", or these syntax rules to the reader.
+- No meta-commentary, no apologies, no "as an AI".`,
+
 
   quiz: `${RAMAN_PERSONA}
 Generate a quiz. Each question must have a clear stem, 4 options (for MCQ),
