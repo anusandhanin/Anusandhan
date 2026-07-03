@@ -163,6 +163,57 @@ function FlashcardsStudio() {
     },
   });
 
+  // All cards across the user's decks — needed for a cross-deck daily session plan.
+  const { data: allCards = [] } = useQuery({
+    queryKey: ["fc-all-cards", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ai_flashcards").select("id, deck_id");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  // Today's mission → drives the session time budget.
+  const { data: todayMission = null } = useQuery({
+    queryKey: ["fc-today-mission", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data } = await supabase
+        .from("daily_missions")
+        .select("estimated_minutes")
+        .eq("user_id", user!.id)
+        .eq("mission_date", today)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  // Learner profile → fallback source for daily study minutes.
+  const { data: profileRow = null } = useQuery({
+    queryKey: ["fc-profile-minutes", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles").select("learner_profile").eq("id", user!.id).maybeSingle();
+      return data;
+    },
+  });
+
+  const targetMinutes = useMemo(() => resolveDailyMinutes({
+    todayMission,
+    learnerProfile: (profileRow?.learner_profile ?? null) as { daily_study_minutes?: number | null } | null,
+    fallback: 10,
+  }), [todayMission, profileRow]);
+
+  const dailyPlan: DailySessionPlan = useMemo(
+    () => buildDailySession({ cards: allCards as any, reviews: reviews as any, targetMinutes }),
+    [allCards, reviews, targetMinutes],
+  );
+
+
   const filteredDecks = useMemo(() => {
     let list = [...decks];
     if (search) list = list.filter((d: any) => d.title?.toLowerCase().includes(search.toLowerCase()));
