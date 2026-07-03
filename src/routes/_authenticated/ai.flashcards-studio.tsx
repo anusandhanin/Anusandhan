@@ -475,7 +475,7 @@ function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, 
 function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[]; initialTopic?: string }) {
   const { user } = useAuth();
   const [source, setSource] = useState<SourceType>("topic");
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialTopic ?? "");
   const [subject, setSubject] = useState("");
   const [count, setCount] = useState(10);
   const [types, setTypes] = useState<CardType[]>(["qa", "definition"]);
