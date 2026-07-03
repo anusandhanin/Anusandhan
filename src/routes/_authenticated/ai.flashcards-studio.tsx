@@ -18,7 +18,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
-import { reviewSrs, isDue, type SrsGrade } from "@/lib/srs";
+import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -743,19 +743,39 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [sessionStartedAt] = useState(Date.now());
   const [stats, setStats] = useState({ correct: 0, incorrect: 0, time: 0 });
   const [dueOnly, setDueOnly] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<SmartCategory | "all">("all");
+
+  const categoryByCard = useMemo(() => {
+    const m = new Map<string, SmartCategory>();
+    const reviewByCard = new Map(reviews.map((r: any) => [r.card_id, r]));
+    for (const c of rawCards) m.set(c.id, categorizeCard(reviewByCard.get(c.id) ?? null));
+    return m;
+  }, [rawCards, reviews]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<SmartCategory, number> = {
+      critical: 0, high_risk: 0, due: 0, recent: 0, mastered: 0, new: 0,
+    };
+    for (const cat of categoryByCard.values()) counts[cat]++;
+    return counts;
+  }, [categoryByCard]);
 
   useEffect(() => {
     const reviewByCard = new Map(reviews.map((r: any) => [r.card_id, r]));
     const indices = rawCards
       .map((_, i) => i)
       .filter((i) => {
-        if (!dueOnly) return true;
-        const r: any = reviewByCard.get(rawCards[i].id);
-        return isDue(r?.next_review_at ?? null);
+        const card = rawCards[i];
+        if (categoryFilter !== "all" && categoryByCard.get(card.id) !== categoryFilter) return false;
+        if (dueOnly) {
+          const r: any = reviewByCard.get(card.id);
+          return isDue(r?.next_review_at ?? null);
+        }
+        return true;
       });
     setOrder(indices);
     setIdx(0);
-  }, [rawCards, reviews, dueOnly]);
+  }, [rawCards, reviews, dueOnly, categoryFilter, categoryByCard]);
 
   useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
 
