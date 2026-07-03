@@ -11,6 +11,8 @@ import {
 
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { NotebookPage } from "@/components/ai/notebook-page";
+import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
