@@ -1,6 +1,8 @@
-// AI PDF Teacher — split-screen reading workspace. Left: PDF reader.
-// Right: Raman chat, always grounded in the current page of the current PDF.
-// MVP scope (Phase 4.1): upload + paged reader + page-aware chat.
+// AI PDF Teacher — split-screen reading workspace.
+// Phase 4.1: upload + paged reader + page-aware chat.
+// Phase 4.2: intelligent document understanding — extracts TOC / metadata /
+// headings on load, persists the canonical index to Postgres (hybrid model),
+// tracks reading progress, and grounds Raman in the whole document.
 
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,12 +19,24 @@ import {
   Loader2,
   BookOpen,
   MessageSquare,
+  List,
+  ListTree,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import {
+  currentSectionFor,
+  docContextForPrompt,
+  ensureDocRow,
+  extractDocIndex,
+  loadReadingProgress,
+  saveDocIndex,
+  saveReadingProgress,
+  type DocIndex,
+} from "@/lib/pdf-index";
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
@@ -39,13 +53,23 @@ type UploadedPdf = {
 
 type ChatMsg = { id: string; role: "user" | "assistant"; content: string };
 
+// Full pdfjs proxy — react-pdf hands the real object to onLoadSuccess.
+type PdfDocProxy = {
+  numPages: number;
+  getMetadata: () => Promise<{ info?: Record<string, unknown>; metadata?: unknown }>;
+  getOutline: () => Promise<unknown>;
+  getPage: (n: number) => Promise<{ getTextContent: () => Promise<{ items: Array<unknown> }> }>;
+  getPageIndex: (dest: unknown) => Promise<number>;
+  getDestination: (name: string) => Promise<unknown>;
+};
+
 const BUCKET = "tutor-uploads";
 
 type BrowserPdfReaderProps = {
   file: string;
   pageNumber: number;
   width: number;
-  onLoadSuccess: (doc: { numPages: number }) => void;
+  onLoadSuccess: (doc: PdfDocProxy) => void;
   onLoadError: (error: Error) => void;
 };
 
@@ -55,9 +79,6 @@ const BrowserPdfReader = lazy(async () => {
     import("react-pdf/dist/Page/AnnotationLayer.css"),
     import("react-pdf/dist/Page/TextLayer.css"),
   ]);
-
-  // Pin worker to the installed pdfjs-dist version via CDN. This must run only
-  // in the browser because pdfjs touches DOMMatrix at module evaluation time.
   pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
   return {
@@ -71,7 +92,7 @@ const BrowserPdfReader = lazy(async () => {
       return (
         <Document
           file={file}
-          onLoadSuccess={onLoadSuccess}
+          onLoadSuccess={onLoadSuccess as unknown as (doc: { numPages: number }) => void}
           onLoadError={onLoadError}
           loading={
             <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
@@ -102,6 +123,13 @@ function PdfTeacher() {
   const [pageInput, setPageInput] = useState("1");
   const [mobileTab, setMobileTab] = useState<"read" | "chat">("read");
 
+  // Doc intelligence
+  const [documentId, setDocumentId] = useState<string | null>(null);
+  const [docIndex, setDocIndex] = useState<DocIndex | null>(null);
+  const [indexing, setIndexing] = useState(false);
+  const [showToc, setShowToc] = useState(false);
+  const [recentPages, setRecentPages] = useState<number[]>([]);
+
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string>("");
@@ -110,7 +138,6 @@ function PdfTeacher() {
   const readerWrapRef = useRef<HTMLDivElement>(null);
   const [pageWidth, setPageWidth] = useState<number>(720);
 
-  // Track container width so pages fit nicely.
   useEffect(() => {
     if (!readerWrapRef.current) return;
     const ro = new ResizeObserver((entries) => {
@@ -129,12 +156,27 @@ function PdfTeacher() {
     setPageInput(String(page));
   }, [page]);
 
-  // Release the blob URL when the PDF changes/unmounts.
   useEffect(() => {
     return () => {
       if (pdf?.blobUrl) URL.revokeObjectURL(pdf.blobUrl);
     };
   }, [pdf?.blobUrl]);
+
+  // Debounced reading-progress persistence.
+  useEffect(() => {
+    if (!user || !documentId) return;
+    const currentSection = currentSectionFor(docIndex, page);
+    const t = setTimeout(() => {
+      void saveReadingProgress({
+        userId: user.id,
+        documentId,
+        currentPage: page,
+        currentSectionId: currentSection?.id ?? null,
+        recentPages,
+      });
+    }, 800);
+    return () => clearTimeout(t);
+  }, [user, documentId, docIndex, page, recentPages]);
 
   const handleFile = useCallback(async (file: File) => {
     if (!user) return;
@@ -159,7 +201,10 @@ function PdfTeacher() {
       setNumPages(0);
       setMessages([]);
       setStreaming("");
-      toast.success("PDF uploaded — Raman is ready.");
+      setDocIndex(null);
+      setDocumentId(null);
+      setRecentPages([1]);
+      toast.success("PDF uploaded — Raman is reading it now.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Upload failed");
     } finally {
@@ -174,13 +219,63 @@ function PdfTeacher() {
     setStreaming("");
     setPage(1);
     setNumPages(0);
+    setDocIndex(null);
+    setDocumentId(null);
+    setRecentPages([]);
+    setShowToc(false);
   };
 
-  const gotoPage = (n: number) => {
+  const gotoPage = useCallback((n: number) => {
     if (!numPages) return;
     const clamped = Math.max(1, Math.min(numPages, n));
     setPage(clamped);
-  };
+    setRecentPages((prev) => {
+      if (prev[prev.length - 1] === clamped) return prev;
+      return [...prev.slice(-19), clamped];
+    });
+  }, [numPages]);
+
+  // Runs when the PDF proxy is available. Loads any cached index; otherwise
+  // extracts and persists in the background so we never block the UI.
+  const handlePdfLoaded = useCallback(async (proxy: PdfDocProxy) => {
+    setNumPages(proxy.numPages);
+    setPage((p) => Math.min(p, proxy.numPages));
+    if (!user || !pdf) return;
+    try {
+      const { documentId: docId, existing } = await ensureDocRow({
+        userId: user.id,
+        storagePath: pdf.path,
+        fileName: pdf.name,
+        fileSize: pdf.size,
+      });
+      setDocumentId(docId);
+
+      // Restore last reading position for this document.
+      const progress = await loadReadingProgress(user.id, docId);
+      if (progress?.current_page && progress.current_page > 1) {
+        setPage(Math.min(progress.current_page, proxy.numPages));
+        if (Array.isArray(progress.recent_pages)) setRecentPages(progress.recent_pages);
+      }
+
+      if (existing) {
+        setDocIndex(existing);
+        return;
+      }
+
+      setIndexing(true);
+      const idx = await extractDocIndex(proxy);
+      await saveDocIndex(user.id, docId, idx);
+      setDocIndex({ documentId: docId, ...idx });
+      const found = idx.sections.length;
+      if (found > 0) toast.success(`Raman mapped ${found} section${found === 1 ? "" : "s"} in this PDF.`);
+    } catch (e) {
+      console.error("[pdf-index] failed", e);
+    } finally {
+      setIndexing(false);
+    }
+  }, [user, pdf]);
+
+  const currentSection = useMemo(() => currentSectionFor(docIndex, page), [docIndex, page]);
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || !pdf || sending) return;
@@ -190,18 +285,20 @@ function PdfTeacher() {
     setSending(true);
     setStreaming("");
 
-    // Ground every turn in the current page. Raman's persona already knows
-    // how to teach — we just tell it what the student is looking at.
+    // Ground every turn in the whole document + the current page.
+    const docContext = docContextForPrompt(docIndex, page);
     const pageContext = numPages
-      ? `\n\n[Reading context — the student is currently on Page ${page} of ${numPages} of "${pdf.name}". If the question uses "this page", "here", or similar, answer about Page ${page}. If the question is about another page/section, use the attached PDF to answer.]`
+      ? `[Reading context — the student is on page ${page} of ${numPages} of "${pdf.name}"${
+          currentSection ? `, in "${currentSection.title}"` : ""
+        }. If the question uses "this page/here/this chapter", answer about that. If the question names another chapter/section/topic, use the document intelligence below and the attached PDF.]`
       : "";
+    const groundingBlock = [pageContext, docContext].filter(Boolean).join("\n\n");
 
     const history = [...messages, userMsg].map((m, i, arr) => {
       const isLast = i === arr.length - 1;
       return {
         role: m.role,
-        content: isLast ? `${m.content}${pageContext}` : m.content,
-        // Attach the PDF only on the latest user turn to keep payloads small.
+        content: isLast && groundingBlock ? `${m.content}\n\n${groundingBlock}` : m.content,
         attachments:
           isLast && m.role === "user"
             ? [{ bucket: BUCKET, path: pdf.path, name: pdf.name, mimeType: "application/pdf" }]
@@ -238,16 +335,28 @@ function PdfTeacher() {
     }
   };
 
-  const quickActions = useMemo(
-    () => [
+  const quickActions = useMemo(() => {
+    const chapterLabel = currentSection?.title;
+    const base = [
       { label: `Explain page ${page}`, prompt: `Explain page ${page} in simple language, step by step.` },
       { label: "Summarize this page", prompt: `Give me a crisp summary of page ${page}. Bullet the key ideas.` },
+    ];
+    if (chapterLabel) {
+      base.push({
+        label: `Explain "${truncate(chapterLabel, 32)}"`,
+        prompt: `Explain the chapter "${chapterLabel}" from this book — cover the main ideas in the order the author presents them, with one worked example.`,
+      });
+    }
+    base.push(
       { label: "Simpler please", prompt: `Explain page ${page} again, even simpler, with a real-life example.` },
       { label: "Quiz me", prompt: `Give me 3 quick MCQs from page ${page}. Reveal answers below.` },
       { label: "Key formulas", prompt: `List every formula on page ${page} with a one-line meaning.` },
-    ],
-    [page],
-  );
+    );
+    if (docIndex && docIndex.sections.length > 0) {
+      base.push({ label: "Table of contents", prompt: "Give me the full table of contents of this document with a one-line summary next to each chapter." });
+    }
+    return base;
+  }, [page, currentSection, docIndex]);
 
   // ------------------------- EMPTY STATE -------------------------
   if (!pdf) {
@@ -259,7 +368,7 @@ function PdfTeacher() {
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Read any PDF with Raman</h1>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
-            Upload a chapter, textbook, or paper. Raman opens it beside you and teaches every page.
+            Upload a chapter, textbook, or paper. Raman reads the whole document — chapters, sections, formulas — and teaches beside you.
           </p>
           <label
             className={`mt-8 flex w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 px-6 py-10 transition hover:border-primary/60 hover:bg-primary/10 ${
@@ -293,12 +402,27 @@ function PdfTeacher() {
 
   // ------------------------- WORKSPACE -------------------------
   const readerPanel = (
-    <div className="flex h-full min-h-0 flex-col bg-muted/30">
+    <div className="relative flex h-full min-h-0 flex-col bg-muted/30">
       {/* Reader toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b bg-background/60 px-3 py-2 backdrop-blur">
+        <button
+          onClick={() => setShowToc((v) => !v)}
+          className={`grid h-8 w-8 place-items-center rounded-md hover:bg-muted ${
+            showToc ? "bg-muted text-primary" : ""
+          }`}
+          aria-label="Toggle table of contents"
+          title="Table of contents"
+        >
+          <ListTree className="h-4 w-4" />
+        </button>
         <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-4 w-4 shrink-0 text-primary" />
           <span className="truncate text-sm font-medium" title={pdf.name}>{pdf.name}</span>
+          {indexing && (
+            <span className="ml-1 hidden items-center gap-1 text-[11px] text-muted-foreground sm:inline-flex">
+              <Loader2 className="h-3 w-3 animate-spin" /> mapping structure…
+            </span>
+          )}
         </div>
         <div className="ml-auto flex items-center gap-1">
           <button
@@ -377,15 +501,67 @@ function PdfTeacher() {
               file={pdf.blobUrl}
               pageNumber={page}
               width={pageWidth * scale}
-              onLoadSuccess={(d) => {
-                setNumPages(d.numPages);
-                setPage((p) => Math.min(p, d.numPages));
-              }}
+              onLoadSuccess={handlePdfLoaded}
               onLoadError={(e) => toast.error(e.message || "Could not open PDF")}
             />
           </Suspense>
         </div>
       </div>
+
+      {/* TOC drawer — overlays the reader on the left */}
+      {showToc && (
+        <div className="absolute inset-y-0 left-0 z-20 flex w-72 max-w-[85%] flex-col border-r bg-background shadow-xl">
+          <div className="flex items-center gap-2 border-b px-3 py-2">
+            <List className="h-4 w-4 text-primary" />
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold leading-none">Contents</div>
+              <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                {docIndex?.title ?? pdf.name}
+              </div>
+            </div>
+            <button
+              onClick={() => setShowToc(false)}
+              className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted"
+              aria-label="Close contents"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-2 text-sm">
+            {indexing && !docIndex && (
+              <div className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" /> Reading the document structure…
+              </div>
+            )}
+            {!indexing && (!docIndex || docIndex.sections.length === 0) && (
+              <div className="px-2 py-3 text-xs text-muted-foreground">
+                No embedded outline detected. Ask Raman "Give me a table of contents" and it will build one from the pages.
+              </div>
+            )}
+            {docIndex?.sections.map((s) => {
+              const active = currentSection?.id === s.id;
+              return (
+                <button
+                  key={s.id ?? `${s.sort_order}-${s.title}`}
+                  onClick={() => {
+                    if (s.page_start) gotoPage(s.page_start);
+                    setShowToc(false);
+                  }}
+                  className={`flex w-full items-start justify-between gap-2 rounded-md px-2 py-1.5 text-left transition hover:bg-muted ${
+                    active ? "bg-primary/10 text-primary" : ""
+                  }`}
+                  style={{ paddingLeft: `${0.5 + Math.max(0, s.level - 1) * 0.75}rem` }}
+                >
+                  <span className={`truncate ${s.level === 1 ? "font-medium" : ""}`}>{s.title}</span>
+                  {s.page_start && (
+                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">p.{s.page_start}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -398,17 +574,20 @@ function PdfTeacher() {
         <div className="min-w-0">
           <div className="text-sm font-semibold leading-none">Raman</div>
           <div className="mt-1 truncate text-xs text-muted-foreground">
-            Reading with you · Page {page}{numPages ? ` of ${numPages}` : ""}
+            {currentSection ? (
+              <>Reading “{truncate(currentSection.title, 40)}” · Page {page}{numPages ? ` / ${numPages}` : ""}</>
+            ) : (
+              <>Reading with you · Page {page}{numPages ? ` of ${numPages}` : ""}</>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {messages.length === 0 && !streaming ? (
           <div className="mx-auto max-w-md text-center">
             <p className="text-sm text-muted-foreground">
-              Ask about the current page — or try one of these.
+              Ask about the current page, a chapter, or a specific topic anywhere in the book.
             </p>
             <div className="mt-4 grid gap-2">
               {quickActions.map((q) => (
@@ -438,7 +617,6 @@ function PdfTeacher() {
         )}
       </div>
 
-      {/* Composer */}
       <div className="border-t bg-background p-3">
         <form
           onSubmit={(e) => {
@@ -457,7 +635,7 @@ function PdfTeacher() {
               }
             }}
             rows={1}
-            placeholder={`Ask about page ${page}…`}
+            placeholder={currentSection ? `Ask about "${truncate(currentSection.title, 24)}"…` : `Ask about page ${page}…`}
             className="flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground"
             style={{ maxHeight: 140 }}
           />
@@ -476,7 +654,6 @@ function PdfTeacher() {
 
   return (
     <AppShell>
-      {/* Mobile tab switcher */}
       <div className="mb-3 flex gap-2 lg:hidden">
         <button
           onClick={() => setMobileTab("read")}
@@ -502,6 +679,10 @@ function PdfTeacher() {
       </div>
     </AppShell>
   );
+}
+
+function truncate(s: string, n: number): string {
+  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 }
 
 function MessageBubble({
