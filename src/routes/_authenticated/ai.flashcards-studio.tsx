@@ -116,6 +116,9 @@ function FlashcardsStudio() {
   const [filterSubject, setFilterSubject] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [seedTopic, setSeedTopic] = useState<string>("");
+  const [seedSource, setSeedSource] = useState<{
+    source_type: string; source_id?: string | null; source_ref?: Record<string, any> | null;
+  } | null>(null);
 
   // Phase 4.3 — consume PDF selection handoff.
   useEffect(() => {
@@ -125,10 +128,36 @@ function FlashcardsStudio() {
       const seed = consumeSeed("flashcards");
       if (!seed || cancelled) return;
       setSeedTopic(makeSeedTopic(seed));
+      setSeedSource({
+        source_type: "pdf",
+        source_id: (seed as any).docId ?? null,
+        source_ref: { title: seed.docTitle, page: (seed as any).page ?? null },
+      });
       setView("create");
       toast.success(`Seeded from "${seed.docTitle}" — click Generate.`);
     })();
     return () => { cancelled = true; };
+  }, []);
+
+  // Phase 6.3 — accept cross-module handoff via URL search params.
+  // e.g. /ai/flashcards-studio?from=notes&sid=<noteId>&title=Photosynthesis
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const from = params.get("from");
+    if (!from) return;
+    const sid = params.get("sid");
+    const title = params.get("title") ?? "";
+    const seedText = params.get("seed") ?? "";
+    setSeedTopic(title || seedText);
+    setSeedSource({
+      source_type: from,
+      source_id: sid,
+      source_ref: { title: title || null, ...(params.get("page") ? { page: Number(params.get("page")) } : {}) },
+    });
+    setView("create");
+    // Clear the URL so a refresh doesn't reseed.
+    window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
 
