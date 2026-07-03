@@ -185,19 +185,19 @@ const ComparisonSchema = {
     a: { type: "string" },
     b: { type: "string" },
     definitions: {
-      type: "object", additionalProperties: false, required: ["a", "b"],
+      type: "object", required: ["a", "b"],
       properties: { a: { type: "string" }, b: { type: "string" } },
     },
     key_differences: {
       type: "array", maxItems: 8,
       items: {
-        type: "object", additionalProperties: false, required: ["aspect", "a", "b"],
+        type: "object", required: ["aspect", "a", "b"],
         properties: { aspect: { type: "string" }, a: { type: "string" }, b: { type: "string" } },
       },
     },
     similarities: { type: "array", maxItems: 6, items: { type: "string" } },
     examples: {
-      type: "object", additionalProperties: false, required: ["a", "b"],
+      type: "object", required: ["a", "b"],
       properties: { a: { type: "string" }, b: { type: "string" } },
     },
     memory_tricks: { type: "array", maxItems: 4, items: { type: "string" } },
