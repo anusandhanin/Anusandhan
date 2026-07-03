@@ -389,15 +389,20 @@ function PdfTeacher() {
 
   const currentSection = useMemo(() => currentSectionFor(docIndex, page), [docIndex, page]);
 
-  const sendMessage = async (text: string) => {
-    if (!text.trim() || !pdf || sending) return;
+  const sendMessage = useCallback(async (text: string) => {
+    if (!text.trim() || !pdf) return;
+    // Polish: rapid selections shouldn't jam the pipe. Cancel the in-flight
+    // turn's UI updates and start a fresh one instead of blocking.
+    sendAbortRef.current?.abort();
+    const controller = new AbortController();
+    sendAbortRef.current = controller;
+
     const userMsg: ChatMsg = { id: crypto.randomUUID(), role: "user", content: text.trim() };
     setMessages((m) => [...m, userMsg]);
     setDraft("");
     setSending(true);
     setStreaming("");
 
-    // Ground every turn in the whole document + the current page.
     const docContext = docContextForPrompt(docIndex, page);
     const pageContext = numPages
       ? `[Reading context — the student is on page ${page} of ${numPages} of "${pdf.name}"${
@@ -426,26 +431,32 @@ function PdfTeacher() {
         { surface: "tutor", messages: history },
         {
           onDelta: (t) => {
+            if (controller.signal.aborted) return;
             acc += t;
             setStreaming(acc);
           },
-          onError: (e) => {
-            errBox.current = e;
-          },
+          onError: (e) => { errBox.current = e; },
         },
       );
+      if (controller.signal.aborted) return;
       if (acc) {
         setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: acc }]);
       } else if (errBox.current) {
         toast.error(errBox.current.message);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Raman couldn't respond.");
+      if (!controller.signal.aborted) {
+        toast.error(e instanceof Error ? e.message : "Raman couldn't respond.");
+      }
     } finally {
-      setStreaming("");
-      setSending(false);
+      if (sendAbortRef.current === controller) {
+        setStreaming("");
+        setSending(false);
+        sendAbortRef.current = null;
+      }
     }
-  };
+  }, [pdf, docIndex, page, numPages, currentSection, messages]);
+
 
   const quickActions = useMemo(() => {
     const chapterLabel = currentSection?.title;
