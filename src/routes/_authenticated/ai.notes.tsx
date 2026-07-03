@@ -673,15 +673,45 @@ function AINotesPage() {
                   </div>
                 ) : (
                   <div id="printable-note" className="mx-auto max-w-3xl">
-                    <NotebookPage
-                      title={title}
-                      subject={topic || undefined}
-                      chapter={FORMATS.find((f) => f.id === format)?.label}
-                      updatedAt={notes.find((n) => n.id === activeNoteId)?.updated_at ?? null}
-                      pageNumber={1}
-                    >
-                      <NotebookMarkdown text={content} />
-                    </NotebookPage>
+                    {(() => {
+                      const active = notes.find((n) => n.id === activeNoteId);
+                      const displayName =
+                        (user?.user_metadata as any)?.full_name ||
+                        (user?.user_metadata as any)?.name ||
+                        (user?.email ? user.email.split("@")[0] : undefined);
+                      const wc = (content || "").trim().split(/\s+/).filter(Boolean).length;
+                      const readMin = active?.reading_time_minutes ?? Math.max(1, Math.round(wc / 200));
+                      const difficulty = wc > 900 ? "Hard" : wc > 400 ? "Medium" : "Easy";
+                      const annotationPool = [
+                        "Very Important", "Frequently Asked", "Revise Again", "Remember This",
+                        "Easy Trick", "Board Question", "JEE Level", "NEET Favourite",
+                        "Don't Forget", "Common Mistake",
+                      ];
+                      // Deterministic 2 annotations per note (seeded by id + length)
+                      const seed = (active?.id ?? title) + wc;
+                      let h = 0;
+                      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+                      const pick = (n: number) => annotationPool[(Math.abs(h >> (n * 3)) % annotationPool.length)];
+                      const annotations = wc > 120 ? [pick(0), pick(1)].filter((v, i, a) => a.indexOf(v) === i) : [];
+                      return (
+                        <NotebookPage
+                          title={title}
+                          subject={topic || active?.subject || undefined}
+                          chapter={FORMATS.find((f) => f.id === format)?.label}
+                          updatedAt={active?.updated_at ?? null}
+                          pageNumber={1}
+                          cover={{
+                            author: displayName,
+                            readingTime: readMin,
+                            difficulty,
+                            pageCount: 1,
+                          }}
+                          annotations={annotations}
+                        >
+                          <NotebookMarkdown text={content} />
+                        </NotebookPage>
+                      );
+                    })()}
                     {/* Hidden mirror for PDF export path which reads MarkdownView styling */}
                     <div className="hidden print:hidden"><MarkdownView text={content} /></div>
                   </div>
