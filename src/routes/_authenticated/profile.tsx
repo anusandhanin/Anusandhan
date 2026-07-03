@@ -424,15 +424,23 @@ function IdCard(props: {
           <div className="relative mt-6 sm:mt-7 grid grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-6 items-center">
             <div className="relative shrink-0">
               <div className="absolute -inset-1.5 rounded-[1.75rem] bg-gradient-to-br from-white/70 to-white/10 blur-md" />
-              <div className="relative size-32 sm:size-36 rounded-[1.5rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-5xl sm:text-6xl font-black shadow-2xl">
+              <button
+                type="button"
+                onClick={props.onEditAvatar}
+                aria-label="Change profile photo"
+                className="group relative size-32 sm:size-36 rounded-[1.5rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-5xl sm:text-6xl font-black shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 transition-transform active:scale-[0.98]"
+              >
                 {props.avatarUrl ? (
                   <img src={props.avatarUrl} alt={props.fullName} className="w-full h-full object-cover" />
                 ) : (
-                  props.initial
+                  <span>{props.initial}</span>
                 )}
-              </div>
-              {/* holographic corner sticker */}
-              <div className="absolute -bottom-1 -right-1 size-8 rounded-full border-2 border-white/70 grid place-items-center shadow-lg"
+                <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition grid place-items-center gap-1">
+                  <Camera className="size-6 text-white" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-white">Edit</span>
+                </span>
+              </button>
+              <div className="pointer-events-none absolute -bottom-1 -right-1 size-8 rounded-full border-2 border-white/70 grid place-items-center shadow-lg"
                 style={{
                   background:
                     "conic-gradient(from 0deg, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fca5a5, #f0abfc)",
