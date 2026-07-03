@@ -121,9 +121,10 @@ export const Route = createFileRoute("/api/ai/chat")({
           const stream = new ReadableStream({
             async start(controller) {
               try {
-                for await (const chunk of provider.stream({ messages, system })) {
+                for await (const chunk of provider.stream({ messages, system: systemWithMap })) {
                   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
                 }
+
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
               } catch (err) {
                 const safe = err instanceof AIError
