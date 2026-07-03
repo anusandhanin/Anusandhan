@@ -849,6 +849,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
       user_id: user.id, card_id: card.id, deck_id: deckId,
       status: srs.status, level: srs.level,
       ease: srs.ease, interval_days: srs.interval_days, repetitions: srs.repetitions,
+      stability: srs.stability, difficulty: srs.difficulty, retention: srs.retention,
       correct_count: (prior?.correct_count ?? 0) + srs.correct,
       incorrect_count: (prior?.incorrect_count ?? 0) + (srs.correct ? 0 : 1),
       time_spent_seconds: (prior?.time_spent_seconds ?? 0) + elapsed,
