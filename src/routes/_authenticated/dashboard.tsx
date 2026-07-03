@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer, Tooltip } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
+import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import { NovaCompanion } from "@/components/nova/nova-companion";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -133,6 +134,8 @@ function Dashboard() {
             {recommendations?.mentor_advice ?? (hasActivity ? "You're one quiz closer to your goal." : "Let's start your learning journey today.")}
           </p>
         </header>
+
+        <ContinueLearningCard />
 
         {/* Streak + Daily Goal pair */}
         <section className="grid grid-cols-2 gap-3">
