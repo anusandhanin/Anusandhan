@@ -309,6 +309,8 @@ function PdfTeacher() {
     setDocumentId(null);
     setRecentPages([]);
     setShowToc(false);
+    setSelection(null);
+    setMarks([]);
   };
 
   const gotoPage = useCallback((n: number) => {
