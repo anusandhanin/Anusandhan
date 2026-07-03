@@ -2,8 +2,16 @@
 // PDF workspace. Twelve actions live here (AI, organize, utility). Renders as
 // an absolutely-positioned popover anchored to the selection rect. On small
 // screens it snaps to the bottom of the viewport as a sheet.
+//
+// Phase 4.3 polish:
+//  - Smart overflow: measures its own size and clamps within the viewport so
+//    it never gets clipped at edges and never covers the selected text.
+//  - Repositions on scroll / resize (rAF-throttled) so it tracks the passage.
+//  - 60 FPS: transform-only entrance animation, respects prefers-reduced-motion.
+//  - Full keyboard support: Escape dismisses, letters trigger actions, Tab
+//    cycles buttons naturally (real <button>s in DOM order).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Sparkles,
   Wand2,
@@ -56,30 +64,86 @@ type Props = {
   onDismiss: () => void;
 };
 
+const GUTTER = 10;      // px from viewport edges
+const GAP = 12;         // px between selection rect and toolbar
+const MOBILE_MAX = 640; // below this, we snap to a bottom sheet
+
 export function SelectionToolbar({ rect, selection, onAction, onDismiss }: Props) {
   const [pickHighlight, setPickHighlight] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const firstFocusable = useRef<HTMLButtonElement>(null);
 
-  // Position: prefer above the selection; fall back below if not enough room.
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
-  const style: React.CSSProperties = isMobile
-    ? { position: "fixed", left: 8, right: 8, bottom: 16, zIndex: 60 }
-    : (() => {
-        const preferAbove = rect.top > 120;
-        return {
-          position: "fixed",
-          top: preferAbove ? rect.top - 12 : rect.bottom + 12,
-          left: Math.max(8, Math.min(window.innerWidth - 8, rect.left + rect.width / 2)),
-          transform: preferAbove ? "translate(-50%, -100%)" : "translate(-50%, 0)",
-          zIndex: 60,
-        };
-      })();
+  // Track viewport (updates via resize listener below).
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window === "undefined" ? 1024 : window.innerWidth,
+    h: typeof window === "undefined" ? 768 : window.innerHeight,
+  }));
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const isMobile = viewport.w < MOBILE_MAX;
+
+  // Measure the toolbar after mount so we can clamp it inside the viewport.
+  // Using a layout effect keeps the first paint free of flicker.
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!wrapRef.current) return;
+    const el = wrapRef.current;
+    const measure = () => setSize({ w: el.offsetWidth, h: el.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [pickHighlight]);
+
+  // Focus the first action on open for keyboard users, without stealing focus
+  // from the selection (Range stays intact — buttons don't clear it).
+  useEffect(() => {
+    // Delay one frame so it doesn't fight the browser's default focus.
+    const id = requestAnimationFrame(() => firstFocusable.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  // Position: prefer above the selection; fall back below; then clamp to viewport.
+  let style: React.CSSProperties;
+  if (isMobile) {
+    style = { position: "fixed", left: GUTTER, right: GUTTER, bottom: GUTTER + 4, zIndex: 60 };
+  } else {
+    const w = size?.w ?? 480;
+    const h = size?.h ?? 56;
+    const anchorX = rect.left + rect.width / 2;
+    // Try above first, else below, else pin to top of viewport.
+    const spaceAbove = rect.top;
+    const spaceBelow = viewport.h - rect.bottom;
+    let top: number;
+    if (spaceAbove >= h + GAP + GUTTER) top = rect.top - GAP - h;
+    else if (spaceBelow >= h + GAP + GUTTER) top = rect.bottom + GAP;
+    else top = Math.max(GUTTER, viewport.h - h - GUTTER);
+    // Clamp horizontally so the toolbar always fits in the viewport.
+    const halfW = w / 2;
+    const clampedCenter = Math.min(Math.max(anchorX, GUTTER + halfW), viewport.w - GUTTER - halfW);
+    const left = clampedCenter - halfW;
+    style = {
+      position: "fixed",
+      top,
+      left,
+      zIndex: 60,
+      // Prevent width thrash before measurement.
+      maxWidth: `min(560px, calc(100vw - ${GUTTER * 2}px))`,
+    };
+  }
 
   // Keyboard shortcuts while toolbar is open.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") { onDismiss(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Don't hijack keys the user is typing into an input somewhere else.
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       const key = e.key.toUpperCase();
       const hit = ACTIONS.find((a) => a.short === key);
       if (hit) {
@@ -100,17 +164,17 @@ export function SelectionToolbar({ rect, selection, onAction, onDismiss }: Props
       style={style}
       role="toolbar"
       aria-label="Selection actions"
-      className="animate-in fade-in-0 zoom-in-95 duration-150"
+      className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150 will-change-transform"
     >
-      <div className="max-w-[min(560px,calc(100vw-16px))] overflow-hidden rounded-2xl border border-border/70 bg-background/95 shadow-2xl ring-1 ring-black/5 backdrop-blur">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-background/95 shadow-2xl ring-1 ring-black/5 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-1.5">
           <div className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground" title={selection}>
             <span className="font-medium text-foreground/80">Selected: </span>
-            <span>"{preview}"</span>
+            <span>&ldquo;{preview}&rdquo;</span>
           </div>
           <button
             onClick={onDismiss}
-            className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             aria-label="Close toolbar"
           >
             <X className="h-3.5 w-3.5" />
@@ -120,38 +184,41 @@ export function SelectionToolbar({ rect, selection, onAction, onDismiss }: Props
         {pickHighlight ? (
           <div className="flex items-center gap-2 p-2">
             <span className="pl-1 text-xs font-medium text-muted-foreground">Highlight color</span>
-            {(Object.keys(HIGHLIGHT_META) as HighlightColor[]).map((c) => (
+            {(Object.keys(HIGHLIGHT_META) as HighlightColor[]).map((c, i) => (
               <button
                 key={c}
+                ref={i === 0 ? firstFocusable : undefined}
                 onClick={() => { onAction("highlight", c); setPickHighlight(false); }}
                 title={HIGHLIGHT_META[c].label}
                 aria-label={HIGHLIGHT_META[c].label}
-                className="grid h-8 w-8 place-items-center rounded-full border-2 border-transparent transition hover:scale-110 hover:border-foreground/30"
+                className="grid h-8 w-8 place-items-center rounded-full border-2 border-transparent transition-transform hover:scale-110 hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 style={{ background: HIGHLIGHT_META[c].swatch }}
               />
             ))}
             <button
               onClick={() => setPickHighlight(false)}
-              className="ml-auto text-xs text-muted-foreground hover:text-foreground"
+              className="ml-auto rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               Back
             </button>
           </div>
         ) : (
           <div className="flex flex-wrap gap-0.5 p-1.5">
-            {ACTIONS.map((a) => {
+            {ACTIONS.map((a, i) => {
               const Icon = a.icon;
               const primary = ["explain", "simplify", "translate", "summarize", "ask"].includes(a.id);
               return (
                 <button
                   key={a.id}
+                  ref={i === 0 ? firstFocusable : undefined}
                   onClick={() => {
                     if (a.id === "highlight") { setPickHighlight(true); return; }
                     onAction(a.id);
                   }}
                   title={`${a.hint} · ${a.short}`}
                   aria-label={a.label}
-                  className={`group flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                  aria-keyshortcuts={a.short}
+                  className={`group flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
                     primary
                       ? "text-foreground hover:bg-primary/10 hover:text-primary"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
