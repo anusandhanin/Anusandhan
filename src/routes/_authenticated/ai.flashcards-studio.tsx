@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
+import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
 // ---------------- Types ----------------
 type CardType = "definition" | "qa" | "fill" | "formula" | "image" | "tf" | "oneword";
 type SourceType = "topic" | "notes" | "pdf" | "image" | "quiz";
-type View = "library" | "create" | "study" | "stats";
+type View = "library" | "create" | "study" | "stats" | "session";
 
 const CARD_TYPES: { id: CardType; label: string; icon: any; desc: string }[] = [
   { id: "definition", label: "Definition", icon: BookOpen, desc: "Term → meaning" },
@@ -162,6 +163,57 @@ function FlashcardsStudio() {
     },
   });
 
+  // All cards across the user's decks — needed for a cross-deck daily session plan.
+  const { data: allCards = [] } = useQuery({
+    queryKey: ["fc-all-cards", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("ai_flashcards").select("id, deck_id");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  // Today's mission → drives the session time budget.
+  const { data: todayMission = null } = useQuery({
+    queryKey: ["fc-today-mission", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data } = await supabase
+        .from("daily_missions")
+        .select("estimated_minutes")
+        .eq("user_id", user!.id)
+        .eq("mission_date", today)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  // Learner profile → fallback source for daily study minutes.
+  const { data: profileRow = null } = useQuery({
+    queryKey: ["fc-profile-minutes", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles").select("learner_profile").eq("id", user!.id).maybeSingle();
+      return data;
+    },
+  });
+
+  const targetMinutes = useMemo(() => resolveDailyMinutes({
+    todayMission,
+    learnerProfile: (profileRow?.learner_profile ?? null) as { daily_study_minutes?: number | null } | null,
+    fallback: 10,
+  }), [todayMission, profileRow]);
+
+  const dailyPlan: DailySessionPlan = useMemo(
+    () => buildDailySession({ cards: allCards as any, reviews: reviews as any, targetMinutes }),
+    [allCards, reviews, targetMinutes],
+  );
+
+
   const filteredDecks = useMemo(() => {
     let list = [...decks];
     if (search) list = list.filter((d: any) => d.title?.toLowerCase().includes(search.toLowerCase()));
@@ -260,6 +312,10 @@ function FlashcardsStudio() {
     return <StudyMode deckId={activeDeckId} onExit={() => { setView("library"); setActiveDeckId(null); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-decks"] }); }} />;
   }
 
+  if (view === "session") {
+    return <DailySessionMode plan={dailyPlan} onExit={() => { setView("library"); qc.invalidateQueries({ queryKey: ["fc-reviews"] }); qc.invalidateQueries({ queryKey: ["fc-all-cards"] }); }} />;
+  }
+
   if (view === "create") {
     return (
       <AppShell>
@@ -305,6 +361,42 @@ function FlashcardsStudio() {
         <StatTile icon={Clock} label="Avg / card" value={`${stats.avgTime}s`} tone="success" />
         <StatTile icon={Sparkles} label="Streak" value={`${stats.dailyReviews > 0 ? "🔥" : "—"}`} tone="warning" />
       </section>
+
+      {/* Today's Session */}
+      {dailyPlan.cards.length > 0 && (
+        <section className="mb-6 relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/10 via-purple-500/5 to-transparent p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand mb-1">
+                <Sparkles className="size-3.5" /> Raman's session for today
+              </div>
+              <h2 className="font-heading text-lg sm:text-xl font-bold mb-1 truncate">
+                {dailyPlan.cards.length} cards · ~{dailyPlan.estimatedMinutes} min
+              </h2>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(Object.keys(dailyPlan.counts) as SmartCategory[])
+                  .filter((k) => dailyPlan.counts[k] > 0)
+                  .map((k) => (
+                    <span key={k} className={`inline-flex items-center gap-1 px-2 h-6 rounded-full border text-[11px] font-semibold ${CATEGORY_META[k].tone}`}>
+                      <span>{CATEGORY_META[k].icon}</span>
+                      <span>{CATEGORY_META[k].label}</span>
+                      <span className="opacity-70">{dailyPlan.counts[k]}</span>
+                    </span>
+                  ))}
+                <span className="text-[11px] text-muted-foreground ml-1">
+                  Budget from {todayMission?.estimated_minutes ? "today's mission" : "your daily goal"}: {targetMinutes} min
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setView("session")}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft shrink-0"
+            >
+              <Play className="size-4" /> Start today's session
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Toolbar */}
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2 mb-4">
@@ -1135,5 +1227,204 @@ function SRSPanel({ reviews, totalCards }: { reviews: any[]; totalCards: number 
         <span>{reviews.length} reviewed</span>
       </div>
     </div>
+  );
+}
+
+// ---------------- Daily Session Mode ----------------
+function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: () => void }) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const cardIds = useMemo(() => plan.cards.map((c) => c.card_id), [plan]);
+
+  const { data: cards = [] } = useQuery({
+    queryKey: ["fc-session-cards", cardIds.join(",")],
+    enabled: cardIds.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase.from("ai_flashcards").select("*").in("id", cardIds);
+      const order = new Map(cardIds.map((id, i) => [id, i]));
+      return (data ?? []).sort((a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    },
+  });
+
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["fc-session-reviews", user?.id, cardIds.join(",")],
+    enabled: !!user && cardIds.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase.from("ai_flashcard_reviews").select("*").in("card_id", cardIds);
+      return data ?? [];
+    },
+  });
+
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [startedAt, setStartedAt] = useState(Date.now());
+  const [sessionStartedAt] = useState(Date.now());
+  const [stats, setStats] = useState({ correct: 0, incorrect: 0 });
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
+
+  const card = cards[idx];
+  const category = card ? plan.cards.find((c) => c.card_id === card.id)?.category : undefined;
+  const progress = cards.length ? Math.round(((idx + 1) / cards.length) * 100) : 0;
+
+  const rate = useCallback(async (kind: SrsGrade) => {
+    if (!card || !user) return;
+    const elapsed = Math.round((Date.now() - startedAt) / 1000);
+    const prior: any = reviews.find((r: any) => r.card_id === card.id);
+    const srs = reviewSrs(prior, kind);
+    setStats((s) => ({ correct: s.correct + srs.correct, incorrect: s.incorrect + (srs.correct ? 0 : 1) }));
+    await supabase.from("ai_flashcard_reviews").upsert({
+      user_id: user.id, card_id: card.id, deck_id: card.deck_id,
+      status: srs.status, level: srs.level,
+      ease: srs.ease, interval_days: srs.interval_days, repetitions: srs.repetitions,
+      stability: srs.stability, difficulty: srs.difficulty, retention: srs.retention,
+      correct_count: (prior?.correct_count ?? 0) + srs.correct,
+      incorrect_count: (prior?.incorrect_count ?? 0) + (srs.correct ? 0 : 1),
+      time_spent_seconds: (prior?.time_spent_seconds ?? 0) + elapsed,
+      last_rating: kind, next_review_at: srs.next_review_at,
+      last_reviewed_at: new Date().toISOString(),
+    }, { onConflict: "user_id,card_id" });
+    void (async () => {
+      await recordLearningEvent({
+        event_type: "flashcard_reviewed",
+        source: "flashcards-studio-session",
+        subject: null, topic: null,
+        score: srs.correct * 100,
+        duration_seconds: elapsed,
+        metadata: { deck_id: card.deck_id, card_id: card.id, rating: kind, session: "daily" },
+      });
+      await bumpChallengeProgress("flashcards");
+      await syncMissionProgress();
+    })();
+    setFlipped(false);
+    if (idx < cards.length - 1) setIdx(idx + 1);
+    else setFinished(true);
+  }, [card, user, reviews, startedAt, idx, cards.length]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (finished) return;
+      if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
+      else if (flipped && e.key === "1") rate("again");
+      else if (flipped && e.key === "2") rate("hard");
+      else if (flipped && e.key === "3") rate("good");
+      else if (flipped && e.key === "4") rate("easy");
+      else if (e.key === "Escape") onExit();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [flipped, finished, rate, onExit]);
+
+  if (cardIds.length === 0) {
+    return (
+      <AppShell>
+        <div className="text-center py-20 max-w-md mx-auto">
+          <CheckCircle2 className="size-10 mx-auto text-success mb-3" />
+          <h2 className="font-heading text-xl font-bold mb-1">Nothing to revise today</h2>
+          <p className="text-muted-foreground text-sm mb-5">You're all caught up. Great work!</p>
+          <button onClick={onExit} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Back to library</button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (finished || !card) {
+    const totalSec = Math.round((Date.now() - sessionStartedAt) / 1000);
+    return (
+      <AppShell>
+        <div className="text-center py-20 max-w-md mx-auto">
+          <Award className="size-10 mx-auto text-brand mb-3" />
+          <h2 className="font-heading text-2xl font-bold mb-1">Session complete</h2>
+          <p className="text-muted-foreground text-sm mb-5">
+            {stats.correct} correct · {stats.incorrect} to review · {Math.floor(totalSec / 60)}m {totalSec % 60}s
+          </p>
+          <button onClick={() => { qc.invalidateQueries({ queryKey: ["fc-reviews"] }); onExit(); }} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Back to library</button>
+        </div>
+      </AppShell>
+    );
+  }
+
+  const catMeta = category ? CATEGORY_META[category] : null;
+
+  return (
+    <AppShell>
+      <header className="flex items-center justify-between gap-3 mb-4">
+        <button onClick={onExit} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" /> Exit session
+        </button>
+        <div className="text-xs font-semibold text-muted-foreground">
+          Raman's session · ~{plan.estimatedMinutes} min
+        </div>
+      </header>
+
+      <div className="mb-3">
+        <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
+          <span>{idx + 1} / {cards.length}</span>
+          <span className="flex items-center gap-3">
+            <span className="text-success">✓ {stats.correct}</span>
+            <span className="text-destructive">✗ {stats.incorrect}</span>
+            {catMeta && (
+              <span className={`inline-flex items-center gap-1 px-2 h-5 rounded-full border text-[10px] font-bold ${catMeta.tone}`}>
+                <span>{catMeta.icon}</span><span>{catMeta.label}</span>
+              </span>
+            )}
+          </span>
+        </div>
+        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-brand to-purple-500 transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="perspective mb-6">
+        <button
+          onClick={() => setFlipped((f) => !f)}
+          className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
+          style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
+        >
+          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand via-brand to-purple-500 text-white p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden]">
+            <div>
+              <div className="text-[10px] uppercase tracking-widest opacity-80 mb-4">Question</div>
+              <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed">{card.front}</div>
+              {card.hint && <div className="mt-6 text-xs opacity-80 italic">💡 {card.hint}</div>}
+              <div className="mt-8 text-xs opacity-70">Tap or press Space to flip</div>
+            </div>
+          </div>
+          <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div>
+              <div className="text-[10px] uppercase tracking-widest text-brand mb-4">Answer</div>
+              <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed text-foreground">{card.back}</div>
+              {card.formula && <div className="mt-4 font-mono text-sm bg-brand-soft text-brand px-3 py-1.5 rounded-lg inline-block">{card.formula}</div>}
+            </div>
+          </div>
+        </button>
+      </div>
+
+      {flipped && (() => {
+        const prior: any = reviews.find((r: any) => r.card_id === card.id);
+        const preview = (g: SrsGrade) => {
+          const s = reviewSrs(prior, g);
+          if (s.interval_days < 1) return "<1d";
+          if (s.interval_days < 30) return `${s.interval_days}d`;
+          if (s.interval_days < 365) return `${Math.round(s.interval_days / 30)}mo`;
+          return `${Math.round(s.interval_days / 365)}y`;
+        };
+        const btn = (g: SrsGrade, label: string, key: string, cls: string) => (
+          <button onClick={() => rate(g)} className={`py-3 rounded-xl font-bold text-sm flex flex-col items-center justify-center gap-0.5 ${cls}`}>
+            <span>{label} <span className="opacity-60 text-[10px]">[{key}]</span></span>
+            <span className="text-[10px] font-normal opacity-80">{preview(g)}</span>
+          </button>
+        );
+        return (
+          <div className="grid grid-cols-4 gap-2 mb-4 animate-fade-in">
+            {btn("again", "Again", "1", "bg-destructive/15 text-destructive hover:bg-destructive/25")}
+            {btn("hard",  "Hard",  "2", "bg-warning/15 text-warning hover:bg-warning/25")}
+            {btn("good",  "Good",  "3", "bg-brand-soft text-brand hover:bg-brand-soft/70")}
+            {btn("easy",  "Easy",  "4", "bg-success/15 text-success hover:bg-success/25")}
+          </div>
+        );
+      })()}
+    </AppShell>
   );
 }
