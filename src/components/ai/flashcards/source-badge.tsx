@@ -61,11 +61,11 @@ export function SourceBadge({ card, compact = false }: { card: FlashcardSource; 
   const label = compact ? (m.label.length > 28 ? m.label.slice(0, 27) + "…" : m.label) : m.label;
   if (m.href) {
     return (
-      <Link to={m.href} className={`${chipClass} hover:opacity-90 transition`} aria-label={`Open source: ${m.label}`}>
+      <a href={m.href} className={`${chipClass} hover:opacity-90 transition`} aria-label={`Open source: ${m.label}`}>
         <Icon className="size-3.5" />
         <span className="truncate max-w-[220px]">{label}</span>
         <ArrowUpRight className="size-3" />
-      </Link>
+      </a>
     );
   }
   return (
