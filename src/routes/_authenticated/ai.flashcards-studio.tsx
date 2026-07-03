@@ -688,11 +688,15 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
       if (error) throw error;
 
       const fallback = aiCards.length ? aiCards : makePlaceholderCards({ topic: topic || title, count, types });
+      const cardSourceType = initialSource?.source_type ?? "manual";
+      const cardSourceId = initialSource?.source_id ?? null;
+      const cardSourceRef = initialSource?.source_ref ?? {};
       const rows = fallback.map((c: any, i: number) => ({
         user_id: user.id, deck_id: deck.id,
         card_type: c.card_type ?? types[i % types.length] ?? "qa",
         front: String(c.front ?? ""), back: String(c.back ?? ""),
         hint: c.hint ?? null, formula: c.formula ?? null, sort_order: i,
+        source_type: cardSourceType, source_id: cardSourceId, source_ref: cardSourceRef,
       }));
       const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
       if (e2) throw e2;
