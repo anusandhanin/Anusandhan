@@ -207,7 +207,7 @@ function PdfTeacher() {
   // ------------------------- EMPTY STATE -------------------------
   if (!pdf) {
     return (
-      <AppShell title="AI PDF Teacher">
+      <AppShell>
         <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
           <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5">
             <BookOpen className="h-8 w-8 text-primary" />
@@ -385,7 +385,7 @@ function PdfTeacher() {
             {messages.map((m) => (
               <MessageBubble key={m.id} role={m.role} content={m.content} />
             ))}
-            {streaming && <MessageBubble role="assistant" content={streaming} streaming />}
+            {streaming && <MessageBubble role="assistant" text={streaming} streaming />}
             {sending && !streaming && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Raman is thinking…
@@ -433,7 +433,7 @@ function PdfTeacher() {
   );
 
   return (
-    <AppShell title="AI PDF Teacher">
+    <AppShell>
       {/* Mobile tab switcher */}
       <div className="mb-3 flex gap-2 lg:hidden">
         <button
@@ -486,7 +486,7 @@ function MessageBubble({
         <Sparkles className="h-3.5 w-3.5 text-primary" />
       </div>
       <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border bg-card px-3.5 py-2.5 text-sm">
-        <NotebookMarkdown content={content} className="notebook-prose--chat" />
+        <NotebookMarkdown text={content} className="notebook-prose--chat" />
         {streaming && <span className="ml-0.5 inline-block h-3 w-1 animate-pulse bg-primary align-middle" />}
       </div>
     </div>
