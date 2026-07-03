@@ -59,6 +59,9 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
 import { MobileTopBar } from "./mobile-top-bar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
+import { ErrorBoundary } from "./error-boundary";
+import { Suspense } from "react";
+import { LoadingState } from "@/components/ui/state";
 
 export function AppShell({
   children,
