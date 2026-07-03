@@ -142,7 +142,7 @@ export async function extractDocIndex(
   const author = firstString(info.Author, info.Creator) ?? null;
 
   // 1) Native outline
-  const outline = await safe(() => pdf.getOutline(), null);
+  const outline = (await safe<OutlineNode[] | null>(() => pdf.getOutline(), null)) ?? null;
   let sections: DocSection[] = [];
   if (outline && outline.length) {
     sections = await outlineToSections(pdf, outline);
