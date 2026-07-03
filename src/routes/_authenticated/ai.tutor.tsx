@@ -813,7 +813,7 @@ function AITutor() {
                     onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
                     onQuickReply={(prompt) => submit({ prompt })}
                     onSaveToNotebook={() => saveToNotebook.mutate(m)}
-                    onContextAction={(action) => runContextAction(action, m)}
+                    onContextAction={(action: ContextActionId) => runContextAction(action, m)}
                     savingToNotebook={saveToNotebook.isPending}
                     actionDisabled={send.isPending || regenerate.isPending}
                   />
@@ -1010,8 +1010,10 @@ function MessageRow({
   onRegenerate,
   onQuickReply,
   onSaveToNotebook,
-  onSendToTool,
+  onContextAction,
   savingToNotebook,
+  actionDisabled,
+  isStreaming,
 }: {
   m: Msg;
   copied: boolean;
@@ -1019,8 +1021,10 @@ function MessageRow({
   onRegenerate: (modeOverride?: ModeId | null) => void;
   onQuickReply: (prompt: string) => void;
   onSaveToNotebook: () => void;
-  onSendToTool: (kind: "flashcards" | "quiz" | "mindmap") => void;
+  onContextAction: (action: ContextActionId) => void;
   savingToNotebook: boolean;
+  actionDisabled?: boolean;
+  isStreaming?: boolean;
 }) {
   const isUser = m.role === "user";
   return (
@@ -1032,7 +1036,7 @@ function MessageRow({
             : "bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white"
         }`}
       >
-        {isUser ? <UserIcon className="size-4" /> : <Sparkles className="size-4" />}
+        {isUser ? <UserIcon className="size-4" /> : <GraduationCap className="size-4" />}
       </div>
       <div className={`min-w-0 ${isUser ? "max-w-[85%] items-end" : "flex-1 items-start"} flex flex-col gap-1.5`}>
         {m.attachments && m.attachments.length > 0 && (
@@ -1065,14 +1069,36 @@ function MessageRow({
           )}
         </div>
 
-        {!isUser && (
+        {!isUser && !isStreaming && (
           <>
-            {/* Notebook + tool integration actions */}
+            {/* Mode switching for the same answer */}
             <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
-              <ActionChip icon={BookMarked} label={savingToNotebook ? "Saving…" : "Save to Notebook"} onClick={onSaveToNotebook} disabled={savingToNotebook} highlight />
-              <ActionChip icon={ClipboardList} label="Flashcards" onClick={() => onSendToTool("flashcards")} />
-              <ActionChip icon={Wand2} label="Quiz" onClick={() => onSendToTool("quiz")} />
-              <ActionChip icon={Network} label="Mind map" onClick={() => onSendToTool("mindmap")} />
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mr-0.5">Teach as</span>
+              {MODES.map((modeOption) => (
+                <button
+                  key={modeOption.id}
+                  onClick={() => onRegenerate(modeOption.id)}
+                  disabled={actionDisabled}
+                  title={modeOption.hint}
+                  className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-full border border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
+                >
+                  {modeOption.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Inline contextual learning actions */}
+            <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
+              {CONTEXT_ACTIONS.map((action) => (
+                <ActionChip
+                  key={action.id}
+                  icon={action.icon}
+                  label={action.label}
+                  onClick={() => onContextAction(action.id)}
+                  disabled={actionDisabled}
+                  highlight={action.highlight}
+                />
+              ))}
             </div>
 
             {/* Follow-up suggestions */}
@@ -1081,7 +1107,8 @@ function MessageRow({
                 <button
                   key={f.label}
                   onClick={() => onQuickReply(f.prompt)}
-                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-border text-muted-foreground hover:text-brand hover:border-brand transition"
+                  disabled={actionDisabled}
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
                 >
                   <f.icon className="size-3" /> {f.label}
                 </button>
@@ -1099,9 +1126,17 @@ function MessageRow({
               </button>
               <button
                 onClick={() => onRegenerate()}
-                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition"
+                disabled={actionDisabled}
+                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition disabled:opacity-45"
               >
                 <RefreshCw className="size-3" /> Regenerate
+              </button>
+              <button
+                onClick={onSaveToNotebook}
+                disabled={savingToNotebook || actionDisabled}
+                className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition disabled:opacity-45"
+              >
+                <BookMarked className="size-3" /> {savingToNotebook ? "Saving…" : "Save"}
               </button>
             </div>
           </>
@@ -1143,7 +1178,7 @@ function TypingIndicator() {
   return (
     <div className="flex gap-3">
       <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
-        <Sparkles className="size-4" />
+        <GraduationCap className="size-4" />
       </div>
       <div className="px-4 py-3.5 rounded-2xl rounded-tl-md bg-surface border border-border">
         <div className="flex gap-1">
