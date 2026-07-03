@@ -555,26 +555,48 @@ function PdfTeacher() {
         selected_text: text,
         chapter_title: chapterTitle,
       };
-      const client = supabase as unknown as {
-        from: (t: string) => { insert: (r: unknown) => { select: () => { single: () => Promise<{ data: SelectionMark | null; error: unknown }> } } };
+      // Optimistic UI: paint immediately, reconcile on server response, roll
+      // back on failure. Feels instant even on flaky networks.
+      const tempId = `temp-${crypto.randomUUID()}`;
+      const optimistic: SelectionMark = {
+        id: tempId,
+        kind: action,
+        color: row.color,
+        page,
+        selected_text: text,
+        chapter_title: chapterTitle,
+        created_at: new Date().toISOString(),
       };
-      const { data, error } = await client.from("pdf_selection_marks").insert(row).select().single();
-      if (error) { console.error(error); toast.error("Couldn't save — please try again"); return; }
-      if (data) setMarks((prev) => [data, ...prev]);
+      setMarks((prev) => [optimistic, ...prev]);
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
       if (action === "bookmark") {
         addBookmark({
           kind: "pdf",
           title: chapterTitle ? `${chapterTitle} · p.${page}` : `${pdf.name} · p.${page}`,
           preview: text.slice(0, 200),
         });
-        toast.success("Bookmarked — synced to your library");
+        toast.success("Bookmarked — syncing to your library");
       } else {
-        toast.success("Highlighted", { description: HIGHLIGHT_SWATCH[color ?? "yellow"] ? undefined : undefined });
+        toast.success("Highlighted");
       }
-      setSelection(null);
-      window.getSelection()?.removeAllRanges();
+      const client = supabase as unknown as {
+        from: (t: string) => { insert: (r: unknown) => { select: () => { single: () => Promise<{ data: SelectionMark | null; error: unknown }> } } };
+      };
+      const { data, error } = await client.from("pdf_selection_marks").insert(row).select().single();
+      if (error) {
+        console.error(error);
+        // Rollback the optimistic entry so the UI matches persisted truth.
+        setMarks((prev) => prev.filter((m) => m.id !== tempId));
+        toast.error("Couldn't save — please try again");
+        return;
+      }
+      if (data) {
+        setMarks((prev) => prev.map((m) => (m.id === tempId ? data : m)));
+      }
     }
   }, [selection, pdf, page, currentSection, user, documentId, navigate]);
+
 
 
   // ------------------------- EMPTY STATE -------------------------
