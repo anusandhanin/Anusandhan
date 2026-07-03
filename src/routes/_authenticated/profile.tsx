@@ -1,16 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useRef, useState } from "react";
 import {
   Flame, Trophy, Award, Settings, LogOut, Bookmark, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
-  Compass, BookOpen, Calendar, Rocket,
+  Compass, BookOpen, Calendar, Rocket, Camera,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
+import { AvatarUploader } from "@/components/profile/avatar-uploader";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Your Student ID — Anusandhan" }] }),
@@ -41,6 +42,8 @@ function formatCardNumber(uid: string | undefined) {
 function ProfilePage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [uploadOpen, setUploadOpen] = useState(false);
   const { stats, recommendations } = useLearningEngine();
 
   const { data: xp } = useQuery({
@@ -169,7 +172,18 @@ function ProfilePage() {
           pct={pct}
           inLevel={inLevel}
           span={span}
+          onEditAvatar={() => setUploadOpen(true)}
         />
+
+        {user && (
+          <AvatarUploader
+            open={uploadOpen}
+            onOpenChange={setUploadOpen}
+            userId={user.id}
+            onSaved={() => qc.invalidateQueries({ queryKey: ["profile-row", user.id] })}
+          />
+        )}
+
 
         {/* ============ Quick stats (below card, secondary) ============ */}
         <section className="grid grid-cols-3 gap-3">
@@ -338,6 +352,7 @@ function IdCard(props: {
   issueDate: string; expiryDate: string; cardNumber: string;
   level: number; rank: string; streak: number;
   shareUrl: string; pct: number; inLevel: number; span: number;
+  onEditAvatar?: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -409,15 +424,23 @@ function IdCard(props: {
           <div className="relative mt-6 sm:mt-7 grid grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-6 items-center">
             <div className="relative shrink-0">
               <div className="absolute -inset-1.5 rounded-[1.75rem] bg-gradient-to-br from-white/70 to-white/10 blur-md" />
-              <div className="relative size-32 sm:size-36 rounded-[1.5rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-5xl sm:text-6xl font-black shadow-2xl">
+              <button
+                type="button"
+                onClick={props.onEditAvatar}
+                aria-label="Change profile photo"
+                className="group relative size-32 sm:size-36 rounded-[1.5rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-5xl sm:text-6xl font-black shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 transition-transform active:scale-[0.98]"
+              >
                 {props.avatarUrl ? (
                   <img src={props.avatarUrl} alt={props.fullName} className="w-full h-full object-cover" />
                 ) : (
-                  props.initial
+                  <span>{props.initial}</span>
                 )}
-              </div>
-              {/* holographic corner sticker */}
-              <div className="absolute -bottom-1 -right-1 size-8 rounded-full border-2 border-white/70 grid place-items-center shadow-lg"
+                <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition grid place-items-center gap-1">
+                  <Camera className="size-6 text-white" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-white">Edit</span>
+                </span>
+              </button>
+              <div className="pointer-events-none absolute -bottom-1 -right-1 size-8 rounded-full border-2 border-white/70 grid place-items-center shadow-lg"
                 style={{
                   background:
                     "conic-gradient(from 0deg, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fca5a5, #f0abfc)",
