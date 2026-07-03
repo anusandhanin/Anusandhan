@@ -27,9 +27,15 @@ function formatStudentId(uid: string | undefined, joinedAt: string | undefined) 
   return `ANU-${year}-${tail}`;
 }
 
-function formatDate(iso?: string) {
+function formatDate(iso?: string | Date) {
   if (!iso) return "—";
   return new Date(iso).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+}
+
+function formatCardNumber(uid: string | undefined) {
+  const clean = (uid ?? "0000000000000000").replace(/-/g, "").toUpperCase();
+  const g = (clean + "0000000000000000").slice(0, 16);
+  return `${g.slice(0, 4)} ${g.slice(4, 8)} ${g.slice(8, 12)} ${g.slice(12, 16)}`;
 }
 
 function ProfilePage() {
