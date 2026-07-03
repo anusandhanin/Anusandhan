@@ -914,15 +914,16 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   function printCards() { window.print(); }
 
   if (!card) {
-    if (dueOnly && rawCards.length > 0) {
+    if ((dueOnly || categoryFilter !== "all") && rawCards.length > 0) {
+      const label = categoryFilter === "all" ? "due" : CATEGORY_META[categoryFilter].label.toLowerCase();
       return (
         <AppShell>
           <div className="text-center py-20 max-w-md mx-auto">
             <CheckCircle2 className="size-10 mx-auto text-success mb-3" />
             <h2 className="font-heading text-xl font-bold mb-1">All caught up!</h2>
-            <p className="text-muted-foreground text-sm mb-5">No cards are due in this deck right now.</p>
+            <p className="text-muted-foreground text-sm mb-5">No {label} cards in this deck right now.</p>
             <div className="flex items-center justify-center gap-2">
-              <button onClick={() => setDueOnly(false)} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Study all cards</button>
+              <button onClick={() => { setDueOnly(false); setCategoryFilter("all"); }} className="px-4 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Study all cards</button>
               <button onClick={onExit} className="px-4 py-2 rounded-xl border border-border text-sm font-semibold">Back to library</button>
             </div>
           </div>
