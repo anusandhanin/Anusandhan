@@ -25,7 +25,10 @@ const DAY_MS = 86_400_000;
 const MIN_EASE = 1.3;
 
 /** Apply SM-2 update to the prior state given a grade. */
-export function reviewSrs(prior: Partial<SrsState> | null | undefined, grade: SrsGrade): SrsResult {
+export function reviewSrs(
+  prior: (Partial<SrsState> & { last_reviewed_at?: string | null }) | null | undefined,
+  grade: SrsGrade,
+): SrsResult {
   const ease = Math.max(MIN_EASE, Number(prior?.ease ?? 2.5));
   const reps = Math.max(0, Number(prior?.repetitions ?? 0));
   const prevInterval = Math.max(0, Number(prior?.interval_days ?? 0));
