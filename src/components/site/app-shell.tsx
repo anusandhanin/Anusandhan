@@ -80,6 +80,12 @@ export function AppShell({
   const { user } = useAuth();
   useOnboardingGate();
 
+  const wrapped = (node: ReactNode) => (
+    <ErrorBoundary boundary="app_shell_children">
+      <Suspense fallback={<LoadingState />}>{node}</Suspense>
+    </ErrorBoundary>
+  );
+
   return (
     <div className="min-h-screen bg-surface overflow-x-hidden">
       {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
@@ -92,7 +98,7 @@ export function AppShell({
           contextTitle={desktopContextTitle}
           hideBreadcrumbs={!!user}
         >
-          {children}
+          {wrapped(children)}
         </DesktopShell>
       </div>
 
@@ -143,7 +149,7 @@ export function AppShell({
             )}
           </nav>
         </aside>
-        <main className="min-w-0">{children}</main>
+        <main className="min-w-0">{wrapped(children)}</main>
       </div>
       <div className="lg:hidden print:hidden">
         <MobileBottomNav />
