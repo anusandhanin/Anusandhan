@@ -870,6 +870,14 @@ function PdfTeacher() {
         <div className={`min-h-0 border-r ${mobileTab === "read" ? "" : "hidden"} lg:block`}>{readerPanel}</div>
         <div className={`min-h-0 ${mobileTab === "chat" ? "" : "hidden"} lg:block`}>{chatPanel}</div>
       </div>
+      {selection && (
+        <SelectionToolbar
+          rect={selection.rect}
+          selection={selection.text}
+          onAction={handleToolbarAction}
+          onDismiss={() => { setSelection(null); window.getSelection()?.removeAllRanges(); }}
+        />
+      )}
     </AppShell>
   );
 }
