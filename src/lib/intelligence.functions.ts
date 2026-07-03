@@ -179,7 +179,6 @@ export type ConceptComparison = {
 
 const ComparisonSchema = {
   type: "object",
-  additionalProperties: false,
   required: ["a", "b", "definitions", "key_differences", "similarities", "examples", "memory_tricks", "common_confusions", "exam_questions", "real_life"],
   properties: {
     a: { type: "string" },
