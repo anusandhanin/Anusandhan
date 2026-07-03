@@ -414,21 +414,24 @@ function AITutor() {
     }) => {
       let sid = activeId;
       if (!sid) {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("ai_tutor_sessions")
           .insert({ user_id: user!.id, title: content.slice(0, 40) || "New chat" })
           .select()
           .single();
+        if (error) throw error;
         sid = data!.id;
         setActiveId(sid);
       }
-      await supabase.from("ai_tutor_messages").insert({
+      const { data: userMessage, error: userMessageError } = await supabase.from("ai_tutor_messages").insert({
         session_id: sid!,
         user_id: user!.id,
         role: "user",
         content,
         attachments: attachments as never,
-      });
+      }).select().single();
+      if (userMessageError) throw userMessageError;
+      qc.setQueryData<Msg[]>(["tutor-messages", sid], (old = []) => [...old, userMessage as Msg]);
       const history = [
         ...messages.map((m) => ({
           role: m.role as "user" | "assistant",
@@ -437,25 +440,35 @@ function AITutor() {
         })),
         { role: "user" as const, content, attachments },
       ];
-      const reply = await runAIStream(history, modeOverride);
+      const streamId = `stream-${crypto.randomUUID()}`;
+      setStreamingReply({ id: streamId, content: "" });
+      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
       if (reply) {
-        await supabase.from("ai_tutor_messages").insert({
+        const { error } = await supabase.from("ai_tutor_messages").insert({
           session_id: sid!,
           user_id: user!.id,
           role: "assistant",
           content: reply,
         });
+        if (error) throw error;
       }
       await supabase
         .from("ai_tutor_sessions")
         .update({ updated_at: new Date().toISOString() })
         .eq("id", sid!);
+      return sid;
     },
-    onSuccess: () => {
+    onSuccess: (sid) => {
       setDraft("");
       setPendingFiles([]);
-      qc.invalidateQueries({ queryKey: ["tutor-messages", activeId] });
+      setStreamingReply(null);
+      qc.invalidateQueries({ queryKey: ["tutor-messages", sid] });
       qc.invalidateQueries({ queryKey: ["tutor-sessions"] });
+      setTimeout(() => textareaRef.current?.focus(), 40);
+    },
+    onError: (e: Error) => {
+      setStreamingReply(null);
+      toast.error(e.message || "Raman couldn't respond. Please try again.");
     },
   });
 
@@ -467,18 +480,32 @@ function AITutor() {
         content: m.content,
         attachments: (m.attachments ?? undefined) as Attachment[] | undefined,
       }));
-      const reply = await runAIStream(history, modeOverride);
-      await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
+      const streamId = `regen-${msg.id}`;
+      setStreamingReply({ id: streamId, content: "" });
+      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
+      if (!reply) return activeId;
+      const { error: deleteError } = await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
+      if (deleteError) throw deleteError;
       if (reply) {
-        await supabase.from("ai_tutor_messages").insert({
+        const { error } = await supabase.from("ai_tutor_messages").insert({
           session_id: activeId!,
           user_id: user!.id,
           role: "assistant",
           content: reply,
         });
+        if (error) throw error;
       }
+      return activeId;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["tutor-messages", activeId] }),
+    onSuccess: (sid) => {
+      setStreamingReply(null);
+      qc.invalidateQueries({ queryKey: ["tutor-messages", sid] });
+      setTimeout(() => textareaRef.current?.focus(), 40);
+    },
+    onError: (e: Error) => {
+      setStreamingReply(null);
+      toast.error(e.message || "Could not regenerate Raman's answer.");
+    },
   });
 
   const saveToNotebook = useMutation({
@@ -544,25 +571,9 @@ function AITutor() {
     [draft, pendingFiles, send],
   );
 
-  // Notebook integration — jump to a target AI tool with the topic pre-seeded.
-  const sendToTool = (
-    kind: "flashcards" | "quiz" | "mindmap",
-    m: Msg,
-  ) => {
-    const topic = m.content
-      .split("\n")
-      .find((l) => l.trim())
-      ?.replace(/^#+\s*/, "")
-      .slice(0, 120) ?? "";
-    try {
-      sessionStorage.setItem("raman:seed", JSON.stringify({ topic, content: m.content, kind }));
-    } catch { /* ignore */ }
-    const routes = {
-      flashcards: "/ai/smart-flashcards",
-      quiz: "/ai/quiz-studio",
-      mindmap: "/ai/mind-maps",
-    } as const;
-    navigate({ to: routes[kind] });
+  const runContextAction = (action: ContextActionId, m: Msg) => {
+    const config = CONTEXT_ACTIONS.find((x) => x.id === action)!;
+    submit({ prompt: buildContextActionPrompt(action, m), modeOverride: config.modeOverride });
   };
 
   const grouped = useMemo(() => {
