@@ -283,6 +283,12 @@ async function dispatch(
     case "doubt": {
       return { mode: body.mode, content: await runText(PROMPTS.doubt(body.mode), body.question) };
     }
+    case "ramanCard": {
+      const langLine = body.language ? `Respond in: ${body.language}\n` : "";
+      const subjLine = body.subject ? `Subject: ${body.subject}\n` : "";
+      const prompt = `Action: ${body.action}\n${subjLine}${langLine}Card front:\n${body.front}\n\nCard back:\n${body.back}`;
+      return { action: body.action, content: await runText(PROMPTS.ramanCard, prompt) };
+    }
     default: {
       // Plain text prompts keyed by name.
       const system = PROMPTS[body.kind] as string;
