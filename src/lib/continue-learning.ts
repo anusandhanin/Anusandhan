@@ -156,8 +156,9 @@ export function useContinueLearning() {
         }),
       ]);
 
-      return [chat, note, pdf, quiz, flash, mission]
-        .filter((x): x is ContinueItem => !!x)
+      const all: (ContinueItem | null)[] = [chat, note, pdf, quiz, flash, mission];
+      return all
+        .filter((x): x is ContinueItem => x !== null)
         .sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
     },
   });
