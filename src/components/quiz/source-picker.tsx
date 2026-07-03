@@ -120,8 +120,8 @@ export function SourcePicker({ value, onChange, onExamPreset }: Props) {
           <ScrollList empty="No PDFs uploaded yet.">
             {pdfs.map((p) => (
               <PickItem key={p.id} active={value.pdfId === p.id}
-                onClick={() => set({ pdfId: p.id, pdfTitle: p.title, label: p.title })}
-                title={p.title} subtitle={`${p.page_count ?? "?"} pages`} />
+                onClick={() => set({ pdfId: p.id, pdfTitle: p.title ?? undefined, label: p.title ?? "Untitled PDF" })}
+                title={p.title ?? "Untitled PDF"} subtitle={`${p.page_count ?? "?"} pages`} />
             ))}
           </ScrollList>
         )}
