@@ -263,9 +263,10 @@ function FlashcardsStudio() {
     return (
       <AppShell>
         <CreateDeckPanel
-          onCancel={() => setView("library")}
-          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); }}
+          onCancel={() => { setView("library"); setSeedTopic(""); }}
+          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); }}
           folders={folders}
+          initialTopic={seedTopic}
         />
       </AppShell>
     );
