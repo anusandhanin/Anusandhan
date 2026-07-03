@@ -216,3 +216,260 @@
   pointer-events: none;
 }
 
+
+/* ============================================================
+   Notebook-style AI Notes — Phase 2
+   Premium paper look. Lightweight CSS-only textures (no images).
+============================================================ */
+:root {
+  --paper: oklch(0.985 0.012 90);          /* warm cream */
+  --paper-2: oklch(0.972 0.018 88);        /* fold shade */
+  --paper-ink: oklch(0.22 0.02 260);       /* dark ink */
+  --paper-ink-soft: oklch(0.38 0.02 260);
+  --paper-rule: oklch(0.86 0.03 240 / 0.55);
+  --paper-margin: oklch(0.62 0.19 25);     /* red margin */
+  --paper-shadow: 0 30px 60px -30px rgba(30, 41, 59, 0.35),
+                  0 2px 6px -2px rgba(30, 41, 59, 0.15);
+}
+.dark {
+  --paper: oklch(0.24 0.015 260);
+  --paper-2: oklch(0.20 0.015 260);
+  --paper-ink: oklch(0.94 0.01 90);
+  --paper-ink-soft: oklch(0.78 0.01 90);
+  --paper-rule: oklch(0.72 0.03 240 / 0.22);
+  --paper-margin: oklch(0.72 0.19 25);
+  --paper-shadow: 0 30px 60px -30px rgba(0,0,0,0.6),
+                  0 2px 6px -2px rgba(0,0,0,0.4);
+}
+
+.notebook-stack {
+  position: relative;
+  padding: 0.75rem 0 1.75rem;
+}
+/* Stacked-paper shadow layers behind the top page */
+.notebook-stack::before,
+.notebook-stack::after {
+  content: "";
+  position: absolute; left: 1.5%; right: 1.5%;
+  height: 24px;
+  border-radius: 0 0 1.5rem 1.5rem;
+  background: var(--paper-2);
+  box-shadow: var(--paper-shadow);
+  z-index: 0;
+}
+.notebook-stack::before { top: 6px; left: 3%; right: 3%; opacity: 0.5; }
+.notebook-stack::after  { top: 14px; left: 4.5%; right: 4.5%; opacity: 0.35; }
+
+.notebook-page {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 1.5rem;
+  box-shadow: var(--paper-shadow);
+  padding: clamp(1.25rem, 3.5vw, 2.75rem) clamp(1.25rem, 4vw, 3rem)
+           clamp(1.5rem, 4vw, 3rem) clamp(2.75rem, 6vw, 4.5rem);
+  overflow: hidden;
+  isolation: isolate;
+  /* Ruled lines + subtle paper grain */
+  background-image:
+    /* ruled lines */
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.75rem - 1px),
+      var(--paper-rule) calc(1.75rem - 1px),
+      var(--paper-rule) 1.75rem
+    ),
+    /* soft paper grain */
+    radial-gradient(rgba(120, 100, 80, 0.05) 1px, transparent 1px);
+  background-size: 100% 1.75rem, 6px 6px;
+  background-position: 0 3.25rem, 0 0;
+}
+/* Red left margin line */
+.notebook-page::before {
+  content: "";
+  position: absolute; top: 0; bottom: 0;
+  left: clamp(2rem, 4.75vw, 3.5rem);
+  width: 1.5px;
+  background: var(--paper-margin);
+  opacity: 0.75;
+  pointer-events: none;
+}
+/* Folded corner */
+.notebook-page::after {
+  content: "";
+  position: absolute; top: 0; right: 0;
+  width: 34px; height: 34px;
+  background:
+    linear-gradient(225deg, var(--paper-2) 0 50%, transparent 50%);
+  border-bottom-left-radius: 6px;
+  box-shadow: -2px 2px 4px rgba(0,0,0,0.08);
+  pointer-events: none;
+}
+
+.notebook-page__header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px dashed color-mix(in oklab, var(--paper-margin) 40%, transparent);
+}
+.notebook-page__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--paper-margin) 80%, var(--paper-ink));
+}
+.notebook-page__title {
+  font-family: var(--font-heading, ui-serif, Georgia, "Times New Roman", serif);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+  color: var(--paper-ink);
+  line-height: 1.15;
+  margin-top: 0.25rem;
+}
+.notebook-page__meta {
+  font-size: 11px;
+  color: var(--paper-ink-soft);
+  text-align: right;
+  line-height: 1.4;
+}
+
+.notebook-page__footer {
+  margin-top: 1.75rem;
+  padding-top: 0.75rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px;
+  color: var(--paper-ink-soft);
+  border-top: 1px dashed color-mix(in oklab, var(--paper-margin) 30%, transparent);
+}
+.notebook-page__page-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* ---- Typography inside notebook ---- */
+.notebook-prose {
+  color: var(--paper-ink);
+  font-size: clamp(15px, 1.05vw + 12px, 17px);
+  line-height: 1.75;
+}
+.notebook-prose > * + * { margin-top: 0.9rem; }
+.notebook-prose h1, .notebook-prose h2, .notebook-prose h3 {
+  font-family: var(--font-heading, ui-serif, Georgia, serif);
+  font-weight: 800;
+  color: var(--paper-ink);
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+.notebook-prose h1 { font-size: 1.6rem; margin-top: 1.5rem; }
+.notebook-prose h2 {
+  font-size: 1.3rem; margin-top: 1.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--paper-margin) 25%, transparent);
+}
+.notebook-prose h3 { font-size: 1.1rem; margin-top: 1.25rem; }
+.notebook-prose p { color: var(--paper-ink); }
+.notebook-prose strong { color: var(--paper-ink); font-weight: 700; }
+.notebook-prose em { color: color-mix(in oklab, var(--paper-margin) 60%, var(--paper-ink)); }
+.notebook-prose a { color: color-mix(in oklab, var(--paper-margin) 80%, #1d4ed8); text-decoration: underline; text-underline-offset: 3px; }
+.notebook-prose ul { padding-left: 1.4rem; list-style: disc; }
+.notebook-prose ol { padding-left: 1.4rem; list-style: decimal; }
+.notebook-prose li { margin: 0.25rem 0; }
+.notebook-prose li::marker { color: var(--paper-margin); }
+.notebook-prose code {
+  background: color-mix(in oklab, var(--paper-margin) 8%, transparent);
+  color: var(--paper-ink);
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+.notebook-prose pre {
+  background: oklch(0.18 0.02 260);
+  color: oklch(0.94 0.01 90);
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  overflow-x: auto;
+  font-size: 0.85em;
+  line-height: 1.55;
+}
+.notebook-prose pre code { background: transparent; padding: 0; color: inherit; }
+.notebook-prose table { width: 100%; border-collapse: collapse; font-size: 0.92em; }
+.notebook-prose th, .notebook-prose td {
+  border: 1px solid color-mix(in oklab, var(--paper-margin) 20%, transparent);
+  padding: 0.5rem 0.75rem; text-align: left;
+}
+.notebook-prose th { background: color-mix(in oklab, var(--paper-margin) 10%, transparent); font-weight: 700; }
+.notebook-prose hr { border: 0; border-top: 1px dashed color-mix(in oklab, var(--paper-margin) 35%, transparent); margin: 1.5rem 0; }
+.notebook-prose blockquote {
+  border-left: 3px solid var(--paper-margin);
+  padding: 0.25rem 0 0.25rem 0.9rem;
+  color: var(--paper-ink-soft);
+  font-style: italic;
+}
+
+/* ---- Callout stickers ---- */
+.notebook-callout {
+  --sticker: oklch(0.9 0.08 90);
+  --sticker-ink: oklch(0.28 0.05 60);
+  position: relative;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem 0.85rem 3rem;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--sticker) 65%, var(--paper));
+  border: 1px solid color-mix(in oklab, var(--sticker) 55%, transparent);
+  box-shadow: 0 6px 18px -12px rgba(0,0,0,0.35);
+  color: var(--paper-ink);
+  font-size: 0.95em;
+  line-height: 1.6;
+}
+.notebook-callout__icon {
+  position: absolute; left: 0.75rem; top: 0.85rem;
+  width: 1.75rem; height: 1.75rem;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--sticker) 90%, black);
+  color: white;
+  font-size: 1rem;
+}
+.notebook-callout__title {
+  display: block;
+  font-family: var(--font-heading, ui-serif, Georgia, serif);
+  font-weight: 800;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--sticker-ink);
+  margin-bottom: 0.25rem;
+}
+.notebook-callout > *:not(.notebook-callout__icon):not(.notebook-callout__title) { margin: 0.3rem 0 0; }
+.notebook-callout--definition { --sticker: oklch(0.88 0.08 240); --sticker-ink: oklch(0.30 0.13 260); }
+.notebook-callout--important  { --sticker: oklch(0.92 0.10 90);  --sticker-ink: oklch(0.35 0.14 60); }
+.notebook-callout--remember   { --sticker: oklch(0.88 0.10 25);  --sticker-ink: oklch(0.35 0.16 25); }
+.notebook-callout--concept    { --sticker: oklch(0.88 0.09 300); --sticker-ink: oklch(0.32 0.16 300); }
+.notebook-callout--exam       { --sticker: oklch(0.88 0.10 160); --sticker-ink: oklch(0.30 0.14 160); }
+.notebook-callout--mostasked  { --sticker: oklch(0.9  0.13 60);  --sticker-ink: oklch(0.36 0.16 60); }
+.notebook-callout--example    { --sticker: oklch(0.9  0.06 210); --sticker-ink: oklch(0.32 0.12 220); }
+.notebook-callout--formula    { --sticker: oklch(0.90 0.08 190); --sticker-ink: oklch(0.30 0.13 200); }
+.notebook-callout--summary    { --sticker: oklch(0.90 0.07 140); --sticker-ink: oklch(0.30 0.13 145); }
+.notebook-callout--tip        { --sticker: oklch(0.90 0.08 110); --sticker-ink: oklch(0.32 0.13 120); }
+.notebook-callout--warning    { --sticker: oklch(0.9  0.13 30);  --sticker-ink: oklch(0.32 0.17 30); }
+.notebook-callout--mnemonic   { --sticker: oklch(0.90 0.10 320); --sticker-ink: oklch(0.32 0.16 320); }
+
+/* Subtle fade-in when notebook page mounts */
+@keyframes notebook-open {
+  from { opacity: 0; transform: translateY(6px) rotateX(2deg); }
+  to   { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+.notebook-open { animation: notebook-open 0.5s ease-out both; transform-origin: top center; }
+
+@media print {
+  .notebook-stack::before, .notebook-stack::after { display: none; }
+  .notebook-page { box-shadow: none; background-image: none; padding: 0; }
+  .notebook-page::before, .notebook-page::after { display: none; }
+}
