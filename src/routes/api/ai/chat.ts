@@ -88,9 +88,9 @@ export const Route = createFileRoute("/api/ai/chat")({
             : body.surface === "mentor" ? PROMPTS.mentor
             : PROMPTS.tutor;
 
-          // Phase 11 — Learning Map awareness: if the last user turn mentions a
-          // known concept, look up weak prerequisites and inject a natural note
-          // so Raman can offer a detour without blocking.
+          // Phase 11.1 — Learning Map awareness with evidence.
+          // If the last user turn mentions a known concept, pull its explanation
+          // so Raman can offer a natural, evidence-based detour without blocking.
           let systemWithMap = system;
           try {
             const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
@@ -102,12 +102,28 @@ export const Route = createFileRoute("/api/ai/chat")({
                 .limit(200);
               const hit = (matches ?? []).find((c) => q.includes(c.title.toLowerCase()));
               if (hit) {
-                const { data: prereqs } = await supabase.rpc("check_concept_prerequisites", { _concept_slug: hit.slug });
-                type PR = { prereq_title: string; mastery: number; status: string };
-                const weak = ((prereqs ?? []) as PR[]).filter((p) => Number(p.mastery) < 0.6);
-                if (weak.length) {
-                  const list = weak.slice(0, 3).map((p) => `${p.prereq_title} (${Math.round(Number(p.mastery) * 100)}%)`).join(", ");
-                  systemWithMap = `${system}\n\nLEARNING-MAP CONTEXT (do not mention this label to the learner):\nThe learner asked about "${hit.title}". Their weak prerequisite concepts are: ${list}. Offer a short, warm detour to review one of these before continuing — the learner keeps the choice. Never block. If they say continue, teach the requested topic anyway.`;
+                const { data: exp } = await supabase.rpc("get_concept_explanation", { _slug: hit.slug });
+                type Exp = {
+                  mastery: number;
+                  weak_prereqs: { title: string; mastery: number }[];
+                  evidence: { label: string }[];
+                  prediction: { downstream_count: number; sessions_to_master: number; wrong_quiz_questions: number };
+                };
+                const e = exp as unknown as Exp | null;
+                if (e && (e.weak_prereqs?.length || e.prediction?.wrong_quiz_questions)) {
+                  const reasons = (e.evidence ?? []).slice(0, 3).map((x) => `• ${x.label}`).join("\n");
+                  const weak = (e.weak_prereqs ?? []).slice(0, 3)
+                    .map((p) => `${p.title} (${Math.round(Number(p.mastery) * 100)}%)`).join(", ");
+                  systemWithMap = `${system}
+
+LEARNING-MAP CONTEXT (do not mention this label to the learner):
+The learner asked about "${hit.title}". Evidence from their history:
+${reasons}
+${weak ? `Weak prerequisites: ${weak}.` : ""}
+${e.prediction?.downstream_count ? `Mastering this unlocks ~${e.prediction.downstream_count} downstream concepts.` : ""}
+${e.prediction?.sessions_to_master ? `They're ~${e.prediction.sessions_to_master} focused sessions from mastery.` : ""}
+
+If offering a detour, be transparent about WHY (cite one specific piece of evidence in plain language). Never block. If they say continue, teach the requested topic anyway.`;
                 }
               }
             }
