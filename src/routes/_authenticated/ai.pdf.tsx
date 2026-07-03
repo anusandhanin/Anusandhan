@@ -22,6 +22,7 @@ import {
   List,
   ListTree,
   Highlighter,
+  Search,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -43,6 +44,9 @@ import {
   type HighlightColor,
   type ToolbarAction,
 } from "@/components/pdf/selection-toolbar";
+import { SearchPanel } from "@/components/pdf/search-panel";
+import { extractPdfChunks } from "@/lib/pdf-chunker";
+import { indexPdfChunks } from "@/lib/pdf-search.functions";
 
 import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
 import { addBookmark } from "@/lib/bookmarks";
