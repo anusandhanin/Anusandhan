@@ -65,13 +65,11 @@ export function SelectionToolbar({ rect, selection, onAction, onDismiss }: Props
   const style: React.CSSProperties = isMobile
     ? { position: "fixed", left: 8, right: 8, bottom: 16, zIndex: 60 }
     : (() => {
-        const top = rect.top + window.scrollY;
-        const above = top - 12;
         const preferAbove = rect.top > 120;
         return {
-          position: "absolute",
-          top: preferAbove ? above : rect.bottom + window.scrollY + 12,
-          left: Math.max(8, rect.left + window.scrollX + rect.width / 2),
+          position: "fixed",
+          top: preferAbove ? rect.top - 12 : rect.bottom + 12,
+          left: Math.max(8, Math.min(window.innerWidth - 8, rect.left + rect.width / 2)),
           transform: preferAbove ? "translate(-50%, -100%)" : "translate(-50%, 0)",
           zIndex: 60,
         };
