@@ -202,6 +202,68 @@ function PdfTeacher() {
     return () => clearTimeout(t);
   }, [user, documentId, docIndex, page, recentPages]);
 
+  // Load persisted highlights + bookmarks for the current doc.
+  useEffect(() => {
+    if (!user || !documentId) { setMarks([]); return; }
+    let cancelled = false;
+    void (async () => {
+      const client = supabase as unknown as {
+        from: (t: string) => {
+          select: (c: string) => {
+            eq: (k: string, v: string) => {
+              order: (c: string, o: { ascending: boolean }) => Promise<{ data: SelectionMark[] | null; error: unknown }>;
+            };
+          };
+        };
+      };
+      const { data, error } = await client.from("pdf_selection_marks")
+        .select("id, kind, color, page, selected_text, chapter_title, created_at")
+        .eq("document_id", documentId)
+        .order("created_at", { ascending: false });
+      if (cancelled) return;
+      if (error) { console.error("[pdf-marks] load", error); return; }
+      setMarks(data ?? []);
+    })();
+    return () => { cancelled = true; };
+  }, [user, documentId]);
+
+  // Selection detection inside the reader panel.
+  useEffect(() => {
+    if (!pdf) return;
+    const container = readerWrapRef.current;
+    if (!container) return;
+    function pickup() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) { setSelection(null); return; }
+      const text = sel.toString().trim();
+      if (text.length < 2) { setSelection(null); return; }
+      const range = sel.getRangeAt(0);
+      // Only capture selections that start inside the reader panel.
+      const anchor = range.commonAncestorContainer;
+      const node: Node | null = anchor.nodeType === 1 ? (anchor as Element) : anchor.parentElement;
+      if (!node || !container!.contains(node)) { setSelection(null); return; }
+      const rect = range.getBoundingClientRect();
+      if (rect.width < 2 && rect.height < 2) { setSelection(null); return; }
+      setSelection({ text, rect });
+    }
+    function onMouseUp() { setTimeout(pickup, 0); }
+    function onKeyUp(e: KeyboardEvent) {
+      if (e.shiftKey || e.key.startsWith("Arrow")) setTimeout(pickup, 0);
+    }
+    function onScroll() { setSelection(null); }
+    container.addEventListener("mouseup", onMouseUp);
+    container.addEventListener("keyup", onKeyUp);
+    container.addEventListener("touchend", onMouseUp);
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      container.removeEventListener("mouseup", onMouseUp);
+      container.removeEventListener("keyup", onKeyUp);
+      container.removeEventListener("touchend", onMouseUp);
+      container.removeEventListener("scroll", onScroll);
+    };
+  }, [pdf]);
+
+
   const handleFile = useCallback(async (file: File) => {
     if (!user) return;
     if (file.type !== "application/pdf") {
