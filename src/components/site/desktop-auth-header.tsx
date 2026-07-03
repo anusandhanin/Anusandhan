@@ -1,8 +1,9 @@
 import { Link, useNavigate, useMatches } from "@tanstack/react-router";
-import { Moon, Sun, Search, Bell, LogOut, User as UserIcon, Settings, ChevronRight, Home } from "lucide-react";
+import { Moon, Sun, Search, LogOut, User as UserIcon, Settings, ChevronRight, Home } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { UniversalSearch, useUniversalSearch } from "./universal-search";
+import { NotificationsInbox } from "./notifications-inbox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -131,19 +132,8 @@ export function DesktopAuthHeader() {
               </kbd>
             </button>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Notifications"
-                  className="relative size-9 grid place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Bell className="size-4" />
-                  <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-brand" aria-hidden />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Notifications (coming soon)</TooltipContent>
-            </Tooltip>
+            <NotificationsInbox />
+
 
             <Tooltip>
               <TooltipTrigger asChild>

@@ -1,7 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Bell, Search, Sparkles } from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useUniversalSearch, UniversalSearch } from "./universal-search";
+import { NotificationsInbox } from "./notifications-inbox";
 
 const TITLES: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -76,12 +77,8 @@ export function MobileTopBar() {
             >
               <Search className="size-[18px]" />
             </button>
-            <button
-              className="size-11 grid place-items-center rounded-full hover:bg-muted active:scale-95 transition relative"
-              aria-label="Notifications"
-            >
-              <Bell className="size-[18px]" />
-            </button>
+            <NotificationsInbox align="end" />
+
             <Link
               to="/profile"
               className="size-11 grid place-items-center rounded-full active:scale-95 transition"
