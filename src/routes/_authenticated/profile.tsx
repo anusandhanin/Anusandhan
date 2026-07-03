@@ -159,6 +159,9 @@ function ProfilePage() {
           studentId={studentId}
           track={track}
           memberSince={memberSince}
+          issueDate={formatDate(issueDate)}
+          expiryDate={formatDate(expiryDate)}
+          cardNumber={cardNumber}
           level={level}
           rank={rank}
           streak={streak?.current_streak ?? 0}
