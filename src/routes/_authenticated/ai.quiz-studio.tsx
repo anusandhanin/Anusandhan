@@ -186,7 +186,7 @@ function QuizStudioPage() {
 
 /* ---------------------------------------------------------------- Header --- */
 
-function HeaderBar({ search }: { search: z.infer<typeof searchSchema> }) {
+function HeaderBar({ search }: { search: StudioSearch }) {
   const navigate = useNavigate();
   const set = (patch: any) => navigate({ to: "/ai/quiz-studio", search: { ...search, ...patch } as any });
 
@@ -284,7 +284,7 @@ function LibraryView({
   quizzes, folders, attempts, lastInProgress, search, onTogglePin, onDelete, onCreateFolder,
 }: {
   quizzes: QuizRow[]; folders: any[]; attempts: AttemptRow[]; lastInProgress?: AttemptRow;
-  search: z.infer<typeof searchSchema>;
+  search: StudioSearch;
   onTogglePin: (id: string, next: boolean) => void;
   onDelete: (id: string) => void;
   onCreateFolder: () => void;
