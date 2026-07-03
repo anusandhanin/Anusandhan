@@ -472,7 +472,7 @@ function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, 
 }
 
 // ---------------- Create Panel ----------------
-function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[] }) {
+function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[]; initialTopic?: string }) {
   const { user } = useAuth();
   const [source, setSource] = useState<SourceType>("topic");
   const [topic, setTopic] = useState("");
