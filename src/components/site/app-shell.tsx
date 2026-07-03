@@ -2,8 +2,9 @@ import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
   Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
-  GraduationCap, BarChart3, Swords, Compass,
+  GraduationCap, BarChart3, Swords, Compass, Map as MapIcon,
 } from "lucide-react";
+
 import type { ReactNode } from "react";
 import { SiteHeader } from "./header";
 import { useAuth } from "@/lib/auth";
@@ -16,11 +17,13 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
     label: "Learn",
     items: [
       { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/learning-map", label: "AI Learning Map", icon: MapIcon, badge: "New" },
       { to: "/quizzes", label: "Quizzes", icon: BookOpenCheck },
       { to: "/flashcards", label: "Flashcards", icon: Layers },
       { to: "/notes", label: "Notes", icon: NotebookPen },
       { to: "/bookmarks", label: "Bookmarks", icon: Bookmark },
     ],
+
   },
   {
     label: "AI Tools",

@@ -26,6 +26,7 @@ import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
+import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -138,6 +139,12 @@ const AuthenticatedMentorRoute = AuthenticatedMentorRouteImport.update({
   path: '/mentor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLearningMapRoute =
+  AuthenticatedLearningMapRouteImport.update({
+    id: '/learning-map',
+    path: '/learning-map',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedGamificationRoute =
   AuthenticatedGamificationRouteImport.update({
     id: '/gamification',
@@ -306,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/learning-map': typeof AuthenticatedLearningMapRoute
   '/mentor': typeof AuthenticatedMentorRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -351,6 +359,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/learning-map': typeof AuthenticatedLearningMapRoute
   '/mentor': typeof AuthenticatedMentorRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -398,6 +407,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
+  '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flashcards'
     | '/gamification'
+    | '/learning-map'
     | '/mentor'
     | '/notes'
     | '/onboarding'
@@ -490,6 +501,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flashcards'
     | '/gamification'
+    | '/learning-map'
     | '/mentor'
     | '/notes'
     | '/onboarding'
@@ -536,6 +548,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
+    | '/_authenticated/learning-map'
     | '/_authenticated/mentor'
     | '/_authenticated/notes'
     | '/_authenticated/onboarding'
@@ -695,6 +708,13 @@ declare module '@tanstack/react-router' {
       path: '/mentor'
       fullPath: '/mentor'
       preLoaderRoute: typeof AuthenticatedMentorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/learning-map': {
+      id: '/_authenticated/learning-map'
+      path: '/learning-map'
+      fullPath: '/learning-map'
+      preLoaderRoute: typeof AuthenticatedLearningMapRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/gamification': {
@@ -901,6 +921,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
+  AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
   AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -935,6 +956,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
+  AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,
   AuthenticatedMentorRoute: AuthenticatedMentorRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
@@ -989,13 +1011,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
