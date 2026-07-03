@@ -383,6 +383,8 @@ function PdfTeacher() {
       return [...prev.slice(-19), clamped];
     });
   }, [numPages]);
+  useEffect(() => { gotoPageRef.current = gotoPage; }, [gotoPage]);
+
 
   // Runs when the PDF proxy is available. Loads any cached index; otherwise
   // extracts and persists in the background so we never block the UI.
