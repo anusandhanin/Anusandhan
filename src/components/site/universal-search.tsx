@@ -121,7 +121,8 @@ function useSearchIndex(term: string) {
           }));
         }),
       ]);
-      return results.flat().filter((x): x is Entry => !!x);
+      const flat: (Entry | null)[] = results.flat() as (Entry | null)[];
+      return flat.filter((x): x is Entry => x !== null);
     },
   });
 }
