@@ -1,13 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { zodValidator, fallback } from "@tanstack/zod-adapter";
-import { z } from "zod";
 import {
   Wand2, Sparkles, Search, Pin, PinOff, Trash2, FolderPlus, Folder, Plus,
   BarChart3, ListChecks, PlayCircle, Clock, Grid3x3, List as ListIcon,
-  Filter as FilterIcon, ArrowLeft, ChevronRight, Star, Timer, CheckCircle2,
-  TrendingUp, Layers, RotateCcw,
+  ArrowLeft, ChevronRight, Star, Timer,
+  TrendingUp, Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
@@ -16,25 +14,41 @@ import { supabase } from "@/integrations/supabase/client";
 import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
-import { FORMAT_LABELS } from "@/lib/quiz-types";
 
-const searchSchema = z.object({
-  view: fallback(z.enum(["library", "analytics", "history"]), "library").default("library"),
-  quiz: fallback(z.string().optional(), undefined),
-  attempt: fallback(z.union([z.literal(1), z.literal(0)]).optional(), undefined),
-  results: fallback(z.string().optional(), undefined),
-  folder: fallback(z.string().optional(), undefined),
-  q: fallback(z.string().optional(), undefined),
-  sort: fallback(z.enum(["recent", "name", "accuracy"]), "recent").default("recent"),
-  layout: fallback(z.enum(["grid", "list"]), "grid").default("grid"),
-});
+type StudioSearch = {
+  view: "library" | "analytics" | "history";
+  quiz?: string;
+  attempt?: 1;
+  results?: string;
+  folder?: string;
+  q?: string;
+  sort: "recent" | "name" | "accuracy";
+  layout: "grid" | "list";
+};
+
+function validateStudioSearch(raw: Record<string, unknown>): StudioSearch {
+  const view = raw.view === "analytics" || raw.view === "history" ? raw.view : "library";
+  const sort = raw.sort === "name" || raw.sort === "accuracy" ? raw.sort : "recent";
+  const layout = raw.layout === "list" ? "list" : "grid";
+  const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
+  return {
+    view,
+    sort,
+    layout,
+    quiz: str(raw.quiz),
+    attempt: raw.attempt === 1 || raw.attempt === "1" ? 1 : undefined,
+    results: str(raw.results),
+    folder: str(raw.folder),
+    q: str(raw.q),
+  };
+}
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-studio")({
   head: () => ({ meta: [
     { title: "Quiz Studio — Anusandhan" },
     { name: "description", content: "Your unified home for AI-generated quizzes: library, attempts, analytics, and history." },
   ] }),
-  validateSearch: zodValidator(searchSchema),
+  validateSearch: validateStudioSearch,
   component: QuizStudioPage,
 });
 
