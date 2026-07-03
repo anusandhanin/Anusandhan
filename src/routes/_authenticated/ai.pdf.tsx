@@ -32,6 +32,7 @@ import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
+  ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
   head: () => ({ meta: [{ title: "AI PDF Teacher — Anusandhan" }] }),
   component: PdfTeacher,
 });
