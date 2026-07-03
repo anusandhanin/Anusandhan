@@ -446,6 +446,102 @@ function PdfTeacher() {
     return base;
   }, [page, currentSection, docIndex]);
 
+  // -------------- Selection toolbar action handler --------------
+  const handleToolbarAction = useCallback(async (action: ToolbarAction, color?: HighlightColor) => {
+    if (!selection || !pdf) return;
+    const text = selection.text;
+    const chapterTitle = currentSection?.title ?? null;
+    const ctx = `\n\n[Selected passage from "${pdf.name}", page ${page}${chapterTitle ? `, "${chapterTitle}"` : ""}:\n"""${text}"""]`;
+
+    // AI actions — funnel through existing chat pipeline.
+    const aiPrompts: Partial<Record<ToolbarAction, string>> = {
+      explain:   `Explain this passage clearly, building intuition first, then the precise idea, with one small example.${ctx}`,
+      simplify:  `Rewrite this passage in the simplest possible language a school student could understand, without losing meaning.${ctx}`,
+      translate: `Translate this passage into Hindi (Devanagari). Keep technical terms in English in brackets where useful.${ctx}`,
+      summarize: `Summarize this passage in 4-6 tight bullets, then one "Key takeaway" line.${ctx}`,
+      ask:       `The student selected this passage and wants to discuss it. Acknowledge briefly, then ask one focused question back to guide them.${ctx}`,
+    };
+    if (aiPrompts[action]) {
+      setMobileTab("chat");
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+      await sendMessage(aiPrompts[action]!);
+      return;
+    }
+
+    // Studio handoffs — seed the destination module then navigate.
+    const handoffMap: Partial<Record<ToolbarAction, HandoffAction>> = {
+      notes: "notes", flashcards: "flashcards", quiz: "quiz", mindmap: "mindmap",
+    };
+    const to = handoffMap[action];
+    if (to) {
+      writeSeed({
+        action: to,
+        selection: text,
+        page,
+        chapterTitle,
+        docTitle: pdf.name,
+        docPath: pdf.path,
+      });
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+      const routes: Record<HandoffAction, string> = {
+        notes: "/ai/notes",
+        flashcards: "/ai/flashcards-studio",
+        quiz: "/ai/quiz-generator",
+        mindmap: "/ai/mind-maps",
+      };
+      toast.success(`Opening ${to === "mindmap" ? "Mind Map" : to.charAt(0).toUpperCase() + to.slice(1)} with your selection…`);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      void navigate({ to: routes[to] as any });
+      return;
+    }
+
+    if (action === "copy") {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success("Copied to clipboard");
+      } catch { toast.error("Couldn't copy — clipboard blocked"); }
+      setSelection(null);
+      return;
+    }
+
+    if (action === "bookmark" || action === "highlight") {
+      if (!user || !documentId) {
+        toast.error("Bookmark will save once the document finishes loading.");
+        return;
+      }
+      const row = {
+        user_id: user.id,
+        document_id: documentId,
+        kind: action,
+        color: action === "highlight" ? (color ?? "yellow") : null,
+        page,
+        selected_text: text,
+        chapter_title: chapterTitle,
+      };
+      const client = supabase as unknown as {
+        from: (t: string) => { insert: (r: unknown) => { select: () => { single: () => Promise<{ data: SelectionMark | null; error: unknown }> } } };
+      };
+      const { data, error } = await client.from("pdf_selection_marks").insert(row).select().single();
+      if (error) { console.error(error); toast.error("Couldn't save — please try again"); return; }
+      if (data) setMarks((prev) => [data, ...prev]);
+      if (action === "bookmark") {
+        addBookmark({
+          kind: "pdf",
+          title: chapterTitle ? `${chapterTitle} · p.${page}` : `${pdf.name} · p.${page}`,
+          preview: text.slice(0, 200),
+        });
+        toast.success("Bookmarked — synced to your library");
+      } else {
+        toast.success("Highlighted", { description: HIGHLIGHT_SWATCH[color ?? "yellow"] ? undefined : undefined });
+      }
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+    }
+  }, [selection, pdf, page, currentSection, user, documentId, navigate]);
+
+
   // ------------------------- EMPTY STATE -------------------------
   if (!pdf) {
     return (
