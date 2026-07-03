@@ -151,8 +151,12 @@ function PdfTeacher() {
   const [recentPages, setRecentPages] = useState<number[]>([]);
 
   // Selection + marks (Phase 4.3)
-  const [selection, setSelection] = useState<{ text: string; rect: DOMRect } | null>(null);
+  // We keep the live Range around so we can reposition the toolbar on scroll
+  // instead of dismissing it (Phase 4.3 polish: selection persistence).
+  const [selection, setSelection] = useState<{ text: string; rect: DOMRect; range: Range } | null>(null);
   const [marks, setMarks] = useState<SelectionMark[]>([]);
+  const sendAbortRef = useRef<AbortController | null>(null);
+
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
