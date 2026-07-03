@@ -851,3 +851,152 @@
   .notebook-annotate, .notebook-sticky { transform: none !important; }
   .notebook-diagram { break-inside: avoid; }
 }
+
+/* ============================================================
+   Notebook Phase 2.3 — Production Polish
+   Cohesive radii, softer texture, calmer highlighter,
+   steadier rhythm, smoother scroll, better responsive fit.
+============================================================ */
+
+/* Unified radius + shadow tokens across notebook surfaces. */
+:where(.notebook-page, .notebook-cover) { --nb-radius: 1.25rem; }
+:where(.notebook-callout, .notebook-diagram, .notebook-prose pre, .notebook-prose table) {
+  border-radius: 12px;
+}
+
+/* Smoother scrolling + rendering perf on long notebooks. */
+.notebook-stack { scroll-behavior: smooth; }
+.notebook-page {
+  contain: layout paint;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 1400px;
+}
+
+/* Subtler paper grain + ruled lines (calmer at large sizes). */
+.notebook-page {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.875rem - 1px),
+      color-mix(in oklab, var(--paper-margin) 14%, transparent) calc(1.875rem - 1px),
+      color-mix(in oklab, var(--paper-margin) 14%, transparent) 1.875rem
+    ),
+    radial-gradient(rgba(120, 100, 80, 0.022) 1px, transparent 1px);
+}
+.notebook-page::before { opacity: 0.42; }
+.notebook-page::after { width: 24px; height: 24px; }
+
+/* Header: stable stacking, no layout shift, tighter meta on mobile. */
+.notebook-page__header {
+  top: 0;
+  padding-top: 0.35rem;
+  margin-bottom: 1.25rem;
+  background: linear-gradient(to bottom, var(--paper) 88%, color-mix(in oklab, var(--paper) 80%, transparent));
+}
+
+/* Prose rhythm: unify vertical spacing, tighter headings for scannability. */
+.notebook-prose > * + * { margin-top: 0.95rem; }
+.notebook-prose h1 { margin-top: 1.5rem; }
+.notebook-prose h2 { margin-top: 1.75rem; }
+.notebook-prose h3 { margin-top: 1.35rem; }
+.notebook-prose h4 { margin-top: 1.15rem; }
+.notebook-prose p + p { margin-top: 0.85rem; }
+.notebook-prose li { margin: 0.3rem 0; }
+
+/* Formulas: consistent breathing room. */
+.notebook-prose .katex-display { margin: 1rem 0; padding: 0.35rem 0.25rem; }
+.notebook-callout .katex-display { margin: 0.5rem 0 0.25rem; }
+
+/* Calmer highlighter: lower opacity + gentler band height. */
+.notebook-prose :where(.hl-yellow,.hl-green,.hl-blue,.hl-pink,.hl-orange) {
+  background-size: 100% 58%;
+  background-position: 0 84%;
+}
+.notebook-prose .hl-yellow { --hl: oklch(0.94 0.16 95 / 0.42); }
+.notebook-prose .hl-green  { --hl: oklch(0.92 0.15 150 / 0.38); }
+.notebook-prose .hl-blue   { --hl: oklch(0.90 0.10 240 / 0.38); }
+.notebook-prose .hl-pink   { --hl: oklch(0.90 0.12 350 / 0.38); }
+.notebook-prose .hl-orange { --hl: oklch(0.90 0.15 55 / 0.42); }
+.dark .notebook-prose .hl-yellow { --hl: oklch(0.75 0.17 95 / 0.28); }
+.dark .notebook-prose .hl-green  { --hl: oklch(0.70 0.16 150 / 0.26); }
+.dark .notebook-prose .hl-blue   { --hl: oklch(0.72 0.13 240 / 0.28); }
+.dark .notebook-prose .hl-pink   { --hl: oklch(0.72 0.14 350 / 0.28); }
+.dark .notebook-prose .hl-orange { --hl: oklch(0.72 0.16 55 / 0.28); }
+
+/* Callouts: unified shadow, consistent inner rhythm, tighter icon alignment. */
+.notebook-callout {
+  margin: 1.1rem 0;
+  padding: 0.85rem 1rem 0.85rem 3.15rem;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.35) inset,
+    0 8px 20px -16px rgba(15,20,45,0.28);
+}
+.notebook-callout__icon {
+  top: 0.78rem; left: 0.7rem;
+  width: 1.75rem; height: 1.75rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px -3px rgba(0,0,0,0.3);
+}
+
+/* Sticky notes: softer rotation, calmer shadow, better mobile flow. */
+.notebook-sticky {
+  transform: rotate(-1deg);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.55) inset,
+    0 8px 16px -12px rgba(15,20,45,0.3);
+}
+.notebook-sticky--blue   { transform: rotate(0.8deg); }
+.notebook-sticky--green  { transform: rotate(-1.2deg); }
+.notebook-sticky--pink   { transform: rotate(1.1deg); }
+.notebook-sticky--red    { transform: rotate(-0.8deg); }
+
+/* Annotations: better line-flow inside prose, no overflow. */
+.notebook-annotate {
+  transform: rotate(-1.5deg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Diagrams: cleaner border, consistent rendering quality. */
+.notebook-diagram {
+  padding: 0.9rem 1rem;
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--paper-margin) 18%, transparent);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset;
+}
+.notebook-diagram svg {
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  max-height: 22rem;
+}
+
+/* Tables: crisper spacing + numeric alignment. */
+.notebook-prose td, .notebook-prose th { padding: 0.55rem 0.85rem; }
+.notebook-prose td { font-variant-numeric: tabular-nums; }
+
+/* Reduced motion: kill transforms on stickies + annotations. */
+@media (prefers-reduced-motion: reduce) {
+  .notebook-sticky, .notebook-annotate,
+  .notebook-sticky--blue, .notebook-sticky--green,
+  .notebook-sticky--pink, .notebook-sticky--red { transform: none; }
+}
+
+/* Tablet: relax margin gutter, keep header static to avoid shift. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .notebook-page { padding: 2rem 2rem 2.25rem 3.5rem; }
+  .notebook-page__header { position: static; }
+}
+
+/* Mobile: full-width stickies and diagrams, tighter footer. */
+@media (max-width: 640px) {
+  .notebook-callout { padding: 0.8rem 0.9rem 0.8rem 2.9rem; margin: 1rem 0; }
+  .notebook-callout__icon { width: 1.6rem; height: 1.6rem; top: 0.72rem; left: 0.6rem; }
+  .notebook-sticky { max-width: 100%; width: 100%; margin-inline: 0; }
+  .notebook-diagram { padding: 0.75rem 0.75rem; }
+  .notebook-diagram svg { max-height: 16rem; }
+  .notebook-page__footer { margin-top: 1.5rem; font-size: 10.5px; }
+}
+
