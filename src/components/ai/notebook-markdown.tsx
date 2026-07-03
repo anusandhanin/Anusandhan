@@ -136,7 +136,7 @@ export function NotebookMarkdown({ text, className }: { text: string; className?
     <div className={className}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
+        rehypePlugins={[rehypeRaw, rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
         components={{ blockquote: NotebookBlockquote }}
       >
         {normalized}
