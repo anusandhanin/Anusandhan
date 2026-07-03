@@ -138,7 +138,11 @@ export interface CategorizeInput {
 /** Assign a single smart category to a card based on its review state. */
 export function categorizeCard(review: CategorizeInput | null | undefined): SmartCategory {
   if (!review || !review.last_reviewed_at) return "new";
-  const retention = estimateRetention(review);
+  const retention = estimateRetention({
+    last_reviewed_at: review.last_reviewed_at,
+    stability: review.stability ?? undefined,
+    interval_days: review.interval_days ?? undefined,
+  });
   const reps = Number(review.repetitions ?? 0);
   const interval = Number(review.interval_days ?? 0);
   const wasMastered = reps >= 5 && interval >= 21;
