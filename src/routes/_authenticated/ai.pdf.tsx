@@ -134,6 +134,7 @@ const BrowserPdfReader = lazy(async () => {
 
 function PdfTeacher() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [pdf, setPdf] = useState<UploadedPdf | null>(null);
   const [uploading, setUploading] = useState(false);
   const [numPages, setNumPages] = useState(0);
@@ -148,6 +149,10 @@ function PdfTeacher() {
   const [indexing, setIndexing] = useState(false);
   const [showToc, setShowToc] = useState(false);
   const [recentPages, setRecentPages] = useState<number[]>([]);
+
+  // Selection + marks (Phase 4.3)
+  const [selection, setSelection] = useState<{ text: string; rect: DOMRect } | null>(null);
+  const [marks, setMarks] = useState<SelectionMark[]>([]);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
