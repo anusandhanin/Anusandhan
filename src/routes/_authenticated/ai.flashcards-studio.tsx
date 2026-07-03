@@ -110,6 +110,22 @@ function FlashcardsStudio() {
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "reviewed" | "alpha">("newest");
   const [filterSubject, setFilterSubject] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [seedTopic, setSeedTopic] = useState<string>("");
+
+  // Phase 4.3 — consume PDF selection handoff.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic: makeSeedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("flashcards");
+      if (!seed || cancelled) return;
+      setSeedTopic(makeSeedTopic(seed));
+      setView("create");
+      toast.success(`Seeded from "${seed.docTitle}" — click Generate.`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
 
   // Decks
   const { data: decks = [], isLoading: decksLoading } = useQuery({
@@ -247,9 +263,10 @@ function FlashcardsStudio() {
     return (
       <AppShell>
         <CreateDeckPanel
-          onCancel={() => setView("library")}
-          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); }}
+          onCancel={() => { setView("library"); setSeedTopic(""); }}
+          onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); }}
           folders={folders}
+          initialTopic={seedTopic}
         />
       </AppShell>
     );
@@ -455,10 +472,10 @@ function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, 
 }
 
 // ---------------- Create Panel ----------------
-function CreateDeckPanel({ onCancel, onCreated, folders }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[] }) {
+function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[]; initialTopic?: string }) {
   const { user } = useAuth();
   const [source, setSource] = useState<SourceType>("topic");
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialTopic ?? "");
   const [subject, setSubject] = useState("");
   const [count, setCount] = useState(10);
   const [types, setTypes] = useState<CardType[]>(["qa", "definition"]);

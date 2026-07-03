@@ -4,7 +4,7 @@
 // headings on load, persists the canonical index to Postgres (hybrid model),
 // tracks reading progress, and grounds Raman in the whole document.
 
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Upload,
@@ -21,6 +21,7 @@ import {
   MessageSquare,
   List,
   ListTree,
+  Highlighter,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -37,12 +38,30 @@ import {
   saveReadingProgress,
   type DocIndex,
 } from "@/lib/pdf-index";
+import {
+  SelectionToolbar,
+  HIGHLIGHT_SWATCH,
+  type HighlightColor,
+  type ToolbarAction,
+} from "@/components/pdf/selection-toolbar";
+import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
+import { addBookmark } from "@/lib/bookmarks";
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
   head: () => ({ meta: [{ title: "AI PDF Teacher — Anusandhan" }] }),
   component: PdfTeacher,
 });
+
+type SelectionMark = {
+  id: string;
+  kind: "highlight" | "bookmark";
+  color: string | null;
+  page: number;
+  selected_text: string;
+  chapter_title: string | null;
+  created_at: string;
+};
 
 type UploadedPdf = {
   name: string;
@@ -115,6 +134,7 @@ const BrowserPdfReader = lazy(async () => {
 
 function PdfTeacher() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [pdf, setPdf] = useState<UploadedPdf | null>(null);
   const [uploading, setUploading] = useState(false);
   const [numPages, setNumPages] = useState(0);
@@ -129,6 +149,10 @@ function PdfTeacher() {
   const [indexing, setIndexing] = useState(false);
   const [showToc, setShowToc] = useState(false);
   const [recentPages, setRecentPages] = useState<number[]>([]);
+
+  // Selection + marks (Phase 4.3)
+  const [selection, setSelection] = useState<{ text: string; rect: DOMRect } | null>(null);
+  const [marks, setMarks] = useState<SelectionMark[]>([]);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
@@ -178,6 +202,68 @@ function PdfTeacher() {
     return () => clearTimeout(t);
   }, [user, documentId, docIndex, page, recentPages]);
 
+  // Load persisted highlights + bookmarks for the current doc.
+  useEffect(() => {
+    if (!user || !documentId) { setMarks([]); return; }
+    let cancelled = false;
+    void (async () => {
+      const client = supabase as unknown as {
+        from: (t: string) => {
+          select: (c: string) => {
+            eq: (k: string, v: string) => {
+              order: (c: string, o: { ascending: boolean }) => Promise<{ data: SelectionMark[] | null; error: unknown }>;
+            };
+          };
+        };
+      };
+      const { data, error } = await client.from("pdf_selection_marks")
+        .select("id, kind, color, page, selected_text, chapter_title, created_at")
+        .eq("document_id", documentId)
+        .order("created_at", { ascending: false });
+      if (cancelled) return;
+      if (error) { console.error("[pdf-marks] load", error); return; }
+      setMarks(data ?? []);
+    })();
+    return () => { cancelled = true; };
+  }, [user, documentId]);
+
+  // Selection detection inside the reader panel.
+  useEffect(() => {
+    if (!pdf) return;
+    const container = readerWrapRef.current;
+    if (!container) return;
+    function pickup() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) { setSelection(null); return; }
+      const text = sel.toString().trim();
+      if (text.length < 2) { setSelection(null); return; }
+      const range = sel.getRangeAt(0);
+      // Only capture selections that start inside the reader panel.
+      const anchor = range.commonAncestorContainer;
+      const node: Node | null = anchor.nodeType === 1 ? (anchor as Element) : anchor.parentElement;
+      if (!node || !container!.contains(node)) { setSelection(null); return; }
+      const rect = range.getBoundingClientRect();
+      if (rect.width < 2 && rect.height < 2) { setSelection(null); return; }
+      setSelection({ text, rect });
+    }
+    function onMouseUp() { setTimeout(pickup, 0); }
+    function onKeyUp(e: KeyboardEvent) {
+      if (e.shiftKey || e.key.startsWith("Arrow")) setTimeout(pickup, 0);
+    }
+    function onScroll() { setSelection(null); }
+    container.addEventListener("mouseup", onMouseUp);
+    container.addEventListener("keyup", onKeyUp);
+    container.addEventListener("touchend", onMouseUp);
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      container.removeEventListener("mouseup", onMouseUp);
+      container.removeEventListener("keyup", onKeyUp);
+      container.removeEventListener("touchend", onMouseUp);
+      container.removeEventListener("scroll", onScroll);
+    };
+  }, [pdf]);
+
+
   const handleFile = useCallback(async (file: File) => {
     if (!user) return;
     if (file.type !== "application/pdf") {
@@ -223,6 +309,8 @@ function PdfTeacher() {
     setDocumentId(null);
     setRecentPages([]);
     setShowToc(false);
+    setSelection(null);
+    setMarks([]);
   };
 
   const gotoPage = useCallback((n: number) => {
@@ -358,6 +446,102 @@ function PdfTeacher() {
     return base;
   }, [page, currentSection, docIndex]);
 
+  // -------------- Selection toolbar action handler --------------
+  const handleToolbarAction = useCallback(async (action: ToolbarAction, color?: HighlightColor) => {
+    if (!selection || !pdf) return;
+    const text = selection.text;
+    const chapterTitle = currentSection?.title ?? null;
+    const ctx = `\n\n[Selected passage from "${pdf.name}", page ${page}${chapterTitle ? `, "${chapterTitle}"` : ""}:\n"""${text}"""]`;
+
+    // AI actions — funnel through existing chat pipeline.
+    const aiPrompts: Partial<Record<ToolbarAction, string>> = {
+      explain:   `Explain this passage clearly, building intuition first, then the precise idea, with one small example.${ctx}`,
+      simplify:  `Rewrite this passage in the simplest possible language a school student could understand, without losing meaning.${ctx}`,
+      translate: `Translate this passage into Hindi (Devanagari). Keep technical terms in English in brackets where useful.${ctx}`,
+      summarize: `Summarize this passage in 4-6 tight bullets, then one "Key takeaway" line.${ctx}`,
+      ask:       `The student selected this passage and wants to discuss it. Acknowledge briefly, then ask one focused question back to guide them.${ctx}`,
+    };
+    if (aiPrompts[action]) {
+      setMobileTab("chat");
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+      await sendMessage(aiPrompts[action]!);
+      return;
+    }
+
+    // Studio handoffs — seed the destination module then navigate.
+    const handoffMap: Partial<Record<ToolbarAction, HandoffAction>> = {
+      notes: "notes", flashcards: "flashcards", quiz: "quiz", mindmap: "mindmap",
+    };
+    const to = handoffMap[action];
+    if (to) {
+      writeSeed({
+        action: to,
+        selection: text,
+        page,
+        chapterTitle,
+        docTitle: pdf.name,
+        docPath: pdf.path,
+      });
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+      const routes: Record<HandoffAction, string> = {
+        notes: "/ai/notes",
+        flashcards: "/ai/flashcards-studio",
+        quiz: "/ai/quiz-generator",
+        mindmap: "/ai/mind-maps",
+      };
+      toast.success(`Opening ${to === "mindmap" ? "Mind Map" : to.charAt(0).toUpperCase() + to.slice(1)} with your selection…`);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      void navigate({ to: routes[to] as any });
+      return;
+    }
+
+    if (action === "copy") {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success("Copied to clipboard");
+      } catch { toast.error("Couldn't copy — clipboard blocked"); }
+      setSelection(null);
+      return;
+    }
+
+    if (action === "bookmark" || action === "highlight") {
+      if (!user || !documentId) {
+        toast.error("Bookmark will save once the document finishes loading.");
+        return;
+      }
+      const row = {
+        user_id: user.id,
+        document_id: documentId,
+        kind: action,
+        color: action === "highlight" ? (color ?? "yellow") : null,
+        page,
+        selected_text: text,
+        chapter_title: chapterTitle,
+      };
+      const client = supabase as unknown as {
+        from: (t: string) => { insert: (r: unknown) => { select: () => { single: () => Promise<{ data: SelectionMark | null; error: unknown }> } } };
+      };
+      const { data, error } = await client.from("pdf_selection_marks").insert(row).select().single();
+      if (error) { console.error(error); toast.error("Couldn't save — please try again"); return; }
+      if (data) setMarks((prev) => [data, ...prev]);
+      if (action === "bookmark") {
+        addBookmark({
+          kind: "pdf",
+          title: chapterTitle ? `${chapterTitle} · p.${page}` : `${pdf.name} · p.${page}`,
+          preview: text.slice(0, 200),
+        });
+        toast.success("Bookmarked — synced to your library");
+      } else {
+        toast.success("Highlighted", { description: HIGHLIGHT_SWATCH[color ?? "yellow"] ? undefined : undefined });
+      }
+      setSelection(null);
+      window.getSelection()?.removeAllRanges();
+    }
+  }, [selection, pdf, page, currentSection, user, documentId, navigate]);
+
+
   // ------------------------- EMPTY STATE -------------------------
   if (!pdf) {
     return (
@@ -476,6 +660,14 @@ function PdfTeacher() {
             <ZoomIn className="h-4 w-4" />
           </button>
           <div className="mx-1 h-5 w-px bg-border" />
+          {marks.length > 0 && (
+            <span
+              className="hidden items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
+              title={`${marks.length} highlight${marks.length === 1 ? "" : "s"} & bookmarks — visible in the Bookmarks module`}
+            >
+              <Highlighter className="h-3 w-3" /> {marks.length}
+            </span>
+          )}
           <button
             onClick={clearPdf}
             className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -486,6 +678,7 @@ function PdfTeacher() {
           </button>
         </div>
       </div>
+
 
       {/* Reader canvas */}
       <div ref={readerWrapRef} className="flex-1 overflow-auto px-4 py-6">
@@ -677,6 +870,14 @@ function PdfTeacher() {
         <div className={`min-h-0 border-r ${mobileTab === "read" ? "" : "hidden"} lg:block`}>{readerPanel}</div>
         <div className={`min-h-0 ${mobileTab === "chat" ? "" : "hidden"} lg:block`}>{chatPanel}</div>
       </div>
+      {selection && (
+        <SelectionToolbar
+          rect={selection.rect}
+          selection={selection.text}
+          onAction={handleToolbarAction}
+          onDismiss={() => { setSelection(null); window.getSelection()?.removeAllRanges(); }}
+        />
+      )}
     </AppShell>
   );
 }

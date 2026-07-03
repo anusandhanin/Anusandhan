@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Wand2, Sparkles, Loader2, CheckCircle2, Clock } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
@@ -17,6 +18,20 @@ function QuizGenerator() {
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [count, setCount] = useState(10);
+
+  // Phase 4.3 — consume PDF selection handoff.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("quiz");
+      if (!seed || cancelled) return;
+      setTopic(seedTopic(seed));
+      toast.success(`Seeded from "${seed.docTitle}" — click Generate Quiz.`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
 
   const { data: history = [] } = useQuery({
     queryKey: ["ai-quiz-gens", user?.id],
