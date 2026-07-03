@@ -11,10 +11,13 @@ import {
   RotateCw, ThumbsUp, ThumbsDown, HelpCircle, Download, Printer, FileDown,
   Brain, Flame, Target, Clock, TrendingUp, Award, Loader2, ArrowLeft,
   CheckCircle2, BookOpen, Hash, Image as ImageIcon, Calculator, ToggleLeft,
-  Type, FileQuestion, Filter, ArrowUpDown, Menu,
+  Type, FileQuestion, Filter, ArrowUpDown, Menu, BarChart3,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { RamanCardActions } from "@/components/ai/flashcards/raman-card-actions";
+import { SourceBadge } from "@/components/ai/flashcards/source-badge";
+import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
