@@ -813,30 +813,26 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     setIdx(n);
   }
 
-  async function rate(kind: "know" | "review" | "dont_know") {
+  async function rate(kind: SrsGrade) {
     if (!card || !user) return;
     const elapsed = Math.round((Date.now() - startedAt) / 1000);
-    const prior = reviews.find((r: any) => r.card_id === card.id);
-    const correct = kind === "know" ? 1 : 0;
-    const incorrect = kind === "dont_know" ? 1 : 0;
-    const repetitions = (prior?.repetitions ?? 0) + (kind === "know" ? 1 : 0);
-    let level: string;
-    if (kind === "dont_know") level = "learning";
-    else if (repetitions >= 5) level = "mastered";
-    else if (repetitions >= 2) level = "reviewing";
-    else level = "learning";
-    const interval = kind === "know" ? Math.max(1, (prior?.interval_days ?? 0) * 2 || 1) : 1;
-    const nextReview = new Date(Date.now() + interval * 86400000).toISOString();
+    const prior: any = reviews.find((r: any) => r.card_id === card.id);
+    const srs = reviewSrs(prior, kind);
 
-    setStats((s) => ({ correct: s.correct + correct, incorrect: s.incorrect + incorrect, time: s.time + elapsed }));
+    setStats((s) => ({
+      correct: s.correct + srs.correct,
+      incorrect: s.incorrect + (srs.correct ? 0 : 1),
+      time: s.time + elapsed,
+    }));
 
     await supabase.from("ai_flashcard_reviews").upsert({
       user_id: user.id, card_id: card.id, deck_id: deckId,
-      status: kind, level, repetitions, interval_days: interval,
-      correct_count: (prior?.correct_count ?? 0) + correct,
-      incorrect_count: (prior?.incorrect_count ?? 0) + incorrect,
+      status: srs.status, level: srs.level,
+      ease: srs.ease, interval_days: srs.interval_days, repetitions: srs.repetitions,
+      correct_count: (prior?.correct_count ?? 0) + srs.correct,
+      incorrect_count: (prior?.incorrect_count ?? 0) + (srs.correct ? 0 : 1),
       time_spent_seconds: (prior?.time_spent_seconds ?? 0) + elapsed,
-      last_rating: kind, next_review_at: nextReview,
+      last_rating: kind, next_review_at: srs.next_review_at,
       last_reviewed_at: new Date().toISOString(),
     }, { onConflict: "user_id,card_id" });
 
@@ -848,9 +844,9 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         source: "flashcards-studio",
         subject: deck?.subject ?? null,
         topic: null,
-        score: correct * 100,
+        score: srs.correct * 100,
         duration_seconds: elapsed,
-        metadata: { deck_id: deckId, card_id: card.id, rating: kind },
+        metadata: { deck_id: deckId, card_id: card.id, rating: kind, ease: srs.ease, interval_days: srs.interval_days },
       });
       await bumpChallengeProgress("flashcards");
       await syncMissionProgress();
@@ -858,7 +854,10 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
 
     setFlipped(false);
     if (idx < order.length - 1) next();
-    else toast.success(`Session complete! ${stats.correct + correct}/${order.length} known.`);
+    else {
+      const totalSec = Math.round((Date.now() - sessionStartedAt) / 1000);
+      toast.success(`Session complete! ${stats.correct + srs.correct}/${order.length} correct · ${Math.floor(totalSec / 60)}m ${totalSec % 60}s`);
+    }
   }
 
   function exportPDF() {
