@@ -150,7 +150,10 @@ function QuizGeneratorPage() {
       toast.success("Quiz ready — starting attempt…");
       navigate({ to: "/ai/quiz-studio", search: { quiz: id, attempt: 1 } as any });
     },
-    onError: (err) => toast.error(friendlyError(err)),
+    onError: (err: any) => {
+      const fe = friendlyError(err?.code, err?.message);
+      toast.error(fe.title, { description: fe.body });
+    },
   });
 
   const canProceed = useMemo(() => {
