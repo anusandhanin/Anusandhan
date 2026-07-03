@@ -915,6 +915,10 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             <h2 className="font-heading text-lg font-bold truncate">{deck?.title}</h2>
           </div>
           <div className="flex items-center gap-1">
+            <button onClick={() => setDueOnly((v) => !v)} title="Due only"
+              className={`h-9 px-2.5 rounded-lg border border-border hover:bg-muted text-xs font-semibold ${dueOnly ? "bg-brand-soft text-brand border-brand/30" : ""}`}>
+              Due only
+            </button>
             <button onClick={shuffle} title="Shuffle (S)" className={`size-9 grid place-items-center rounded-lg border border-border hover:bg-muted ${shuffled ? "text-brand" : ""}`}>
               <Shuffle className="size-4" />
             </button>
