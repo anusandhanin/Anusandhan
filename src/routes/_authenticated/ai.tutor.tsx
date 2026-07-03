@@ -271,9 +271,49 @@ function AITutor() {
     },
   });
 
+  const { data: learnerContext } = useQuery({
+    queryKey: ["raman-learner-context", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<PersonalizationContext> => {
+      const [profileRes, statsRes, eventsRes] = await Promise.all([
+        supabase.from("profiles").select("full_name, learner_profile").eq("id", user!.id).maybeSingle(),
+        supabase
+          .from("learner_stats")
+          .select("weak_topics, strong_topics, subject_mastery, preferred_learning_style, recommended_next_topic, quiz_performance_trend, exam_readiness, study_consistency")
+          .eq("user_id", user!.id)
+          .maybeSingle(),
+        supabase
+          .from("learning_events")
+          .select("event_type, subject, topic, score, accuracy")
+          .eq("user_id", user!.id)
+          .order("occurred_at", { ascending: false })
+          .limit(6),
+      ]);
+      const learnerProfile = asRecord(profileRes.data?.learner_profile);
+      return {
+        fullName: profileRes.data?.full_name ?? null,
+        academic: asRecord(learnerProfile.academic),
+        preferences: asRecord(learnerProfile.preferences),
+        stats: statsRes.data
+          ? {
+              weakTopics: statsRes.data.weak_topics,
+              strongTopics: statsRes.data.strong_topics,
+              recommendedNextTopic: statsRes.data.recommended_next_topic,
+              preferredLearningStyle: statsRes.data.preferred_learning_style,
+              subjectMastery: statsRes.data.subject_mastery,
+              quizTrend: statsRes.data.quiz_performance_trend,
+              examReadiness: statsRes.data.exam_readiness,
+              studyConsistency: statsRes.data.study_consistency,
+            }
+          : null,
+        recentEvents: eventsRes.data ?? [],
+      };
+    },
+  });
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  }, [messages, streamingReply?.content]);
 
   useEffect(() => {
     const ta = textareaRef.current;
