@@ -18,6 +18,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
+import { reviewSrs, isDue, type SrsGrade } from "@/lib/srs";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -739,11 +740,22 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [autoplay, setAutoplay] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [startedAt, setStartedAt] = useState(Date.now());
+  const [sessionStartedAt] = useState(Date.now());
   const [stats, setStats] = useState({ correct: 0, incorrect: 0, time: 0 });
+  const [dueOnly, setDueOnly] = useState(false);
 
   useEffect(() => {
-    setOrder(rawCards.map((_, i) => i));
-  }, [rawCards]);
+    const reviewByCard = new Map(reviews.map((r: any) => [r.card_id, r]));
+    const indices = rawCards
+      .map((_, i) => i)
+      .filter((i) => {
+        if (!dueOnly) return true;
+        const r: any = reviewByCard.get(rawCards[i].id);
+        return isDue(r?.next_review_at ?? null);
+      });
+    setOrder(indices);
+    setIdx(0);
+  }, [rawCards, reviews, dueOnly]);
 
   useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
 
@@ -766,9 +778,10 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
       if (e.key === "ArrowRight") next();
       else if (e.key === "ArrowLeft") prev();
       else if (e.key === " ") { e.preventDefault(); setFlipped((f) => !f); }
-      else if (e.key === "1") rate("dont_know");
-      else if (e.key === "2") rate("review");
-      else if (e.key === "3") rate("know");
+      else if (flipped && e.key === "1") rate("again");
+      else if (flipped && e.key === "2") rate("hard");
+      else if (flipped && e.key === "3") rate("good");
+      else if (flipped && e.key === "4") rate("easy");
       else if (e.key === "s" || e.key === "S") shuffle();
       else if (e.key === "f" || e.key === "F") setFullscreen((v) => !v);
       else if (e.key === "Escape") { if (fullscreen) setFullscreen(false); else onExit(); }
@@ -776,7 +789,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, idx, fullscreen]);
+  }, [order, idx, fullscreen, flipped]);
 
   const card = rawCards[order[idx] ?? 0];
   const progress = order.length ? Math.round(((idx + 1) / order.length) * 100) : 0;
