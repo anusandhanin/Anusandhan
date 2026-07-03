@@ -92,7 +92,7 @@ function QuizGeneratorPage() {
 
       let raw: any;
       try {
-        raw = await generateQuiz({ data: {
+        raw = (await generateQuiz({ data: {
           system: prompt.system,
           prompt: prompt.user,
           settings,
