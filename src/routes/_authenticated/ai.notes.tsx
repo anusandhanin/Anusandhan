@@ -114,6 +114,21 @@ function AINotesPage() {
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [generating, setGenerating] = useState(false);
 
+  // Phase 4.3 — consume PDF selection handoff (topic prefill).
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("notes");
+      if (!seed || cancelled) return;
+      setTopic(seedTopic(seed));
+      setFormat("detailed");
+      toast.success(`Seeded from "${seed.docTitle}" — click Generate to build notes.`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+
   const [title, setTitle] = useState("Untitled Notes");
   const [content, setContent] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
