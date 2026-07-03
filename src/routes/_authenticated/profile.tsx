@@ -335,6 +335,7 @@ function heatColor(n: number) {
 function IdCard(props: {
   fullName: string; initial: string; avatarUrl: string;
   studentId: string; track: string; memberSince: string;
+  issueDate: string; expiryDate: string; cardNumber: string;
   level: number; rank: string; streak: number;
   shareUrl: string; pct: number; inLevel: number; span: number;
 }) {
@@ -355,30 +356,38 @@ function IdCard(props: {
   };
 
   return (
-    <div className="relative pt-2 pb-4 [perspective:1200px]" onMouseMove={onMove} onMouseLeave={onLeave}>
+    <div className="relative pt-2 pb-4 [perspective:1200px] animate-fade-in" onMouseMove={onMove} onMouseLeave={onLeave}>
       {/* soft glow */}
       <div className="absolute inset-x-6 top-4 bottom-2 rounded-[2rem] bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 opacity-40 blur-3xl -z-0" />
 
       <div className="id-card-float will-change-transform">
         <article
           ref={cardRef}
-          className="id-card-shine relative overflow-hidden rounded-[1.75rem] p-5 sm:p-6 text-white shadow-[0_30px_80px_-20px_rgba(76,29,149,0.55)] transition-transform duration-300 ease-out will-change-transform"
+          className="id-card-shine relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7 text-white transition-transform duration-300 ease-out will-change-transform"
           style={{
             background:
-              "linear-gradient(135deg, oklch(0.38 0.18 275) 0%, oklch(0.46 0.22 268) 45%, oklch(0.34 0.24 300) 100%)",
-            border: "1px solid rgba(255,255,255,0.18)",
+              "linear-gradient(135deg, oklch(0.36 0.19 275) 0%, oklch(0.44 0.22 268) 45%, oklch(0.32 0.24 300) 100%)",
+            border: "1px solid rgba(255,255,255,0.2)",
             boxShadow:
-              "0 30px 80px -20px rgba(76,29,149,0.55), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 1px rgba(255,255,255,0.05)",
+              "0 30px 80px -20px rgba(76,29,149,0.55), inset 0 1px 0 rgba(255,255,255,0.32), inset 0 0 0 1px rgba(255,255,255,0.06)",
           }}
         >
           {/* Metallic top edge highlight */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+          {/* Metallic bottom edge */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           {/* Decorative blobs */}
           <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-white/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-fuchsia-300/15 blur-3xl" />
-          {/* Chip pattern */}
+          {/* Micro-dot pattern */}
           <div className="pointer-events-none absolute inset-0 opacity-[0.05]"
             style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
+          {/* Hologram guilloché */}
+          <div className="pointer-events-none absolute inset-0 opacity-[0.08] mix-blend-overlay"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(45deg, rgba(255,255,255,0.6) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.4) 0 1px, transparent 1px 8px)",
+            }} />
 
           {/* Header */}
           <header className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -396,38 +405,68 @@ function IdCard(props: {
             </div>
           </header>
 
-          {/* Identity block */}
-          <div className="relative mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-5 items-center">
+          {/* Identity block — larger avatar */}
+          <div className="relative mt-6 sm:mt-7 grid grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-6 items-center">
             <div className="relative shrink-0">
-              <div className="absolute -inset-1 rounded-[1.5rem] bg-gradient-to-br from-white/60 to-white/10 blur-md" />
-              <div className="relative size-24 sm:size-28 rounded-3xl overflow-hidden bg-white/20 backdrop-blur border-2 border-white/50 grid place-items-center text-4xl font-black shadow-xl">
+              <div className="absolute -inset-1.5 rounded-[1.75rem] bg-gradient-to-br from-white/70 to-white/10 blur-md" />
+              <div className="relative size-32 sm:size-36 rounded-[1.5rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-5xl sm:text-6xl font-black shadow-2xl">
                 {props.avatarUrl ? (
                   <img src={props.avatarUrl} alt={props.fullName} className="w-full h-full object-cover" />
                 ) : (
                   props.initial
                 )}
               </div>
+              {/* holographic corner sticker */}
+              <div className="absolute -bottom-1 -right-1 size-8 rounded-full border-2 border-white/70 grid place-items-center shadow-lg"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fca5a5, #f0abfc)",
+                }}>
+                <ShieldCheck className="size-4 text-white drop-shadow" />
+              </div>
             </div>
             <div className="min-w-0">
               <div className="text-[10px] uppercase tracking-widest opacity-70 font-semibold">Student</div>
-              <h2 className="font-heading text-2xl sm:text-[26px] font-black leading-tight truncate">{props.fullName}</h2>
-              <p className="text-xs opacity-85 truncate mt-0.5">{props.track}</p>
+              <h2 className="font-heading text-2xl sm:text-3xl font-black leading-tight truncate">{props.fullName}</h2>
+              <p className="text-xs sm:text-sm opacity-85 truncate mt-0.5">{props.track}</p>
               <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold">
                 <Sparkles className="size-3" /> {props.rank}
               </div>
             </div>
           </div>
 
-          {/* Field grid — kept minimal */}
-          <div className="relative mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+          {/* NFC-inspired chip */}
+          <div className="relative mt-6 flex items-center gap-3">
+            <div className="relative size-10 rounded-lg shrink-0 overflow-hidden"
+              style={{
+                background:
+                  "linear-gradient(135deg, #f5d78e 0%, #e5b661 40%, #b8863a 100%)",
+                boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.25)",
+              }}>
+              <div className="absolute inset-1 rounded-[3px]"
+                style={{
+                  background:
+                    "repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 4px)",
+                }} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">Card number</div>
+              <div className="font-mono text-[13px] sm:text-sm font-bold tracking-[0.15em] truncate">{props.cardNumber}</div>
+            </div>
+          </div>
+
+          {/* Field grid — clean 3-column */}
+          <div className="relative mt-5 grid grid-cols-3 gap-x-3 gap-y-3 text-[11px]">
             <IdField label="Student ID" value={props.studentId} mono />
-            <IdField label="Member since" value={props.memberSince} />
             <IdField label="Level" value={`Lv ${props.level}`} />
             <IdField label="Mentor" value="Raman" />
+            <IdField label="Issued" value={props.issueDate} />
+            <IdField label="Expires" value={props.expiryDate} />
+            <IdField label="Member" value={props.memberSince} />
           </div>
 
           {/* Progress */}
-          <div className="relative mt-4">
+          <div className="relative mt-5">
             <div className="flex justify-between text-[10px] opacity-85 mb-1.5">
               <span className="font-semibold">XP progress</span>
               <span className="tabular-nums">{props.inLevel}/{props.span}</span>
@@ -443,18 +482,25 @@ function IdCard(props: {
             </div>
           </div>
 
-          {/* Footer: streak + QR */}
+          {/* Footer: signature + QR */}
           <footer className="relative mt-5 pt-4 border-t border-white/15 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-widest opacity-70 font-semibold">Current streak</div>
-              <div className="mt-1 flex items-center gap-1.5">
-                <Flame className="size-4 text-orange-300 shrink-0" />
-                <span className="font-heading text-lg font-black tabular-nums">{props.streak}</span>
-                <span className="text-xs opacity-80">days</span>
+              <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">Signature</div>
+              <div
+                className="mt-0.5 text-xl sm:text-2xl leading-none truncate italic"
+                style={{ fontFamily: '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive' }}
+              >
+                {props.fullName}
+              </div>
+              <div className="mt-2 flex items-center gap-1.5 text-[10px] opacity-80">
+                <Flame className="size-3 text-orange-300" />
+                <span className="tabular-nums font-bold">{props.streak}</span>
+                <span>day streak</span>
               </div>
             </div>
-            <div className="rounded-xl bg-white p-2 shadow-lg shrink-0">
-              <QRCodeSVG value={props.shareUrl} size={64} level="M" bgColor="#ffffff" fgColor="#1e1b4b" />
+            <div className="rounded-2xl bg-white p-2.5 shadow-lg shrink-0">
+              <QRCodeSVG value={props.shareUrl} size={72} level="M" bgColor="#ffffff" fgColor="#1e1b4b" />
+              <div className="text-[8px] text-center text-slate-500 font-bold mt-1 tracking-widest">SCAN</div>
             </div>
           </footer>
         </article>
