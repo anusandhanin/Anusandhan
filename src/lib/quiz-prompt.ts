@@ -65,10 +65,21 @@ function languageInstruction(lang: string): string {
 export function normalizeQuestions(raw: unknown, requested: QuestionKind[]): QuizQuestion[] {
   const root: any = typeof raw === "string" ? safeParse(raw) : raw;
   const list: any[] = Array.isArray(root?.questions) ? root.questions : Array.isArray(root) ? root : [];
-  return list
+  const normalized = list
     .map((q, i) => normalizeOne(q, i, requested))
     .filter(Boolean) as QuizQuestion[];
+  // Dedupe by normalized prompt to guard against models repeating themselves.
+  const seen = new Set<string>();
+  const out: QuizQuestion[] = [];
+  for (const q of normalized) {
+    const key = q.prompt.toLowerCase().replace(/\s+/g, " ").trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(q);
+  }
+  return out;
 }
+
 
 export function extractTitle(raw: unknown, fallback: string): string {
   const root: any = typeof raw === "string" ? safeParse(raw) : raw;
