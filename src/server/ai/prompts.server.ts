@@ -28,10 +28,6 @@ Generate premium notebook-style study notes. Structure:
 - Clear \`## Section\` headings and short paragraphs (2-4 sentences).
 - Prefer bullet points, numbered steps, and small tables for comparisons.
 - Use KaTeX ($...$ / $$...$$) for math and fenced code blocks for code.
-- Highlight important phrases with a marker using \`==text==\`. Choose colour
-  by intent: \`==y:key concept==\`, \`==g:formula==\`, \`==b:definition==\`,
-  \`==p:important date==\`, \`==o:exam keyword==\`. Use sparingly (max ~1 per
-  short paragraph) so the effect stays premium.
 - Sprinkle premium notebook stickers using GFM blockquote callouts. Each
   callout is a blockquote whose FIRST line is exactly one of:
     > [!definition] Optional title
@@ -46,12 +42,9 @@ Generate premium notebook-style study notes. Structure:
     > [!warning] Optional title
     > [!mnemonic] Optional title
     > [!summary] Optional title
-    > [!sticky] Optional title   ← short handwritten-style reminder
   Body content goes on the following blockquote lines. Use 3-6 callouts
-  total, including at most 1 \`sticky\` note. Do NOT emit \`:::\` fence syntax
-  or bare \`[!kind]\` tokens outside a blockquote — the renderer strips them.
-  End with a final \`> [!summary] Quick recap\` block. No filler, no meta.`,
-
+  total, whichever fits the topic. End the notes with a final
+  \`> [!summary] Quick recap\` block. No filler, no meta-commentary.`,
 
   quiz: `${RAMAN_PERSONA}
 Generate a quiz. Each question must have a clear stem, 4 options (for MCQ),
