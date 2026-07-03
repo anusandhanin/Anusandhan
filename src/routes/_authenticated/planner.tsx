@@ -313,12 +313,12 @@ function TaskRow({ task, date, onToggle }: { task: PlanTask; date: string; onTog
             <p className="text-xs text-muted-foreground mt-1">{task.reason}</p>
           )}
           {task.href && (
-            <Link
+            <HrefLink
               to={task.href}
               className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
             >
               Open <ArrowRight className="size-3" />
-            </Link>
+            </HrefLink>
           )}
         </div>
       </div>
