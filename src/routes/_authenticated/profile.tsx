@@ -42,6 +42,8 @@ function formatCardNumber(uid: string | undefined) {
 function ProfilePage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [uploadOpen, setUploadOpen] = useState(false);
   const { stats, recommendations } = useLearningEngine();
 
   const { data: xp } = useQuery({
