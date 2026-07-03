@@ -223,6 +223,24 @@ function MindMapsStudio() {
   useEffect(() => { saveMaps(maps); }, [maps]);
   useEffect(() => { saveFolders(folders); }, [folders]);
 
+  // Phase 4.3 — consume PDF selection handoff: seed a new map with the topic.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("mindmap");
+      if (!seed || cancelled) return;
+      const title = seedTopic(seed);
+      const m = seedMap(title, "radial", "brand");
+      setMaps((x) => [m, ...x]);
+      setActiveId(m.id);
+      setView("editor");
+      toast.success(`Mind map seeded from "${seed.docTitle}".`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+
   const active = maps.find((m) => m.id === activeId) ?? null;
 
   const filtered = useMemo(() => {
