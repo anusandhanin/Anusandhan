@@ -64,6 +64,33 @@ export function reviewSrs(prior: Partial<SrsState> | null | undefined, grade: Sr
     nextReps >= 5 && nextInterval >= 21 ? "mastered" :
     nextReps >= 2 ? "reviewing" : "learning";
 
+  // ---------- FSRS-lite: stability & difficulty ----------
+  const priorStability = Math.max(0.1, Number(prior?.stability ?? Math.max(1, prevInterval || 1)));
+  const priorDifficulty = Math.min(10, Math.max(1, Number(prior?.difficulty ?? 5)));
+
+  // Difficulty drifts up on lapses, down on easy answers (bounded 1..10).
+  const dDelta = grade === "again" ? +1.2 : grade === "hard" ? +0.5 : grade === "good" ? -0.1 : -0.6;
+  const difficulty = Math.min(10, Math.max(1, priorDifficulty + dDelta));
+
+  // Retention estimate right before this review, from elapsed days since last review.
+  const elapsedDays = prior?.last_reviewed_at
+    ? Math.max(0, (Date.now() - +new Date(prior.last_reviewed_at as unknown as string)) / DAY_MS)
+    : 0;
+  const retentionBefore = Math.max(0, Math.min(1, Math.exp(-elapsedDays / priorStability)));
+
+  // Stability grows with successful reviews, shrinks on lapses. Easier cards + lower recent
+  // retention → bigger stability gain (spacing effect).
+  let stability: number;
+  if (grade === "again") {
+    stability = Math.max(0.5, priorStability * 0.3);
+  } else {
+    const gradeMult = grade === "hard" ? 1.05 : grade === "good" ? 1.4 : 1.9;
+    const difficultyMult = 1 + (5 - difficulty) * 0.06;                // easier → bigger boost
+    const forgetBonus = 1 + Math.max(0, 0.6 - retentionBefore) * 0.8;   // recovering forgotten → boost
+    stability = priorStability * gradeMult * difficultyMult * forgetBonus;
+  }
+  stability = Math.min(365, Math.max(0.5, stability));
+
   return {
     ease: Number(nextEase.toFixed(3)),
     interval_days: nextInterval,
@@ -72,14 +99,17 @@ export function reviewSrs(prior: Partial<SrsState> | null | undefined, grade: Sr
     level,
     status: grade,
     correct: grade === "again" ? 0 : 1,
+    stability: Number(stability.toFixed(3)),
+    difficulty: Number(difficulty.toFixed(2)),
+    retention: Number(retentionBefore.toFixed(3)),
   };
 }
 
-/** Retention estimate for a card given its state (rough exponential forgetting curve). */
+/** Retention estimate for a card given its state (exponential forgetting curve using stability). */
 export function estimateRetention(state: Partial<SrsState> & { last_reviewed_at?: string | null }): number {
   if (!state.last_reviewed_at) return 0;
   const elapsedDays = (Date.now() - +new Date(state.last_reviewed_at)) / DAY_MS;
-  const stability = Math.max(1, Number(state.interval_days ?? 1));
+  const stability = Math.max(0.1, Number(state.stability ?? state.interval_days ?? 1));
   return Math.max(0, Math.min(1, Math.exp(-elapsedDays / stability)));
 }
 
@@ -88,3 +118,41 @@ export function isDue(nextReviewAt: string | null | undefined): boolean {
   if (!nextReviewAt) return true; // never reviewed
   return +new Date(nextReviewAt) <= Date.now();
 }
+
+// ---------------- Smart categories ----------------
+
+export type SmartCategory = "critical" | "high_risk" | "due" | "recent" | "mastered" | "new";
+
+export interface CategorizeInput {
+  next_review_at?: string | null;
+  last_reviewed_at?: string | null;
+  repetitions?: number | null;
+  interval_days?: number | null;
+  stability?: number | null;
+  difficulty?: number | null;
+}
+
+/** Assign a single smart category to a card based on its review state. */
+export function categorizeCard(review: CategorizeInput | null | undefined): SmartCategory {
+  if (!review || !review.last_reviewed_at) return "new";
+  const retention = estimateRetention(review);
+  const reps = Number(review.repetitions ?? 0);
+  const interval = Number(review.interval_days ?? 0);
+  const wasMastered = reps >= 5 && interval >= 21;
+
+  if (wasMastered && retention < 0.5) return "critical";
+  if (retention < 0.7) return "high_risk";
+  if (isDue(review.next_review_at)) return "due";
+  if (reps >= 5 && interval >= 21) return "mastered";
+  return "recent";
+}
+
+export const CATEGORY_META: Record<SmartCategory, { label: string; icon: string; tone: string }> = {
+  critical:  { label: "Critical revision",   icon: "🔥", tone: "text-destructive bg-destructive/15 border-destructive/30" },
+  high_risk: { label: "High risk",           icon: "⚠️", tone: "text-warning bg-warning/15 border-warning/30" },
+  due:       { label: "Due today",           icon: "📅", tone: "text-brand bg-brand-soft border-brand/30" },
+  recent:    { label: "Recently learned",    icon: "🧠", tone: "text-foreground bg-muted border-border" },
+  mastered:  { label: "Mastered",            icon: "⭐", tone: "text-success bg-success/15 border-success/30" },
+  new:       { label: "New",                 icon: "✨", tone: "text-muted-foreground bg-muted border-border" },
+};
+
