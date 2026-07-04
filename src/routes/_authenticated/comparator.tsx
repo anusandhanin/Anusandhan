@@ -165,7 +165,7 @@ function ComparisonView({ r }: { r: ConceptComparison }) {
       <div className="grid md:grid-cols-2 gap-4">
         <ListCard title="Similarities" icon={<GitCompare className="size-4" />} items={r.similarities} />
         <ListCard title="Common confusions" icon={<Lightbulb className="size-4" />} items={r.common_confusions} />
-        <ListCard title="Memory tricks" icon={<Sparkles className="size-4" />} items={r.memory_tricks} />
+        <ListCard title="Memory tricks" icon={<Zap className="size-4" />} items={r.memory_tricks} />
         <ListCard title="Exam-style questions" icon={<BookOpen className="size-4" />} items={r.exam_questions} />
       </div>
 
