@@ -511,12 +511,48 @@ function StatCell({ icon, label, value }: { icon: React.ReactNode; label: string
   );
 }
 
-function TagPill({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-xs bg-muted/60 text-foreground/80 px-2.5 py-1 rounded-full">
-      {children}
-    </span>
-  );
+function TagPill({ children, to }: { children: React.ReactNode; to?: string }) {
+  const className = "text-xs bg-muted/60 text-foreground/80 px-2.5 py-1 rounded-full hover:bg-muted transition-colors";
+  if (to) {
+    return (
+      <Link to={to} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return <span className={className}>{children}</span>;
+}
+
+function missionTaskDestination(t: MissionTask): string | null {
+  switch (t.type) {
+    case "quiz_attempted":
+    case "quiz_scored":
+      return "/quizzes";
+    case "flashcard_reviewed":
+      return "/flashcards";
+    case "note_created":
+    case "note_read":
+      return "/ai/notes";
+    case "pdf_uploaded":
+      return "/ai/pdf";
+    case "mindmap_created":
+      return "/ai/mind-maps";
+    case "infographic_created":
+      return "/ai/infographics";
+    case "planner_task_completed":
+      return "/ai/study-planner";
+    case "mock_test_attempted":
+      return "/ai/mock-tests";
+    case "raman_message":
+    case "doubt_solved":
+      return "/ai/nova";
+    case "bookmark_added":
+      return "/bookmarks";
+    case "revision_session":
+      return "/ai/smart-flashcards";
+    default:
+      return null;
+  }
 }
 
 function timeAgo(d: Date) {
