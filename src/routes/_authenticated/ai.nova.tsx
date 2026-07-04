@@ -1491,31 +1491,15 @@ function MessageRow({
         <MarkdownView text={m.content} />
       </article>
       <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
+        <MessageActionBtn onClick={onCopy} icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}>
+          {copied ? "Copied" : "Copy"}
+        </MessageActionBtn>
+        <MessageActionBtn onClick={onRegenerate} icon={<RefreshCw className="size-3.5" />}>
+          Regenerate
+        </MessageActionBtn>
         <MessageActionBtn onClick={() => document.querySelector<HTMLTextAreaElement>("textarea")?.focus()} icon={<MessageSquare className="size-3.5" />}>
           Ask follow-up
         </MessageActionBtn>
-        <MessageActionBtn onClick={() => toast.message("Opening quiz on this topic…")} icon={<BookOpenCheck className="size-3.5" />}>
-          Quiz me
-        </MessageActionBtn>
-        <MessageActionBtn onClick={onCopy} icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}>
-          {copied ? "Copied" : "Save to notes"}
-        </MessageActionBtn>
-        <details className="relative">
-          <summary className="list-none inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs hover:bg-muted hover:text-foreground cursor-pointer transition-colors">
-            <MoreHorizontal className="size-3.5" /> More
-          </summary>
-          <div className="absolute z-20 mt-1 min-w-48 rounded-xl border border-border/60 bg-card p-1 shadow-sm">
-            <button onClick={onRegenerate} className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors">
-              <RefreshCw className="size-3.5" /> Regenerate
-            </button>
-            <button onClick={() => toast.message("Flashcards from this reply — coming soon")} className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors">
-              <Layers className="size-3.5" /> Flashcards
-            </button>
-            <button onClick={() => toast.message("Mind map — coming soon")} className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors">
-              <Network className="size-3.5" /> Mind map
-            </button>
-          </div>
-        </details>
       </div>
     </div>
   );
