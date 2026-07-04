@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { MarkdownView } from "@/components/ai/markdown-view";
 import {
   getMentorSnapshot, buildRecoveryPack, oneClickRevisionPack, buildExamReplay,
   getReadinessScores, getLearningJourney, getStudyDNA, getMotivation,
