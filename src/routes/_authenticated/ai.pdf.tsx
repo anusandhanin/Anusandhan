@@ -1087,13 +1087,17 @@ function truncate(s: string, n: number): string {
 }
 
 function MessageBubble({
+  id,
   role,
   content,
   streaming = false,
+  onAction,
 }: {
+  id: string;
   role: "user" | "assistant";
   content: string;
   streaming?: boolean;
+  onAction?: (prompt: string) => void;
 }) {
   if (role === "user") {
     return (
@@ -1110,9 +1114,19 @@ function MessageBubble({
         <Sparkles className="h-3.5 w-3.5" />
       </div>
       <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border bg-card px-3.5 py-2.5 text-sm">
-        <NotebookMarkdown text={content} className="notebook-prose--chat" />
+        <InteractiveMessage
+          id={id}
+          text={content}
+          streaming={streaming}
+          onAction={onAction}
+          MarkdownComponent={NotebookChatMarkdown}
+        />
         {streaming && <span className="ml-0.5 inline-block h-3 w-1 animate-pulse bg-primary align-middle" />}
       </div>
     </div>
   );
+}
+
+function NotebookChatMarkdown({ text }: { text: string; className?: string }) {
+  return <NotebookMarkdown text={text} className="notebook-prose--chat" />;
 }
