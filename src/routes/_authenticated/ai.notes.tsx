@@ -16,6 +16,9 @@ import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
+import {
+  PageHeader, Section, Disclosure, ListRow, PrimaryAction,
+} from "@/components/ui/page-primitives";
 import { exportNotesToPDF } from "@/lib/pdf-export";
 import {
   NOTES_MESSAGES,
