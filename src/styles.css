@@ -142,6 +142,11 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* Phase 17 — prevent accidental horizontal scroll on mobile from a single
+     stray overflowing element, without breaking sticky/position:fixed. */
+  html, body {
+    overflow-x: clip;
+  }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
@@ -153,6 +158,11 @@
   h3, h4 { letter-spacing: -0.015em; }
   p { text-wrap: pretty; }
 
+  /* Numeric UI (counters, stats, timers, page numbers) should never jitter. */
+  :where([data-numeric], .tabular-nums, time, kbd) {
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Consistent, accessible focus everywhere */
   :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--color-ring);
@@ -160,7 +170,7 @@
     border-radius: 6px;
   }
 
-  /* Respect reduced-motion — Phase 16 motion contract */
+  /* Respect reduced-motion — Phase 16/17 motion contract */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;

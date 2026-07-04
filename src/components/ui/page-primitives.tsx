@@ -279,7 +279,7 @@ export function ListRow({
   );
 
   const cls =
-    "flex items-center gap-3 py-3 -mx-2 px-2 rounded-xl hover:bg-muted/40 transition-colors";
+    "flex items-center gap-3 py-3 -mx-2 px-2 rounded-xl transition-colors duration-150 ease-out hover:bg-muted/40 active:bg-muted/60 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
   if (to) {
     return (
       <Link to={to} className={cls}>
