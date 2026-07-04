@@ -1022,3 +1022,90 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 
+
+/* ============================================================
+   Notebook Phase 13.2 — Production Polish & Readability Pass
+   Cover summary, formula spotlight, richer sticky variety,
+   calmer print output, safer overflow, focus visibility.
+============================================================ */
+
+/* Cover — optional AI summary blurb. */
+.notebook-cover__summary {
+  margin: 1rem auto 0;
+  max-width: 34rem;
+  font-family: var(--paper-serif);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: oklch(0.94 0.02 250 / 0.88);
+  text-wrap: pretty;
+}
+
+/* Formula spotlight — centered, softly highlighted so equations feel important. */
+.notebook-prose .katex-display {
+  display: block;
+  padding: 0.7rem 1rem;
+  background: color-mix(in oklab, var(--paper-margin) 5%, transparent);
+  border-left: 3px solid color-mix(in oklab, var(--paper-margin) 30%, transparent);
+  border-radius: 8px;
+}
+.notebook-callout--formula .katex-display,
+.notebook-callout .katex-display {
+  background: transparent;
+  border-left: 0;
+  padding: 0.35rem 0;
+}
+
+/* Prevent orphan runt lines and hyphen ladders in long prose. */
+.notebook-prose p, .notebook-prose li {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.notebook-prose h1, .notebook-prose h2, .notebook-prose h3, .notebook-prose h4 {
+  text-wrap: balance;
+}
+
+/* Focus visibility — brand ring on any focusable notebook content. */
+.notebook-prose :focus-visible,
+.notebook-callout :focus-visible,
+.notebook-sticky :focus-visible {
+  outline: 2px solid var(--ring, oklch(0.62 0.19 256));
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Sticky notes — subtle color-cycle variety so multiple stickies look natural. */
+.notebook-sticky:nth-of-type(3n) { filter: hue-rotate(-6deg) brightness(1.01); }
+.notebook-sticky:nth-of-type(3n+1) { filter: hue-rotate(4deg); }
+
+/* Print — remove backgrounds/shadows that waste ink; preserve callouts as
+   bordered blocks with icons intact. */
+@media print {
+  .notebook-cover {
+    background: none !important;
+    color: #111 !important;
+    border: 1px solid #ccc;
+    box-shadow: none !important;
+  }
+  .notebook-cover__summary { color: #333 !important; }
+  .notebook-cover__spine { display: none; }
+  .notebook-page { color: #111; }
+  .notebook-prose .katex-display {
+    background: none;
+    border-left: 2px solid #999;
+  }
+  .notebook-callout {
+    background: #fff !important;
+    border: 1px solid #999;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .notebook-sticky {
+    background: #fff8d5 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+    break-inside: avoid;
+  }
+  .notebook-diagram { break-inside: avoid; box-shadow: none !important; }
+  a { color: #111 !important; text-decoration: underline; }
+}
