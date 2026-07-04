@@ -248,32 +248,56 @@ function Dashboard() {
           </section>
         )}
 
-        {/* Raman's Recommendations */}
-        {recommendations && (
-          <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-50 to-blue-50 dark:from-violet-950/30 dark:to-blue-950/30 p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="size-9 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white grid place-items-center shadow-md">
-                <Brain className="size-4" />
+        {/* Raman's Recommendations — impact-ranked, deep-linked, with metadata chips */}
+        {recommendations && (() => {
+          const items: Array<{ key: string; to: string; icon: any; label: string; sub: string; chips: string[]; rank: number }> = [];
+          if (recommendations.recommended_quiz) {
+            const q = recommendations.recommended_quiz;
+            items.push({
+              key: "quiz", to: "/ai/quiz-studio", icon: Wand2,
+              label: q.topic ? `Quiz: ${q.topic}` : "Practice quiz",
+              sub: `${q.difficulty} difficulty`,
+              chips: q.chips, rank: q.rank,
+            });
+          }
+          if (recommendations.recommended_flashcards) {
+            const f = recommendations.recommended_flashcards;
+            items.push({
+              key: "cards", to: "/ai/flashcards-studio", icon: Layers,
+              label: f.topic ? `Flashcards: ${f.topic}` : "Flashcard warm-up",
+              sub: `${f.count} cards`,
+              chips: f.chips, rank: f.rank,
+            });
+          }
+          if (recommendations.recommended_revision?.topic) {
+            const r = recommendations.recommended_revision;
+            items.push({
+              key: "revise", to: "/ai/notes", icon: BookOpenCheck,
+              label: `Revise ${r.topic}`,
+              sub: r.reason, chips: r.chips, rank: r.rank,
+            });
+          }
+          items.sort((a, b) => b.rank - a.rank);
+          return (
+            <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-50 to-blue-50 dark:from-violet-950/30 dark:to-blue-950/30 p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="size-9 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white grid place-items-center shadow-md">
+                  <Brain className="size-4" />
+                </div>
+                <div>
+                  <h2 className="font-heading text-lg font-bold leading-tight">Raman recommends</h2>
+                  <p className="text-[11px] text-muted-foreground">Ranked by what will help you most</p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-heading text-lg font-bold leading-tight">Raman recommends</h2>
-                <p className="text-[11px] text-muted-foreground">Personalized for you today</p>
+              <p className="text-sm mb-3 leading-relaxed">{recommendations.mentor_advice}</p>
+              <div className="space-y-2">
+                {items.map((it) => (
+                  <RecoLink key={it.key} to={it.to} icon={it.icon} label={it.label} sub={it.sub} chips={it.chips} />
+                ))}
               </div>
-            </div>
-            <p className="text-sm mb-3 leading-relaxed">{recommendations.mentor_advice}</p>
-            <div className="space-y-2">
-              {recommendations.recommended_quiz && (
-                <RecoLink to="/ai/quiz-studio" icon={Wand2} label={recommendations.recommended_quiz.topic ? `Quiz: ${recommendations.recommended_quiz.topic}` : "Practice quiz"} sub={`${recommendations.recommended_quiz.difficulty} difficulty`} />
-              )}
-              {recommendations.recommended_flashcards && (
-                <RecoLink to="/ai/flashcards-studio" icon={Layers} label={recommendations.recommended_flashcards.topic ? `Flashcards: ${recommendations.recommended_flashcards.topic}` : "Flashcard warm-up"} sub={`${recommendations.recommended_flashcards.count} cards`} />
-              )}
-              {recommendations.recommended_revision?.topic && (
-                <RecoLink to="/ai/notes" icon={BookOpenCheck} label={`Revise ${recommendations.recommended_revision.topic}`} sub={recommendations.recommended_revision.reason} />
-              )}
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {/* Learner insights */}
         {(readiness > 0 || momentum > 0 || weak.length > 0) && (
