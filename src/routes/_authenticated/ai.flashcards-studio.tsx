@@ -23,6 +23,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
+import {
+  PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, PrimaryActionLink,
+} from "@/components/ui/page-primitives";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
@@ -372,153 +375,155 @@ function FlashcardsStudio() {
 
   return (
     <AppShell>
-      {/* Header */}
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between mb-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="size-12 shrink-0 rounded-2xl bg-gradient-to-br from-brand to-purple-500 text-white grid place-items-center shadow-lg">
-            <Layers className="size-6" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold truncate">AI Flashcards Studio</h1>
-            <p className="text-muted-foreground text-xs sm:text-sm">Generate, study, and master with Raman's smart cards.</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setView("stats")}
-            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-border hover:bg-muted font-semibold text-sm min-h-11"
-            aria-label="Open memory analytics"
-          >
-            <BarChart3 className="size-4" /> <span className="hidden sm:inline">Analytics</span>
-          </button>
-          <button
-            onClick={() => setView("create")}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft min-h-11"
-          >
-            <Plus className="size-4" /> <span className="hidden sm:inline">New Deck</span><span className="sm:hidden">New</span>
-          </button>
-        </div>
-      </header>
+      <PageShell>
+        <PageHeader
+          eyebrow="Flashcards"
+          title="Study today"
+          subtitle="Raman keeps your reviews on schedule. One tap to start."
+          actions={
+            <PrimaryAction
+              onClick={() => setView("create")}
+              icon={<Plus className="size-4" />}
+            >
+              New deck
+            </PrimaryAction>
+          }
+        />
 
-
-      {/* Stats */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <StatTile icon={Layers} label="Decks" value={stats.decks} tone="brand" />
-        <StatTile icon={Brain} label="Total cards" value={stats.totalCards} tone="purple" />
-        <StatTile icon={Award} label="Mastered" value={stats.mastered} tone="success" />
-        <StatTile icon={Target} label="Accuracy" value={`${stats.accuracy}%`} tone="warning" />
-        <StatTile icon={Flame} label="Today" value={stats.dailyReviews} tone="brand" />
-        <StatTile icon={TrendingUp} label="This week" value={stats.weeklyReviews} tone="purple" />
-        <StatTile icon={Clock} label="Avg / card" value={`${stats.avgTime}s`} tone="success" />
-        <StatTile icon={Sparkles} label="Streak" value={`${stats.dailyReviews > 0 ? "🔥" : "—"}`} tone="warning" />
-      </section>
-
-      {/* Today's Session */}
-      {dailyPlan.cards.length > 0 && (
-        <section className="mb-6 relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/10 via-purple-500/5 to-transparent p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand mb-1">
-                <Sparkles className="size-3.5" /> Raman's session for today
+        {/* Daily Session — hero */}
+        {dailyPlan.cards.length > 0 && (
+          <section aria-labelledby="daily-heading" className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5 sm:p-6">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-600 dark:text-sky-400 mb-2">
+              Today's session
+            </div>
+            <h2 id="daily-heading" className="font-heading text-xl sm:text-2xl font-semibold leading-tight">
+              {dailyPlan.cards.length} cards ready for review
+            </h2>
+            <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Cards</div>
+                <div className="mt-0.5 font-semibold">{dailyPlan.cards.length}</div>
               </div>
-              <h2 className="font-heading text-lg sm:text-xl font-bold mb-1 truncate">
-                {dailyPlan.cards.length} cards · ~{dailyPlan.estimatedMinutes} min
-              </h2>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(Object.keys(dailyPlan.counts) as SmartCategory[])
-                  .filter((k) => dailyPlan.counts[k] > 0)
-                  .map((k) => (
-                    <span key={k} className={`inline-flex items-center gap-1 px-2 h-6 rounded-full border text-[11px] font-semibold ${CATEGORY_META[k].tone}`}>
-                      <span>{CATEGORY_META[k].icon}</span>
-                      <span>{CATEGORY_META[k].label}</span>
-                      <span className="opacity-70">{dailyPlan.counts[k]}</span>
-                    </span>
-                  ))}
-                <span className="text-[11px] text-muted-foreground ml-1">
-                  Budget from {todayMission?.estimated_minutes ? "today's mission" : "your daily goal"}: {targetMinutes} min
-                </span>
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Est. time</div>
+                <div className="mt-0.5 font-semibold">~{dailyPlan.estimatedMinutes} min</div>
+              </div>
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Retention</div>
+                <div className="mt-0.5 font-semibold">{stats.accuracy}%</div>
               </div>
             </div>
+            <div className="mt-5">
+              <PrimaryAction
+                onClick={() => setView("session")}
+                size="lg"
+                icon={<Play className="size-4" />}
+              >
+                Start reviewing
+              </PrimaryAction>
+            </div>
+          </section>
+        )}
+
+        {/* Recent decks (pinned + recent) */}
+        {filteredDecks.length > 0 && (
+          <Section
+            title="Recent decks"
+            action={<span className="text-xs">{filteredDecks.length} total</span>}
+          >
+            <div className="relative mb-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search decks…"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-transparent border border-border/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+            <ul className="divide-y divide-border/60">
+              {filteredDecks.slice(0, 12).map((deck: any) => {
+                const deckReviews = reviews.filter((r: any) => r.deck_id === deck.id);
+                const total = deckReviews.length;
+                const mastered = deckReviews.filter((r: any) => r.level === "mastered").length;
+                const mastery = total ? Math.round((mastered / total) * 100) : 0;
+                const dueToday = deckReviews.filter((r: any) => isDue(r as any)).length;
+                const meta = [
+                  deck.subject || "General",
+                  `${total} card${total === 1 ? "" : "s"}`,
+                  dueToday > 0 ? `${dueToday} due today` : "All caught up",
+                  `${mastery}% mastered`,
+                ].join(" · ");
+                return (
+                  <li key={deck.id} className="group">
+                    <ListRow
+                      onClick={() => { setActiveDeckId(deck.id); setView("study"); }}
+                      icon={deck.pinned ? <Pin className="size-4 text-sky-500" /> : <Layers className="size-4" />}
+                      title={deck.title}
+                      meta={meta}
+                      trailing={
+                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                          <button
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); updateDeck.mutate({ id: deck.id, patch: { pinned: !deck.pinned } }); }}
+                            aria-label={deck.pinned ? "Unpin" : "Pin"}
+                            className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                          >
+                            {deck.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+                          </button>
+                          <button
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (confirm(`Delete "${deck.title}"?`)) deleteDeck.mutate(deck.id); }}
+                            aria-label="Delete"
+                            className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      }
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        )}
+
+        {filteredDecks.length === 0 && !decksLoading && (
+          <EmptyState onCreate={() => setView("create")} />
+        )}
+
+        <Disclosure label="Analytics" hint="Cards, mastery, streak">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+            <StatTile icon={Layers} label="Decks" value={stats.decks} tone="brand" />
+            <StatTile icon={Brain} label="Total cards" value={stats.totalCards} tone="purple" />
+            <StatTile icon={Award} label="Mastered" value={stats.mastered} tone="success" />
+            <StatTile icon={Target} label="Accuracy" value={`${stats.accuracy}%`} tone="warning" />
+            <StatTile icon={Flame} label="Today" value={stats.dailyReviews} tone="brand" />
+            <StatTile icon={TrendingUp} label="This week" value={stats.weeklyReviews} tone="purple" />
+            <StatTile icon={Clock} label="Avg / card" value={`${stats.avgTime}s`} tone="success" />
+            <StatTile icon={Sparkles} label="Streak" value={`${stats.dailyReviews > 0 ? "🔥" : "—"}`} tone="warning" />
+          </div>
+          <div className="mt-4">
             <button
-              onClick={() => setView("session")}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm shadow-soft shrink-0"
+              onClick={() => setView("stats")}
+              className="text-sm font-medium text-sky-600 hover:underline"
             >
-              <Play className="size-4" /> Start today's session
+              Open full analytics →
             </button>
           </div>
-        </section>
-      )}
+        </Disclosure>
 
-      {/* Toolbar */}
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2 mb-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <input
-            value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search decks…"
-            className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+        <Disclosure label="More" hint="Raman recommends">
+          <RamanRecommends
+            items={[
+              { key: "notes", icon: "📝", label: "Generate notes", sub: "Rich study notes", to: "/ai/notes" },
+              { key: "quiz", icon: "🧠", label: "Practice quiz", sub: "Test yourself", to: "/ai/quiz-studio" },
+            ]}
           />
-        </div>
-        <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)}
-          className="px-3 py-2.5 bg-card border border-border rounded-xl text-sm">
-          <option value="">All subjects</option>
-          {subjects.map((s) => <option key={s as string} value={s as string}>{s as string}</option>)}
-        </select>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}
-          className="px-3 py-2.5 bg-card border border-border rounded-xl text-sm">
-          <option value="newest">Newest</option>
-          <option value="oldest">Oldest</option>
-          <option value="reviewed">Most reviewed</option>
-          <option value="alpha">Alphabetical</option>
-        </select>
-        <button
-          onClick={() => {
-            const n = prompt("Folder name");
-            if (n?.trim()) createFolder.mutate(n.trim());
-          }}
-          className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-sm font-medium"
-        >
-          <FolderPlus className="size-4" /> Folder
-        </button>
-      </div>
-
-      {/* Decks grid */}
-      {decksLoading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-44 rounded-3xl bg-muted animate-pulse" />
-          ))}
-        </div>
-      ) : filteredDecks.length === 0 ? (
-        <EmptyState onCreate={() => setView("create")} />
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredDecks.map((deck: any) => (
-            <DeckCard
-              key={deck.id}
-              deck={deck}
-              reviewsForDeck={reviews.filter((r: any) => r.deck_id === deck.id)}
-              onStudy={() => { setActiveDeckId(deck.id); setView("study"); }}
-              onPin={() => updateDeck.mutate({ id: deck.id, patch: { pinned: !deck.pinned } })}
-              onFavorite={() => updateDeck.mutate({ id: deck.id, patch: { favorite: !deck.favorite } })}
-              onRename={(t: string) => updateDeck.mutate({ id: deck.id, patch: { title: t } })}
-              onDuplicate={() => duplicateDeck.mutate(deck.id)}
-              onDelete={() => { if (confirm(`Delete "${deck.title}"?`)) deleteDeck.mutate(deck.id); }}
-            />
-          ))}
-        </div>
-      )}
-      <RamanRecommends
-        items={[
-          { key: "notes", icon: "📝", label: "Generate notes", sub: "Rich study notes", to: "/ai/notes" },
-          { key: "quiz", icon: "🧠", label: "Practice quiz", sub: "Test yourself", to: "/ai/quiz-studio" },
-          { key: "mind", icon: "🗺", label: "Mind map", sub: "See the big picture", to: "/ai/mind-maps" },
-          { key: "tutor", icon: "💬", label: "Ask Raman", sub: "Clarify a doubt", to: "/ai/nova" },
-        ]}
-      />
+        </Disclosure>
+      </PageShell>
     </AppShell>
   );
 }
+
 
 
 // ---------------- Sub-components ----------------
