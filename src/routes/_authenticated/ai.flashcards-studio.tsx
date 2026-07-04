@@ -1185,21 +1185,23 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
             style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
             {/* front */}
-            <div className="absolute inset-0 rounded-3xl bg-brand text-white p-8 sm:p-12 grid place-items-center text-center shadow-md [backface-visibility:hidden]">
-              <div>
-                <div className="text-[10px] uppercase tracking-widest opacity-80 mb-4">Question</div>
-                <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed">{card.front}</div>
-                {card.hint && <div className="mt-6 text-xs opacity-80 italic">💡 {card.hint}</div>}
-                <div className="mt-8 text-xs opacity-70">Tap or press Space to flip</div>
+            <div className="absolute inset-0 rounded-3xl bg-brand text-white p-6 sm:p-10 flex flex-col [backface-visibility:hidden]">
+              <div className="text-[10px] uppercase tracking-widest opacity-80 mb-3 shrink-0">Question</div>
+              <div className={`flex-1 min-h-0 overflow-y-auto flex items-center justify-center ${cardTypography(card.front).align}`}>
+                <div className={`font-heading font-bold leading-relaxed ${cardTypography(card.front).size} break-words w-full`}>{card.front}</div>
               </div>
+              {card.hint && <div className="mt-3 text-xs opacity-80 italic shrink-0">💡 {card.hint}</div>}
+              <div className="mt-2 text-xs opacity-70 shrink-0 text-center">Tap or press Space to flip</div>
             </div>
             {/* back */}
-            <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-md [backface-visibility:hidden] [transform:rotateY(180deg)]">
-              <div>
-                <div className="text-[10px] uppercase tracking-widest text-brand mb-4">Answer</div>
-                <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed text-foreground">{card.back}</div>
-                {card.formula && <div className="mt-4 font-mono text-sm bg-brand-soft text-brand px-3 py-1.5 rounded-lg inline-block">{card.formula}</div>}
+            <div className="absolute inset-0 rounded-3xl bg-card border border-border p-6 sm:p-10 flex flex-col [backface-visibility:hidden] [transform:rotateY(180deg)]">
+              <div className="text-[10px] uppercase tracking-widest text-brand mb-3 shrink-0">Answer</div>
+              <div className={`flex-1 min-h-0 overflow-y-auto ${cardTypography(card.back).align}`}>
+                <div className={`font-heading font-bold leading-relaxed text-foreground ${cardTypography(card.back).size} break-words`}>
+                  <MarkdownView text={card.back} />
+                </div>
               </div>
+              {card.formula && <div className="mt-3 font-mono text-sm bg-brand-soft text-brand px-3 py-1.5 rounded-lg inline-block self-center shrink-0">{card.formula}</div>}
             </div>
           </button>
         </div>
