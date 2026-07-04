@@ -324,9 +324,9 @@ function buildPlaceholderQuestion(
         answer: "Region C",
       };
     case "short":
-      return { ...base, prompt: `Q${n}. In 2-3 sentences, explain the key idea of ${subj}.`, answer: "Expected short answer placeholder." };
+      return { ...base, prompt: `Q${n}. In 2-3 sentences, explain the key idea of ${subj}.`, answer: "A concise 2-3 sentence explanation covering the core definition and one example." };
     case "long":
-      return { ...base, prompt: `Q${n}. Discuss in detail, with examples, the significance of ${subj}.`, answer: "Expected long answer placeholder." };
+      return { ...base, prompt: `Q${n}. Discuss in detail, with examples, the significance of ${subj}.`, answer: "A detailed answer defining the concept, its significance, at least two examples, and one real-world application." };
     case "one_word":
       return { ...base, prompt: `Q${n}. State in one word the central concept of ${subj}.`, answer: "Concept" };
   }
