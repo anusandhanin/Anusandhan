@@ -1288,13 +1288,13 @@ function NovaTutor() {
                       !voiceSupported
                         ? "text-muted-foreground/40 cursor-not-allowed"
                         : isListening
-                          ? "bg-red-500/15 text-red-500 animate-pulse"
+                          ? "bg-red-500/15 text-red-500"
                           : "text-muted-foreground hover:text-brand hover:bg-brand-soft"
                     }`}
                   >
                     <Mic className="size-4" />
                     {isListening && (
-                      <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500" />
+                      <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500 motion-safe:animate-pulse" />
                     )}
                   </button>
                 </div>
