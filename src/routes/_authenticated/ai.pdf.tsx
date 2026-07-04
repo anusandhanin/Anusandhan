@@ -880,7 +880,7 @@ function PdfTeacher() {
       {showToc && (
         <div className="absolute inset-y-0 left-0 z-20 flex w-72 max-w-[85%] flex-col border-r bg-background shadow-xl">
           <div className="flex items-center gap-2 border-b px-3 py-2">
-            <List className="h-4 w-4 text-primary" />
+            <List className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold leading-none">Contents</div>
               <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
