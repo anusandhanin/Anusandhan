@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { MarkdownView } from "@/components/ai/markdown-view";
 import {
   getMentorSnapshot, buildRecoveryPack, oneClickRevisionPack, buildExamReplay,
   getReadinessScores, getLearningJourney, getStudyDNA, getMotivation,
@@ -358,7 +359,9 @@ function RevisionPackView() {
           </button>
         </div>
         {aiText && (
-          <div className="mt-4 p-3 rounded-xl bg-white/70 border border-orange-200 text-sm whitespace-pre-wrap max-h-72 overflow-auto">{aiText}</div>
+          <div className="mt-4 p-4 rounded-2xl bg-white/70 border border-orange-200 text-sm max-h-80 overflow-auto">
+            <MarkdownView text={aiText} />
+          </div>
         )}
       </GlassCard>
 

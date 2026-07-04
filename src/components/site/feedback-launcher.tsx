@@ -66,7 +66,7 @@ export function FeedbackLauncher() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Send beta feedback"
-        className="fixed bottom-24 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-lg shadow-brand/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 lg:bottom-6"
+        className="fixed right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-lg shadow-brand/30 transition hover:scale-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 lg:bottom-6 bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6"
       >
         <MessageSquarePlus className="size-5" />
       </button>
