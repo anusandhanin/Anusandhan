@@ -122,7 +122,7 @@ export const Route = createFileRoute("/api/ai/chat")({
                   const reasons = (e.evidence ?? []).slice(0, 3).map((x) => `• ${x.label}`).join("\n");
                   const weak = (e.weak_prereqs ?? []).slice(0, 3)
                     .map((p) => `${p.title} (${Math.round(Number(p.mastery) * 100)}%)`).join(", ");
-                  systemWithMap = `${system}
+                  systemWithMap = `${systemBase}
 
 LEARNING-MAP CONTEXT (do not mention this label to the learner):
 The learner asked about "${hit.title}". Evidence from their history:
