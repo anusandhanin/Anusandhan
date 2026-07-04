@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { GitCompare, Sparkles, Lightbulb, BookOpen, Zap } from "lucide-react";
+import { GitCompare, Lightbulb, BookOpen, Zap } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LoadingState, EmptyState } from "@/components/ui/state";
+import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { compareConcepts, type ConceptComparison } from "@/lib/intelligence.functions";
 import { toast } from "sonner";
 
@@ -67,16 +68,14 @@ function ComparatorPage() {
 
   return (
     <AppShell>
-      <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-6">
-        <header className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            <Sparkles className="size-3.5" /> Intelligence Suite
-          </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold">AI Concept Comparator</h1>
-          <p className="text-muted-foreground max-w-2xl">Ask Raman to compare any two concepts. Get definitions, key differences, similarities, memory tricks, and exam-style questions in one clean view.</p>
-        </header>
+      <PageShell>
+        <PageHeader
+          eyebrow="Intelligence Suite"
+          title="AI Concept Comparator"
+          subtitle="Ask Raman to compare any two concepts. Get definitions, key differences, similarities, memory tricks, and exam-style questions in one clean view."
+        />
 
-        <Card className="p-4 sm:p-5">
+        <Section title="Compare">
           <div className="grid sm:grid-cols-[1fr_auto_1fr_auto_auto] gap-3 items-end">
             <div>
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Concept A</label>
@@ -111,7 +110,7 @@ function ComparatorPage() {
               </button>
             ))}
           </div>
-        </Card>
+        </Section>
 
         {mut.isPending && <LoadingState label="Raman is thinking…" />}
 
@@ -124,7 +123,7 @@ function ComparatorPage() {
         )}
 
         {result && <ComparisonView r={result} />}
-      </div>
+      </PageShell>
     </AppShell>
   );
 }
@@ -166,7 +165,7 @@ function ComparisonView({ r }: { r: ConceptComparison }) {
       <div className="grid md:grid-cols-2 gap-4">
         <ListCard title="Similarities" icon={<GitCompare className="size-4" />} items={r.similarities} />
         <ListCard title="Common confusions" icon={<Lightbulb className="size-4" />} items={r.common_confusions} />
-        <ListCard title="Memory tricks" icon={<Sparkles className="size-4" />} items={r.memory_tricks} />
+        <ListCard title="Memory tricks" icon={<Zap className="size-4" />} items={r.memory_tricks} />
         <ListCard title="Exam-style questions" icon={<BookOpen className="size-4" />} items={r.exam_questions} />
       </div>
 
