@@ -513,18 +513,17 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function Matching({
-  left, right, answered, onSubmit,
+  left, right, locked, onSubmit,
 }: {
   left: string[];
   right: string[];
-  answered?: Record<string, string>;
+  locked: boolean;
   onSubmit: (pairs: Record<string, string>) => void;
 }) {
   const [rightShuffled] = useState(() => shuffle(right));
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const [pickedLeft, setPickedLeft] = useState<string | null>(null);
-  const locked = answered != null;
-  const shown = answered ?? pairs;
+  const shown = pairs;
   const usedRight = new Set(Object.values(shown));
 
   const pickLeft = (l: string) => {
