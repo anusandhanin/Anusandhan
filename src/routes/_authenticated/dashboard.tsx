@@ -204,7 +204,7 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* AI Daily Challenges */}
+        {/* AI Daily Challenges — every card deep-links into its action */}
         {challenges.length > 0 && (
           <section className="rounded-3xl border border-border bg-card p-5">
             <div className="flex items-center justify-between mb-3">
@@ -215,21 +215,32 @@ function Dashboard() {
               {challenges.map((c) => {
                 const cpct = Math.min(100, Math.round((c.progress / Math.max(1, c.target_value)) * 100));
                 const done = !!c.completed_at;
+                const dest = getChallengeDestination(c.challenge_type, (recommendations?.recommended_topic ?? null));
                 return (
-                  <li key={c.id} className={`rounded-2xl border p-3 ${done ? "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/40" : "border-border bg-muted/30"}`}>
-                    <div className="flex items-center gap-3">
-                      <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${done ? "bg-emerald-500 text-white" : "bg-brand-soft text-brand"}`}>
-                        {done ? <CheckCircle2 className="size-4" /> : <Sparkles className="size-4" />}
+                  <li key={c.id}>
+                    <Link
+                      to={dest.to}
+                      aria-label={`${c.title} — ${done ? "completed" : `${c.progress} of ${c.target_value}`}`}
+                      className={`group block rounded-2xl border p-3 transition-all duration-150 active:scale-[0.98] hover:border-brand/40 ${done ? "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/40 animate-scale-in" : "border-border bg-muted/30"}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${done ? "bg-emerald-500 text-white" : "bg-brand-soft text-brand"}`}>
+                          {done ? <CheckCircle2 className="size-4" /> : <Sparkles className="size-4" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-bold truncate">{c.title}</div>
+                          <div className="text-[11px] text-muted-foreground line-clamp-1">{c.description}</div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-[11px] font-bold text-brand">+{c.xp_reward} XP</div>
+                          <div className="text-[10px] text-muted-foreground tabular-nums">{c.progress}/{c.target_value}</div>
+                        </div>
+                        <ChevronRight className="size-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold truncate">{c.title}</div>
-                        <div className="text-[11px] text-muted-foreground line-clamp-1">{c.description}</div>
+                      <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-emerald-500" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`} style={{ width: `${cpct}%` }} />
                       </div>
-                      <div className="text-[11px] font-bold text-brand shrink-0">+{c.xp_reward} XP</div>
-                    </div>
-                    <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-emerald-500" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`} style={{ width: `${cpct}%` }} />
-                    </div>
+                    </Link>
                   </li>
                 );
               })}
