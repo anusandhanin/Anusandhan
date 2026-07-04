@@ -137,14 +137,22 @@ function Dashboard() {
   recoItems.sort((a, b) => b.rank - a.rank);
   const topReco = recoItems[0];
 
+  const completedCount = missionTasks.filter((t) => t.done).length;
+  const missionCta = mission?.tasks?.length
+    ? (missionProgress === 100 ? "Review today's mission" : missionProgress > 0 ? "Continue mission" : "Start today's mission")
+    : "Ask Raman anything";
+  const firstOpenTask = missionTasks.find((t) => !t.done);
+  const missionDest = firstOpenTask ? (missionTaskDestination(firstOpenTask) ?? "/ai/nova") : "/ai/nova";
+
   return (
     <AppShell>
       <PageShell>
-        {/* Header */}
+        {/* 1. Greeting — quiet, one-line mission summary */}
         <PageHeader
-          eyebrow={greetingFor()}
-          title={<>Hi, {firstName}</>}
+          eyebrow={`${greetingFor()}, ${firstName}`}
+          title={<>What should I study next?</>}
           subtitle={
+            mission?.summary ??
             recommendations?.mentor_advice ??
             (attempts.length > 0
               ? "One focused session moves you closer to your goal."
@@ -152,103 +160,115 @@ function Dashboard() {
           }
         />
 
-        {/* Primary action — one, decisive */}
-        <div className="flex items-center gap-3">
-          <PrimaryActionLink
-            to="/ai/nova"
-            size="lg"
-            icon={<Sparkles className="size-4" />}
-          >
-            {mission?.title ? "Start today's mission" : "Ask Raman anything"}
-          </PrimaryActionLink>
-          <SecondaryAction to="/ai/study-planner">Plan my day</SecondaryAction>
-        </div>
-
-        {/* Continue learning */}
-        <ContinueLearningCard />
-
-        {/* Today's mission — single hero panel */}
-        <Section
-          title="Today's mission"
-          action={
-            mission?.estimated_minutes ? (
-              <span className="inline-flex items-center gap-1">
-                <Clock className="size-3.5" /> ~{mission.estimated_minutes} min
+        {/* 2. Today's Mission — the ONE dominant panel */}
+        <Section tone="surface">
+          <div className="calm-in">
+            <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-medium uppercase tracking-wide">
+                <Target className="size-3.5" /> Today's mission
               </span>
-            ) : null
-          }
-          tone="surface"
-        >
-          <div>
-            <h3 className="font-heading text-lg font-semibold text-foreground leading-snug">
+              {mission?.estimated_minutes ? (
+                <span className="inline-flex items-center gap-1 tabular-nums">
+                  <Clock className="size-3.5" /> ~{mission.estimated_minutes} min left
+                </span>
+              ) : null}
+            </div>
+
+            <h2 className="mt-3 font-heading text-2xl sm:text-3xl font-semibold text-foreground leading-tight text-balance">
               {mission?.title ?? "Warm up your day"}
-            </h3>
-            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-              {mission?.summary ?? "Your personalized mission will appear here once you start learning."}
-            </p>
+            </h2>
+
             {missionTasks.length > 0 && (
-              <ul className="mt-4 space-y-2.5">
-                {missionTasks.slice(0, 4).map((t) => {
-                  const dest = missionTaskDestination(t);
-                  const inner = (
-                    <>
-                      {t.done ? (
-                        <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
-                      ) : (
-                        <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
-                      )}
-                      <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
-                        {t.label}
-                        {t.target > 1 && (
-                          <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+              <>
+                <div className="mt-5 flex items-center gap-3">
+                  <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-foreground rounded-full transition-all duration-500"
+                      style={{ width: `${missionProgress}%` }}
+                    />
+                  </div>
+                  <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                    {completedCount}/{missionTasks.length} · {missionProgress}%
+                  </span>
+                </div>
+
+                <ul className="mt-5 space-y-2">
+                  {missionTasks.slice(0, 4).map((t) => {
+                    const dest = missionTaskDestination(t);
+                    const inner = (
+                      <>
+                        {t.done ? (
+                          <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
+                        ) : (
+                          <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
                         )}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={t.id}>
-                      {dest ? (
-                        <Link
-                          to={dest}
-                          className="flex items-start gap-2.5 text-sm rounded-lg -mx-1 px-1 py-0.5 hover:bg-muted/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {inner}
-                        </Link>
-                      ) : (
-                        <div className="flex items-start gap-2.5 text-sm">{inner}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                        <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
+                          {t.label}
+                          {t.target > 1 && (
+                            <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                          )}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={t.id}>
+                        {dest ? (
+                          <Link
+                            to={dest}
+                            className="flex items-start gap-2.5 text-sm rounded-lg -mx-1 px-1 py-0.5 hover:bg-muted/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {inner}
+                          </Link>
+                        ) : (
+                          <div className="flex items-start gap-2.5 text-sm">{inner}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
-            {missionTasks.length > 0 && (
-              <div className="mt-5 h-1 bg-muted rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-foreground rounded-full transition-all duration-500"
-                  style={{ width: `${missionProgress}%` }}
-                />
-              </div>
-            )}
+
+            <div className="mt-6">
+              <PrimaryActionLink
+                to={missionDest}
+                size="lg"
+                icon={<Sparkles className="size-4" />}
+              >
+                {missionCta}
+              </PrimaryActionLink>
+            </div>
           </div>
         </Section>
 
-        {/* Raman's top pick — one recommendation, high signal */}
+        {/* 3. Continue Learning — resume where you stopped */}
+        <ContinueLearningCard />
+
+        {/* 4. Raman recommends — one high-signal pick with a reason */}
         {topReco && (
-          <Section
-            title="Raman recommends"
-            action={<Link to="/analytics" className="hover:text-foreground transition-colors">View all</Link>}
-          >
-            <ListRow
-              to={topReco.to}
-              icon={<topReco.icon className="size-4" />}
-              title={topReco.label}
-              meta={topReco.sub}
-            />
+          <Section title="Raman recommends">
+            <div className="flex items-start gap-3">
+              <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0 text-muted-foreground">
+                <topReco.icon className="size-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-heading text-base font-semibold text-foreground leading-snug text-balance">
+                  {topReco.label}
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                  Based on your recent activity, this is the fastest way to move today's readiness forward. {topReco.sub}
+                </p>
+                <div className="mt-3">
+                  <PrimaryActionLink to={topReco.to} size="sm">
+                    Review now
+                  </PrimaryActionLink>
+                </div>
+              </div>
+            </div>
           </Section>
         )}
 
-        {/* Recent activity */}
+        {/* 5. Recent activity — compact timeline */}
         {attempts.length > 0 && (
           <Section
             title="Recent activity"
