@@ -2,12 +2,16 @@
 // Wraps a Raman assistant reply and renders detected questions as tappable
 // UI, then shows post-answer / post-lesson action chips. Falls back to
 // plain markdown for prose. Zero prompt / backend changes.
-import { useMemo, useState, useId, type ComponentType } from "react";
+import { useMemo, useState, useRef, useId, type ComponentType } from "react";
 import {
   Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target,
   Brain, ArrowUpRight, ArrowDownRight, Eye, Palette, ArrowUp, ArrowDown, Zap,
 } from "lucide-react";
 import { MarkdownView } from "./markdown-view";
+import {
+  MermaidView, FormulaCard, DefinitionCard, TimelineCard, StepsCard, MemoryCard,
+  ImagePlaceholderCard, DisclosureCard,
+} from "./raman-cards";
 import {
   parseRamanContent, hasInteractiveContent, isAnswerCorrect,
   type InteractiveSegment,
