@@ -936,7 +936,7 @@ function PdfTeacher() {
   const chatPanel = (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="flex items-center gap-2 border-b px-4 py-3">
-        <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-primary/25 to-primary/5">
+        <div className="grid h-8 w-8 place-items-center rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">
           <Sparkles className="h-4 w-4 text-primary" />
         </div>
         <div className="min-w-0">
