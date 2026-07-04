@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { GitCompare, Sparkles, Lightbulb, BookOpen, Zap } from "lucide-react";
+import { GitCompare, Lightbulb, BookOpen, Zap } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LoadingState, EmptyState } from "@/components/ui/state";
+import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { compareConcepts, type ConceptComparison } from "@/lib/intelligence.functions";
 import { toast } from "sonner";
 
