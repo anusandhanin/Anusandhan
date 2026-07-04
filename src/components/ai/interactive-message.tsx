@@ -80,72 +80,184 @@ export function InteractiveMessage({
 
 
 function SegmentView({
-  seg, idx, answered, onAnswer, MarkdownComponent,
+  seg, answered, onAnswer, onAction, MarkdownComponent,
 }: {
   seg: InteractiveSegment;
-  idx: number;
   answered: string | string[] | undefined;
   onAnswer: (value: string | string[], display: string) => void;
+  onAction: (prompt: string) => void;
   MarkdownComponent: Renderer;
 }) {
   if (seg.type === "markdown") return <MarkdownComponent text={seg.text} />;
 
+  const feedback = answered != null ? isAnswerCorrect(seg, answered) : null;
+  const explanation =
+    "explanation" in seg ? (seg as { explanation?: string }).explanation : undefined;
+
+  const withFeedback = (children: React.ReactNode) => (
+    <div className="space-y-2">
+      {children}
+      {feedback != null && (
+        <Feedback correct={feedback} explanation={explanation} onAction={onAction} />
+      )}
+    </div>
+  );
+
   if (seg.type === "mcq") {
-    return (
+    return withFeedback(
       <QuestionCard prompt={seg.prompt}>
         {seg.multi ? (
-          <MultiSelect options={seg.options} answered={answered as string[] | undefined} onSubmit={(vals) => onAnswer(vals, vals.join(", "))} />
+          <MultiSelect options={seg.options} answered={answered as string[] | undefined} correct={seg.answer as string[] | undefined} onSubmit={(vals) => onAnswer(vals, vals.join(", "))} />
         ) : (
-          <OptionGrid options={seg.options} answered={answered as string | undefined} onPick={(v) => onAnswer(v, v)} />
+          <OptionGrid options={seg.options} answered={answered as string | undefined} correct={seg.answer} onPick={(v) => onAnswer(v, v)} />
         )}
-      </QuestionCard>
+      </QuestionCard>,
     );
   }
   if (seg.type === "tf") {
-    return (
+    return withFeedback(
       <QuestionCard prompt={seg.prompt}>
         <BinaryPicker
           answered={answered as string | undefined}
+          correct={seg.answer}
           onPick={(v) => onAnswer(v, v)}
           left={{ label: "True", icon: <Check className="size-4" /> }}
           right={{ label: "False", icon: <XIcon className="size-4" /> }}
         />
-      </QuestionCard>
+      </QuestionCard>,
     );
   }
   if (seg.type === "yesno") {
-    return (
+    return withFeedback(
       <QuestionCard prompt={seg.prompt}>
         <BinaryPicker
           answered={answered as string | undefined}
+          correct={seg.answer}
           onPick={(v) => onAnswer(v, v)}
           left={{ label: "Yes", icon: <Check className="size-4" /> }}
           right={{ label: "No", icon: <XIcon className="size-4" /> }}
         />
-      </QuestionCard>
+      </QuestionCard>,
     );
   }
   if (seg.type === "fib") {
-    return (
+    return withFeedback(
       <FillBlank
         prompt={seg.prompt}
         blanks={seg.blanks}
         answered={answered as string[] | undefined}
         onSubmit={(vals) => onAnswer(vals, vals.join(" • "))}
-      />
+      />,
     );
   }
   if (seg.type === "numerical") {
-    return (
+    return withFeedback(
       <Numerical
         prompt={seg.prompt}
         answered={answered as string | undefined}
         onSubmit={(v) => onAnswer(v, v)}
-      />
+      />,
+    );
+  }
+  if (seg.type === "order") {
+    return withFeedback(
+      <QuestionCard prompt={seg.prompt}>
+        <Ordering
+          items={seg.items}
+          answered={answered as string[] | undefined}
+          onSubmit={(vals) => onAnswer(vals, vals.join(" → "))}
+        />
+      </QuestionCard>,
+    );
+  }
+  if (seg.type === "match") {
+    return withFeedback(
+      <QuestionCard prompt={seg.prompt}>
+        <Matching
+          left={seg.left}
+          right={seg.right}
+          answered={answered as Record<string, string> as unknown as string[] | undefined}
+          onSubmit={(pairs) => {
+            const display = Object.entries(pairs).map(([l, r]) => `${l} ↔ ${r}`).join(", ");
+            onAnswer(Object.values(pairs), display);
+          }}
+        />
+      </QuestionCard>,
+    );
+  }
+  if (seg.type === "ar") {
+    const opts = [
+      "A — Both A and R are true, and R correctly explains A",
+      "B — Both A and R are true, but R does not explain A",
+      "C — A is true, R is false",
+      "D — A is false, R is true",
+      "E — Both A and R are false",
+    ];
+    return withFeedback(
+      <div className="rounded-2xl border border-border bg-background/60 p-4 space-y-3">
+        <div className="space-y-2 text-sm">
+          <p><span className="font-semibold text-sky-600">Assertion:</span> {seg.assertion}</p>
+          <p><span className="font-semibold text-sky-600">Reason:</span> {seg.reason}</p>
+        </div>
+        <OptionGrid
+          options={opts}
+          answered={answered as string | undefined}
+          correct={seg.answer ? opts.find((o) => o.startsWith(String(seg.answer))) : undefined}
+          onPick={(v) => onAnswer(v, v)}
+        />
+      </div>,
     );
   }
   return null;
 }
+
+function Feedback({
+  correct, explanation, onAction,
+}: { correct: boolean; explanation?: string; onAction: (p: string) => void }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={
+        "rounded-xl border p-3 text-sm animate-in fade-in duration-150 motion-reduce:animate-none " +
+        (correct
+          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+          : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300")
+      }
+    >
+      <div className="flex items-center gap-2 font-semibold">
+        {correct ? <Check className="size-4" /> : <XIcon className="size-4" />}
+        {correct ? "Correct" : "Not quite"}
+      </div>
+      {explanation && (
+        <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/80">{explanation}</p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <MiniChip onClick={() => onAction("Why is that the correct answer? Explain simply.")}>Why?</MiniChip>
+        {!correct && (
+          <MiniChip onClick={() => onAction("Explain why my answer was wrong and what the correct reasoning is.")}>Where did I go wrong?</MiniChip>
+        )}
+        <MiniChip onClick={() => onAction("Give me a similar question at the same difficulty.")}>Similar question</MiniChip>
+        <MiniChip onClick={() => onAction(correct ? "Ask me a harder question on this concept." : "Ask me an easier prerequisite question.")}>
+          {correct ? "Harder" : "Easier"}
+        </MiniChip>
+      </div>
+    </div>
+  );
+}
+
+function MiniChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-background/70 hover:bg-background text-foreground/80 border border-border transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {children}
+    </button>
+  );
+}
+
 
 function QuestionCard({ prompt, children }: { prompt: string; children: React.ReactNode }) {
   return (
