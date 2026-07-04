@@ -726,10 +726,8 @@ function AINotesPage() {
               )}
             </>
           ) : (
-
-
-
-            <article className="bg-card border border-border rounded-2xl overflow-hidden" data-print-document>
+            <>
+            <article className="bg-card border border-border/60 rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">
                   <div className="flex items-center gap-3">
@@ -843,6 +841,8 @@ function AINotesPage() {
             >
               <Sparkles className="size-4" /> Ask Raman about this note
             </Link>
+            </>
+
           )}
         </PageShell>
       </div>
