@@ -724,22 +724,26 @@ type ChallengeBlueprint = {
 function buildChallengeBlueprints(stats: LearnerStats | null, seed: string): ChallengeBlueprint[] {
   const weak = (stats?.weak_topics as string[] | null) ?? [];
   const focus = weak[0] ?? stats?.recommended_next_topic ?? null;
+  const focus2 = weak[1] ?? null;
+  // Unique-by-type pool so we never emit two "Reading goal" or two
+  // "Flashcard warm-up" cards on the same day.
   const pool: ChallengeBlueprint[] = [
-    { challenge_type: "quiz", title: focus ? `Quiz sprint: ${focus}` : "Quiz sprint", description: focus ? `Attempt one quiz on ${focus} today.` : "Attempt one quiz today.", target_value: 1, xp_reward: 40 },
-    { challenge_type: "flashcards", title: "Flashcard warm-up", description: "Review 10 flashcards today.", target_value: 10, xp_reward: 25 },
-    { challenge_type: "revision", title: focus ? `Revise ${focus}` : "Revision round", description: focus ? `Spend a revision session on ${focus}.` : "Complete a revision session.", target_value: 1, xp_reward: 30 },
-    { challenge_type: "reading", title: "Reading goal", description: "Read AI notes for 10 minutes.", target_value: 1, xp_reward: 20 },
-    { challenge_type: "practice", title: "Practice problems", description: "Solve 5 practice problems.", target_value: 5, xp_reward: 35 },
-    { challenge_type: "mini_mock", title: "Mini mock test", description: "Attempt a 10-question mock.", target_value: 1, xp_reward: 50 },
-    { challenge_type: "tutor", title: focus ? `Ask Raman about ${focus}` : "Chat with Raman", description: focus ? `Have a 3-message chat with Raman about ${focus}.` : "Have a 3-message chat with Raman.", target_value: 3, xp_reward: 25 },
+    { challenge_type: "quiz",       title: focus ? `Solve Quiz: ${focus}` : "Solve a Quiz",   description: focus ? `Attempt one quiz on ${focus} today.` : "Attempt one quiz today.", target_value: 1, xp_reward: 40 },
+    { challenge_type: "flashcards", title: "Review Flashcards",                                description: "Review 10 flashcards today.",                                              target_value: 10, xp_reward: 25 },
+    { challenge_type: "revision",   title: focus ? `Revise ${focus}` : "Revision round",      description: focus ? `Spend a revision session on ${focus}.` : "Complete a revision session.", target_value: 1, xp_reward: 30 },
+    { challenge_type: "reading",    title: "Read Notes",                                       description: "Read AI notes for 10 minutes.",                                            target_value: 1, xp_reward: 20 },
+    { challenge_type: "practice",   title: focus2 ? `Practice: ${focus2}` : "Practice problems", description: `Solve 5 practice problems${focus2 ? ` on ${focus2}` : ""}.`,               target_value: 5, xp_reward: 35 },
+    { challenge_type: "mini_mock",  title: "Mini Mock Test",                                   description: "Attempt a 10-question mock.",                                              target_value: 1, xp_reward: 50 },
+    { challenge_type: "tutor",      title: focus ? `Chat with Raman: ${focus}` : "Chat with Raman", description: focus ? `Send 3 messages to Raman about ${focus}.` : "Send 3 messages to Raman.", target_value: 3, xp_reward: 25 },
   ];
   const picked: ChallengeBlueprint[] = [];
-  const used = new Set<number>();
-  for (let salt = 0; picked.length < 3 && salt < 50; salt++) {
+  const usedTypes = new Set<string>();
+  for (let salt = 0; picked.length < 3 && salt < 200; salt++) {
     const idx = Math.abs(hash(`${seed}:${salt}`)) % pool.length;
-    if (used.has(idx)) continue;
-    used.add(idx);
-    picked.push(pool[idx]);
+    const bp = pool[idx];
+    if (usedTypes.has(bp.challenge_type)) continue;
+    usedTypes.add(bp.challenge_type);
+    picked.push(bp);
   }
   return picked;
 }
@@ -802,17 +806,45 @@ export async function bumpChallengeProgress(challengeType: string, delta = 1): P
 // Recommendations layer
 // -------------------------------------------------------------------------
 
+export type RecommendationMeta = {
+  chips: string[];
+  rank: number; // higher = more valuable to student
+};
+
 export type Recommendations = {
   todays_mission: DailyMission | null;
   challenges: DailyAiChallenge[];
   recommended_topic: string | null;
-  recommended_quiz: { subject?: string | null; topic?: string | null; difficulty: string } | null;
-  recommended_revision: { topic: string | null; reason: string } | null;
-  recommended_flashcards: { topic: string | null; count: number } | null;
+  recommended_quiz:
+    | ({ subject?: string | null; topic?: string | null; difficulty: string; questions: number; minutes: number } & RecommendationMeta)
+    | null;
+  recommended_revision: ({ topic: string | null; reason: string; minutes: number } & RecommendationMeta) | null;
+  recommended_flashcards: ({ topic: string | null; count: number; due: number } & RecommendationMeta) | null;
   recommended_planner_tasks: Array<{ title: string; type: string; minutes: number }>;
   mentor_advice: string;
   confidence: number;
 };
+
+/**
+ * Map a challenge_type to a concrete deep-link destination. Every AI
+ * Challenge card on the dashboard is a one-tap CTA — nothing display-only.
+ */
+export function getChallengeDestination(
+  challengeType: string,
+  focusTopic?: string | null,
+): { to: string; search?: Record<string, string> } {
+  const topic = focusTopic ?? undefined;
+  switch (challengeType) {
+    case "quiz":       return { to: "/ai/quiz-studio", search: topic ? { topic } : undefined };
+    case "flashcards": return { to: "/ai/flashcards-studio", search: topic ? { topic } : undefined };
+    case "revision":   return { to: "/ai/notes", search: topic ? { q: topic } : undefined };
+    case "reading":    return { to: "/ai/notes" };
+    case "practice":   return { to: "/ai/quiz-studio", search: { mode: "practice" } };
+    case "mini_mock":  return { to: "/ai/mock-tests" };
+    case "tutor":      return { to: "/ai/nova", search: topic ? { topic } : undefined };
+    default:           return { to: "/dashboard" };
+  }
+}
 
 export async function getRecommendations(): Promise<Recommendations> {
   const [stats, mission, challenges] = await Promise.all([
@@ -828,6 +860,8 @@ export async function getRecommendations(): Promise<Recommendations> {
   const burnout = Number(stats?.burnout_risk ?? 0);
   const readiness = Number(stats?.exam_readiness ?? 0);
   const difficulty = momentum > 0.6 ? "hard" : momentum > 0.25 ? "medium" : "easy";
+  const questions = difficulty === "hard" ? 15 : difficulty === "medium" ? 10 : 8;
+  const flashcardCount = difficulty === "hard" ? 20 : difficulty === "medium" ? 12 : 8;
 
   const advice =
     burnout > 0.5
@@ -840,15 +874,51 @@ export async function getRecommendations(): Promise<Recommendations> {
             ? `Spend today's session strengthening ${focus} with mixed practice.`
             : "Pick one topic, learn it deeply, and lock it in with flashcards.";
 
+  // Impact ranking: weak-topic quizzes trump revision trumps flashcards
+  // unless the learner is burnt-out (flip revision to top) or off-streak
+  // (flashcards win as low-effort re-engagement).
+  const quizRank =    focus ? 90 : 55;
+  const reviseRank =  focus ? (burnout > 0.5 ? 95 : 70) : 45;
+  const flashRank =   consistency < 0.3 ? 85 : 60;
+
   return {
     todays_mission: mission,
     challenges,
     recommended_topic: focus,
-    recommended_quiz: focus ? { topic: focus, difficulty } : { topic: null, difficulty },
+    recommended_quiz: {
+      topic: focus,
+      difficulty,
+      questions,
+      minutes: Math.round(questions * 0.7),
+      chips: [
+        difficulty.charAt(0).toUpperCase() + difficulty.slice(1),
+        `${questions} questions`,
+        `~${Math.round(questions * 0.7)} min`,
+      ],
+      rank: quizRank,
+    },
     recommended_revision: focus
-      ? { topic: focus, reason: "Recent low quiz scores on this topic." }
-      : { topic: null, reason: "Warm up with a revision of yesterday's notes." },
-    recommended_flashcards: { topic: focus, count: difficulty === "hard" ? 20 : difficulty === "medium" ? 12 : 8 },
+      ? {
+          topic: focus,
+          reason: "Recent low quiz scores on this topic.",
+          minutes: 15,
+          chips: ["Notebook", "~15 min read", "Weak topic"],
+          rank: reviseRank,
+        }
+      : {
+          topic: null,
+          reason: "Warm up with a revision of yesterday's notes.",
+          minutes: 10,
+          chips: ["Notebook", "~10 min read"],
+          rank: 40,
+        },
+    recommended_flashcards: {
+      topic: focus,
+      count: flashcardCount,
+      due: flashcardCount,
+      chips: [`${flashcardCount} cards`, "Due today"],
+      rank: flashRank,
+    },
     recommended_planner_tasks: [
       { title: focus ? `Focus session: ${focus}` : "Focus session", type: "study", minutes: difficulty === "hard" ? 45 : 25 },
       { title: "Flashcard review", type: "review", minutes: 10 },
@@ -858,6 +928,7 @@ export async function getRecommendations(): Promise<Recommendations> {
     confidence: Number(stats?.recommendation_confidence ?? stats?.ai_confidence_score ?? 0),
   };
 }
+
 
 // -------------------------------------------------------------------------
 // React hook

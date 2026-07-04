@@ -11,7 +11,7 @@ import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import { NovaCompanion } from "@/components/nova/nova-companion";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { useLearningEngine, type MissionTask } from "@/lib/learning-engine";
+import { useLearningEngine, getChallengeDestination, type MissionTask } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Anusandhan" }] }),
@@ -58,7 +58,7 @@ function Dashboard() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("quiz_attempts")
-        .select("score, correct_count, total_count, created_at")
+        .select("id, quiz_id, score, correct_count, total_count, created_at")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(10);
@@ -139,7 +139,7 @@ function Dashboard() {
 
         {/* Streak + Daily Goal pair */}
         <section className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl border border-orange-200/50 dark:border-orange-900/40 bg-gradient-to-br from-orange-50 to-rose-50 dark:from-orange-950/40 dark:to-rose-950/40 p-4">
+          <Link to="/achievements" aria-label="View streak achievements" className="rounded-3xl border border-orange-200/50 dark:border-orange-900/40 bg-gradient-to-br from-orange-50 to-rose-50 dark:from-orange-950/40 dark:to-rose-950/40 p-4 active:scale-[0.98] transition">
             <div className="flex items-center gap-2.5">
               <div className="size-10 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white grid place-items-center shadow-md">
                 <Flame className="size-5" />
@@ -149,8 +149,8 @@ function Dashboard() {
                 <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Day streak</div>
               </div>
             </div>
-          </div>
-          <div className="rounded-3xl border border-emerald-200/50 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 p-4">
+          </Link>
+          <Link to="/ai/study-planner" aria-label="Open today's mission in planner" className="rounded-3xl border border-emerald-200/50 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 p-4 active:scale-[0.98] transition">
             <div className="flex items-center gap-2.5">
               <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white grid place-items-center shadow-md">
                 <Target className="size-5" />
@@ -163,7 +163,7 @@ function Dashboard() {
             <div className="mt-2.5 h-1.5 bg-emerald-100 dark:bg-emerald-950/60 rounded-full overflow-hidden">
               <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700" style={{ width: `${missionProgress}%` }} />
             </div>
-          </div>
+          </Link>
         </section>
 
         {/* Today's Mission — hero */}
@@ -204,7 +204,7 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* AI Daily Challenges */}
+        {/* AI Daily Challenges — every card deep-links into its action */}
         {challenges.length > 0 && (
           <section className="rounded-3xl border border-border bg-card p-5">
             <div className="flex items-center justify-between mb-3">
@@ -215,21 +215,32 @@ function Dashboard() {
               {challenges.map((c) => {
                 const cpct = Math.min(100, Math.round((c.progress / Math.max(1, c.target_value)) * 100));
                 const done = !!c.completed_at;
+                const dest = getChallengeDestination(c.challenge_type, (recommendations?.recommended_topic ?? null));
                 return (
-                  <li key={c.id} className={`rounded-2xl border p-3 ${done ? "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/40" : "border-border bg-muted/30"}`}>
-                    <div className="flex items-center gap-3">
-                      <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${done ? "bg-emerald-500 text-white" : "bg-brand-soft text-brand"}`}>
-                        {done ? <CheckCircle2 className="size-4" /> : <Sparkles className="size-4" />}
+                  <li key={c.id}>
+                    <Link
+                      to={dest.to}
+                      aria-label={`${c.title} — ${done ? "completed" : `${c.progress} of ${c.target_value}`}`}
+                      className={`group block rounded-2xl border p-3 transition-all duration-150 active:scale-[0.98] hover:border-brand/40 ${done ? "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900/40 animate-scale-in" : "border-border bg-muted/30"}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${done ? "bg-emerald-500 text-white" : "bg-brand-soft text-brand"}`}>
+                          {done ? <CheckCircle2 className="size-4" /> : <Sparkles className="size-4" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-bold truncate">{c.title}</div>
+                          <div className="text-[11px] text-muted-foreground line-clamp-1">{c.description}</div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-[11px] font-bold text-brand">+{c.xp_reward} XP</div>
+                          <div className="text-[10px] text-muted-foreground tabular-nums">{c.progress}/{c.target_value}</div>
+                        </div>
+                        <ChevronRight className="size-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold truncate">{c.title}</div>
-                        <div className="text-[11px] text-muted-foreground line-clamp-1">{c.description}</div>
+                      <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-emerald-500" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`} style={{ width: `${cpct}%` }} />
                       </div>
-                      <div className="text-[11px] font-bold text-brand shrink-0">+{c.xp_reward} XP</div>
-                    </div>
-                    <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-emerald-500" : "bg-gradient-to-r from-indigo-500 to-violet-500"}`} style={{ width: `${cpct}%` }} />
-                    </div>
+                    </Link>
                   </li>
                 );
               })}
@@ -237,32 +248,56 @@ function Dashboard() {
           </section>
         )}
 
-        {/* Raman's Recommendations */}
-        {recommendations && (
-          <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-50 to-blue-50 dark:from-violet-950/30 dark:to-blue-950/30 p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="size-9 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white grid place-items-center shadow-md">
-                <Brain className="size-4" />
+        {/* Raman's Recommendations — impact-ranked, deep-linked, with metadata chips */}
+        {recommendations && (() => {
+          const items: Array<{ key: string; to: string; icon: any; label: string; sub: string; chips: string[]; rank: number }> = [];
+          if (recommendations.recommended_quiz) {
+            const q = recommendations.recommended_quiz;
+            items.push({
+              key: "quiz", to: "/ai/quiz-studio", icon: Wand2,
+              label: q.topic ? `Quiz: ${q.topic}` : "Practice quiz",
+              sub: `${q.difficulty} difficulty`,
+              chips: q.chips, rank: q.rank,
+            });
+          }
+          if (recommendations.recommended_flashcards) {
+            const f = recommendations.recommended_flashcards;
+            items.push({
+              key: "cards", to: "/ai/flashcards-studio", icon: Layers,
+              label: f.topic ? `Flashcards: ${f.topic}` : "Flashcard warm-up",
+              sub: `${f.count} cards`,
+              chips: f.chips, rank: f.rank,
+            });
+          }
+          if (recommendations.recommended_revision?.topic) {
+            const r = recommendations.recommended_revision;
+            items.push({
+              key: "revise", to: "/ai/notes", icon: BookOpenCheck,
+              label: `Revise ${r.topic}`,
+              sub: r.reason, chips: r.chips, rank: r.rank,
+            });
+          }
+          items.sort((a, b) => b.rank - a.rank);
+          return (
+            <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-50 to-blue-50 dark:from-violet-950/30 dark:to-blue-950/30 p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="size-9 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 text-white grid place-items-center shadow-md">
+                  <Brain className="size-4" />
+                </div>
+                <div>
+                  <h2 className="font-heading text-lg font-bold leading-tight">Raman recommends</h2>
+                  <p className="text-[11px] text-muted-foreground">Ranked by what will help you most</p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-heading text-lg font-bold leading-tight">Raman recommends</h2>
-                <p className="text-[11px] text-muted-foreground">Personalized for you today</p>
+              <p className="text-sm mb-3 leading-relaxed">{recommendations.mentor_advice}</p>
+              <div className="space-y-2">
+                {items.map((it) => (
+                  <RecoLink key={it.key} to={it.to} icon={it.icon} label={it.label} sub={it.sub} chips={it.chips} />
+                ))}
               </div>
-            </div>
-            <p className="text-sm mb-3 leading-relaxed">{recommendations.mentor_advice}</p>
-            <div className="space-y-2">
-              {recommendations.recommended_quiz && (
-                <RecoLink to="/ai/quiz-studio" icon={Wand2} label={recommendations.recommended_quiz.topic ? `Quiz: ${recommendations.recommended_quiz.topic}` : "Practice quiz"} sub={`${recommendations.recommended_quiz.difficulty} difficulty`} />
-              )}
-              {recommendations.recommended_flashcards && (
-                <RecoLink to="/ai/flashcards-studio" icon={Layers} label={recommendations.recommended_flashcards.topic ? `Flashcards: ${recommendations.recommended_flashcards.topic}` : "Flashcard warm-up"} sub={`${recommendations.recommended_flashcards.count} cards`} />
-              )}
-              {recommendations.recommended_revision?.topic && (
-                <RecoLink to="/ai/notes" icon={BookOpenCheck} label={`Revise ${recommendations.recommended_revision.topic}`} sub={recommendations.recommended_revision.reason} />
-              )}
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {/* Learner insights */}
         {(readiness > 0 || momentum > 0 || weak.length > 0) && (
@@ -358,17 +393,24 @@ function Dashboard() {
             </div>
             <ul className="divide-y divide-border">
               {attempts.slice(0, 4).map((a, i) => (
-                <li key={i} className="flex items-center gap-3 py-2.5">
-                  <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
-                    <BookOpenCheck className="size-4 text-foreground/70" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold truncate">Quiz attempt #{attempts.length - i}</div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {new Date(a.created_at as string).toLocaleDateString()} · {a.correct_count}/{a.total_count} correct
+                <li key={a.id ?? i}>
+                  <Link
+                    to={a.quiz_id ? "/quiz/$id" : "/quizzes"}
+                    params={a.quiz_id ? { id: String(a.quiz_id) } : undefined as any}
+                    className="flex items-center gap-3 py-2.5 hover:bg-muted/50 -mx-2 px-2 rounded-xl transition"
+                  >
+                    <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
+                      <BookOpenCheck className="size-4 text-foreground/70" />
                     </div>
-                  </div>
-                  <div className="text-sm font-bold shrink-0">{Math.round(Number(a.score) || 0)}%</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold truncate">Quiz attempt #{attempts.length - i}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {new Date(a.created_at as string).toLocaleDateString()} · {a.correct_count}/{a.total_count} correct
+                      </div>
+                    </div>
+                    <div className="text-sm font-bold shrink-0">{Math.round(Number(a.score) || 0)}%</div>
+                    <ChevronRight className="size-4 text-muted-foreground shrink-0" />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -452,15 +494,22 @@ function InsightStat({ label, value, tint }: { label: string; value: string; tin
   );
 }
 
-function RecoLink({ to, icon: Icon, label, sub }: { to: string; icon: any; label: string; sub: string }) {
+function RecoLink({ to, icon: Icon, label, sub, chips }: { to: string; icon: any; label: string; sub: string; chips?: string[] }) {
   return (
-    <Link to={to} className="flex items-center gap-3 rounded-2xl bg-card/80 border border-border/60 p-3 hover:border-brand/40 transition">
-      <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center shrink-0"><Icon className="size-4" /></div>
+    <Link to={to} className="flex items-start gap-3 rounded-2xl bg-card/80 border border-border/60 p-3 hover:border-brand/40 active:scale-[0.99] transition">
+      <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center shrink-0 mt-0.5"><Icon className="size-4" /></div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-bold truncate">{label}</div>
         <div className="text-[11px] text-muted-foreground line-clamp-1">{sub}</div>
+        {chips && chips.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {chips.map((c) => (
+              <span key={c} className="text-[10px] font-semibold bg-muted/70 text-foreground/80 px-1.5 py-0.5 rounded-md">{c}</span>
+            ))}
+          </div>
+        )}
       </div>
-      <ChevronRight className="size-4 text-muted-foreground shrink-0" />
+      <ChevronRight className="size-4 text-muted-foreground shrink-0 mt-1" />
     </Link>
   );
 }
