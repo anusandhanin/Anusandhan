@@ -114,7 +114,7 @@ function Bookmarks() {
 
           <div className="mt-4 flex items-center justify-between px-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Folders</span>
-            <button onClick={addFolder} className="size-6 grid place-items-center rounded hover:bg-muted"><FolderPlus className="size-3.5" /></button>
+            <button aria-label="Create folder" onClick={addFolder} className="size-6 grid place-items-center rounded hover:bg-muted"><FolderPlus className="size-3.5" /></button>
           </div>
           {[...folders].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((f) => (
             <div key={f.id}
