@@ -39,6 +39,9 @@ export function InteractiveMessage({
     [text, streaming],
   );
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
+  const [correctness, setCorrectness] = useState<Record<number, boolean>>({});
+  const shownAt = useRef<number>(Date.now());
+  const firstAnsweredAt = useRef<number | null>(null);
 
   const dispatch = (prompt: string) => {
     if (onAction) return onAction(prompt);
@@ -50,14 +53,21 @@ export function InteractiveMessage({
   const answer = (idx: number, seg: InteractiveSegment, value: string | string[], display: string) => {
     if (answers[idx] != null) return;
     setAnswers((a) => ({ ...a, [idx]: value }));
-    // If the segment ships its own answer key, feedback is local — don't send to AI.
-    // Otherwise pass the student's answer to Raman for evaluation.
+    if (firstAnsweredAt.current == null) firstAnsweredAt.current = Date.now();
+    const ok = isAnswerCorrect(seg, value);
+    if (ok != null) setCorrectness((c) => ({ ...c, [idx]: ok }));
     const hasKey = "answer" in seg && (seg as { answer?: unknown }).answer != null;
     if (!hasKey) dispatch(`My answer: ${display}`);
   };
 
   const interactive = hasInteractiveContent(segments);
-  const anyAnswered = Object.keys(answers).length > 0;
+  const answeredIdxs = Object.keys(answers);
+  const anyAnswered = answeredIdxs.length > 0;
+  const anyCorrect = Object.values(correctness).some(Boolean);
+  const anyWrong = Object.values(correctness).some((v) => v === false);
+  const elapsedMs = firstAnsweredAt.current ? firstAnsweredAt.current - shownAt.current : 0;
+  const quick = elapsedMs > 0 && elapsedMs < 8000;
+  const subject = useMemo(() => detectSubject(text), [text]);
 
   return (
     <div className="space-y-3">
@@ -76,6 +86,10 @@ export function InteractiveMessage({
           onAction={dispatch}
           hasQuestions={interactive}
           answered={anyAnswered}
+          anyCorrect={anyCorrect}
+          anyWrong={anyWrong}
+          quick={quick}
+          subject={subject}
         />
       )}
     </div>
