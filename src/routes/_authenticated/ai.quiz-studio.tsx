@@ -368,7 +368,7 @@ function LibraryView({
 
         <Section title="Recently generated" subtitle={filtered.length === 0 ? undefined : `${filtered.length} total`}>
           {filtered.length === 0 ? (
-            <EmptyState onCreate={() => {}} />
+            <EmptyState />
           ) : (
             <QuizGrid layout={search.layout} quizzes={recent.length ? recent : filtered} attempts={attempts} onTogglePin={onTogglePin} onDelete={onDelete} />
           )}
