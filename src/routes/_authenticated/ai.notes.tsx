@@ -499,16 +499,9 @@ function AINotesPage() {
 
   return (
     <AppShell>
-      <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <Sparkles className="size-4 text-brand" />
-        <span className="font-semibold text-foreground">AI Notes Generator</span>
-        <span>•</span>
-        <span>Premium study workspace</span>
-      </div>
-
-      <div className="grid lg:grid-cols-[280px_1fr] gap-4 print:block">
-        {/* Sidebar */}
-        <aside className={`bg-card border border-border rounded-2xl p-3 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] flex flex-col ${sidebarOpen ? "" : "hidden lg:flex"} print:hidden`}>
+      <div className="print:block">
+        {/* Sidebar (drawer only) */}
+        <aside className={`fixed inset-y-0 left-0 z-40 w-[300px] bg-card border-r border-border p-3 flex flex-col overflow-y-auto ${sidebarOpen ? "" : "hidden"} print:hidden`}>
           <div className="flex items-center gap-2 mb-2">
             <button onClick={createFolder} className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-muted hover:bg-muted/80">
               <FolderPlus className="size-3.5" /> New folder
