@@ -1406,7 +1406,7 @@ function NovaTutor() {
                 <button
                   onClick={submit}
                   disabled={(!draft.trim() && !pendingFiles.length) || send.isPending}
-                  className="absolute bottom-2 right-2 size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center disabled:opacity-40 hover:opacity-90 hover:shadow-md transition shadow-sm"
+                  className="absolute bottom-2 right-2 size-9 rounded-xl bg-sky-500 text-white grid place-items-center disabled:opacity-40 hover:bg-sky-600 transition-colors"
                   aria-label="Send"
                 >
                   <Send className="size-4" />
