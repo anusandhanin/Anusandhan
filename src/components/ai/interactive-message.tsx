@@ -1,11 +1,17 @@
-// Phase 22 — InteractiveMessage
+// Phase 22–23 — InteractiveMessage
 // Wraps a Raman assistant reply and renders detected questions as tappable
 // UI, then shows post-answer / post-lesson action chips. Falls back to
 // plain markdown for prose. Zero prompt / backend changes.
 import { useMemo, useState, useId, type ComponentType } from "react";
-import { Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target, Brain, ArrowUpRight, ArrowDownRight, Eye, Palette } from "lucide-react";
+import {
+  Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target,
+  Brain, ArrowUpRight, ArrowDownRight, Eye, Palette, ArrowUp, ArrowDown, Zap,
+} from "lucide-react";
 import { MarkdownView } from "./markdown-view";
-import { parseRamanContent, hasInteractiveContent, type InteractiveSegment } from "@/lib/raman-interactive";
+import {
+  parseRamanContent, hasInteractiveContent, isAnswerCorrect,
+  type InteractiveSegment,
+} from "@/lib/raman-interactive";
 
 type Renderer = ComponentType<{ text: string; className?: string }>;
 
@@ -13,9 +19,7 @@ type Props = {
   id: string;
   text: string;
   onAction?: (prompt: string) => void;
-  /** Optional custom markdown renderer (e.g. NotebookMarkdown). */
   MarkdownComponent?: Renderer;
-  /** Suppress interactive parsing (used while streaming). */
   streaming?: boolean;
 };
 
@@ -39,10 +43,13 @@ export function InteractiveMessage({
     }
   };
 
-  const answer = (idx: number, value: string | string[], display: string) => {
+  const answer = (idx: number, seg: InteractiveSegment, value: string | string[], display: string) => {
     if (answers[idx] != null) return;
     setAnswers((a) => ({ ...a, [idx]: value }));
-    dispatch(`My answer: ${display}`);
+    // If the segment ships its own answer key, feedback is local — don't send to AI.
+    // Otherwise pass the student's answer to Raman for evaluation.
+    const hasKey = "answer" in seg && (seg as { answer?: unknown }).answer != null;
+    if (!hasKey) dispatch(`My answer: ${display}`);
   };
 
   const interactive = hasInteractiveContent(segments);
@@ -54,9 +61,9 @@ export function InteractiveMessage({
         <SegmentView
           key={`${id}-${i}`}
           seg={seg}
-          idx={i}
           answered={answers[i]}
-          onAnswer={(v, d) => answer(i, v, d)}
+          onAnswer={(v, d) => answer(i, seg, v, d)}
+          onAction={dispatch}
           MarkdownComponent={MarkdownComponent}
         />
       ))}
@@ -71,73 +78,186 @@ export function InteractiveMessage({
   );
 }
 
+
 function SegmentView({
-  seg, idx, answered, onAnswer, MarkdownComponent,
+  seg, answered, onAnswer, onAction, MarkdownComponent,
 }: {
   seg: InteractiveSegment;
-  idx: number;
   answered: string | string[] | undefined;
   onAnswer: (value: string | string[], display: string) => void;
+  onAction: (prompt: string) => void;
   MarkdownComponent: Renderer;
 }) {
   if (seg.type === "markdown") return <MarkdownComponent text={seg.text} />;
 
+  const feedback = answered != null ? isAnswerCorrect(seg, answered) : null;
+  const explanation =
+    "explanation" in seg ? (seg as { explanation?: string }).explanation : undefined;
+
+  const withFeedback = (children: React.ReactNode) => (
+    <div className="space-y-2">
+      {children}
+      {feedback != null && (
+        <Feedback correct={feedback} explanation={explanation} onAction={onAction} />
+      )}
+    </div>
+  );
+
   if (seg.type === "mcq") {
-    return (
+    return withFeedback(
       <QuestionCard prompt={seg.prompt}>
         {seg.multi ? (
-          <MultiSelect options={seg.options} answered={answered as string[] | undefined} onSubmit={(vals) => onAnswer(vals, vals.join(", "))} />
+          <MultiSelect options={seg.options} answered={answered as string[] | undefined} correct={seg.answer as string[] | undefined} onSubmit={(vals) => onAnswer(vals, vals.join(", "))} />
         ) : (
-          <OptionGrid options={seg.options} answered={answered as string | undefined} onPick={(v) => onAnswer(v, v)} />
+          <OptionGrid options={seg.options} answered={answered as string | undefined} correct={seg.answer} onPick={(v) => onAnswer(v, v)} />
         )}
-      </QuestionCard>
+      </QuestionCard>,
     );
   }
   if (seg.type === "tf") {
-    return (
+    return withFeedback(
       <QuestionCard prompt={seg.prompt}>
         <BinaryPicker
           answered={answered as string | undefined}
+          correct={seg.answer}
           onPick={(v) => onAnswer(v, v)}
           left={{ label: "True", icon: <Check className="size-4" /> }}
           right={{ label: "False", icon: <XIcon className="size-4" /> }}
         />
-      </QuestionCard>
+      </QuestionCard>,
     );
   }
   if (seg.type === "yesno") {
-    return (
+    return withFeedback(
       <QuestionCard prompt={seg.prompt}>
         <BinaryPicker
           answered={answered as string | undefined}
+          correct={seg.answer}
           onPick={(v) => onAnswer(v, v)}
           left={{ label: "Yes", icon: <Check className="size-4" /> }}
           right={{ label: "No", icon: <XIcon className="size-4" /> }}
         />
-      </QuestionCard>
+      </QuestionCard>,
     );
   }
   if (seg.type === "fib") {
-    return (
+    return withFeedback(
       <FillBlank
         prompt={seg.prompt}
         blanks={seg.blanks}
         answered={answered as string[] | undefined}
         onSubmit={(vals) => onAnswer(vals, vals.join(" • "))}
-      />
+      />,
     );
   }
   if (seg.type === "numerical") {
-    return (
+    return withFeedback(
       <Numerical
         prompt={seg.prompt}
         answered={answered as string | undefined}
         onSubmit={(v) => onAnswer(v, v)}
-      />
+      />,
+    );
+  }
+  if (seg.type === "order") {
+    return withFeedback(
+      <QuestionCard prompt={seg.prompt}>
+        <Ordering
+          items={seg.items}
+          answered={answered as string[] | undefined}
+          onSubmit={(vals) => onAnswer(vals, vals.join(" → "))}
+        />
+      </QuestionCard>,
+    );
+  }
+  if (seg.type === "match") {
+    return withFeedback(
+      <QuestionCard prompt={seg.prompt}>
+        <Matching
+          left={seg.left}
+          right={seg.right}
+          locked={answered != null}
+          onSubmit={(pairs) => {
+            const display = Object.entries(pairs).map(([l, r]) => `${l} ↔ ${r}`).join(", ");
+            onAnswer(Object.values(pairs), display);
+          }}
+        />
+      </QuestionCard>,
+    );
+  }
+  if (seg.type === "ar") {
+    const opts = [
+      "A — Both A and R are true, and R correctly explains A",
+      "B — Both A and R are true, but R does not explain A",
+      "C — A is true, R is false",
+      "D — A is false, R is true",
+      "E — Both A and R are false",
+    ];
+    return withFeedback(
+      <div className="rounded-2xl border border-border bg-background/60 p-4 space-y-3">
+        <div className="space-y-2 text-sm">
+          <p><span className="font-semibold text-sky-600">Assertion:</span> {seg.assertion}</p>
+          <p><span className="font-semibold text-sky-600">Reason:</span> {seg.reason}</p>
+        </div>
+        <OptionGrid
+          options={opts}
+          answered={answered as string | undefined}
+          correct={seg.answer ? opts.find((o) => o.startsWith(String(seg.answer))) : undefined}
+          onPick={(v) => onAnswer(v, v)}
+        />
+      </div>,
     );
   }
   return null;
 }
+
+function Feedback({
+  correct, explanation, onAction,
+}: { correct: boolean; explanation?: string; onAction: (p: string) => void }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={
+        "rounded-xl border p-3 text-sm animate-in fade-in duration-150 motion-reduce:animate-none " +
+        (correct
+          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+          : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300")
+      }
+    >
+      <div className="flex items-center gap-2 font-semibold">
+        {correct ? <Check className="size-4" /> : <XIcon className="size-4" />}
+        {correct ? "Correct" : "Not quite"}
+      </div>
+      {explanation && (
+        <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/80">{explanation}</p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <MiniChip onClick={() => onAction("Why is that the correct answer? Explain simply.")}>Why?</MiniChip>
+        {!correct && (
+          <MiniChip onClick={() => onAction("Explain why my answer was wrong and what the correct reasoning is.")}>Where did I go wrong?</MiniChip>
+        )}
+        <MiniChip onClick={() => onAction("Give me a similar question at the same difficulty.")}>Similar question</MiniChip>
+        <MiniChip onClick={() => onAction(correct ? "Ask me a harder question on this concept." : "Ask me an easier prerequisite question.")}>
+          {correct ? "Harder" : "Easier"}
+        </MiniChip>
+      </div>
+    </div>
+  );
+}
+
+function MiniChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-background/70 hover:bg-background text-foreground/80 border border-border transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {children}
+    </button>
+  );
+}
+
 
 function QuestionCard({ prompt, children }: { prompt: string; children: React.ReactNode }) {
   return (
@@ -152,14 +272,35 @@ function QuestionCard({ prompt, children }: { prompt: string; children: React.Re
 }
 
 function OptionGrid({
-  options, answered, onPick,
-}: { options: string[]; answered?: string; onPick: (v: string) => void }) {
+  options, answered, correct, onPick,
+}: {
+  options: string[];
+  answered?: string;
+  correct?: string | string[];
+  onPick: (v: string) => void;
+}) {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const correctSet = new Set<string>(
+    Array.isArray(correct) ? correct.map(norm) : correct != null ? [norm(String(correct))] : [],
+  );
   return (
     <ul className="grid gap-2" role="radiogroup">
       {options.map((opt, i) => {
         const letter = String.fromCharCode(65 + i);
         const active = answered === opt;
         const locked = answered != null;
+        const isCorrect = correctSet.has(norm(opt));
+        const showCorrect = locked && correctSet.size > 0 && isCorrect;
+        const showWrong = locked && active && correctSet.size > 0 && !isCorrect;
+        const chip = showCorrect
+          ? "border-emerald-500 bg-emerald-500/10"
+          : showWrong
+          ? "border-amber-500 bg-amber-500/10"
+          : active
+          ? "border-sky-500 bg-sky-500/10 text-foreground"
+          : locked
+          ? "border-border/60 bg-muted/30 text-muted-foreground cursor-not-allowed"
+          : "border-border hover:border-sky-400/60 hover:bg-sky-500/5";
         return (
           <li key={i}>
             <button
@@ -170,24 +311,21 @@ function OptionGrid({
               onClick={() => onPick(opt)}
               className={
                 "w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl border transition duration-150 motion-reduce:transition-none " +
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-                (active
-                  ? "border-sky-500 bg-sky-500/10 text-foreground"
-                  : locked
-                  ? "border-border/60 bg-muted/30 text-muted-foreground cursor-not-allowed"
-                  : "border-border hover:border-sky-400/60 hover:bg-sky-500/5")
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " + chip
               }
             >
               <span
                 className={
                   "size-7 shrink-0 grid place-items-center rounded-lg text-xs font-bold " +
-                  (active ? "bg-sky-500 text-white" : "bg-muted text-muted-foreground")
+                  (showCorrect ? "bg-emerald-500 text-white" : showWrong ? "bg-amber-500 text-white" : active ? "bg-sky-500 text-white" : "bg-muted text-muted-foreground")
                 }
               >
                 {letter}
               </span>
               <span className="text-sm leading-snug flex-1">{opt}</span>
-              {active && <Check className="size-4 text-sky-500" aria-hidden />}
+              {showCorrect && <Check className="size-4 text-emerald-600" aria-hidden />}
+              {showWrong && <XIcon className="size-4 text-amber-600" aria-hidden />}
+              {!locked && active && <Check className="size-4 text-sky-500" aria-hidden />}
             </button>
           </li>
         );
@@ -196,9 +334,12 @@ function OptionGrid({
   );
 }
 
+
 function MultiSelect({
-  options, answered, onSubmit,
-}: { options: string[]; answered?: string[]; onSubmit: (vals: string[]) => void }) {
+  options, answered, correct, onSubmit,
+}: { options: string[]; answered?: string[]; correct?: string[]; onSubmit: (vals: string[]) => void }) {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const correctSet = new Set((correct ?? []).map(norm));
   const [picked, setPicked] = useState<string[]>([]);
   const locked = answered != null;
   const shown = answered ?? picked;
@@ -211,6 +352,9 @@ function MultiSelect({
       <ul className="grid gap-2">
         {options.map((opt, i) => {
           const active = shown.includes(opt);
+          const isCorrect = correctSet.has(norm(opt));
+          const showCorrect = locked && correctSet.size > 0 && isCorrect;
+          const showWrong = locked && active && correctSet.size > 0 && !isCorrect;
           return (
             <li key={i}>
               <button
@@ -222,7 +366,11 @@ function MultiSelect({
                 className={
                   "w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl border transition duration-150 motion-reduce:transition-none " +
                   "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-                  (active
+                  (showCorrect
+                    ? "border-emerald-500 bg-emerald-500/10"
+                    : showWrong
+                    ? "border-amber-500 bg-amber-500/10"
+                    : active
                     ? "border-sky-500 bg-sky-500/10"
                     : locked
                     ? "border-border/60 bg-muted/30 text-muted-foreground"
@@ -232,10 +380,10 @@ function MultiSelect({
                 <span
                   className={
                     "size-5 shrink-0 rounded border grid place-items-center " +
-                    (active ? "bg-sky-500 border-sky-500 text-white" : "border-border")
+                    (showCorrect ? "bg-emerald-500 border-emerald-500 text-white" : showWrong ? "bg-amber-500 border-amber-500 text-white" : active ? "bg-sky-500 border-sky-500 text-white" : "border-border")
                   }
                 >
-                  {active && <Check className="size-3.5" />}
+                  {(active || showCorrect) && <Check className="size-3.5" />}
                 </span>
                 <span className="text-sm leading-snug flex-1">{opt}</span>
               </button>
@@ -258,16 +406,21 @@ function MultiSelect({
 }
 
 function BinaryPicker({
-  answered, onPick, left, right,
+  answered, correct, onPick, left, right,
 }: {
   answered?: string;
+  correct?: string;
   onPick: (v: string) => void;
   left: { label: string; icon: React.ReactNode };
   right: { label: string; icon: React.ReactNode };
 }) {
   const locked = answered != null;
+  const norm = (s?: string) => (s ?? "").toLowerCase().trim();
   const btn = (o: { label: string; icon: React.ReactNode }) => {
     const active = answered === o.label;
+    const isCorrect = norm(correct) === norm(o.label);
+    const showCorrect = locked && correct != null && isCorrect;
+    const showWrong = locked && active && correct != null && !isCorrect;
     return (
       <button
         key={o.label}
@@ -278,7 +431,11 @@ function BinaryPicker({
         className={
           "flex-1 py-3 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2 transition duration-150 motion-reduce:transition-none " +
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-          (active
+          (showCorrect
+            ? "border-emerald-500 bg-emerald-500 text-white"
+            : showWrong
+            ? "border-amber-500 bg-amber-500 text-white"
+            : active
             ? "border-sky-500 bg-sky-500 text-white"
             : locked
             ? "border-border/60 bg-muted/30 text-muted-foreground"
@@ -292,6 +449,176 @@ function BinaryPicker({
   };
   return <div className="flex gap-2">{btn(left)}{btn(right)}</div>;
 }
+
+/* ---------- ordering ---------- */
+
+function Ordering({
+  items, answered, onSubmit,
+}: { items: string[]; answered?: string[]; onSubmit: (vals: string[]) => void }) {
+  const [order, setOrder] = useState<string[]>(items);
+  const locked = answered != null;
+  const shown = answered ?? order;
+  const move = (i: number, dir: -1 | 1) => {
+    if (locked) return;
+    const j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    setOrder((o) => {
+      const n = o.slice();
+      [n[i], n[j]] = [n[j], n[i]];
+      return n;
+    });
+  };
+  return (
+    <div className="space-y-2">
+      <ol className="grid gap-2">
+        {shown.map((it, i) => (
+          <li key={`${it}-${i}`} className="flex items-center gap-2 rounded-xl border border-border bg-background/60 px-3 py-2">
+            <span className="size-6 shrink-0 grid place-items-center rounded-lg bg-muted text-xs font-bold tabular-nums">{i + 1}</span>
+            <span className="text-sm flex-1 leading-snug">{it}</span>
+            {!locked && (
+              <div className="flex gap-1">
+                <button type="button" aria-label={`Move ${it} up`} disabled={i === 0} onClick={() => move(i, -1)} className="size-7 grid place-items-center rounded-lg hover:bg-muted disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <ArrowUp className="size-3.5" />
+                </button>
+                <button type="button" aria-label={`Move ${it} down`} disabled={i === shown.length - 1} onClick={() => move(i, 1)} className="size-7 grid place-items-center rounded-lg hover:bg-muted disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <ArrowDown className="size-3.5" />
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      {!locked && (
+        <button
+          type="button"
+          onClick={() => onSubmit(order)}
+          className="w-full py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Submit order
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------- matching ---------- */
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function Matching({
+  left, right, locked, onSubmit,
+}: {
+  left: string[];
+  right: string[];
+  locked: boolean;
+  onSubmit: (pairs: Record<string, string>) => void;
+}) {
+  const [rightShuffled] = useState(() => shuffle(right));
+  const [pairs, setPairs] = useState<Record<string, string>>({});
+  const [pickedLeft, setPickedLeft] = useState<string | null>(null);
+  const shown = pairs;
+  const usedRight = new Set(Object.values(shown));
+
+  const pickLeft = (l: string) => {
+    if (locked) return;
+    setPickedLeft((prev) => (prev === l ? null : l));
+  };
+  const pickRight = (r: string) => {
+    if (locked || !pickedLeft) return;
+    setPairs((p) => {
+      const next = { ...p };
+      // remove any previous pairing that used this right
+      for (const k of Object.keys(next)) if (next[k] === r) delete next[k];
+      next[pickedLeft] = r;
+      return next;
+    });
+    setPickedLeft(null);
+  };
+  const clear = (l: string) => {
+    if (locked) return;
+    setPairs((p) => {
+      const next = { ...p };
+      delete next[l];
+      return next;
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <ul className="space-y-2">
+          {left.map((l) => {
+            const paired = shown[l];
+            const isPicked = pickedLeft === l;
+            return (
+              <li key={l}>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => (paired ? clear(l) : pickLeft(l))}
+                  aria-pressed={isPicked}
+                  className={
+                    "w-full text-left px-3 py-2 rounded-xl border text-sm transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                    (isPicked
+                      ? "border-sky-500 bg-sky-500/10"
+                      : paired
+                      ? "border-emerald-500/60 bg-emerald-500/5"
+                      : "border-border hover:border-sky-400/60")
+                  }
+                >
+                  <div className="font-medium">{l}</div>
+                  {paired && <div className="text-[11px] text-emerald-600 mt-0.5">↔ {paired}</div>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <ul className="space-y-2">
+          {rightShuffled.map((r) => {
+            const used = usedRight.has(r);
+            return (
+              <li key={r}>
+                <button
+                  type="button"
+                  disabled={locked || used || !pickedLeft}
+                  onClick={() => pickRight(r)}
+                  className={
+                    "w-full text-left px-3 py-2 rounded-xl border text-sm transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                    (used
+                      ? "border-border/60 bg-muted/30 text-muted-foreground"
+                      : pickedLeft
+                      ? "border-sky-400/60 hover:bg-sky-500/10"
+                      : "border-border")
+                  }
+                >
+                  {r}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {!locked && (
+        <button
+          type="button"
+          disabled={Object.keys(pairs).length !== left.length}
+          onClick={() => onSubmit(pairs)}
+          className="w-full py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Submit matches
+        </button>
+      )}
+    </div>
+  );
+}
+
 
 function FillBlank({
   prompt, blanks, answered, onSubmit,
@@ -399,6 +726,7 @@ const POST_LESSON: { label: string; prompt: string; icon: React.ReactNode }[] = 
   { label: "Memory trick",     prompt: "Give me a memory trick or mnemonic for this.",   icon: <Brain className="size-3.5" /> },
   { label: "Harder",           prompt: "Increase the difficulty and continue.",          icon: <ArrowUpRight className="size-3.5" /> },
   { label: "Simplify",         prompt: "Simplify this further for me.",                  icon: <ArrowDownRight className="size-3.5" /> },
+  { label: "Lightning round",  prompt: "Give me a 5-question lightning round on this topic to test my recall — one question at a time.", icon: <Zap className="size-3.5" /> },
 ];
 
 function ActionChips({
