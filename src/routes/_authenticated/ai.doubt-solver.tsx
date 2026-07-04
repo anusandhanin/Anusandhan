@@ -196,20 +196,11 @@ function DoubtSolver() {
                   {m.role === "user" ? (
                     <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
                   ) : (
-                    <MarkdownView text={m.text} />
-                  )}
-                  {m.role === "assistant" && (
-                    <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-1.5">
-                      {QUICK.map((q) => (
-                        <button
-                          key={q.label}
-                          onClick={() => setInput(`${q.label} the previous answer`)}
-                          className="text-[10px] px-2 py-1 rounded-full bg-background hover:bg-background/70 text-muted-foreground font-semibold flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <q.icon className="size-3" /> {q.label}
-                        </button>
-                      ))}
-                    </div>
+                    <InteractiveMessage
+                      id={m.id}
+                      text={m.text}
+                      onAction={(p) => void send(p)}
+                    />
                   )}
                 </div>
               </div>
