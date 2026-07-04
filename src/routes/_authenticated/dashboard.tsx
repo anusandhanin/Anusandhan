@@ -10,7 +10,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import { NovaCompanion } from "@/components/nova/nova-companion";
 import {
-  PageShell, PageHeader, Section, PrimaryActionLink, SecondaryAction,
+  PageShell, PageHeader, Section, PrimaryActionLink,
   Disclosure, ListRow,
 } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
