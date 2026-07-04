@@ -17,6 +17,7 @@ import { PROMPTS } from "@/server/ai/prompts.server";
 import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
+import { buildRamanContext } from "@/server/ai/raman-context.server";
 
 const AI_DEBUG = process.env.NODE_ENV !== "production";
 
@@ -88,10 +89,17 @@ export const Route = createFileRoute("/api/ai/chat")({
             : body.surface === "mentor" ? PROMPTS.mentor
             : PROMPTS.tutor;
 
+          // Phase 15.1 — Raman Context Engine: prepend verified learner context.
+          let systemBase = system;
+          try {
+            const ctx = await buildRamanContext(supabase, userId);
+            if (ctx) systemBase = `${system}\n\n${ctx}`;
+          } catch { /* best-effort; never block chat on context lookup */ }
+
           // Phase 11.1 — Learning Map awareness with evidence.
           // If the last user turn mentions a known concept, pull its explanation
           // so Raman can offer a natural, evidence-based detour without blocking.
-          let systemWithMap = system;
+          let systemWithMap = systemBase;
           try {
             const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
             const q = lastUser.slice(0, 400).toLowerCase();
@@ -114,7 +122,7 @@ export const Route = createFileRoute("/api/ai/chat")({
                   const reasons = (e.evidence ?? []).slice(0, 3).map((x) => `• ${x.label}`).join("\n");
                   const weak = (e.weak_prereqs ?? []).slice(0, 3)
                     .map((p) => `${p.title} (${Math.round(Number(p.mastery) * 100)}%)`).join(", ");
-                  systemWithMap = `${system}
+                  systemWithMap = `${systemBase}
 
 LEARNING-MAP CONTEXT (do not mention this label to the learner):
 The learner asked about "${hit.title}". Evidence from their history:
