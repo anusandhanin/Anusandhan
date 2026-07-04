@@ -1176,7 +1176,7 @@ function NovaTutor() {
             </div>
           )}
 
-          <header className="px-3 sm:px-6 py-3 border-b border-border flex items-center gap-2 sm:gap-3">
+          <header className="px-3 sm:px-6 py-3 border-b border-border/60 flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileSidebarOpen(true)}
               className="lg:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
@@ -1191,36 +1191,33 @@ function NovaTutor() {
             >
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
             </button>
-            <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-sm shrink-0">
-              <Sparkles className="size-4" />
+            <div className="size-8 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 grid place-items-center shrink-0">
+              <Bot className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-heading font-bold text-sm sm:text-base truncate">Raman</h1>
-              <p className="text-[11px] text-muted-foreground truncate">
-                Your AI tutor — patient, curious, always ready
-              </p>
+              <h1 className="font-heading font-semibold text-sm sm:text-base truncate">
+                {sessions.find((s) => s.id === activeId)?.title ?? "Raman"}
+              </h1>
             </div>
 
-            {/* Model selector placeholder */}
             <button
-              disabled
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-border bg-surface text-muted-foreground cursor-not-allowed"
-              title="Model selection coming soon"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground"
+              aria-label="Search conversations"
+              title="Search"
             >
-              <Bot className="size-3.5" /> Raman v1
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-muted">SOON</span>
-              <ChevronsUpDown className="size-3" />
+              <Search className="size-4" />
             </button>
-
             <button
               onClick={toggleTheme}
-              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
-              aria-label="Toggle theme"
+              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground"
+              aria-label="More"
               title={theme === "dark" ? "Light mode" : "Dark mode"}
             >
-              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              <MoreHorizontal className="size-4" />
             </button>
           </header>
+
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
