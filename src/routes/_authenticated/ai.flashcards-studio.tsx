@@ -18,6 +18,17 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { RamanCardActions } from "@/components/ai/flashcards/raman-card-actions";
 import { SourceBadge } from "@/components/ai/flashcards/source-badge";
 import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
+import { MarkdownView } from "@/components/ai/markdown-view";
+
+// Adaptive font-size for flashcard content: long answers shrink and left-align
+// so text stays inside the card without breaking the layout.
+function cardTypography(text: string): { size: string; align: string } {
+  const len = (text ?? "").length;
+  if (len > 400) return { size: "text-base sm:text-lg", align: "text-left" };
+  if (len > 200) return { size: "text-lg sm:text-xl", align: "text-left" };
+  if (len > 100) return { size: "text-xl sm:text-2xl", align: "text-center" };
+  return { size: "text-2xl sm:text-3xl", align: "text-center" };
+}
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
