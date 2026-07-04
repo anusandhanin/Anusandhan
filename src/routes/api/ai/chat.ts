@@ -19,6 +19,7 @@ import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 import { buildRamanContext } from "@/server/ai/raman-context.server";
 import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
+import { buildSelfReview } from "@/server/ai/raman-self-review.server";
 
 const AI_DEBUG = process.env.NODE_ENV !== "production";
 
