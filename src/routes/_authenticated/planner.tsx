@@ -168,14 +168,6 @@ function PlannerBrain() {
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] uppercase tracking-[0.14em] text-sky-700 dark:text-sky-400 font-semibold">Raman recommends</p>
                 <p className="text-[15px] mt-1 text-foreground leading-relaxed">{primaryRec}</p>
-                {focus?.href && (
-                  <HrefLink
-                    to={focus.href}
-                    className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sky-600 hover:underline"
-                  >
-                    Start now <ArrowRight className="size-3.5" />
-                  </HrefLink>
-                )}
               </div>
             </div>
           </Section>
