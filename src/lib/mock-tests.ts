@@ -280,7 +280,7 @@ function buildPlaceholderQuestion(
     case "true_false":
       return { ...base, prompt: `Q${n}. True or False — the principle in ${subj} applies universally.`, options: ["True", "False"], answer: "False" };
     case "fill_blank":
-      return { ...base, prompt: `Q${n}. The fundamental unit of ${subj} is _____.`, answer: "the placeholder unit" };
+      return { ...base, prompt: `Q${n}. The fundamental unit of ${subj} is _____.`, answer: "the fundamental unit" };
     case "assertion_reason":
       return {
         ...base,
