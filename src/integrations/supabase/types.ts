@@ -2155,6 +2155,65 @@ export type Database = {
           },
         ]
       }
+      raman_analytics_events: {
+        Row: {
+          chapter: string | null
+          concept: string | null
+          conversation_id: string | null
+          created_at: string
+          event_type: string
+          exam: string | null
+          id: string
+          quality_score: number | null
+          related_event_id: string | null
+          self_review: Json
+          signals: Json
+          subject: string | null
+          surface: string | null
+          user_id: string
+        }
+        Insert: {
+          chapter?: string | null
+          concept?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          event_type: string
+          exam?: string | null
+          id?: string
+          quality_score?: number | null
+          related_event_id?: string | null
+          self_review?: Json
+          signals?: Json
+          subject?: string | null
+          surface?: string | null
+          user_id: string
+        }
+        Update: {
+          chapter?: string | null
+          concept?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          event_type?: string
+          exam?: string | null
+          id?: string
+          quality_score?: number | null
+          related_event_id?: string | null
+          self_review?: Json
+          signals?: Json
+          subject?: string | null
+          surface?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raman_analytics_events_related_event_id_fkey"
+            columns: ["related_event_id"]
+            isOneToOne: false
+            referencedRelation: "raman_analytics_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       smart_flashcard_reviews: {
         Row: {
           due_at: string

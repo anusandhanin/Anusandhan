@@ -19,6 +19,7 @@ import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 import { buildRamanContext } from "@/server/ai/raman-context.server";
 import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
+import { buildSelfReview } from "@/server/ai/raman-self-review.server";
 
 const AI_DEBUG = process.env.NODE_ENV !== "production";
 
@@ -44,6 +45,10 @@ const BodySchema = z.object({
   messages: z.array(MessageSchema).min(1).max(40),
   surface: z.enum(["tutor", "doubt", "mentor", "homework"]).default("tutor"),
   mode: z.string().max(40).optional(),
+  conversationId: z.string().max(80).optional(),
+  subject: z.string().max(80).optional(),
+  chapter: z.string().max(120).optional(),
+  concept: z.string().max(120).optional(),
 });
 
 async function authenticate(request: Request) {
@@ -151,12 +156,33 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
           const encoder = new TextEncoder();
           const stream = new ReadableStream({
             async start(controller) {
+              let fullResponse = "";
               try {
                 for await (const chunk of provider.stream({ messages, system: systemWithMap })) {
+                  fullResponse += chunk;
                   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
                 }
 
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
+
+                // Phase 15.3 — Fire-and-forget analytics + silent self-review.
+                try {
+                  const { review, signals, quality_score } = buildSelfReview(body.messages, fullResponse);
+                  void supabase.from("raman_analytics_events").insert({
+                    user_id: userId,
+                    conversation_id: body.conversationId ?? null,
+                    surface: body.surface,
+                    event_type: "raman_response",
+                    subject: body.subject ?? null,
+                    chapter: body.chapter ?? null,
+                    concept: body.concept ?? null,
+                    quality_score,
+                    self_review: review,
+                    signals,
+                  }).then(({ error }) => {
+                    if (error) safeLog("analytics", { error: error.message });
+                  });
+                } catch (e) { safeLog("analytics", { error: String(e) }); }
               } catch (err) {
                 const safe = err instanceof AIError
                   ? {
