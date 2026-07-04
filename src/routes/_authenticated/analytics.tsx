@@ -645,7 +645,6 @@ function InsightCard({ icon: Icon, title, value, tone }: { icon: any; title: str
   };
   return (
     <div className={`bg-gradient-to-br ${styles[tone]} border rounded-2xl p-4 relative`}>
-      <div className="absolute top-2 right-2 text-[8px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">AI</div>
       <Icon className="size-5 mb-2" />
       <div className="text-[11px] uppercase tracking-wider font-semibold opacity-80">{title}</div>
       <div className="text-base font-bold mt-1 text-foreground">{value}</div>
