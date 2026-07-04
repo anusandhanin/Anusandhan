@@ -89,6 +89,13 @@ export const Route = createFileRoute("/api/ai/chat")({
             : body.surface === "mentor" ? PROMPTS.mentor
             : PROMPTS.tutor;
 
+          // Phase 15.1 — Raman Context Engine: prepend verified learner context.
+          let systemBase = system;
+          try {
+            const ctx = await buildRamanContext(supabase, userId);
+            if (ctx) systemBase = `${system}\n\n${ctx}`;
+          } catch { /* best-effort; never block chat on context lookup */ }
+
           // Phase 11.1 — Learning Map awareness with evidence.
           // If the last user turn mentions a known concept, pull its explanation
           // so Raman can offer a natural, evidence-based detour without blocking.
