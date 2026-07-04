@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Wand2, Sparkles, Search, Pin, PinOff, Trash2, FolderPlus, Folder, Plus,
   BarChart3, ListChecks, PlayCircle, Clock, Grid3x3, List as ListIcon,
-  ArrowLeft, ChevronRight, Star, Timer,
+  ArrowLeft, ChevronRight, Star, Timer, Loader2,
   TrendingUp, Layers,
 } from "lucide-react";
 import { toast } from "sonner";
