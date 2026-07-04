@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
 import {
-  PageHeader, Section, Disclosure, ListRow, PrimaryAction,
+  PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, EmptyState as PrimEmptyState,
 } from "@/components/ui/page-primitives";
 import { exportNotesToPDF } from "@/lib/pdf-export";
 import {
@@ -499,16 +499,9 @@ function AINotesPage() {
 
   return (
     <AppShell>
-      <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <Sparkles className="size-4 text-brand" />
-        <span className="font-semibold text-foreground">AI Notes Generator</span>
-        <span>•</span>
-        <span>Premium study workspace</span>
-      </div>
-
-      <div className="grid lg:grid-cols-[280px_1fr] gap-4 print:block">
-        {/* Sidebar */}
-        <aside className={`bg-card border border-border rounded-2xl p-3 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] flex flex-col ${sidebarOpen ? "" : "hidden lg:flex"} print:hidden`}>
+      <div className="print:block">
+        {/* Sidebar (drawer only) */}
+        <aside className={`fixed inset-y-0 left-0 z-40 w-[300px] bg-card border-r border-border p-3 flex flex-col overflow-y-auto ${sidebarOpen ? "" : "hidden"} print:hidden`}>
           <div className="flex items-center gap-2 mb-2">
             <button onClick={createFolder} className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-muted hover:bg-muted/80">
               <FolderPlus className="size-3.5" /> New folder
@@ -625,24 +618,26 @@ function AINotesPage() {
 
 
         {/* Main */}
-        <section className="min-w-0">
-          <button onClick={() => setSidebarOpen((s) => !s)} className="lg:hidden mb-3 flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-sm font-semibold">
-            <Menu className="size-4" /> Notes library
-          </button>
-
+        <PageShell>
           {!activeNoteId ? (
-            <div className="space-y-10">
+            <>
               <PageHeader
                 eyebrow="AI Notes"
-                title="Generate study-ready notes"
-                subtitle="Type a topic or upload material — Raman drafts structured notes in seconds."
+                title="Your study workspace"
+                subtitle="Read and revise your notes. Generate new ones when you need them."
+                actions={
+                  <button
+                    onClick={() => setSidebarOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
+                  >
+                    <Menu className="size-3.5" /> Folders
+                  </button>
+                }
               />
 
+              {/* 1. Continue Learning */}
               {notes.length > 0 && (
-                <Section
-                  title="Continue where you left off"
-                  action={<span className="text-xs">{notes.length} total</span>}
-                >
+                <Section title="Continue learning">
                   <ul className="divide-y divide-border/60">
                     {notes
                       .slice()
@@ -650,14 +645,13 @@ function AINotesPage() {
                       .slice(0, 3)
                       .map((n) => {
                         const when = new Date(n.last_opened_at ?? n.updated_at ?? Date.now());
-                        const rel = relativeDate(when);
                         return (
                           <li key={n.id}>
                             <ListRow
-                              onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
+                              onClick={() => setActiveNoteId(n.id)}
                               icon={<FileText className="size-4" />}
                               title={n.title}
-                              meta={`${n.reading_time_minutes ?? "—"} min · ${rel}`}
+                              meta={`${n.subject ?? "General"} · ${relativeDate(when)}${n.reading_time_minutes ? ` · ${n.reading_time_minutes} min read` : ""}`}
                             />
                           </li>
                         );
@@ -666,37 +660,74 @@ function AINotesPage() {
                 </Section>
               )}
 
-              <GeneratorPanel
-                topic={topic} setTopic={setTopic}
-                format={format} setFormat={setFormat}
-                uploads={uploads} setUploads={setUploads}
-                handleFiles={handleFiles} removeUpload={removeUpload}
-                generating={generating} onGenerate={generate}
-              />
-
-              {notes.length === 0 && (
-                <EmptyState
-                  icon="📝"
-                  title="No notes yet"
-                  subtitle="Generate your first note and it will appear here."
-                />
-              )}
-
-              <Disclosure label="More" hint="Recommendations, formats, folders">
-                <div className="space-y-6 pt-2">
-                  <RamanRecommends
-                    items={[
-                      { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
-                      { key: "flash", icon: "🗂", label: "Generate flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
-                      { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize the topic", to: "/ai/mind-maps" },
-                    ]}
+              {/* 2. Notes Library — compact rows */}
+              <Section
+                title="Notes library"
+                action={<span className="text-xs">{filteredNotes.length} of {notes.length}</span>}
+              >
+                <div className="relative mb-3">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search notes…"
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-transparent border border-border/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </div>
-              </Disclosure>
-            </div>
-          ) : (
+                {filteredNotes.length === 0 ? (
+                  <EmptyState
+                    icon="📝"
+                    title={notes.length === 0 ? "No notes yet" : "No notes match your search"}
+                    subtitle={notes.length === 0 ? "Generate your first note below." : "Try a different keyword."}
+                  />
+                ) : (
+                  <ul className="divide-y divide-border/60">
+                    {filteredNotes.slice(0, 12).map((n) => {
+                      const when = new Date(n.updated_at ?? Date.now());
+                      return (
+                        <li key={n.id}>
+                          <ListRow
+                            onClick={() => setActiveNoteId(n.id)}
+                            icon={
+                              n.pinned ? <Pin className="size-4 text-brand" /> :
+                              n.favorited ? <Star className="size-4 text-amber-500 fill-amber-500" /> :
+                              <FileText className="size-4" />
+                            }
+                            title={n.title}
+                            meta={`${n.subject ?? "General"} · ${relativeDate(when)}${n.reading_time_minutes ? ` · ${n.reading_time_minutes} min` : ""}`}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Section>
 
-            <article className="bg-card border border-border rounded-2xl overflow-hidden" data-print-document>
+              {/* 3. Generate Notes — compact entry point */}
+              <Section title="Generate notes">
+                <GeneratorPanel
+                  topic={topic} setTopic={setTopic}
+                  format={format} setFormat={setFormat}
+                  uploads={uploads} setUploads={setUploads}
+                  handleFiles={handleFiles} removeUpload={removeUpload}
+                  generating={generating} onGenerate={generate}
+                />
+              </Section>
+
+              {/* 5. Raman recommends — single */}
+              {notes.length > 0 && (
+                <Section title="Raman recommends">
+                  <RamanRecommends
+                    items={[
+                      { key: "quiz", icon: "🧠", label: "Quiz yourself on your last note", sub: "Test what you just learned", to: "/ai/quiz-studio" },
+                    ]}
+                  />
+                </Section>
+              )}
+            </>
+          ) : (
+            <>
+            <article className="bg-card border border-border/60 rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">
                   <div className="flex items-center gap-3">
@@ -713,48 +744,37 @@ function AINotesPage() {
                 </div>
                 <h1 className="mt-6 font-heading text-2xl font-bold text-slate-950">{title}</h1>
               </div>
-              <header className="p-4 sm:p-5 border-b border-border grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 print:hidden">
-                <div className="min-w-0">
+              <header className="px-2 sm:px-4 py-3 border-b border-border/60 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 print:hidden">
+                <button
+                  onClick={() => setActiveNoteId(null)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label="Back to notes"
+                >
+                  <ChevronRight className="size-4 rotate-180" />
+                  <span className="hidden sm:inline">Back</span>
+                </button>
+                <div className="min-w-0 text-center sm:text-left">
                   {editingTitle ? (
                     <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => setEditingTitle(false)}
                       onKeyDown={(e) => e.key === "Enter" && setEditingTitle(false)}
-                      className="w-full text-lg sm:text-xl font-bold bg-transparent border-b border-brand focus:outline-none" />
+                      className="w-full text-base sm:text-lg font-semibold bg-transparent border-b border-brand focus:outline-none" />
                   ) : (
-                    <button onClick={() => setEditingTitle(true)} className="flex items-start gap-2 group text-left w-full min-w-0">
-                      <h1 className="font-heading text-base sm:text-xl font-bold break-words leading-snug min-w-0 flex-1">{title}</h1>
-                      <Pencil className="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 shrink-0 mt-1" />
+                    <button onClick={() => setEditingTitle(true)} className="text-left w-full min-w-0 group">
+                      <h1 className="font-heading text-base sm:text-lg font-semibold truncate">{title}</h1>
                     </button>
                   )}
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-1">
-                    <span className="capitalize">{FORMATS.find((f) => f.id === format)?.label}</span>
-                    <span>•</span>
+                  <div className="text-[11px] text-muted-foreground truncate">
                     <AutoSaveBadge state={autoSaveState} />
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Link
-                    to="/ai/quiz-generator"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-foreground hover:bg-muted min-h-11"
-                    title="Generate a quiz from this note"
-                  >
-                    <Sparkles className="size-4" /> Quiz
-                  </Link>
-                  <Link
-                    to="/ai/flashcards-studio"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-foreground hover:bg-muted min-h-11"
-                    title="Generate flashcards from this note"
-                  >
-                    <BookOpen className="size-4" /> Cards
-                  </Link>
+                <div className="flex items-center gap-1 shrink-0">
                   <button
-                    onClick={downloadPDF}
-                    disabled={exportingPDF}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand text-brand-foreground text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 disabled:opacity-60 min-h-11"
+                    onClick={() => setSidebarOpen(true)}
+                    className="inline-flex items-center justify-center size-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label="Search notes"
+                    title="Search"
                   >
-                    {exportingPDF ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
-                    <span className="hidden sm:inline">Download PDF</span>
-                    <span className="sm:hidden">PDF</span>
-
+                    <Search className="size-4" />
                   </button>
                   <NoteOverflowMenu
                     pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
@@ -763,10 +783,14 @@ function AINotesPage() {
                     onMarkdown={downloadMarkdown}
                     onPrint={printNotes}
                     onRegenerate={regenerate}
+                    onDownloadPDF={downloadPDF}
+                    onDelete={() => activeNoteId && deleteNote(activeNoteId)}
                     regenerating={generating}
+                    exportingPDF={exportingPDF}
                   />
                 </div>
               </header>
+
 
               <div className="p-4 sm:p-6 lg:p-8 print:p-0 bg-gradient-to-b from-muted/30 to-transparent">
                 {generating ? (
@@ -810,8 +834,17 @@ function AINotesPage() {
                 )}
               </div>
             </article>
+            {/* Floating: Ask Raman about this note */}
+            <Link
+              to="/ai/nova"
+              className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-sky-500 text-white text-sm font-semibold shadow-lg hover:bg-sky-600 print:hidden"
+            >
+              <Sparkles className="size-4" /> Ask Raman about this note
+            </Link>
+            </>
+
           )}
-        </section>
+        </PageShell>
       </div>
 
       <Dialog
@@ -900,9 +933,12 @@ function NoteOverflowMenu(props: {
   onMarkdown: () => void;
   onPrint: () => void;
   onRegenerate: () => void;
+  onDownloadPDF?: () => void;
+  onDelete?: () => void;
   regenerating?: boolean;
+  exportingPDF?: boolean;
 }) {
-  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, regenerating } = props;
+  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, onDownloadPDF, onDelete, regenerating, exportingPDF } = props;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -913,13 +949,16 @@ function NoteOverflowMenu(props: {
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
-  const items: { icon: any; label: string; onClick: () => void; loading?: boolean }[] = [
+  const items: { icon: any; label: string; onClick: () => void; loading?: boolean; danger?: boolean }[] = [
     { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
+    ...(onDownloadPDF ? [{ icon: FileDown, label: "Export as PDF", onClick: onDownloadPDF, loading: exportingPDF }] : []),
+    { icon: Download, label: "Export as Markdown", onClick: onMarkdown },
     { icon: Copy, label: "Copy text", onClick: onCopy },
-    { icon: Download, label: "Download Markdown (.md)", onClick: onMarkdown },
     { icon: Printer, label: "Print", onClick: onPrint },
     { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
+    ...(onDelete ? [{ icon: Trash2, label: "Delete", onClick: onDelete, danger: true }] : []),
   ];
+
   return (
     <div ref={ref} className="relative">
       <button
