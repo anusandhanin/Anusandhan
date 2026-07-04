@@ -98,17 +98,153 @@ export function parseRamanContent(text: string): InteractiveSegment[] {
   while (i < lines.length) {
     const ln = lines[i];
 
-    // Fenced code block — never parse inside.
-    if (/^\s*```/.test(ln)) {
-      buf.push(ln);
-      i++;
-      while (i < lines.length) {
-        buf.push(lines[i]);
-        if (/^\s*```/.test(lines[i])) { i++; break; }
-        i++;
+    // Fenced code block — intercept ```mermaid for diagram rendering.
+    const fence = ln.match(/^\s*```(\w+)?\s*$/);
+    if (fence) {
+      const lang = (fence[1] || "").toLowerCase();
+      const code: string[] = [];
+      let k = i + 1;
+      while (k < lines.length && !/^\s*```/.test(lines[k])) {
+        code.push(lines[k]);
+        k++;
       }
+      if (lang === "mermaid" && code.length) {
+        flush();
+        out.push({ type: "mermaid", code: code.join("\n") });
+        i = k + 1;
+        continue;
+      }
+      // Passthrough as markdown code block.
+      buf.push(ln);
+      for (const c of code) buf.push(c);
+      if (k < lines.length) buf.push(lines[k]);
+      i = k + 1;
       continue;
     }
+
+    // Display-math block ($$ ... $$) → Formula spotlight card.
+    if (/^\s*\$\$\s*$/.test(ln)) {
+      const math: string[] = [];
+      let k = i + 1;
+      while (k < lines.length && !/^\s*\$\$\s*$/.test(lines[k])) {
+        math.push(lines[k]);
+        k++;
+      }
+      if (math.length) {
+        flush();
+        // Look back at the last buf line for a "Formula:" label.
+        let label: string | undefined;
+        const prev = out.length ? out[out.length - 1] : null;
+        if (prev && prev.type === "markdown") {
+          const m = prev.text.trim().match(/(?:^|\n)\s*(?:\*+\s*)?formula\s*(?:\(([^)]+)\))?\s*[:\-]\s*$/i);
+          if (m) {
+            label = m[1] || "Formula";
+            prev.text = prev.text.replace(m[0], "").trimEnd();
+            if (!prev.text.trim()) out.pop();
+          }
+        }
+        out.push({ type: "formula", latex: math.join("\n").trim(), label });
+        i = k + 1;
+        continue;
+      }
+    }
+
+    // Labeled section headings that map to visual cards / progressive disclosure.
+    // Match "**Definition:** term — body", "Timeline:", "Steps:", "Memory trick:",
+    // "Example:", "Common mistake:", "Deeper:", "Practice question:", "Visual:".
+    const labelM = ln.match(/^\s*(?:\*+\s*)?(definition|timeline|steps?|procedure|memory trick|mnemonic|example|common mistake|mistake|deeper|deep dive|practice(?: question)?|visual|note)\s*[:\-]\s*(.*)$/i);
+    if (labelM) {
+      const rawLabel = labelM[1].toLowerCase();
+      const rest = labelM[2].trim();
+      // Collect following block: consecutive non-empty lines + optional list.
+      let k = i + 1;
+      const body: string[] = [];
+      // Allow one blank then a list.
+      while (k < lines.length) {
+        const t = lines[k];
+        if (!t.trim()) {
+          // Peek: if next line is a list or continuation, keep going.
+          const nxt = lines[k + 1] ?? "";
+          if (/^\s*(?:[-*]\s+|\d+[.)]\s+)/.test(nxt)) { k++; continue; }
+          break;
+        }
+        // Stop at a new labeled section or heading.
+        if (labelM && /^\s*(?:\*+\s*)?(definition|timeline|steps?|procedure|memory trick|mnemonic|example|common mistake|mistake|deeper|deep dive|practice(?: question)?|visual|note)\s*[:\-]/i.test(t)) break;
+        if (/^#{1,6}\s/.test(t)) break;
+        body.push(t);
+        k++;
+      }
+      const fullBody = (rest ? rest + (body.length ? "\n" : "") : "") + body.join("\n");
+      const listItems = body
+        .map((l) => l.match(/^\s*(?:[-*]\s+|\d+[.)]\s+)(.+)$/))
+        .filter((m): m is RegExpMatchArray => !!m)
+        .map((m) => m[1].trim());
+
+      if (rawLabel === "definition") {
+        const dashIdx = rest.search(/\s[—–-]\s/);
+        const term = dashIdx > 0 ? rest.slice(0, dashIdx).trim() : rest.replace(/[.:]\s*$/, "").trim();
+        const bodyText = dashIdx > 0 ? rest.slice(dashIdx + 3).trim() : body.join("\n").trim();
+        if (term) {
+          flush();
+          out.push({ type: "definition", term, body: bodyText });
+          i = k;
+          continue;
+        }
+      }
+      if (rawLabel === "timeline" && listItems.length >= 2) {
+        const items = listItems
+          .map((s) => {
+            const m = s.match(/^([\d/–\-]+(?:\s*(?:BCE?|CE|AD|BC))?|\d{3,4}(?:\s*[–-]\s*\d{2,4})?|[A-Z][a-z]+\s+\d{3,4})\s*[—–:\-]\s*(.+)$/);
+            if (m) return { when: m[1].trim(), text: m[2].trim() };
+            const m2 = s.match(/^(\S+)\s+(.+)$/);
+            return m2 ? { when: m2[1], text: m2[2] } : { when: "•", text: s };
+          });
+        flush();
+        out.push({ type: "timeline", title: rest || undefined, items });
+        i = k;
+        continue;
+      }
+      if ((rawLabel === "steps" || rawLabel === "step" || rawLabel === "procedure") && listItems.length >= 2) {
+        flush();
+        out.push({ type: "steps", title: rest || undefined, items: listItems });
+        i = k;
+        continue;
+      }
+      if (rawLabel === "memory trick" || rawLabel === "mnemonic") {
+        flush();
+        out.push({ type: "memory", text: fullBody });
+        i = k;
+        continue;
+      }
+      if (rawLabel === "visual") {
+        flush();
+        out.push({ type: "image_ref", subject: rest || "this concept" });
+        i = k;
+        continue;
+      }
+      // Progressive disclosure for the rest.
+      if (["example", "common mistake", "mistake", "deeper", "deep dive", "practice", "practice question", "note"].includes(rawLabel)) {
+        if (fullBody.trim().length > 20) {
+          flush();
+          out.push({ type: "disclosure", label: rawLabel === "mistake" ? "common mistake" : rawLabel, body: fullBody });
+          i = k;
+          continue;
+        }
+      }
+    }
+
+    // Inline image reference: "See the diagram of X", "Refer to a figure showing Y".
+    const imgM = ln.match(/(?:see|refer to|imagine|picture|visualize)\s+(?:the\s+)?(?:a\s+|an\s+)?(diagram|graph|figure|chart|circuit|geometry figure|illustration|image)\s+(?:of|showing|depicting|for)\s+([^.!?]+)[.!?]?/i);
+    if (imgM) {
+      flush();
+      buf.push(ln); // keep prose intact
+      out.push({ type: "image_ref", subject: imgM[2].trim() });
+      i++;
+      flush();
+      continue;
+    }
+
+
 
     // Assertion–Reason: block starting with "Assertion:" then "Reason:" + options.
     const arA = ln.match(/^\s*(?:\*+\s*)?assertion\s*[:\-]\s*(.+)$/i);
