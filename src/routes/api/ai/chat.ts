@@ -99,7 +99,7 @@ export const Route = createFileRoute("/api/ai/chat")({
           // Phase 11.1 — Learning Map awareness with evidence.
           // If the last user turn mentions a known concept, pull its explanation
           // so Raman can offer a natural, evidence-based detour without blocking.
-          let systemWithMap = system;
+          let systemWithMap = systemBase;
           try {
             const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
             const q = lastUser.slice(0, 400).toLowerCase();
