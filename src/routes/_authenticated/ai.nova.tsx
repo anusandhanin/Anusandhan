@@ -1682,11 +1682,13 @@ function MessageRow({
   copied,
   onCopy,
   onRegenerate,
+  onAction,
 }: {
   m: Msg;
   copied: boolean;
   onCopy: () => void;
   onRegenerate: () => void;
+  onAction?: (prompt: string) => void;
 }) {
   const isUser = m.role === "user";
 
@@ -1718,7 +1720,7 @@ function MessageRow({
   return (
     <div className="animate-in fade-in duration-300">
       <article className="prose prose-neutral dark:prose-invert max-w-none text-[15.5px] leading-[1.75]">
-        <MarkdownView text={m.content} />
+        <InteractiveMessage id={m.id} text={m.content} onAction={onAction} />
       </article>
       <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
         <MessageActionBtn
