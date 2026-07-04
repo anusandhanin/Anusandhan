@@ -582,12 +582,11 @@ function ChartCard({ title, children, className = "" }: { title: string; childre
   );
 }
 
-function Stat({ icon: Icon, label, value, accent = "", small = false, placeholder = false }: { icon: any; label: string; value: any; accent?: string; small?: boolean; placeholder?: boolean }) {
+function Stat({ icon: Icon, label, value, accent = "", small = false }: { icon: any; label: string; value: any; accent?: string; small?: boolean }) {
   return (
     <div className="bg-card border border-border rounded-2xl p-3">
       <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
         <Icon className="size-3.5" /> {label}
-        {placeholder && <span className="ml-auto text-[8px] px-1 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">AI</span>}
       </div>
       <div className={`${small ? "text-sm" : "text-xl"} font-bold ${accent}`}>{value}</div>
     </div>
