@@ -79,14 +79,12 @@ function MistakeBookPage() {
 
   return (
     <AppShell>
-      <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-6">
-        <header className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            <Sparkles className="size-3.5" /> Intelligence Suite
-          </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold">AI Mistake Book</h1>
-          <p className="text-muted-foreground max-w-2xl">Every wrong answer is captured with the correct one, grouped by subject and concept, and scheduled for spaced review by Raman.</p>
-        </header>
+      <PageShell>
+        <PageHeader
+          eyebrow="Intelligence Suite"
+          title="AI Mistake Book"
+          subtitle="Every wrong answer is captured with the correct one, grouped by subject and concept, and scheduled for spaced review by Raman."
+        />
 
         <div className="grid grid-cols-3 gap-3">
           <StatCard label="Total mistakes" value={stats.total} />
@@ -94,26 +92,28 @@ function MistakeBookPage() {
           <StatCard label="Resolved" value={stats.resolved} />
         </div>
 
-        <Card className="p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground"><Filter className="size-4" /> Filter</div>
-          <Select value={scope} onValueChange={(v: any) => setScope(v)}>
-            <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="due">Due now</SelectItem>
-              <SelectItem value="open">Unresolved</SelectItem>
-              <SelectItem value="resolved">Resolved</SelectItem>
-              <SelectItem value="all">All</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={subject} onValueChange={setSubject}>
-            <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="All subjects" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All subjects</SelectItem>
-              {subjects.map((s) => (<SelectItem key={s} value={s}>{s}</SelectItem>))}
-            </SelectContent>
-          </Select>
-          <Input placeholder="Search questions…" value={q} onChange={(e) => setQ(e.target.value)} className="flex-1" />
-        </Card>
+        <Section title="Filters">
+          <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground"><Filter className="size-4" /> Filter</div>
+            <Select value={scope} onValueChange={(v: any) => setScope(v)}>
+              <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="due">Due now</SelectItem>
+                <SelectItem value="open">Unresolved</SelectItem>
+                <SelectItem value="resolved">Resolved</SelectItem>
+                <SelectItem value="all">All</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={subject} onValueChange={setSubject}>
+              <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="All subjects" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All subjects</SelectItem>
+                {subjects.map((s) => (<SelectItem key={s} value={s}>{s}</SelectItem>))}
+              </SelectContent>
+            </Select>
+            <Input placeholder="Search questions…" value={q} onChange={(e) => setQ(e.target.value)} className="flex-1" />
+          </div>
+        </Section>
 
         {isLoading ? (
           <LoadingState label="Loading your mistakes…" />
@@ -125,16 +125,18 @@ function MistakeBookPage() {
             action={<Link to="/quizzes"><Button>Browse quizzes</Button></Link>}
           />
         ) : (
-          <div className="space-y-3">
-            {filtered.map((m) => (
-              <MistakeRow key={m.id} m={m}
-                onResolve={(resolved) => resolveMut.mutate({ id: m.id, resolved })}
-                onDelete={() => deleteMut.mutate(m.id)}
-              />
-            ))}
-          </div>
+          <Section title={`${filtered.length} ${filtered.length === 1 ? "mistake" : "mistakes"}`}>
+            <div className="space-y-3">
+              {filtered.map((m) => (
+                <MistakeRow key={m.id} m={m}
+                  onResolve={(resolved) => resolveMut.mutate({ id: m.id, resolved })}
+                  onDelete={() => deleteMut.mutate(m.id)}
+                />
+              ))}
+            </div>
+          </Section>
         )}
-      </div>
+      </PageShell>
     </AppShell>
   );
 }
