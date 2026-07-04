@@ -1221,20 +1221,17 @@ function NovaTutor() {
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 lg:pt-3 lg:pb-4 animate-in fade-in duration-500">
-                {/* Compact hero (~40% shorter) */}
-                <div className="flex items-center gap-3 mb-5 lg:mb-3">
-                  <div className="size-11 lg:size-10 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
-                    <span className="text-lg">🤖</span>
+              <div className="reading-column px-4 sm:px-6 pt-10 pb-8 animate-in fade-in duration-500 stack">
+                <div className="stack">
+                  <div className="size-12 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 grid place-items-center">
+                    <Bot className="size-5" />
                   </div>
-                  <div className="min-w-0">
-                    <h2 className="font-heading text-lg sm:text-xl lg:text-lg font-bold leading-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                      Raman — Your AI Learning Companion
-                    </h2>
-                    <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug">
-                      Ask questions, upload PDFs, create notes, quizzes, flashcards, mind maps and more.
-                    </p>
-                  </div>
+                  <h2 className="font-heading text-2xl sm:text-3xl font-semibold leading-tight text-balance">
+                    What would you like to learn today?
+                  </h2>
+                  <p className="text-base text-muted-foreground leading-relaxed text-pretty">
+                    Ask a question, share a PDF, or pick a starting point below.
+                  </p>
                 </div>
 
                 {/* Continue Learning */}
@@ -1243,62 +1240,45 @@ function NovaTutor() {
                   onOpenChat={(id) => setActiveId(id)}
                 />
 
-                {/* Capability cards */}
-                <div className="flex items-center justify-between mb-2 mt-5 lg:mt-3">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Capabilities</span>
-                </div>
-                <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5 lg:gap-2">
-                  {SUGGESTED.map((p) => (
+                {/* Three quiet starters */}
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {SUGGESTED.slice(0, 3).map((p) => (
                     <button
                       key={p.title}
                       onClick={() => {
                         setDraft(p.prompt);
                         textareaRef.current?.focus();
                       }}
-                      className={`group relative overflow-hidden text-left min-h-[64px] lg:min-h-[56px] px-3 py-2.5 sm:px-3.5 sm:py-3 lg:py-2 rounded-2xl border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md shadow-sm ${p.ring} hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 transition-all duration-200`}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-border/60 bg-transparent text-sm text-foreground/90 hover:border-border hover:bg-muted/60 transition-colors"
                     >
-                      <span className={`absolute left-0 top-0 h-full w-0.5 ${p.dot} opacity-70`} />
-                      <div className="flex items-start gap-2.5">
-                        <span className="text-xl leading-none shrink-0">{p.icon}</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[13px] sm:text-sm font-semibold leading-tight truncate">{p.title}</div>
-                          <div className="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{p.subtitle}</div>
-                        </div>
-                      </div>
-                      <span className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-active:opacity-100 bg-white/20 dark:bg-white/5 transition-opacity duration-300" />
+                      <span className="leading-none">{p.icon}</span>
+                      <span>{p.title}</span>
                     </button>
                   ))}
-                </div>
-
-                {/* Raman Recommends — horizontal scroll on mobile, wrap on desktop */}
-                <div className="mt-6 lg:mt-4">
-                  <div className="flex items-center gap-1.5 mb-2 px-0.5">
-                    <Sparkles className="size-3.5 text-amber-500" />
-                    <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Raman recommends</span>
-                  </div>
-                  <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none lg:mx-0 lg:px-0 lg:overflow-visible">
-                    <div className="flex gap-2 pb-2 min-w-min lg:flex-wrap lg:min-w-0 lg:pb-0">
-                      {SUGGESTED.map((p) => (
+                  <details className="relative">
+                    <summary className="list-none inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-border/60 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer transition-colors">
+                      More <ChevronDown className="size-3.5" />
+                    </summary>
+                    <div className="absolute z-20 mt-2 min-w-64 rounded-2xl border border-border/60 bg-card p-1.5 shadow-sm">
+                      {SUGGESTED.slice(3).map((p) => (
                         <button
-                          key={"rec-" + p.title}
+                          key={p.title}
                           onClick={() => {
                             setDraft(p.prompt);
                             textareaRef.current?.focus();
                           }}
-                          className={`shrink-0 flex items-center gap-2 px-3 py-2 lg:py-1.5 rounded-full border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all`}
+                          className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm hover:bg-muted/60 transition-colors"
                         >
-                          <span className="text-sm leading-none">{p.icon}</span>
-                          <span className="whitespace-nowrap">{p.title}</span>
+                          <span>{p.icon}</span>
+                          <span>{p.title}</span>
                         </button>
                       ))}
                     </div>
-                  </div>
+                  </details>
                 </div>
               </div>
-
-
             ) : (
-              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+              <div className="reading-column px-4 sm:px-6 py-8 sm:py-10 space-y-8 sm:space-y-10">
                 {messages.map((m) => (
                   <MessageRow
                     key={m.id}
@@ -1313,6 +1293,7 @@ function NovaTutor() {
               </div>
             )}
           </div>
+
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
