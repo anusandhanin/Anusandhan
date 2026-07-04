@@ -117,7 +117,7 @@ export function RamanCardActions({ card }: { card: Card }) {
             </div>
           ) : answer ? (
             <div className="max-h-80 overflow-y-auto pr-1">
-              <MarkdownView text={answer} />
+              <InteractiveMessage id={`raman-card-${active}`} text={answer} />
             </div>
           ) : (
             <div className="text-muted-foreground">—</div>
