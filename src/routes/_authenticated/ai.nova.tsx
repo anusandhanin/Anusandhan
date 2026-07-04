@@ -8,7 +8,7 @@ import {
   Plus,
   MessageSquare,
   Bot,
-  MessageSquare,
+  Trash2,
   Trash2,
   Copy,
   RefreshCw,
