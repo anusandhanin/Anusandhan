@@ -582,28 +582,41 @@ function AINotesPage() {
           </button>
 
           {!activeNoteId ? (
-            <div className="space-y-5">
-              {notes.length === 0 ? (
-                <EmptyState
-                  icon="📝"
-                  title="No notes yet"
-                  subtitle="Generate your first AI Notes — type a topic, upload a PDF or image, and Raman drafts study-ready notes in seconds."
-                />
-              ) : (
-                <ContinueLearningStrip
-                  items={notes
-                    .slice()
-                    .sort((a, b) => (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? ""))
-                    .slice(0, 5)
-                    .map((n) => ({
-                      key: n.id,
-                      icon: "📝",
-                      label: n.title,
-                      sub: `${n.subject ?? "General"} · ${n.reading_time_minutes ?? "—"}m read`,
-                      onClick: () => setActiveNoteId(n.id),
-                    }))}
-                />
+            <div className="space-y-10">
+              <PageHeader
+                eyebrow="AI Notes"
+                title="Generate study-ready notes"
+                subtitle="Type a topic or upload material — Raman drafts structured notes in seconds."
+              />
+
+              {notes.length > 0 && (
+                <Section
+                  title="Continue where you left off"
+                  action={<span className="text-xs">{notes.length} total</span>}
+                >
+                  <ul className="divide-y divide-border/60">
+                    {notes
+                      .slice()
+                      .sort((a, b) => (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? ""))
+                      .slice(0, 3)
+                      .map((n) => {
+                        const when = new Date(n.last_opened_at ?? n.updated_at ?? Date.now());
+                        const rel = relativeDate(when);
+                        return (
+                          <li key={n.id}>
+                            <ListRow
+                              onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
+                              icon={<FileText className="size-4" />}
+                              title={n.title}
+                              meta={`${n.reading_time_minutes ?? "—"} min · ${rel}`}
+                            />
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </Section>
               )}
+
               <GeneratorPanel
                 topic={topic} setTopic={setTopic}
                 format={format} setFormat={setFormat}
@@ -611,12 +624,17 @@ function AINotesPage() {
                 handleFiles={handleFiles} removeUpload={removeUpload}
                 generating={generating} onGenerate={generate}
               />
-              <details className="group rounded-2xl border border-border bg-card/60">
-                <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-muted/40 transition">
-                  <span className="text-sm font-bold">More</span>
-                  <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90 transition-transform" />
-                </summary>
-                <div className="p-4 pt-1">
+
+              {notes.length === 0 && (
+                <EmptyState
+                  icon="📝"
+                  title="No notes yet"
+                  subtitle="Generate your first note and it will appear here."
+                />
+              )}
+
+              <Disclosure label="More" hint="Recommendations, formats, folders">
+                <div className="space-y-6 pt-2">
                   <RamanRecommends
                     items={[
                       { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
@@ -625,7 +643,7 @@ function AINotesPage() {
                     ]}
                   />
                 </div>
-              </details>
+              </Disclosure>
             </div>
           ) : (
 
