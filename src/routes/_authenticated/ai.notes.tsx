@@ -890,25 +890,31 @@ function GeneratorPanel(props: {
         )}
       </div>
 
-      <div>
-        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Pick a note format</div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-          {FORMATS.map((f) => (
-            <button key={f.id} onClick={() => setFormat(f.id)}
-              className={`p-3 rounded-xl border text-left transition ${format === f.id ? "border-brand bg-brand-soft" : "border-border bg-card hover:border-brand/50"}`}>
-              <div className="text-sm font-bold">{f.label}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{f.desc}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-
       <button onClick={onGenerate} disabled={generating}
-        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold rounded-2xl shadow-lg hover:scale-[1.01] transition disabled:opacity-60">
+        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-brand text-brand-foreground font-bold rounded-2xl shadow-sm hover:opacity-95 transition disabled:opacity-60">
         {generating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
         {generating ? "Generating notes…" : "Generate notes"}
         <ChevronRight className="size-4" />
       </button>
+
+      <details className="group rounded-2xl border border-border bg-card/60">
+        <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-muted/40 transition">
+          <span className="text-sm font-bold">Advanced options</span>
+          <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90 transition-transform" />
+        </summary>
+        <div className="p-4 pt-1">
+          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Note format</div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            {FORMATS.map((f) => (
+              <button key={f.id} onClick={() => setFormat(f.id)}
+                className={`p-3 rounded-xl border text-left transition ${format === f.id ? "border-brand bg-brand-soft" : "border-border bg-card hover:border-brand/50"}`}>
+                <div className="text-sm font-bold">{f.label}</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{f.desc}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </details>
     </div>
   );
 }
