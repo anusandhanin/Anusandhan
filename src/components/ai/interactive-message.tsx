@@ -726,6 +726,7 @@ const POST_LESSON: { label: string; prompt: string; icon: React.ReactNode }[] = 
   { label: "Memory trick",     prompt: "Give me a memory trick or mnemonic for this.",   icon: <Brain className="size-3.5" /> },
   { label: "Harder",           prompt: "Increase the difficulty and continue.",          icon: <ArrowUpRight className="size-3.5" /> },
   { label: "Simplify",         prompt: "Simplify this further for me.",                  icon: <ArrowDownRight className="size-3.5" /> },
+  { label: "Lightning round",  prompt: "Give me a 5-question lightning round on this topic to test my recall — one question at a time.", icon: <Zap className="size-3.5" /> },
 ];
 
 function ActionChips({
