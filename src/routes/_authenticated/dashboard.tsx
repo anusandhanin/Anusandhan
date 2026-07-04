@@ -11,7 +11,7 @@ import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import { NovaCompanion } from "@/components/nova/nova-companion";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { useLearningEngine, type MissionTask } from "@/lib/learning-engine";
+import { useLearningEngine, getChallengeDestination, type MissionTask } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Anusandhan" }] }),
