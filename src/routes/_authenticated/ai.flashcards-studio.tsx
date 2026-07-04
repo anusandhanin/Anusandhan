@@ -609,7 +609,7 @@ function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, 
           <span>{progress}% mastered</span>
         </div>
         <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-brand to-purple-500 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
         </div>
         <button onClick={onStudy}
           className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-brand text-brand-foreground hover:opacity-90 font-semibold text-sm">
@@ -723,7 +723,7 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
       </button>
       <div className="bg-card border border-border rounded-3xl p-6 sm:p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="size-11 rounded-2xl bg-gradient-to-br from-brand to-purple-500 text-white grid place-items-center">
+          <div className="size-11 rounded-2xl bg-brand text-white grid place-items-center">
             <Wand2 className="size-5" />
           </div>
           <div>
@@ -1164,7 +1164,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             </span>
           </div>
           <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-brand to-purple-500 transition-all" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
 
@@ -1174,7 +1174,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
             style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
             {/* front */}
-            <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand via-brand to-purple-500 text-white p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden]">
+            <div className="absolute inset-0 rounded-3xl bg-brand text-white p-8 sm:p-12 grid place-items-center text-center shadow-md [backface-visibility:hidden]">
               <div>
                 <div className="text-[10px] uppercase tracking-widest opacity-80 mb-4">Question</div>
                 <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed">{card.front}</div>
@@ -1183,7 +1183,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
               </div>
             </div>
             {/* back */}
-            <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-md [backface-visibility:hidden] [transform:rotateY(180deg)]">
               <div>
                 <div className="text-[10px] uppercase tracking-widest text-brand mb-4">Answer</div>
                 <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed text-foreground">{card.back}</div>
@@ -1445,7 +1445,7 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
           </span>
         </div>
         <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-brand to-purple-500 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
@@ -1455,7 +1455,7 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
           className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
-          <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand via-brand to-purple-500 text-white p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden]">
+          <div className="absolute inset-0 rounded-3xl bg-brand text-white p-8 sm:p-12 grid place-items-center text-center shadow-md [backface-visibility:hidden]">
             <div>
               <div className="text-[10px] uppercase tracking-widest opacity-80 mb-4">Question</div>
               <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed">{card.front}</div>
@@ -1463,7 +1463,7 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
               <div className="mt-8 text-xs opacity-70">Tap or press Space to flip</div>
             </div>
           </div>
-          <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <div className="absolute inset-0 rounded-3xl bg-card border border-border p-8 sm:p-12 grid place-items-center text-center shadow-md [backface-visibility:hidden] [transform:rotateY(180deg)]">
             <div>
               <div className="text-[10px] uppercase tracking-widest text-brand mb-4">Answer</div>
               <div className="text-2xl sm:text-3xl font-heading font-bold leading-relaxed text-foreground">{card.back}</div>
