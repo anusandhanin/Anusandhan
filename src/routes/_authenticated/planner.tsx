@@ -7,9 +7,8 @@ const HrefLink = Link as unknown as ComponentType<{ to: string; className?: stri
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Sparkles, Clock, ChevronRight, RefreshCw, Calendar as CalIcon,
-  ListChecks, LayoutList, CheckCircle2, Circle, AlertCircle, Flame,
-  Brain, Target, TrendingUp, Zap, ArrowRight,
+  Sparkles, Clock, CheckCircle2, Circle, AlertCircle,
+  Brain, ArrowRight, Play,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -21,18 +20,19 @@ import {
   MODE_META, TASK_META,
   type PlanMode, type PlanTask, type DailyPlan,
 } from "@/lib/ai-daily-plan";
+import {
+  PageShell, PageHeader, Section, Disclosure, PrimaryActionLink, PrimaryAction,
+} from "@/components/ui/page-primitives";
 
 export const Route = createFileRoute("/_authenticated/planner")({
   head: () => ({
     meta: [
       { title: "Study Planner — Anusandhan" },
-      { name: "description", content: "Your AI academic secretary. A personalized study plan that adapts every day." },
+      { name: "description", content: "A calm daily focus view. Know exactly what to study next." },
     ],
   }),
   component: PlannerBrain,
 });
-
-type Tab = "today" | "week" | "agenda";
 
 function PlannerBrain() {
   const { user } = useAuth();
@@ -40,8 +40,7 @@ function PlannerBrain() {
   const { stats, mission, recommendations, loading } = useLearningEngine();
 
   const [mode, setMode] = useState<PlanMode>(() => loadPreferredMode());
-  const [tab, setTab] = useState<Tab>("today");
-  const [tick, setTick] = useState(0); // triggers re-computation after completion toggles
+  const [tick, setTick] = useState(0);
 
   useEffect(() => { savePreferredMode(mode); }, [mode]);
 
@@ -89,6 +88,14 @@ function PlannerBrain() {
 
   const progress = computeProgress(plan);
 
+  const focus = useMemo(
+    () => plan.tasks.find((t) => !isTaskComplete(plan.date, t.id)) ?? plan.tasks[0] ?? null,
+    [plan, tick],
+  );
+
+  const tomorrow = week.days.find((d) => d.date > plan.date) ?? null;
+  const later = week.days.filter((d) => tomorrow && d.date > tomorrow.date).slice(0, 5);
+
   function toggleTask(t: PlanTask) {
     const done = !isTaskComplete(plan.date, t.id);
     markTaskComplete(plan.date, t.id, done, t.minutes);
@@ -96,335 +103,278 @@ function PlannerBrain() {
     void qc.invalidateQueries({ queryKey: ["planner-due"] });
   }
 
+  const primaryRec = plan.recommendations[0] ?? null;
+
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl space-y-6 pb-24">
-        {/* Hero */}
-        <section
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white p-6 sm:p-8 shadow-xl shadow-indigo-500/20"
-          aria-labelledby="planner-heading"
-        >
-          <div className="absolute -right-20 -top-20 size-72 rounded-full bg-white/10 blur-3xl" aria-hidden />
-          <div className="relative">
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest font-bold opacity-90">
-              <Sparkles className="size-3.5" /> AI Study Planner · Your Brain
-            </div>
-            <h1 id="planner-heading" className="font-heading text-2xl sm:text-3xl font-extrabold mt-1">
-              {plan.greeting}
-            </h1>
-            <p className="text-sm sm:text-base opacity-90 mt-1.5 max-w-xl">
-              {loading ? "Reading your learning signals…" :
-                plan.focusTopic
-                  ? <>Today's Brain plan focuses on <span className="font-bold">{plan.focusTopic}</span>.</>
-                  : <>Today's Brain plan is ready.</>}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 font-semibold">
-                <Clock className="size-3.5" /> ~{plan.estimatedMinutes} min
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 font-semibold">
-                <ListChecks className="size-3.5" /> {plan.tasks.length} task{plan.tasks.length === 1 ? "" : "s"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 font-semibold">
-                {MODE_META[plan.mode].icon} {MODE_META[plan.mode].label}
-              </span>
-              <button
-                type="button"
-                onClick={() => setTick((x) => x + 1)}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 transition px-3 py-1 font-semibold"
-                aria-label="Regenerate plan"
-              >
-                <RefreshCw className="size-3.5" /> Adapt
-              </button>
-            </div>
-
-            <div className="mt-4 h-2 rounded-full bg-white/25 overflow-hidden" role="progressbar" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full bg-white transition-all duration-700" style={{ width: `${progress.percent}%` }} />
-            </div>
-            <div className="mt-1.5 text-xs opacity-90 font-medium">
-              {progress.doneCount} of {plan.tasks.length} done · {progress.percent}%
-            </div>
-          </div>
-        </section>
-
-        {/* Mode selector */}
-        <section aria-label="Study modes">
-          <div className="flex items-center gap-2 mb-2 px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Study mode</span>
-          </div>
-          <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-none">
-            {(Object.keys(MODE_META) as PlanMode[]).map((m) => {
-              const meta = MODE_META[m];
-              const active = mode === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setMode(m)}
-                  aria-pressed={active}
-                  className={`shrink-0 rounded-2xl border px-3 py-2 text-left transition ${
-                    active
-                      ? "border-brand bg-brand-soft text-brand"
-                      : "border-border bg-card hover:border-brand/40 hover:bg-brand-soft/40"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-sm font-bold">
-                    <span aria-hidden>{meta.icon}</span>{meta.label}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5 max-w-[180px]">{meta.desc}</div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Recommendations */}
-        {plan.recommendations.length > 0 && (
-          <section aria-label="Smart recommendations" className="rounded-3xl border border-border bg-card p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="size-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white grid place-items-center shadow-sm">
-                <Brain className="size-4" />
-              </div>
-              <div>
-                <h2 className="font-heading text-base font-extrabold">Raman recommends</h2>
-                <p className="text-xs text-muted-foreground">Evidence-based hints from your Learning Engine.</p>
-              </div>
-            </div>
-            <ul className="space-y-2">
-              {plan.recommendations.map((r, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
-                  <Zap className="size-4 mt-0.5 shrink-0 text-amber-500" aria-hidden />
-                  <span>{r}</span>
-                </li>
+      <PageShell>
+        <PageHeader
+          eyebrow="Planner"
+          title={plan.greeting}
+          subtitle={
+            loading
+              ? "Reading your learning signals…"
+              : focus
+                ? "Here's the best thing to study right now."
+                : "You're all caught up for today."
+          }
+          actions={
+            <select
+              value={mode}
+              onChange={(e) => setMode(e.target.value as PlanMode)}
+              className="h-9 rounded-full border border-border bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label="Study mode"
+            >
+              {(Object.keys(MODE_META) as PlanMode[]).map((m) => (
+                <option key={m} value={m}>{MODE_META[m].label}</option>
               ))}
-            </ul>
-          </section>
+            </select>
+          }
+        />
+
+        {/* 1. Today's Focus (Hero) */}
+        {focus ? (
+          <FocusHero task={focus} progress={progress} total={plan.tasks.length} onStart={() => toggleTask(focus)} done={isTaskComplete(plan.date, focus.id)} />
+        ) : (
+          <Section tone="surface">
+            <div className="text-center py-6">
+              <div className="mx-auto mb-3 size-11 rounded-2xl bg-sky-500/10 text-sky-600 grid place-items-center">
+                <Sparkles className="size-5" />
+              </div>
+              <h2 className="font-heading text-lg font-semibold">Nothing to plan yet</h2>
+              <p className="text-sm text-muted-foreground mt-1">Start a quiz or open a note — the Planner will learn what you need.</p>
+            </div>
+          </Section>
         )}
 
-        {/* Tabs */}
-        <div role="tablist" aria-label="Planner views" className="flex gap-1 rounded-2xl bg-muted p-1 w-full sm:w-fit">
-          {([
-            { id: "today", label: "Today", icon: Target },
-            { id: "week", label: "Week", icon: CalIcon },
-            { id: "agenda", label: "Agenda", icon: LayoutList },
-          ] as const).map((t) => {
-            const active = tab === t.id;
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(t.id)}
-                className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                  active ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Icon className="size-4" />{t.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* 2. Today's Timeline */}
+        {plan.tasks.length > 0 && (
+          <Section title="Today">
+            <div className="rounded-2xl border border-border/60 bg-card divide-y divide-border/60 overflow-hidden">
+              {plan.tasks.map((t, i) => (
+                <TimelineRow key={t.id} task={t} date={plan.date} index={i} onToggle={toggleTask} />
+              ))}
+            </div>
+          </Section>
+        )}
 
-        {tab === "today" && <TodayView plan={plan} onToggle={toggleTask} />}
-        {tab === "week" && <WeekView week={week} today={plan.date} />}
-        {tab === "agenda" && <AgendaView week={week} onToggle={toggleTask} today={plan.date} />}
+        {/* 3. Raman Recommendation */}
+        {primaryRec && (
+          <Section tone="surface" className="border-sky-500/30 bg-sky-500/[0.04]">
+            <div className="flex items-start gap-3">
+              <div className="size-9 rounded-xl bg-sky-500/15 text-sky-600 grid place-items-center shrink-0">
+                <Brain className="size-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-sky-700 dark:text-sky-400 font-semibold">Raman recommends</p>
+                <p className="text-[15px] mt-1 text-foreground leading-relaxed">{primaryRec}</p>
+                {focus?.href && (
+                  <HrefLink
+                    to={focus.href}
+                    className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-sky-600 hover:underline"
+                  >
+                    Start now <ArrowRight className="size-3.5" />
+                  </HrefLink>
+                )}
+              </div>
+            </div>
+          </Section>
+        )}
 
-        {/* Signals mini dashboard */}
-        <section aria-label="Productivity signals" className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <SignalCard icon={Target} tint="emerald" label="Exam readiness" value={`${Math.round(plan.signals.readiness * 100)}%`} />
-          <SignalCard icon={TrendingUp} tint="blue" label="Momentum" value={`${Math.round(plan.signals.momentum * 100)}%`} />
-          <SignalCard icon={Flame} tint="orange" label="Consistency" value={`${Math.round(plan.signals.consistency * 100)}%`} />
-          <SignalCard icon={Brain} tint="violet" label="Retention" value={`${Math.round(plan.signals.retention * 100)}%`} />
-        </section>
-      </div>
+        {/* 4. Upcoming */}
+        {(tomorrow || later.length > 0) && (
+          <Section title="Upcoming">
+            <div className="rounded-2xl border border-border/60 bg-card divide-y divide-border/60 overflow-hidden">
+              {tomorrow && <UpcomingRow label="Tomorrow" day={tomorrow} />}
+              {later.map((d) => {
+                const dt = new Date(d.date + "T00:00:00");
+                const label = dt.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
+                return <UpcomingRow key={d.date} label={label} day={d} />;
+              })}
+            </div>
+          </Section>
+        )}
+
+        {/* 5. Everything Else */}
+        <Disclosure label="More" hint="Analytics, trends, signals">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <SignalTile label="Readiness" value={`${Math.round(plan.signals.readiness * 100)}%`} />
+            <SignalTile label="Momentum" value={`${Math.round(plan.signals.momentum * 100)}%`} />
+            <SignalTile label="Consistency" value={`${Math.round(plan.signals.consistency * 100)}%`} />
+            <SignalTile label="Retention" value={`${Math.round(plan.signals.retention * 100)}%`} />
+          </div>
+          {plan.recommendations.length > 1 && (
+            <ul className="mt-5 space-y-2">
+              {plan.recommendations.slice(1).map((r, i) => (
+                <li key={i} className="text-sm text-muted-foreground leading-relaxed">• {r}</li>
+              ))}
+            </ul>
+          )}
+        </Disclosure>
+      </PageShell>
     </AppShell>
   );
 }
 
-// -------------------- Today --------------------
+/* ---------------- Focus hero ---------------- */
 
-function TodayView({ plan, onToggle }: { plan: DailyPlan; onToggle: (t: PlanTask) => void }) {
-  if (plan.tasks.length === 0) {
-    return (
-      <section className="rounded-3xl border border-dashed border-border bg-card p-10 text-center">
-        <div className="mx-auto size-12 rounded-2xl bg-brand-soft text-brand grid place-items-center mb-3">
-          <Sparkles className="size-5" />
-        </div>
-        <h3 className="font-heading text-lg font-extrabold">Nothing to plan yet</h3>
-        <p className="text-sm text-muted-foreground mt-1">Start a quiz or open a note — the Brain will learn what you need.</p>
-      </section>
-    );
-  }
-  return (
-    <section aria-label="Today's tasks" className="space-y-3">
-      {plan.tasks.map((t) => (
-        <TaskRow key={t.id} task={t} date={plan.date} onToggle={onToggle} />
-      ))}
-    </section>
-  );
-}
-
-function TaskRow({ task, date, onToggle }: { task: PlanTask; date: string; onToggle: (t: PlanTask) => void }) {
-  const done = isTaskComplete(date, task.id);
+function FocusHero({
+  task, progress, total, onStart, done,
+}: {
+  task: PlanTask;
+  progress: { doneCount: number; percent: number };
+  total: number;
+  onStart: () => void;
+  done: boolean;
+}) {
   const meta = TASK_META[task.kind];
   return (
-    <article
-      className={`group rounded-2xl border bg-card p-4 transition ${
-        done ? "border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/20" : "border-border hover:border-brand/40"
-      }`}
+    <section
+      aria-label="Today's focus"
+      className="rounded-3xl border border-sky-500/30 bg-gradient-to-br from-sky-500/[0.06] to-transparent p-6 sm:p-8"
     >
-      <div className="flex items-start gap-3">
-        <button
-          type="button"
-          onClick={() => onToggle(task)}
-          aria-pressed={done}
-          aria-label={done ? "Mark task as not done" : "Mark task as done"}
-          className="mt-0.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full"
-        >
-          {done
-            ? <CheckCircle2 className="size-6 text-emerald-500" />
-            : <Circle className="size-6 text-muted-foreground group-hover:text-brand transition" />}
-        </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${meta.tint}`}>
-              <span aria-hidden>{meta.emoji}</span>{meta.label}
-            </span>
-            {task.priority === "high" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-destructive/15 text-destructive px-2 py-0.5 text-[11px] font-bold">
-                <AlertCircle className="size-3" /> High
-              </span>
-            )}
-            {task.redistributed && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 px-2 py-0.5 text-[11px] font-bold">
-                Rolled over
-              </span>
-            )}
-            <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground font-semibold">
-              <Clock className="size-3" /> {task.minutes} min
-            </span>
-          </div>
-          <h3 className={`mt-1.5 font-semibold text-[15px] leading-snug ${done ? "line-through text-muted-foreground" : ""}`}>
-            {task.title}
-          </h3>
-          {task.reason && (
-            <p className="text-xs text-muted-foreground mt-1">{task.reason}</p>
-          )}
-          {task.href && (
-            <HrefLink
-              to={task.href}
-              className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
-            >
-              Open <ArrowRight className="size-3" />
-            </HrefLink>
+      <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] font-semibold text-sky-700 dark:text-sky-400">
+        <Sparkles className="size-3.5" /> Today's focus
+      </div>
+      <h2 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight mt-2 leading-snug">
+        {task.title}
+      </h2>
+      {task.reason && (
+        <p className="text-[15px] text-muted-foreground mt-2 leading-relaxed max-w-prose">
+          {task.reason}
+        </p>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${meta.tint}`}>
+          <span aria-hidden>{meta.emoji}</span> {meta.label}
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 text-muted-foreground px-2.5 py-1 font-medium">
+          <Clock className="size-3" /> {task.minutes} min
+        </span>
+        {task.priority === "high" && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 text-destructive px-2.5 py-1 font-medium">
+            <AlertCircle className="size-3" /> High priority
+          </span>
+        )}
+      </div>
+
+      <div className="mt-6">
+        {task.href ? (
+          <PrimaryActionLink to={task.href} size="lg" icon={<Play className="size-4" />}>
+            Start studying
+          </PrimaryActionLink>
+        ) : (
+          <PrimaryAction size="lg" icon={<Play className="size-4" />} onClick={onStart}>
+            {done ? "Mark as not done" : "Mark started"}
+          </PrimaryAction>
+        )}
+      </div>
+
+      <div className="mt-6">
+        <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden" role="progressbar" aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-sky-500 transition-all duration-500" style={{ width: `${progress.percent}%` }} />
+        </div>
+        <div className="mt-1.5 text-xs text-muted-foreground">
+          {progress.doneCount} of {total} done · {progress.percent}%
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Timeline row ---------------- */
+
+function TimelineRow({
+  task, date, index, onToggle,
+}: {
+  task: PlanTask; date: string; index: number; onToggle: (t: PlanTask) => void;
+}) {
+  const done = isTaskComplete(date, task.id);
+  const meta = TASK_META[task.kind];
+  const time = slotTime(index);
+
+  const content = (
+    <div className={`flex items-center gap-3 px-4 py-3.5 group ${done ? "opacity-60" : ""}`}>
+      <button
+        type="button"
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(task); }}
+        aria-pressed={done}
+        aria-label={done ? "Mark as not done" : "Mark as done"}
+        className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {done
+          ? <CheckCircle2 className="size-5 text-sky-600" />
+          : <Circle className="size-5 text-muted-foreground group-hover:text-sky-600 transition-colors" />}
+      </button>
+      <div className="w-14 shrink-0 text-xs text-muted-foreground font-medium tabular-nums">
+        {time}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className={`text-[15px] truncate ${done ? "line-through" : "text-foreground"}`}>
+          {task.title}
+        </div>
+        <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
+          <span className="inline-flex items-center gap-1">
+            <span aria-hidden>{meta.emoji}</span>{meta.label}
+          </span>
+          <span>·</span>
+          <span>{task.minutes} min</span>
+          {task.priority === "high" && (
+            <>
+              <span>·</span>
+              <span className="text-destructive">High</span>
+            </>
           )}
         </div>
       </div>
-    </article>
+    </div>
   );
+
+  if (task.href) {
+    return (
+      <HrefLink to={task.href} className="block hover:bg-muted/40 transition-colors">
+        {content}
+      </HrefLink>
+    );
+  }
+  return content;
 }
 
-// -------------------- Week --------------------
-
-function WeekView({ week, today }: { week: { days: DailyPlan[]; totalMinutes: number }; today: string }) {
-  return (
-    <section aria-label="This week" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {week.days.map((d) => {
-        const dt = new Date(d.date + "T00:00:00");
-        const isToday = d.date === today;
-        const weekday = dt.toLocaleDateString(undefined, { weekday: "short" });
-        const day = dt.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-        return (
-          <article
-            key={d.date}
-            className={`rounded-2xl border p-4 transition ${
-              isToday ? "border-brand bg-brand-soft/40" : "border-border bg-card hover:border-brand/40"
-            }`}
-          >
-            <div className="flex items-baseline justify-between">
-              <div>
-                <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">{weekday}</div>
-                <div className="font-heading text-lg font-extrabold">{day}</div>
-              </div>
-              <div className="text-xs text-muted-foreground font-semibold inline-flex items-center gap-1">
-                <Clock className="size-3" /> {d.estimatedMinutes} min
-              </div>
-            </div>
-            <div className="mt-2 text-xs text-muted-foreground">
-              {MODE_META[d.mode].icon} {MODE_META[d.mode].label}
-            </div>
-            <ul className="mt-3 space-y-1.5">
-              {d.tasks.slice(0, 4).map((t) => {
-                const m = TASK_META[t.kind];
-                return (
-                  <li key={t.id} className="flex items-center gap-2 text-sm">
-                    <span className={`inline-flex size-5 items-center justify-center rounded-md text-[11px] ${m.tint}`} aria-hidden>{m.emoji}</span>
-                    <span className="truncate">{t.title}</span>
-                  </li>
-                );
-              })}
-              {d.tasks.length > 4 && (
-                <li className="text-xs text-muted-foreground pl-7">+{d.tasks.length - 4} more</li>
-              )}
-            </ul>
-          </article>
-        );
-      })}
-    </section>
-  );
+function slotTime(index: number): string {
+  const startHour = 9;
+  const hour = (startHour + index) % 24;
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const h = ((hour + 11) % 12) + 1;
+  return `${h}:00 ${suffix}`;
 }
 
-// -------------------- Agenda --------------------
+/* ---------------- Upcoming row ---------------- */
 
-function AgendaView({
-  week, today, onToggle,
-}: { week: { days: DailyPlan[]; totalMinutes: number }; today: string; onToggle: (t: PlanTask) => void }) {
+function UpcomingRow({ label, day }: { label: string; day: DailyPlan }) {
   return (
-    <section aria-label="Agenda" className="space-y-5">
-      {week.days.map((d) => {
-        const dt = new Date(d.date + "T00:00:00");
-        const label = d.date === today
-          ? "Today"
-          : dt.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
-        return (
-          <div key={d.date}>
-            <div className="sticky top-0 z-10 bg-background/85 backdrop-blur py-2 px-1 mb-1.5 flex items-center gap-2">
-              <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider">{label}</h3>
-              <span className="text-xs text-muted-foreground">· ~{d.estimatedMinutes} min</span>
-            </div>
-            <div className="space-y-2">
-              {d.tasks.map((t) => (
-                <TaskRow key={t.id} task={t} date={d.date} onToggle={onToggle} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </section>
-  );
-}
-
-// -------------------- Signal --------------------
-
-function SignalCard({ icon: Icon, tint, label, value }: {
-  icon: any; tint: "emerald" | "blue" | "orange" | "violet"; label: string; value: string;
-}) {
-  const tintMap = {
-    emerald: "from-emerald-500 to-teal-500",
-    blue:    "from-blue-500 to-indigo-500",
-    orange:  "from-orange-500 to-rose-500",
-    violet:  "from-violet-500 to-fuchsia-500",
-  } as const;
-  return (
-    <div className="rounded-2xl border border-border bg-card p-3.5">
-      <div className={`size-8 rounded-xl bg-gradient-to-br ${tintMap[tint]} text-white grid place-items-center shadow-sm`}>
-        <Icon className="size-4" />
+    <div className="flex items-center gap-3 px-4 py-3">
+      <div className="min-w-0 flex-1">
+        <div className="text-[15px] text-foreground truncate">{label}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">
+          {day.tasks.length} task{day.tasks.length === 1 ? "" : "s"} · ~{day.estimatedMinutes} min
+          {day.focusTopic ? ` · ${day.focusTopic}` : ""}
+        </div>
       </div>
-      <div className="mt-2 font-heading text-xl font-extrabold leading-none">{value}</div>
-      <div className="text-[11px] mt-1 text-muted-foreground font-semibold uppercase tracking-wider">{label}</div>
+      <div className="text-xs text-muted-foreground shrink-0">
+        {MODE_META[day.mode].label}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Signal tile ---------------- */
+
+function SignalTile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-border/60 p-3">
+      <div className="font-heading text-xl font-semibold leading-none tabular-nums">{value}</div>
+      <div className="text-[11px] mt-2 text-muted-foreground uppercase tracking-wider">{label}</div>
     </div>
   );
 }
