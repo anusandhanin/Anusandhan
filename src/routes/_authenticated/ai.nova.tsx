@@ -1354,6 +1354,7 @@ function NovaTutor() {
                     copied={copiedId === m.id}
                     onCopy={() => copyMsg(m)}
                     onRegenerate={() => regenerate.mutate(m)}
+                    onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
                   />
                 ))}
                 {send.isPending &&
