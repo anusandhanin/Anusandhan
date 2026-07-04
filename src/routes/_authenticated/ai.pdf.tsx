@@ -972,9 +972,9 @@ function PdfTeacher() {
         ) : (
           <div className="space-y-4">
             {messages.map((m) => (
-              <MessageBubble key={m.id} role={m.role} content={m.content} />
+              <MessageBubble key={m.id} role={m.role} content={m.content} id={m.id} onAction={(p) => void sendMessage(p)} />
             ))}
-            {streaming && <MessageBubble role="assistant" content={streaming} streaming />}
+            {streaming && <MessageBubble role="assistant" content={streaming} streaming id="__stream" />}
             {sending && !streaming && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Raman is thinking…
