@@ -660,9 +660,6 @@ function QuickLink({ to, icon: Icon, label }: { to: string; icon: any; label: st
   );
 }
 
-function PlaceholderTag() {
-  return <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">AI placeholder</span>;
-}
 
 function Segmented({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { v: string; l: string }[] }) {
   return (
