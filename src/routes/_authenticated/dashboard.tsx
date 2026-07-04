@@ -259,7 +259,7 @@ function Dashboard() {
                   Based on your recent activity, this is the fastest way to move today's readiness forward. {topReco.sub}
                 </p>
                 <div className="mt-3">
-                  <PrimaryActionLink to={topReco.to} size="sm">
+                  <PrimaryActionLink to={topReco.to} size="md">
                     Review now
                   </PrimaryActionLink>
                 </div>
