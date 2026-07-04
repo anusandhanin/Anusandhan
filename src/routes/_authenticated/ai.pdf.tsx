@@ -1106,8 +1106,8 @@ function MessageBubble({
   }
   return (
     <div className="flex gap-2">
-      <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary/25 to-primary/5">
-        <Sparkles className="h-3.5 w-3.5 text-primary" />
+      <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">
+        <Sparkles className="h-3.5 w-3.5" />
       </div>
       <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border bg-card px-3.5 py-2.5 text-sm">
         <NotebookMarkdown text={content} className="notebook-prose--chat" />
