@@ -176,7 +176,7 @@ function SegmentView({
         <Matching
           left={seg.left}
           right={seg.right}
-          answered={answered as Record<string, string> as unknown as string[] | undefined}
+          locked={answered != null}
           onSubmit={(pairs) => {
             const display = Object.entries(pairs).map(([l, r]) => `${l} ↔ ${r}`).join(", ");
             onAnswer(Object.values(pairs), display);
