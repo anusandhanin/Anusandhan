@@ -710,7 +710,7 @@ function PdfTeacher() {
             {uploading ? (
               <Loader2 className="h-8 w-8 animate-spin text-sky-500" />
             ) : (
-              <Upload className="h-8 w-8 text-primary" />
+              <Upload className="h-8 w-8 text-sky-500" />
             )}
             <span className="text-sm font-medium">
               {uploading ? "Uploading…" : "Click to upload a PDF"}
