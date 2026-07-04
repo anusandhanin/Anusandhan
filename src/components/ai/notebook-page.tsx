@@ -70,6 +70,7 @@ export function NotebookPage({
   title, subject, chapter, updatedAt,
   pageNumber = 1, totalPages,
   studentName, readingMinutes, difficulty,
+  summary, conceptCount,
   showCover = true,
   children,
 }: Props) {
@@ -81,6 +82,7 @@ export function NotebookPage({
           studentName={studentName} updatedAt={updatedAt}
           readingMinutes={readingMinutes} difficulty={difficulty}
           totalPages={totalPages}
+          summary={summary} conceptCount={conceptCount}
         />
       )}
       <div className="notebook-page notebook-open">
