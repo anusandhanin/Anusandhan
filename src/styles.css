@@ -45,6 +45,16 @@
 
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.03), 0 4px 12px oklch(0.65 0.14 240 / 0.04);
   --shadow-brand: 0 6px 20px -8px oklch(0.65 0.14 240 / 0.25);
+
+  /* Phase 16 — Experience tokens (shared across every module) */
+  --content-width: 76rem;     /* standard app content column */
+  --reading-width: 68ch;      /* prose reading column */
+  --focus-width: 44rem;       /* immersive/focus mode (Raman, Notes, PDF) */
+  --space-section: clamp(1.25rem, 2.5vw, 2.25rem);
+  --space-stack: clamp(0.75rem, 1.4vw, 1.25rem);
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-quick: 160ms;
+  --dur-calm: 320ms;
 }
 
 :root {
