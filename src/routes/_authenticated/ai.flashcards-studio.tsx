@@ -723,7 +723,7 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
           </div>
           <div>
             <h2 className="font-heading text-2xl font-bold">Generate flashcards</h2>
-            <p className="text-xs text-muted-foreground">Raman will create cards from your source. AI is in preview — using high-quality placeholders.</p>
+            <p className="text-xs text-muted-foreground">Raman crafts cards from your source with active-recall prompts.</p>
           </div>
         </div>
 
