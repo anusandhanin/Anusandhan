@@ -1022,29 +1022,44 @@ function PdfTeacher() {
 
   return (
     <AppShell>
-      <div className="mb-3 flex gap-2 lg:hidden">
+      <div className="relative h-[calc(100dvh-8rem)] overflow-hidden rounded-2xl border border-border/60">
+        {/* Reader — full width, always visible */}
+        <div className="h-full min-h-0">{readerPanel}</div>
+
+        {/* Floating Raman toggle */}
         <button
-          onClick={() => setMobileTab("read")}
-          className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
-            mobileTab === "read" ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"
-          }`}
+          onClick={() => setChatOpen((v) => !v)}
+          className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-sky-500 px-4 py-2.5 text-sm font-medium text-white shadow-md hover:bg-sky-600 transition-colors"
+          aria-label={chatOpen ? "Close Raman" : "Ask Raman"}
         >
-          <BookOpen className="mr-1 inline h-4 w-4" /> Reader
+          {chatOpen ? <X className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" />}
+          <span>{chatOpen ? "Close" : "Ask Raman"}</span>
         </button>
-        <button
-          onClick={() => setMobileTab("chat")}
-          className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
-            mobileTab === "chat" ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"
-          }`}
-        >
-          <MessageSquare className="mr-1 inline h-4 w-4" /> Raman
-        </button>
+
+        {/* Right slide-over chat — hidden by default */}
+        {chatOpen && (
+          <>
+            <div
+              className="absolute inset-0 z-20 bg-black/20 backdrop-blur-[1px] animate-in fade-in duration-200 lg:hidden"
+              onClick={() => setChatOpen(false)}
+            />
+            <aside className="absolute inset-y-0 right-0 z-20 flex w-full max-w-md flex-col border-l border-border/60 bg-background shadow-lg animate-in slide-in-from-right duration-200">
+              <div className="flex items-center justify-between border-b border-border/60 px-3 py-2">
+                <div className="text-sm font-medium">Raman</div>
+                <button
+                  onClick={() => setChatOpen(false)}
+                  className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1">{chatPanel}</div>
+            </aside>
+          </>
+        )}
       </div>
 
-      <div className="grid h-[calc(100vh-9rem)] grid-cols-1 overflow-hidden rounded-2xl border shadow-sm lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className={`min-h-0 border-r ${mobileTab === "read" ? "" : "hidden"} lg:block`}>{readerPanel}</div>
-        <div className={`min-h-0 ${mobileTab === "chat" ? "" : "hidden"} lg:block`}>{chatPanel}</div>
-      </div>
       {selection && (
         <SelectionToolbar
           rect={selection.rect}
@@ -1063,6 +1078,7 @@ function PdfTeacher() {
         onJumpToPage={(p) => { gotoPage(p); setMobileTab("read"); }}
       />
     </AppShell>
+
   );
 }
 
