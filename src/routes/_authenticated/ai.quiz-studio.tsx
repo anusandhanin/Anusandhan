@@ -152,8 +152,6 @@ function QuizStudioPage() {
 
   return (
     <AppShell>
-  return (
-    <AppShell>
       <PageShell>
         <PageHeader
           eyebrow="Quiz Studio"
