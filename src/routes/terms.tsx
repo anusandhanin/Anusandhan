@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/footer";
 export const Route = createFileRoute("/terms")({
   head: () => ({ meta: [{ title: "Terms of Service — Anusandhan" }, { name: "description", content: "The terms that govern your use of Anusandhan." }] }),
   component: () => (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <SiteHeader />
       <main className="max-w-3xl mx-auto px-4 py-16">
         <h1 className="font-heading text-4xl font-bold mb-4">Terms of Service</h1>

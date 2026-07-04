@@ -96,7 +96,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-surface overflow-x-hidden">
+    <div className="min-h-dvh bg-surface overflow-x-hidden">
       {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
       <div className="hidden lg:block print:hidden">
         {user ? <DesktopAuthHeader /> : <SiteHeader />}
