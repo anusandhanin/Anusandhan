@@ -285,33 +285,19 @@ function Dashboard() {
         {/* Progressive disclosure — everything else lives here */}
         <Disclosure label="More" hint="Streak, challenges, insights, tools">
           <div className="space-y-8 pt-2">
-            {/* Streak + Daily Goal */}
-            <div className="grid grid-cols-2 gap-3">
-              <Link
-                to="/achievements"
-                className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Flame className="size-5 text-muted-foreground" />
-                  <div>
-                    <div className="font-heading text-xl font-semibold leading-none tabular-nums">{currentStreak}</div>
-                    <div className="text-xs text-muted-foreground mt-1.5">Day streak</div>
-                  </div>
+            {/* Streak — mission progress already lives in the hero */}
+            <Link
+              to="/achievements"
+              className="block rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Flame className="size-5 text-muted-foreground" />
+                <div>
+                  <div className="font-heading text-xl font-semibold leading-none tabular-nums">{currentStreak}</div>
+                  <div className="text-xs text-muted-foreground mt-1.5">Day streak</div>
                 </div>
-              </Link>
-              <Link
-                to="/ai/study-planner"
-                className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Target className="size-5 text-muted-foreground" />
-                  <div>
-                    <div className="font-heading text-xl font-semibold leading-none tabular-nums">{missionProgress}%</div>
-                    <div className="text-xs text-muted-foreground mt-1.5">Today's mission</div>
-                  </div>
-                </div>
-              </Link>
-            </div>
+              </div>
+            </Link>
 
             {/* AI Challenges */}
             {challenges.length > 0 && (
