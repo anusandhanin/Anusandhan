@@ -38,7 +38,7 @@ function CategoryDetail() {
   });
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <SiteHeader />
       <main className="max-w-7xl mx-auto px-4 py-12">
         <Link to="/categories" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">

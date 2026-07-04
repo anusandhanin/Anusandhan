@@ -25,7 +25,7 @@ function CategoriesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <SiteHeader />
       <main className="max-w-7xl mx-auto px-4 py-16">
         <header className="text-center mb-12">

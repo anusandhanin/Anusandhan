@@ -585,7 +585,7 @@ function HistoryView({ attempts, quizzes }: { attempts: AttemptRow[]; quizzes: Q
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search history…"
           aria-label="Search history"
-          className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm focus:border-brand focus:outline-none"
+          className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
 

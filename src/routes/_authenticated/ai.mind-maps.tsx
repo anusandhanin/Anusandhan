@@ -597,7 +597,7 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
               <input
                 value={topic} onChange={(e) => setTopic(e.target.value)}
                 placeholder={source === "subject" ? "e.g. Physics — Class 12" : "Type your topic..."}
-                className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border focus:border-brand focus:outline-none"
+                className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             )}
             {(source === "pdf" || source === "image") && (

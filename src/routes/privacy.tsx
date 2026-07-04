@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/footer";
 export const Route = createFileRoute("/privacy")({
   head: () => ({ meta: [{ title: "Privacy Policy — Anusandhan" }, { name: "description", content: "How Anusandhan collects, uses, and protects your data." }] }),
   component: () => (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       <SiteHeader />
       <main className="max-w-3xl mx-auto px-4 py-16 prose prose-slate">
         <h1 className="font-heading text-4xl font-bold mb-4">Privacy Policy</h1>

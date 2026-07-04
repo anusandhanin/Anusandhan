@@ -87,7 +87,7 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-12">
+    <div className="min-h-dvh bg-surface flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center gap-2 justify-center mb-8">
           <div className="size-10 bg-brand rounded-xl grid place-items-center text-brand-foreground">
