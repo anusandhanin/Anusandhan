@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Bot,
   Trash2,
-  Trash2,
   Copy,
   RefreshCw,
   Paperclip,
