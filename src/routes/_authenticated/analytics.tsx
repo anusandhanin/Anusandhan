@@ -495,7 +495,7 @@ function AnalyticsPage() {
 
         {/* AI INSIGHTS */}
         {widgets.insights && (
-          <Section title="AI Insight Cards" icon={Sparkles} actions={<PlaceholderTag />}>
+          <Section title="AI Insight Cards" icon={Sparkles}>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
               <InsightCard icon={TrendingUp} title="Biggest strength" value={insights.biggestStrength} tone="emerald" />
               <InsightCard icon={TrendingDown} title="Biggest weakness" value={insights.biggestWeakness} tone="rose" />
