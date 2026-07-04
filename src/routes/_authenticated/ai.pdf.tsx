@@ -696,7 +696,7 @@ function PdfTeacher() {
       <AppShell>
         <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
           <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
-            <BookOpen className="h-8 w-8 text-primary" />
+            <BookOpen className="h-8 w-8" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Read any PDF with Raman</h1>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
@@ -880,7 +880,7 @@ function PdfTeacher() {
       {showToc && (
         <div className="absolute inset-y-0 left-0 z-20 flex w-72 max-w-[85%] flex-col border-r bg-background shadow-xl">
           <div className="flex items-center gap-2 border-b px-3 py-2">
-            <List className="h-4 w-4 text-primary" />
+            <List className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold leading-none">Contents</div>
               <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
@@ -937,7 +937,7 @@ function PdfTeacher() {
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="flex items-center gap-2 border-b px-4 py-3">
         <div className="grid h-8 w-8 place-items-center rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">
-          <Sparkles className="h-4 w-4 text-primary" />
+          <Sparkles className="h-4 w-4" />
         </div>
         <div className="min-w-0">
           <div className="text-sm font-semibold leading-none">Raman</div>
