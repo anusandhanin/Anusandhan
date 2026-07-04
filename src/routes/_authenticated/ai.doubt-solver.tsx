@@ -52,24 +52,26 @@ function DoubtSolver() {
     if (activeId === id) setActiveId(next[0]?.id ?? null);
   };
 
-  const send = async () => {
-    if (!input.trim() && files.length === 0) return;
+  const send = async (override?: string) => {
+    const text = override ?? input;
+    if (!text.trim() && files.length === 0) return;
     let cur = active;
     if (!cur) {
-      cur = { id: crypto.randomUUID(), title: input.slice(0, 40) || "New doubt", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+      cur = { id: crypto.randomUUID(), title: text.slice(0, 40) || "New doubt", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
       setThreads((p) => [cur!, ...p]);
       setActiveId(cur.id);
     }
     const userMsg: DoubtMessage = {
-      id: crypto.randomUUID(), role: "user", text: input, mode,
+      id: crypto.randomUUID(), role: "user", text, mode,
       attachments: files.map((f) => ({ name: f.name, type: f.type })),
       createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
-      ? { ...t, title: t.messages.length ? t.title : (input.slice(0, 40) || "New doubt"), messages: [...t.messages, userMsg], updatedAt: Date.now() }
+      ? { ...t, title: t.messages.length ? t.title : (text.slice(0, 40) || "New doubt"), messages: [...t.messages, userMsg], updatedAt: Date.now() }
       : t));
-    const q = input;
-    setInput(""); setFiles([]); setBusy(true);
+    const q = text;
+    if (override == null) setInput("");
+    setFiles([]); setBusy(true);
 
     let answer = "";
     try {
