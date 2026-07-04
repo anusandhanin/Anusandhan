@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Sparkles, Send, Paperclip, Plus, Trash2, FileText, Layers, BookOpenCheck,
-  Network, Image as ImageIcon, Lightbulb, Calculator, X,
+  Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
