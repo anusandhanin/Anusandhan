@@ -418,14 +418,24 @@ function AINotesPage() {
   }
 
   async function editSubject(id: string, current: string | null) {
-    const v = prompt("Subject (e.g. Physics, Biology, History)", current ?? "");
+    const v = await askPrompt({
+      title: "Edit subject",
+      description: "Group this note under a subject.",
+      defaultValue: current ?? "",
+      placeholder: "e.g. Physics, Biology, History",
+    });
     if (v === null) return;
     await supabase.from("ai_notes").update({ subject: v.trim() || null }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["ai-notes"] });
   }
 
   async function editTags(id: string, current: string[]) {
-    const v = prompt("Comma-separated tags", (current ?? []).join(", "));
+    const v = await askPrompt({
+      title: "Edit tags",
+      description: "Comma-separated. Up to 10 tags.",
+      defaultValue: (current ?? []).join(", "),
+      placeholder: "revision, exam-ready, chapter-3",
+    });
     if (v === null) return;
     const tags = v.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 10);
     await supabase.from("ai_notes").update({ tags }).eq("id", id);
@@ -435,9 +445,13 @@ function AINotesPage() {
 
 
   async function createFolder() {
-    const name = prompt("Folder name");
-    if (!name) return;
-    await supabase.from("ai_note_folders").insert({ user_id: user!.id, name });
+    const name = await askPrompt({
+      title: "Create folder",
+      description: "Organise related notes together.",
+      placeholder: "Folder name",
+    });
+    if (!name || !name.trim()) return;
+    await supabase.from("ai_note_folders").insert({ user_id: user!.id, name: name.trim() });
     qc.invalidateQueries({ queryKey: ["ai-folders"] });
   }
 
