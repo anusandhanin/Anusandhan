@@ -2,13 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Trophy, Sparkles, Zap, FileText, Wand2, Layers,
-  GraduationCap, CalendarRange, Bot, ChevronRight, Target, Award, Clock, BookOpenCheck,
-  CheckCircle2, Circle, Rocket, Brain, TrendingUp, Lightbulb,
+  GraduationCap, CalendarRange, Bot, Target, Clock, BookOpenCheck,
+  CheckCircle2, Circle, Brain, TrendingUp,
 } from "lucide-react";
 import { LineChart, Line, ResponsiveContainer, Tooltip } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
 import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import { NovaCompanion } from "@/components/nova/nova-companion";
+import {
+  PageShell, PageHeader, Section, PrimaryActionLink, SecondaryAction,
+  Disclosure, ListRow,
+} from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine, getChallengeDestination, type MissionTask } from "@/lib/learning-engine";
@@ -22,20 +26,20 @@ function xpForLevel(level: number) {
   return Math.max(0, (level - 1) ** 2 * 100);
 }
 
-type QuickAction = { to: string; label: string; subtitle: string; icon: any; tint: string };
+type QuickAction = { to: string; label: string; subtitle: string; icon: any };
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { to: "/ai/nova",              label: "AI Tutor",   subtitle: "Ask anything",     icon: Bot,            tint: "from-blue-500 to-indigo-500" },
-  { to: "/ai/notes",             label: "Notes",      subtitle: "Generate notes",   icon: FileText,       tint: "from-cyan-500 to-blue-500" },
-  { to: "/ai/quiz-studio",       label: "Quiz",       subtitle: "Practice tests",   icon: Wand2,          tint: "from-violet-500 to-fuchsia-500" },
-  { to: "/ai/flashcards-studio", label: "Flashcards", subtitle: "Quick revision",   icon: Layers,         tint: "from-pink-500 to-rose-500" },
-  { to: "/ai/study-planner",     label: "Planner",    subtitle: "Study goals",      icon: CalendarRange,  tint: "from-emerald-500 to-teal-500" },
-  { to: "/ai/mock-tests",        label: "Mock Tests", subtitle: "Exam practice",    icon: GraduationCap,  tint: "from-amber-500 to-orange-500" },
+  { to: "/ai/nova",              label: "AI Tutor",   subtitle: "Ask anything",   icon: Bot },
+  { to: "/ai/notes",             label: "Notes",      subtitle: "Generate notes", icon: FileText },
+  { to: "/ai/quiz-studio",       label: "Quiz",       subtitle: "Practice tests", icon: Wand2 },
+  { to: "/ai/flashcards-studio", label: "Flashcards", subtitle: "Quick revision", icon: Layers },
+  { to: "/ai/study-planner",     label: "Planner",    subtitle: "Study goals",    icon: CalendarRange },
+  { to: "/ai/mock-tests",        label: "Mock Tests", subtitle: "Exam practice",  icon: GraduationCap },
 ];
 
 function greetingFor(date = new Date()) {
   const h = date.getHours();
-  if (h < 5) return "Burning the midnight oil";
+  if (h < 5) return "Late night";
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
   if (h < 21) return "Good evening";
@@ -48,8 +52,6 @@ function Dashboard() {
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
 
-  // Learning Engine is the single source of truth for mission + challenges +
-  // learner stats + recommendations.
   const { stats, mission, challenges, recommendations } = useLearningEngine();
 
   const { data: attempts = [] } = useQuery({
@@ -118,385 +120,393 @@ function Dashboard() {
   const weak = (stats?.weak_topics as string[] | null) ?? [];
   const strong = (stats?.strong_topics as string[] | null) ?? [];
 
-  const last = attempts[0];
-  const hasActivity = !!last;
+  // Ranked recommendations, capped at 3
+  const recoItems: Array<{ key: string; to: string; icon: any; label: string; sub: string; rank: number }> = [];
+  if (recommendations?.recommended_quiz) {
+    const q = recommendations.recommended_quiz;
+    recoItems.push({ key: "quiz", to: "/ai/quiz-studio", icon: Wand2, label: q.topic ? `Quiz: ${q.topic}` : "Practice quiz", sub: `${q.difficulty} difficulty`, rank: q.rank });
+  }
+  if (recommendations?.recommended_flashcards) {
+    const f = recommendations.recommended_flashcards;
+    recoItems.push({ key: "cards", to: "/ai/flashcards-studio", icon: Layers, label: f.topic ? `Flashcards: ${f.topic}` : "Flashcard warm-up", sub: `${f.count} cards`, rank: f.rank });
+  }
+  if (recommendations?.recommended_revision?.topic) {
+    const r = recommendations.recommended_revision;
+    recoItems.push({ key: "revise", to: "/ai/notes", icon: BookOpenCheck, label: `Revise ${r.topic}`, sub: r.reason, rank: r.rank });
+  }
+  recoItems.sort((a, b) => b.rank - a.rank);
+  const topReco = recoItems[0];
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-2xl lg:max-w-none space-y-5 md:space-y-6 lg:space-y-0 lg:columns-2 lg:gap-5 xl:gap-6 [&>*]:lg:break-inside-avoid [&>*]:lg:mb-5 xl:[&>*]:mb-6">
-        {/* Greeting */}
-        <header className="px-1">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">{greetingFor()}</p>
-          <h1 className="font-heading text-[26px] md:text-3xl lg:text-2xl font-extrabold leading-tight mt-0.5">
-            Hi, {firstName} <span className="inline-block">👋</span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {recommendations?.mentor_advice ?? (hasActivity ? "You're one quiz closer to your goal." : "Let's start your learning journey today.")}
-          </p>
-        </header>
+      <PageShell>
+        {/* Header */}
+        <PageHeader
+          eyebrow={greetingFor()}
+          title={<>Hi, {firstName}</>}
+          subtitle={
+            recommendations?.mentor_advice ??
+            (attempts.length > 0
+              ? "One focused session moves you closer to your goal."
+              : "Let's start your learning journey today.")
+          }
+        />
 
+        {/* Primary action — one, decisive */}
+        <div className="flex items-center gap-3">
+          <PrimaryActionLink
+            to="/ai/nova"
+            size="lg"
+            icon={<Sparkles className="size-4" />}
+          >
+            {mission?.title ? "Start today's mission" : "Ask Raman anything"}
+          </PrimaryActionLink>
+          <SecondaryAction to="/ai/study-planner">Plan my day</SecondaryAction>
+        </div>
+
+        {/* Continue learning */}
         <ContinueLearningCard />
 
-        {/* Today's Mission — hero */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white p-5 shadow-xl shadow-indigo-500/20">
-          <div className="absolute -right-10 -top-10 size-44 rounded-full bg-white/15 blur-2xl" />
-          <div className="relative">
-            <div className="flex items-center justify-between">
-              <div className="text-[11px] uppercase tracking-widest opacity-90 font-bold">Today's Mission</div>
-              {mission?.difficulty && (
-                <span className="text-[10px] uppercase tracking-wider bg-white/20 px-2 py-1 rounded-full font-bold">
-                  {mission.difficulty}
-                </span>
-              )}
-            </div>
-            <h2 className="font-heading text-2xl font-extrabold mt-1">{mission?.title ?? "Warm up your day"}</h2>
-            <p className="text-sm opacity-90 mt-1 max-w-sm">{mission?.summary ?? "Your personalized mission will appear here once you start learning."}</p>
+        {/* Today's mission — single hero panel */}
+        <Section
+          title="Today's mission"
+          action={
+            mission?.estimated_minutes ? (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5" /> ~{mission.estimated_minutes} min
+              </span>
+            ) : null
+          }
+          tone="surface"
+        >
+          <div>
+            <h3 className="font-heading text-lg font-semibold text-foreground leading-snug">
+              {mission?.title ?? "Warm up your day"}
+            </h3>
+            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+              {mission?.summary ?? "Your personalized mission will appear here once you start learning."}
+            </p>
             {missionTasks.length > 0 && (
-              <ul className="mt-4 space-y-2">
+              <ul className="mt-4 space-y-2.5">
                 {missionTasks.slice(0, 4).map((t) => (
-                  <li key={t.id} className="flex items-start gap-2 text-sm">
-                    {t.done ? <CheckCircle2 className="size-4 mt-0.5 shrink-0" /> : <Circle className="size-4 mt-0.5 shrink-0 opacity-70" />}
-                    <span className={t.done ? "line-through opacity-75" : ""}>
+                  <li key={t.id} className="flex items-start gap-2.5 text-sm">
+                    {t.done ? (
+                      <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
+                    ) : (
+                      <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
+                    )}
+                    <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
                       {t.label}
-                      {t.target > 1 && <span className="opacity-70"> ({t.progress}/{t.target})</span>}
+                      {t.target > 1 && (
+                        <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                      )}
                     </span>
                   </li>
                 ))}
               </ul>
             )}
-            <div className="mt-4 flex items-center gap-3 text-[11px] opacity-90">
-              {mission?.estimated_minutes && (
-                <span className="inline-flex items-center gap-1"><Clock className="size-3" /> ~{mission.estimated_minutes} min</span>
-              )}
-              <Link to="/ai/nova" className="ml-auto inline-flex items-center gap-2 px-4 h-9 rounded-full bg-white text-indigo-600 font-bold text-sm shadow-md">
-                Start now <ChevronRight className="size-4" />
-              </Link>
-            </div>
+            {missionTasks.length > 0 && (
+              <div className="mt-5 h-1 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-foreground rounded-full transition-all duration-500"
+                  style={{ width: `${missionProgress}%` }}
+                />
+              </div>
+            )}
           </div>
-        </section>
+        </Section>
 
-        {/* Raman's top recommendation (single, calm) */}
-        {recommendations && (() => {
-          const items: Array<{ key: string; to: string; icon: any; label: string; sub: string; chips: string[]; rank: number }> = [];
-          if (recommendations.recommended_quiz) {
-            const q = recommendations.recommended_quiz;
-            items.push({ key: "quiz", to: "/ai/quiz-studio", icon: Wand2, label: q.topic ? `Quiz: ${q.topic}` : "Practice quiz", sub: `${q.difficulty} difficulty`, chips: q.chips, rank: q.rank });
-          }
-          if (recommendations.recommended_flashcards) {
-            const f = recommendations.recommended_flashcards;
-            items.push({ key: "cards", to: "/ai/flashcards-studio", icon: Layers, label: f.topic ? `Flashcards: ${f.topic}` : "Flashcard warm-up", sub: `${f.count} cards`, chips: f.chips, rank: f.rank });
-          }
-          if (recommendations.recommended_revision?.topic) {
-            const r = recommendations.recommended_revision;
-            items.push({ key: "revise", to: "/ai/notes", icon: BookOpenCheck, label: `Revise ${r.topic}`, sub: r.reason, chips: r.chips, rank: r.rank });
-          }
-          items.sort((a, b) => b.rank - a.rank);
-          const top = items.slice(0, 1);
-          if (top.length === 0) return null;
-          return (
-            <section className="rounded-3xl border border-border bg-card p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="font-heading text-lg font-bold flex items-center gap-2"><Brain className="size-4 text-brand" /> Raman recommends</h2>
-                <Link to="/analytics" className="text-xs font-bold text-brand">View all</Link>
-              </div>
-              <div className="space-y-2">
-                {top.map((it) => (
-                  <RecoLink key={it.key} to={it.to} icon={it.icon} label={it.label} sub={it.sub} chips={it.chips} />
-                ))}
-              </div>
-            </section>
-          );
-        })()}
+        {/* Raman's top pick — one recommendation, high signal */}
+        {topReco && (
+          <Section
+            title="Raman recommends"
+            action={<Link to="/analytics" className="hover:text-foreground transition-colors">View all</Link>}
+          >
+            <ListRow
+              to={topReco.to}
+              icon={<topReco.icon className="size-4" />}
+              title={topReco.label}
+              meta={topReco.sub}
+            />
+          </Section>
+        )}
 
-        {/* Recently opened */}
+        {/* Recent activity */}
         {attempts.length > 0 && (
-          <section className="rounded-3xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-heading text-lg font-bold">Recent activity</h2>
-              <Link to="/quizzes" className="text-xs font-bold text-brand">All</Link>
-            </div>
-            <ul className="divide-y divide-border">
-              {attempts.slice(0, 4).map((a, i) => (
-                <li key={a.id ?? i}>
-                  <Link
-                    to={a.quiz_id ? "/quiz/$id" : "/quizzes"}
-                    params={a.quiz_id ? { id: String(a.quiz_id) } : undefined as any}
-                    className="flex items-center gap-3 py-2.5 hover:bg-muted/50 -mx-2 px-2 rounded-xl transition"
-                  >
-                    <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
-                      <BookOpenCheck className="size-4 text-foreground/70" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold truncate">Quiz attempt #{attempts.length - i}</div>
-                      <div className="text-[11px] text-muted-foreground">
-                        {new Date(a.created_at as string).toLocaleDateString()} · {a.correct_count}/{a.total_count} correct
-                      </div>
-                    </div>
-                    <div className="text-sm font-bold shrink-0">{Math.round(Number(a.score) || 0)}%</div>
-                    <ChevronRight className="size-4 text-muted-foreground shrink-0" />
-                  </Link>
-                </li>
-              ))}
+          <Section
+            title="Recent activity"
+            action={<Link to="/quizzes" className="hover:text-foreground transition-colors">All</Link>}
+          >
+            <ul className="divide-y divide-border/60">
+              {attempts.slice(0, 4).map((a, i) => {
+                const when = new Date(a.created_at as string);
+                const relative = timeAgo(when);
+                return (
+                  <li key={a.id ?? i}>
+                    <ListRow
+                      to={a.quiz_id ? "/quiz/$id" : "/quizzes"}
+                      {...(a.quiz_id ? ({ params: { id: String(a.quiz_id) } } as any) : {})}
+                      icon={<BookOpenCheck className="size-4" />}
+                      title={`Quiz attempt · ${a.correct_count}/${a.total_count}`}
+                      meta={relative}
+                      trailing={<span className="tabular-nums">{Math.round(Number(a.score) || 0)}%</span>}
+                    />
+                  </li>
+                );
+              })}
             </ul>
-          </section>
+          </Section>
         )}
 
         {/* Progressive disclosure — everything else lives here */}
-        <details className="group rounded-3xl border border-border bg-card/60 p-2 open:p-5 transition-all">
-          <summary className="cursor-pointer list-none flex items-center justify-between p-3 rounded-2xl hover:bg-muted/40 transition">
-            <span className="text-sm font-bold">More</span>
-            <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90 transition-transform" />
-          </summary>
-          <div className="mt-4 space-y-5">
-            {/* Streak + Daily Goal pair */}
-            <section className="grid grid-cols-2 gap-3">
-              <Link to="/achievements" aria-label="View streak achievements" className="rounded-3xl border border-border bg-card p-4 active:scale-[0.98] transition">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-10 rounded-2xl bg-orange-500/10 text-orange-600 grid place-items-center">
-                    <Flame className="size-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-heading text-xl font-extrabold leading-none">{currentStreak}</div>
-                    <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Day streak</div>
+        <Disclosure label="More" hint="Streak, challenges, insights, tools">
+          <div className="space-y-8 pt-2">
+            {/* Streak + Daily Goal */}
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                to="/achievements"
+                className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <Flame className="size-5 text-muted-foreground" />
+                  <div>
+                    <div className="font-heading text-xl font-semibold leading-none tabular-nums">{currentStreak}</div>
+                    <div className="text-xs text-muted-foreground mt-1.5">Day streak</div>
                   </div>
                 </div>
               </Link>
-              <Link to="/ai/study-planner" aria-label="Open today's mission in planner" className="rounded-3xl border border-border bg-card p-4 active:scale-[0.98] transition">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-10 rounded-2xl bg-emerald-500/10 text-emerald-600 grid place-items-center">
-                    <Target className="size-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-heading text-xl font-extrabold leading-none">{missionProgress}%</div>
-                    <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Today's mission</div>
+              <Link
+                to="/ai/study-planner"
+                className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <Target className="size-5 text-muted-foreground" />
+                  <div>
+                    <div className="font-heading text-xl font-semibold leading-none tabular-nums">{missionProgress}%</div>
+                    <div className="text-xs text-muted-foreground mt-1.5">Today's mission</div>
                   </div>
                 </div>
               </Link>
-            </section>
+            </div>
 
-            {/* AI Daily Challenges */}
+            {/* AI Challenges */}
             {challenges.length > 0 && (
-              <section className="rounded-3xl border border-border bg-card p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-heading text-lg font-bold flex items-center gap-2"><Rocket className="size-4 text-brand" /> AI Challenges</h2>
-                  <span className="text-[11px] text-muted-foreground">{challenges.filter((c) => c.completed_at).length}/{challenges.length} done</span>
-                </div>
-                <ul className="space-y-2.5">
+              <Section
+                title="AI challenges"
+                action={
+                  <span className="tabular-nums">
+                    {challenges.filter((c) => c.completed_at).length}/{challenges.length}
+                  </span>
+                }
+              >
+                <ul className="divide-y divide-border/60">
                   {challenges.slice(0, 3).map((c) => {
-                    const cpct = Math.min(100, Math.round((c.progress / Math.max(1, c.target_value)) * 100));
                     const done = !!c.completed_at;
-                    const dest = getChallengeDestination(c.challenge_type, (recommendations?.recommended_topic ?? null));
+                    const dest = getChallengeDestination(
+                      c.challenge_type,
+                      recommendations?.recommended_topic ?? null,
+                    );
                     return (
                       <li key={c.id}>
-                        <Link
+                        <ListRow
                           to={dest.to}
-                          aria-label={`${c.title} — ${done ? "completed" : `${c.progress} of ${c.target_value}`}`}
-                          className={`group block rounded-2xl border p-3 transition active:scale-[0.98] hover:border-brand/40 ${done ? "border-emerald-200 bg-emerald-50/40 dark:bg-emerald-950/20 dark:border-emerald-900/40" : "border-border bg-muted/20"}`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className={`size-9 rounded-xl grid place-items-center shrink-0 ${done ? "bg-emerald-500 text-white" : "bg-brand-soft text-brand"}`}>
-                              {done ? <CheckCircle2 className="size-4" /> : <Sparkles className="size-4" />}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-bold truncate">{c.title}</div>
-                              <div className="text-[11px] text-muted-foreground line-clamp-1">{c.description}</div>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <div className="text-[11px] font-bold text-brand">+{c.xp_reward} XP</div>
-                              <div className="text-[10px] text-muted-foreground tabular-nums">{c.progress}/{c.target_value}</div>
-                            </div>
-                          </div>
-                          <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
-                            <div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-emerald-500" : "bg-brand"}`} style={{ width: `${cpct}%` }} />
-                          </div>
-                        </Link>
+                          icon={done ? <CheckCircle2 className="size-4 text-success" /> : <Sparkles className="size-4" />}
+                          title={c.title}
+                          meta={`${c.progress}/${c.target_value} · +${c.xp_reward} XP`}
+                        />
                       </li>
                     );
                   })}
                 </ul>
-              </section>
+              </Section>
             )}
 
             {/* Learner insights */}
             {(readiness > 0 || momentum > 0 || weak.length > 0) && (
-              <section className="rounded-3xl border border-border bg-card p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-heading text-lg font-bold flex items-center gap-2"><TrendingUp className="size-4 text-brand" /> Your learning</h2>
-                  <Link to="/analytics" className="text-xs font-bold text-brand">Details</Link>
-                </div>
-                <div className="grid grid-cols-3 gap-2 mb-4">
-                  <InsightStat label="Readiness" value={`${readiness}%`} tint="from-emerald-500 to-teal-500" />
-                  <InsightStat label="Momentum" value={`${momentum}%`} tint="from-indigo-500 to-violet-500" />
-                  <InsightStat label="Consistency" value={`${consistency}%`} tint="from-orange-500 to-rose-500" />
+              <Section
+                title="Your learning"
+                action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}
+              >
+                <div className="grid grid-cols-3 gap-3">
+                  <StatCell icon={<TrendingUp className="size-3.5" />} label="Readiness" value={`${readiness}%`} />
+                  <StatCell icon={<Brain className="size-3.5" />} label="Momentum" value={`${momentum}%`} />
+                  <StatCell icon={<Clock className="size-3.5" />} label="Consistency" value={`${consistency}%`} />
                 </div>
                 {weak.length > 0 && (
-                  <div className="mb-3">
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5">Weak topics</div>
+                  <div className="pt-2">
+                    <div className="text-xs text-muted-foreground mb-2">Focus on</div>
                     <div className="flex flex-wrap gap-1.5">
                       {weak.slice(0, 4).map((t) => (
-                        <span key={t} className="text-xs bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 px-2.5 py-1 rounded-full font-semibold">{t}</span>
+                        <TagPill key={t}>{t}</TagPill>
                       ))}
                     </div>
                   </div>
                 )}
                 {strong.length > 0 && (
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-1.5">Strong topics</div>
+                    <div className="text-xs text-muted-foreground mb-2">Confident in</div>
                     <div className="flex flex-wrap gap-1.5">
                       {strong.slice(0, 4).map((t) => (
-                        <span key={t} className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-1 rounded-full font-semibold">{t}</span>
+                        <TagPill key={t}>{t}</TagPill>
                       ))}
                     </div>
                   </div>
                 )}
-              </section>
+              </Section>
             )}
 
-            {/* Quick AI Tools */}
-            <section>
-              <SectionTitle title="Quick AI tools" />
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {/* Quick tools */}
+            <Section title="Tools">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {QUICK_ACTIONS.map((a) => (
                   <Link
                     key={a.to}
                     to={a.to}
-                    className="group rounded-3xl border border-border bg-card p-4 active:scale-[0.97] hover:border-brand/40 transition shadow-sm flex flex-col gap-2 min-h-[112px]"
+                    className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
                   >
-                    <div className={`size-11 rounded-2xl bg-gradient-to-br ${a.tint} text-white grid place-items-center shadow-md`}>
-                      <a.icon className="size-[20px]" />
-                    </div>
-                    <div className="mt-auto">
-                      <div className="text-[14px] font-bold leading-tight">{a.label}</div>
-                      <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{a.subtitle}</div>
-                    </div>
+                    <a.icon className="size-4 text-muted-foreground mb-3" />
+                    <div className="text-sm font-medium text-foreground">{a.label}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{a.subtitle}</div>
                   </Link>
                 ))}
               </div>
-            </section>
+            </Section>
 
-            {/* Progress snapshot */}
-            <section className="rounded-3xl border border-border bg-card p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-heading text-lg font-bold">Your progress</h2>
-                <Link to="/analytics" className="text-xs font-bold text-brand">Details</Link>
-              </div>
+            {/* Progress */}
+            <Section
+              title="Your progress"
+              action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}
+            >
               <div className="flex items-center gap-4">
-                <div className="size-16 rounded-2xl bg-brand-soft text-brand grid place-items-center shrink-0">
-                  <Zap className="size-7" />
+                <div className="size-12 rounded-2xl bg-muted grid place-items-center shrink-0">
+                  <Zap className="size-5 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className="font-heading text-2xl font-extrabold leading-none">Lv {level}</div>
-                    <div className="text-xs text-muted-foreground font-semibold">{totalXp.toLocaleString()} XP</div>
+                    <div className="font-heading text-lg font-semibold leading-none">Level {level}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums">{totalXp.toLocaleString()} XP</div>
                   </div>
-                  <div className="mt-2 h-2.5 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-brand rounded-full transition-all duration-700" style={{ width: `${pct}%` }} />
+                  <div className="mt-2.5 h-1 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full bg-foreground rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
                   </div>
-                  <div className="mt-1 text-[11px] text-muted-foreground">{inLevel}/{span} XP to Level {level + 1}</div>
+                  <div className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                    {inLevel}/{span} XP to level {level + 1}
+                  </div>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2 mt-5">
-                <MiniStat icon={Trophy} label="Best streak" value={`${streak?.longest_streak ?? 0}`} />
-                <MiniStat icon={Target} label="Accuracy" value={`${accuracy}%`} />
-                <MiniStat icon={Sparkles} label="Quizzes" value={`${attempts.length}`} />
+              <div className="grid grid-cols-3 gap-3 pt-2">
+                <StatCell icon={<Trophy className="size-3.5" />} label="Best streak" value={`${streak?.longest_streak ?? 0}`} />
+                <StatCell icon={<Target className="size-3.5" />} label="Accuracy" value={`${accuracy}%`} />
+                <StatCell icon={<Sparkles className="size-3.5" />} label="Quizzes" value={`${attempts.length}`} />
               </div>
-            </section>
+            </Section>
 
             {/* Score trend */}
             {chartData.length > 0 && (
-              <section className="rounded-3xl border border-border bg-card p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <h2 className="font-heading text-lg font-bold">Score trend</h2>
-                  <Link to="/quizzes" className="text-xs font-bold text-brand">View all</Link>
-                </div>
-                <div className="h-40">
+              <Section
+                title="Score trend"
+                action={<Link to="/quizzes" className="hover:text-foreground transition-colors">View all</Link>}
+              >
+                <div className="h-32">
                   <ResponsiveContainer>
                     <LineChart data={chartData}>
-                      <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, fontSize: 12 }} />
-                      <Line type="monotone" dataKey="score" stroke="var(--brand)" strokeWidth={3} dot={{ r: 3 }} />
+                      <Tooltip
+                        contentStyle={{
+                          background: "var(--card)",
+                          border: "1px solid var(--border)",
+                          borderRadius: 12,
+                          fontSize: 12,
+                        }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="score"
+                        stroke="var(--foreground)"
+                        strokeWidth={2}
+                        dot={false}
+                      />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-              </section>
+              </Section>
             )}
 
             {/* Raman companion */}
-            <section>
-              <SectionTitle title="Today with Raman" />
+            <Section title="Today with Raman">
               <NovaCompanion />
-            </section>
+            </Section>
 
             {/* Leaderboard */}
-            <section className="rounded-3xl border border-border bg-card p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="font-heading text-lg font-bold">Weekly leaderboard</h2>
-                <Link to="/leaderboard" className="text-xs font-bold text-brand">Full</Link>
-              </div>
+            <Section
+              title="Weekly leaderboard"
+              action={<Link to="/leaderboard" className="hover:text-foreground transition-colors">Full</Link>}
+            >
               {leaderboard.length === 0 ? (
-                <div className="text-sm text-muted-foreground text-center py-6">No XP earned this week yet. Be the first!</div>
+                <p className="text-sm text-muted-foreground py-4">
+                  No XP earned this week yet. Be the first.
+                </p>
               ) : (
-                <ul className="divide-y divide-border">
+                <ul className="divide-y divide-border/60">
                   {leaderboard.map((row: any, i: number) => (
-                    <li key={row.user_id} className={`flex items-center justify-between py-2.5 ${row.user_id === user?.id ? "bg-brand-soft/40 -mx-2 px-2 rounded-xl" : ""}`}>
+                    <li
+                      key={row.user_id}
+                      className={`flex items-center justify-between py-3 ${
+                        row.user_id === user?.id ? "text-foreground" : ""
+                      }`}
+                    >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`size-8 rounded-full grid place-items-center font-bold text-xs shrink-0 ${i === 0 ? "bg-amber-400 text-amber-950" : i === 1 ? "bg-slate-300 text-slate-800" : i === 2 ? "bg-orange-400 text-orange-950" : "bg-muted"}`}>{i + 1}</div>
-                        <div className="font-semibold text-sm truncate">
+                        <div className="w-5 text-xs text-muted-foreground tabular-nums text-right">
+                          {i + 1}
+                        </div>
+                        <div className="text-sm font-medium truncate">
                           {row.full_name}
-                          {row.user_id === user?.id && <span className="ml-2 text-xs text-brand">(you)</span>}
+                          {row.user_id === user?.id && (
+                            <span className="ml-2 text-xs text-muted-foreground">(you)</span>
+                          )}
                         </div>
                       </div>
-                      <div className="font-bold text-sm shrink-0">{row.weekly_xp.toLocaleString()} XP</div>
+                      <div className="text-sm tabular-nums text-muted-foreground">
+                        {row.weekly_xp.toLocaleString()} XP
+                      </div>
                     </li>
                   ))}
                 </ul>
               )}
-            </section>
+            </Section>
           </div>
-        </details>
-      </div>
+        </Disclosure>
+      </PageShell>
     </AppShell>
   );
 }
 
-function SectionTitle({ title }: { title: string }) {
-  return <h2 className="font-heading text-lg font-bold mb-3 px-1">{title}</h2>;
-}
-
-function MiniStat({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+function StatCell({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-muted/60 p-3 flex flex-col items-center text-center">
-      <Icon className="size-4 text-muted-foreground mb-1" />
-      <div className="font-heading text-base font-extrabold leading-none">{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 font-semibold">{label}</div>
-    </div>
-  );
-}
-
-function InsightStat({ label, value, tint }: { label: string; value: string; tint: string }) {
-  return (
-    <div className="rounded-2xl bg-muted/40 p-3 text-center">
-      <div className={`font-heading text-lg font-extrabold leading-none bg-gradient-to-br ${tint} bg-clip-text text-transparent`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 font-semibold">{label}</div>
-    </div>
-  );
-}
-
-function RecoLink({ to, icon: Icon, label, sub, chips }: { to: string; icon: any; label: string; sub: string; chips?: string[] }) {
-  return (
-    <Link to={to} className="flex items-start gap-3 rounded-2xl bg-card/80 border border-border/60 p-3 hover:border-brand/40 active:scale-[0.99] transition">
-      <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center shrink-0 mt-0.5"><Icon className="size-4" /></div>
-      <div className="flex-1 min-w-0">
-        <div className="text-sm font-bold truncate">{label}</div>
-        <div className="text-[11px] text-muted-foreground line-clamp-1">{sub}</div>
-        {chips && chips.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {chips.map((c) => (
-              <span key={c} className="text-[10px] font-semibold bg-muted/70 text-foreground/80 px-1.5 py-0.5 rounded-md">{c}</span>
-            ))}
-          </div>
-        )}
+    <div className="rounded-2xl bg-muted/40 p-3">
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        {icon}
+        <span className="text-xs">{label}</span>
       </div>
-      <ChevronRight className="size-4 text-muted-foreground shrink-0 mt-1" />
-    </Link>
+      <div className="font-heading text-lg font-semibold mt-1 tabular-nums text-foreground">
+        {value}
+      </div>
+    </div>
   );
+}
+
+function TagPill({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-xs bg-muted/60 text-foreground/80 px-2.5 py-1 rounded-full">
+      {children}
+    </span>
+  );
+}
+
+function timeAgo(d: Date) {
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return "Just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+  return d.toLocaleDateString();
 }

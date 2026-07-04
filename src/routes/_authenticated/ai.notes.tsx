@@ -16,6 +16,9 @@ import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
+import {
+  PageHeader, Section, Disclosure, ListRow, PrimaryAction,
+} from "@/components/ui/page-primitives";
 import { exportNotesToPDF } from "@/lib/pdf-export";
 import {
   NOTES_MESSAGES,
@@ -71,6 +74,15 @@ function formatBytes(b: number) {
   if (b < 1024) return `${b} B`;
   if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
   return `${(b / 1024 / 1024).toFixed(2)} MB`;
+}
+
+function relativeDate(d: Date) {
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return "Just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 function placeholderNotes(topic: string, format: NoteFormat, files: { name: string }[]) {
@@ -582,28 +594,41 @@ function AINotesPage() {
           </button>
 
           {!activeNoteId ? (
-            <div className="space-y-5">
-              {notes.length === 0 ? (
-                <EmptyState
-                  icon="📝"
-                  title="No notes yet"
-                  subtitle="Generate your first AI Notes — type a topic, upload a PDF or image, and Raman drafts study-ready notes in seconds."
-                />
-              ) : (
-                <ContinueLearningStrip
-                  items={notes
-                    .slice()
-                    .sort((a, b) => (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? ""))
-                    .slice(0, 5)
-                    .map((n) => ({
-                      key: n.id,
-                      icon: "📝",
-                      label: n.title,
-                      sub: `${n.subject ?? "General"} · ${n.reading_time_minutes ?? "—"}m read`,
-                      onClick: () => setActiveNoteId(n.id),
-                    }))}
-                />
+            <div className="space-y-10">
+              <PageHeader
+                eyebrow="AI Notes"
+                title="Generate study-ready notes"
+                subtitle="Type a topic or upload material — Raman drafts structured notes in seconds."
+              />
+
+              {notes.length > 0 && (
+                <Section
+                  title="Continue where you left off"
+                  action={<span className="text-xs">{notes.length} total</span>}
+                >
+                  <ul className="divide-y divide-border/60">
+                    {notes
+                      .slice()
+                      .sort((a, b) => (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? ""))
+                      .slice(0, 3)
+                      .map((n) => {
+                        const when = new Date(n.last_opened_at ?? n.updated_at ?? Date.now());
+                        const rel = relativeDate(when);
+                        return (
+                          <li key={n.id}>
+                            <ListRow
+                              onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
+                              icon={<FileText className="size-4" />}
+                              title={n.title}
+                              meta={`${n.reading_time_minutes ?? "—"} min · ${rel}`}
+                            />
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </Section>
               )}
+
               <GeneratorPanel
                 topic={topic} setTopic={setTopic}
                 format={format} setFormat={setFormat}
@@ -611,12 +636,17 @@ function AINotesPage() {
                 handleFiles={handleFiles} removeUpload={removeUpload}
                 generating={generating} onGenerate={generate}
               />
-              <details className="group rounded-2xl border border-border bg-card/60">
-                <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-muted/40 transition">
-                  <span className="text-sm font-bold">More</span>
-                  <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90 transition-transform" />
-                </summary>
-                <div className="p-4 pt-1">
+
+              {notes.length === 0 && (
+                <EmptyState
+                  icon="📝"
+                  title="No notes yet"
+                  subtitle="Generate your first note and it will appear here."
+                />
+              )}
+
+              <Disclosure label="More" hint="Recommendations, formats, folders">
+                <div className="space-y-6 pt-2">
                   <RamanRecommends
                     items={[
                       { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
@@ -625,7 +655,7 @@ function AINotesPage() {
                     ]}
                   />
                 </div>
-              </details>
+              </Disclosure>
             </div>
           ) : (
 
@@ -831,90 +861,105 @@ function GeneratorPanel(props: {
   const [drag, setDrag] = useState(false);
 
   return (
-    <div className="space-y-5">
-      <div className="bg-gradient-to-br from-indigo-500/10 via-violet-500/10 to-fuchsia-500/10 border border-border rounded-3xl p-6 sm:p-8">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="size-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white shadow-lg">
-            <Wand2 className="size-5" />
-          </div>
-          <div>
-            <h1 className="font-heading text-2xl font-bold">Generate AI Notes</h1>
-            <p className="text-xs text-muted-foreground">Upload material or type a topic — Raman drafts study-ready notes.</p>
-          </div>
-        </div>
-
-        <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Topic or instruction</label>
-        <textarea value={topic} onChange={(e) => setTopic(e.target.value)} rows={2}
-          placeholder="e.g. Newton's laws of motion for Class 11, or Quantum entanglement basics…"
-          className="w-full px-4 py-3 bg-card border border-border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none" />
-
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-          onDragLeave={() => setDrag(false)}
-          onDrop={(e) => { e.preventDefault(); setDrag(false); handleFiles(e.dataTransfer.files); }}
-          className={`mt-4 rounded-2xl border-2 border-dashed p-6 text-center transition ${drag ? "border-brand bg-brand-soft" : "border-border bg-card/50"}`}>
-          <Upload className="size-7 text-brand mx-auto mb-2" />
-          <p className="text-sm font-semibold">Drop files here or
-            <button onClick={() => inputRef.current?.click()} className="text-brand mx-1 underline">browse</button>
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">PDF, DOCX, PPT, TXT, JPG, PNG, WEBP • up to {MAX_MB} MB</p>
-          <input ref={inputRef} type="file" multiple accept={ACCEPTED} hidden
-            onChange={(e) => e.target.files && handleFiles(e.target.files)} />
-        </div>
-
-        {uploads.length > 0 && (
-          <div className="mt-3 grid sm:grid-cols-2 gap-2">
-            {uploads.map((u) => {
-              const Icon = fileIcon(u.file.name);
-              return (
-                <div key={u.id} className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl">
-                  <div className="size-9 rounded-lg bg-brand-soft text-brand grid place-items-center shrink-0">
-                    <Icon className="size-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold truncate">{u.file.name}</p>
-                    <p className="text-[10px] text-muted-foreground">{formatBytes(u.file.size)}</p>
-                    {u.status === "uploading" && (
-                      <div className="h-1 bg-muted rounded-full mt-1.5 overflow-hidden">
-                        <div className="h-full bg-brand transition-all" style={{ width: `${u.progress}%` }} />
-                      </div>
-                    )}
-                  </div>
-                  <button onClick={() => removeUpload(u.id)} className="p-1 hover:bg-muted rounded">
-                    <X className="size-3.5 text-muted-foreground" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <label htmlFor="notes-topic" className="block text-sm font-medium text-foreground">
+          What should I write about?
+        </label>
+        <textarea
+          id="notes-topic"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          rows={2}
+          placeholder="e.g. Newton's laws of motion for Class 11…"
+          className="w-full px-4 py-3 bg-card border border-border rounded-2xl text-[15px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none placeholder:text-muted-foreground/70"
+        />
       </div>
 
-      <button onClick={onGenerate} disabled={generating}
-        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-brand text-brand-foreground font-bold rounded-2xl shadow-sm hover:opacity-95 transition disabled:opacity-60">
-        {generating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-        {generating ? "Generating notes…" : "Generate notes"}
-        <ChevronRight className="size-4" />
-      </button>
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); handleFiles(e.dataTransfer.files); }}
+        className={`rounded-2xl border border-dashed p-6 text-center transition-colors ${
+          drag ? "border-foreground bg-muted/40" : "border-border bg-transparent hover:bg-muted/20"
+        }`}
+      >
+        <Upload className="size-5 text-muted-foreground mx-auto mb-2" />
+        <p className="text-sm text-foreground">
+          Drop files or{" "}
+          <button onClick={() => inputRef.current?.click()} className="font-medium underline underline-offset-2">
+            browse
+          </button>
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">PDF, DOCX, PPT, TXT, image · up to {MAX_MB} MB</p>
+        <input ref={inputRef} type="file" multiple accept={ACCEPTED} hidden
+          onChange={(e) => e.target.files && handleFiles(e.target.files)} />
+      </div>
 
-      <details className="group rounded-2xl border border-border bg-card/60">
-        <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-muted/40 transition">
-          <span className="text-sm font-bold">Advanced options</span>
-          <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90 transition-transform" />
-        </summary>
-        <div className="p-4 pt-1">
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Note format</div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {uploads.length > 0 && (
+        <ul className="divide-y divide-border/60">
+          {uploads.map((u) => {
+            const Icon = fileIcon(u.file.name);
+            return (
+              <li key={u.id} className="flex items-center gap-3 py-2.5">
+                <Icon className="size-4 text-muted-foreground shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm truncate">{u.file.name}</p>
+                  <p className="text-xs text-muted-foreground">{formatBytes(u.file.size)}</p>
+                  {u.status === "uploading" && (
+                    <div className="h-0.5 bg-muted rounded-full mt-1 overflow-hidden">
+                      <div className="h-full bg-foreground transition-all" style={{ width: `${u.progress}%` }} />
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={() => removeUpload(u.id)}
+                  className="p-1.5 hover:bg-muted rounded-lg"
+                  aria-label="Remove file"
+                >
+                  <X className="size-3.5 text-muted-foreground" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <div className="flex items-center gap-3 pt-1">
+        <PrimaryAction
+          onClick={onGenerate}
+          loading={generating}
+          size="lg"
+          icon={<Sparkles className="size-4" />}
+        >
+          {generating ? "Generating…" : "Generate notes"}
+        </PrimaryAction>
+        <span className="text-xs text-muted-foreground">
+          {FORMATS.find((f) => f.id === format)?.label}
+        </span>
+      </div>
+
+      <Disclosure label="Advanced" hint="Format, length, tone">
+        <div className="pt-1">
+          <div className="text-xs text-muted-foreground mb-3">Note format</div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {FORMATS.map((f) => (
-              <button key={f.id} onClick={() => setFormat(f.id)}
-                className={`p-3 rounded-xl border text-left transition ${format === f.id ? "border-brand bg-brand-soft" : "border-border bg-card hover:border-brand/50"}`}>
-                <div className="text-sm font-bold">{f.label}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{f.desc}</div>
+              <button
+                key={f.id}
+                onClick={() => setFormat(f.id)}
+                className={`p-3 rounded-xl border text-left transition-colors ${
+                  format === f.id
+                    ? "border-foreground bg-muted/50"
+                    : "border-border/60 bg-transparent hover:bg-muted/30"
+                }`}
+              >
+                <div className="text-sm font-medium text-foreground">{f.label}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 truncate">{f.desc}</div>
               </button>
             ))}
           </div>
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }
