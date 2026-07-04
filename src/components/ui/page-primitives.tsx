@@ -123,12 +123,12 @@ type PrimaryActionBase = {
 
 const primaryActionClasses = (size: "md" | "lg", extra?: string) =>
   cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold",
-    "bg-foreground text-background",
-    "hover:opacity-90 active:opacity-95",
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium",
+    "bg-brand text-brand-foreground",
+    "hover:opacity-95 active:opacity-90",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:opacity-50 disabled:pointer-events-none",
-    "transition-opacity",
+    "transition-opacity motion-reduce:transition-none",
     size === "lg" ? "h-12 px-6 text-[15px]" : "h-10 px-5 text-sm",
     extra,
   );
@@ -291,5 +291,75 @@ export function ListRow({
     <button type="button" onClick={onClick} className={cn(cls, "w-full text-left")}>
       {inner}
     </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* EmptyState / LoadingState / ErrorState                              */
+/* ------------------------------------------------------------------ */
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="text-center py-14 px-6">
+      {icon && (
+        <div className="mx-auto mb-4 size-11 rounded-2xl bg-muted/60 grid place-items-center text-muted-foreground">
+          {icon}
+        </div>
+      )}
+      <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+      {description && (
+        <p className="mt-1.5 text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+          {description}
+        </p>
+      )}
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
+    </div>
+  );
+}
+
+export function LoadingState({ label = "Loading" }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
+      <Loader2 className="size-4 animate-spin motion-reduce:hidden" />
+      <span>{label}…</span>
+    </div>
+  );
+}
+
+export function ErrorState({
+  title = "Something went wrong",
+  description,
+  onRetry,
+}: {
+  title?: ReactNode;
+  description?: ReactNode;
+  onRetry?: () => void;
+}) {
+  return (
+    <div className="text-center py-14 px-6">
+      <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+      {description && (
+        <p className="mt-1.5 text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+          {description}
+        </p>
+      )}
+      {onRetry && (
+        <button
+          onClick={onRetry}
+          className="mt-5 inline-flex items-center gap-2 h-10 px-4 rounded-full border border-border text-sm font-medium hover:bg-muted/40 transition-colors"
+        >
+          Try again
+        </button>
+      )}
+    </div>
   );
 }
