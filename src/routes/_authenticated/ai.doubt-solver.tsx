@@ -5,7 +5,7 @@ import {
   Network, Image as ImageIcon, Lightbulb, Calculator, X,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
-import { MarkdownView } from "@/components/ai/markdown-view";
+import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
   DOUBT_MODES, type DoubtMode, type DoubtThread, type DoubtMessage,
   loadDoubts, saveDoubts, placeholderAnswer,
