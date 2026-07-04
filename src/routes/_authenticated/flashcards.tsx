@@ -39,18 +39,22 @@ function Flashcards() {
         <div className="max-w-xl mx-auto">
           <div
             onClick={() => setFlipped((f) => !f)}
-            className="aspect-[3/2] bg-card border border-border rounded-3xl p-8 grid place-items-center text-center cursor-pointer shadow-soft hover:border-brand transition select-none"
+            role="button"
+            tabIndex={0}
+            aria-label={flipped ? "Show question" : "Show answer"}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped((f) => !f); } }}
+            className="aspect-[3/2] bg-card border border-border rounded-3xl p-8 grid place-items-center text-center cursor-pointer shadow-soft hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150 select-none motion-reduce:transition-none"
           >
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">{flipped ? "Answer" : "Question"}</div>
-              <div className="font-heading text-2xl font-bold">{flipped ? card.back : card.front}</div>
+              <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground mb-3">{flipped ? "Answer" : "Question"}</div>
+              <div className="font-heading text-2xl font-bold leading-snug">{flipped ? card.back : card.front}</div>
             </div>
           </div>
           <div className="flex items-center justify-between mt-6">
-            <button aria-label="Previous card" onClick={() => { setI((x) => Math.max(0, x - 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ChevronLeft /></button>
-            <div className="text-sm text-muted-foreground">{i + 1} / {cards.length}</div>
-            <button aria-label={flipped ? "Show question" : "Show answer"} onClick={() => setFlipped((f) => !f)} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"><RefreshCw className="size-4" /></button>
-            <button aria-label="Next card" onClick={() => { setI((x) => Math.min(cards.length - 1, x + 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"><ChevronRight /></button>
+            <button aria-label="Previous card" onClick={() => { setI((x) => Math.max(0, x - 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><ChevronLeft /></button>
+            <div className="text-sm text-muted-foreground tabular-nums">{i + 1} / {cards.length}</div>
+            <button aria-label={flipped ? "Show question" : "Show answer"} onClick={() => setFlipped((f) => !f)} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><RefreshCw className="size-4" /></button>
+            <button aria-label="Next card" onClick={() => { setI((x) => Math.min(cards.length - 1, x + 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><ChevronRight /></button>
           </div>
         </div>
       )}
