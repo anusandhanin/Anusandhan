@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Wand2, Sparkles, Search, Pin, PinOff, Trash2, FolderPlus, Folder, Plus,
   BarChart3, ListChecks, PlayCircle, Clock, Grid3x3, List as ListIcon,
-  ArrowLeft, ChevronRight, Star, Timer,
+  ArrowLeft, ChevronRight, Star, Timer, Loader2,
   TrendingUp, Layers,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -670,7 +670,7 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
         <ArrowLeft className="size-4" /> Back to Studio
       </button>
       {isLoading || !attempt ? (
-        <div className="rounded-3xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">Loading results…</div>
+        <div className="rounded-3xl border border-border bg-card p-10 text-center text-sm text-muted-foreground inline-flex items-center justify-center gap-2 w-full"><Loader2 className="size-4 animate-spin" /> Loading results…</div>
       ) : (
         <ResultsView
           payload={{ title: quiz.title, questions: quiz.questions, settings: quiz.settings }}
