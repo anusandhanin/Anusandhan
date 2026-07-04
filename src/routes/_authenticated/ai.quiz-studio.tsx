@@ -201,6 +201,8 @@ function LibraryView({
   onTogglePin: (id: string, next: boolean) => void;
   onDelete: (id: string) => void;
 }) {
+  const navigate = useNavigate();
+  const startQuiz = (id: string) => navigate({ to: "/ai/quiz-studio", search: { quiz: id, attempt: 1 } as any });
   const lastQuiz = lastInProgress ? quizzes.find((q) => q.id === lastInProgress.quiz_id) : null;
   const recent = useMemo(
     () => quizzes.filter((q) => q.id !== lastQuiz?.id).slice(0, 8),
@@ -287,10 +289,7 @@ function LibraryView({
               return (
                 <li key={q.id} className="group">
                   <ListRow
-                    to="/ai/quiz-studio"
-                    onClick={() => {
-                      // ListRow handles nav via `to` when provided; keeping onClick empty as no-op.
-                    }}
+                    onClick={() => startQuiz(q.id)}
                     icon={q.pinned ? <Pin className="size-4 text-sky-500" /> : <ListChecks className="size-4" />}
                     title={q.title}
                     meta={meta}
