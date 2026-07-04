@@ -12,7 +12,15 @@ export type InteractiveSegment =
   | { type: "numerical"; prompt: string; answer?: string; explanation?: string }
   | { type: "order"; prompt: string; items: string[]; answer?: string[]; explanation?: string }
   | { type: "match"; prompt: string; left: string[]; right: string[]; answer?: Record<string, string>; explanation?: string }
-  | { type: "ar"; prompt: string; assertion: string; reason: string; answer?: string; explanation?: string };
+  | { type: "ar"; prompt: string; assertion: string; reason: string; answer?: string; explanation?: string }
+  | { type: "mermaid"; code: string }
+  | { type: "formula"; latex: string; label?: string }
+  | { type: "definition"; term: string; body: string }
+  | { type: "timeline"; title?: string; items: { when: string; text: string }[] }
+  | { type: "steps"; title?: string; items: string[] }
+  | { type: "memory"; text: string }
+  | { type: "image_ref"; subject: string }
+  | { type: "disclosure"; label: string; body: string };
 
 const OPTION_RE =
   /^\s*(?:[-*]\s*)?(?:\(?([A-Fa-f]|[1-6])[).:\]]|[○◯▢☐])\s+(.+?)\s*$/;
