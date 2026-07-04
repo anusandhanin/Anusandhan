@@ -23,6 +23,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
+import {
+  PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, PrimaryActionLink,
+} from "@/components/ui/page-primitives";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
