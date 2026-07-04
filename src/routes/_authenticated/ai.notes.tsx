@@ -611,15 +611,21 @@ function AINotesPage() {
                 handleFiles={handleFiles} removeUpload={removeUpload}
                 generating={generating} onGenerate={generate}
               />
-              <RamanRecommends
-                items={[
-                  { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
-                  { key: "flash", icon: "🗂", label: "Generate flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
-                  { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize the topic", to: "/ai/mind-maps" },
-                  { key: "info", icon: "📊", label: "Design an infographic", sub: "One-glance summary", to: "/ai/infographics" },
-                  { key: "tutor", icon: "💬", label: "Ask Raman a question", sub: "Deepen understanding", to: "/ai/nova" },
-                ]}
-              />
+              <details className="group rounded-2xl border border-border bg-card/60">
+                <summary className="cursor-pointer list-none flex items-center justify-between px-4 py-3 rounded-2xl hover:bg-muted/40 transition">
+                  <span className="text-sm font-bold">More</span>
+                  <ChevronRight className="size-4 text-muted-foreground group-open:rotate-90 transition-transform" />
+                </summary>
+                <div className="p-4 pt-1">
+                  <RamanRecommends
+                    items={[
+                      { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
+                      { key: "flash", icon: "🗂", label: "Generate flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
+                      { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize the topic", to: "/ai/mind-maps" },
+                    ]}
+                  />
+                </div>
+              </details>
             </div>
           ) : (
 
