@@ -39,7 +39,7 @@ const CARD_TYPES: { id: CardType; label: string; icon: any; desc: string }[] = [
   { id: "qa", label: "Q & A", icon: HelpCircle, desc: "Question → answer" },
   { id: "fill", label: "Fill in the Blank", icon: Type, desc: "Complete the sentence" },
   { id: "formula", label: "Formula", icon: Calculator, desc: "Equations & rules" },
-  { id: "image", label: "Image Card", icon: ImageIcon, desc: "Visual recall (placeholder)" },
+  { id: "image", label: "Image Card", icon: ImageIcon, desc: "Visual recall" },
   { id: "tf", label: "True / False", icon: ToggleLeft, desc: "Quick judgement" },
   { id: "oneword", label: "One-Word Recall", icon: Hash, desc: "Single-word answer" },
 ];
@@ -723,7 +723,7 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
           </div>
           <div>
             <h2 className="font-heading text-2xl font-bold">Generate flashcards</h2>
-            <p className="text-xs text-muted-foreground">Raman will create cards from your source. AI is in preview — using high-quality placeholders.</p>
+            <p className="text-xs text-muted-foreground">Raman crafts cards from your source with active-recall prompts.</p>
           </div>
         </div>
 

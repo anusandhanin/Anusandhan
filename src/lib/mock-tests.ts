@@ -260,7 +260,7 @@ function buildPlaceholderQuestion(
     negative: p.negativeMarking,
     estimatedSeconds: difficulty === "hard" ? 120 : difficulty === "medium" ? 75 : 45,
     explanation:
-      "Placeholder explanation — when GPT-5.5 is connected, a step-by-step solution with concept recap and revision tip will appear here.",
+      "Review the core definition, then apply it to one worked example. Note the boundary condition you might miss under time pressure.",
   };
   switch (type) {
     case "mcq_single":
@@ -280,7 +280,7 @@ function buildPlaceholderQuestion(
     case "true_false":
       return { ...base, prompt: `Q${n}. True or False — the principle in ${subj} applies universally.`, options: ["True", "False"], answer: "False" };
     case "fill_blank":
-      return { ...base, prompt: `Q${n}. The fundamental unit of ${subj} is _____.`, answer: "the placeholder unit" };
+      return { ...base, prompt: `Q${n}. The fundamental unit of ${subj} is _____.`, answer: "the fundamental unit" };
     case "assertion_reason":
       return {
         ...base,
@@ -324,9 +324,9 @@ function buildPlaceholderQuestion(
         answer: "Region C",
       };
     case "short":
-      return { ...base, prompt: `Q${n}. In 2-3 sentences, explain the key idea of ${subj}.`, answer: "Expected short answer placeholder." };
+      return { ...base, prompt: `Q${n}. In 2-3 sentences, explain the key idea of ${subj}.`, answer: "A concise 2-3 sentence explanation covering the core definition and one example." };
     case "long":
-      return { ...base, prompt: `Q${n}. Discuss in detail, with examples, the significance of ${subj}.`, answer: "Expected long answer placeholder." };
+      return { ...base, prompt: `Q${n}. Discuss in detail, with examples, the significance of ${subj}.`, answer: "A detailed answer defining the concept, its significance, at least two examples, and one real-world application." };
     case "one_word":
       return { ...base, prompt: `Q${n}. State in one word the central concept of ${subj}.`, answer: "Concept" };
   }

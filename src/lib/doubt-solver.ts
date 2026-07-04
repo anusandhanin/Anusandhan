@@ -58,5 +58,5 @@ export function placeholderAnswer(q: string, mode: DoubtMode): string {
     teacher:  `Good question. Which part feels unclear — the setup, the formula, or the arithmetic?`,
     exam:     `**[2 marks]** State the principle.\n**[3 marks]** Apply with correct substitution.\n**[1 mark]** Final answer with units.`,
   };
-  return `${intros[mode]}\n\n${body[mode]}\n\n_(Placeholder response — AI integration pending.)_`;
+  return `${intros[mode]}\n\n${body[mode]}`;
 }

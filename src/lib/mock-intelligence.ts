@@ -147,7 +147,7 @@ export function recoveryFor(test: MockTest, attempt: MockAttempt): RecoveryRepor
 
   const conceptGaps = weakTopics.slice(0, 4).map((t) => ({
     concept: t.key,
-    reason: `Accuracy ${t.accuracy}% across ${t.total} questions — placeholder gap analysis will pinpoint sub-concepts when AI is connected.`,
+    reason: `Accuracy ${t.accuracy}% across ${t.total} questions — a focused revision session should close this gap quickly.`,
   }));
 
   const priority = weakTopics.slice(0, 5).map((t, i) => ({

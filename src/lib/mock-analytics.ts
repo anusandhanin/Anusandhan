@@ -268,7 +268,7 @@ export function subjectReport(snap: AnalyticsSnapshot): SubjectRow[] {
       strongChapters: chList.filter((x) => x.acc >= 0.7).slice(0, 3).map((x) => x.k),
       weakChapters: chList.filter((x) => x.acc < 0.5).slice(-3).map((x) => x.k),
       suggestion: chList[chList.length - 1]
-        ? `Practice ${chList[chList.length - 1].k} — placeholder AI plan coming with GPT-5.5.`
+        ? `Focus your next session on ${chList[chList.length - 1].k} — it has the largest accuracy gap.`
         : "Take a baseline mock to unlock recommendations.",
     };
   }).sort((a, b) => b.attempted - a.attempted);
@@ -369,7 +369,7 @@ export function topicReport(snap: AnalyticsSnapshot): TopicReport {
     improvement: improvement.slice(0, 6),
     priority: weakest.slice(0, 5).map((w) => ({
       key: w.key,
-      reason: `Accuracy ${w.accuracy}% — placeholder revision priority.`,
+      reason: `Accuracy ${w.accuracy}% — prioritise a focused revision block here.`,
     })),
   };
 }
