@@ -23,7 +23,10 @@ import {
   ListTree,
   Highlighter,
   Search,
+  Bookmark,
+  MoreHorizontal,
 } from "lucide-react";
+
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
