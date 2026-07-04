@@ -768,7 +768,7 @@ function Creator({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <button onClick={onCancel} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
+        <button aria-label="Back" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
         <h1 className="font-heading text-2xl font-bold">Create Mock Test</h1>
       </div>
 
@@ -1060,7 +1060,7 @@ function Runner({
             <button onClick={() => setPaletteOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-muted" title="Palette">
               <ListChecks className="size-4" />
             </button>
-            <button onClick={onExit} className="p-2 rounded-lg hover:bg-muted" title="Exit"><X className="size-4" /></button>
+            <button aria-label="Exit" onClick={onExit} className="p-2 rounded-lg hover:bg-muted" title="Exit"><X className="size-4" /></button>
           </div>
         </div>
 
@@ -1150,7 +1150,7 @@ function Runner({
           <div className="absolute right-0 top-0 h-full w-80 bg-card border-l border-border p-4 overflow-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-bold">Palette</h3>
-              <button onClick={() => setPaletteOpen(false)} className="p-1 rounded hover:bg-muted"><X className="size-4" /></button>
+              <button aria-label="Close palette" onClick={() => setPaletteOpen(false)} className="p-1 rounded hover:bg-muted"><X className="size-4" /></button>
             </div>
             <Palette questions={test.questions} idx={idx} status={status} statusColor={statusColor} counts={counts} onGoto={goto} />
           </div>
@@ -1291,7 +1291,7 @@ function Results({
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
+          <button aria-label="Back" onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
           <h1 className="font-heading text-2xl font-bold">Results</h1>
         </div>
         <div className="flex items-center gap-2">
