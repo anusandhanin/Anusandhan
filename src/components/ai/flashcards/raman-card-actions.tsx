@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Sparkles, Lightbulb, HelpCircle, Repeat, Languages, Brain, Wand2, Loader2, X } from "lucide-react";
 import { ramanCardAction, type RamanCardAction } from "@/lib/ai.functions";
-import { MarkdownView } from "@/components/ai/markdown-view";
+import { InteractiveMessage } from "@/components/ai/interactive-message";
 
 type Card = { front: string; back: string; subject?: string | null };
 
@@ -117,7 +117,7 @@ export function RamanCardActions({ card }: { card: Card }) {
             </div>
           ) : answer ? (
             <div className="max-h-80 overflow-y-auto pr-1">
-              <MarkdownView text={answer} />
+              <InteractiveMessage id={`raman-card-${active}`} text={answer} />
             </div>
           ) : (
             <div className="text-muted-foreground">—</div>
