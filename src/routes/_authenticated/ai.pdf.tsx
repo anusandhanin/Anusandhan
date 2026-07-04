@@ -23,7 +23,10 @@ import {
   ListTree,
   Highlighter,
   Search,
+  Bookmark,
+  MoreHorizontal,
 } from "lucide-react";
+
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -146,6 +149,8 @@ function PdfTeacher() {
   const [scale, setScale] = useState(1.1);
   const [pageInput, setPageInput] = useState("1");
   const [mobileTab, setMobileTab] = useState<"read" | "chat">("read");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Doc intelligence
   const [documentId, setDocumentId] = useState<string | null>(null);
@@ -690,7 +695,7 @@ function PdfTeacher() {
     return (
       <AppShell>
         <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
-          <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5">
+          <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
             <BookOpen className="h-8 w-8 text-primary" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Read any PDF with Raman</h1>
@@ -698,14 +703,14 @@ function PdfTeacher() {
             Upload a chapter, textbook, or paper. Raman reads the whole document — chapters, sections, formulas — and teaches beside you.
           </p>
           <label
-            className={`mt-8 flex w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 px-6 py-10 transition hover:border-primary/60 hover:bg-primary/10 ${
+            className={`mt-8 flex w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sky-400/40 bg-sky-500/5 px-6 py-10 transition hover:border-sky-500/70 hover:bg-sky-500/10 ${
               uploading ? "pointer-events-none opacity-70" : ""
             }`}
           >
             {uploading ? (
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="h-8 w-8 animate-spin text-sky-500" />
             ) : (
-              <Upload className="h-8 w-8 text-primary" />
+              <Upload className="h-8 w-8 text-sky-500" />
             )}
             <span className="text-sm font-medium">
               {uploading ? "Uploading…" : "Click to upload a PDF"}
@@ -729,111 +734,129 @@ function PdfTeacher() {
 
   // ------------------------- WORKSPACE -------------------------
   const readerPanel = (
-    <div className="relative flex h-full min-h-0 flex-col bg-muted/30">
-      {/* Reader toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b bg-background/60 px-3 py-2 backdrop-blur">
+    <div className="relative flex h-full min-h-0 flex-col bg-muted/20">
+      {/* Reader toolbar — Kindle-quiet */}
+      <div className="flex items-center gap-1 border-b border-border/60 bg-background/70 px-3 py-2 backdrop-blur">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <FileText className="h-4 w-4 shrink-0 text-sky-500" />
+          <span className="truncate text-sm font-medium" title={pdf.name}>{pdf.name}</span>
+          {indexing && (
+            <span className="ml-1 hidden items-center gap-1 text-[11px] text-muted-foreground sm:inline-flex">
+              <Loader2 className="h-3 w-3 animate-spin" /> mapping…
+            </span>
+          )}
+        </div>
+        <button
+          onClick={() => setShowSearch(true)}
+          className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Search"
+          title="Search ( / )"
+        >
+          <Search className="h-4 w-4" />
+        </button>
         <button
           onClick={() => setShowToc((v) => !v)}
-          className={`grid h-8 w-8 place-items-center rounded-md hover:bg-muted ${
-            showToc ? "bg-muted text-primary" : ""
-          }`}
-          aria-label="Toggle table of contents"
-          title="Table of contents (T)"
+          className={`grid h-9 w-9 place-items-center rounded-md hover:bg-muted ${showToc ? "text-sky-600 dark:text-sky-400" : "text-muted-foreground hover:text-foreground"}`}
+          aria-label="Table of contents"
+          title="Contents (T)"
         >
           <ListTree className="h-4 w-4" />
         </button>
         <button
-          onClick={() => setShowSearch(true)}
-          className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
-          aria-label="Semantic search"
-          title="Search this document ( / )"
-          aria-keyshortcuts="/ Control+K"
+          onClick={() => {
+            if (!documentId) return;
+            addBookmark({ kind: "pdf", title: `${pdf.name} · p.${page}`, preview: currentSection?.title });
+            toast.success("Bookmarked");
+          }}
+          className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Bookmark this page"
+          title="Bookmark"
         >
-          <Search className="h-4 w-4" />
+          <Bookmark className="h-4 w-4" />
         </button>
-        <div className="flex min-w-0 items-center gap-2">
-          <FileText className="h-4 w-4 shrink-0 text-primary" />
-          <span className="truncate text-sm font-medium" title={pdf.name}>{pdf.name}</span>
-          {indexing && (
-            <span className="ml-1 hidden items-center gap-1 text-[11px] text-muted-foreground sm:inline-flex">
-              <Loader2 className="h-3 w-3 animate-spin" /> mapping structure…
-            </span>
+        <div className="relative">
+          <button
+            onClick={() => setMoreOpen((v) => !v)}
+            className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="More"
+            title="More"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+          {moreOpen && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setMoreOpen(false)} />
+              <div className="absolute right-0 top-full z-20 mt-1 w-56 rounded-xl border border-border/60 bg-card p-2 shadow-sm">
+                <div className="mb-1 flex items-center justify-between px-2 py-1 text-xs text-muted-foreground">
+                  <span>Zoom</span>
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => setScale((s) => Math.max(0.6, s - 0.15))} className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted" aria-label="Zoom out">
+                      <ZoomOut className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="w-10 text-center tabular-nums">{Math.round(scale * 100)}%</span>
+                    <button onClick={() => setScale((s) => Math.min(2.4, s + 0.15))} className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted" aria-label="Zoom in">
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+                {marks.length > 0 && (
+                  <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
+                    <Highlighter className="h-3.5 w-3.5" /> {marks.length} highlight{marks.length === 1 ? "" : "s"}
+                  </div>
+                )}
+                <button
+                  onClick={() => { setMoreOpen(false); clearPdf(); }}
+                  className="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" /> Close document
+                </button>
+              </div>
+            </>
           )}
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            onClick={() => gotoPage(page - 1)}
-            disabled={page <= 1}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
-            aria-label="Previous page"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <div className="flex items-center gap-1 text-sm">
-            <input
-              className="h-7 w-12 rounded border bg-background px-1 text-center text-sm tabular-nums"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value.replace(/[^\d]/g, ""))}
-              onBlur={() => gotoPage(Number(pageInput) || page)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  gotoPage(Number(pageInput) || page);
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
-              aria-label="Go to page"
-            />
-            <span className="text-muted-foreground">/ {numPages || "…"}</span>
-          </div>
-          <button
-            onClick={() => gotoPage(page + 1)}
-            disabled={!numPages || page >= numPages}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
-            aria-label="Next page"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-          <div className="mx-1 h-5 w-px bg-border" />
-          <button
-            onClick={() => setScale((s) => Math.max(0.6, s - 0.15))}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
-            aria-label="Zoom out"
-          >
-            <ZoomOut className="h-4 w-4" />
-          </button>
-          <span className="w-10 text-center text-xs tabular-nums text-muted-foreground">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            onClick={() => setScale((s) => Math.min(2.4, s + 0.15))}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
-            aria-label="Zoom in"
-          >
-            <ZoomIn className="h-4 w-4" />
-          </button>
-          <div className="mx-1 h-5 w-px bg-border" />
-          {marks.length > 0 && (
-            <span
-              className="hidden items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
-              title={`${marks.length} highlight${marks.length === 1 ? "" : "s"} & bookmarks — visible in the Bookmarks module`}
-            >
-              <Highlighter className="h-3 w-3" /> {marks.length}
-            </span>
-          )}
-          <button
-            onClick={clearPdf}
-            className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label="Close PDF"
-            title="Close PDF"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
       </div>
 
+      {/* Page nav — quiet strip below toolbar */}
+      <div className="flex items-center justify-center gap-2 border-b border-border/40 bg-background/40 px-3 py-1.5 text-xs text-muted-foreground">
+        <button
+          onClick={() => gotoPage(page - 1)}
+          disabled={page <= 1}
+          className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          aria-label="Previous page"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+        <div className="flex items-center gap-1">
+          <input
+            className="h-6 w-10 rounded border border-border/60 bg-background px-1 text-center tabular-nums"
+            value={pageInput}
+            onChange={(e) => setPageInput(e.target.value.replace(/[^\d]/g, ""))}
+            onBlur={() => gotoPage(Number(pageInput) || page)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                gotoPage(Number(pageInput) || page);
+                (e.target as HTMLInputElement).blur();
+              }
+            }}
+            aria-label="Go to page"
+          />
+          <span>/ {numPages || "…"}</span>
+        </div>
+        <button
+          onClick={() => gotoPage(page + 1)}
+          disabled={!numPages || page >= numPages}
+          className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          aria-label="Next page"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+
+
 
       {/* Reader canvas */}
-      <div ref={readerWrapRef} className="flex-1 overflow-auto px-4 py-6">
+      <div ref={readerWrapRef} className="flex-1 overflow-auto px-6 sm:px-10 py-8 sm:py-12 [&_.react-pdf__Page]:shadow-[0_4px_24px_-8px_rgba(15,23,42,0.15)] [&_.react-pdf__Page]:rounded-md">
         <div className="mx-auto flex justify-center">
           <Suspense
             fallback={
@@ -913,7 +936,7 @@ function PdfTeacher() {
   const chatPanel = (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="flex items-center gap-2 border-b px-4 py-3">
-        <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-primary/25 to-primary/5">
+        <div className="grid h-8 w-8 place-items-center rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">
           <Sparkles className="h-4 w-4 text-primary" />
         </div>
         <div className="min-w-0">
@@ -999,29 +1022,44 @@ function PdfTeacher() {
 
   return (
     <AppShell>
-      <div className="mb-3 flex gap-2 lg:hidden">
+      <div className="relative h-[calc(100dvh-8rem)] overflow-hidden rounded-2xl border border-border/60">
+        {/* Reader — full width, always visible */}
+        <div className="h-full min-h-0">{readerPanel}</div>
+
+        {/* Floating Raman toggle */}
         <button
-          onClick={() => setMobileTab("read")}
-          className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
-            mobileTab === "read" ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"
-          }`}
+          onClick={() => setChatOpen((v) => !v)}
+          className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-sky-500 px-4 py-2.5 text-sm font-medium text-white shadow-md hover:bg-sky-600 transition-colors"
+          aria-label={chatOpen ? "Close Raman" : "Ask Raman"}
         >
-          <BookOpen className="mr-1 inline h-4 w-4" /> Reader
+          {chatOpen ? <X className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" />}
+          <span>{chatOpen ? "Close" : "Ask Raman"}</span>
         </button>
-        <button
-          onClick={() => setMobileTab("chat")}
-          className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium ${
-            mobileTab === "chat" ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"
-          }`}
-        >
-          <MessageSquare className="mr-1 inline h-4 w-4" /> Raman
-        </button>
+
+        {/* Right slide-over chat — hidden by default */}
+        {chatOpen && (
+          <>
+            <div
+              className="absolute inset-0 z-20 bg-black/20 backdrop-blur-[1px] animate-in fade-in duration-200 lg:hidden"
+              onClick={() => setChatOpen(false)}
+            />
+            <aside className="absolute inset-y-0 right-0 z-20 flex w-full max-w-md flex-col border-l border-border/60 bg-background shadow-lg animate-in slide-in-from-right duration-200">
+              <div className="flex items-center justify-between border-b border-border/60 px-3 py-2">
+                <div className="text-sm font-medium">Raman</div>
+                <button
+                  onClick={() => setChatOpen(false)}
+                  className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1">{chatPanel}</div>
+            </aside>
+          </>
+        )}
       </div>
 
-      <div className="grid h-[calc(100vh-9rem)] grid-cols-1 overflow-hidden rounded-2xl border shadow-sm lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className={`min-h-0 border-r ${mobileTab === "read" ? "" : "hidden"} lg:block`}>{readerPanel}</div>
-        <div className={`min-h-0 ${mobileTab === "chat" ? "" : "hidden"} lg:block`}>{chatPanel}</div>
-      </div>
       {selection && (
         <SelectionToolbar
           rect={selection.rect}
@@ -1040,6 +1078,7 @@ function PdfTeacher() {
         onJumpToPage={(p) => { gotoPage(p); setMobileTab("read"); }}
       />
     </AppShell>
+
   );
 }
 
@@ -1067,8 +1106,8 @@ function MessageBubble({
   }
   return (
     <div className="flex gap-2">
-      <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary/25 to-primary/5">
-        <Sparkles className="h-3.5 w-3.5 text-primary" />
+      <div className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">
+        <Sparkles className="h-3.5 w-3.5" />
       </div>
       <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border bg-card px-3.5 py-2.5 text-sm">
         <NotebookMarkdown text={content} className="notebook-prose--chat" />
