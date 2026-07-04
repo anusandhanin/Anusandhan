@@ -406,16 +406,21 @@ function MultiSelect({
 }
 
 function BinaryPicker({
-  answered, onPick, left, right,
+  answered, correct, onPick, left, right,
 }: {
   answered?: string;
+  correct?: string;
   onPick: (v: string) => void;
   left: { label: string; icon: React.ReactNode };
   right: { label: string; icon: React.ReactNode };
 }) {
   const locked = answered != null;
+  const norm = (s?: string) => (s ?? "").toLowerCase().trim();
   const btn = (o: { label: string; icon: React.ReactNode }) => {
     const active = answered === o.label;
+    const isCorrect = norm(correct) === norm(o.label);
+    const showCorrect = locked && correct != null && isCorrect;
+    const showWrong = locked && active && correct != null && !isCorrect;
     return (
       <button
         key={o.label}
@@ -426,7 +431,11 @@ function BinaryPicker({
         className={
           "flex-1 py-3 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2 transition duration-150 motion-reduce:transition-none " +
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-          (active
+          (showCorrect
+            ? "border-emerald-500 bg-emerald-500 text-white"
+            : showWrong
+            ? "border-amber-500 bg-amber-500 text-white"
+            : active
             ? "border-sky-500 bg-sky-500 text-white"
             : locked
             ? "border-border/60 bg-muted/30 text-muted-foreground"
@@ -440,6 +449,177 @@ function BinaryPicker({
   };
   return <div className="flex gap-2">{btn(left)}{btn(right)}</div>;
 }
+
+/* ---------- ordering ---------- */
+
+function Ordering({
+  items, answered, onSubmit,
+}: { items: string[]; answered?: string[]; onSubmit: (vals: string[]) => void }) {
+  const [order, setOrder] = useState<string[]>(items);
+  const locked = answered != null;
+  const shown = answered ?? order;
+  const move = (i: number, dir: -1 | 1) => {
+    if (locked) return;
+    const j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    setOrder((o) => {
+      const n = o.slice();
+      [n[i], n[j]] = [n[j], n[i]];
+      return n;
+    });
+  };
+  return (
+    <div className="space-y-2">
+      <ol className="grid gap-2">
+        {shown.map((it, i) => (
+          <li key={`${it}-${i}`} className="flex items-center gap-2 rounded-xl border border-border bg-background/60 px-3 py-2">
+            <span className="size-6 shrink-0 grid place-items-center rounded-lg bg-muted text-xs font-bold tabular-nums">{i + 1}</span>
+            <span className="text-sm flex-1 leading-snug">{it}</span>
+            {!locked && (
+              <div className="flex gap-1">
+                <button type="button" aria-label={`Move ${it} up`} disabled={i === 0} onClick={() => move(i, -1)} className="size-7 grid place-items-center rounded-lg hover:bg-muted disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <ArrowUp className="size-3.5" />
+                </button>
+                <button type="button" aria-label={`Move ${it} down`} disabled={i === shown.length - 1} onClick={() => move(i, 1)} className="size-7 grid place-items-center rounded-lg hover:bg-muted disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <ArrowDown className="size-3.5" />
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      {!locked && (
+        <button
+          type="button"
+          onClick={() => onSubmit(order)}
+          className="w-full py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Submit order
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------- matching ---------- */
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function Matching({
+  left, right, answered, onSubmit,
+}: {
+  left: string[];
+  right: string[];
+  answered?: Record<string, string>;
+  onSubmit: (pairs: Record<string, string>) => void;
+}) {
+  const [rightShuffled] = useState(() => shuffle(right));
+  const [pairs, setPairs] = useState<Record<string, string>>({});
+  const [pickedLeft, setPickedLeft] = useState<string | null>(null);
+  const locked = answered != null;
+  const shown = answered ?? pairs;
+  const usedRight = new Set(Object.values(shown));
+
+  const pickLeft = (l: string) => {
+    if (locked) return;
+    setPickedLeft((prev) => (prev === l ? null : l));
+  };
+  const pickRight = (r: string) => {
+    if (locked || !pickedLeft) return;
+    setPairs((p) => {
+      const next = { ...p };
+      // remove any previous pairing that used this right
+      for (const k of Object.keys(next)) if (next[k] === r) delete next[k];
+      next[pickedLeft] = r;
+      return next;
+    });
+    setPickedLeft(null);
+  };
+  const clear = (l: string) => {
+    if (locked) return;
+    setPairs((p) => {
+      const next = { ...p };
+      delete next[l];
+      return next;
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <ul className="space-y-2">
+          {left.map((l) => {
+            const paired = shown[l];
+            const isPicked = pickedLeft === l;
+            return (
+              <li key={l}>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => (paired ? clear(l) : pickLeft(l))}
+                  aria-pressed={isPicked}
+                  className={
+                    "w-full text-left px-3 py-2 rounded-xl border text-sm transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                    (isPicked
+                      ? "border-sky-500 bg-sky-500/10"
+                      : paired
+                      ? "border-emerald-500/60 bg-emerald-500/5"
+                      : "border-border hover:border-sky-400/60")
+                  }
+                >
+                  <div className="font-medium">{l}</div>
+                  {paired && <div className="text-[11px] text-emerald-600 mt-0.5">↔ {paired}</div>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <ul className="space-y-2">
+          {rightShuffled.map((r) => {
+            const used = usedRight.has(r);
+            return (
+              <li key={r}>
+                <button
+                  type="button"
+                  disabled={locked || used || !pickedLeft}
+                  onClick={() => pickRight(r)}
+                  className={
+                    "w-full text-left px-3 py-2 rounded-xl border text-sm transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                    (used
+                      ? "border-border/60 bg-muted/30 text-muted-foreground"
+                      : pickedLeft
+                      ? "border-sky-400/60 hover:bg-sky-500/10"
+                      : "border-border")
+                  }
+                >
+                  {r}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {!locked && (
+        <button
+          type="button"
+          disabled={Object.keys(pairs).length !== left.length}
+          onClick={() => onSubmit(pairs)}
+          className="w-full py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Submit matches
+        </button>
+      )}
+    </div>
+  );
+}
+
 
 function FillBlank({
   prompt, blanks, answered, onSubmit,
