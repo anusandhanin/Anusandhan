@@ -8,7 +8,6 @@ import {
   Plus,
   MessageSquare,
   Bot,
-  User as UserIcon,
   Trash2,
   Copy,
   RefreshCw,
@@ -32,7 +31,6 @@ import {
   Mic,
   Sun,
   Moon,
-  ChevronsUpDown,
   MoreHorizontal,
   Zap,
   Flame,
@@ -1176,7 +1174,7 @@ function NovaTutor() {
             </div>
           )}
 
-          <header className="px-3 sm:px-6 py-3 border-b border-border flex items-center gap-2 sm:gap-3">
+          <header className="px-3 sm:px-6 py-3 border-b border-border/60 flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setMobileSidebarOpen(true)}
               className="lg:hidden size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
@@ -1191,53 +1189,47 @@ function NovaTutor() {
             >
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
             </button>
-            <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-sm shrink-0">
-              <Sparkles className="size-4" />
+            <div className="size-8 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 grid place-items-center shrink-0">
+              <Bot className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-heading font-bold text-sm sm:text-base truncate">Raman</h1>
-              <p className="text-[11px] text-muted-foreground truncate">
-                Your AI tutor — patient, curious, always ready
-              </p>
+              <h1 className="font-heading font-semibold text-sm sm:text-base truncate">
+                {sessions.find((s) => s.id === activeId)?.title ?? "Raman"}
+              </h1>
             </div>
 
-            {/* Model selector placeholder */}
             <button
-              disabled
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-border bg-surface text-muted-foreground cursor-not-allowed"
-              title="Model selection coming soon"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground"
+              aria-label="Search conversations"
+              title="Search"
             >
-              <Bot className="size-3.5" /> Raman v1
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-muted">SOON</span>
-              <ChevronsUpDown className="size-3" />
+              <Search className="size-4" />
             </button>
-
             <button
               onClick={toggleTheme}
-              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0"
-              aria-label="Toggle theme"
+              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground"
+              aria-label="More"
               title={theme === "dark" ? "Light mode" : "Dark mode"}
             >
-              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              <MoreHorizontal className="size-4" />
             </button>
           </header>
 
+
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
-              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 lg:pt-3 lg:pb-4 animate-in fade-in duration-500">
-                {/* Compact hero (~40% shorter) */}
-                <div className="flex items-center gap-3 mb-5 lg:mb-3">
-                  <div className="size-11 lg:size-10 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shadow-lg shrink-0">
-                    <span className="text-lg">🤖</span>
+              <div className="reading-column px-4 sm:px-6 pt-10 pb-8 animate-in fade-in duration-500 stack">
+                <div className="stack">
+                  <div className="size-12 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 grid place-items-center">
+                    <Bot className="size-5" />
                   </div>
-                  <div className="min-w-0">
-                    <h2 className="font-heading text-lg sm:text-xl lg:text-lg font-bold leading-tight bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                      Raman — Your AI Learning Companion
-                    </h2>
-                    <p className="text-[11px] sm:text-xs text-muted-foreground leading-snug">
-                      Ask questions, upload PDFs, create notes, quizzes, flashcards, mind maps and more.
-                    </p>
-                  </div>
+                  <h2 className="font-heading text-2xl sm:text-3xl font-semibold leading-tight text-balance">
+                    What would you like to learn today?
+                  </h2>
+                  <p className="text-base text-muted-foreground leading-relaxed text-pretty">
+                    Ask a question, share a PDF, or pick a starting point below.
+                  </p>
                 </div>
 
                 {/* Continue Learning */}
@@ -1246,62 +1238,45 @@ function NovaTutor() {
                   onOpenChat={(id) => setActiveId(id)}
                 />
 
-                {/* Capability cards */}
-                <div className="flex items-center justify-between mb-2 mt-5 lg:mt-3">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Capabilities</span>
-                </div>
-                <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2.5 lg:gap-2">
-                  {SUGGESTED.map((p) => (
+                {/* Three quiet starters */}
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {SUGGESTED.slice(0, 3).map((p) => (
                     <button
                       key={p.title}
                       onClick={() => {
                         setDraft(p.prompt);
                         textareaRef.current?.focus();
                       }}
-                      className={`group relative overflow-hidden text-left min-h-[64px] lg:min-h-[56px] px-3 py-2.5 sm:px-3.5 sm:py-3 lg:py-2 rounded-2xl border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md shadow-sm ${p.ring} hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 transition-all duration-200`}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-border/60 bg-transparent text-sm text-foreground/90 hover:border-border hover:bg-muted/60 transition-colors"
                     >
-                      <span className={`absolute left-0 top-0 h-full w-0.5 ${p.dot} opacity-70`} />
-                      <div className="flex items-start gap-2.5">
-                        <span className="text-xl leading-none shrink-0">{p.icon}</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[13px] sm:text-sm font-semibold leading-tight truncate">{p.title}</div>
-                          <div className="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{p.subtitle}</div>
-                        </div>
-                      </div>
-                      <span className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-active:opacity-100 bg-white/20 dark:bg-white/5 transition-opacity duration-300" />
+                      <span className="leading-none">{p.icon}</span>
+                      <span>{p.title}</span>
                     </button>
                   ))}
-                </div>
-
-                {/* Raman Recommends — horizontal scroll on mobile, wrap on desktop */}
-                <div className="mt-6 lg:mt-4">
-                  <div className="flex items-center gap-1.5 mb-2 px-0.5">
-                    <Sparkles className="size-3.5 text-amber-500" />
-                    <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Raman recommends</span>
-                  </div>
-                  <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none lg:mx-0 lg:px-0 lg:overflow-visible">
-                    <div className="flex gap-2 pb-2 min-w-min lg:flex-wrap lg:min-w-0 lg:pb-0">
-                      {SUGGESTED.map((p) => (
+                  <details className="relative">
+                    <summary className="list-none inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-border/60 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer transition-colors">
+                      More <ChevronDown className="size-3.5" />
+                    </summary>
+                    <div className="absolute z-20 mt-2 min-w-64 rounded-2xl border border-border/60 bg-card p-1.5 shadow-sm">
+                      {SUGGESTED.slice(3).map((p) => (
                         <button
-                          key={"rec-" + p.title}
+                          key={p.title}
                           onClick={() => {
                             setDraft(p.prompt);
                             textareaRef.current?.focus();
                           }}
-                          className={`shrink-0 flex items-center gap-2 px-3 py-2 lg:py-1.5 rounded-full border border-border/60 bg-gradient-to-br ${p.tint} backdrop-blur-md text-xs font-medium hover:-translate-y-0.5 active:scale-95 transition-all`}
+                          className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm hover:bg-muted/60 transition-colors"
                         >
-                          <span className="text-sm leading-none">{p.icon}</span>
-                          <span className="whitespace-nowrap">{p.title}</span>
+                          <span>{p.icon}</span>
+                          <span>{p.title}</span>
                         </button>
                       ))}
                     </div>
-                  </div>
+                  </details>
                 </div>
               </div>
-
-
             ) : (
-              <div className="max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+              <div className="reading-column px-4 sm:px-6 py-8 sm:py-10 space-y-8 sm:space-y-10">
                 {messages.map((m) => (
                   <MessageRow
                     key={m.id}
@@ -1316,6 +1291,7 @@ function NovaTutor() {
               </div>
             )}
           </div>
+
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
@@ -1428,7 +1404,7 @@ function NovaTutor() {
                 <button
                   onClick={submit}
                   disabled={(!draft.trim() && !pendingFiles.length) || send.isPending}
-                  className="absolute bottom-2 right-2 size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center disabled:opacity-40 hover:opacity-90 hover:shadow-md transition shadow-sm"
+                  className="absolute bottom-2 right-2 size-9 rounded-xl bg-sky-500 text-white grid place-items-center disabled:opacity-40 hover:bg-sky-600 transition-colors"
                   aria-label="Send"
                 >
                   <Send className="size-4" />
@@ -1586,74 +1562,85 @@ function MessageRow({
   onRegenerate: () => void;
 }) {
   const isUser = m.role === "user";
-  return (
-    <div className={`flex gap-3 animate-in fade-in slide-in-from-bottom-2 ${isUser ? "flex-row-reverse" : ""}`}>
-      <div
-        className={`size-8 rounded-xl grid place-items-center shrink-0 ${
-          isUser
-            ? "bg-gradient-to-br from-slate-700 to-slate-900 text-white"
-            : "bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white"
-        }`}
-      >
-        {isUser ? <UserIcon className="size-4" /> : <Sparkles className="size-4" />}
-      </div>
-      <div className={`min-w-0 max-w-[85%] ${isUser ? "items-end" : "items-start"} flex flex-col gap-1.5`}>
-        {m.attachments && m.attachments.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {m.attachments.map((a) => (
-              <div
-                key={a.path}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-brand-soft text-brand rounded-md text-xs font-medium"
-              >
-                <FileText className="size-3" />
-                <span className="truncate max-w-[140px]">{a.name}</span>
-              </div>
-            ))}
+
+  if (isUser) {
+    return (
+      <div className="flex justify-end animate-in fade-in duration-300">
+        <div className="min-w-0 max-w-[85%] flex flex-col items-end gap-1.5">
+          {m.attachments && m.attachments.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 justify-end">
+              {m.attachments.map((a) => (
+                <div
+                  key={a.path}
+                  className="flex items-center gap-1.5 px-2.5 py-1 bg-muted text-foreground/80 rounded-md text-xs font-medium"
+                >
+                  <FileText className="size-3" />
+                  <span className="truncate max-w-[140px]">{a.name}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="px-4 py-2.5 rounded-2xl rounded-tr-md text-[15px] leading-relaxed bg-sky-500 text-white">
+            <p className="whitespace-pre-wrap">{m.content}</p>
           </div>
-        )}
-        <div
-          className={`px-4 py-3 rounded-2xl text-sm leading-relaxed ${
-            isUser
-              ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-tr-md shadow-sm"
-              : "bg-surface border border-border rounded-tl-md"
-          }`}
-        >
-          {isUser ? <p className="whitespace-pre-wrap">{m.content}</p> : <MarkdownView text={m.content} />}
         </div>
-        {!isUser && (
-          <div className="flex items-center gap-1 px-1">
-            <button
-              onClick={onCopy}
-              className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition"
-            >
-              {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
-              {copied ? "Copied" : "Copy"}
+      </div>
+    );
+  }
+
+  return (
+    <div className="animate-in fade-in duration-300">
+      <article className="prose prose-neutral dark:prose-invert max-w-none text-[15.5px] leading-[1.75]">
+        <MarkdownView text={m.content} />
+      </article>
+      <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
+        <MessageActionBtn onClick={() => document.querySelector<HTMLTextAreaElement>("textarea")?.focus()} icon={<MessageSquare className="size-3.5" />}>
+          Ask follow-up
+        </MessageActionBtn>
+        <MessageActionBtn onClick={() => toast.message("Opening quiz on this topic…")} icon={<BookOpenCheck className="size-3.5" />}>
+          Quiz me
+        </MessageActionBtn>
+        <MessageActionBtn onClick={onCopy} icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}>
+          {copied ? "Copied" : "Save to notes"}
+        </MessageActionBtn>
+        <details className="relative">
+          <summary className="list-none inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs hover:bg-muted hover:text-foreground cursor-pointer transition-colors">
+            <MoreHorizontal className="size-3.5" /> More
+          </summary>
+          <div className="absolute z-20 mt-1 min-w-48 rounded-xl border border-border/60 bg-card p-1 shadow-sm">
+            <button onClick={onRegenerate} className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors">
+              <RefreshCw className="size-3.5" /> Regenerate
             </button>
-            <button
-              onClick={onRegenerate}
-              className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition"
-            >
-              <RefreshCw className="size-3" /> Regenerate
+            <button onClick={() => toast.message("Flashcards from this reply — coming soon")} className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors">
+              <Layers className="size-3.5" /> Flashcards
+            </button>
+            <button onClick={() => toast.message("Mind map — coming soon")} className="w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors">
+              <Network className="size-3.5" /> Mind map
             </button>
           </div>
-        )}
+        </details>
       </div>
     </div>
   );
 }
 
+function MessageActionBtn({ children, onClick, icon }: { children: React.ReactNode; onClick: () => void; icon: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs hover:bg-muted hover:text-foreground transition-colors"
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
 function StreamingMessage({ text }: { text: string }) {
   return (
-    <div className="flex gap-3 animate-in fade-in">
-      <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
-        <Sparkles className="size-4" />
-      </div>
-      <div className="min-w-0 max-w-[85%]">
-        <div className="px-4 py-3 rounded-2xl rounded-tl-md bg-surface border border-border text-sm leading-relaxed">
-          <MarkdownView text={text + " ▍"} />
-        </div>
-      </div>
-    </div>
+    <article className="prose prose-neutral dark:prose-invert max-w-none text-[15.5px] leading-[1.75] animate-in fade-in">
+      <MarkdownView text={text + " ▍"} />
+    </article>
   );
 }
 
@@ -1668,37 +1655,22 @@ function TypingIndicator({ retryAttempt = 0, reading = false }: { retryAttempt?:
     ? `Raman is experiencing high demand — retrying (attempt ${retryAttempt + 1} of 3)…`
     : rotating;
   return (
-    <div className="flex gap-3 animate-in fade-in">
-      <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white shrink-0">
-        <Sparkles className="size-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="px-4 py-3 rounded-2xl rounded-tl-md bg-surface border border-border inline-block">
-          <div className="flex items-center gap-2.5">
-            <div className="flex gap-1">
-              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="size-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
-            </div>
-            <span
-              key={label}
-              className="text-sm text-muted-foreground animate-in fade-in slide-in-from-bottom-1 duration-300"
-              role="status"
-              aria-live="polite"
-            >
-              {label}
-            </span>
-          </div>
-        </div>
-        {longHint ? (
-          <p key={longHint} className="mt-1.5 ml-1 text-xs text-muted-foreground/80 animate-in fade-in">
-            {longHint}
-          </p>
-        ) : null}
-      </div>
+    <div className="animate-in fade-in" role="status" aria-live="polite">
+      <span
+        key={label}
+        className="text-[15px] text-muted-foreground animate-in fade-in duration-300"
+      >
+        {label}
+      </span>
+      {longHint ? (
+        <p key={longHint} className="mt-1.5 text-xs text-muted-foreground/70 animate-in fade-in">
+          {longHint}
+        </p>
+      ) : null}
     </div>
   );
 }
+
 
 function UploadStatus({ name, pct }: { name: string; pct: number }) {
   const rotating = useRotatingMessage(UPLOAD_MESSAGES, true, 1800);
