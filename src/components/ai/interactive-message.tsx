@@ -755,10 +755,104 @@ const POST_LESSON: { label: string; prompt: string; icon: React.ReactNode }[] = 
   { label: "Lightning round",  prompt: "Give me a 5-question lightning round on this topic to test my recall — one question at a time.", icon: <Zap className="size-3.5" /> },
 ];
 
+type Subject =
+  | "formula" | "math" | "physics" | "chemistry" | "biology"
+  | "programming" | "history" | "geography" | "language" | "general";
+
+function detectSubject(text: string): Subject {
+  const t = text.toLowerCase();
+  if (/\$\$|\\frac|\\sum|\\int|=\s*[-+]?\d/.test(text) && /formula|equation/.test(t)) return "formula";
+  if (/```(?:js|javascript|ts|typescript|python|java|cpp|c\+\+|go|rust|sql)/.test(t)) return "programming";
+  if (/photosynthesis|mitochond|cell|organism|dna|rna|enzyme|neuron|blood|heart|kingdom|species/.test(t)) return "biology";
+  if (/reaction|molecule|atom|bond|acid|base|electron|orbital|reagent|catalyst|mole\b/.test(t)) return "chemistry";
+  if (/force|velocity|acceleration|momentum|energy|wavelength|frequency|voltage|current|circuit|magnetic|thermodynamic/.test(t)) return "physics";
+  if (/theorem|integral|derivative|matrix|vector|geometry|triangle|polynomial|equation|quadratic/.test(t)) return "math";
+  if (/century|dynasty|empire|war|treaty|revolution|colonial|independence/.test(t)) return "history";
+  if (/latitude|longitude|climate|monsoon|plateau|river|ocean|continent/.test(t)) return "geography";
+  if (/tense|grammar|vocabulary|synonym|antonym|passage|comprehension/.test(t)) return "language";
+  return "general";
+}
+
+type Chip = { label: string; prompt: string; icon: React.ReactNode };
+
+const CORE_LESSON: Chip[] = [
+  { label: "I understand",       prompt: "I understand. What should I learn next?",         icon: <Check className="size-3.5" /> },
+  { label: "Explain differently",prompt: "Please explain this differently.",                icon: <Eye className="size-3.5" /> },
+  { label: "Visual",             prompt: "Explain this visually with a diagram or table.",  icon: <Palette className="size-3.5" /> },
+  { label: "Quiz me",            prompt: "Quiz me on what we just covered.",                icon: <Target className="size-3.5" /> },
+  { label: "Notes",              prompt: "Generate concise notes on this lesson.",          icon: <FileText className="size-3.5" /> },
+  { label: "Flashcards",         prompt: "Create flashcards for this lesson.",              icon: <Layers className="size-3.5" /> },
+];
+
+const SUBJECT_CHIPS: Record<Subject, Chip[]> = {
+  formula: [
+    { label: "Derive",   prompt: "Derive the formula step-by-step.",       icon: <Sparkles className="size-3.5" /> },
+    { label: "Variables",prompt: "List each variable, its meaning and SI units.", icon: <BookOpen className="size-3.5" /> },
+    { label: "Practice", prompt: "Give me one practice problem using this formula.", icon: <Target className="size-3.5" /> },
+  ],
+  math: [
+    { label: "Similar problem", prompt: "Give me a similar problem at the same level.", icon: <Sparkles className="size-3.5" /> },
+    { label: "Harder",  prompt: "Give me a harder problem on this topic.", icon: <ArrowUpRight className="size-3.5" /> },
+    { label: "Easier",  prompt: "Give me an easier prerequisite problem.", icon: <ArrowDownRight className="size-3.5" /> },
+  ],
+  physics: [
+    { label: "Diagram", prompt: "Describe a labeled diagram for this concept.", icon: <Palette className="size-3.5" /> },
+    { label: "Derivation", prompt: "Show the full derivation.",                  icon: <Sparkles className="size-3.5" /> },
+    { label: "Numerical", prompt: "Give me a numerical problem on this.",         icon: <Target className="size-3.5" /> },
+  ],
+  chemistry: [
+    { label: "Reaction",  prompt: "Show the reaction pathway and balanced equation.", icon: <Sparkles className="size-3.5" /> },
+    { label: "Mechanism", prompt: "Explain the mechanism step-by-step.",              icon: <Brain className="size-3.5" /> },
+    { label: "Practice",  prompt: "Give me a practice question on this.",             icon: <Target className="size-3.5" /> },
+  ],
+  biology: [
+    { label: "Diagram",      prompt: "Describe a labeled diagram for this.",          icon: <Palette className="size-3.5" /> },
+    { label: "Memory trick", prompt: "Give me a mnemonic to remember this.",           icon: <Brain className="size-3.5" /> },
+    { label: "NEET-style Q", prompt: "Ask me one NEET-style question on this.",        icon: <Target className="size-3.5" /> },
+  ],
+  programming: [
+    { label: "Dry run",       prompt: "Dry-run the code line-by-line with a small input.", icon: <Sparkles className="size-3.5" /> },
+    { label: "Edge cases",    prompt: "List edge cases and how to handle them.",           icon: <BookOpen className="size-3.5" /> },
+    { label: "Complexity",    prompt: "Analyse time and space complexity.",                icon: <Target className="size-3.5" /> },
+  ],
+  history: [
+    { label: "Timeline", prompt: "Give me a timeline of the key events.",   icon: <Sparkles className="size-3.5" /> },
+    { label: "Causes",   prompt: "List the main causes.",                    icon: <BookOpen className="size-3.5" /> },
+    { label: "Effects",  prompt: "List the main consequences.",              icon: <BookOpen className="size-3.5" /> },
+  ],
+  geography: [
+    { label: "Map view", prompt: "Describe this on a map.",                  icon: <Palette className="size-3.5" /> },
+    { label: "Compare",  prompt: "Compare this with a similar region.",      icon: <Sparkles className="size-3.5" /> },
+  ],
+  language: [
+    { label: "Example sentences", prompt: "Give me 3 example sentences.",    icon: <Sparkles className="size-3.5" /> },
+    { label: "Practice",          prompt: "Give me a practice exercise.",    icon: <Target className="size-3.5" /> },
+  ],
+  general: [],
+};
+
+function nextStepChip(anyCorrect: boolean, anyWrong: boolean, quick: boolean): Chip {
+  if (anyWrong) return { label: "Simpler example",  prompt: "Give me a simpler prerequisite example, then re-ask a similar question.", icon: <ArrowDownRight className="size-3.5" /> };
+  if (anyCorrect && quick) return { label: "Challenge me", prompt: "Ask me a harder question on this concept.", icon: <ArrowUpRight className="size-3.5" /> };
+  if (anyCorrect) return { label: "One more like this", prompt: "Give me one more similar question at the same difficulty.", icon: <Target className="size-3.5" /> };
+  return { label: "Continue", prompt: "Continue the lesson.", icon: <ArrowUpRight className="size-3.5" /> };
+}
+
 function ActionChips({
-  onAction, hasQuestions, answered,
-}: { onAction: (p: string) => void; hasQuestions: boolean; answered: boolean }) {
-  const chips = hasQuestions && answered ? POST_ANSWER : POST_LESSON;
+  onAction, hasQuestions, answered, anyCorrect, anyWrong, quick, subject,
+}: {
+  onAction: (p: string) => void;
+  hasQuestions: boolean;
+  answered: boolean;
+  anyCorrect: boolean;
+  anyWrong: boolean;
+  quick: boolean;
+  subject: Subject;
+}) {
+  // After grading a question, show one adaptive next-step + a couple of subject helpers.
+  const chips: Chip[] = hasQuestions && answered
+    ? [nextStepChip(anyCorrect, anyWrong, quick), ...SUBJECT_CHIPS[subject].slice(0, 2)]
+    : [...CORE_LESSON, ...SUBJECT_CHIPS[subject]];
   return (
     <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
       {chips.map((c) => (
@@ -766,7 +860,7 @@ function ActionChips({
           key={c.label}
           type="button"
           onClick={() => onAction(c.prompt)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {c.icon}
           {c.label}
