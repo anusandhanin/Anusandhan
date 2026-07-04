@@ -364,7 +364,7 @@ function Dashboard() {
                     <div className="text-xs text-muted-foreground mb-2">Confident in</div>
                     <div className="flex flex-wrap gap-1.5">
                       {strong.slice(0, 4).map((t) => (
-                        <TagPill key={t}>{t}</TagPill>
+                        <TagPill key={t} to="/analytics">{t}</TagPill>
                       ))}
                     </div>
                   </div>
