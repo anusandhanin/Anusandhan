@@ -765,7 +765,8 @@ function PdfTeacher() {
         <button
           onClick={() => {
             if (!documentId) return;
-            void addBookmark({ documentId, page, title: currentSection?.title ?? pdf.name, kind: "page" }).then(() => toast.success("Bookmarked"));
+            addBookmark({ kind: "pdf", title: `${pdf.name} · p.${page}`, preview: currentSection?.title });
+            toast.success("Bookmarked");
           }}
           className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label="Bookmark this page"
