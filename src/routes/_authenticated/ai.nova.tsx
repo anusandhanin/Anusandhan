@@ -48,7 +48,11 @@ import { MarkdownView } from "@/components/ai/markdown-view";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
-import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
+import {
+  recordLearningEvent,
+  bumpChallengeProgress,
+  syncMissionProgress,
+} from "@/lib/learning-engine";
 import { toast } from "sonner";
 import {
   THINKING_MESSAGES,
@@ -65,7 +69,10 @@ export const Route = createFileRoute("/_authenticated/ai/nova")({
   head: () => ({
     meta: [
       { title: "Raman AI Tutor — Anusandhan" },
-      { name: "description", content: "Chat with Raman, your AI learning companion for any subject." },
+      {
+        name: "description",
+        content: "Chat with Raman, your AI learning companion for any subject.",
+      },
     ],
   }),
   component: NovaTutor,
@@ -82,20 +89,108 @@ type Msg = {
 type Session = { id: string; title: string; updated_at: string; created_at: string };
 
 const SUGGESTED = [
-  { title: "Explain a concept", subtitle: "Break it down step by step", icon: "📘", prompt: "Explain the concept of ", tint: "from-blue-500/15 to-blue-500/5", ring: "hover:border-blue-400/60", dot: "bg-blue-500" },
-  { title: "Summarize this PDF", subtitle: "Pull out the key ideas", icon: "📄", prompt: "Summarize this PDF: ", tint: "from-cyan-500/15 to-cyan-500/5", ring: "hover:border-cyan-400/60", dot: "bg-cyan-500" },
-  { title: "Solve a math problem", subtitle: "Show every working step", icon: "➗", prompt: "Solve this problem: ", tint: "from-sky-500/15 to-sky-500/5", ring: "hover:border-sky-400/60", dot: "bg-sky-500" },
-  { title: "Practice questions", subtitle: "Test what you've learned", icon: "🎯", prompt: "Give me practice questions on ", tint: "from-rose-500/15 to-rose-500/5", ring: "hover:border-rose-400/60", dot: "bg-rose-500" },
-  { title: "Generate notes", subtitle: "Crisp, structured study notes", icon: "📝", prompt: "Generate study notes on ", tint: "from-violet-500/15 to-violet-500/5", ring: "hover:border-violet-400/60", dot: "bg-violet-500" },
-  { title: "Quiz me", subtitle: "MCQs with answers", icon: "🧠", prompt: "Create 5 quiz questions on ", tint: "from-pink-500/15 to-pink-500/5", ring: "hover:border-pink-400/60", dot: "bg-pink-500" },
-  { title: "Create flashcards", subtitle: "Spaced-repetition ready", icon: "🗂", prompt: "Create flashcards on ", tint: "from-orange-500/15 to-orange-500/5", ring: "hover:border-orange-400/60", dot: "bg-orange-500" },
-  { title: "Generate a mind map", subtitle: "Visualize the topic", icon: "🗺", prompt: "Generate a mind map for ", tint: "from-emerald-500/15 to-emerald-500/5", ring: "hover:border-emerald-400/60", dot: "bg-emerald-500" },
-  { title: "Create an infographic", subtitle: "One-glance summary", icon: "📊", prompt: "Create an infographic about ", tint: "from-teal-500/15 to-teal-500/5", ring: "hover:border-teal-400/60", dot: "bg-teal-500" },
-  { title: "Build a study plan", subtitle: "Day-by-day schedule", icon: "📅", prompt: "Build a study plan for ", tint: "from-green-500/15 to-green-500/5", ring: "hover:border-green-400/60", dot: "bg-green-500" },
+  {
+    title: "Explain a concept",
+    subtitle: "Break it down step by step",
+    icon: "📘",
+    prompt: "Explain the concept of ",
+    tint: "from-blue-500/15 to-blue-500/5",
+    ring: "hover:border-blue-400/60",
+    dot: "bg-blue-500",
+  },
+  {
+    title: "Summarize this PDF",
+    subtitle: "Pull out the key ideas",
+    icon: "📄",
+    prompt: "Summarize this PDF: ",
+    tint: "from-cyan-500/15 to-cyan-500/5",
+    ring: "hover:border-cyan-400/60",
+    dot: "bg-cyan-500",
+  },
+  {
+    title: "Solve a math problem",
+    subtitle: "Show every working step",
+    icon: "➗",
+    prompt: "Solve this problem: ",
+    tint: "from-sky-500/15 to-sky-500/5",
+    ring: "hover:border-sky-400/60",
+    dot: "bg-sky-500",
+  },
+  {
+    title: "Practice questions",
+    subtitle: "Test what you've learned",
+    icon: "🎯",
+    prompt: "Give me practice questions on ",
+    tint: "from-rose-500/15 to-rose-500/5",
+    ring: "hover:border-rose-400/60",
+    dot: "bg-rose-500",
+  },
+  {
+    title: "Generate notes",
+    subtitle: "Crisp, structured study notes",
+    icon: "📝",
+    prompt: "Generate study notes on ",
+    tint: "from-violet-500/15 to-violet-500/5",
+    ring: "hover:border-violet-400/60",
+    dot: "bg-violet-500",
+  },
+  {
+    title: "Quiz me",
+    subtitle: "MCQs with answers",
+    icon: "🧠",
+    prompt: "Create 5 quiz questions on ",
+    tint: "from-pink-500/15 to-pink-500/5",
+    ring: "hover:border-pink-400/60",
+    dot: "bg-pink-500",
+  },
+  {
+    title: "Create flashcards",
+    subtitle: "Spaced-repetition ready",
+    icon: "🗂",
+    prompt: "Create flashcards on ",
+    tint: "from-orange-500/15 to-orange-500/5",
+    ring: "hover:border-orange-400/60",
+    dot: "bg-orange-500",
+  },
+  {
+    title: "Generate a mind map",
+    subtitle: "Visualize the topic",
+    icon: "🗺",
+    prompt: "Generate a mind map for ",
+    tint: "from-emerald-500/15 to-emerald-500/5",
+    ring: "hover:border-emerald-400/60",
+    dot: "bg-emerald-500",
+  },
+  {
+    title: "Create an infographic",
+    subtitle: "One-glance summary",
+    icon: "📊",
+    prompt: "Create an infographic about ",
+    tint: "from-teal-500/15 to-teal-500/5",
+    ring: "hover:border-teal-400/60",
+    dot: "bg-teal-500",
+  },
+  {
+    title: "Build a study plan",
+    subtitle: "Day-by-day schedule",
+    icon: "📅",
+    prompt: "Build a study plan for ",
+    tint: "from-green-500/15 to-green-500/5",
+    ring: "hover:border-green-400/60",
+    dot: "bg-green-500",
+  },
 ];
 
-const SUBJECT_SUGGESTIONS = ["Physics", "Chemistry", "Mathematics", "Programming", "SSC", "UPSC", "JEE", "NEET"];
-
+const SUBJECT_SUGGESTIONS = [
+  "Physics",
+  "Chemistry",
+  "Mathematics",
+  "Programming",
+  "SSC",
+  "UPSC",
+  "JEE",
+  "NEET",
+];
 
 const IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const DOC_TYPES = ["application/pdf"];
@@ -174,10 +269,16 @@ function NovaTutor() {
     try {
       const raw = localStorage.getItem("raman-daily-goal-v1");
       if (raw) setDailyGoalDone(JSON.parse(raw));
-    } catch { /* noop */ }
+    } catch {
+      /* noop */
+    }
   }, []);
   useEffect(() => {
-    try { localStorage.setItem("raman-daily-goal-v1", JSON.stringify(dailyGoalDone)); } catch { /* noop */ }
+    try {
+      localStorage.setItem("raman-daily-goal-v1", JSON.stringify(dailyGoalDone));
+    } catch {
+      /* noop */
+    }
   }, [dailyGoalDone]);
   const todayKey = new Date().toISOString().slice(0, 10);
 
@@ -186,15 +287,18 @@ function NovaTutor() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
-  const recognitionRef = useRef<{ stop: () => void; start: () => void; abort: () => void } | null>(null);
+  const recognitionRef = useRef<{ stop: () => void; start: () => void; abort: () => void } | null>(
+    null,
+  );
   const voiceBaseRef = useRef("");
 
   useEffect(() => saveMeta(meta), [meta]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const SR = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
-      .SpeechRecognition ||
+    const SR =
+      (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
+        .SpeechRecognition ||
       (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown })
         .webkitSpeechRecognition;
     setVoiceSupported(!!SR);
@@ -220,7 +324,10 @@ function NovaTutor() {
         continuous: boolean;
         interimResults: boolean;
         lang: string;
-        onresult: (e: { resultIndex: number; results: { isFinal: boolean; 0: { transcript: string } }[] }) => void;
+        onresult: (e: {
+          resultIndex: number;
+          results: { isFinal: boolean; 0: { transcript: string } }[];
+        }) => void;
         onerror: (e: { error: string }) => void;
         onend: () => void;
         start: () => void;
@@ -244,7 +351,8 @@ function NovaTutor() {
       };
       rec.onerror = (e) => {
         if (e.error === "not-allowed") toast.error("Microphone permission denied.");
-        else if (e.error !== "aborted" && e.error !== "no-speech") toast.error("Voice input error.");
+        else if (e.error !== "aborted" && e.error !== "no-speech")
+          toast.error("Voice input error.");
         setIsListening(false);
       };
       rec.onend = () => {
@@ -259,7 +367,6 @@ function NovaTutor() {
       toast.error("Could not start voice input.");
     }
   };
-
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["nova-sessions", user?.id],
@@ -356,14 +463,15 @@ function NovaTutor() {
   });
 
   const runAIStream = useCallback(
-    async (history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[]) => {
+    async (
+      history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
+    ) => {
       setStreamingText("");
       setRetryAttempt(0);
       const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
       setIsReading(hasAttachments);
       let acc = "";
       const errBox: { current: { code: string; message: string } | null } = { current: null };
-
 
       const { streamChat } = await import("@/lib/ai-client");
       const payload = history.map((m) => ({
@@ -404,7 +512,9 @@ function NovaTutor() {
       setIsReading(false);
       const finalErr = errBox.current as { code: string; message: string } | null;
       if (finalErr && !acc) {
-        const err = new Error(finalErr.message || "Raman couldn't respond. Please try again.") as Error & { code?: string };
+        const err = new Error(
+          finalErr.message || "Raman couldn't respond. Please try again.",
+        ) as Error & { code?: string };
         err.code = finalErr.code;
         throw err;
       }
@@ -418,9 +528,14 @@ function NovaTutor() {
     [],
   );
 
-
   const send = useMutation({
-    mutationFn: async ({ content, attachments }: { content: string; attachments: Attachment[] }) => {
+    mutationFn: async ({
+      content,
+      attachments,
+    }: {
+      content: string;
+      attachments: Attachment[];
+    }) => {
       let sid = activeId;
       if (!sid) {
         const { data } = await supabase
@@ -473,7 +588,10 @@ function NovaTutor() {
           .update({ title: smart, updated_at: new Date().toISOString() })
           .eq("id", sid!);
       } else {
-        await supabase.from("ai_tutor_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sid!);
+        await supabase
+          .from("ai_tutor_sessions")
+          .update({ updated_at: new Date().toISOString() })
+          .eq("id", sid!);
       }
       setStreamingText("");
     },
@@ -528,13 +646,13 @@ function NovaTutor() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["nova-messages", activeId] }),
   });
 
-
   const uploadFiles = async (files: File[]) => {
     if (!user) return;
     const uploaded: Attachment[] = [];
     for (const f of files) {
       const ok =
-        IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) || DOC_TYPES.includes(normalizeMime(f.name, f.type));
+        IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) ||
+        DOC_TYPES.includes(normalizeMime(f.name, f.type));
       if (!ok) {
         toast.error(`${f.name}: only PDF, JPG, JPEG, PNG, WEBP allowed`);
         continue;
@@ -661,9 +779,7 @@ function NovaTutor() {
       sessions: filtered.filter((s) => !pinnedSet.has(s.id) && meta.sessionFolder[s.id] === f.id),
     }));
 
-    const unfiled = filtered.filter(
-      (s) => !pinnedSet.has(s.id) && !meta.sessionFolder[s.id],
-    );
+    const unfiled = filtered.filter((s) => !pinnedSet.has(s.id) && !meta.sessionFolder[s.id]);
 
     const today: Session[] = [];
     const week: Session[] = [];
@@ -805,7 +921,8 @@ function NovaTutor() {
   const level = levelForXp(xp);
   const xpFloor = xpForLevel(level);
   const xpCeil = xpForLevel(level + 1);
-  const xpPct = xpCeil > xpFloor ? Math.min(100, Math.round(((xp - xpFloor) / (xpCeil - xpFloor)) * 100)) : 0;
+  const xpPct =
+    xpCeil > xpFloor ? Math.min(100, Math.round(((xp - xpFloor) / (xpCeil - xpFloor)) * 100)) : 0;
   const streak = game?.streak ?? 0;
   const displayName =
     (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ||
@@ -824,13 +941,52 @@ function NovaTutor() {
     setDailyGoalDone((p) => ({ ...p, [goalKey(id)]: !p[goalKey(id)] }));
   const goalsCompleted = DAILY_GOALS.filter((g) => goalDone(g.id)).length;
 
-  const QUICK_ACTIONS: { icon: typeof Bot; label: string; onClick?: () => void; to?: string; tint: string }[] = [
-    { icon: Bot, label: "Ask Raman", onClick: () => { newSession.mutate(); textareaRef.current?.focus(); }, tint: "from-blue-500 to-indigo-500" },
-    { icon: UploadCloud, label: "Upload PDF", onClick: () => fileInputRef.current?.click(), tint: "from-sky-500 to-cyan-500" },
-    { icon: FileText, label: "Generate Notes", to: "/ai/notes", tint: "from-emerald-500 to-teal-500" },
-    { icon: BookOpenCheck, label: "Create Quiz", to: "/ai/quiz-studio", tint: "from-amber-500 to-orange-500" },
-    { icon: Layers, label: "Flashcards", to: "/ai/flashcards-studio", tint: "from-fuchsia-500 to-pink-500" },
-    { icon: Network, label: "Mind Map", to: "/ai/mind-maps", tint: "from-violet-500 to-purple-500" },
+  const QUICK_ACTIONS: {
+    icon: typeof Bot;
+    label: string;
+    onClick?: () => void;
+    to?: string;
+    tint: string;
+  }[] = [
+    {
+      icon: Bot,
+      label: "Ask Raman",
+      onClick: () => {
+        newSession.mutate();
+        textareaRef.current?.focus();
+      },
+      tint: "from-blue-500 to-indigo-500",
+    },
+    {
+      icon: UploadCloud,
+      label: "Upload PDF",
+      onClick: () => fileInputRef.current?.click(),
+      tint: "from-sky-500 to-cyan-500",
+    },
+    {
+      icon: FileText,
+      label: "Generate Notes",
+      to: "/ai/notes",
+      tint: "from-emerald-500 to-teal-500",
+    },
+    {
+      icon: BookOpenCheck,
+      label: "Create Quiz",
+      to: "/ai/quiz-studio",
+      tint: "from-amber-500 to-orange-500",
+    },
+    {
+      icon: Layers,
+      label: "Flashcards",
+      to: "/ai/flashcards-studio",
+      tint: "from-fuchsia-500 to-pink-500",
+    },
+    {
+      icon: Network,
+      label: "Mind Map",
+      to: "/ai/mind-maps",
+      tint: "from-violet-500 to-purple-500",
+    },
   ];
 
   const SidebarInner = (
@@ -884,7 +1040,9 @@ function NovaTutor() {
               <Star className="size-3" /> Favorites
             </div>
             <div className="space-y-0.5">
-              {pinnedList.map((s) => <SessionRow key={s.id} s={s} />)}
+              {pinnedList.map((s) => (
+                <SessionRow key={s.id} s={s} />
+              ))}
             </div>
           </div>
         )}
@@ -892,7 +1050,9 @@ function NovaTutor() {
         {/* Study Collections (Folders) */}
         <div>
           <div className="flex items-center justify-between px-1 mb-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Collections</span>
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+              Collections
+            </span>
             <button
               onClick={createFolder}
               className="text-muted-foreground hover:text-foreground transition-colors"
@@ -904,7 +1064,9 @@ function NovaTutor() {
           </div>
           {folderGroups.length === 0 && (
             <div className="px-1.5">
-              <div className="text-[11px] text-muted-foreground mb-1.5">Group chats by subject:</div>
+              <div className="text-[11px] text-muted-foreground mb-1.5">
+                Group chats by subject:
+              </div>
               <div className="flex flex-wrap gap-1">
                 {SUBJECT_SUGGESTIONS.map((name) => (
                   <button
@@ -973,7 +1135,11 @@ function NovaTutor() {
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 mb-1">
                 {g.label}
               </div>
-              <div className="space-y-0.5">{g.list.map((s) => <SessionRow key={s.id} s={s} />)}</div>
+              <div className="space-y-0.5">
+                {g.list.map((s) => (
+                  <SessionRow key={s.id} s={s} />
+                ))}
+              </div>
             </div>
           ) : null,
         )}
@@ -990,7 +1156,9 @@ function NovaTutor() {
           !unfiledGroups.week.length &&
           !unfiledGroups.older.length &&
           searchTerm && (
-            <div className="text-center text-xs text-muted-foreground p-3">No chats match "{searchTerm}".</div>
+            <div className="text-center text-xs text-muted-foreground p-3">
+              No chats match "{searchTerm}".
+            </div>
           )}
       </div>
     </div>
@@ -1018,7 +1186,12 @@ function NovaTutor() {
       const lines = m.content.split("\n");
       for (const line of lines) {
         const h = /^(#{1,3})\s+(.+?)\s*$/.exec(line);
-        if (h) items.push({ id: m.id + ":" + items.length, text: h[2].replace(/[*_`]/g, ""), level: h[1].length });
+        if (h)
+          items.push({
+            id: m.id + ":" + items.length,
+            text: h[2].replace(/[*_`]/g, ""),
+            level: h[1].length,
+          });
       }
     }
     return items.slice(0, 20);
@@ -1092,7 +1265,11 @@ function NovaTutor() {
               className="hidden lg:grid size-9 rounded-lg hover:bg-muted place-items-center shrink-0"
               aria-label="Toggle sidebar"
             >
-              {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
+              {sidebarOpen ? (
+                <PanelLeftClose className="size-4" />
+              ) : (
+                <PanelLeftOpen className="size-4" />
+              )}
             </button>
             <div className="size-8 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 grid place-items-center shrink-0">
               <Bot className="size-4" />
@@ -1113,7 +1290,6 @@ function NovaTutor() {
             </button>
           </header>
 
-
           <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
             {!messages.length && !send.isPending ? (
               <div className="reading-column px-4 sm:px-6 pt-10 pb-8 animate-in fade-in duration-500 stack">
@@ -1130,10 +1306,7 @@ function NovaTutor() {
                 </div>
 
                 {/* Continue Learning */}
-                <ContinueLearning
-                  lastChat={sessions[0]}
-                  onOpenChat={(id) => setActiveId(id)}
-                />
+                <ContinueLearning lastChat={sessions[0]} onOpenChat={(id) => setActiveId(id)} />
 
                 {/* Three quiet starters */}
                 <div className="flex flex-wrap gap-2 pt-2">
@@ -1184,11 +1357,14 @@ function NovaTutor() {
                   />
                 ))}
                 {send.isPending &&
-                  (streamingText ? <StreamingMessage text={streamingText} /> : <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />)}
+                  (streamingText ? (
+                    <StreamingMessage text={streamingText} />
+                  ) : (
+                    <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />
+                  ))}
               </div>
             )}
           </div>
-
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4 bg-card sticky bottom-0 [padding-bottom:max(0.75rem,env(safe-area-inset-bottom))]">
@@ -1225,7 +1401,11 @@ function NovaTutor() {
                     for (const item of Array.from(e.clipboardData?.items ?? [])) {
                       if (item.kind === "file") {
                         const f = item.getAsFile();
-                        if (f && (IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) || DOC_TYPES.includes(normalizeMime(f.name, f.type)))) {
+                        if (
+                          f &&
+                          (IMAGE_TYPES.includes(normalizeMime(f.name, f.type)) ||
+                            DOC_TYPES.includes(normalizeMime(f.name, f.type)))
+                        ) {
                           files.push(f);
                         }
                       }
@@ -1339,8 +1519,22 @@ function ComposerIconBtn({
   );
 }
 
-function ContinueLearning({ lastChat, onOpenChat }: { lastChat?: Session; onOpenChat: (id: string) => void }) {
-  const items: { key: string; icon: string; label: string; sub: string; to?: string; onClick?: () => void; tint: string }[] = [];
+function ContinueLearning({
+  lastChat,
+  onOpenChat,
+}: {
+  lastChat?: Session;
+  onOpenChat: (id: string) => void;
+}) {
+  const items: {
+    key: string;
+    icon: string;
+    label: string;
+    sub: string;
+    to?: string;
+    onClick?: () => void;
+    tint: string;
+  }[] = [];
   if (lastChat) {
     items.push({
       key: "chat",
@@ -1353,16 +1547,38 @@ function ContinueLearning({ lastChat, onOpenChat }: { lastChat?: Session; onOpen
   }
   // Recent modules — link out; each module page shows the most recent item.
   items.push(
-    { key: "notes", icon: "📝", label: "AI Notes", sub: "Pick up where you left off", to: "/ai/notes", tint: "from-violet-500/15 to-violet-500/5" },
-    { key: "quiz", icon: "🧠", label: "Quizzes", sub: "Resume your last quiz", to: "/ai/quiz-studio", tint: "from-pink-500/15 to-pink-500/5" },
-    { key: "flash", icon: "🗂", label: "Flashcards", sub: "Continue reviewing", to: "/ai/flashcards-studio", tint: "from-orange-500/15 to-orange-500/5" },
+    {
+      key: "notes",
+      icon: "📝",
+      label: "AI Notes",
+      sub: "Pick up where you left off",
+      to: "/ai/notes",
+      tint: "from-violet-500/15 to-violet-500/5",
+    },
+    {
+      key: "quiz",
+      icon: "🧠",
+      label: "Quizzes",
+      sub: "Resume your last quiz",
+      to: "/ai/quiz-studio",
+      tint: "from-pink-500/15 to-pink-500/5",
+    },
+    {
+      key: "flash",
+      icon: "🗂",
+      label: "Flashcards",
+      sub: "Continue reviewing",
+      to: "/ai/flashcards-studio",
+      tint: "from-orange-500/15 to-orange-500/5",
+    },
   );
 
   if (!lastChat && items.length === 3) {
     // Onboarding hint
     return (
       <div className="rounded-2xl border border-dashed border-border/70 bg-gradient-to-br from-blue-500/5 to-violet-500/5 px-4 py-3 mb-1 text-xs text-muted-foreground">
-        ✨ Start your first chat, upload a PDF, or generate notes — your recent activity will appear here.
+        ✨ Start your first chat, upload a PDF, or generate notes — your recent activity will appear
+        here.
       </div>
     );
   }
@@ -1370,33 +1586,46 @@ function ContinueLearning({ lastChat, onOpenChat }: { lastChat?: Session; onOpen
   return (
     <div>
       <div className="flex items-center gap-1.5 mb-2 px-0.5">
-        <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">📖 Continue learning</span>
+        <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
+          📖 Continue learning
+        </span>
       </div>
       <div className="-mx-4 sm:-mx-6 px-4 sm:px-6 overflow-x-auto scrollbar-none lg:mx-0 lg:px-0 lg:overflow-visible">
         <div className="flex gap-2.5 pb-2 min-w-min lg:grid lg:grid-cols-2 xl:grid-cols-4 lg:gap-2 lg:min-w-0 lg:pb-0">
           {items.map((it) => {
             const inner = (
-              <div className={`group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 lg:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}>
+              <div
+                className={`group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 lg:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}
+              >
                 <div className="flex items-center gap-2">
                   <span className="text-lg leading-none">{it.icon}</span>
                   <div className="text-[13px] font-semibold truncate">{it.label}</div>
                 </div>
-                <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2 lg:line-clamp-1">{it.sub}</div>
+                <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2 lg:line-clamp-1">
+                  {it.sub}
+                </div>
               </div>
             );
             return it.to ? (
-              <Link key={it.key} to={it.to} className="shrink-0 lg:shrink lg:block">{inner}</Link>
+              <Link key={it.key} to={it.to} className="shrink-0 lg:shrink lg:block">
+                {inner}
+              </Link>
             ) : (
-              <button key={it.key} type="button" onClick={it.onClick} className="shrink-0 text-left lg:shrink lg:block lg:w-full">{inner}</button>
+              <button
+                key={it.key}
+                type="button"
+                onClick={it.onClick}
+                className="shrink-0 text-left lg:shrink lg:block lg:w-full"
+              >
+                {inner}
+              </button>
             );
           })}
         </div>
       </div>
-
     </div>
   );
 }
-
 
 function FilePreview({ f, onRemove }: { f: Attachment; onRemove: () => void }) {
   const isImage = f.type.startsWith("image/") || /\.(jpe?g|png)$/i.test(f.name);
@@ -1491,13 +1720,19 @@ function MessageRow({
         <MarkdownView text={m.content} />
       </article>
       <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
-        <MessageActionBtn onClick={onCopy} icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}>
+        <MessageActionBtn
+          onClick={onCopy}
+          icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        >
           {copied ? "Copied" : "Copy"}
         </MessageActionBtn>
         <MessageActionBtn onClick={onRegenerate} icon={<RefreshCw className="size-3.5" />}>
           Regenerate
         </MessageActionBtn>
-        <MessageActionBtn onClick={() => document.querySelector<HTMLTextAreaElement>("textarea")?.focus()} icon={<MessageSquare className="size-3.5" />}>
+        <MessageActionBtn
+          onClick={() => document.querySelector<HTMLTextAreaElement>("textarea")?.focus()}
+          icon={<MessageSquare className="size-3.5" />}
+        >
           Ask follow-up
         </MessageActionBtn>
       </div>
@@ -1505,7 +1740,15 @@ function MessageRow({
   );
 }
 
-function MessageActionBtn({ children, onClick, icon }: { children: React.ReactNode; onClick: () => void; icon: React.ReactNode }) {
+function MessageActionBtn({
+  children,
+  onClick,
+  icon,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  icon: React.ReactNode;
+}) {
   return (
     <button
       onClick={onClick}
@@ -1525,16 +1768,24 @@ function StreamingMessage({ text }: { text: string }) {
   );
 }
 
-function TypingIndicator({ retryAttempt = 0, reading = false }: { retryAttempt?: number; reading?: boolean }) {
+function TypingIndicator({
+  retryAttempt = 0,
+  reading = false,
+}: {
+  retryAttempt?: number;
+  reading?: boolean;
+}) {
   const pool = reading ? READING_MESSAGES : THINKING_MESSAGES;
   const rotating = useRotatingMessage(pool, retryAttempt === 0, 2400);
   const elapsed = useElapsedSeconds(true);
-  const longHint = elapsed >= 8
-    ? LONG_REQUEST_LINES[Math.min(LONG_REQUEST_LINES.length - 1, Math.floor((elapsed - 8) / 6))]
-    : null;
-  const label = retryAttempt > 0
-    ? `Raman is experiencing high demand — retrying (attempt ${retryAttempt + 1} of 3)…`
-    : rotating;
+  const longHint =
+    elapsed >= 8
+      ? LONG_REQUEST_LINES[Math.min(LONG_REQUEST_LINES.length - 1, Math.floor((elapsed - 8) / 6))]
+      : null;
+  const label =
+    retryAttempt > 0
+      ? `Raman is experiencing high demand — retrying (attempt ${retryAttempt + 1} of 3)…`
+      : rotating;
   return (
     <div className="animate-in fade-in" role="status" aria-live="polite">
       <span
@@ -1552,11 +1803,14 @@ function TypingIndicator({ retryAttempt = 0, reading = false }: { retryAttempt?:
   );
 }
 
-
 function UploadStatus({ name, pct }: { name: string; pct: number }) {
   const rotating = useRotatingMessage(UPLOAD_MESSAGES, true, 1800);
   return (
-    <div className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1" role="status" aria-live="polite">
+    <div
+      className="mb-2 px-3 py-2 bg-brand-soft rounded-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1"
+      role="status"
+      aria-live="polite"
+    >
       <UploadCloud className="size-3.5 text-brand shrink-0" />
       <div className="flex-1 min-w-0">
         <p key={rotating} className="text-xs font-medium text-brand truncate animate-in fade-in">
@@ -1572,11 +1826,33 @@ function UploadStatus({ name, pct }: { name: string; pct: number }) {
 }
 
 const RECOMMENDATIONS: { icon: string; label: string; prompt: string }[] = [
-  { icon: "📝", label: "Summarize this chat", prompt: "Summarize the key points from this conversation as concise study notes." },
-  { icon: "🧠", label: "Quiz me on this", prompt: "Create 5 MCQ quiz questions based on what we discussed. Include answers and short explanations." },
-  { icon: "🗂", label: "Make flashcards", prompt: "Turn the important ideas from this chat into 10 spaced-repetition flashcards (question → answer)." },
-  { icon: "🗺", label: "Draw a mind map", prompt: "Generate a mind map (markdown outline) of the topics we covered." },
-  { icon: "🎯", label: "Practice problems", prompt: "Give me 3 practice problems on this topic, from easy to hard, with worked solutions." },
+  {
+    icon: "📝",
+    label: "Summarize this chat",
+    prompt: "Summarize the key points from this conversation as concise study notes.",
+  },
+  {
+    icon: "🧠",
+    label: "Quiz me on this",
+    prompt:
+      "Create 5 MCQ quiz questions based on what we discussed. Include answers and short explanations.",
+  },
+  {
+    icon: "🗂",
+    label: "Make flashcards",
+    prompt:
+      "Turn the important ideas from this chat into 10 spaced-repetition flashcards (question → answer).",
+  },
+  {
+    icon: "🗺",
+    label: "Draw a mind map",
+    prompt: "Generate a mind map (markdown outline) of the topics we covered.",
+  },
+  {
+    icon: "🎯",
+    label: "Practice problems",
+    prompt: "Give me 3 practice problems on this topic, from easy to hard, with worked solutions.",
+  },
 ];
 
 function TutorContextPanel({
@@ -1608,9 +1884,15 @@ function TutorContextPanel({
                   className="flex items-center gap-2 px-2 py-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted transition"
                 >
                   <span className="size-7 shrink-0 rounded-md bg-brand-soft text-brand grid place-items-center">
-                    {isImage ? <ImageIcon className="size-3.5" /> : <FileText className="size-3.5" />}
+                    {isImage ? (
+                      <ImageIcon className="size-3.5" />
+                    ) : (
+                      <FileText className="size-3.5" />
+                    )}
                   </span>
-                  <span className="text-xs truncate flex-1" title={a.name}>{a.name}</span>
+                  <span className="text-xs truncate flex-1" title={a.name}>
+                    {a.name}
+                  </span>
                 </li>
               );
             })}
@@ -1647,7 +1929,8 @@ function TutorContextPanel({
           </ul>
         ) : (
           <p className="text-xs text-muted-foreground leading-snug">
-            Section headings from Raman's answers will show up here so you can jump around long replies.
+            Section headings from Raman's answers will show up here so you can jump around long
+            replies.
           </p>
         )}
       </section>
@@ -1674,7 +1957,8 @@ function TutorContextPanel({
           </div>
         ) : (
           <p className="text-xs text-muted-foreground leading-snug">
-            Start a conversation and Raman will suggest quizzes, flashcards, and study plans based on what you're learning.
+            Start a conversation and Raman will suggest quizzes, flashcards, and study plans based
+            on what you're learning.
           </p>
         )}
       </section>
@@ -1685,16 +1969,28 @@ function TutorContextPanel({
           Continue learning
         </h3>
         <div className="grid grid-cols-2 gap-1.5">
-          <Link to="/ai/notes" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+          <Link
+            to="/ai/notes"
+            className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5"
+          >
             <FileText className="size-3.5 text-violet-500" /> Notes
           </Link>
-          <Link to="/ai/quiz-studio" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+          <Link
+            to="/ai/quiz-studio"
+            className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5"
+          >
             <BookOpenCheck className="size-3.5 text-amber-500" /> Quizzes
           </Link>
-          <Link to="/ai/flashcards-studio" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+          <Link
+            to="/ai/flashcards-studio"
+            className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5"
+          >
             <Layers className="size-3.5 text-pink-500" /> Flashcards
           </Link>
-          <Link to="/ai/mind-maps" className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5">
+          <Link
+            to="/ai/mind-maps"
+            className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5"
+          >
             <Network className="size-3.5 text-emerald-500" /> Mind maps
           </Link>
         </div>
