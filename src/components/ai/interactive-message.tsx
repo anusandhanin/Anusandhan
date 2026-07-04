@@ -731,29 +731,6 @@ function Numerical({
 
 /* ---------- action chips ---------- */
 
-const POST_ANSWER: { label: string; prompt: string; icon: React.ReactNode }[] = [
-  { label: "Explain answer",  prompt: "Explain the correct answer clearly.",       icon: <BookOpen className="size-3.5" /> },
-  { label: "Why correct?",    prompt: "Why is that answer correct?",                icon: <Check className="size-3.5" /> },
-  { label: "Why others wrong",prompt: "Explain why each other option is incorrect.", icon: <XIcon className="size-3.5" /> },
-  { label: "Another example", prompt: "Give me another example of the same idea.",  icon: <Sparkles className="size-3.5" /> },
-  { label: "Harder question", prompt: "Ask me a harder question on this concept.",  icon: <ArrowUpRight className="size-3.5" /> },
-  { label: "Make notes",      prompt: "Generate concise notes on this concept.",    icon: <FileText className="size-3.5" /> },
-  { label: "Flashcards",      prompt: "Create flashcards for this concept.",        icon: <Layers className="size-3.5" /> },
-  { label: "Practice more",   prompt: "Give me 3 more practice questions.",         icon: <Target className="size-3.5" /> },
-];
-
-const POST_LESSON: { label: string; prompt: string; icon: React.ReactNode }[] = [
-  { label: "I understand",     prompt: "I understand. What should I learn next?",        icon: <Check className="size-3.5" /> },
-  { label: "Explain differently", prompt: "Please explain this differently.",           icon: <Eye className="size-3.5" /> },
-  { label: "Visual explanation", prompt: "Explain this visually with a diagram or table.", icon: <Palette className="size-3.5" /> },
-  { label: "Quiz me",          prompt: "Quiz me on what we just covered.",               icon: <Target className="size-3.5" /> },
-  { label: "Make notes",       prompt: "Generate concise notes on this lesson.",         icon: <FileText className="size-3.5" /> },
-  { label: "Flashcards",       prompt: "Create flashcards for this lesson.",             icon: <Layers className="size-3.5" /> },
-  { label: "Memory trick",     prompt: "Give me a memory trick or mnemonic for this.",   icon: <Brain className="size-3.5" /> },
-  { label: "Harder",           prompt: "Increase the difficulty and continue.",          icon: <ArrowUpRight className="size-3.5" /> },
-  { label: "Simplify",         prompt: "Simplify this further for me.",                  icon: <ArrowDownRight className="size-3.5" /> },
-  { label: "Lightning round",  prompt: "Give me a 5-question lightning round on this topic to test my recall — one question at a time.", icon: <Zap className="size-3.5" /> },
-];
 
 type Subject =
   | "formula" | "math" | "physics" | "chemistry" | "biology"
