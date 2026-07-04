@@ -137,13 +137,101 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-body);
+    font-size: 15.5px;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  h1 { letter-spacing: -0.025em; }
+  h2 { letter-spacing: -0.02em; }
+  h3, h4 { letter-spacing: -0.015em; }
+  p { text-wrap: pretty; }
+
+  /* Consistent, accessible focus everywhere */
+  :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Respect reduced-motion — Phase 16 motion contract */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
+
+/* ============================================================
+   Phase 16 — Shared experience utilities
+   One page/section/column vocabulary for every module.
+============================================================ */
+@utility page-shell {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  padding-block: var(--space-section);
+}
+@utility reading-column {
+  width: 100%;
+  max-width: var(--reading-width);
+  margin-inline: auto;
+}
+@utility focus-column {
+  width: 100%;
+  max-width: var(--focus-width);
+  margin-inline: auto;
+}
+@utility section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+@utility stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-stack);
+}
+@utility page-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+@utility page-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--color-foreground);
+}
+@utility page-lede {
+  font-size: clamp(0.98rem, 0.4vw + 0.9rem, 1.08rem);
+  line-height: 1.65;
+  color: var(--color-muted-foreground);
+  max-width: 60ch;
+}
+@utility calm-in {
+  animation: fade-up var(--dur-calm) var(--ease-calm) both;
+}
+@utility calm-hover {
+  transition: transform var(--dur-quick) var(--ease-calm),
+              box-shadow var(--dur-quick) var(--ease-calm),
+              background-color var(--dur-quick) var(--ease-calm);
+}
+
 
 @keyframes bounce-subtle {
   0%, 100% { transform: translateY(0); }
