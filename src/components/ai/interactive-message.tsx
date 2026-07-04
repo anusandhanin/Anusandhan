@@ -226,6 +226,14 @@ function SegmentView({
       </div>,
     );
   }
+  if (seg.type === "mermaid") return <MermaidView code={seg.code} />;
+  if (seg.type === "formula") return <FormulaCard latex={seg.latex} label={seg.label} onAction={onAction} />;
+  if (seg.type === "definition") return <DefinitionCard term={seg.term} body={seg.body} />;
+  if (seg.type === "timeline") return <TimelineCard title={seg.title} items={seg.items} />;
+  if (seg.type === "steps") return <StepsCard title={seg.title} items={seg.items} />;
+  if (seg.type === "memory") return <MemoryCard text={seg.text} />;
+  if (seg.type === "image_ref") return <ImagePlaceholderCard subject={seg.subject} onAction={onAction} />;
+  if (seg.type === "disclosure") return <DisclosureCard label={seg.label} body={seg.body} />;
   return null;
 }
 
