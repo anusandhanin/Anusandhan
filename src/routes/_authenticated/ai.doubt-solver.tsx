@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Sparkles, Send, Paperclip, Plus, Trash2, FileText, Layers, BookOpenCheck,
-  Network, Image as ImageIcon, Lightbulb, Calculator, X,
+  Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
-import { MarkdownView } from "@/components/ai/markdown-view";
+import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
   DOUBT_MODES, type DoubtMode, type DoubtThread, type DoubtMessage,
   loadDoubts, saveDoubts, placeholderAnswer,
@@ -52,24 +51,26 @@ function DoubtSolver() {
     if (activeId === id) setActiveId(next[0]?.id ?? null);
   };
 
-  const send = async () => {
-    if (!input.trim() && files.length === 0) return;
+  const send = async (override?: string) => {
+    const text = override ?? input;
+    if (!text.trim() && files.length === 0) return;
     let cur = active;
     if (!cur) {
-      cur = { id: crypto.randomUUID(), title: input.slice(0, 40) || "New doubt", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+      cur = { id: crypto.randomUUID(), title: text.slice(0, 40) || "New doubt", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
       setThreads((p) => [cur!, ...p]);
       setActiveId(cur.id);
     }
     const userMsg: DoubtMessage = {
-      id: crypto.randomUUID(), role: "user", text: input, mode,
+      id: crypto.randomUUID(), role: "user", text, mode,
       attachments: files.map((f) => ({ name: f.name, type: f.type })),
       createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
-      ? { ...t, title: t.messages.length ? t.title : (input.slice(0, 40) || "New doubt"), messages: [...t.messages, userMsg], updatedAt: Date.now() }
+      ? { ...t, title: t.messages.length ? t.title : (text.slice(0, 40) || "New doubt"), messages: [...t.messages, userMsg], updatedAt: Date.now() }
       : t));
-    const q = input;
-    setInput(""); setFiles([]); setBusy(true);
+    const q = text;
+    if (override == null) setInput("");
+    setFiles([]); setBusy(true);
 
     let answer = "";
     try {
@@ -113,16 +114,6 @@ function DoubtSolver() {
     })();
   };
 
-
-  const QUICK = [
-    { icon: FileText, label: "Generate Notes" },
-    { icon: BookOpenCheck, label: "Generate Quiz" },
-    { icon: Layers, label: "Generate Flashcards" },
-    { icon: Network, label: "Generate Mind Map" },
-    { icon: ImageIcon, label: "Generate Infographic" },
-    { icon: Calculator, label: "Show Formulas" },
-    { icon: Lightbulb, label: "Practice Questions" },
-  ];
 
   return (
     <AppShell>
@@ -194,20 +185,11 @@ function DoubtSolver() {
                   {m.role === "user" ? (
                     <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
                   ) : (
-                    <MarkdownView text={m.text} />
-                  )}
-                  {m.role === "assistant" && (
-                    <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-1.5">
-                      {QUICK.map((q) => (
-                        <button
-                          key={q.label}
-                          onClick={() => setInput(`${q.label} the previous answer`)}
-                          className="text-[10px] px-2 py-1 rounded-full bg-background hover:bg-background/70 text-muted-foreground font-semibold flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <q.icon className="size-3" /> {q.label}
-                        </button>
-                      ))}
-                    </div>
+                    <InteractiveMessage
+                      id={m.id}
+                      text={m.text}
+                      onAction={(p) => void send(p)}
+                    />
                   )}
                 </div>
               </div>
@@ -249,7 +231,7 @@ function DoubtSolver() {
                 placeholder="Type your doubt or describe the uploaded problem…"
                 className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
               />
-              <button onClick={send} disabled={busy || (!input.trim() && files.length === 0)}
+              <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
                 className="size-10 shrink-0 grid place-items-center rounded-xl bg-brand text-brand-foreground disabled:opacity-40">
                 <Send className="size-4" />
               </button>

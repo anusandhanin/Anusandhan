@@ -1,0 +1,423 @@
+// Phase 22 — InteractiveMessage
+// Wraps a Raman assistant reply and renders detected questions as tappable
+// UI, then shows post-answer / post-lesson action chips. Falls back to
+// plain markdown for prose. Zero prompt / backend changes.
+import { useMemo, useState, useId, type ComponentType } from "react";
+import { Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target, Brain, ArrowUpRight, ArrowDownRight, Eye, Palette } from "lucide-react";
+import { MarkdownView } from "./markdown-view";
+import { parseRamanContent, hasInteractiveContent, type InteractiveSegment } from "@/lib/raman-interactive";
+
+type Renderer = ComponentType<{ text: string; className?: string }>;
+
+type Props = {
+  id: string;
+  text: string;
+  onAction?: (prompt: string) => void;
+  /** Optional custom markdown renderer (e.g. NotebookMarkdown). */
+  MarkdownComponent?: Renderer;
+  /** Suppress interactive parsing (used while streaming). */
+  streaming?: boolean;
+};
+
+export function InteractiveMessage({
+  id,
+  text,
+  onAction,
+  MarkdownComponent = MarkdownView,
+  streaming = false,
+}: Props) {
+  const segments = useMemo(
+    () => (streaming ? [{ type: "markdown" as const, text }] : parseRamanContent(text)),
+    [text, streaming],
+  );
+  const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
+
+  const dispatch = (prompt: string) => {
+    if (onAction) return onAction(prompt);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
+    }
+  };
+
+  const answer = (idx: number, value: string | string[], display: string) => {
+    if (answers[idx] != null) return;
+    setAnswers((a) => ({ ...a, [idx]: value }));
+    dispatch(`My answer: ${display}`);
+  };
+
+  const interactive = hasInteractiveContent(segments);
+  const anyAnswered = Object.keys(answers).length > 0;
+
+  return (
+    <div className="space-y-3">
+      {segments.map((seg, i) => (
+        <SegmentView
+          key={`${id}-${i}`}
+          seg={seg}
+          idx={i}
+          answered={answers[i]}
+          onAnswer={(v, d) => answer(i, v, d)}
+          MarkdownComponent={MarkdownComponent}
+        />
+      ))}
+      {!streaming && (
+        <ActionChips
+          onAction={dispatch}
+          hasQuestions={interactive}
+          answered={anyAnswered}
+        />
+      )}
+    </div>
+  );
+}
+
+function SegmentView({
+  seg, idx, answered, onAnswer, MarkdownComponent,
+}: {
+  seg: InteractiveSegment;
+  idx: number;
+  answered: string | string[] | undefined;
+  onAnswer: (value: string | string[], display: string) => void;
+  MarkdownComponent: Renderer;
+}) {
+  if (seg.type === "markdown") return <MarkdownComponent text={seg.text} />;
+
+  if (seg.type === "mcq") {
+    return (
+      <QuestionCard prompt={seg.prompt}>
+        {seg.multi ? (
+          <MultiSelect options={seg.options} answered={answered as string[] | undefined} onSubmit={(vals) => onAnswer(vals, vals.join(", "))} />
+        ) : (
+          <OptionGrid options={seg.options} answered={answered as string | undefined} onPick={(v) => onAnswer(v, v)} />
+        )}
+      </QuestionCard>
+    );
+  }
+  if (seg.type === "tf") {
+    return (
+      <QuestionCard prompt={seg.prompt}>
+        <BinaryPicker
+          answered={answered as string | undefined}
+          onPick={(v) => onAnswer(v, v)}
+          left={{ label: "True", icon: <Check className="size-4" /> }}
+          right={{ label: "False", icon: <XIcon className="size-4" /> }}
+        />
+      </QuestionCard>
+    );
+  }
+  if (seg.type === "yesno") {
+    return (
+      <QuestionCard prompt={seg.prompt}>
+        <BinaryPicker
+          answered={answered as string | undefined}
+          onPick={(v) => onAnswer(v, v)}
+          left={{ label: "Yes", icon: <Check className="size-4" /> }}
+          right={{ label: "No", icon: <XIcon className="size-4" /> }}
+        />
+      </QuestionCard>
+    );
+  }
+  if (seg.type === "fib") {
+    return (
+      <FillBlank
+        prompt={seg.prompt}
+        blanks={seg.blanks}
+        answered={answered as string[] | undefined}
+        onSubmit={(vals) => onAnswer(vals, vals.join(" • "))}
+      />
+    );
+  }
+  if (seg.type === "numerical") {
+    return (
+      <Numerical
+        prompt={seg.prompt}
+        answered={answered as string | undefined}
+        onSubmit={(v) => onAnswer(v, v)}
+      />
+    );
+  }
+  return null;
+}
+
+function QuestionCard({ prompt, children }: { prompt: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-border bg-background/60 p-4">
+      <div className="flex items-start gap-2 mb-3">
+        <HelpCircle className="size-4 mt-0.5 text-sky-500 shrink-0" aria-hidden />
+        <p className="text-[15px] font-medium leading-snug">{prompt}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function OptionGrid({
+  options, answered, onPick,
+}: { options: string[]; answered?: string; onPick: (v: string) => void }) {
+  return (
+    <ul className="grid gap-2" role="radiogroup">
+      {options.map((opt, i) => {
+        const letter = String.fromCharCode(65 + i);
+        const active = answered === opt;
+        const locked = answered != null;
+        return (
+          <li key={i}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={locked}
+              onClick={() => onPick(opt)}
+              className={
+                "w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl border transition duration-150 motion-reduce:transition-none " +
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                (active
+                  ? "border-sky-500 bg-sky-500/10 text-foreground"
+                  : locked
+                  ? "border-border/60 bg-muted/30 text-muted-foreground cursor-not-allowed"
+                  : "border-border hover:border-sky-400/60 hover:bg-sky-500/5")
+              }
+            >
+              <span
+                className={
+                  "size-7 shrink-0 grid place-items-center rounded-lg text-xs font-bold " +
+                  (active ? "bg-sky-500 text-white" : "bg-muted text-muted-foreground")
+                }
+              >
+                {letter}
+              </span>
+              <span className="text-sm leading-snug flex-1">{opt}</span>
+              {active && <Check className="size-4 text-sky-500" aria-hidden />}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function MultiSelect({
+  options, answered, onSubmit,
+}: { options: string[]; answered?: string[]; onSubmit: (vals: string[]) => void }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const locked = answered != null;
+  const shown = answered ?? picked;
+  const toggle = (o: string) => {
+    if (locked) return;
+    setPicked((p) => (p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
+  };
+  return (
+    <div className="space-y-2">
+      <ul className="grid gap-2">
+        {options.map((opt, i) => {
+          const active = shown.includes(opt);
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={active}
+                disabled={locked}
+                onClick={() => toggle(opt)}
+                className={
+                  "w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl border transition duration-150 motion-reduce:transition-none " +
+                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                  (active
+                    ? "border-sky-500 bg-sky-500/10"
+                    : locked
+                    ? "border-border/60 bg-muted/30 text-muted-foreground"
+                    : "border-border hover:border-sky-400/60 hover:bg-sky-500/5")
+                }
+              >
+                <span
+                  className={
+                    "size-5 shrink-0 rounded border grid place-items-center " +
+                    (active ? "bg-sky-500 border-sky-500 text-white" : "border-border")
+                  }
+                >
+                  {active && <Check className="size-3.5" />}
+                </span>
+                <span className="text-sm leading-snug flex-1">{opt}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!locked && (
+        <button
+          type="button"
+          disabled={picked.length === 0}
+          onClick={() => onSubmit(picked)}
+          className="w-full py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Submit answers
+        </button>
+      )}
+    </div>
+  );
+}
+
+function BinaryPicker({
+  answered, onPick, left, right,
+}: {
+  answered?: string;
+  onPick: (v: string) => void;
+  left: { label: string; icon: React.ReactNode };
+  right: { label: string; icon: React.ReactNode };
+}) {
+  const locked = answered != null;
+  const btn = (o: { label: string; icon: React.ReactNode }) => {
+    const active = answered === o.label;
+    return (
+      <button
+        key={o.label}
+        type="button"
+        disabled={locked}
+        onClick={() => onPick(o.label)}
+        aria-pressed={active}
+        className={
+          "flex-1 py-3 rounded-xl border font-semibold text-sm flex items-center justify-center gap-2 transition duration-150 motion-reduce:transition-none " +
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+          (active
+            ? "border-sky-500 bg-sky-500 text-white"
+            : locked
+            ? "border-border/60 bg-muted/30 text-muted-foreground"
+            : "border-border hover:border-sky-400/60 hover:bg-sky-500/5")
+        }
+      >
+        {o.icon}
+        {o.label}
+      </button>
+    );
+  };
+  return <div className="flex gap-2">{btn(left)}{btn(right)}</div>;
+}
+
+function FillBlank({
+  prompt, blanks, answered, onSubmit,
+}: { prompt: string; blanks: number; answered?: string[]; onSubmit: (vals: string[]) => void }) {
+  const uid = useId();
+  const [vals, setVals] = useState<string[]>(() => Array(blanks).fill(""));
+  const locked = answered != null;
+  const shown = answered ?? vals;
+  // Split prompt into segments around each blank marker.
+  const parts = prompt.split(/_{3,}/);
+  return (
+    <div className="rounded-2xl border border-border bg-background/60 p-4">
+      <div className="flex items-start gap-2 mb-3">
+        <HelpCircle className="size-4 mt-0.5 text-sky-500 shrink-0" aria-hidden />
+        <p className="text-[15px] leading-snug flex flex-wrap items-baseline gap-1.5">
+          {parts.map((p, i) => (
+            <span key={i} className="contents">
+              <span>{p}</span>
+              {i < parts.length - 1 && (
+                <input
+                  id={`${uid}-${i}`}
+                  aria-label={`Blank ${i + 1}`}
+                  value={shown[i] ?? ""}
+                  disabled={locked}
+                  onChange={(e) =>
+                    setVals((v) => v.map((x, j) => (j === i ? e.target.value : x)))
+                  }
+                  className="inline-block min-w-[80px] max-w-[180px] border-b-2 border-sky-500 bg-transparent px-1 py-0.5 text-sm focus:outline-none disabled:opacity-70"
+                />
+              )}
+            </span>
+          ))}
+        </p>
+      </div>
+      {!locked && (
+        <button
+          type="button"
+          disabled={shown.every((v) => !v.trim())}
+          onClick={() => onSubmit(vals)}
+          className="w-full py-2 rounded-xl bg-sky-500 text-white text-sm font-semibold disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Submit answer
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Numerical({
+  prompt, answered, onSubmit,
+}: { prompt: string; answered?: string; onSubmit: (v: string) => void }) {
+  const [val, setVal] = useState("");
+  const locked = answered != null;
+  return (
+    <QuestionCard prompt={prompt}>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          inputMode="decimal"
+          value={answered ?? val}
+          disabled={locked}
+          onChange={(e) => setVal(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && val.trim()) onSubmit(val.trim());
+          }}
+          placeholder="Enter value (with units if needed)"
+          aria-label="Numerical answer"
+          className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+        />
+        {!locked && (
+          <button
+            type="button"
+            disabled={!val.trim()}
+            onClick={() => onSubmit(val.trim())}
+            className="px-4 rounded-xl bg-sky-500 text-white text-sm font-semibold disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Submit
+          </button>
+        )}
+      </div>
+    </QuestionCard>
+  );
+}
+
+/* ---------- action chips ---------- */
+
+const POST_ANSWER: { label: string; prompt: string; icon: React.ReactNode }[] = [
+  { label: "Explain answer",  prompt: "Explain the correct answer clearly.",       icon: <BookOpen className="size-3.5" /> },
+  { label: "Why correct?",    prompt: "Why is that answer correct?",                icon: <Check className="size-3.5" /> },
+  { label: "Why others wrong",prompt: "Explain why each other option is incorrect.", icon: <XIcon className="size-3.5" /> },
+  { label: "Another example", prompt: "Give me another example of the same idea.",  icon: <Sparkles className="size-3.5" /> },
+  { label: "Harder question", prompt: "Ask me a harder question on this concept.",  icon: <ArrowUpRight className="size-3.5" /> },
+  { label: "Make notes",      prompt: "Generate concise notes on this concept.",    icon: <FileText className="size-3.5" /> },
+  { label: "Flashcards",      prompt: "Create flashcards for this concept.",        icon: <Layers className="size-3.5" /> },
+  { label: "Practice more",   prompt: "Give me 3 more practice questions.",         icon: <Target className="size-3.5" /> },
+];
+
+const POST_LESSON: { label: string; prompt: string; icon: React.ReactNode }[] = [
+  { label: "I understand",     prompt: "I understand. What should I learn next?",        icon: <Check className="size-3.5" /> },
+  { label: "Explain differently", prompt: "Please explain this differently.",           icon: <Eye className="size-3.5" /> },
+  { label: "Visual explanation", prompt: "Explain this visually with a diagram or table.", icon: <Palette className="size-3.5" /> },
+  { label: "Quiz me",          prompt: "Quiz me on what we just covered.",               icon: <Target className="size-3.5" /> },
+  { label: "Make notes",       prompt: "Generate concise notes on this lesson.",         icon: <FileText className="size-3.5" /> },
+  { label: "Flashcards",       prompt: "Create flashcards for this lesson.",             icon: <Layers className="size-3.5" /> },
+  { label: "Memory trick",     prompt: "Give me a memory trick or mnemonic for this.",   icon: <Brain className="size-3.5" /> },
+  { label: "Harder",           prompt: "Increase the difficulty and continue.",          icon: <ArrowUpRight className="size-3.5" /> },
+  { label: "Simplify",         prompt: "Simplify this further for me.",                  icon: <ArrowDownRight className="size-3.5" /> },
+];
+
+function ActionChips({
+  onAction, hasQuestions, answered,
+}: { onAction: (p: string) => void; hasQuestions: boolean; answered: boolean }) {
+  const chips = hasQuestions && answered ? POST_ANSWER : POST_LESSON;
+  return (
+    <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
+      {chips.map((c) => (
+        <button
+          key={c.label}
+          type="button"
+          onClick={() => onAction(c.prompt)}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {c.icon}
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}

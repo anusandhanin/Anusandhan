@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
@@ -1354,6 +1355,7 @@ function NovaTutor() {
                     copied={copiedId === m.id}
                     onCopy={() => copyMsg(m)}
                     onRegenerate={() => regenerate.mutate(m)}
+                    onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
                   />
                 ))}
                 {send.isPending &&
@@ -1681,11 +1683,13 @@ function MessageRow({
   copied,
   onCopy,
   onRegenerate,
+  onAction,
 }: {
   m: Msg;
   copied: boolean;
   onCopy: () => void;
   onRegenerate: () => void;
+  onAction?: (prompt: string) => void;
 }) {
   const isUser = m.role === "user";
 
@@ -1717,7 +1721,7 @@ function MessageRow({
   return (
     <div className="animate-in fade-in duration-300">
       <article className="prose prose-neutral dark:prose-invert max-w-none text-[15.5px] leading-[1.75]">
-        <MarkdownView text={m.content} />
+        <InteractiveMessage id={m.id} text={m.content} onAction={onAction} />
       </article>
       <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
         <MessageActionBtn

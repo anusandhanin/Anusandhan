@@ -34,6 +34,11 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { InteractiveMessage } from "@/components/ai/interactive-message";
+
+function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
+  return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
+}
 
 export const Route = createFileRoute("/_authenticated/ai/tutor")({
   head: () => ({ meta: [{ title: "AI Tutor — Anusandhan" }] }),
@@ -1069,9 +1074,12 @@ function MessageRow({
           {isUser ? (
             <p className="whitespace-pre-wrap">{m.content}</p>
           ) : (
-            <NotebookMarkdown
+            <InteractiveMessage
+              id={m.id}
               text={m.content}
-              className="notebook-prose notebook-prose--chat"
+              onAction={onQuickReply}
+              streaming={isStreaming}
+              MarkdownComponent={NotebookMarkdownRenderer}
             />
           )}
         </div>
