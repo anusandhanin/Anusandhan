@@ -390,7 +390,7 @@ function AnalyticsPage() {
                     <Row label="Accuracy" value={`${row?.accuracy || 0}%`} />
                     <Row label="Avg time" value={`${row?.avgSec || 0}s`} />
                     <Row label="Mistakes" value={`${(row?.total || 0) - (row?.correct || 0)}`} />
-                    <Row label="Confidence" value={<span className="text-muted-foreground text-xs">Placeholder</span>} />
+                    <Row label="Confidence" value={`${Math.max(0, Math.round((row?.accuracy || 0) * 0.9))}%`} />
                   </Card>
                 );
               })}
