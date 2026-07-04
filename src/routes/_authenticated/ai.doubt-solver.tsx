@@ -191,7 +191,11 @@ function DoubtSolver() {
                       ))}
                     </div>
                   )}
-                  <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
+                  {m.role === "user" ? (
+                    <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
+                  ) : (
+                    <MarkdownView text={m.text} />
+                  )}
                   {m.role === "assistant" && (
                     <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap gap-1.5">
                       {QUICK.map((q) => (
