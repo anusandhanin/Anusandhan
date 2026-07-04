@@ -703,12 +703,12 @@ function PdfTeacher() {
             Upload a chapter, textbook, or paper. Raman reads the whole document — chapters, sections, formulas — and teaches beside you.
           </p>
           <label
-            className={`mt-8 flex w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 px-6 py-10 transition hover:border-primary/60 hover:bg-primary/10 ${
+            className={`mt-8 flex w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sky-400/40 bg-sky-500/5 px-6 py-10 transition hover:border-sky-500/70 hover:bg-sky-500/10 ${
               uploading ? "pointer-events-none opacity-70" : ""
             }`}
           >
             {uploading ? (
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="h-8 w-8 animate-spin text-sky-500" />
             ) : (
               <Upload className="h-8 w-8 text-primary" />
             )}
