@@ -361,7 +361,7 @@ function AnalyticsPage() {
                 </ul>
               </Card>
               <Card className="md:col-span-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-violet-600 mb-2 flex items-center gap-1"><Sparkles className="size-3" /> Revision priority <PlaceholderTag /></h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-violet-600 mb-2 flex items-center gap-1"><Sparkles className="size-3" /> Revision priority</h4>
                 <ol className="space-y-2 text-sm">
                   {topics.priority.map((p, i) => (
                     <li key={p.key} className="flex gap-3 items-start">
