@@ -724,22 +724,26 @@ type ChallengeBlueprint = {
 function buildChallengeBlueprints(stats: LearnerStats | null, seed: string): ChallengeBlueprint[] {
   const weak = (stats?.weak_topics as string[] | null) ?? [];
   const focus = weak[0] ?? stats?.recommended_next_topic ?? null;
+  const focus2 = weak[1] ?? null;
+  // Unique-by-type pool so we never emit two "Reading goal" or two
+  // "Flashcard warm-up" cards on the same day.
   const pool: ChallengeBlueprint[] = [
-    { challenge_type: "quiz", title: focus ? `Quiz sprint: ${focus}` : "Quiz sprint", description: focus ? `Attempt one quiz on ${focus} today.` : "Attempt one quiz today.", target_value: 1, xp_reward: 40 },
-    { challenge_type: "flashcards", title: "Flashcard warm-up", description: "Review 10 flashcards today.", target_value: 10, xp_reward: 25 },
-    { challenge_type: "revision", title: focus ? `Revise ${focus}` : "Revision round", description: focus ? `Spend a revision session on ${focus}.` : "Complete a revision session.", target_value: 1, xp_reward: 30 },
-    { challenge_type: "reading", title: "Reading goal", description: "Read AI notes for 10 minutes.", target_value: 1, xp_reward: 20 },
-    { challenge_type: "practice", title: "Practice problems", description: "Solve 5 practice problems.", target_value: 5, xp_reward: 35 },
-    { challenge_type: "mini_mock", title: "Mini mock test", description: "Attempt a 10-question mock.", target_value: 1, xp_reward: 50 },
-    { challenge_type: "tutor", title: focus ? `Ask Raman about ${focus}` : "Chat with Raman", description: focus ? `Have a 3-message chat with Raman about ${focus}.` : "Have a 3-message chat with Raman.", target_value: 3, xp_reward: 25 },
+    { challenge_type: "quiz",       title: focus ? `Solve Quiz: ${focus}` : "Solve a Quiz",   description: focus ? `Attempt one quiz on ${focus} today.` : "Attempt one quiz today.", target_value: 1, xp_reward: 40 },
+    { challenge_type: "flashcards", title: "Review Flashcards",                                description: "Review 10 flashcards today.",                                              target_value: 10, xp_reward: 25 },
+    { challenge_type: "revision",   title: focus ? `Revise ${focus}` : "Revision round",      description: focus ? `Spend a revision session on ${focus}.` : "Complete a revision session.", target_value: 1, xp_reward: 30 },
+    { challenge_type: "reading",    title: "Read Notes",                                       description: "Read AI notes for 10 minutes.",                                            target_value: 1, xp_reward: 20 },
+    { challenge_type: "practice",   title: focus2 ? `Practice: ${focus2}` : "Practice problems", description: `Solve 5 practice problems${focus2 ? ` on ${focus2}` : ""}.`,               target_value: 5, xp_reward: 35 },
+    { challenge_type: "mini_mock",  title: "Mini Mock Test",                                   description: "Attempt a 10-question mock.",                                              target_value: 1, xp_reward: 50 },
+    { challenge_type: "tutor",      title: focus ? `Chat with Raman: ${focus}` : "Chat with Raman", description: focus ? `Send 3 messages to Raman about ${focus}.` : "Send 3 messages to Raman.", target_value: 3, xp_reward: 25 },
   ];
   const picked: ChallengeBlueprint[] = [];
-  const used = new Set<number>();
-  for (let salt = 0; picked.length < 3 && salt < 50; salt++) {
+  const usedTypes = new Set<string>();
+  for (let salt = 0; picked.length < 3 && salt < 200; salt++) {
     const idx = Math.abs(hash(`${seed}:${salt}`)) % pool.length;
-    if (used.has(idx)) continue;
-    used.add(idx);
-    picked.push(pool[idx]);
+    const bp = pool[idx];
+    if (usedTypes.has(bp.challenge_type)) continue;
+    usedTypes.add(bp.challenge_type);
+    picked.push(bp);
   }
   return picked;
 }
