@@ -12,6 +12,10 @@ type Props = {
   studentName?: string;
   readingMinutes?: number;
   difficulty?: Difficulty;
+  /** Short AI-generated summary shown on the cover. */
+  summary?: string;
+  /** Number of key concepts covered — shown on the cover. */
+  conceptCount?: number;
   /** When true, render the notebook cover above the first page. */
   showCover?: boolean;
   children: ReactNode;
