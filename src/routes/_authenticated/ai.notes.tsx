@@ -128,6 +128,27 @@ function AINotesPage() {
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [generating, setGenerating] = useState(false);
 
+  // Styled prompt dialog (replaces window.prompt).
+  const [promptState, setPromptState] = useState<{
+    title: string;
+    description?: string;
+    defaultValue: string;
+    placeholder?: string;
+    resolve: (v: string | null) => void;
+  } | null>(null);
+  const [promptValue, setPromptValue] = useState("");
+  const askPrompt = (opts: { title: string; description?: string; defaultValue?: string; placeholder?: string }) =>
+    new Promise<string | null>((resolve) => {
+      setPromptValue(opts.defaultValue ?? "");
+      setPromptState({
+        title: opts.title,
+        description: opts.description,
+        defaultValue: opts.defaultValue ?? "",
+        placeholder: opts.placeholder,
+        resolve,
+      });
+    });
+
   // Phase 4.3 — consume PDF selection handoff (topic prefill).
   useEffect(() => {
     let cancelled = false;
