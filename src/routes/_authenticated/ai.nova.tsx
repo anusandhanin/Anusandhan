@@ -31,7 +31,6 @@ import {
   Mic,
   Sun,
   Moon,
-  ChevronsUpDown,
   MoreHorizontal,
   Zap,
   Flame,
