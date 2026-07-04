@@ -2,7 +2,7 @@ import { createFileRoute, useRouter, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Trash2, Filter, BookOpen, Sparkles, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Trash2, Filter, BookOpen, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
