@@ -352,6 +352,9 @@ function MultiSelect({
       <ul className="grid gap-2">
         {options.map((opt, i) => {
           const active = shown.includes(opt);
+          const isCorrect = correctSet.has(norm(opt));
+          const showCorrect = locked && correctSet.size > 0 && isCorrect;
+          const showWrong = locked && active && correctSet.size > 0 && !isCorrect;
           return (
             <li key={i}>
               <button
@@ -363,7 +366,11 @@ function MultiSelect({
                 className={
                   "w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl border transition duration-150 motion-reduce:transition-none " +
                   "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-                  (active
+                  (showCorrect
+                    ? "border-emerald-500 bg-emerald-500/10"
+                    : showWrong
+                    ? "border-amber-500 bg-amber-500/10"
+                    : active
                     ? "border-sky-500 bg-sky-500/10"
                     : locked
                     ? "border-border/60 bg-muted/30 text-muted-foreground"
@@ -373,10 +380,10 @@ function MultiSelect({
                 <span
                   className={
                     "size-5 shrink-0 rounded border grid place-items-center " +
-                    (active ? "bg-sky-500 border-sky-500 text-white" : "border-border")
+                    (showCorrect ? "bg-emerald-500 border-emerald-500 text-white" : showWrong ? "bg-amber-500 border-amber-500 text-white" : active ? "bg-sky-500 border-sky-500 text-white" : "border-border")
                   }
                 >
-                  {active && <Check className="size-3.5" />}
+                  {(active || showCorrect) && <Check className="size-3.5" />}
                 </span>
                 <span className="text-sm leading-snug flex-1">{opt}</span>
               </button>
