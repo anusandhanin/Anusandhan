@@ -618,24 +618,26 @@ function AINotesPage() {
 
 
         {/* Main */}
-        <section className="min-w-0">
-          <button onClick={() => setSidebarOpen((s) => !s)} className="lg:hidden mb-3 flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-sm font-semibold">
-            <Menu className="size-4" /> Notes library
-          </button>
-
+        <PageShell>
           {!activeNoteId ? (
-            <div className="space-y-10">
+            <>
               <PageHeader
                 eyebrow="AI Notes"
-                title="Generate study-ready notes"
-                subtitle="Type a topic or upload material — Raman drafts structured notes in seconds."
+                title="Your study workspace"
+                subtitle="Read and revise your notes. Generate new ones when you need them."
+                actions={
+                  <button
+                    onClick={() => setSidebarOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
+                  >
+                    <Menu className="size-3.5" /> Folders
+                  </button>
+                }
               />
 
+              {/* 1. Continue Learning */}
               {notes.length > 0 && (
-                <Section
-                  title="Continue where you left off"
-                  action={<span className="text-xs">{notes.length} total</span>}
-                >
+                <Section title="Continue learning">
                   <ul className="divide-y divide-border/60">
                     {notes
                       .slice()
@@ -643,14 +645,13 @@ function AINotesPage() {
                       .slice(0, 3)
                       .map((n) => {
                         const when = new Date(n.last_opened_at ?? n.updated_at ?? Date.now());
-                        const rel = relativeDate(when);
                         return (
                           <li key={n.id}>
                             <ListRow
-                              onClick={() => { setActiveNoteId(n.id); setSidebarOpen(false); }}
+                              onClick={() => setActiveNoteId(n.id)}
                               icon={<FileText className="size-4" />}
                               title={n.title}
-                              meta={`${n.reading_time_minutes ?? "—"} min · ${rel}`}
+                              meta={`${n.subject ?? "General"} · ${relativeDate(when)}${n.reading_time_minutes ? ` · ${n.reading_time_minutes} min read` : ""}`}
                             />
                           </li>
                         );
@@ -659,35 +660,74 @@ function AINotesPage() {
                 </Section>
               )}
 
-              <GeneratorPanel
-                topic={topic} setTopic={setTopic}
-                format={format} setFormat={setFormat}
-                uploads={uploads} setUploads={setUploads}
-                handleFiles={handleFiles} removeUpload={removeUpload}
-                generating={generating} onGenerate={generate}
-              />
-
-              {notes.length === 0 && (
-                <EmptyState
-                  icon="📝"
-                  title="No notes yet"
-                  subtitle="Generate your first note and it will appear here."
-                />
-              )}
-
-              <Disclosure label="More" hint="Recommendations, formats, folders">
-                <div className="space-y-6 pt-2">
-                  <RamanRecommends
-                    items={[
-                      { key: "quiz", icon: "🧠", label: "Create quiz from notes", sub: "Test what you just learned", to: "/ai/quiz-studio" },
-                      { key: "flash", icon: "🗂", label: "Generate flashcards", sub: "Spaced-repetition ready", to: "/ai/flashcards-studio" },
-                      { key: "mind", icon: "🗺", label: "Build a mind map", sub: "Visualize the topic", to: "/ai/mind-maps" },
-                    ]}
+              {/* 2. Notes Library — compact rows */}
+              <Section
+                title="Notes library"
+                action={<span className="text-xs">{filteredNotes.length} of {notes.length}</span>}
+              >
+                <div className="relative mb-3">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search notes…"
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-transparent border border-border/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
                   />
                 </div>
-              </Disclosure>
-            </div>
+                {filteredNotes.length === 0 ? (
+                  <EmptyState
+                    icon="📝"
+                    title={notes.length === 0 ? "No notes yet" : "No notes match your search"}
+                    subtitle={notes.length === 0 ? "Generate your first note below." : "Try a different keyword."}
+                  />
+                ) : (
+                  <ul className="divide-y divide-border/60">
+                    {filteredNotes.slice(0, 12).map((n) => {
+                      const when = new Date(n.updated_at ?? Date.now());
+                      return (
+                        <li key={n.id}>
+                          <ListRow
+                            onClick={() => setActiveNoteId(n.id)}
+                            icon={
+                              n.pinned ? <Pin className="size-4 text-brand" /> :
+                              n.favorited ? <Star className="size-4 text-amber-500 fill-amber-500" /> :
+                              <FileText className="size-4" />
+                            }
+                            title={n.title}
+                            meta={`${n.subject ?? "General"} · ${relativeDate(when)}${n.reading_time_minutes ? ` · ${n.reading_time_minutes} min` : ""}`}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Section>
+
+              {/* 3. Generate Notes — compact entry point */}
+              <Section title="Generate notes">
+                <GeneratorPanel
+                  topic={topic} setTopic={setTopic}
+                  format={format} setFormat={setFormat}
+                  uploads={uploads} setUploads={setUploads}
+                  handleFiles={handleFiles} removeUpload={removeUpload}
+                  generating={generating} onGenerate={generate}
+                />
+              </Section>
+
+              {/* 5. Raman recommends — single */}
+              {notes.length > 0 && (
+                <Section title="Raman recommends">
+                  <RamanRecommends
+                    items={[
+                      { key: "quiz", icon: "🧠", label: "Quiz yourself on your last note", sub: "Test what you just learned", to: "/ai/quiz-studio" },
+                    ]}
+                  />
+                </Section>
+              )}
+            </>
           ) : (
+
+
 
             <article className="bg-card border border-border rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
