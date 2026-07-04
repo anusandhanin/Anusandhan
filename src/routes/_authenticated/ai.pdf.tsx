@@ -734,107 +734,124 @@ function PdfTeacher() {
 
   // ------------------------- WORKSPACE -------------------------
   const readerPanel = (
-    <div className="relative flex h-full min-h-0 flex-col bg-muted/30">
-      {/* Reader toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b bg-background/60 px-3 py-2 backdrop-blur">
+    <div className="relative flex h-full min-h-0 flex-col bg-muted/20">
+      {/* Reader toolbar — Kindle-quiet */}
+      <div className="flex items-center gap-1 border-b border-border/60 bg-background/70 px-3 py-2 backdrop-blur">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <FileText className="h-4 w-4 shrink-0 text-sky-500" />
+          <span className="truncate text-sm font-medium" title={pdf.name}>{pdf.name}</span>
+          {indexing && (
+            <span className="ml-1 hidden items-center gap-1 text-[11px] text-muted-foreground sm:inline-flex">
+              <Loader2 className="h-3 w-3 animate-spin" /> mapping…
+            </span>
+          )}
+        </div>
+        <button
+          onClick={() => setShowSearch(true)}
+          className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Search"
+          title="Search ( / )"
+        >
+          <Search className="h-4 w-4" />
+        </button>
         <button
           onClick={() => setShowToc((v) => !v)}
-          className={`grid h-8 w-8 place-items-center rounded-md hover:bg-muted ${
-            showToc ? "bg-muted text-primary" : ""
-          }`}
-          aria-label="Toggle table of contents"
-          title="Table of contents (T)"
+          className={`grid h-9 w-9 place-items-center rounded-md hover:bg-muted ${showToc ? "text-sky-600 dark:text-sky-400" : "text-muted-foreground hover:text-foreground"}`}
+          aria-label="Table of contents"
+          title="Contents (T)"
         >
           <ListTree className="h-4 w-4" />
         </button>
         <button
-          onClick={() => setShowSearch(true)}
-          className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
-          aria-label="Semantic search"
-          title="Search this document ( / )"
-          aria-keyshortcuts="/ Control+K"
+          onClick={() => {
+            if (!documentId) return;
+            void addBookmark({ documentId, page, title: currentSection?.title ?? pdf.name, kind: "page" }).then(() => toast.success("Bookmarked"));
+          }}
+          className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Bookmark this page"
+          title="Bookmark"
         >
-          <Search className="h-4 w-4" />
+          <Bookmark className="h-4 w-4" />
         </button>
-        <div className="flex min-w-0 items-center gap-2">
-          <FileText className="h-4 w-4 shrink-0 text-primary" />
-          <span className="truncate text-sm font-medium" title={pdf.name}>{pdf.name}</span>
-          {indexing && (
-            <span className="ml-1 hidden items-center gap-1 text-[11px] text-muted-foreground sm:inline-flex">
-              <Loader2 className="h-3 w-3 animate-spin" /> mapping structure…
-            </span>
+        <div className="relative">
+          <button
+            onClick={() => setMoreOpen((v) => !v)}
+            className="grid h-9 w-9 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="More"
+            title="More"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+          {moreOpen && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setMoreOpen(false)} />
+              <div className="absolute right-0 top-full z-20 mt-1 w-56 rounded-xl border border-border/60 bg-card p-2 shadow-sm">
+                <div className="mb-1 flex items-center justify-between px-2 py-1 text-xs text-muted-foreground">
+                  <span>Zoom</span>
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => setScale((s) => Math.max(0.6, s - 0.15))} className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted" aria-label="Zoom out">
+                      <ZoomOut className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="w-10 text-center tabular-nums">{Math.round(scale * 100)}%</span>
+                    <button onClick={() => setScale((s) => Math.min(2.4, s + 0.15))} className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted" aria-label="Zoom in">
+                      <ZoomIn className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+                {marks.length > 0 && (
+                  <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
+                    <Highlighter className="h-3.5 w-3.5" /> {marks.length} highlight{marks.length === 1 ? "" : "s"}
+                  </div>
+                )}
+                <button
+                  onClick={() => { setMoreOpen(false); clearPdf(); }}
+                  className="mt-1 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" /> Close document
+                </button>
+              </div>
+            </>
           )}
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            onClick={() => gotoPage(page - 1)}
-            disabled={page <= 1}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
-            aria-label="Previous page"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <div className="flex items-center gap-1 text-sm">
-            <input
-              className="h-7 w-12 rounded border bg-background px-1 text-center text-sm tabular-nums"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value.replace(/[^\d]/g, ""))}
-              onBlur={() => gotoPage(Number(pageInput) || page)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  gotoPage(Number(pageInput) || page);
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
-              aria-label="Go to page"
-            />
-            <span className="text-muted-foreground">/ {numPages || "…"}</span>
-          </div>
-          <button
-            onClick={() => gotoPage(page + 1)}
-            disabled={!numPages || page >= numPages}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
-            aria-label="Next page"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-          <div className="mx-1 h-5 w-px bg-border" />
-          <button
-            onClick={() => setScale((s) => Math.max(0.6, s - 0.15))}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
-            aria-label="Zoom out"
-          >
-            <ZoomOut className="h-4 w-4" />
-          </button>
-          <span className="w-10 text-center text-xs tabular-nums text-muted-foreground">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            onClick={() => setScale((s) => Math.min(2.4, s + 0.15))}
-            className="grid h-8 w-8 place-items-center rounded-md hover:bg-muted"
-            aria-label="Zoom in"
-          >
-            <ZoomIn className="h-4 w-4" />
-          </button>
-          <div className="mx-1 h-5 w-px bg-border" />
-          {marks.length > 0 && (
-            <span
-              className="hidden items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground sm:inline-flex"
-              title={`${marks.length} highlight${marks.length === 1 ? "" : "s"} & bookmarks — visible in the Bookmarks module`}
-            >
-              <Highlighter className="h-3 w-3" /> {marks.length}
-            </span>
-          )}
-          <button
-            onClick={clearPdf}
-            className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label="Close PDF"
-            title="Close PDF"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
       </div>
+
+      {/* Page nav — quiet strip below toolbar */}
+      <div className="flex items-center justify-center gap-2 border-b border-border/40 bg-background/40 px-3 py-1.5 text-xs text-muted-foreground">
+        <button
+          onClick={() => gotoPage(page - 1)}
+          disabled={page <= 1}
+          className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          aria-label="Previous page"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+        <div className="flex items-center gap-1">
+          <input
+            className="h-6 w-10 rounded border border-border/60 bg-background px-1 text-center tabular-nums"
+            value={pageInput}
+            onChange={(e) => setPageInput(e.target.value.replace(/[^\d]/g, ""))}
+            onBlur={() => gotoPage(Number(pageInput) || page)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                gotoPage(Number(pageInput) || page);
+                (e.target as HTMLInputElement).blur();
+              }
+            }}
+            aria-label="Go to page"
+          />
+          <span>/ {numPages || "…"}</span>
+        </div>
+        <button
+          onClick={() => gotoPage(page + 1)}
+          disabled={!numPages || page >= numPages}
+          className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          aria-label="Next page"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+
 
 
       {/* Reader canvas */}
