@@ -97,6 +97,12 @@ export const Route = createFileRoute("/api/ai/chat")({
             if (ctx) systemBase = `${system}\n\n${ctx}`;
           } catch { /* best-effort; never block chat on context lookup */ }
 
+          // Phase 15.2 — Working Memory: derive session-scoped notes from thread.
+          try {
+            const wm = buildWorkingMemory(body.messages);
+            if (wm) systemBase = `${systemBase}\n\n${wm}`;
+          } catch { /* best-effort */ }
+
           // Phase 11.1 — Learning Map awareness with evidence.
           // If the last user turn mentions a known concept, pull its explanation
           // so Raman can offer a natural, evidence-based detour without blocking.
