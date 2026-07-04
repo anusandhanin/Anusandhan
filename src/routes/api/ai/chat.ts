@@ -156,12 +156,33 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
           const encoder = new TextEncoder();
           const stream = new ReadableStream({
             async start(controller) {
+              let fullResponse = "";
               try {
                 for await (const chunk of provider.stream({ messages, system: systemWithMap })) {
+                  fullResponse += chunk;
                   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
                 }
 
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
+
+                // Phase 15.3 — Fire-and-forget analytics + silent self-review.
+                try {
+                  const { review, signals, quality_score } = buildSelfReview(body.messages, fullResponse);
+                  void supabase.from("raman_analytics_events").insert({
+                    user_id: userId,
+                    conversation_id: body.conversationId ?? null,
+                    surface: body.surface,
+                    event_type: "raman_response",
+                    subject: body.subject ?? null,
+                    chapter: body.chapter ?? null,
+                    concept: body.concept ?? null,
+                    quality_score,
+                    self_review: review,
+                    signals,
+                  }).then(({ error }) => {
+                    if (error) safeLog("analytics", { error: error.message });
+                  });
+                } catch (e) { safeLog("analytics", { error: String(e) }); }
               } catch (err) {
                 const safe = err instanceof AIError
                   ? {
