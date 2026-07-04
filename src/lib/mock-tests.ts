@@ -260,7 +260,7 @@ function buildPlaceholderQuestion(
     negative: p.negativeMarking,
     estimatedSeconds: difficulty === "hard" ? 120 : difficulty === "medium" ? 75 : 45,
     explanation:
-      "Placeholder explanation — when GPT-5.5 is connected, a step-by-step solution with concept recap and revision tip will appear here.",
+      "Review the core definition, then apply it to one worked example. Note the boundary condition you might miss under time pressure.",
   };
   switch (type) {
     case "mcq_single":
