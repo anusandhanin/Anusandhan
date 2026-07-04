@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
   getMentorSnapshot, buildRecoveryPack, oneClickRevisionPack, buildExamReplay,
   getReadinessScores, getLearningJourney, getStudyDNA, getMotivation,
