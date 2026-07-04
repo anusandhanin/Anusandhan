@@ -225,9 +225,9 @@ function Card({ b, onDragStart, onPin, onDelete, onTag }: { b: Bookmark; onDragS
       <div className="flex items-center justify-between mb-2">
         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${m.color}`}>{m.icon} {m.label}</span>
         <div className="opacity-0 group-hover:opacity-100 flex gap-1">
-          <button onClick={onPin} className="size-7 grid place-items-center rounded hover:bg-muted"><Pin className={`size-3.5 ${b.pinned ? "fill-current text-brand" : ""}`} /></button>
-          <button onClick={onTag} className="size-7 grid place-items-center rounded hover:bg-muted"><Tag className="size-3.5" /></button>
-          <button onClick={onDelete} className="size-7 grid place-items-center rounded hover:bg-muted"><Trash2 className="size-3.5" /></button>
+          <button aria-label={b.pinned ? "Unpin bookmark" : "Pin bookmark"} onClick={onPin} className="size-7 grid place-items-center rounded hover:bg-muted"><Pin className={`size-3.5 ${b.pinned ? "fill-current text-brand" : ""}`} /></button>
+          <button aria-label="Edit tags" onClick={onTag} className="size-7 grid place-items-center rounded hover:bg-muted"><Tag className="size-3.5" /></button>
+          <button aria-label="Delete bookmark" onClick={onDelete} className="size-7 grid place-items-center rounded hover:bg-muted"><Trash2 className="size-3.5" /></button>
         </div>
       </div>
       <h3 className="font-semibold text-sm leading-snug line-clamp-2">{b.title}</h3>
