@@ -757,7 +757,7 @@ function AINotesPage() {
                   {editingTitle ? (
                     <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => setEditingTitle(false)}
                       onKeyDown={(e) => e.key === "Enter" && setEditingTitle(false)}
-                      className="w-full text-base sm:text-lg font-semibold bg-transparent border-b border-brand focus:outline-none" />
+                      className="w-full text-base sm:text-lg font-semibold bg-transparent border-b border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded" />
                   ) : (
                     <button onClick={() => setEditingTitle(true)} className="text-left w-full min-w-0 group">
                       <h1 className="font-heading text-base sm:text-lg font-semibold truncate">{title}</h1>

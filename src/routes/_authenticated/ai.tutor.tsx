@@ -906,7 +906,7 @@ function AITutor() {
                   }}
                   placeholder="Message Raman… (Shift+Enter for new line, ⌘K for new chat)"
                   rows={1}
-                  className="w-full resize-none bg-transparent px-4 pt-3.5 pb-12 text-sm focus:outline-none max-h-[200px]"
+                  className="w-full resize-none bg-transparent px-4 pt-3.5 pb-12 text-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-lg max-h-[200px]"
                 />
                 <div className="absolute bottom-2 left-2 flex items-center gap-0.5">
                   <input
