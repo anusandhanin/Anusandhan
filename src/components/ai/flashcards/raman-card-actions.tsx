@@ -97,8 +97,8 @@ export function RamanCardActions({ card }: { card: Card }) {
       </div>
 
       {active && (
-        <div className="mt-3 rounded-xl border border-border bg-background p-3 text-sm leading-relaxed motion-safe:animate-fade-in">
-          <div className="flex items-start justify-between gap-2 mb-1.5">
+        <div className="mt-3 rounded-2xl border border-border bg-background p-4 sm:p-5 text-sm leading-relaxed motion-safe:animate-fade-in">
+          <div className="flex items-start justify-between gap-2 mb-2">
             <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
               {ACTIONS.find((a) => a.id === active)?.label}
             </div>
@@ -106,7 +106,7 @@ export function RamanCardActions({ card }: { card: Card }) {
               type="button"
               onClick={() => { setActive(null); setAnswer(""); }}
               aria-label="Dismiss Raman response"
-              className="size-6 grid place-items-center rounded-md hover:bg-muted text-muted-foreground"
+              className="size-7 grid place-items-center rounded-md hover:bg-muted text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-3.5" />
             </button>
@@ -115,8 +115,12 @@ export function RamanCardActions({ card }: { card: Card }) {
             <div className="flex items-center gap-2 text-muted-foreground text-xs py-1">
               <Loader2 className="size-3.5 animate-spin" /> Raman is thinking…
             </div>
+          ) : answer ? (
+            <div className="max-h-80 overflow-y-auto pr-1">
+              <MarkdownView text={answer} />
+            </div>
           ) : (
-            <div className="whitespace-pre-wrap text-foreground/90">{answer || "—"}</div>
+            <div className="text-muted-foreground">—</div>
           )}
         </div>
       )}
