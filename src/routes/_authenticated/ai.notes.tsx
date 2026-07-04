@@ -76,6 +76,15 @@ function formatBytes(b: number) {
   return `${(b / 1024 / 1024).toFixed(2)} MB`;
 }
 
+function relativeDate(d: Date) {
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return "Just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 function placeholderNotes(topic: string, format: NoteFormat, files: { name: string }[]) {
   const fmt = FORMATS.find((f) => f.id === format)!;
   const subject = topic.trim() || "your selected topic";
