@@ -139,7 +139,7 @@ function Dashboard() {
 
         {/* Streak + Daily Goal pair */}
         <section className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl border border-orange-200/50 dark:border-orange-900/40 bg-gradient-to-br from-orange-50 to-rose-50 dark:from-orange-950/40 dark:to-rose-950/40 p-4">
+          <Link to="/achievements" aria-label="View streak achievements" className="rounded-3xl border border-orange-200/50 dark:border-orange-900/40 bg-gradient-to-br from-orange-50 to-rose-50 dark:from-orange-950/40 dark:to-rose-950/40 p-4 active:scale-[0.98] transition">
             <div className="flex items-center gap-2.5">
               <div className="size-10 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-white grid place-items-center shadow-md">
                 <Flame className="size-5" />
@@ -149,8 +149,8 @@ function Dashboard() {
                 <div className="text-[11px] text-muted-foreground mt-1 font-semibold uppercase tracking-wider">Day streak</div>
               </div>
             </div>
-          </div>
-          <div className="rounded-3xl border border-emerald-200/50 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 p-4">
+          </Link>
+          <Link to="/ai/study-planner" aria-label="Open today's mission in planner" className="rounded-3xl border border-emerald-200/50 dark:border-emerald-900/40 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 p-4 active:scale-[0.98] transition">
             <div className="flex items-center gap-2.5">
               <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white grid place-items-center shadow-md">
                 <Target className="size-5" />
@@ -163,7 +163,7 @@ function Dashboard() {
             <div className="mt-2.5 h-1.5 bg-emerald-100 dark:bg-emerald-950/60 rounded-full overflow-hidden">
               <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700" style={{ width: `${missionProgress}%` }} />
             </div>
-          </div>
+          </Link>
         </section>
 
         {/* Today's Mission — hero */}
