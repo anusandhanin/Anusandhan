@@ -1,11 +1,17 @@
-// Phase 22 — InteractiveMessage
+// Phase 22–23 — InteractiveMessage
 // Wraps a Raman assistant reply and renders detected questions as tappable
 // UI, then shows post-answer / post-lesson action chips. Falls back to
 // plain markdown for prose. Zero prompt / backend changes.
 import { useMemo, useState, useId, type ComponentType } from "react";
-import { Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target, Brain, ArrowUpRight, ArrowDownRight, Eye, Palette } from "lucide-react";
+import {
+  Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target,
+  Brain, ArrowUpRight, ArrowDownRight, Eye, Palette, ArrowUp, ArrowDown, Zap,
+} from "lucide-react";
 import { MarkdownView } from "./markdown-view";
-import { parseRamanContent, hasInteractiveContent, type InteractiveSegment } from "@/lib/raman-interactive";
+import {
+  parseRamanContent, hasInteractiveContent, isAnswerCorrect,
+  type InteractiveSegment,
+} from "@/lib/raman-interactive";
 
 type Renderer = ComponentType<{ text: string; className?: string }>;
 
@@ -13,9 +19,7 @@ type Props = {
   id: string;
   text: string;
   onAction?: (prompt: string) => void;
-  /** Optional custom markdown renderer (e.g. NotebookMarkdown). */
   MarkdownComponent?: Renderer;
-  /** Suppress interactive parsing (used while streaming). */
   streaming?: boolean;
 };
 
@@ -39,10 +43,13 @@ export function InteractiveMessage({
     }
   };
 
-  const answer = (idx: number, value: string | string[], display: string) => {
+  const answer = (idx: number, seg: InteractiveSegment, value: string | string[], display: string) => {
     if (answers[idx] != null) return;
     setAnswers((a) => ({ ...a, [idx]: value }));
-    dispatch(`My answer: ${display}`);
+    // If the segment ships its own answer key, feedback is local — don't send to AI.
+    // Otherwise pass the student's answer to Raman for evaluation.
+    const hasKey = "answer" in seg && (seg as { answer?: unknown }).answer != null;
+    if (!hasKey) dispatch(`My answer: ${display}`);
   };
 
   const interactive = hasInteractiveContent(segments);
@@ -54,9 +61,9 @@ export function InteractiveMessage({
         <SegmentView
           key={`${id}-${i}`}
           seg={seg}
-          idx={i}
           answered={answers[i]}
-          onAnswer={(v, d) => answer(i, v, d)}
+          onAnswer={(v, d) => answer(i, seg, v, d)}
+          onAction={dispatch}
           MarkdownComponent={MarkdownComponent}
         />
       ))}
@@ -70,6 +77,7 @@ export function InteractiveMessage({
     </div>
   );
 }
+
 
 function SegmentView({
   seg, idx, answered, onAnswer, MarkdownComponent,
