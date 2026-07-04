@@ -834,46 +834,34 @@ function NovaTutor() {
   ];
 
   const SidebarInner = (
-    <div className="h-full w-full sm:w-80 flex flex-col min-h-0 rounded-3xl border border-border/60 bg-gradient-to-b from-card/95 to-card/70 backdrop-blur-xl shadow-[0_10px_40px_-12px_rgba(30,64,175,0.25)] p-3 overflow-hidden">
-      {/* Welcome */}
-      <div className="relative overflow-hidden rounded-2xl p-3 mb-3 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-violet-500/10 border border-white/40 dark:border-white/10">
-        <div className="flex items-center gap-3">
-          <div className="relative shrink-0">
-            <div className="size-11 rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white text-sm font-bold shadow-md ring-2 ring-white/60 dark:ring-white/10">
-              {initial}
-            </div>
-            <div className="absolute -bottom-1 -right-1 size-5 rounded-full bg-amber-400 text-[10px] font-bold grid place-items-center text-amber-950 shadow ring-2 ring-card">
-              {level}
-            </div>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] text-muted-foreground">Welcome back,</div>
-            <div className="text-sm font-bold truncate">{displayName}</div>
+    <div className="h-full w-full sm:w-72 flex flex-col min-h-0 rounded-3xl border border-border/60 bg-card p-3 overflow-hidden">
+      {/* Compact profile row — no gradients, no stat pyramid */}
+      <div className="flex items-center gap-2.5 px-1 pb-3">
+        <div className="size-8 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 grid place-items-center text-xs font-semibold shrink-0">
+          {initial}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium truncate text-foreground">{displayName}</div>
+          <div className="text-[11px] text-muted-foreground tabular-nums">
+            Level {level} · {streak}d streak
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
-          <div className="rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 py-1.5 px-1">
-            <div className="flex items-center justify-center gap-1 text-orange-500"><Flame className="size-3" /><span className="text-[10px] font-bold">{streak}</span></div>
-            <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">Streak</div>
-          </div>
-          <div className="rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 py-1.5 px-1">
-            <div className="flex items-center justify-center gap-1 text-brand"><Zap className="size-3" /><span className="text-[10px] font-bold">{xp}</span></div>
-            <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">XP</div>
-          </div>
-          <div className="rounded-xl bg-white/70 dark:bg-white/5 border border-white/50 dark:border-white/10 py-1.5 px-1">
-            <div className="flex items-center justify-center gap-1 text-violet-600"><Trophy className="size-3" /><span className="text-[10px] font-bold">L{level}</span></div>
-            <div className="text-[9px] uppercase tracking-wide text-muted-foreground mt-0.5">Level</div>
-          </div>
-        </div>
+        <button
+          onClick={toggleTheme}
+          className="size-8 rounded-lg hover:bg-muted grid place-items-center text-muted-foreground transition-colors shrink-0"
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </button>
       </div>
 
-      {/* New chat */}
+      {/* New chat — single primary action */}
       <button
         onClick={() => newSession.mutate()}
-        className="group relative flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white rounded-2xl font-semibold text-sm shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition mb-3"
+        className="flex items-center justify-center gap-2 w-full h-10 rounded-full bg-brand text-brand-foreground font-medium text-sm hover:opacity-95 active:scale-[0.98] transition mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <Plus className="size-4" /> New chat
-        <span className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 group-hover:opacity-100 transition" />
       </button>
 
       {/* Search */}
@@ -883,40 +871,17 @@ function NovaTutor() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search chats"
-          className="w-full bg-white/60 dark:bg-white/5 border border-border/70 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition"
+          aria-label="Search chats"
+          className="w-full bg-muted/40 border border-border/60 rounded-xl pl-9 pr-3 h-9 text-xs focus:outline-none focus:border-ring focus:ring-2 focus:ring-ring/30 transition-colors"
         />
       </div>
 
       <div className="overflow-y-auto flex-1 -mr-1 pr-1 space-y-4">
-        {/* Quick Actions */}
-        <div>
-          <div className="flex items-center justify-between px-1 mb-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Quick actions</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {QUICK_ACTIONS.map((a) => {
-              const Content = (
-                <div className="group h-full rounded-xl border border-border/60 bg-white/60 dark:bg-white/5 hover:bg-white/90 dark:hover:bg-white/10 hover:border-brand/50 hover:-translate-y-0.5 transition p-2 flex flex-col items-center justify-center gap-1 text-center">
-                  <div className={`size-7 rounded-lg bg-gradient-to-br ${a.tint} grid place-items-center text-white shadow-sm`}>
-                    <a.icon className="size-3.5" />
-                  </div>
-                  <span className="text-[10px] font-semibold leading-tight">{a.label}</span>
-                </div>
-              );
-              return a.to ? (
-                <Link key={a.label} to={a.to} className="block" onClick={() => setMobileSidebarOpen(false)}>{Content}</Link>
-              ) : (
-                <button key={a.label} type="button" onClick={a.onClick} className="text-left">{Content}</button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Favorites */}
         {pinnedList.length > 0 && (
           <div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-2 mb-1 flex items-center gap-1">
-              <Star className="size-3 text-amber-500" /> Favorites
+              <Star className="size-3" /> Favorites
             </div>
             <div className="space-y-0.5">
               {pinnedList.map((s) => <SessionRow key={s.id} s={s} />)}
@@ -927,11 +892,12 @@ function NovaTutor() {
         {/* Study Collections (Folders) */}
         <div>
           <div className="flex items-center justify-between px-1 mb-1.5">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Study collections</span>
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Collections</span>
             <button
               onClick={createFolder}
-              className="text-muted-foreground hover:text-brand transition"
+              className="text-muted-foreground hover:text-foreground transition-colors"
               title="New collection"
+              aria-label="New collection"
             >
               <FolderPlus className="size-3.5" />
             </button>
@@ -949,7 +915,7 @@ function NovaTutor() {
                         folders: [...m.folders, { id: crypto.randomUUID(), name }],
                       }))
                     }
-                    className="text-[10.5px] px-2 py-0.5 rounded-full border border-border/60 bg-white/60 dark:bg-white/5 hover:border-brand hover:text-brand transition"
+                    className="text-[10.5px] px-2 py-0.5 rounded-full border border-border/60 bg-transparent hover:border-ring hover:text-foreground transition-colors"
                   >
                     + {name}
                   </button>
@@ -963,7 +929,7 @@ function NovaTutor() {
               <div className="flex items-center gap-1 px-1.5 mb-1 group/folder">
                 <button
                   onClick={() => toggleFolder(g.folder.id)}
-                  className="flex items-center gap-1 text-[11px] font-semibold flex-1 hover:text-brand transition"
+                  className="flex items-center gap-1 text-[11px] font-semibold flex-1 hover:text-foreground transition-colors"
                 >
                   {meta.expandedFolders[g.folder.id] !== false ? (
                     <ChevronDown className="size-3" />
@@ -978,6 +944,7 @@ function NovaTutor() {
                   onClick={() => deleteFolder(g.folder.id)}
                   className="opacity-0 group-hover/folder:opacity-100 transition text-muted-foreground hover:text-destructive"
                   title="Delete collection"
+                  aria-label="Delete collection"
                 >
                   <Trash2 className="size-3" />
                 </button>
@@ -1025,68 +992,6 @@ function NovaTutor() {
           searchTerm && (
             <div className="text-center text-xs text-muted-foreground p-3">No chats match "{searchTerm}".</div>
           )}
-
-        {/* Progress card */}
-        <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-blue-500/5 via-indigo-500/5 to-violet-500/10 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Progress</span>
-            <Link to="/gamification" onClick={() => setMobileSidebarOpen(false)} className="text-[10px] font-semibold text-brand hover:underline">View all</Link>
-          </div>
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-bold">Level {level}</span>
-            <span className="text-[10px] text-muted-foreground">{xp - xpFloor}/{Math.max(1, xpCeil - xpFloor)} XP</span>
-          </div>
-          <div className="h-2 rounded-full bg-muted overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 transition-all duration-500" style={{ width: `${xpPct}%` }} />
-          </div>
-          <div className="mt-2.5 flex items-center gap-2 text-[11px]">
-            <div className="flex items-center gap-1 text-orange-500"><Flame className="size-3" /><span className="font-semibold">{streak}d</span></div>
-            <span className="text-muted-foreground">·</span>
-            <div className="flex items-center gap-1 text-muted-foreground truncate"><Target className="size-3" /><span className="truncate">Next: Level {level + 1}</span></div>
-          </div>
-        </div>
-
-        {/* Daily Goal */}
-        <div className="rounded-2xl border border-border/60 bg-card/60 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Daily goal</span>
-            <span className="text-[10px] font-bold text-brand">{goalsCompleted}/{DAILY_GOALS.length}</span>
-          </div>
-          <div className="space-y-1">
-            {DAILY_GOALS.map((g) => {
-              const done = goalDone(g.id);
-              return (
-                <button
-                  key={g.id}
-                  onClick={() => toggleGoal(g.id)}
-                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-left transition ${done ? "bg-brand-soft/60" : "hover:bg-muted"}`}
-                >
-                  {done ? <CheckCircle2 className="size-3.5 text-brand shrink-0" /> : <Circle className="size-3.5 text-muted-foreground shrink-0" />}
-                  <span className={`flex-1 truncate ${done ? "line-through text-muted-foreground" : ""}`}>{g.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="border-t border-border/60 pt-3 mt-3 flex items-center gap-2 px-1">
-        <div className="size-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white text-xs font-bold shrink-0">
-          {initial}
-        </div>
-        <div className="text-xs truncate flex-1 min-w-0">
-          <div className="font-semibold truncate">{user?.email}</div>
-          <div className="text-muted-foreground">Free plan</div>
-        </div>
-        <button
-          onClick={toggleTheme}
-          className="size-8 rounded-lg hover:bg-muted grid place-items-center text-muted-foreground hover:text-brand transition shrink-0"
-          title={theme === "dark" ? "Light mode" : "Dark mode"}
-          aria-label="Toggle theme"
-        >
-          {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-        </button>
       </div>
     </div>
   );
