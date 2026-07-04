@@ -1,24 +1,73 @@
-// Phase 22 — Interactive Learning Experience
+// Phase 22–23 — Interactive Learning Experience
 // Client-only heuristic parser that turns Raman's markdown responses into
 // interactive question blocks. Never hardcodes educational content — it only
 // detects the *shape* of what Raman already produced.
 
 export type InteractiveSegment =
   | { type: "markdown"; text: string }
-  | { type: "mcq"; prompt: string; options: string[]; multi: boolean }
-  | { type: "tf"; prompt: string }
-  | { type: "yesno"; prompt: string }
-  | { type: "fib"; prompt: string; blanks: number }
-  | { type: "numerical"; prompt: string };
+  | { type: "mcq"; prompt: string; options: string[]; multi: boolean; answer?: string | string[]; explanation?: string }
+  | { type: "tf"; prompt: string; answer?: string; explanation?: string }
+  | { type: "yesno"; prompt: string; answer?: string; explanation?: string }
+  | { type: "fib"; prompt: string; blanks: number; answer?: string[]; explanation?: string }
+  | { type: "numerical"; prompt: string; answer?: string; explanation?: string }
+  | { type: "order"; prompt: string; items: string[]; answer?: string[]; explanation?: string }
+  | { type: "match"; prompt: string; left: string[]; right: string[]; answer?: Record<string, string>; explanation?: string }
+  | { type: "ar"; prompt: string; assertion: string; reason: string; answer?: string; explanation?: string };
 
 const OPTION_RE =
   /^\s*(?:[-*]\s*)?(?:\(?([A-Fa-f]|[1-6])[).:\]]|[○◯▢☐])\s+(.+?)\s*$/;
+
+const ANSWER_RE = /^\s*(?:\*+\s*)?(?:answer|ans|correct answer|correct)\s*[:=]\s*\*?\s*(.+?)\s*\*?\s*$/i;
+const EXPLAIN_RE = /^\s*(?:\*+\s*)?(?:explanation|explain|because|reason)\s*[:=]\s*(.+)$/i;
+
+function letterToIndex(s: string): number | null {
+  const m = s.trim().match(/^([A-Fa-f])\b/);
+  if (!m) return null;
+  return m[1].toUpperCase().charCodeAt(0) - 65;
+}
 
 function isTF(a: string, b: string) {
   return /^\s*true\s*$/i.test(a) && /^\s*false\s*$/i.test(b);
 }
 function isYN(a: string, b: string) {
   return /^\s*yes\s*$/i.test(a) && /^\s*no\s*$/i.test(b);
+}
+
+// Parses "Answer: B", "Answer: True", "Answer: 42 m/s", "Answer: apple, banana".
+// Returns { answer, explanation, consumed } where consumed = number of lines to skip.
+function parseAnswerBlock(
+  lines: string[], start: number, opts?: string[],
+): { answer?: string | string[]; explanation?: string; consumed: number } {
+  let i = start;
+  while (i < lines.length && !lines[i].trim()) i++;
+  const am = i < lines.length ? lines[i].match(ANSWER_RE) : null;
+  if (!am) return { consumed: 0 };
+  const raw = am[1].trim().replace(/\*+$/, "").trim();
+  let answer: string | string[] = raw;
+  if (opts) {
+    const idx = letterToIndex(raw);
+    if (idx != null && idx < opts.length) answer = opts[idx];
+  }
+  if (raw.includes(",") && !opts) answer = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  const advance = i - start + 1;
+  // Look for explanation on next non-blank line.
+  let j = i + 1;
+  while (j < lines.length && !lines[j].trim()) j++;
+  let explanation: string | undefined;
+  if (j < lines.length) {
+    const em = lines[j].match(EXPLAIN_RE);
+    if (em) {
+      const chunks = [em[1].trim()];
+      let k = j + 1;
+      while (k < lines.length && lines[k].trim() && !lines[k].match(/^(?:#{1,6}\s|\s*[-*]\s|.+\?$)/)) {
+        chunks.push(lines[k].trim());
+        k++;
+      }
+      explanation = chunks.join(" ");
+      return { answer, explanation, consumed: advance + (k - i - 1) };
+    }
+  }
+  return { answer, explanation, consumed: advance };
 }
 
 /**
@@ -53,6 +102,100 @@ export function parseRamanContent(text: string): InteractiveSegment[] {
       continue;
     }
 
+    // Assertion–Reason: block starting with "Assertion:" then "Reason:" + options.
+    const arA = ln.match(/^\s*(?:\*+\s*)?assertion\s*[:\-]\s*(.+)$/i);
+    if (arA) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      const arR = j < lines.length ? lines[j].match(/^\s*(?:\*+\s*)?reason\s*[:\-]\s*(.+)$/i) : null;
+      if (arR) {
+        let k = j + 1;
+        while (k < lines.length && !lines[k].trim()) k++;
+        const opts: string[] = [];
+        while (k < lines.length) {
+          const om = lines[k].match(OPTION_RE);
+          if (!om) break;
+          opts.push(om[2].trim());
+          k++;
+        }
+        if (opts.length >= 4 && opts.length <= 5) {
+          flush();
+          const { answer, explanation, consumed } = parseAnswerBlock(lines, k, opts);
+          out.push({
+            type: "ar",
+            prompt: "Choose the correct option:",
+            assertion: arA[1].trim(),
+            reason: arR[1].trim(),
+            answer: typeof answer === "string" ? answer : undefined,
+            explanation,
+          });
+          i = k + consumed;
+          continue;
+        }
+      }
+    }
+
+    // Ordering / Sequence: heading like "Arrange in order:" or "Put in sequence:" then numbered items.
+    const orderM = ln.match(/^\s*(?:\*+\s*)?(?:arrange(?: in order)?|put in (?:order|sequence)|order the following|sequence the following)\s*[:\-]\s*(.*)$/i);
+    if (orderM) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      const items: string[] = [];
+      while (j < lines.length) {
+        const om = lines[j].match(/^\s*(?:[-*]\s*|\d+[.)]\s*|\(?[A-Fa-f][).:]\s*)(.+?)\s*$/);
+        if (!om) break;
+        items.push(om[1].trim());
+        j++;
+      }
+      if (items.length >= 3 && items.length <= 8) {
+        flush();
+        const { answer, explanation, consumed } = parseAnswerBlock(lines, j);
+        out.push({
+          type: "order",
+          prompt: orderM[1].trim() || "Arrange in the correct order:",
+          items,
+          answer: Array.isArray(answer) ? answer : typeof answer === "string" ? answer.split(/[,→>-]+/).map((s) => s.trim()).filter(Boolean) : undefined,
+          explanation,
+        });
+        i = j + consumed;
+        continue;
+      }
+    }
+
+    // Match-the-following: heading + lines like "A - X" or "1 → apple" or table rows.
+    const matchM = ln.match(/^\s*(?:\*+\s*)?(?:match the following|match the (?:columns|pairs))\s*[:\-]?\s*(.*)$/i);
+    if (matchM) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      const left: string[] = [];
+      const right: string[] = [];
+      const pairRe = /^\s*(?:[-*]\s*)?(?:\(?[A-Fa-f1-9][).:]\s*)?(.+?)\s*(?:—|-{1,2}|→|=>|:|\|)\s*(.+?)\s*$/;
+      while (j < lines.length) {
+        const pm = lines[j].match(pairRe);
+        if (!pm) break;
+        left.push(pm[1].trim());
+        right.push(pm[2].trim());
+        j++;
+      }
+      if (left.length >= 2 && left.length <= 8) {
+        flush();
+        const { explanation, consumed } = parseAnswerBlock(lines, j);
+        // Correct pairing is left[i] → right[i] (as authored). We shuffle right for the UI.
+        const answerMap: Record<string, string> = {};
+        left.forEach((l, idx) => { answerMap[l] = right[idx]; });
+        out.push({
+          type: "match",
+          prompt: matchM[1].trim() || "Match the following:",
+          left,
+          right,
+          answer: answerMap,
+          explanation,
+        });
+        i = j + consumed;
+        continue;
+      }
+    }
+
     // Look ahead for question + option list.
     const q = ln.match(/^(.+\?)\s*$/);
     if (q) {
@@ -68,15 +211,23 @@ export function parseRamanContent(text: string): InteractiveSegment[] {
       if (opts.length >= 2 && opts.length <= 6) {
         flush();
         const prompt = q[1].trim();
+        const multi = /select all|choose all|multiple correct|more than one/i.test(prompt);
+        const { answer, explanation, consumed } = parseAnswerBlock(lines, j, opts);
         if (opts.length === 2 && isTF(opts[0], opts[1])) {
-          out.push({ type: "tf", prompt });
+          out.push({ type: "tf", prompt, answer: typeof answer === "string" ? answer : undefined, explanation });
         } else if (opts.length === 2 && isYN(opts[0], opts[1])) {
-          out.push({ type: "yesno", prompt });
+          out.push({ type: "yesno", prompt, answer: typeof answer === "string" ? answer : undefined, explanation });
         } else {
-          const multi = /select all|choose all|multiple correct|more than one/i.test(prompt);
-          out.push({ type: "mcq", prompt, options: opts, multi });
+          out.push({
+            type: "mcq",
+            prompt,
+            options: opts,
+            multi,
+            answer: multi ? (Array.isArray(answer) ? answer : undefined) : (typeof answer === "string" ? answer : undefined),
+            explanation,
+          });
         }
-        i = j;
+        i = j + consumed;
         continue;
       }
     }
@@ -85,8 +236,15 @@ export function parseRamanContent(text: string): InteractiveSegment[] {
     if (/_{3,}/.test(ln) && ln.trim().length > 5) {
       flush();
       const blanks = (ln.match(/_{3,}/g) || []).length;
-      out.push({ type: "fib", prompt: ln.trim(), blanks });
-      i++;
+      const { answer, explanation, consumed } = parseAnswerBlock(lines, i + 1);
+      out.push({
+        type: "fib",
+        prompt: ln.trim(),
+        blanks,
+        answer: Array.isArray(answer) ? answer : typeof answer === "string" ? [answer] : undefined,
+        explanation,
+      });
+      i = i + 1 + consumed;
       continue;
     }
 
@@ -94,8 +252,14 @@ export function parseRamanContent(text: string): InteractiveSegment[] {
     const numM = ln.match(/^\s*(?:\[numerical\]|numerical:)\s*(.+)$/i);
     if (numM) {
       flush();
-      out.push({ type: "numerical", prompt: numM[1].trim() });
-      i++;
+      const { answer, explanation, consumed } = parseAnswerBlock(lines, i + 1);
+      out.push({
+        type: "numerical",
+        prompt: numM[1].trim(),
+        answer: typeof answer === "string" ? answer : undefined,
+        explanation,
+      });
+      i = i + 1 + consumed;
       continue;
     }
 
@@ -108,4 +272,35 @@ export function parseRamanContent(text: string): InteractiveSegment[] {
 
 export function hasInteractiveContent(segs: InteractiveSegment[]) {
   return segs.some((s) => s.type !== "markdown");
+}
+
+/** Compare a student answer to an authored key with tolerance for whitespace/case. */
+export function isAnswerCorrect(seg: InteractiveSegment, given: string | string[]): boolean | null {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  switch (seg.type) {
+    case "mcq":
+      if (seg.answer == null) return null;
+      if (seg.multi) {
+        const key = (seg.answer as string[]).map(norm).sort();
+        const val = (given as string[]).map(norm).sort();
+        return key.length === val.length && key.every((k, i) => k === val[i]);
+      }
+      return norm(String(given)) === norm(String(seg.answer));
+    case "tf":
+    case "yesno":
+    case "numerical":
+      if (seg.answer == null) return null;
+      return norm(String(given)) === norm(String(seg.answer));
+    case "fib":
+      if (!seg.answer) return null;
+      return (given as string[]).every((v, i) => norm(v) === norm(seg.answer![i] ?? ""));
+    case "order":
+      if (!seg.answer) return null;
+      return (given as string[]).every((v, i) => norm(v) === norm(seg.answer![i] ?? ""));
+    case "ar":
+      if (seg.answer == null) return null;
+      return norm(String(given)) === norm(String(seg.answer));
+    default:
+      return null;
+  }
 }
