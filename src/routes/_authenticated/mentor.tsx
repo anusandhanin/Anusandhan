@@ -7,6 +7,7 @@ import {
   Activity, Zap, ChevronRight, Quote, MapPin, Briefcase, BookOpen, Star, Dna,
   PlayCircle, AlertCircle, CheckCircle2, Eye,
 } from "lucide-react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
 import {
   getMentorSnapshot, buildRecoveryPack, oneClickRevisionPack, buildExamReplay,
