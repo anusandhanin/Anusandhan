@@ -336,8 +336,10 @@ function OptionGrid({
 
 
 function MultiSelect({
-  options, answered, onSubmit,
-}: { options: string[]; answered?: string[]; onSubmit: (vals: string[]) => void }) {
+  options, answered, correct, onSubmit,
+}: { options: string[]; answered?: string[]; correct?: string[]; onSubmit: (vals: string[]) => void }) {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const correctSet = new Set((correct ?? []).map(norm));
   const [picked, setPicked] = useState<string[]>([]);
   const locked = answered != null;
   const shown = answered ?? picked;
