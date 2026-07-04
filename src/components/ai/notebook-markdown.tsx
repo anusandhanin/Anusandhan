@@ -1,14 +1,15 @@
 // Notebook-flavored markdown renderer.
-// Features:
-//   • Callout stickers via GFM blockquote syntax: `> [!type] Optional title`
-//   • Legacy syntax normalization: `:::type ... :::` and bare `[!type]` lines
-//     get converted into blockquote callouts so raw AI syntax never leaks.
-//   • Handwritten teacher annotations: `> [!note] Very Important`
-//   • Sticky notes: `> [!sticky] Shortcut` (also sticky-yellow/blue/green/pink/red)
-//   • Highlighter marker: `==text==` (yellow), `==green:text==`, blue/pink/orange
-//   • Hand-drawn diagrams: ```svg fenced blocks are rendered inline
+// Phase 13.2 hardening:
+//   • Sanitizes LLM output — strips "[object Object]", stray "undefined" /
+//     "null" tokens, orphaned ```json fences, and empty callout bodies.
+//   • Extended callout kinds: recap, quiz, memory, didyouknow, mistake,
+//     insight, takeaway — all render with premium sticker styling.
+//   • Sticky notes get deterministic-but-varied rotation so they feel
+//     naturally placed without re-randomizing on every render.
+//   • Callout renderer skips output entirely when both title and body are
+//     empty (prevents ghost stickers from broken JSON).
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { Children, isValidElement } from "react";
+import { Children, isValidElement, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -17,13 +18,6 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
-
-type CalloutKind =
-  | "definition" | "important" | "remember" | "concept" | "exam"
-  | "mostasked" | "example" | "formula" | "summary" | "tip"
-  | "warning" | "mnemonic"
-  | "note" | "annotate"
-  | "sticky" | "sticky-yellow" | "sticky-blue" | "sticky-green" | "sticky-pink" | "sticky-red";
 
 const CALLOUTS: Record<string, { icon: string; label: string; className: string }> = {
   definition: { icon: "📘", label: "Definition", className: "notebook-callout--definition" },
@@ -38,6 +32,14 @@ const CALLOUTS: Record<string, { icon: string; label: string; className: string 
   tip:        { icon: "💡", label: "Tip",        className: "notebook-callout--tip" },
   warning:    { icon: "⚠️", label: "Warning",    className: "notebook-callout--warning" },
   mnemonic:   { icon: "🎯", label: "Mnemonic",   className: "notebook-callout--mnemonic" },
+  // Phase 13.2 learning-flow additions
+  recap:      { icon: "🔁", label: "Quick Recap",    className: "notebook-callout--summary" },
+  quiz:       { icon: "❓", label: "Mini Quiz",      className: "notebook-callout--concept" },
+  memory:     { icon: "🎯", label: "Memory Trick",   className: "notebook-callout--mnemonic" },
+  didyouknow: { icon: "✨", label: "Did You Know?",  className: "notebook-callout--tip" },
+  mistake:    { icon: "🚫", label: "Common Mistake", className: "notebook-callout--warning" },
+  insight:    { icon: "🔍", label: "Exam Insight",   className: "notebook-callout--exam" },
+  takeaway:   { icon: "🔑", label: "Key Takeaway",   className: "notebook-callout--important" },
 };
 
 const STICKY_KINDS = new Set(["sticky", "sticky-yellow", "sticky-blue", "sticky-green", "sticky-pink", "sticky-red"]);
@@ -48,31 +50,39 @@ const CALLOUT_RE = /^\s*\[!([\w-]+)\]\s*(.*)$/i;
 
 const HL_COLORS = new Set(["yellow", "green", "blue", "pink", "orange"]);
 
-/** Escape HTML-hostile chars but keep it minimal. */
-function escapeAttr(s: string) {
-  return s.replace(/"/g, "&quot;");
+/**
+ * Strip raw LLM garbage that occasionally leaks into notebook markdown:
+ *   • literal "[object Object]" tokens
+ *   • orphan `undefined` / `null` words on their own line
+ *   • unbalanced ```json fences with no body
+ *   • trailing "```" left after truncation
+ */
+function sanitizeRaw(md: string): string {
+  let s = md ?? "";
+  if (typeof s !== "string") s = String(s ?? "");
+  s = s
+    .replace(/\[object Object\]/g, "")
+    .replace(/^\s*(undefined|null)\s*$/gim, "")
+    .replace(/:\s*(undefined|null)\b/g, ":")
+    // Drop empty ```json ... ``` blocks (nothing between the fences).
+    .replace(/```json\s*```/gi, "")
+    // Strip a single dangling ``` at end-of-document (truncated stream).
+    .replace(/\n```\s*$/g, "\n");
+  return s;
 }
 
 /**
- * Normalize raw AI syntax into blockquote callouts + inline HTML marks:
- *   :::type Title      ->  > [!type] Title
- *   body                    > body
- *   :::                     (removed)
- *
- *   bare `[!type] title` line (missing `>`)  ->  `> [!type] title`
- *   ==text==                                 ->  <mark class="hl-yellow">text</mark>
- *   ==color:text==                           ->  <mark class="hl-color">text</mark>
+ * Normalize raw AI syntax into blockquote callouts + inline HTML marks.
  */
 function normalize(md: string): string {
-  const src = md
+  const src = sanitizeRaw(md)
     .replace(/\\\[([\s\S]*?)\\\]/g, (_, eq) => `$$\n${eq.trim()}\n$$`)
     .replace(/\\\(([\s\S]*?)\\\)/g, (_, eq) => `$${eq.trim()}$`);
 
-  // Convert ::: fences to blockquotes. Skip fenced code blocks (```...```).
   const lines = src.split("\n");
   const out: string[] = [];
   let inCode = false;
-  let inFence: string | null = null; // callout kind for current ::: block
+  let inFence: string | null = null;
   for (const raw of lines) {
     const line = raw;
     const fenceCode = /^```/.test(line.trim());
@@ -94,7 +104,6 @@ function normalize(md: string): string {
     if (closeFence && inFence) { inFence = null; out.push(""); continue; }
     if (inFence) { out.push(`> ${line}`); continue; }
 
-    // Bare `[!type]` line without the `>` prefix.
     if (/^\s*\[!/.test(line)) { out.push(`> ${line.trim()}`); continue; }
 
     out.push(line);
@@ -102,8 +111,6 @@ function normalize(md: string): string {
 
   let joined = out.join("\n");
 
-  // Highlighter marks (skip inside code fences — remark parses code first anyway,
-  // but this avoids touching indented code too).
   joined = joined.replace(/==([a-z]+):([^\n=]+?)==/gi, (_, color: string, text: string) => {
     const c = HL_COLORS.has(color.toLowerCase()) ? color.toLowerCase() : "yellow";
     return `<mark class="hl-${c}">${text}</mark>`;
@@ -115,6 +122,16 @@ function normalize(md: string): string {
 }
 
 // ---------- Callout rendering ----------
+
+function nodesAreEmpty(nodes: ReactNode[]): boolean {
+  const stripped = nodes
+    .map((n) => (typeof n === "string" ? n : ""))
+    .join("")
+    .trim();
+  if (stripped) return false;
+  // Also treat "only empty <p>" as empty.
+  return !nodes.some((n) => isValidElement(n) && Children.count((n.props as any).children) > 0);
+}
 
 function extractLeadText(children: ReactNode): { marker: string | null; rest: ReactNode[] } {
   const nodes = Children.toArray(children);
@@ -137,8 +154,10 @@ function extractLeadText(children: ReactNode): { marker: string | null; rest: Re
 
 function StandardCallout({ kind, title, children }: { kind: string; title?: string; children: ReactNode }) {
   const meta = CALLOUTS[kind] ?? CALLOUTS.important;
+  const nodes = Children.toArray(children);
+  if (!title?.trim() && nodesAreEmpty(nodes)) return null;
   return (
-    <aside className={`notebook-callout ${meta.className}`}>
+    <aside className={`notebook-callout ${meta.className}`} role="note" aria-label={meta.label}>
       <span className="notebook-callout__icon" aria-hidden>{meta.icon}</span>
       <span className="notebook-callout__title">{title?.trim() || meta.label}</span>
       {children}
@@ -146,10 +165,28 @@ function StandardCallout({ kind, title, children }: { kind: string; title?: stri
   );
 }
 
+// Deterministic pseudo-random from a string — same title → same rotation.
+function seededRotation(seed: string, range = 2.4): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  const norm = ((h % 1000) / 1000 + 1) % 1; // 0..1
+  return (norm - 0.5) * 2 * range; // -range..+range
+}
+
 function Sticky({ kind, title, children }: { kind: string; title?: string; children: ReactNode }) {
   const color = kind === "sticky" ? "yellow" : kind.replace("sticky-", "");
+  const nodes = Children.toArray(children);
+  if (!title?.trim() && nodesAreEmpty(nodes)) return null;
+  const rot = useMemo(
+    () => seededRotation(`${kind}:${title ?? ""}:${nodes.length}`, 2.2),
+    [kind, title, nodes.length],
+  );
   return (
-    <aside className={`notebook-sticky notebook-sticky--${color}`} role="note">
+    <aside
+      className={`notebook-sticky notebook-sticky--${color}`}
+      role="note"
+      style={{ transform: `rotate(${rot.toFixed(2)}deg)` }}
+    >
       {title?.trim() ? <span className="notebook-sticky__title">{title}</span> : null}
       <div className="notebook-sticky__body">{children}</div>
     </aside>
@@ -157,12 +194,13 @@ function Sticky({ kind, title, children }: { kind: string; title?: string; child
 }
 
 function Annotation({ title, children }: { title?: string; children: ReactNode }) {
-  // Handwritten teacher annotation. Title becomes the loud text; body is optional.
+  const nodes = Children.toArray(children);
+  if (!title?.trim() && nodesAreEmpty(nodes)) return null;
   return (
     <aside className="notebook-annotate" role="note" aria-label="Teacher annotation">
       <span className="notebook-annotate__mark" aria-hidden>✍</span>
       <span className="notebook-annotate__text">{title?.trim() || "Note"}</span>
-      {children ? <div className="notebook-annotate__body">{children}</div> : null}
+      {nodes.length ? <div className="notebook-annotate__body">{children}</div> : null}
     </aside>
   );
 }
@@ -184,12 +222,12 @@ function NotebookBlockquote(props: ComponentPropsWithoutRef<"blockquote">) {
 function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean }) {
   const { inline, className, children, ...rest } = props;
   if (!inline && typeof className === "string" && /language-svg/.test(className)) {
-    const svg = String(children).trim();
+    const svg = String(children ?? "").trim();
+    if (!svg || !/^<svg[\s>]/i.test(svg)) return null;
     return (
       <figure
         className="notebook-diagram"
         aria-label="Diagram"
-        // Trusted: this content originates from Raman's response through our own gateway.
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     );
@@ -198,7 +236,7 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
 }
 
 export function NotebookMarkdown({ text, className }: { text: string; className?: string }) {
-  const normalized = normalize(text);
+  const normalized = useMemo(() => normalize(text ?? ""), [text]);
   return (
     <div className={className}>
       <ReactMarkdown
@@ -207,7 +245,6 @@ export function NotebookMarkdown({ text, className }: { text: string; className?
         components={{
           blockquote: NotebookBlockquote,
           code: CodeBlock as any,
-          // Ensure sanitized <mark class="hl-*"> renders our styled highlighter.
           mark: ({ className: cls, children }) => (
             <mark className={cls ?? "hl-yellow"}>{children}</mark>
           ),
