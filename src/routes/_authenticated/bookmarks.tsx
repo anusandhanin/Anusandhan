@@ -150,8 +150,8 @@ function Bookmarks() {
               <option value="type">Type</option>
             </select>
             <div className="flex bg-card border border-border rounded-2xl p-1">
-              <button onClick={() => setView("grid")} className={`size-9 grid place-items-center rounded-xl ${view === "grid" ? "bg-muted" : ""}`}><LayoutGrid className="size-4" /></button>
-              <button onClick={() => setView("list")} className={`size-9 grid place-items-center rounded-xl ${view === "list" ? "bg-muted" : ""}`}><List className="size-4" /></button>
+              <button aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`size-9 grid place-items-center rounded-xl ${view === "grid" ? "bg-muted" : ""}`}><LayoutGrid className="size-4" /></button>
+              <button aria-label="List view" aria-pressed={view === "list"} onClick={() => setView("list")} className={`size-9 grid place-items-center rounded-xl ${view === "list" ? "bg-muted" : ""}`}><List className="size-4" /></button>
             </div>
           </div>
 
