@@ -24,8 +24,18 @@ function NotesPage() {
 
   return (
     <AppShell>
-      <h1 className="font-heading text-3xl font-bold mb-2">Study notes</h1>
-      <p className="text-muted-foreground mb-6">Crisp summaries you can revisit before exams.</p>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <h1 className="font-heading text-3xl font-bold mb-2">Study notes</h1>
+          <p className="text-muted-foreground">Crisp summaries you can revisit before exams.</p>
+        </div>
+        <Link
+          to="/ai/notes"
+          className="inline-flex items-center gap-1.5 h-11 px-4 rounded-full bg-brand text-brand-foreground text-sm font-semibold shrink-0"
+        >
+          <Plus className="size-4" /> New note
+        </Link>
+      </div>
 
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -38,15 +48,25 @@ function NotesPage() {
       {filtered.length === 0 ? (
         <div className="bg-card border border-border rounded-3xl p-12 text-center">
           <NotebookPen className="size-10 text-muted-foreground mx-auto mb-3" />
-          <p className="text-muted-foreground text-sm">No notes match. Try a different search.</p>
+          <p className="text-muted-foreground text-sm mb-4">No notes match. Try a different search or create one.</p>
+          <Link
+            to="/ai/notes"
+            className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold"
+          >
+            <Plus className="size-4" /> Create note
+          </Link>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 gap-4">
           {filtered.map((n) => (
-            <article key={n.id} className="p-6 bg-card border border-border rounded-3xl">
+            <Link
+              key={n.id}
+              to="/ai/notes"
+              className="block p-6 bg-card border border-border rounded-3xl hover:border-foreground/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <h3 className="font-heading text-lg font-bold mb-2">{n.title}</h3>
               <p className="text-sm text-muted-foreground whitespace-pre-wrap line-clamp-6">{n.content}</p>
-            </article>
+            </Link>
           ))}
         </div>
       )}
