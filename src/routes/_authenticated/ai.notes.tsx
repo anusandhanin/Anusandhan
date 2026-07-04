@@ -636,7 +636,7 @@ function AINotesPage() {
               />
 
               {/* 1. Continue Learning */}
-              {notes.length > 0 && (
+              {notes.length > 3 && (
                 <Section title="Continue learning">
                   <ul className="divide-y divide-border/60">
                     {notes
