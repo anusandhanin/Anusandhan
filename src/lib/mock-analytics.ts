@@ -369,7 +369,7 @@ export function topicReport(snap: AnalyticsSnapshot): TopicReport {
     improvement: improvement.slice(0, 6),
     priority: weakest.slice(0, 5).map((w) => ({
       key: w.key,
-      reason: `Accuracy ${w.accuracy}% — placeholder revision priority.`,
+      reason: `Accuracy ${w.accuracy}% — prioritise a focused revision block here.`,
     })),
   };
 }
