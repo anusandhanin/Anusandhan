@@ -138,7 +138,7 @@ function Dashboard() {
   const topReco = recoItems[0];
 
   const completedCount = missionTasks.filter((t) => t.done).length;
-  const missionCta = mission?.tasks?.length
+  const missionCta = missionTasks.length
     ? (missionProgress === 100 ? "Review today's mission" : missionProgress > 0 ? "Continue mission" : "Start today's mission")
     : "Ask Raman anything";
   const firstOpenTask = missionTasks.find((t) => !t.done);
