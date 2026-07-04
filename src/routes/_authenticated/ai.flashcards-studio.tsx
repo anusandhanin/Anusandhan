@@ -375,8 +375,6 @@ function FlashcardsStudio() {
 
   return (
     <AppShell>
-  return (
-    <AppShell>
       <PageShell>
         <PageHeader
           eyebrow="Flashcards"
