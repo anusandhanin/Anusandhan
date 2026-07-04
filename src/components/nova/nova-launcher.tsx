@@ -245,7 +245,7 @@ export function NovaLauncher() {
                 <Send className="size-4" />
               </button>
             </div>
-            <p className="mt-1.5 text-[10px] text-slate-400 text-center">Raman is in preview · AI responses coming soon</p>
+            <p className="mt-1.5 text-[10px] text-slate-400 text-center">Press Enter to send · Shift + Enter for a new line</p>
           </form>
         </div>
       )}
