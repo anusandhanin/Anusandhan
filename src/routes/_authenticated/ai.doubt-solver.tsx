@@ -115,16 +115,6 @@ function DoubtSolver() {
   };
 
 
-  const QUICK = [
-    { icon: FileText, label: "Generate Notes" },
-    { icon: BookOpenCheck, label: "Generate Quiz" },
-    { icon: Layers, label: "Generate Flashcards" },
-    { icon: Network, label: "Generate Mind Map" },
-    { icon: ImageIcon, label: "Generate Infographic" },
-    { icon: Calculator, label: "Show Formulas" },
-    { icon: Lightbulb, label: "Practice Questions" },
-  ];
-
   return (
     <AppShell>
       <div className="grid lg:grid-cols-[260px_1fr] gap-4 -mt-2">
