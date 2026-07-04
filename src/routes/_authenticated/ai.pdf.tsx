@@ -149,6 +149,8 @@ function PdfTeacher() {
   const [scale, setScale] = useState(1.1);
   const [pageInput, setPageInput] = useState("1");
   const [mobileTab, setMobileTab] = useState<"read" | "chat">("read");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Doc intelligence
   const [documentId, setDocumentId] = useState<string | null>(null);
