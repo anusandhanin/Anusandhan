@@ -7,6 +7,7 @@ import {
   Activity, Zap, ChevronRight, Quote, MapPin, Briefcase, BookOpen, Star, Dna,
   PlayCircle, AlertCircle, CheckCircle2, Eye,
 } from "lucide-react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
 import {
   getMentorSnapshot, buildRecoveryPack, oneClickRevisionPack, buildExamReplay,
@@ -70,6 +71,20 @@ function GlassCard({ children, className = "" }: { children: React.ReactNode; cl
 }
 
 function QuickActionsBar() {
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    try {
+      if (typeof navigator !== "undefined" && (navigator as any).share) {
+        await (navigator as any).share({ title: "Anusandhan · Mentor", url });
+      } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied to clipboard");
+      }
+    } catch { /* user cancelled */ }
+  };
+  const handleDownload = () => {
+    if (typeof window !== "undefined") window.print();
+  };
   return (
     <div className="flex flex-wrap gap-2">
       {QUICK_ACTIONS.map((a) => (
@@ -81,13 +96,24 @@ function QuickActionsBar() {
           <a.icon className="size-3.5" /> {a.label}
         </Link>
       ))}
-      <button className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted">
+      <Link
+        to="/bookmarks"
+        className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted"
+      >
         <Bookmark className="size-3.5" /> Bookmark
-      </button>
-      <button className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted">
+      </Link>
+      <button
+        type="button"
+        onClick={handleShare}
+        className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <Share2 className="size-3.5" /> Share
       </button>
-      <button className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted">
+      <button
+        type="button"
+        onClick={handleDownload}
+        className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <Download className="size-3.5" /> Download
       </button>
     </div>

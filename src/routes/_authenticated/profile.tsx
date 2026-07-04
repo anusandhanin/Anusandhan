@@ -314,8 +314,16 @@ function ProfilePage() {
               <p className="text-xs text-muted-foreground line-clamp-2">Unlimited AI, advanced analytics, exclusive ID card themes.</p>
             </div>
           </div>
-          <button className="mt-4 w-full h-11 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
-            Upgrade now
+          <button
+            type="button"
+            onClick={() => {
+              import("sonner").then(({ toast }) =>
+                toast.success("You're on the Premium waitlist — we'll email you when it opens."),
+              );
+            }}
+            className="mt-4 w-full h-11 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm shadow-md active:scale-[0.98] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Join Premium waitlist
           </button>
         </section>
 

@@ -188,21 +188,38 @@ function Dashboard() {
             </p>
             {missionTasks.length > 0 && (
               <ul className="mt-4 space-y-2.5">
-                {missionTasks.slice(0, 4).map((t) => (
-                  <li key={t.id} className="flex items-start gap-2.5 text-sm">
-                    {t.done ? (
-                      <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
-                    ) : (
-                      <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
-                    )}
-                    <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
-                      {t.label}
-                      {t.target > 1 && (
-                        <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                {missionTasks.slice(0, 4).map((t) => {
+                  const dest = missionTaskDestination(t);
+                  const inner = (
+                    <>
+                      {t.done ? (
+                        <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
+                      ) : (
+                        <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
                       )}
-                    </span>
-                  </li>
-                ))}
+                      <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
+                        {t.label}
+                        {t.target > 1 && (
+                          <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                        )}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={t.id}>
+                      {dest ? (
+                        <Link
+                          to={dest}
+                          className="flex items-start gap-2.5 text-sm rounded-lg -mx-1 px-1 py-0.5 hover:bg-muted/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div className="flex items-start gap-2.5 text-sm">{inner}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
             {missionTasks.length > 0 && (
@@ -337,7 +354,7 @@ function Dashboard() {
                     <div className="text-xs text-muted-foreground mb-2">Focus on</div>
                     <div className="flex flex-wrap gap-1.5">
                       {weak.slice(0, 4).map((t) => (
-                        <TagPill key={t}>{t}</TagPill>
+                        <TagPill key={t} to="/analytics">{t}</TagPill>
                       ))}
                     </div>
                   </div>
@@ -347,7 +364,7 @@ function Dashboard() {
                     <div className="text-xs text-muted-foreground mb-2">Confident in</div>
                     <div className="flex flex-wrap gap-1.5">
                       {strong.slice(0, 4).map((t) => (
-                        <TagPill key={t}>{t}</TagPill>
+                        <TagPill key={t} to="/analytics">{t}</TagPill>
                       ))}
                     </div>
                   </div>
@@ -494,12 +511,48 @@ function StatCell({ icon, label, value }: { icon: React.ReactNode; label: string
   );
 }
 
-function TagPill({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-xs bg-muted/60 text-foreground/80 px-2.5 py-1 rounded-full">
-      {children}
-    </span>
-  );
+function TagPill({ children, to }: { children: React.ReactNode; to?: string }) {
+  const className = "text-xs bg-muted/60 text-foreground/80 px-2.5 py-1 rounded-full hover:bg-muted transition-colors";
+  if (to) {
+    return (
+      <Link to={to} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return <span className={className}>{children}</span>;
+}
+
+function missionTaskDestination(t: MissionTask): string | null {
+  switch (t.type) {
+    case "quiz_attempted":
+    case "quiz_scored":
+      return "/quizzes";
+    case "flashcard_reviewed":
+      return "/flashcards";
+    case "note_created":
+    case "note_read":
+      return "/ai/notes";
+    case "pdf_uploaded":
+      return "/ai/pdf";
+    case "mindmap_created":
+      return "/ai/mind-maps";
+    case "infographic_created":
+      return "/ai/infographics";
+    case "planner_task_completed":
+      return "/ai/study-planner";
+    case "mock_test_attempted":
+      return "/ai/mock-tests";
+    case "raman_message":
+    case "doubt_solved":
+      return "/ai/nova";
+    case "bookmark_added":
+      return "/bookmarks";
+    case "revision_session":
+      return "/ai/smart-flashcards";
+    default:
+      return null;
+  }
 }
 
 function timeAgo(d: Date) {

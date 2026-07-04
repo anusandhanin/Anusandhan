@@ -368,7 +368,7 @@ function LibraryView({
 
         <Section title="Recently generated" subtitle={filtered.length === 0 ? undefined : `${filtered.length} total`}>
           {filtered.length === 0 ? (
-            <EmptyState onCreate={() => {}} />
+            <EmptyState />
           ) : (
             <QuizGrid layout={search.layout} quizzes={recent.length ? recent : filtered} attempts={attempts} onTogglePin={onTogglePin} onDelete={onDelete} />
           )}
@@ -504,7 +504,7 @@ function Chip({ children, icon: Icon, tone }: { children: React.ReactNode; icon?
   );
 }
 
-function EmptyState({ onCreate }: { onCreate: () => void }) {
+function EmptyState() {
   return (
     <div className="rounded-3xl border border-dashed border-border bg-card/40 p-10 text-center">
       <Sparkles className="mx-auto mb-3 size-8 text-brand" />

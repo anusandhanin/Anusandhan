@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -695,6 +695,20 @@ function AINotesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
+                  <Link
+                    to="/ai/quiz-generator"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-foreground hover:bg-muted min-h-11"
+                    title="Generate a quiz from this note"
+                  >
+                    <Sparkles className="size-4" /> Quiz
+                  </Link>
+                  <Link
+                    to="/ai/flashcards-studio"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs sm:text-sm font-semibold text-foreground hover:bg-muted min-h-11"
+                    title="Generate flashcards from this note"
+                  >
+                    <BookOpen className="size-4" /> Cards
+                  </Link>
                   <button
                     onClick={downloadPDF}
                     disabled={exportingPDF}
