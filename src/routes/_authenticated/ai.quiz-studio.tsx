@@ -152,19 +152,24 @@ function QuizStudioPage() {
 
   return (
     <AppShell>
-      <HeaderBar search={search} />
+  return (
+    <AppShell>
+      <PageShell>
+        <PageHeader
+          eyebrow="Quiz Studio"
+          title="Your practice hub"
+          subtitle="Continue where you left off, or start a fresh quiz."
+          actions={
+            <PrimaryActionLink to="/ai/quiz-generator" icon={<Plus className="size-4" />}>
+              New quiz
+            </PrimaryActionLink>
+          }
+        />
 
-      {search.view === "analytics" ? (
-        <AnalyticsView attempts={attempts.filter((a) => a.status === "completed")} quizzes={quizzes} />
-      ) : search.view === "history" ? (
-        <HistoryView attempts={attempts} quizzes={quizzes} />
-      ) : (
         <LibraryView
           quizzes={quizzes}
-          folders={folders}
           attempts={attempts}
           lastInProgress={lastInProgress}
-          search={search}
           onTogglePin={async (id, next) => {
             await supabase.from("ai_generated_quizzes").update({ pinned: next }).eq("id", id);
             qc.invalidateQueries({ queryKey: ["studio-quizzes"] });
@@ -175,229 +180,151 @@ function QuizStudioPage() {
             qc.invalidateQueries({ queryKey: ["studio-quizzes"] });
             toast.success("Quiz deleted");
           }}
-          onCreateFolder={async () => {
-            const name = prompt("Folder name")?.trim();
-            if (!name || !user) return;
-            await supabase.from("ai_quiz_folders").insert({ user_id: user.id, name });
-            qc.invalidateQueries({ queryKey: ["studio-folders"] });
-          }}
         />
-      )}
+
+        <Disclosure label="Analytics" hint="Accuracy trends, sources">
+          <AnalyticsView attempts={attempts.filter((a) => a.status === "completed")} quizzes={quizzes} />
+        </Disclosure>
+
+        <Disclosure label="History" hint="Every attempt">
+          <HistoryView attempts={attempts} quizzes={quizzes} />
+        </Disclosure>
+      </PageShell>
     </AppShell>
-  );
-}
-
-/* ---------------------------------------------------------------- Header --- */
-
-function HeaderBar({ search }: { search: StudioSearch }) {
-  const navigate = useNavigate();
-  const set = (patch: any) => navigate({ to: "/ai/quiz-studio", search: { ...search, ...patch } as any });
-
-  return (
-    <header className="mb-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <Wand2 className="size-6" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate font-heading text-2xl font-bold sm:text-3xl">Quiz Studio</h1>
-            <p className="truncate text-sm text-muted-foreground">Library, attempts, and analytics — one home.</p>
-          </div>
-        </div>
-        <Link
-          to="/ai/quiz-generator"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-bold text-brand-foreground shadow-brand transition hover:scale-[1.02]"
-        >
-          <Plus className="size-4" /> New Quiz
-        </Link>
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-2" role="tablist" aria-label="Sections">
-        {(["library", "analytics", "history"] as const).map((v) => {
-          const active = search.view === v;
-          const Icon = v === "library" ? ListChecks : v === "analytics" ? BarChart3 : Clock;
-          const label = v[0].toUpperCase() + v.slice(1);
-          return (
-            <button
-              key={v}
-              role="tab"
-              aria-selected={active}
-              onClick={() => set({ view: v })}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
-                active ? "border-brand bg-brand-soft text-brand" : "border-border text-muted-foreground hover:bg-surface"
-              }`}
-            >
-              <Icon className="size-4" /> {label}
-            </button>
-          );
-        })}
-
-        {search.view === "library" && (
-          <>
-            <div className="flex-1" />
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                aria-label="Search quizzes"
-                defaultValue={search.q ?? ""}
-                onChange={(e) => set({ q: e.target.value || undefined })}
-                placeholder="Search quizzes…"
-                className="h-10 min-w-[220px] rounded-xl border border-border bg-card pl-9 pr-3 text-sm focus:border-brand focus:outline-none"
-              />
-            </div>
-            <select
-              aria-label="Sort"
-              value={search.sort}
-              onChange={(e) => set({ sort: e.target.value })}
-              className="h-10 rounded-xl border border-border bg-card px-3 text-sm font-semibold"
-            >
-              <option value="recent">Recent</option>
-              <option value="name">Name</option>
-              <option value="accuracy">Accuracy</option>
-            </select>
-            <div className="flex overflow-hidden rounded-xl border border-border bg-card" role="group" aria-label="Layout">
-              <button
-                aria-label="Grid view"
-                aria-pressed={search.layout === "grid"}
-                onClick={() => set({ layout: "grid" })}
-                className={`grid h-10 w-10 place-items-center ${search.layout === "grid" ? "bg-brand-soft text-brand" : "text-muted-foreground hover:bg-surface"}`}
-              >
-                <Grid3x3 className="size-4" />
-              </button>
-              <button
-                aria-label="List view"
-                aria-pressed={search.layout === "list"}
-                onClick={() => set({ layout: "list" })}
-                className={`grid h-10 w-10 place-items-center border-l border-border ${search.layout === "list" ? "bg-brand-soft text-brand" : "text-muted-foreground hover:bg-surface"}`}
-              >
-                <ListIcon className="size-4" />
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    </header>
   );
 }
 
 /* ---------------------------------------------------------------- Library -- */
 
 function LibraryView({
-  quizzes, folders, attempts, lastInProgress, search, onTogglePin, onDelete, onCreateFolder,
+  quizzes, attempts, lastInProgress, onTogglePin, onDelete,
 }: {
-  quizzes: QuizRow[]; folders: any[]; attempts: AttemptRow[]; lastInProgress?: AttemptRow;
-  search: StudioSearch;
+  quizzes: QuizRow[]; attempts: AttemptRow[]; lastInProgress?: AttemptRow;
   onTogglePin: (id: string, next: boolean) => void;
   onDelete: (id: string) => void;
-  onCreateFolder: () => void;
 }) {
-  const query = (search.q ?? "").toLowerCase();
-  const filtered = useMemo(() => {
-    let list = quizzes;
-    if (search.folder) list = list.filter((q) => q.folder_id === search.folder);
-    if (query) list = list.filter((q) => q.title.toLowerCase().includes(query) || (q.source_content ?? "").toLowerCase().includes(query));
-    if (search.sort === "name") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-    else if (search.sort === "accuracy") {
-      const acc = accuracyByQuiz(attempts);
-      list = [...list].sort((a, b) => (acc.get(b.id) ?? 0) - (acc.get(a.id) ?? 0));
-    }
-    return list;
-  }, [quizzes, attempts, search.folder, search.sort, query]);
-
-  const pinned = filtered.filter((q) => q.pinned);
-  const recent = filtered.filter((q) => !q.pinned).slice(0, 8);
-  const attemptedIds = new Set(attempts.filter((a) => a.status === "completed").map((a) => a.quiz_id));
-  const recentAttempted = filtered.filter((q) => attemptedIds.has(q.id)).slice(0, 8);
-
   const lastQuiz = lastInProgress ? quizzes.find((q) => q.id === lastInProgress.quiz_id) : null;
+  const recent = useMemo(
+    () => quizzes.filter((q) => q.id !== lastQuiz?.id).slice(0, 8),
+    [quizzes, lastQuiz],
+  );
+  const bestByQuiz = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const a of attempts) if (a.status === "completed" && a.accuracy != null) {
+      const cur = m.get(a.quiz_id) ?? 0; if (a.accuracy > cur) m.set(a.quiz_id, a.accuracy);
+    }
+    return m;
+  }, [attempts]);
+  const lastAttemptByQuiz = useMemo(() => {
+    const m = new Map<string, AttemptRow>();
+    for (const a of attempts) if (!m.has(a.quiz_id)) m.set(a.quiz_id, a);
+    return m;
+  }, [attempts]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-      {/* Folders rail */}
-      <aside className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Folders</div>
-          <button onClick={onCreateFolder} aria-label="Create folder" className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-surface hover:text-foreground">
-            <FolderPlus className="size-4" />
-          </button>
-        </div>
-        <FolderChip label="All quizzes" icon={Layers} active={!search.folder} to={{ folder: undefined }} count={quizzes.length} />
-        <FolderChip label="Favorites" icon={Star} active={false} to={{ folder: undefined, sort: "recent" }} count={quizzes.filter((q) => q.pinned).length} highlight />
-        {folders.map((f: any) => (
-          <FolderChip key={f.id} label={f.name} icon={Folder} active={search.folder === f.id} to={{ folder: f.id }} count={quizzes.filter((q) => q.folder_id === f.id).length} />
-        ))}
-      </aside>
-
-      <div className="min-w-0 space-y-8">
-        {lastQuiz && lastInProgress && (
-          <section
-            aria-labelledby="continue-heading"
-            className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand-soft to-transparent p-5 sm:p-6"
-          >
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-brand">
-                  <PlayCircle className="size-3.5" /> Continue last quiz
-                </div>
-                <h2 id="continue-heading" className="mt-1 truncate font-heading text-lg font-bold">{lastQuiz.title}</h2>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {lastInProgress.current_index + 1} / {lastInProgress.total_count ?? lastQuiz.questions.length} questions
-                  · {fmtTime(lastInProgress.time_taken_seconds)} elapsed
-                </div>
+    <>
+      {/* 1. Continue Last Quiz — largest card */}
+      {lastQuiz && lastInProgress ? (
+        <section aria-labelledby="continue-heading" className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5 sm:p-6">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-600 dark:text-sky-400 mb-2">
+            Continue last quiz
+          </div>
+          <h2 id="continue-heading" className="font-heading text-xl sm:text-2xl font-semibold leading-tight">
+            {lastQuiz.title}
+          </h2>
+          <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Progress</div>
+              <div className="mt-0.5 font-semibold">
+                {lastInProgress.current_index + 1} / {lastInProgress.total_count ?? lastQuiz.questions.length}
               </div>
-              <Link
-                to="/ai/quiz-studio"
-                search={{ quiz: lastQuiz.id, attempt: 1 } as any}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-bold text-brand-foreground"
-              >
-                Resume <ChevronRight className="size-4" />
-              </Link>
             </div>
-          </section>
-        )}
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Remaining</div>
+              <div className="mt-0.5 font-semibold">
+                {(lastInProgress.total_count ?? lastQuiz.questions.length) - (lastInProgress.current_index + 1)} questions
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Elapsed</div>
+              <div className="mt-0.5 font-semibold">{fmtTime(lastInProgress.time_taken_seconds)}</div>
+            </div>
+          </div>
+          <div className="mt-2 h-1 rounded-full bg-sky-500/20 overflow-hidden">
+            <div
+              className="h-full bg-sky-500 transition-all"
+              style={{ width: `${((lastInProgress.current_index + 1) / (lastInProgress.total_count ?? lastQuiz.questions.length)) * 100}%` }}
+            />
+          </div>
+          <div className="mt-5">
+            <PrimaryActionLink
+              to="/ai/quiz-studio"
+              search={{ quiz: lastQuiz.id, attempt: 1 } as any}
+              size="lg"
+              icon={<PlayCircle className="size-4" />}
+            >
+              Continue
+            </PrimaryActionLink>
+          </div>
+        </section>
+      ) : null}
 
-        {pinned.length > 0 && (
-          <Section title="Favorites" subtitle="Pinned for quick access">
-            <QuizGrid layout={search.layout} quizzes={pinned} attempts={attempts} onTogglePin={onTogglePin} onDelete={onDelete} />
-          </Section>
+      {/* 3. Recent Quizzes — compact rows */}
+      <UiSection
+        title="Recent quizzes"
+        action={quizzes.length > 0 ? <span className="text-xs">{quizzes.length} total</span> : undefined}
+      >
+        {recent.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <ul className="divide-y divide-border/60">
+            {recent.map((q) => {
+              const acc = bestByQuiz.get(q.id);
+              const last = lastAttemptByQuiz.get(q.id);
+              const meta = [
+                q.source_type,
+                acc != null ? `${Math.round(acc * 100)}% best` : `${q.questions.length} questions`,
+                last ? `Last: ${new Date(last.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "Not yet attempted",
+              ].filter(Boolean).join(" · ");
+              return (
+                <li key={q.id} className="group">
+                  <ListRow
+                    to="/ai/quiz-studio"
+                    onClick={() => {
+                      // ListRow handles nav via `to` when provided; keeping onClick empty as no-op.
+                    }}
+                    icon={q.pinned ? <Pin className="size-4 text-sky-500" /> : <ListChecks className="size-4" />}
+                    title={q.title}
+                    meta={meta}
+                    trailing={
+                      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+                        <button
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onTogglePin(q.id, !q.pinned); }}
+                          aria-label={q.pinned ? "Unpin" : "Pin"}
+                          className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                        >
+                          {q.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+                        </button>
+                        <button
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(q.id); }}
+                          aria-label="Delete"
+                          className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    }
+                  />
+                </li>
+              );
+            })}
+          </ul>
         )}
-
-        {recentAttempted.length > 0 && (
-          <Section title="Recently attempted">
-            <QuizGrid layout={search.layout} quizzes={recentAttempted} attempts={attempts} onTogglePin={onTogglePin} onDelete={onDelete} />
-          </Section>
-        )}
-
-        <Section title="Recently generated" subtitle={filtered.length === 0 ? undefined : `${filtered.length} total`}>
-          {filtered.length === 0 ? (
-            <EmptyState />
-          ) : (
-            <QuizGrid layout={search.layout} quizzes={recent.length ? recent : filtered} attempts={attempts} onTogglePin={onTogglePin} onDelete={onDelete} />
-          )}
-        </Section>
-      </div>
-    </div>
+      </UiSection>
+    </>
   );
 }
 
-function FolderChip({ label, icon: Icon, active, to, count, highlight }: { label: string; icon: any; active: boolean; to: any; count: number; highlight?: boolean }) {
-  return (
-    <Link
-      to="/ai/quiz-studio"
-      search={(prev: any) => ({ ...prev, ...to })}
-      className={`flex min-h-10 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
-        active ? "border-brand bg-brand-soft text-brand" : highlight ? "border-warning/30 bg-warning/5 hover:bg-warning/10" : "border-transparent hover:bg-surface"
-      }`}
-    >
-      <span className="flex min-w-0 items-center gap-2">
-        <Icon className="size-4 shrink-0" />
-        <span className="truncate">{label}</span>
-      </span>
-      <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{count}</span>
-    </Link>
-  );
-}
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
