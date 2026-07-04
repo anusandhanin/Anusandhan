@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Sparkles, Lightbulb, HelpCircle, Repeat, Languages, Brain, Wand2, Loader2, X } from "lucide-react";
 import { ramanCardAction, type RamanCardAction } from "@/lib/ai.functions";
+import { MarkdownView } from "@/components/ai/markdown-view";
 
 type Card = { front: string; back: string; subject?: string | null };
 
