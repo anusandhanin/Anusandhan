@@ -463,7 +463,7 @@ function LearningMapPage() {
                   width={width * zoom}
                   height={height * zoom}
                   viewBox={`0 0 ${width} ${height}`}
-                  className="block bg-gradient-to-br from-transparent to-muted/30"
+                  className="block"
                 >
                   <defs>
                     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
