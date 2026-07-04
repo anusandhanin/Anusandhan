@@ -53,7 +53,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Try again
           </button>
-          <a href="/" className="rounded-full border border-border bg-background px-4 py-2 text-sm font-medium">Go home</a>
+          <Link to="/" className="rounded-full border border-border bg-background px-4 py-2 text-sm font-medium">Go home</Link>
         </div>
       </div>
     </div>

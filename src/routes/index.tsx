@@ -500,10 +500,15 @@ function LandingPage() {
                 The AI learning platform for school, college, and competitive exam students. Built with love in 2026.
               </p>
               <div className="mt-5 flex gap-2">
-                {[Twitter, Instagram, Linkedin, Github].map((Icon, i) => (
-                  <a key={i} href="#" className="size-9 rounded-full bg-white border border-slate-200 grid place-items-center text-slate-600 hover:text-indigo-600 hover:border-indigo-300 transition">
+                {[
+                  { Icon: Twitter, label: "Twitter" },
+                  { Icon: Instagram, label: "Instagram" },
+                  { Icon: Linkedin, label: "LinkedIn" },
+                  { Icon: Github, label: "GitHub" },
+                ].map(({ Icon, label }) => (
+                  <button key={label} type="button" aria-label={`${label} (coming soon)`} className="size-9 rounded-full bg-white border border-slate-200 grid place-items-center text-slate-600 hover:text-indigo-600 hover:border-indigo-300 transition">
                     <Icon className="size-4" />
-                  </a>
+                  </button>
                 ))}
               </div>
             </div>

@@ -299,7 +299,7 @@ function WrongBank({ rows, overlay, onChange }: { rows: WrongRow[]; overlay: Ret
                           <ActionPill icon={RefreshCw} label="Retry" onClick={() => markRevised(r.qid)} />
                           <ActionPill icon={CheckCircle2} label="Mark revised" onClick={() => markRevised(r.qid)} />
                           <ActionPill icon={Bookmark} label={bookmarked ? "Bookmarked" : "Bookmark"} active={bookmarked} onClick={() => toggleBookmark(r.qid)} />
-                          <ActionPill icon={Wand2} label="Similar Qs" placeholder onClick={() => {}} />
+                          
                           <Link to="/ai/nova" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold hover:bg-muted"><Sparkles className="size-3.5" /> Ask Raman</Link>
                           <Link to="/ai/notes" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold hover:bg-muted"><FileText className="size-3.5" /> Notes</Link>
                         </div>
