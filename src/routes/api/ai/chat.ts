@@ -18,6 +18,7 @@ import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 import { buildRamanContext } from "@/server/ai/raman-context.server";
+import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
 
 const AI_DEBUG = process.env.NODE_ENV !== "production";
 
@@ -95,6 +96,12 @@ export const Route = createFileRoute("/api/ai/chat")({
             const ctx = await buildRamanContext(supabase, userId);
             if (ctx) systemBase = `${system}\n\n${ctx}`;
           } catch { /* best-effort; never block chat on context lookup */ }
+
+          // Phase 15.2 — Working Memory: derive session-scoped notes from thread.
+          try {
+            const wm = buildWorkingMemory(body.messages);
+            if (wm) systemBase = `${systemBase}\n\n${wm}`;
+          } catch { /* best-effort */ }
 
           // Phase 11.1 — Learning Map awareness with evidence.
           // If the last user turn mentions a known concept, pull its explanation
