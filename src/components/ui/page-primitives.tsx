@@ -123,12 +123,12 @@ type PrimaryActionBase = {
 
 const primaryActionClasses = (size: "md" | "lg", extra?: string) =>
   cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold",
-    "bg-foreground text-background",
-    "hover:opacity-90 active:opacity-95",
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium",
+    "bg-brand text-brand-foreground",
+    "hover:opacity-95 active:opacity-90",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:opacity-50 disabled:pointer-events-none",
-    "transition-opacity",
+    "transition-opacity motion-reduce:transition-none",
     size === "lg" ? "h-12 px-6 text-[15px]" : "h-10 px-5 text-sm",
     extra,
   );
