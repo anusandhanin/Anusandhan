@@ -18,6 +18,7 @@ import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 import { buildRamanContext } from "@/server/ai/raman-context.server";
+import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
 
 const AI_DEBUG = process.env.NODE_ENV !== "production";
 
