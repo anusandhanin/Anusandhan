@@ -1069,9 +1069,12 @@ function MessageRow({
           {isUser ? (
             <p className="whitespace-pre-wrap">{m.content}</p>
           ) : (
-            <NotebookMarkdown
+            <InteractiveMessage
+              id={m.id}
               text={m.content}
-              className="notebook-prose notebook-prose--chat"
+              onAction={onQuickReply}
+              streaming={isStreaming}
+              MarkdownComponent={NotebookMarkdownRenderer}
             />
           )}
         </div>
