@@ -272,14 +272,35 @@ function QuestionCard({ prompt, children }: { prompt: string; children: React.Re
 }
 
 function OptionGrid({
-  options, answered, onPick,
-}: { options: string[]; answered?: string; onPick: (v: string) => void }) {
+  options, answered, correct, onPick,
+}: {
+  options: string[];
+  answered?: string;
+  correct?: string | string[];
+  onPick: (v: string) => void;
+}) {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  const correctSet = new Set<string>(
+    Array.isArray(correct) ? correct.map(norm) : correct != null ? [norm(String(correct))] : [],
+  );
   return (
     <ul className="grid gap-2" role="radiogroup">
       {options.map((opt, i) => {
         const letter = String.fromCharCode(65 + i);
         const active = answered === opt;
         const locked = answered != null;
+        const isCorrect = correctSet.has(norm(opt));
+        const showCorrect = locked && correctSet.size > 0 && isCorrect;
+        const showWrong = locked && active && correctSet.size > 0 && !isCorrect;
+        const chip = showCorrect
+          ? "border-emerald-500 bg-emerald-500/10"
+          : showWrong
+          ? "border-amber-500 bg-amber-500/10"
+          : active
+          ? "border-sky-500 bg-sky-500/10 text-foreground"
+          : locked
+          ? "border-border/60 bg-muted/30 text-muted-foreground cursor-not-allowed"
+          : "border-border hover:border-sky-400/60 hover:bg-sky-500/5";
         return (
           <li key={i}>
             <button
@@ -290,24 +311,21 @@ function OptionGrid({
               onClick={() => onPick(opt)}
               className={
                 "w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl border transition duration-150 motion-reduce:transition-none " +
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
-                (active
-                  ? "border-sky-500 bg-sky-500/10 text-foreground"
-                  : locked
-                  ? "border-border/60 bg-muted/30 text-muted-foreground cursor-not-allowed"
-                  : "border-border hover:border-sky-400/60 hover:bg-sky-500/5")
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " + chip
               }
             >
               <span
                 className={
                   "size-7 shrink-0 grid place-items-center rounded-lg text-xs font-bold " +
-                  (active ? "bg-sky-500 text-white" : "bg-muted text-muted-foreground")
+                  (showCorrect ? "bg-emerald-500 text-white" : showWrong ? "bg-amber-500 text-white" : active ? "bg-sky-500 text-white" : "bg-muted text-muted-foreground")
                 }
               >
                 {letter}
               </span>
               <span className="text-sm leading-snug flex-1">{opt}</span>
-              {active && <Check className="size-4 text-sky-500" aria-hidden />}
+              {showCorrect && <Check className="size-4 text-emerald-600" aria-hidden />}
+              {showWrong && <XIcon className="size-4 text-amber-600" aria-hidden />}
+              {!locked && active && <Check className="size-4 text-sky-500" aria-hidden />}
             </button>
           </li>
         );
@@ -315,6 +333,7 @@ function OptionGrid({
     </ul>
   );
 }
+
 
 function MultiSelect({
   options, answered, onSubmit,
