@@ -188,21 +188,38 @@ function Dashboard() {
             </p>
             {missionTasks.length > 0 && (
               <ul className="mt-4 space-y-2.5">
-                {missionTasks.slice(0, 4).map((t) => (
-                  <li key={t.id} className="flex items-start gap-2.5 text-sm">
-                    {t.done ? (
-                      <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
-                    ) : (
-                      <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
-                    )}
-                    <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
-                      {t.label}
-                      {t.target > 1 && (
-                        <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                {missionTasks.slice(0, 4).map((t) => {
+                  const dest = missionTaskDestination(t);
+                  const inner = (
+                    <>
+                      {t.done ? (
+                        <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
+                      ) : (
+                        <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
                       )}
-                    </span>
-                  </li>
-                ))}
+                      <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
+                        {t.label}
+                        {t.target > 1 && (
+                          <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                        )}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={t.id}>
+                      {dest ? (
+                        <Link
+                          to={dest}
+                          className="flex items-start gap-2.5 text-sm rounded-lg -mx-1 px-1 py-0.5 hover:bg-muted/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div className="flex items-start gap-2.5 text-sm">{inner}</div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
             {missionTasks.length > 0 && (
