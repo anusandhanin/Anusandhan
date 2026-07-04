@@ -813,6 +813,61 @@ function AINotesPage() {
           )}
         </section>
       </div>
+
+      <Dialog
+        open={promptState !== null}
+        onOpenChange={(open) => {
+          if (!open && promptState) {
+            promptState.resolve(null);
+            setPromptState(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {promptState && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                promptState.resolve(promptValue);
+                setPromptState(null);
+              }}
+            >
+              <DialogHeader>
+                <DialogTitle>{promptState.title}</DialogTitle>
+                {promptState.description && (
+                  <DialogDescription>{promptState.description}</DialogDescription>
+                )}
+              </DialogHeader>
+              <div className="py-3">
+                <Input
+                  autoFocus
+                  value={promptValue}
+                  onChange={(e) => setPromptValue(e.target.value)}
+                  placeholder={promptState.placeholder}
+                />
+              </div>
+              <DialogFooter>
+                <button
+                  type="button"
+                  onClick={() => {
+                    promptState.resolve(null);
+                    setPromptState(null);
+                  }}
+                  className="h-10 px-4 rounded-full border border-border text-sm font-semibold hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="h-10 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold hover:opacity-95"
+                >
+                  Save
+                </button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
