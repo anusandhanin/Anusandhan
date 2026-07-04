@@ -14,6 +14,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
+import {
+  PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
+} from "@/components/ui/page-primitives";
 
 type StudioSearch = {
   view: "library" | "analytics" | "history";
