@@ -926,9 +926,12 @@ function NoteOverflowMenu(props: {
   onMarkdown: () => void;
   onPrint: () => void;
   onRegenerate: () => void;
+  onDownloadPDF?: () => void;
+  onDelete?: () => void;
   regenerating?: boolean;
+  exportingPDF?: boolean;
 }) {
-  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, regenerating } = props;
+  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, onDownloadPDF, onDelete, regenerating, exportingPDF } = props;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -939,13 +942,16 @@ function NoteOverflowMenu(props: {
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
-  const items: { icon: any; label: string; onClick: () => void; loading?: boolean }[] = [
+  const items: { icon: any; label: string; onClick: () => void; loading?: boolean; danger?: boolean }[] = [
     { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
+    ...(onDownloadPDF ? [{ icon: FileDown, label: "Export as PDF", onClick: onDownloadPDF, loading: exportingPDF }] : []),
+    { icon: Download, label: "Export as Markdown", onClick: onMarkdown },
     { icon: Copy, label: "Copy text", onClick: onCopy },
-    { icon: Download, label: "Download Markdown (.md)", onClick: onMarkdown },
     { icon: Printer, label: "Print", onClick: onPrint },
     { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
+    ...(onDelete ? [{ icon: Trash2, label: "Delete", onClick: onDelete, danger: true }] : []),
   ];
+
   return (
     <div ref={ref} className="relative">
       <button
