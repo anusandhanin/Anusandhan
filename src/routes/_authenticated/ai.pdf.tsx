@@ -696,7 +696,7 @@ function PdfTeacher() {
       <AppShell>
         <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
           <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
-            <BookOpen className="h-8 w-8 text-primary" />
+            <BookOpen className="h-8 w-8" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Read any PDF with Raman</h1>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
