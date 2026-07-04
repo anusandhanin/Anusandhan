@@ -487,15 +487,22 @@ function InsightStat({ label, value, tint }: { label: string; value: string; tin
   );
 }
 
-function RecoLink({ to, icon: Icon, label, sub }: { to: string; icon: any; label: string; sub: string }) {
+function RecoLink({ to, icon: Icon, label, sub, chips }: { to: string; icon: any; label: string; sub: string; chips?: string[] }) {
   return (
-    <Link to={to} className="flex items-center gap-3 rounded-2xl bg-card/80 border border-border/60 p-3 hover:border-brand/40 transition">
-      <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center shrink-0"><Icon className="size-4" /></div>
+    <Link to={to} className="flex items-start gap-3 rounded-2xl bg-card/80 border border-border/60 p-3 hover:border-brand/40 active:scale-[0.99] transition">
+      <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center shrink-0 mt-0.5"><Icon className="size-4" /></div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-bold truncate">{label}</div>
         <div className="text-[11px] text-muted-foreground line-clamp-1">{sub}</div>
+        {chips && chips.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {chips.map((c) => (
+              <span key={c} className="text-[10px] font-semibold bg-muted/70 text-foreground/80 px-1.5 py-0.5 rounded-md">{c}</span>
+            ))}
+          </div>
+        )}
       </div>
-      <ChevronRight className="size-4 text-muted-foreground shrink-0" />
+      <ChevronRight className="size-4 text-muted-foreground shrink-0 mt-1" />
     </Link>
   );
 }
