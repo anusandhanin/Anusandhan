@@ -856,7 +856,7 @@ function PdfTeacher() {
 
 
       {/* Reader canvas */}
-      <div ref={readerWrapRef} className="flex-1 overflow-auto px-4 py-6">
+      <div ref={readerWrapRef} className="flex-1 overflow-auto px-6 sm:px-10 py-8 sm:py-12 [&_.react-pdf__Page]:shadow-[0_4px_24px_-8px_rgba(15,23,42,0.15)] [&_.react-pdf__Page]:rounded-md">
         <div className="mx-auto flex justify-center">
           <Suspense
             fallback={
