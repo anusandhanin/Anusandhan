@@ -792,7 +792,7 @@ function AINotesPage() {
               </header>
 
 
-              <div className="p-4 sm:p-6 lg:p-8 print:p-0 bg-gradient-to-b from-muted/30 to-transparent">
+              <div className="p-4 sm:p-6 lg:p-8 print:p-0">
                 {generating ? (
                   <div className="flex items-center gap-3 text-muted-foreground py-12 justify-center">
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
