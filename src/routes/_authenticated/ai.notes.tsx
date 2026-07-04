@@ -106,7 +106,7 @@ function placeholderNotes(topic: string, format: NoteFormat, files: { name: stri
     facts: `- Fact 1 — surprising and memorable.\n- Fact 2 — useful as a quiz tiebreaker.\n- Fact 3 — connects ${subject} to everyday life.\n- Fact 4 — frequently mis-stated in textbooks.\n- Fact 5 — often appears in one-mark MCQs.`,
   };
 
-  return banner + body[format] + `\n\n---\n\n*Placeholder content. Connect OpenAI to generate notes from your actual uploads.*`;
+  return banner + body[format];
 }
 
 type SortKey = "recent" | "opened" | "created" | "title";
