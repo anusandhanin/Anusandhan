@@ -731,7 +731,7 @@ function ReportCard({ title, desc, onPdf, onCsv }: { title: string; desc: string
       <div className="flex gap-2">
         <button onClick={onPdf} className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-brand text-brand-foreground text-xs font-semibold"><FileText className="size-3" /> PDF</button>
         <button onClick={onCsv} className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold hover:bg-muted"><Download className="size-3" /> CSV</button>
-        <button onClick={() => window.print()} className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold hover:bg-muted"><Printer className="size-3" /></button>
+        <button aria-label="Print" onClick={() => window.print()} className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold hover:bg-muted"><Printer className="size-3" /></button>
       </div>
     </Card>
   );

@@ -114,7 +114,7 @@ function Bookmarks() {
 
           <div className="mt-4 flex items-center justify-between px-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Folders</span>
-            <button onClick={addFolder} className="size-6 grid place-items-center rounded hover:bg-muted"><FolderPlus className="size-3.5" /></button>
+            <button aria-label="Create folder" onClick={addFolder} className="size-6 grid place-items-center rounded hover:bg-muted"><FolderPlus className="size-3.5" /></button>
           </div>
           {[...folders].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((f) => (
             <div key={f.id}
@@ -150,8 +150,8 @@ function Bookmarks() {
               <option value="type">Type</option>
             </select>
             <div className="flex bg-card border border-border rounded-2xl p-1">
-              <button onClick={() => setView("grid")} className={`size-9 grid place-items-center rounded-xl ${view === "grid" ? "bg-muted" : ""}`}><LayoutGrid className="size-4" /></button>
-              <button onClick={() => setView("list")} className={`size-9 grid place-items-center rounded-xl ${view === "list" ? "bg-muted" : ""}`}><List className="size-4" /></button>
+              <button aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")} className={`size-9 grid place-items-center rounded-xl ${view === "grid" ? "bg-muted" : ""}`}><LayoutGrid className="size-4" /></button>
+              <button aria-label="List view" aria-pressed={view === "list"} onClick={() => setView("list")} className={`size-9 grid place-items-center rounded-xl ${view === "list" ? "bg-muted" : ""}`}><List className="size-4" /></button>
             </div>
           </div>
 
@@ -225,9 +225,9 @@ function Card({ b, onDragStart, onPin, onDelete, onTag }: { b: Bookmark; onDragS
       <div className="flex items-center justify-between mb-2">
         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${m.color}`}>{m.icon} {m.label}</span>
         <div className="opacity-0 group-hover:opacity-100 flex gap-1">
-          <button onClick={onPin} className="size-7 grid place-items-center rounded hover:bg-muted"><Pin className={`size-3.5 ${b.pinned ? "fill-current text-brand" : ""}`} /></button>
-          <button onClick={onTag} className="size-7 grid place-items-center rounded hover:bg-muted"><Tag className="size-3.5" /></button>
-          <button onClick={onDelete} className="size-7 grid place-items-center rounded hover:bg-muted"><Trash2 className="size-3.5" /></button>
+          <button aria-label={b.pinned ? "Unpin bookmark" : "Pin bookmark"} onClick={onPin} className="size-7 grid place-items-center rounded hover:bg-muted"><Pin className={`size-3.5 ${b.pinned ? "fill-current text-brand" : ""}`} /></button>
+          <button aria-label="Edit tags" onClick={onTag} className="size-7 grid place-items-center rounded hover:bg-muted"><Tag className="size-3.5" /></button>
+          <button aria-label="Delete bookmark" onClick={onDelete} className="size-7 grid place-items-center rounded hover:bg-muted"><Trash2 className="size-3.5" /></button>
         </div>
       </div>
       <h3 className="font-semibold text-sm leading-snug line-clamp-2">{b.title}</h3>

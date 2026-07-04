@@ -29,6 +29,8 @@ import {
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent } from "@/lib/learning-engine";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
@@ -125,6 +127,27 @@ function AINotesPage() {
   const [format, setFormat] = useState<NoteFormat>("short");
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [generating, setGenerating] = useState(false);
+
+  // Styled prompt dialog (replaces window.prompt).
+  const [promptState, setPromptState] = useState<{
+    title: string;
+    description?: string;
+    defaultValue: string;
+    placeholder?: string;
+    resolve: (v: string | null) => void;
+  } | null>(null);
+  const [promptValue, setPromptValue] = useState("");
+  const askPrompt = (opts: { title: string; description?: string; defaultValue?: string; placeholder?: string }) =>
+    new Promise<string | null>((resolve) => {
+      setPromptValue(opts.defaultValue ?? "");
+      setPromptState({
+        title: opts.title,
+        description: opts.description,
+        defaultValue: opts.defaultValue ?? "",
+        placeholder: opts.placeholder,
+        resolve,
+      });
+    });
 
   // Phase 4.3 — consume PDF selection handoff (topic prefill).
   useEffect(() => {
@@ -395,14 +418,24 @@ function AINotesPage() {
   }
 
   async function editSubject(id: string, current: string | null) {
-    const v = prompt("Subject (e.g. Physics, Biology, History)", current ?? "");
+    const v = await askPrompt({
+      title: "Edit subject",
+      description: "Group this note under a subject.",
+      defaultValue: current ?? "",
+      placeholder: "e.g. Physics, Biology, History",
+    });
     if (v === null) return;
     await supabase.from("ai_notes").update({ subject: v.trim() || null }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["ai-notes"] });
   }
 
   async function editTags(id: string, current: string[]) {
-    const v = prompt("Comma-separated tags", (current ?? []).join(", "));
+    const v = await askPrompt({
+      title: "Edit tags",
+      description: "Comma-separated. Up to 10 tags.",
+      defaultValue: (current ?? []).join(", "),
+      placeholder: "revision, exam-ready, chapter-3",
+    });
     if (v === null) return;
     const tags = v.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 10);
     await supabase.from("ai_notes").update({ tags }).eq("id", id);
@@ -412,9 +445,13 @@ function AINotesPage() {
 
 
   async function createFolder() {
-    const name = prompt("Folder name");
-    if (!name) return;
-    await supabase.from("ai_note_folders").insert({ user_id: user!.id, name });
+    const name = await askPrompt({
+      title: "Create folder",
+      description: "Organise related notes together.",
+      placeholder: "Folder name",
+    });
+    if (!name || !name.trim()) return;
+    await supabase.from("ai_note_folders").insert({ user_id: user!.id, name: name.trim() });
     qc.invalidateQueries({ queryKey: ["ai-folders"] });
   }
 
@@ -776,6 +813,61 @@ function AINotesPage() {
           )}
         </section>
       </div>
+
+      <Dialog
+        open={promptState !== null}
+        onOpenChange={(open) => {
+          if (!open && promptState) {
+            promptState.resolve(null);
+            setPromptState(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {promptState && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                promptState.resolve(promptValue);
+                setPromptState(null);
+              }}
+            >
+              <DialogHeader>
+                <DialogTitle>{promptState.title}</DialogTitle>
+                {promptState.description && (
+                  <DialogDescription>{promptState.description}</DialogDescription>
+                )}
+              </DialogHeader>
+              <div className="py-3">
+                <Input
+                  autoFocus
+                  value={promptValue}
+                  onChange={(e) => setPromptValue(e.target.value)}
+                  placeholder={promptState.placeholder}
+                />
+              </div>
+              <DialogFooter>
+                <button
+                  type="button"
+                  onClick={() => {
+                    promptState.resolve(null);
+                    setPromptState(null);
+                  }}
+                  className="h-10 px-4 rounded-full border border-border text-sm font-semibold hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="h-10 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold hover:opacity-95"
+                >
+                  Save
+                </button>
+              </DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
