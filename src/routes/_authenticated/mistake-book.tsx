@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { LoadingState, EmptyState } from "@/components/ui/state";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { listMistakes, resolveMistake, deleteMistake, type Mistake } from "@/lib/intelligence.functions";
 import { toast } from "sonner";
 
