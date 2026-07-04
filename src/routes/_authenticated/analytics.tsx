@@ -207,7 +207,7 @@ function AnalyticsPage() {
           <Section title="Accuracy Analytics" icon={Target}>
             <div className="grid md:grid-cols-4 gap-3">
               <Stat icon={Target} label="Overall" value={`${acc.overall}%`} accent="text-emerald-600" />
-              <Stat icon={Sparkles} label="Guess accuracy" value={`${acc.guessAccuracy}%`} small placeholder />
+              <Stat icon={Sparkles} label="Guess accuracy" value={`${acc.guessAccuracy}%`} small />
               <Stat icon={BookOpenCheck} label="Subjects tracked" value={acc.bySubject.length} />
               <Stat icon={Layers} label="Topics tracked" value={acc.byTopic.length} />
             </div>
