@@ -45,6 +45,10 @@ const BodySchema = z.object({
   messages: z.array(MessageSchema).min(1).max(40),
   surface: z.enum(["tutor", "doubt", "mentor", "homework"]).default("tutor"),
   mode: z.string().max(40).optional(),
+  conversationId: z.string().max(80).optional(),
+  subject: z.string().max(80).optional(),
+  chapter: z.string().max(120).optional(),
+  concept: z.string().max(120).optional(),
 });
 
 async function authenticate(request: Request) {
