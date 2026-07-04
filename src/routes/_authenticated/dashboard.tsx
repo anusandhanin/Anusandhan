@@ -393,17 +393,24 @@ function Dashboard() {
             </div>
             <ul className="divide-y divide-border">
               {attempts.slice(0, 4).map((a, i) => (
-                <li key={i} className="flex items-center gap-3 py-2.5">
-                  <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
-                    <BookOpenCheck className="size-4 text-foreground/70" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold truncate">Quiz attempt #{attempts.length - i}</div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {new Date(a.created_at as string).toLocaleDateString()} · {a.correct_count}/{a.total_count} correct
+                <li key={a.id ?? i}>
+                  <Link
+                    to={a.quiz_id ? "/quiz/$id" : "/quizzes"}
+                    params={a.quiz_id ? { id: String(a.quiz_id) } : undefined as any}
+                    className="flex items-center gap-3 py-2.5 hover:bg-muted/50 -mx-2 px-2 rounded-xl transition"
+                  >
+                    <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
+                      <BookOpenCheck className="size-4 text-foreground/70" />
                     </div>
-                  </div>
-                  <div className="text-sm font-bold shrink-0">{Math.round(Number(a.score) || 0)}%</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold truncate">Quiz attempt #{attempts.length - i}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        {new Date(a.created_at as string).toLocaleDateString()} · {a.correct_count}/{a.total_count} correct
+                      </div>
+                    </div>
+                    <div className="text-sm font-bold shrink-0">{Math.round(Number(a.score) || 0)}%</div>
+                    <ChevronRight className="size-4 text-muted-foreground shrink-0" />
+                  </Link>
                 </li>
               ))}
             </ul>
