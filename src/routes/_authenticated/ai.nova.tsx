@@ -1104,20 +1104,12 @@ function NovaTutor() {
             </div>
 
             <button
-              onClick={() => setMobileSidebarOpen(true)}
-              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground"
-              aria-label="Search conversations"
-              title="Search"
-            >
-              <Search className="size-4" />
-            </button>
-            <button
               onClick={toggleTheme}
-              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground"
-              aria-label="More"
-              title={theme === "dark" ? "Light mode" : "Dark mode"}
+              className="size-9 rounded-lg hover:bg-muted grid place-items-center shrink-0 text-muted-foreground transition-colors"
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             >
-              <MoreHorizontal className="size-4" />
+              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
           </header>
 
