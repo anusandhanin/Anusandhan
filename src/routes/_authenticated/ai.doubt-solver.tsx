@@ -242,7 +242,7 @@ function DoubtSolver() {
                 placeholder="Type your doubt or describe the uploaded problem…"
                 className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
               />
-              <button onClick={send} disabled={busy || (!input.trim() && files.length === 0)}
+              <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
                 className="size-10 shrink-0 grid place-items-center rounded-xl bg-brand text-brand-foreground disabled:opacity-40">
                 <Send className="size-4" />
               </button>
