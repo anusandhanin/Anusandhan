@@ -285,7 +285,12 @@ function Feedback({
       <div className="mt-2 flex flex-wrap gap-1.5">
         <MiniChip onClick={() => onAction("Why is that the correct answer? Explain simply.")}>Why?</MiniChip>
         {!correct && (
-          <MiniChip onClick={() => onAction("Explain why my answer was wrong and what the correct reasoning is.")}>Where did I go wrong?</MiniChip>
+          <>
+            <MiniChip onClick={() => onAction("Diagnose the most likely misconception behind my wrong answer (formula, sign, units, calculation, concept, misread, or missing prerequisite) and explain in 2–3 lines.")}>What did I misunderstand?</MiniChip>
+            <MiniChip onClick={() => onAction("Check my working for sign errors and unit mistakes; point out exactly where things went wrong.")}>Sign / unit check</MiniChip>
+            <MiniChip onClick={() => onAction("Re-read the question with me and highlight the key words I may have missed.")}>Re-read the question</MiniChip>
+            <MiniChip onClick={() => onAction("Teach me the missing prerequisite concept behind this question in 4 short lines.")}>Prerequisite</MiniChip>
+          </>
         )}
         <MiniChip onClick={() => onAction("Give me a similar question at the same difficulty.")}>Similar question</MiniChip>
         <MiniChip onClick={() => onAction(correct ? "Ask me a harder question on this concept." : "Ask me an easier prerequisite question.")}>
@@ -295,6 +300,33 @@ function Feedback({
     </div>
   );
 }
+
+function HintRow({ onAction }: { onAction: (p: string) => void }) {
+  const [level, setLevel] = useState(0);
+  const reveal = () => {
+    const next = level + 1;
+    setLevel(next);
+    if (next === 1) onAction("Give me a small nudge hint for this question — one sentence, no answer.");
+    else if (next === 2) onAction("Give me a bigger hint pointing to the concept or formula I need — still don't reveal the answer.");
+    else if (next === 3) onAction("Show me a worked mini-example that uses the same idea, without giving away this question's answer.");
+    else onAction("Okay, reveal the answer with a step-by-step solution.");
+  };
+  const label = level === 0 ? "Hint" : level === 1 ? "Bigger hint" : level === 2 ? "Worked example" : level === 3 ? "Reveal answer" : "Answered";
+  if (level >= 4) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={reveal}
+        className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/40 bg-sky-500/5 px-3 py-1 text-[12px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Lightbulb className="size-3.5" /> {label}
+        {level > 0 && <span className="ml-1 tabular-nums text-[10px] opacity-70">{level}/3</span>}
+      </button>
+    </div>
+  );
+}
+
 
 function MiniChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
