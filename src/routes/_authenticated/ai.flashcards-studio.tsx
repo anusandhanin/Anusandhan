@@ -953,7 +953,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     setIdx(0);
   }, [rawCards, reviews, dueOnly, categoryFilter, categoryByCard]);
 
-  useEffect(() => { setFlipped(false); setStartedAt(Date.now()); }, [idx]);
+  useEffect(() => { setFlipped(false); setStartedAt(Date.now()); setPreRecall(null); setConfidence(null); setExiting(false); }, [idx]);
 
   // autoplay
   useEffect(() => {
