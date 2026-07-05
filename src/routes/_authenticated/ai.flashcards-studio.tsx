@@ -1235,20 +1235,78 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         </div>
 
 
-        {/* progress */}
-        <div className="mb-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
-            <span>{idx + 1} / {order.length}</span>
-            <span className="flex items-center gap-3">
-              <span className="text-success">✓ {stats.correct}</span>
-              <span className="text-destructive">✗ {stats.incorrect}</span>
-              <span className="text-brand font-bold uppercase tracking-wider">{card.card_type}</span>
+        {/* Raman Coach Bar */}
+        <div className="mb-3 rounded-2xl border border-border bg-gradient-to-br from-brand-soft/60 to-transparent px-4 py-2.5 flex items-center gap-3 motion-safe:animate-fade-in" aria-live="polite">
+          <div className="size-8 rounded-full bg-brand text-white grid place-items-center shrink-0 text-xs font-black">R</div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-brand">Raman Coach</div>
+            <div className="text-sm font-medium truncate">{ratingCoach ?? coachMsg}</div>
+          </div>
+          {streak >= 2 && (
+            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-warning/15 text-warning text-[11px] font-bold">
+              🔥 {streak}
             </span>
-          </div>
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
-          </div>
+          )}
         </div>
+
+        {/* progress */}
+        {(() => {
+          const reviewedNow = stats.correct + stats.incorrect;
+          const avgSec = reviewedNow > 0 ? stats.time / reviewedNow : 15;
+          const remainingCards = Math.max(0, order.length - (idx + 1));
+          const etaSec = Math.round(avgSec * (remainingCards + (flipped ? 0 : 1)));
+          const etaLabel = etaSec < 60 ? `${etaSec}s left` : `~${Math.max(1, Math.round(etaSec / 60))} min left`;
+          const category = categoryByCard.get(card.id);
+          const meta = category ? CATEGORY_META[category] : null;
+          const difficulty: { label: string; cls: string } =
+            category === "mastered"  ? { label: "🟢 Easy",              cls: "bg-success/15 text-success" }
+          : category === "high_risk" ? { label: "🟠 Challenging",        cls: "bg-warning/15 text-warning" }
+          : category === "critical"  ? { label: "🔴 High Risk",          cls: "bg-destructive/15 text-destructive" }
+          : category === "due"       ? { label: "⚡ Frequently reviewed", cls: "bg-brand-soft text-brand" }
+          : category === "new"       ? { label: "✨ New card",            cls: "bg-muted text-muted-foreground" }
+                                     : { label: "🟡 Moderate",            cls: "bg-muted text-muted-foreground" };
+          const subject = (deck as any)?.subject as string | null | undefined;
+          const goalText = (card.front ?? "").trim().replace(/\s+/g, " ").slice(0, 90);
+          return (
+            <div className="mb-4 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-semibold">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {subject && <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand">{subject}</span>}
+                  <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground uppercase tracking-wider text-[10px]">{card.card_type}</span>
+                  {meta && !flipped && (
+                    <span className={`px-2 py-0.5 rounded-full ${difficulty.cls}`}>{difficulty.label}</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <span className="text-success">✓ {stats.correct}</span>
+                  <span className="text-destructive">✗ {stats.incorrect}</span>
+                  <span>·</span>
+                  <span>{etaLabel}</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Card {idx + 1} of {order.length}</span>
+                <span className="tabular-nums">{progress}% complete</span>
+              </div>
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-brand to-brand/70 transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+              </div>
+              {!flipped && goalText && (
+                <div className="text-[11px] text-muted-foreground italic pl-0.5">
+                  <span className="font-bold not-italic text-foreground/70">Today's goal:</span> Recall — {goalText}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* Streak reward */}
+        {streakBadge && (
+          <div className="mb-3 rounded-2xl border border-warning/30 bg-warning/10 text-warning px-4 py-2 text-sm font-bold text-center motion-safe:animate-scale-in">
+            {streakBadge}
+          </div>
+        )}
+
 
         {/* card */}
         <div
