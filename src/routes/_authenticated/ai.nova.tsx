@@ -55,6 +55,7 @@ import {
   syncMissionProgress,
 } from "@/lib/learning-engine";
 import { toast } from "sonner";
+import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 import {
   THINKING_MESSAGES,
   READING_MESSAGES,
