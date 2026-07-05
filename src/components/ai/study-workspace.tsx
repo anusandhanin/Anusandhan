@@ -13,6 +13,7 @@ import {
   PanelRightOpen, ChevronDown, ChevronRight, Sparkles, X,
   Play, CheckCircle2, SkipForward, Flame, Trophy, Coffee,
 } from "lucide-react";
+import { LearningTimeline } from "@/components/ai/shared/learning-timeline";
 
 // ————————————————————————————————————————————————
 // Local storage keys (shared with Phase 27 diagram history)
