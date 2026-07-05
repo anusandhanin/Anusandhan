@@ -34,6 +34,9 @@ function DoubtSolver() {
   }, []);
   useEffect(() => { saveDoubts(threads); }, [threads]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); });
+  useEffect(() => { setRamanBusy(busy); }, [busy]);
+  useEffect(() => onRamanAction(({ prompt }) => { if (!busy) void send(prompt); }), [busy]);
+
 
   const active = threads.find((t) => t.id === activeId) || null;
 
