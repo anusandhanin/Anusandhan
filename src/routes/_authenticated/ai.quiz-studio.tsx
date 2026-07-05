@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
+import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
@@ -672,14 +673,28 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
       {isLoading || !attempt ? (
         <div className="rounded-3xl border border-border bg-card p-10 text-center text-sm text-muted-foreground inline-flex items-center justify-center gap-2 w-full"><Loader2 className="size-4 animate-spin" /> Loading results…</div>
       ) : (
-        <ResultsView
-          payload={{ title: quiz.title, questions: quiz.questions, settings: quiz.settings }}
-          answers={(attempt.answers as Record<string, UserAnswer>) || {}}
-          flagged={(attempt.flagged as Record<string, boolean>) || {}}
-          timeTakenSeconds={attempt.time_taken_seconds}
-          onRetake={onRetake}
-        />
+        <>
+          <ResultsView
+            payload={{ title: quiz.title, questions: quiz.questions, settings: quiz.settings }}
+            answers={(attempt.answers as Record<string, UserAnswer>) || {}}
+            flagged={(attempt.flagged as Record<string, boolean>) || {}}
+            timeTakenSeconds={attempt.time_taken_seconds}
+            onRetake={onRetake}
+          />
+          <div className="mt-6">
+            <AfterActivity
+              key={`quiz-complete-${attempt.id}`}
+              kind="quiz"
+              title={quiz.title}
+              context={{ topic: quiz.title }}
+              score={attempt.accuracy != null ? attempt.accuracy / 100 : undefined}
+              durationMs={(attempt.time_taken_seconds || 0) * 1000}
+              hint="Quiz complete — Raman recommends"
+            />
+          </div>
+        </>
       )}
+
     </AppShell>
   );
 }

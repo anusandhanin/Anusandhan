@@ -19,6 +19,7 @@ import { RamanCardActions } from "@/components/ai/flashcards/raman-card-actions"
 import { SourceBadge } from "@/components/ai/flashcards/source-badge";
 import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { AfterActivity } from "@/components/ai/shared/after-activity";
 
 // Adaptive typography for flashcards. Questions are the hero of the card and
 // use a much larger scale than answers. Both sides shrink gracefully for long
@@ -1489,6 +1490,17 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
               <button onClick={onExit} className="py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">📚 Study Hub</button>
               <button onClick={() => { setSummary(null); onExit(); }} className="py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">Done</button>
             </div>
+            <div className="mt-4">
+              <AfterActivity
+                kind="flashcards"
+                title={(deck as any)?.title || "Flashcard session"}
+                context={{ topic: (deck as any)?.title || undefined, subject: (deck as any)?.subject || undefined }}
+                score={summary.accuracy / 100}
+                durationMs={summary.totalSec * 1000}
+                hint="Session complete — Raman suggests"
+              />
+            </div>
+
           </div>
         </div>
       )}

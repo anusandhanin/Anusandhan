@@ -13,6 +13,7 @@ import {
   PanelRightOpen, ChevronDown, ChevronRight, Sparkles, X,
   Play, CheckCircle2, SkipForward, Flame, Trophy, Coffee,
 } from "lucide-react";
+import { LearningTimeline } from "@/components/ai/shared/learning-timeline";
 
 // ————————————————————————————————————————————————
 // Local storage keys (shared with Phase 27 diagram history)
@@ -168,7 +169,9 @@ function WorkspaceBody() {
 
   return (
     <div className="flex-1 overflow-y-auto p-3 space-y-2" data-workspace>
+      <LearningTimeline title="Today's learning journey" emptyHint="Your journey with Raman starts as soon as you begin a lesson." />
       <MissionEngine />
+
 
       <Module icon={BookOpen} title="Lesson" badge={progress.actions ? `${progress.actions} steps` : undefined} defaultOpen>
         <Row label="Actions taken" value={String(progress.actions)} />
