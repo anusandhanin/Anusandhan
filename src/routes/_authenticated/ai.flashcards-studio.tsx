@@ -920,6 +920,15 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [preRecall, setPreRecall] = useState<null | "know" | "think" | "dunno">(null);
   const [confidence, setConfidence] = useState<null | 1 | 2 | 3 | 4>(null);
   const [exiting, setExiting] = useState(false);
+  const [streak, setStreak] = useState(0);
+  const [coachMsg, setCoachMsg] = useState<string>("Let's begin — take your time on each card.");
+  const [ratingCoach, setRatingCoach] = useState<string | null>(null);
+  const [streakBadge, setStreakBadge] = useState<string | null>(null);
+  const [sessionLog, setSessionLog] = useState<Array<{ cardId: string; front: string; kind: SrsGrade; subject: string | null; correct: number; confidence: number | null }>>([]);
+  const [summary, setSummary] = useState<null | {
+    reviewed: number; correct: number; incorrect: number; accuracy: number; totalSec: number;
+    strong: string[]; weak: string[]; avgConfidence: number | null;
+  }>(null);
 
   const categoryByCard = useMemo(() => {
     const m = new Map<string, SmartCategory>();
