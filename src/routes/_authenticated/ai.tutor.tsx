@@ -41,6 +41,7 @@ import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
+import { AfterActivity } from "@/components/ai/shared/after-activity";
 
 function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
   return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
