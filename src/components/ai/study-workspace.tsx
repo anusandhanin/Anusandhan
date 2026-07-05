@@ -11,6 +11,7 @@ import {
   BookOpen, Image as ImageIcon, Film, StickyNote, Layers, HelpCircle,
   Network, Package, BarChart3, Bookmark, CalendarClock, PanelRightClose,
   PanelRightOpen, ChevronDown, ChevronRight, Sparkles, X,
+  Play, CheckCircle2, SkipForward, Flame, Trophy, Coffee,
 } from "lucide-react";
 
 // ————————————————————————————————————————————————
