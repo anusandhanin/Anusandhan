@@ -2,10 +2,11 @@
 // Wraps a Raman assistant reply and renders detected questions as tappable
 // UI, then shows post-answer / post-lesson action chips. Falls back to
 // plain markdown for prose. Zero prompt / backend changes.
-import { useMemo, useState, useRef, useId, type ComponentType } from "react";
+import { useMemo, useState, useRef, useId, useSyncExternalStore, type ComponentType } from "react";
 import {
   Check, X as XIcon, HelpCircle, Sparkles, BookOpen, FileText, Layers, Target,
   Brain, ArrowUpRight, ArrowDownRight, Eye, Palette, ArrowUp, ArrowDown, Zap,
+  Lightbulb, GraduationCap, Route as RouteIcon, Flag,
 } from "lucide-react";
 import { MarkdownView } from "./markdown-view";
 import {
@@ -16,6 +17,8 @@ import {
   parseRamanContent, hasInteractiveContent, isAnswerCorrect,
   type InteractiveSegment,
 } from "@/lib/raman-interactive";
+import { sessionBehavior, readExamHint, type LearnerStyle } from "@/lib/session-behavior";
+
 
 type Renderer = ComponentType<{ text: string; className?: string }>;
 
@@ -44,6 +47,7 @@ export function InteractiveMessage({
   const firstAnsweredAt = useRef<number | null>(null);
 
   const dispatch = (prompt: string) => {
+    sessionBehavior.observeAction(prompt);
     if (onAction) return onAction(prompt);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
@@ -53,9 +57,11 @@ export function InteractiveMessage({
   const answer = (idx: number, seg: InteractiveSegment, value: string | string[], display: string) => {
     if (answers[idx] != null) return;
     setAnswers((a) => ({ ...a, [idx]: value }));
-    if (firstAnsweredAt.current == null) firstAnsweredAt.current = Date.now();
+    const now = Date.now();
+    if (firstAnsweredAt.current == null) firstAnsweredAt.current = now;
     const ok = isAnswerCorrect(seg, value);
     if (ok != null) setCorrectness((c) => ({ ...c, [idx]: ok }));
+    sessionBehavior.observeAnswer(now - shownAt.current, ok);
     const hasKey = "answer" in seg && (seg as { answer?: unknown }).answer != null;
     if (!hasKey) dispatch(`My answer: ${display}`);
   };
@@ -68,6 +74,18 @@ export function InteractiveMessage({
   const elapsedMs = firstAnsweredAt.current ? firstAnsweredAt.current - shownAt.current : 0;
   const quick = elapsedMs > 0 && elapsedMs < 8000;
   const subject = useMemo(() => detectSubject(text), [text]);
+  const style = useSyncExternalStore(
+    sessionBehavior.subscribe,
+    sessionBehavior.classify,
+    () => "balanced" as LearnerStyle,
+  );
+  const exam = useMemo(() => readExamHint(), []);
+  const answeredCount = useSyncExternalStore(
+    sessionBehavior.subscribe,
+    () => sessionBehavior.snapshot().answered,
+    () => 0,
+  );
+
 
   return (
     <div className="space-y-3">
@@ -90,11 +108,15 @@ export function InteractiveMessage({
           anyWrong={anyWrong}
           quick={quick}
           subject={subject}
+          style={style}
+          exam={exam}
+          sessionAnswered={answeredCount}
         />
       )}
     </div>
   );
 }
+
 
 
 function SegmentView({
@@ -115,11 +137,13 @@ function SegmentView({
   const withFeedback = (children: React.ReactNode) => (
     <div className="space-y-2">
       {children}
+      {answered == null && <HintRow onAction={onAction} />}
       {feedback != null && (
         <Feedback correct={feedback} explanation={explanation} onAction={onAction} />
       )}
     </div>
   );
+
 
   if (seg.type === "mcq") {
     return withFeedback(
@@ -261,7 +285,12 @@ function Feedback({
       <div className="mt-2 flex flex-wrap gap-1.5">
         <MiniChip onClick={() => onAction("Why is that the correct answer? Explain simply.")}>Why?</MiniChip>
         {!correct && (
-          <MiniChip onClick={() => onAction("Explain why my answer was wrong and what the correct reasoning is.")}>Where did I go wrong?</MiniChip>
+          <>
+            <MiniChip onClick={() => onAction("Diagnose the most likely misconception behind my wrong answer (formula, sign, units, calculation, concept, misread, or missing prerequisite) and explain in 2–3 lines.")}>What did I misunderstand?</MiniChip>
+            <MiniChip onClick={() => onAction("Check my working for sign errors and unit mistakes; point out exactly where things went wrong.")}>Sign / unit check</MiniChip>
+            <MiniChip onClick={() => onAction("Re-read the question with me and highlight the key words I may have missed.")}>Re-read the question</MiniChip>
+            <MiniChip onClick={() => onAction("Teach me the missing prerequisite concept behind this question in 4 short lines.")}>Prerequisite</MiniChip>
+          </>
         )}
         <MiniChip onClick={() => onAction("Give me a similar question at the same difficulty.")}>Similar question</MiniChip>
         <MiniChip onClick={() => onAction(correct ? "Ask me a harder question on this concept." : "Ask me an easier prerequisite question.")}>
@@ -271,6 +300,33 @@ function Feedback({
     </div>
   );
 }
+
+function HintRow({ onAction }: { onAction: (p: string) => void }) {
+  const [level, setLevel] = useState(0);
+  const reveal = () => {
+    const next = level + 1;
+    setLevel(next);
+    if (next === 1) onAction("Give me a small nudge hint for this question — one sentence, no answer.");
+    else if (next === 2) onAction("Give me a bigger hint pointing to the concept or formula I need — still don't reveal the answer.");
+    else if (next === 3) onAction("Show me a worked mini-example that uses the same idea, without giving away this question's answer.");
+    else onAction("Okay, reveal the answer with a step-by-step solution.");
+  };
+  const label = level === 0 ? "Hint" : level === 1 ? "Bigger hint" : level === 2 ? "Worked example" : level === 3 ? "Reveal answer" : "Answered";
+  if (level >= 4) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={reveal}
+        className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/40 bg-sky-500/5 px-3 py-1 text-[12px] font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Lightbulb className="size-3.5" /> {label}
+        {level > 0 && <span className="ml-1 tabular-nums text-[10px] opacity-70">{level}/3</span>}
+      </button>
+    </div>
+  );
+}
+
 
 function MiniChip({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
@@ -808,6 +864,37 @@ const SUBJECT_CHIPS: Record<Subject, Chip[]> = {
   general: [],
 };
 
+const STYLE_CHIP: Record<LearnerStyle, Chip | null> = {
+  visual:   { label: "Draw it",     prompt: "Explain this with a diagram or visual first.",                    icon: <Palette className="size-3.5" /> },
+  formula:  { label: "Formula view",prompt: "Give me the key formula, then derive it step-by-step.",            icon: <Sparkles className="size-3.5" /> },
+  exam:     { label: "PYQ",         prompt: "Give me one previous-year exam question on this with a shortcut.", icon: <GraduationCap className="size-3.5" /> },
+  concept:  { label: "Why?",        prompt: "Explain the deeper reason this concept works, in 3 short lines.",  icon: <Brain className="size-3.5" /> },
+  language: { label: "Simpler",     prompt: "Explain this in the simplest English possible.",                   icon: <BookOpen className="size-3.5" /> },
+  balanced: null,
+};
+
+const EXAM_CHIP: Record<string, Chip> = {
+  jee:  { label: "JEE-style",  prompt: "Ask me one JEE-style question on this with a difficulty badge.",            icon: <GraduationCap className="size-3.5" /> },
+  neet: { label: "NEET-style", prompt: "Ask me one NCERT-based NEET-style question on this.",                       icon: <GraduationCap className="size-3.5" /> },
+  upsc: { label: "UPSC angle", prompt: "Give me the concept + application angle for this in UPSC style.",           icon: <GraduationCap className="size-3.5" /> },
+  gate: { label: "GATE focus", prompt: "Emphasise the key formulas and a numerical for GATE on this topic.",        icon: <GraduationCap className="size-3.5" /> },
+  ssc:  { label: "SSC shortcut", prompt: "Give me the fastest SSC-style shortcut for this.",                        icon: <GraduationCap className="size-3.5" /> },
+  cat:  { label: "CAT strategy", prompt: "Show me a time-saving strategy for a CAT-style version of this.",         icon: <GraduationCap className="size-3.5" /> },
+};
+
+function reorderBySubjectStyle(chips: Chip[], style: LearnerStyle): Chip[] {
+  const preferred: Record<LearnerStyle, RegExp> = {
+    visual:   /diagram|visual|map/i,
+    formula:  /formula|derive|variable|complexity/i,
+    exam:     /pyq|neet|jee|shortcut|practice/i,
+    concept:  /why|causes|effects|mechanism/i,
+    language: /example|sentence|translate|simpler/i,
+    balanced: /$^/,
+  };
+  const re = preferred[style];
+  return chips.slice().sort((a, b) => Number(re.test(b.label)) - Number(re.test(a.label)));
+}
+
 function nextStepChip(anyCorrect: boolean, anyWrong: boolean, quick: boolean): Chip {
   if (anyWrong) return { label: "Simpler example",  prompt: "Give me a simpler prerequisite example, then re-ask a similar question.", icon: <ArrowDownRight className="size-3.5" /> };
   if (anyCorrect && quick) return { label: "Challenge me", prompt: "Ask me a harder question on this concept.", icon: <ArrowUpRight className="size-3.5" /> };
@@ -815,8 +902,47 @@ function nextStepChip(anyCorrect: boolean, anyWrong: boolean, quick: boolean): C
   return { label: "Continue", prompt: "Continue the lesson.", icon: <ArrowUpRight className="size-3.5" /> };
 }
 
+const WRAPUP_CHIP: Chip = {
+  label: "Wrap up",
+  prompt: "Wrap up this session with one clear recommendation for me — choose only one of: Continue, Practice, Revise, Flashcards, Mock Test, or Notes — and explain in one line why.",
+  icon: <Flag className="size-3.5" />,
+};
+
+const LEARNING_PATH: { key: string; label: string; prompt: string }[] = [
+  { key: "concept",   label: "Concept",   prompt: "Explain the core concept in 3–4 short lines." },
+  { key: "example",   label: "Example",   prompt: "Show me one worked example step-by-step." },
+  { key: "practice",  label: "Practice",  prompt: "Give me one practice question at my level." },
+  { key: "challenge", label: "Challenge", prompt: "Give me one harder challenge question on this." },
+  { key: "mastered",  label: "Mastered",  prompt: "Quick 3-question mastery check on this topic." },
+];
+
+function LearningPathStrip({ onAction }: { onAction: (p: string) => void }) {
+  return (
+    <div className="mt-2 rounded-2xl border border-border bg-background/60 p-2.5">
+      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <RouteIcon className="size-3.5" /> Learning path
+      </div>
+      <ol className="flex items-center gap-1 overflow-x-auto">
+        {LEARNING_PATH.map((s, i) => (
+          <li key={s.key} className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => onAction(s.prompt)}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground/80 hover:bg-sky-500/10 hover:text-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="tabular-nums text-muted-foreground">{i + 1}</span>
+              {s.label}
+            </button>
+            {i < LEARNING_PATH.length - 1 && <span className="text-muted-foreground">›</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function ActionChips({
-  onAction, hasQuestions, answered, anyCorrect, anyWrong, quick, subject,
+  onAction, hasQuestions, answered, anyCorrect, anyWrong, quick, subject, style, exam, sessionAnswered,
 }: {
   onAction: (p: string) => void;
   hasQuestions: boolean;
@@ -825,24 +951,45 @@ function ActionChips({
   anyWrong: boolean;
   quick: boolean;
   subject: Subject;
+  style: LearnerStyle;
+  exam: string | null;
+  sessionAnswered: number;
 }) {
-  // After grading a question, show one adaptive next-step + a couple of subject helpers.
+  const examKey = (exam || "").toLowerCase();
+  const examChip = EXAM_CHIP[examKey];
+  const styleChip = STYLE_CHIP[style];
+  const subjectChips = reorderBySubjectStyle(SUBJECT_CHIPS[subject], style);
+
   const chips: Chip[] = hasQuestions && answered
-    ? [nextStepChip(anyCorrect, anyWrong, quick), ...SUBJECT_CHIPS[subject].slice(0, 2)]
-    : [...CORE_LESSON, ...SUBJECT_CHIPS[subject]];
+    ? [
+        nextStepChip(anyCorrect, anyWrong, quick),
+        ...(examChip ? [examChip] : []),
+        ...subjectChips.slice(0, 2),
+      ]
+    : [
+        ...(styleChip ? [styleChip] : []),
+        ...CORE_LESSON,
+        ...(examChip ? [examChip] : []),
+        ...subjectChips,
+        ...(sessionAnswered >= 2 ? [WRAPUP_CHIP] : []),
+      ];
+
   return (
-    <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
-      {chips.map((c) => (
-        <button
-          key={c.label}
-          type="button"
-          onClick={() => onAction(c.prompt)}
-          className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {c.icon}
-          {c.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
+        {chips.map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            onClick={() => onAction(c.prompt)}
+            className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {c.icon}
+            {c.label}
+          </button>
+        ))}
+      </div>
+      {!hasQuestions && <LearningPathStrip onAction={onAction} />}
+    </>
   );
 }
