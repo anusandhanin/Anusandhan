@@ -47,6 +47,7 @@ export function InteractiveMessage({
   const firstAnsweredAt = useRef<number | null>(null);
 
   const dispatch = (prompt: string) => {
+    sessionBehavior.observeAction(prompt);
     if (onAction) return onAction(prompt);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
@@ -56,9 +57,11 @@ export function InteractiveMessage({
   const answer = (idx: number, seg: InteractiveSegment, value: string | string[], display: string) => {
     if (answers[idx] != null) return;
     setAnswers((a) => ({ ...a, [idx]: value }));
-    if (firstAnsweredAt.current == null) firstAnsweredAt.current = Date.now();
+    const now = Date.now();
+    if (firstAnsweredAt.current == null) firstAnsweredAt.current = now;
     const ok = isAnswerCorrect(seg, value);
     if (ok != null) setCorrectness((c) => ({ ...c, [idx]: ok }));
+    sessionBehavior.observeAnswer(now - shownAt.current, ok);
     const hasKey = "answer" in seg && (seg as { answer?: unknown }).answer != null;
     if (!hasKey) dispatch(`My answer: ${display}`);
   };
@@ -71,6 +74,18 @@ export function InteractiveMessage({
   const elapsedMs = firstAnsweredAt.current ? firstAnsweredAt.current - shownAt.current : 0;
   const quick = elapsedMs > 0 && elapsedMs < 8000;
   const subject = useMemo(() => detectSubject(text), [text]);
+  const style = useSyncExternalStore(
+    sessionBehavior.subscribe,
+    sessionBehavior.classify,
+    () => "balanced" as LearnerStyle,
+  );
+  const exam = useMemo(() => readExamHint(), []);
+  const answeredCount = useSyncExternalStore(
+    sessionBehavior.subscribe,
+    () => sessionBehavior.snapshot().answered,
+    () => 0,
+  );
+
 
   return (
     <div className="space-y-3">
