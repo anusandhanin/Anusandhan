@@ -1010,18 +1010,25 @@ function AITutor() {
             ) : (
               <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 {messages.map((m) => (
-                  <MessageRow
-                    key={m.id}
-                    m={m}
-                    copied={copiedId === m.id}
-                    onCopy={() => copyMsg(m)}
-                    onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
-                    onQuickReply={(prompt) => submit({ prompt })}
-                    onSaveToNotebook={() => saveToNotebook.mutate(m)}
-                    onContextAction={(action) => runContextAction(action, m)}
-                    savingToNotebook={saveToNotebook.isPending}
-                    actionDisabled={send.isPending || regenerate.isPending}
-                  />
+                  <div key={m.id}>
+                    <MessageRow
+                      m={m}
+                      copied={copiedId === m.id}
+                      onCopy={() => copyMsg(m)}
+                      onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
+                      onQuickReply={(prompt) => submit({ prompt })}
+                      onSaveToNotebook={() => saveToNotebook.mutate(m)}
+                      onContextAction={(action) => runContextAction(action, m)}
+                      savingToNotebook={saveToNotebook.isPending}
+                      actionDisabled={send.isPending || regenerate.isPending}
+                    />
+                    {pauseAfterIds.has(m.id) && m.id !== lastAssistant?.id && (
+                      <PauseCard
+                        onContinue={() => submit({ prompt: "Continue teaching from your previous answer. Add the next logical concept naturally." })}
+                        onPractice={() => runContextAction("quiz", m)}
+                      />
+                    )}
+                  </div>
                 ))}
                 {streamingReply?.content ? (
                   <MessageRow
@@ -1041,6 +1048,43 @@ function AITutor() {
               </div>
             )}
           </div>
+
+          {/* Sticky Continue bar — always tells the student the single next step. */}
+          {stickyNext && lastAssistant && (
+            <div className="border-t border-border bg-card/95 backdrop-blur px-4 sm:px-6 py-2">
+              <div className="max-w-3xl mx-auto flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">
+                  <ArrowRight className="size-3 text-brand" /> Next
+                </div>
+                <button
+                  type="button"
+                  onClick={() => runContextAction(stickyNext.dominant, lastAssistant)}
+                  disabled={send.isPending || regenerate.isPending}
+                  className="flex-1 inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-50"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <span aria-hidden>{NEXT_STEP_ICONS[stickyNext.dominant]}</span>
+                    <span className="truncate">
+                      {CONTEXT_ACTIONS.find((x) => x.id === stickyNext.dominant)!.label}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </button>
+                {stickyNext.alternatives.slice(0, 2).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => runContextAction(id, lastAssistant)}
+                    disabled={send.isPending || regenerate.isPending}
+                    className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-2 rounded-xl border border-border hover:border-brand hover:text-brand transition disabled:opacity-50 shrink-0"
+                  >
+                    <span aria-hidden>{NEXT_STEP_ICONS[id]}</span>
+                    {CONTEXT_ACTIONS.find((x) => x.id === id)!.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4">
