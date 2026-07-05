@@ -1493,3 +1493,33 @@ function TypingIndicator() {
     </div>
   );
 }
+
+function PauseCard({ onContinue, onPractice }: { onContinue: () => void; onPractice: () => void }) {
+  return (
+    <div className="my-4 rounded-2xl border border-dashed border-brand/30 bg-brand-soft/40 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className="size-9 rounded-xl bg-brand/15 text-brand grid place-items-center shrink-0">
+        <Coffee className="size-4" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-semibold">You've learned enough to practice.</div>
+        <div className="text-[12px] text-muted-foreground">Take a short break — or lock it in with a quick practice round.</div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onPractice}
+          className="text-[12px] font-semibold px-3 py-1.5 rounded-lg border border-border hover:border-brand hover:text-brand transition"
+        >
+          Practice first
+        </button>
+        <button
+          type="button"
+          onClick={onContinue}
+          className="text-[12px] font-semibold px-3 py-1.5 rounded-lg bg-brand text-brand-foreground hover:opacity-90 transition"
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}
