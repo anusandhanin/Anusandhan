@@ -168,6 +168,8 @@ function WorkspaceBody() {
 
   return (
     <div className="flex-1 overflow-y-auto p-3 space-y-2" data-workspace>
+      <MissionEngine />
+
       <Module icon={BookOpen} title="Lesson" badge={progress.actions ? `${progress.actions} steps` : undefined} defaultOpen>
         <Row label="Actions taken" value={String(progress.actions)} />
         <Row label="Diagrams created" value={String(diagrams.length)} />
