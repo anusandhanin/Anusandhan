@@ -1259,6 +1259,33 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         )}
 
 
+        {/* Confidence reflection */}
+        {flipped && (
+          <div className="mb-3 motion-safe:animate-fade-in">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground text-center mb-2">How confident were you?</div>
+            <div className="grid grid-cols-4 gap-2" role="group" aria-label="Confidence">
+              {([
+                [4, "😎", "Very"],
+                [3, "🙂", "Somewhat"],
+                [2, "😕", "Guess"],
+                [1, "😵", "No idea"],
+              ] as const).map(([v, emoji, label]) => (
+                <button
+                  key={v}
+                  onClick={() => setConfidence(v as any)}
+                  aria-pressed={confidence === v}
+                  className={`py-2 rounded-xl text-xs font-semibold border transition flex flex-col items-center gap-0.5 ${
+                    confidence === v ? "bg-brand text-white border-brand" : "bg-card border-border hover:bg-muted"
+                  }`}
+                >
+                  <span className="text-base leading-none">{emoji}</span>
+                  <span className="text-[10px] opacity-80">{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* rating */}
         {flipped && (() => {
           const prior: any = reviews.find((r: any) => r.card_id === card.id);
