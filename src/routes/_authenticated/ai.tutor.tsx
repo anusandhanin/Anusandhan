@@ -28,6 +28,11 @@ import {
   Languages,
   ChevronsDown,
   ChevronsUp,
+  Focus,
+  Timer,
+  BookOpen,
+  ArrowRight,
+  Coffee,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
