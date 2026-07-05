@@ -228,6 +228,52 @@ function buildContextActionPrompt(action: ContextActionId, source: Msg): string 
   return `${config.prompt}\n\nUse this previous Raman answer as the source material:\n\n"""\n${source.content.slice(0, 7000)}\n"""`;
 }
 
+// Pick the single dominant next step Raman recommends after an answer.
+// Simple heuristic based on the shape of the reply. Alternatives are quiet.
+function pickNextStep(content: string): {
+  dominant: ContextActionId;
+  reason: string;
+  alternatives: ContextActionId[];
+} {
+  const c = content.toLowerCase();
+  const len = content.length;
+  const mentionsQuiz = /\b(quiz|mcq|question\??|practice)\b/.test(c);
+  const looksLikeSteps = /\n\s*\d+\.\s/.test(content) || /step\s*\d/i.test(content);
+  if (len < 400) {
+    return {
+      dominant: "expand",
+      reason: "Go one level deeper on this idea.",
+      alternatives: ["quiz", "notes"],
+    };
+  }
+  if (mentionsQuiz || looksLikeSteps) {
+    return {
+      dominant: "notes",
+      reason: "Turn this into polished notes you can revise later.",
+      alternatives: ["quiz", "continue"],
+    };
+  }
+  return {
+    dominant: "quiz",
+    reason: "Check your understanding with 5 quick questions.",
+    alternatives: ["notes", "continue"],
+  };
+}
+
+const NEXT_STEP_ICONS: Record<ContextActionId, string> = {
+  notes: "📝",
+  flashcards: "🃏",
+  practice: "✍️",
+  quiz: "🎯",
+  mindmap: "🕸️",
+  diagram: "🖼️",
+  pyq: "🏆",
+  translate: "🌐",
+  simplify: "💡",
+  expand: "🔎",
+  continue: "➡️",
+};
+
 function AITutor() {
   const { user } = useAuth();
   const qc = useQueryClient();
