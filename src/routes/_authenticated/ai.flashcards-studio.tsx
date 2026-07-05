@@ -1194,7 +1194,12 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         </div>
 
         {/* card */}
-        <div className="perspective mb-6">
+        <div
+          className={`perspective mb-4 transition-all duration-200 ease-out motion-reduce:transition-none ${
+            exiting ? "-translate-x-6 opacity-0 scale-[0.98]" : "translate-x-0 opacity-100 scale-100 motion-safe:animate-fade-in"
+          }`}
+          key={card.id}
+        >
           <button onClick={() => setFlipped((f) => !f)}
             className="w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] relative transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none [transform-style:preserve-3d]"
             style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
@@ -1219,6 +1224,29 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
             </div>
           </button>
         </div>
+
+        {/* Pre-flip active recall */}
+        {!flipped && (
+          <div className="mb-5 motion-safe:animate-fade-in">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground text-center mb-2">Before you flip — try to recall</div>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Self-recall check">
+              {([
+                ["know",  "✔ I know it",       "bg-success/15 text-success hover:bg-success/25"],
+                ["think", "🤔 I think I know", "bg-brand-soft text-brand hover:bg-brand-soft/70"],
+                ["dunno", "❌ Don't know",      "bg-destructive/15 text-destructive hover:bg-destructive/25"],
+              ] as const).map(([k, label, cls]) => (
+                <button
+                  key={k}
+                  onClick={() => { setPreRecall(k as any); setFlipped(true); }}
+                  aria-pressed={preRecall === k}
+                  className={`py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${cls} ${preRecall === k ? "ring-2 ring-offset-1 ring-current" : ""}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Source + Raman actions (visible once flipped) */}
         {flipped && (
