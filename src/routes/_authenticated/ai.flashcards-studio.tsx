@@ -19,6 +19,7 @@ import { RamanCardActions } from "@/components/ai/flashcards/raman-card-actions"
 import { SourceBadge } from "@/components/ai/flashcards/source-badge";
 import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { AfterActivity } from "@/components/ai/shared/after-activity";
 
 // Adaptive typography for flashcards. Questions are the hero of the card and
 // use a much larger scale than answers. Both sides shrink gracefully for long
