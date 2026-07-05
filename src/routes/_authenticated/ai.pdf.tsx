@@ -553,6 +553,9 @@ function PdfTeacher() {
   }, [pdf, docIndex, page, numPages, currentSection, messages]);
 
 
+  // Chip pipeline — any chip dispatched via raman-bus runs here.
+  useEffect(() => onRamanAction(({ prompt }) => { void sendMessage(prompt); }), [sendMessage]);
+
   const quickActions = useMemo(() => {
     const chapterLabel = currentSection?.title;
     const base = [
