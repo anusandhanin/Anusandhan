@@ -364,3 +364,246 @@ function Actions({ items }: { items: Array<{ label: string; prompt: string }> })
     </div>
   );
 }
+
+// ————————————————————————————————————————————————
+// Phase 29 — Mission Engine
+// ————————————————————————————————————————————————
+const MISSION_TEMPLATES: Record<string, { label: string; minutes: number; tasks: Omit<Task, "id" | "status">[] }> = {
+  quick: {
+    label: "Quick Mission", minutes: 12,
+    tasks: [
+      { label: "Warm-up recap", prompt: "Give me a 2-minute warm-up recap of what I studied last.", minutes: 2, purpose: "Remember" },
+      { label: "Review due flashcards", prompt: "Quiz me on my flashcards due today.", minutes: 5, purpose: "Revise" },
+      { label: "3 quick MCQs", prompt: "Give me 3 quick MCQs on my current topic.", minutes: 5, purpose: "Practice" },
+    ],
+  },
+  daily: {
+    label: "Daily Mission", minutes: 35,
+    tasks: [
+      { label: "Learn today's concept", prompt: "Teach me today's concept step by step.", minutes: 8, purpose: "Learn" },
+      { label: "Generate concise notes", prompt: "Generate concise notes for what we just learned.", minutes: 5, purpose: "Remember" },
+      { label: "Solve 10 questions", prompt: "Give me 10 practice questions on this topic.", minutes: 12, purpose: "Practice" },
+      { label: "Review yesterday's cards", prompt: "Review my flashcards from yesterday.", minutes: 5, purpose: "Revise" },
+      { label: "Revise weak subtopic", prompt: "Revise my weakest subtopic from this lesson.", minutes: 5, purpose: "Revise" },
+    ],
+  },
+  deep: {
+    label: "Deep Study", minutes: 75,
+    tasks: [
+      { label: "Deep lesson", prompt: "Teach this topic in depth with examples and diagrams.", minutes: 20, purpose: "Learn" },
+      { label: "Diagram walkthrough", prompt: "Draw and walk me through the key diagram for this topic.", minutes: 10, purpose: "Learn" },
+      { label: "Derivations", prompt: "Take me through the key derivations for this topic.", minutes: 15, purpose: "Challenge" },
+      { label: "Mixed practice set", prompt: "Give me a mixed practice set (MCQ + numerical) on this topic.", minutes: 20, purpose: "Practice" },
+      { label: "One-page summary", prompt: "Create a one-page summary of everything covered.", minutes: 10, purpose: "Remember" },
+    ],
+  },
+  exam: {
+    label: "Exam Revision", minutes: 45,
+    tasks: [
+      { label: "Formula sheet", prompt: "Give me the formula sheet for my current exam topic.", minutes: 5, purpose: "Remember" },
+      { label: "PYQs", prompt: "Give me previous-year questions on this topic.", minutes: 20, purpose: "Practice" },
+      { label: "Mistake review", prompt: "Review my recent mistakes and re-teach the concept.", minutes: 10, purpose: "Revise" },
+      { label: "Mock recovery quiz", prompt: "Give me a short mock recovery quiz.", minutes: 10, purpose: "Challenge" },
+    ],
+  },
+  weak: {
+    label: "Weak Topic Recovery", minutes: 30,
+    tasks: [
+      { label: "Diagnose weakness", prompt: "Diagnose my weakest concept in this lesson and explain it.", minutes: 10, purpose: "Learn" },
+      { label: "Simpler examples", prompt: "Give me simpler examples of this concept.", minutes: 10, purpose: "Practice" },
+      { label: "Confirm mastery", prompt: "Test me on this concept to confirm mastery.", minutes: 10, purpose: "Challenge" },
+    ],
+  },
+};
+
+function loadMission(): Mission | null { return readJson<Mission | null>(MISSION_KEY, null); }
+function saveMission(m: Mission | null) { if (m) writeJson(MISSION_KEY, m); else try { localStorage.removeItem(MISSION_KEY); } catch { /* */ } }
+
+function buildMission(type: keyof typeof MISSION_TEMPLATES): Mission {
+  const tpl = MISSION_TEMPLATES[type];
+  return {
+    id: `m_${Date.now()}`, type, startedAt: Date.now(), totalMinutes: tpl.minutes,
+    tasks: tpl.tasks.map((t, i) => ({ ...t, id: `t${i}`, status: i === 0 ? "active" : "pending" })),
+  };
+}
+
+function MissionEngine() {
+  const [mission, setMission] = useState<Mission | null>(() => loadMission());
+  const [history, setHistory] = useState<MissionRecord[]>(() => readJson<MissionRecord[]>(MISSION_HISTORY_KEY, []));
+  const [coach, setCoach] = useState<string>("");
+
+  useEffect(() => { saveMission(mission); }, [mission]);
+
+  // Coach nudges based on time spent
+  useEffect(() => {
+    if (!mission) return;
+    const t = window.setInterval(() => {
+      const mins = Math.round((Date.now() - mission.startedAt) / 60000);
+      if (mins === 25) setCoach("Great progress. Halfway through — keep going.");
+      else if (mins === 50) setCoach("You've been studying for 50 minutes. A 2-minute break might help.");
+      else if (mins === 90) setCoach("Long session! Consider resuming later with a fresh mind.");
+    }, 30_000);
+    return () => window.clearInterval(t);
+  }, [mission]);
+
+  const activeIdx = mission?.tasks.findIndex((t) => t.status === "active") ?? -1;
+  const done = mission?.tasks.filter((t) => t.status === "completed").length ?? 0;
+  const total = mission?.tasks.length ?? 0;
+
+  const start = (type: keyof typeof MISSION_TEMPLATES) => {
+    const m = buildMission(type);
+    setMission(m);
+    setCoach(`${MISSION_TEMPLATES[type].label} started. Let's begin.`);
+  };
+
+  const advance = (nextStatus: TaskStatus) => {
+    if (!mission || activeIdx < 0) return;
+    const tasks = mission.tasks.map((t, i) => i === activeIdx ? { ...t, status: nextStatus } : t);
+    const nextIdx = tasks.findIndex((t) => t.status === "pending");
+    if (nextIdx >= 0) tasks[nextIdx] = { ...tasks[nextIdx], status: "active" };
+    setMission({ ...mission, tasks });
+    if (nextIdx < 0) finish({ ...mission, tasks });
+  };
+
+  const finish = (m: Mission) => {
+    const rec: MissionRecord = {
+      id: m.id, type: m.type, date: Date.now(),
+      completed: m.tasks.filter((t) => t.status === "completed").length,
+      total: m.tasks.length,
+      minutes: Math.max(1, Math.round((Date.now() - m.startedAt) / 60000)),
+    };
+    const next = [rec, ...history].slice(0, 30);
+    setHistory(next); writeJson(MISSION_HISTORY_KEY, next);
+    setMission(null);
+    setCoach("Mission complete. Tomorrow: keep the streak going with another daily mission.");
+    dispatchAction("Give me a mission summary: what I learned, what I should revise tomorrow, and one recommended next action.");
+  };
+
+  const continueMission = () => {
+    if (!mission || activeIdx < 0) return;
+    dispatchAction(mission.tasks[activeIdx].prompt);
+  };
+
+  const streak = useMemo(() => {
+    if (history.length === 0) return 0;
+    let s = 0; const day = 86400000; let cursor = new Date().setHours(0, 0, 0, 0);
+    for (const r of history) {
+      const d = new Date(r.date).setHours(0, 0, 0, 0);
+      if (d === cursor) { s++; cursor -= day; }
+      else if (d === cursor - day && s === 0) { s++; cursor = d - day; }
+      else if (d < cursor) break;
+    }
+    return s;
+  }, [history]);
+
+  if (!mission) {
+    return (
+      <section className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-sky-500/5 to-background p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="size-4 text-primary shrink-0" />
+            <span className="text-sm font-semibold text-foreground truncate">Today's Mission</span>
+          </div>
+          {streak > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10px] font-medium px-1.5 py-0.5">
+              <Flame className="size-3" /> {streak}-day streak
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">Raman will guide you step-by-step. Pick a mission to begin.</p>
+        <div className="flex flex-wrap gap-1.5">
+          {(Object.keys(MISSION_TEMPLATES) as Array<keyof typeof MISSION_TEMPLATES>).map((k) => (
+            <button
+              key={k} onClick={() => start(k)}
+              className="rounded-full border border-primary/40 bg-background px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors motion-reduce:transition-none"
+            >
+              {MISSION_TEMPLATES[k].label} · {MISSION_TEMPLATES[k].minutes}m
+            </button>
+          ))}
+        </div>
+        {history.length > 0 && (
+          <details className="pt-1">
+            <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><Trophy className="size-3" /> Mission history ({history.length})</summary>
+            <ul className="mt-1.5 space-y-1 max-h-40 overflow-y-auto">
+              {history.map((r) => (
+                <li key={r.id} className="flex items-center justify-between rounded-md border border-border bg-background px-2 py-1 text-[11px]">
+                  <span className="text-foreground truncate">{MISSION_TEMPLATES[r.type as keyof typeof MISSION_TEMPLATES]?.label ?? r.type}</span>
+                  <span className="text-muted-foreground tabular-nums">{r.completed}/{r.total} · {r.minutes}m</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+    );
+  }
+
+  const active = mission.tasks[activeIdx];
+  const tpl = MISSION_TEMPLATES[mission.type as keyof typeof MISSION_TEMPLATES];
+
+  return (
+    <section className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-sky-500/5 to-background p-3 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Sparkles className="size-4 text-primary shrink-0" />
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-foreground truncate">{tpl?.label ?? "Mission"}</div>
+            <div className="text-[11px] text-muted-foreground">{done}/{total} complete · {tpl?.minutes}m planned</div>
+          </div>
+        </div>
+        <button onClick={() => setMission(null)} aria-label="End mission" className="text-muted-foreground hover:text-foreground text-[11px]">End</button>
+      </div>
+
+      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
+        <div className="h-full bg-primary transition-all motion-reduce:transition-none" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+      </div>
+
+      {coach && (
+        <div className="flex items-start gap-1.5 rounded-lg bg-primary/5 border border-primary/20 px-2 py-1.5 text-[11px] text-foreground">
+          <Coffee className="size-3.5 text-primary shrink-0 mt-px" />
+          <span className="flex-1">{coach}</span>
+        </div>
+      )}
+
+      <ul className="space-y-1" aria-label="Mission tasks">
+        {mission.tasks.map((t, i) => (
+          <li
+            key={t.id}
+            className={
+              "flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[12px] " +
+              (i === activeIdx
+                ? "border-primary/40 bg-background"
+                : t.status === "completed"
+                  ? "border-border bg-muted/40 text-muted-foreground line-through"
+                  : t.status === "skipped"
+                    ? "border-border bg-muted/20 text-muted-foreground italic"
+                    : "border-border bg-background/60 text-muted-foreground")
+            }
+          >
+            {t.status === "completed" ? <CheckCircle2 className="size-3.5 text-primary shrink-0" />
+              : t.status === "skipped" ? <SkipForward className="size-3.5 shrink-0" />
+              : <span className="size-3.5 rounded-full border border-current shrink-0" />}
+            <span className="flex-1 truncate">{t.label}</span>
+            <span className="text-[10px] tabular-nums shrink-0">{t.minutes}m</span>
+          </li>
+        ))}
+      </ul>
+
+      {active && (
+        <div className="space-y-1.5 pt-1">
+          <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">Next up · {active.purpose}</div>
+          <button
+            onClick={continueMission}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-semibold shadow-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-opacity motion-reduce:transition-none"
+          >
+            <Play className="size-4" /> Continue Mission — {active.label}
+          </button>
+          <div className="flex items-center justify-between gap-2">
+            <button onClick={() => advance("skipped")} className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"><SkipForward className="size-3" /> Skip</button>
+            <button onClick={() => advance("completed")} className="text-[11px] text-primary hover:opacity-80 inline-flex items-center gap-1"><CheckCircle2 className="size-3" /> Mark done</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
