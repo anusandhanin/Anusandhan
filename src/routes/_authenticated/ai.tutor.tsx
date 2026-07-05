@@ -291,6 +291,9 @@ function AITutor() {
   const [level, setLevel] = useState<LevelId>("auto");
   const [mode, setMode] = useState<ModeId | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [readingPct, setReadingPct] = useState(0);
+  const [sessionStart] = useState(() => Date.now());
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
