@@ -46,13 +46,14 @@ export function InteractiveMessage({
   const shownAt = useRef<number>(Date.now());
   const firstAnsweredAt = useRef<number | null>(null);
 
-  const dispatch = (prompt: string) => {
+  const dispatch = (prompt: string, label?: string) => {
     sessionBehavior.observeAction(prompt);
     if (onAction) return onAction(prompt);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
-    }
+    // Lazy-import so this file stays SSR-safe; bus dispatch handles the
+    // window guard and emits a synchronized busy state.
+    void import("@/lib/raman-bus").then((m) => m.dispatchRamanAction(prompt, { label, source: "interactive-message" }));
   };
+
 
   const answer = (idx: number, seg: InteractiveSegment, value: string | string[], display: string) => {
     if (answers[idx] != null) return;
