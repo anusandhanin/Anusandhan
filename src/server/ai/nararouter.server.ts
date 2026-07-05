@@ -100,6 +100,26 @@ function combineSignal(timeoutMs: number, external?: AbortSignal): { signal: Abo
   return { signal: ctrl.signal, cancel: () => clearTimeout(timer) };
 }
 
+function headersToObject(h: Headers): Record<string, string> {
+  const out: Record<string, string> = {};
+  h.forEach((v, k) => {
+    const lk = k.toLowerCase();
+    if (lk === "authorization" || lk === "cookie" || lk === "set-cookie") return;
+    out[k] = v;
+  });
+  return out;
+}
+
+function redactBodyForLog(body: Record<string, unknown>): Record<string, unknown> {
+  // The API key is only in the Authorization header, never the body — but be
+  // defensive in case a caller ever adds one.
+  const clone: Record<string, unknown> = { ...body };
+  for (const k of Object.keys(clone)) {
+    if (/api[_-]?key|authorization|secret|token/i.test(k)) clone[k] = "[redacted]";
+  }
+  return clone;
+}
+
 async function callNara(
   body: Record<string, unknown>,
   model: string,
@@ -108,8 +128,10 @@ async function callNara(
 ): Promise<Response> {
   const key = getKey();
   const { signal, cancel } = combineSignal(TIMEOUT_MS, external);
+  const url = `${BASE_URL}/chat/completions`;
+  const isStream = body.stream === true;
   try {
-    const res = await fetch(`${BASE_URL}/chat/completions`, {
+    const res = await fetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -126,6 +148,17 @@ async function callNara(
         return callNara(body, model, external, attempt + 1);
       }
       const text = await res.text().catch(() => "");
+      safeLog("nararouter", {
+        phase: "http_error",
+        url,
+        model,
+        stream: isStream,
+        status: res.status,
+        statusText: res.statusText,
+        responseHeaders: headersToObject(res.headers),
+        responseBody: text,
+        requestBody: redactBodyForLog(body),
+      });
       throw new AIError(
         res.status === 429 ? "rate_limited" : "upstream",
         res.status === 429
@@ -137,7 +170,17 @@ async function callNara(
     }
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      safeLog("nararouter", { status: res.status, snippet: text.slice(0, 400) });
+      safeLog("nararouter", {
+        phase: "http_error",
+        url,
+        model,
+        stream: isStream,
+        status: res.status,
+        statusText: res.statusText,
+        responseHeaders: headersToObject(res.headers),
+        responseBody: text,
+        requestBody: redactBodyForLog(body),
+      });
       let detail = "";
       try {
         const j = JSON.parse(text) as { error?: { message?: string } | string };
@@ -148,7 +191,7 @@ async function callNara(
         throw new AIError("invalid_input", detail || "The AI rejected this request.", 400, providerDebug(model, res.status, text));
       }
       if (res.status === 401 || res.status === 403) {
-        throw new AIError("provider_auth", "AI service rejected the request.", res.status, providerDebug(model, res.status, text));
+        throw new AIError("provider_auth", detail || "AI service rejected the request.", res.status, providerDebug(model, res.status, text));
       }
       throw new AIError("upstream", detail || "AI service error.", 502, providerDebug(model, res.status, text));
     }
@@ -158,12 +201,20 @@ async function callNara(
     if ((err as { name?: string }).name === "AbortError") {
       throw new AIError("timeout", "The AI request timed out.", 504, providerDebug(model));
     }
-    safeLog("nararouter", { error: String(err) });
+    safeLog("nararouter", {
+      phase: "fetch_failed",
+      url,
+      model,
+      stream: isStream,
+      requestBody: redactBodyForLog(body),
+      error: String(err),
+    });
     throw new AIError("upstream", "AI service is unreachable.", 502, providerDebug(model));
   } finally {
     cancel();
   }
 }
+
 
 function extractText(json: unknown): string {
   const choices = (json as { choices?: Array<{ message?: { content?: string }; finish_reason?: string }> }).choices;
