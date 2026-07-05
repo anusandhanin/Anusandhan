@@ -993,6 +993,3 @@ function ActionChips({
     </>
   );
 }
-
-  );
-}
