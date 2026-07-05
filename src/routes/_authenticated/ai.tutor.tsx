@@ -35,6 +35,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
+import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 
 function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
   return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
@@ -226,6 +227,52 @@ function buildContextActionPrompt(action: ContextActionId, source: Msg): string 
   const config = CONTEXT_ACTIONS.find((x) => x.id === action)!;
   return `${config.prompt}\n\nUse this previous Raman answer as the source material:\n\n"""\n${source.content.slice(0, 7000)}\n"""`;
 }
+
+// Pick the single dominant next step Raman recommends after an answer.
+// Simple heuristic based on the shape of the reply. Alternatives are quiet.
+function pickNextStep(content: string): {
+  dominant: ContextActionId;
+  reason: string;
+  alternatives: ContextActionId[];
+} {
+  const c = content.toLowerCase();
+  const len = content.length;
+  const mentionsQuiz = /\b(quiz|mcq|question\??|practice)\b/.test(c);
+  const looksLikeSteps = /\n\s*\d+\.\s/.test(content) || /step\s*\d/i.test(content);
+  if (len < 400) {
+    return {
+      dominant: "expand",
+      reason: "Go one level deeper on this idea.",
+      alternatives: ["quiz", "notes"],
+    };
+  }
+  if (mentionsQuiz || looksLikeSteps) {
+    return {
+      dominant: "notes",
+      reason: "Turn this into polished notes you can revise later.",
+      alternatives: ["quiz", "continue"],
+    };
+  }
+  return {
+    dominant: "quiz",
+    reason: "Check your understanding with 5 quick questions.",
+    alternatives: ["notes", "continue"],
+  };
+}
+
+const NEXT_STEP_ICONS: Record<ContextActionId, string> = {
+  notes: "📝",
+  flashcards: "🃏",
+  practice: "✍️",
+  quiz: "🎯",
+  mindmap: "🕸️",
+  diagram: "🖼️",
+  pyq: "🏆",
+  translate: "🌐",
+  simplify: "💡",
+  expand: "🔎",
+  continue: "➡️",
+};
 
 function AITutor() {
   const { user } = useAuth();
@@ -1039,6 +1086,11 @@ function MessageRow({
   isStreaming?: boolean;
 }) {
   const isUser = m.role === "user";
+  const [expanded, setExpanded] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const long = !isUser && !isStreaming && m.content.length > 1800;
+  const nextStep = !isUser && !isStreaming ? pickNextStep(m.content) : null;
+  const contextActionById = (id: ContextActionId) => CONTEXT_ACTIONS.find((x) => x.id === id)!;
   return (
     <div className={`flex gap-3 ${isUser ? "flex-row-reverse" : ""}`}>
       <div
@@ -1065,73 +1117,118 @@ function MessageRow({
           </div>
         )}
         <div
-          className={`text-sm leading-relaxed ${
+          className={
             isUser
-              ? "px-4 py-3 rounded-2xl bg-brand text-brand-foreground rounded-tr-md shadow-sm"
+              ? "text-sm leading-relaxed px-4 py-3 rounded-2xl bg-brand text-brand-foreground rounded-tr-md shadow-sm"
               : "w-full px-1 py-1"
-          }`}
+          }
         >
           {isUser ? (
             <p className="whitespace-pre-wrap">{m.content}</p>
           ) : (
-            <InteractiveMessage
-              id={m.id}
-              text={m.content}
-              onAction={onQuickReply}
-              streaming={isStreaming}
-              MarkdownComponent={NotebookMarkdownRenderer}
-            />
+            <div className="relative">
+              <div
+                className={`overflow-hidden transition-all ${long && !expanded ? "max-h-[520px]" : "max-h-none"}`}
+              >
+                <RamanReadingSurface>
+                  <InteractiveMessage
+                    id={m.id}
+                    text={m.content}
+                    onAction={onQuickReply}
+                    streaming={isStreaming}
+                    MarkdownComponent={NotebookMarkdownRenderer}
+                  />
+                </RamanReadingSurface>
+              </div>
+              {long && !expanded && (
+                <div className="pointer-events-none absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-card to-transparent" />
+              )}
+              {long && (
+                <div className="flex justify-center mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    className="text-[12px] font-medium text-brand hover:underline underline-offset-4"
+                  >
+                    {expanded ? "Show less" : "Show full explanation"}
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
-        {!isUser && !isStreaming && (
-          <>
-            {/* Mode switching for the same answer */}
-            <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mr-0.5">Teach as</span>
-              {MODES.map((modeOption) => (
-                <button
-                  key={modeOption.id}
-                  onClick={() => onRegenerate(modeOption.id)}
-                  disabled={actionDisabled}
-                  title={modeOption.hint}
-                  className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-full border border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
-                >
-                  {modeOption.label}
-                </button>
-              ))}
+        {!isUser && !isStreaming && nextStep && (
+          <div className="w-full max-w-[68ch] mx-auto">
+            <RamanNextStep
+              hint="Recommended next step"
+              action={{
+                label: contextActionById(nextStep.dominant).label,
+                reason: nextStep.reason,
+                icon: NEXT_STEP_ICONS[nextStep.dominant],
+                onClick: () => onContextAction(nextStep.dominant),
+              }}
+              alternatives={nextStep.alternatives.map((id) => ({
+                label: contextActionById(id).label,
+                onClick: () => onContextAction(id),
+              }))}
+            />
+
+            {/* Freedom preserved: everything else stays reachable under a quiet disclosure. */}
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                className="text-[11px] font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline px-0.5"
+              >
+                {moreOpen ? "Hide other options" : "More ways to explore"}
+              </button>
+              {moreOpen && (
+                <div className="mt-2 space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mr-0.5">Teach as</span>
+                    {MODES.map((modeOption) => (
+                      <button
+                        key={modeOption.id}
+                        onClick={() => onRegenerate(modeOption.id)}
+                        disabled={actionDisabled}
+                        title={modeOption.hint}
+                        className="inline-flex items-center text-[11px] px-2.5 py-1 rounded-full border border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
+                      >
+                        {modeOption.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {CONTEXT_ACTIONS.map((action) => (
+                      <ActionChip
+                        key={action.id}
+                        icon={action.icon}
+                        label={action.label}
+                        onClick={() => onContextAction(action.id)}
+                        disabled={actionDisabled}
+                        highlight={action.highlight}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {FOLLOWUPS.map((f) => (
+                      <button
+                        key={f.label}
+                        onClick={() => onQuickReply(f.prompt)}
+                        disabled={actionDisabled}
+                        className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
+                      >
+                        <f.icon className="size-3" /> {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Inline contextual learning actions */}
-            <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
-              {CONTEXT_ACTIONS.map((action) => (
-                <ActionChip
-                  key={action.id}
-                  icon={action.icon}
-                  label={action.label}
-                  onClick={() => onContextAction(action.id)}
-                  disabled={actionDisabled}
-                  highlight={action.highlight}
-                />
-              ))}
-            </div>
-
-            {/* Follow-up suggestions */}
-            <div className="flex flex-wrap items-center gap-1.5 px-1">
-              {FOLLOWUPS.map((f) => (
-                <button
-                  key={f.label}
-                  onClick={() => onQuickReply(f.prompt)}
-                  disabled={actionDisabled}
-                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border border-dashed border-border text-muted-foreground hover:text-brand hover:border-brand transition disabled:opacity-45"
-                >
-                  <f.icon className="size-3" /> {f.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Copy / regenerate */}
-            <div className="flex items-center gap-1 px-1">
+            {/* Copy / regenerate / save */}
+            <div className="flex items-center gap-1 mt-2">
               <button
                 onClick={onCopy}
                 className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted transition"
@@ -1154,12 +1251,13 @@ function MessageRow({
                 <BookMarked className="size-3" /> {savingToNotebook ? "Saving…" : "Save"}
               </button>
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>
   );
 }
+
 
 function ActionChip({
   icon: Icon,
