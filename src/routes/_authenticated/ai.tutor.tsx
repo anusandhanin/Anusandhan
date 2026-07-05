@@ -680,6 +680,45 @@ function AITutor() {
     return { today, week, older };
   }, [sessions]);
 
+  // ── Classroom-flow derivations (presentational only) ─────────────────
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === activeId) ?? null,
+    [sessions, activeId],
+  );
+  const assistantTurns = useMemo(
+    () => messages.filter((m) => m.role === "assistant").length,
+    [messages],
+  );
+  const lastAssistant = useMemo(
+    () => [...messages].reverse().find((m) => m.role === "assistant") ?? null,
+    [messages],
+  );
+  const stickyNext = lastAssistant && !streamingReply && !send.isPending
+    ? pickNextStep(lastAssistant.content)
+    : null;
+  const LESSON_STAGES = [
+    { id: "intro", label: "Introduction" },
+    { id: "understand", label: "Understand" },
+    { id: "example", label: "Example" },
+    { id: "practice", label: "Practice" },
+    { id: "summary", label: "Summary" },
+    { id: "revise", label: "Revision" },
+  ] as const;
+  const stageIndex = Math.min(assistantTurns, LESSON_STAGES.length - 1);
+  const elapsedMin = Math.max(1, Math.round((Date.now() - sessionStart) / 60000));
+  // Show a gentle pause card every ~4 assistant turns, once per breakpoint.
+  const pauseAfterIds = useMemo(() => {
+    const ids: string[] = [];
+    let count = 0;
+    for (const m of messages) {
+      if (m.role === "assistant") {
+        count += 1;
+        if (count > 0 && count % 4 === 0) ids.push(m.id);
+      }
+    }
+    return new Set(ids);
+  }, [messages]);
+
   // ⌘K / Ctrl-K → new chat, focus composer.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
