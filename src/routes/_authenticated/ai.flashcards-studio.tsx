@@ -920,6 +920,15 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [preRecall, setPreRecall] = useState<null | "know" | "think" | "dunno">(null);
   const [confidence, setConfidence] = useState<null | 1 | 2 | 3 | 4>(null);
   const [exiting, setExiting] = useState(false);
+  const [streak, setStreak] = useState(0);
+  const [coachMsg, setCoachMsg] = useState<string>("Let's begin — take your time on each card.");
+  const [ratingCoach, setRatingCoach] = useState<string | null>(null);
+  const [streakBadge, setStreakBadge] = useState<string | null>(null);
+  const [sessionLog, setSessionLog] = useState<Array<{ cardId: string; front: string; kind: SrsGrade; subject: string | null; correct: number; confidence: number | null }>>([]);
+  const [summary, setSummary] = useState<null | {
+    reviewed: number; correct: number; incorrect: number; accuracy: number; totalSec: number;
+    strong: string[]; weak: string[]; avgConfidence: number | null;
+  }>(null);
 
   const categoryByCard = useMemo(() => {
     const m = new Map<string, SmartCategory>();
@@ -1011,17 +1020,45 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
 
   async function rate(kind: SrsGrade) {
     if (!card || !user) return;
+
+    // Coach acknowledgement shown briefly while the card slides out.
+    const coachByGrade: Record<SrsGrade, string> = {
+      again: "No worries — we'll revisit this soon. Every attempt trains memory.",
+      hard:  "Almost there. One more review should lock it in.",
+      good:  "Nice work — your memory is strengthening.",
+      easy:  "Excellent! This concept looks mastered.",
+    };
+    setRatingCoach(coachByGrade[kind]);
     setExiting(true);
-    await new Promise((r) => setTimeout(r, 220));
+    await new Promise((r) => setTimeout(r, 260));
     const elapsed = Math.round((Date.now() - startedAt) / 1000);
     const prior: any = reviews.find((r: any) => r.card_id === card.id);
     const srs = reviewSrs(prior, kind);
+    const subjectLabel = (deck as any)?.subject ?? null;
 
     setStats((s) => ({
       correct: s.correct + srs.correct,
       incorrect: s.incorrect + (srs.correct ? 0 : 1),
       time: s.time + elapsed,
     }));
+    setSessionLog((log) => [...log, { cardId: card.id, front: card.front, kind, subject: subjectLabel, correct: srs.correct, confidence }]);
+
+    // Streak + reward badge
+    const newStreak = srs.correct ? streak + 1 : 0;
+    setStreak(newStreak);
+    if (newStreak === 3) setStreakBadge("🔥 3 in a row");
+    else if (newStreak === 7) setStreakBadge("🔥 7 in a row — on fire!");
+    else if (newStreak === 10) setStreakBadge("🏆 10 in a row — legendary");
+    if (newStreak >= 3) setTimeout(() => setStreakBadge(null), 1600);
+
+    // Next coach message for the upcoming card
+    const remaining = order.length - (idx + 1) - 1;
+    if (remaining === 0) setCoachMsg("Last card — finish strong!");
+    else if (newStreak >= 5) setCoachMsg(`🌟 Great! You're on a ${newStreak}-card streak.`);
+    else if (kind === "again") setCoachMsg("🧠 Let's slow down and lock this in.");
+    else if (kind === "easy") setCoachMsg("💪 Confidence is rising — keep the rhythm.");
+    else if (remaining <= 3) setCoachMsg(`🔥 Only ${remaining} card${remaining === 1 ? "" : "s"} left!`);
+    else setCoachMsg("🎯 Steady progress. Trust the process.");
 
     await supabase.from("ai_flashcard_reviews").upsert({
       user_id: user.id, card_id: card.id, deck_id: deckId,
@@ -1051,11 +1088,31 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
       await syncMissionProgress();
     })();
 
+    setRatingCoach(null);
     setFlipped(false);
     if (idx < order.length - 1) next();
     else {
       const totalSec = Math.round((Date.now() - sessionStartedAt) / 1000);
-      toast.success(`Session complete! ${stats.correct + srs.correct}/${order.length} correct · ${Math.floor(totalSec / 60)}m ${totalSec % 60}s`);
+      const log = [...sessionLog, { cardId: card.id, front: card.front, kind, subject: subjectLabel, correct: srs.correct, confidence }];
+      const bySubject = new Map<string, { c: number; t: number }>();
+      for (const e of log) {
+        const key = e.subject ?? "General";
+        const cur = bySubject.get(key) ?? { c: 0, t: 0 };
+        cur.c += e.correct; cur.t += 1;
+        bySubject.set(key, cur);
+      }
+      const ranked = [...bySubject.entries()].map(([k, v]) => ({ k, acc: v.t ? v.c / v.t : 0 }));
+      const strong = ranked.filter((r) => r.acc >= 0.7).map((r) => r.k);
+      const weak = ranked.filter((r) => r.acc < 0.5).map((r) => r.k);
+      const confVals = log.map((e) => e.confidence).filter((v): v is number => typeof v === "number");
+      const avgConfidence = confVals.length ? confVals.reduce((a, b) => a + b, 0) / confVals.length : null;
+      const correct = stats.correct + srs.correct;
+      const incorrect = stats.incorrect + (srs.correct ? 0 : 1);
+      setSummary({
+        reviewed: log.length, correct, incorrect,
+        accuracy: log.length ? Math.round((correct / log.length) * 100) : 0,
+        totalSec, strong, weak, avgConfidence,
+      });
     }
   }
 
@@ -1178,20 +1235,78 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         </div>
 
 
-        {/* progress */}
-        <div className="mb-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1.5">
-            <span>{idx + 1} / {order.length}</span>
-            <span className="flex items-center gap-3">
-              <span className="text-success">✓ {stats.correct}</span>
-              <span className="text-destructive">✗ {stats.incorrect}</span>
-              <span className="text-brand font-bold uppercase tracking-wider">{card.card_type}</span>
+        {/* Raman Coach Bar */}
+        <div className="mb-3 rounded-2xl border border-border bg-gradient-to-br from-brand-soft/60 to-transparent px-4 py-2.5 flex items-center gap-3 motion-safe:animate-fade-in" aria-live="polite">
+          <div className="size-8 rounded-full bg-brand text-white grid place-items-center shrink-0 text-xs font-black">R</div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-brand">Raman Coach</div>
+            <div className="text-sm font-medium truncate">{ratingCoach ?? coachMsg}</div>
+          </div>
+          {streak >= 2 && (
+            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-warning/15 text-warning text-[11px] font-bold">
+              🔥 {streak}
             </span>
-          </div>
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
-          </div>
+          )}
         </div>
+
+        {/* progress */}
+        {(() => {
+          const reviewedNow = stats.correct + stats.incorrect;
+          const avgSec = reviewedNow > 0 ? stats.time / reviewedNow : 15;
+          const remainingCards = Math.max(0, order.length - (idx + 1));
+          const etaSec = Math.round(avgSec * (remainingCards + (flipped ? 0 : 1)));
+          const etaLabel = etaSec < 60 ? `${etaSec}s left` : `~${Math.max(1, Math.round(etaSec / 60))} min left`;
+          const category = categoryByCard.get(card.id);
+          const meta = category ? CATEGORY_META[category] : null;
+          const difficulty: { label: string; cls: string } =
+            category === "mastered"  ? { label: "🟢 Easy",              cls: "bg-success/15 text-success" }
+          : category === "high_risk" ? { label: "🟠 Challenging",        cls: "bg-warning/15 text-warning" }
+          : category === "critical"  ? { label: "🔴 High Risk",          cls: "bg-destructive/15 text-destructive" }
+          : category === "due"       ? { label: "⚡ Frequently reviewed", cls: "bg-brand-soft text-brand" }
+          : category === "new"       ? { label: "✨ New card",            cls: "bg-muted text-muted-foreground" }
+                                     : { label: "🟡 Moderate",            cls: "bg-muted text-muted-foreground" };
+          const subject = (deck as any)?.subject as string | null | undefined;
+          const goalText = (card.front ?? "").trim().replace(/\s+/g, " ").slice(0, 90);
+          return (
+            <div className="mb-4 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-semibold">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {subject && <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand">{subject}</span>}
+                  <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground uppercase tracking-wider text-[10px]">{card.card_type}</span>
+                  {meta && !flipped && (
+                    <span className={`px-2 py-0.5 rounded-full ${difficulty.cls}`}>{difficulty.label}</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <span className="text-success">✓ {stats.correct}</span>
+                  <span className="text-destructive">✗ {stats.incorrect}</span>
+                  <span>·</span>
+                  <span>{etaLabel}</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Card {idx + 1} of {order.length}</span>
+                <span className="tabular-nums">{progress}% complete</span>
+              </div>
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-brand to-brand/70 transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+              </div>
+              {!flipped && goalText && (
+                <div className="text-[11px] text-muted-foreground italic pl-0.5">
+                  <span className="font-bold not-italic text-foreground/70">Today's goal:</span> Recall — {goalText}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* Streak reward */}
+        {streakBadge && (
+          <div className="mb-3 rounded-2xl border border-warning/30 bg-warning/10 text-warning px-4 py-2 text-sm font-bold text-center motion-safe:animate-scale-in">
+            {streakBadge}
+          </div>
+        )}
+
 
         {/* card */}
         <div
@@ -1339,8 +1454,47 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
           </div>
         </div>
       </div>
+
+      {summary && (
+        <div className="fixed inset-0 z-[70] bg-background/80 backdrop-blur-sm grid place-items-center p-4 motion-safe:animate-fade-in" role="dialog" aria-modal="true" aria-label="Session summary">
+          <div className="w-full max-w-lg rounded-3xl border border-border bg-card shadow-2xl p-6 sm:p-8 motion-safe:animate-scale-in">
+            <div className="text-center mb-5">
+              <div className="mx-auto size-12 rounded-2xl bg-brand text-white grid place-items-center font-black text-lg mb-2">R</div>
+              <h3 className="font-heading text-2xl font-bold">Session complete</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                {summary.accuracy >= 80 ? "Superb focus today — memory is compounding." :
+                 summary.accuracy >= 60 ? "Solid session. A short review will lock the tricky ones in." :
+                 "Great effort. Tomorrow's review will make these stick."}
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <div className="rounded-xl bg-muted p-3 text-center"><div className="text-xl font-bold">{summary.reviewed}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">Reviewed</div></div>
+              <div className="rounded-xl bg-success/15 text-success p-3 text-center"><div className="text-xl font-bold">{summary.accuracy}%</div><div className="text-[10px] uppercase tracking-wider">Accuracy</div></div>
+              <div className="rounded-xl bg-brand-soft text-brand p-3 text-center"><div className="text-xl font-bold">{Math.floor(summary.totalSec / 60)}m {summary.totalSec % 60}s</div><div className="text-[10px] uppercase tracking-wider">Time</div></div>
+            </div>
+            {summary.avgConfidence !== null && (
+              <div className="text-xs text-muted-foreground mb-3 text-center">📈 Average confidence: <b className="text-foreground">{summary.avgConfidence.toFixed(1)} / 4</b></div>
+            )}
+            {summary.strong.length > 0 && (
+              <div className="text-sm mb-1.5"><span className="font-bold text-success">Strong:</span> {summary.strong.join(", ")}</div>
+            )}
+            {summary.weak.length > 0 && (
+              <div className="text-sm mb-3"><span className="font-bold text-warning">Needs review:</span> {summary.weak.join(", ")}</div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => { setSummary(null); setIdx(0); setStats({ correct: 0, incorrect: 0, time: 0 }); setSessionLog([]); setStreak(0); setCoachMsg("Fresh round — let's go again."); }}
+                className="py-2.5 rounded-xl bg-brand text-white text-sm font-bold hover:opacity-90">🔄 Review again</button>
+              <button onClick={() => { setSummary(null); setDueOnly(true); setIdx(0); setStats({ correct: 0, incorrect: 0, time: 0 }); setSessionLog([]); }}
+                className="py-2.5 rounded-xl bg-warning/15 text-warning text-sm font-bold hover:bg-warning/25">🎯 Weak cards</button>
+              <button onClick={onExit} className="py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">📚 Study Hub</button>
+              <button onClick={() => { setSummary(null); onExit(); }} className="py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">Done</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
+
 
   return fullscreen ? body : <AppShell>{body}</AppShell>;
 }
