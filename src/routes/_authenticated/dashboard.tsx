@@ -244,8 +244,8 @@ function Dashboard() {
         {/* 3. Continue Learning — resume where you stopped */}
         <ContinueLearningCard />
 
-        {/* 4. Raman recommends — one high-signal pick with a reason (secondary CTA) */}
-        {topReco && (
+        {/* 4. Raman recommends — surfaced only when the mission isn't the dominant next action */}
+        {topReco && (missionTasks.length === 0 || missionProgress === 100) && (
           <Section title="Raman recommends">
             <ListRow
               to={topReco.to}
