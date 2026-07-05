@@ -1,24 +1,29 @@
 // Shared markdown renderer for Anusandhan.
-// Renders GitHub-flavored markdown, KaTeX math (inline `$…$` and block `$$…$$`),
-// syntax-highlighted code, and safely-sanitized inline SVG diagrams (either
-// fenced ```svg blocks or raw <svg>…</svg> in the response).
+// Renders GitHub-flavored markdown, KaTeX math, syntax-highlighted code, and
+// safely-sanitized inline SVG diagrams. During streaming, incomplete SVG
+// blocks are hidden behind a "Drawing diagram…" skeleton so students never
+// see raw XML or markdown fences.
+import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeHighlight from "rehype-highlight";
 import DOMPurify from "dompurify";
+import { SvgDiagram, SvgDrawingSkeleton } from "./svg-diagram";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
 
-// Extract svg blocks (fenced ```svg ... ``` OR raw <svg>...</svg>) from text
-// and return an ordered list of segments. Each segment is either a markdown
-// string or a raw svg string ready to sanitize + render.
-type Segment = { kind: "md"; text: string } | { kind: "svg"; svg: string };
+type Segment =
+  | { kind: "md"; text: string }
+  | { kind: "svg"; svg: string }
+  | { kind: "svg-pending" };
 
-function splitSvgSegments(text: string): Segment[] {
+// Split the text into markdown / completed-svg / pending-svg segments.
+// A "pending" segment appears when the text contains an opening ```svg fence
+// or <svg ...> tag without its matching closer — during streaming.
+function splitSegments(text: string): Segment[] {
   const segments: Segment[] = [];
-  // Match either ```svg ... ``` fenced block or a top-level <svg ...>...</svg>.
   const regex = /```svg\s*\n?([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)/gi;
   let lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -30,20 +35,32 @@ function splitSvgSegments(text: string): Segment[] {
     if (svg) segments.push({ kind: "svg", svg });
     lastIndex = m.index + m[0].length;
   }
-  if (lastIndex < text.length) {
-    segments.push({ kind: "md", text: text.slice(lastIndex) });
+
+  const remainder = text.slice(lastIndex);
+  // Look for an incomplete svg / fence in the remainder.
+  const fenceOpen = /```svg\b/i.exec(remainder);
+  const svgOpen = /<svg\b/i.exec(remainder);
+  let cutAt = -1;
+  if (fenceOpen && svgOpen) cutAt = Math.min(fenceOpen.index, svgOpen.index);
+  else if (fenceOpen) cutAt = fenceOpen.index;
+  else if (svgOpen) cutAt = svgOpen.index;
+
+  if (cutAt >= 0) {
+    if (cutAt > 0) segments.push({ kind: "md", text: remainder.slice(0, cutAt) });
+    segments.push({ kind: "svg-pending" });
+  } else if (remainder) {
+    segments.push({ kind: "md", text: remainder });
   }
+
   if (segments.length === 0) segments.push({ kind: "md", text });
   return segments;
 }
 
 function sanitizeSvg(raw: string): string {
-  // Ensure we always feed DOMPurify a proper <svg> root.
   const trimmed = raw.trim();
   const wrapped = /^<svg\b/i.test(trimmed) ? trimmed : `<svg xmlns="http://www.w3.org/2000/svg">${trimmed}</svg>`;
   return DOMPurify.sanitize(wrapped, {
     USE_PROFILES: { svg: true, svgFilters: true },
-    // Strip any <script> or event handlers even if the profile allowed them.
     FORBID_TAGS: ["script", "foreignObject"],
     FORBID_ATTR: ["onload", "onclick", "onerror", "onmouseover", "onmouseenter"],
   });
@@ -51,12 +68,8 @@ function sanitizeSvg(raw: string): string {
 
 function normalizeMarkdown(text: string): string {
   return text
-    // Gemini and many textbooks commonly emit LaTeX with \(...\) / \[...\].
-    // remark-math only parses dollar delimiters, so normalize before rendering.
     .replace(/\\\[([\s\S]*?)\\\]/g, (_, eq) => `$$\n${eq.trim()}\n$$`)
     .replace(/\\\(([\s\S]*?)\\\)/g, (_, eq) => `$${eq.trim()}$`)
-    // Preserve literal currency ($5) — escape any $ followed by a digit and
-    // not part of a math expression so remark-math skips it.
     .replace(/(^|[\s(])\$(\d)/g, (_, pre, d) => `${pre}\\$${d}`);
 }
 
@@ -67,7 +80,7 @@ export function MarkdownView({
   text: string;
   className?: string;
 }) {
-  const segments = splitSvgSegments(text);
+  const segments = useMemo(() => splitSegments(text), [text]);
 
   return (
     <div
@@ -83,15 +96,10 @@ export function MarkdownView({
         (className ?? "")
       }
     >
-      {segments.map((seg, i) =>
-        seg.kind === "svg" ? (
-          <figure
-            key={i}
-            className="not-prose my-3 flex justify-center overflow-x-auto rounded-xl border border-border bg-background p-3 [&_svg]:h-auto [&_svg]:max-w-full"
-            // Sanitized above — safe to inject as SVG element tree.
-            dangerouslySetInnerHTML={{ __html: sanitizeSvg(seg.svg) }}
-          />
-        ) : (
+      {segments.map((seg, i) => {
+        if (seg.kind === "svg-pending") return <SvgDrawingSkeleton key={i} />;
+        if (seg.kind === "svg") return <SvgDiagram key={i} svg={sanitizeSvg(seg.svg)} />;
+        return (
           <ReactMarkdown
             key={i}
             remarkPlugins={[remarkGfm, remarkMath]}
@@ -99,8 +107,8 @@ export function MarkdownView({
           >
             {normalizeMarkdown(seg.text)}
           </ReactMarkdown>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }
