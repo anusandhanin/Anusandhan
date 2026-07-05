@@ -20,14 +20,23 @@ import { SourceBadge } from "@/components/ai/flashcards/source-badge";
 import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
 import { MarkdownView } from "@/components/ai/markdown-view";
 
-// Adaptive font-size for flashcard content: long answers shrink and left-align
-// so text stays inside the card without breaking the layout.
-function cardTypography(text: string): { size: string; align: string } {
-  const len = (text ?? "").length;
-  if (len > 400) return { size: "text-base sm:text-lg", align: "text-left" };
-  if (len > 200) return { size: "text-lg sm:text-xl", align: "text-left" };
-  if (len > 100) return { size: "text-xl sm:text-2xl", align: "text-center" };
-  return { size: "text-2xl sm:text-3xl", align: "text-center" };
+// Adaptive typography for flashcards. Questions are the hero of the card and
+// use a much larger scale than answers. Both sides shrink gracefully for long
+// content and vertically center short content for a premium feel.
+function questionTypography(text: string): { size: string; align: string; justify: string; leading: string } {
+  const len = (text ?? "").trim().length;
+  if (len > 300) return { size: "text-xl sm:text-2xl lg:text-3xl",  align: "text-left",   justify: "items-start justify-center",  leading: "leading-snug" };
+  if (len > 160) return { size: "text-2xl sm:text-3xl lg:text-4xl", align: "text-left",   justify: "items-center justify-center", leading: "leading-snug" };
+  if (len > 80)  return { size: "text-3xl sm:text-4xl lg:text-5xl", align: "text-center", justify: "items-center justify-center", leading: "leading-tight" };
+  return           { size: "text-4xl sm:text-5xl lg:text-6xl", align: "text-center", justify: "items-center justify-center", leading: "leading-tight" };
+}
+
+function answerTypography(text: string): { size: string; align: string; justify: string; leading: string } {
+  const len = (text ?? "").trim().length;
+  if (len > 500) return { size: "text-base sm:text-lg lg:text-xl",  align: "text-left",   justify: "items-start justify-start",   leading: "leading-relaxed" };
+  if (len > 250) return { size: "text-lg sm:text-xl lg:text-2xl",   align: "text-left",   justify: "items-start justify-start",   leading: "leading-relaxed" };
+  if (len > 100) return { size: "text-xl sm:text-2xl lg:text-3xl",  align: "text-left",   justify: "items-center justify-center", leading: "leading-relaxed" };
+  return           { size: "text-2xl sm:text-3xl lg:text-4xl", align: "text-center", justify: "items-center justify-center", leading: "leading-snug" };
 }
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
