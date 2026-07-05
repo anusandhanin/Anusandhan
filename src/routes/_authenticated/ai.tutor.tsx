@@ -28,6 +28,11 @@ import {
   Languages,
   ChevronsDown,
   ChevronsUp,
+  Focus,
+  Timer,
+  BookOpen,
+  ArrowRight,
+  Coffee,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -286,6 +291,9 @@ function AITutor() {
   const [level, setLevel] = useState<LevelId>("auto");
   const [mode, setMode] = useState<ModeId | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [readingPct, setReadingPct] = useState(0);
+  const [sessionStart] = useState(() => Date.now());
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -377,6 +385,30 @@ function AITutor() {
   useEffect(() => {
     textareaRef.current?.focus();
   }, [activeId]);
+
+  // Reading-progress: bind to the transcript scroll container.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const max = el.scrollHeight - el.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 0;
+      setReadingPct(pct);
+    };
+    onScroll();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [messages.length]);
+
+  // Escape exits focus mode.
+  useEffect(() => {
+    if (!focusMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFocusMode(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusMode]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches) {
@@ -648,6 +680,45 @@ function AITutor() {
     return { today, week, older };
   }, [sessions]);
 
+  // ── Classroom-flow derivations (presentational only) ─────────────────
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === activeId) ?? null,
+    [sessions, activeId],
+  );
+  const assistantTurns = useMemo(
+    () => messages.filter((m) => m.role === "assistant").length,
+    [messages],
+  );
+  const lastAssistant = useMemo(
+    () => [...messages].reverse().find((m) => m.role === "assistant") ?? null,
+    [messages],
+  );
+  const stickyNext = lastAssistant && !streamingReply && !send.isPending
+    ? pickNextStep(lastAssistant.content)
+    : null;
+  const LESSON_STAGES = [
+    { id: "intro", label: "Introduction" },
+    { id: "understand", label: "Understand" },
+    { id: "example", label: "Example" },
+    { id: "practice", label: "Practice" },
+    { id: "summary", label: "Summary" },
+    { id: "revise", label: "Revision" },
+  ] as const;
+  const stageIndex = Math.min(assistantTurns, LESSON_STAGES.length - 1);
+  const elapsedMin = Math.max(1, Math.round((Date.now() - sessionStart) / 60000));
+  // Show a gentle pause card every ~4 assistant turns, once per breakpoint.
+  const pauseAfterIds = useMemo(() => {
+    const ids: string[] = [];
+    let count = 0;
+    for (const m of messages) {
+      if (m.role === "assistant") {
+        count += 1;
+        if (count > 0 && count % 4 === 0) ids.push(m.id);
+      }
+    }
+    return new Set(ids);
+  }, [messages]);
+
   // ⌘K / Ctrl-K → new chat, focus composer.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -793,38 +864,113 @@ function AITutor() {
           )}
 
           <header className="px-4 sm:px-6 py-3 border-b border-border flex items-center gap-3">
-            <button
-              onClick={() => setSidebarOpen((s) => !s)}
-              className="size-9 rounded-lg hover:bg-muted grid place-items-center"
-              aria-label="Toggle sidebar"
-            >
-              {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
-            </button>
+            {!focusMode && (
+              <button
+                onClick={() => setSidebarOpen((s) => !s)}
+                className="size-9 rounded-lg hover:bg-muted grid place-items-center"
+                aria-label="Toggle sidebar"
+              >
+                {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
+              </button>
+            )}
             <div className="size-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 grid place-items-center text-white">
               <GraduationCap className="size-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-heading font-bold text-sm sm:text-base">Raman · AI Tutor</h1>
-              <p className="text-[11px] text-muted-foreground truncate">
-                Patient, step-by-step explanations for any subject
-              </p>
+              <div className="flex items-center gap-2">
+                <h1 className="font-heading font-bold text-sm sm:text-base truncate">
+                  {activeSession?.title && activeSession.title !== "New chat"
+                    ? activeSession.title
+                    : "Raman · AI Tutor"}
+                </h1>
+                {messages.length > 0 && (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-brand-soft text-brand">
+                    <BookOpen className="size-3" /> Lesson {Math.min(stageIndex + 1, LESSON_STAGES.length)} of {LESSON_STAGES.length}
+                  </span>
+                )}
+              </div>
+              {messages.length > 0 ? (
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Timer className="size-3" /> {elapsedMin} min in session
+                  </span>
+                  <span className="hidden sm:inline">·</span>
+                  <span className="hidden sm:inline truncate">
+                    Stage: {LESSON_STAGES[stageIndex].label}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-[11px] text-muted-foreground truncate">
+                  Patient, step-by-step explanations for any subject
+                </p>
+              )}
             </div>
 
-            {/* Adaptive level pill */}
-            <label className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-muted border border-border cursor-pointer hover:border-brand transition">
-              <GraduationCap className="size-3.5 text-brand" />
-              <select
-                value={level}
-                onChange={(e) => setLevel(e.target.value as LevelId)}
-                className="bg-transparent focus:outline-none pr-1 cursor-pointer"
-                aria-label="Learning level"
-              >
-                {LEVELS.map((l) => (
-                  <option key={l.id} value={l.id}>{l.label}</option>
-                ))}
-              </select>
-            </label>
+            {!focusMode && (
+              <label className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-muted border border-border cursor-pointer hover:border-brand transition">
+                <GraduationCap className="size-3.5 text-brand" />
+                <select
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value as LevelId)}
+                  className="bg-transparent focus:outline-none pr-1 cursor-pointer"
+                  aria-label="Learning level"
+                >
+                  {LEVELS.map((l) => (
+                    <option key={l.id} value={l.id}>{l.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setFocusMode((v) => !v);
+                if (!focusMode) setSidebarOpen(false);
+              }}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-full border transition ${focusMode ? "bg-brand text-brand-foreground border-brand" : "bg-muted border-border hover:border-brand"}`}
+              title={focusMode ? "Exit focus mode (Esc)" : "Enter focus mode"}
+            >
+              {focusMode ? <X className="size-3.5" /> : <Focus className="size-3.5" />}
+              {focusMode ? "Exit Focus" : "Focus"}
+            </button>
           </header>
+
+          {/* Lesson timeline + reading progress */}
+          {messages.length > 0 && (
+            <div className="px-4 sm:px-6 pt-2 pb-1 border-b border-border/60 space-y-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                {LESSON_STAGES.map((s, i) => {
+                  const done = i < stageIndex;
+                  const current = i === stageIndex;
+                  return (
+                    <div key={s.id} className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`size-2 rounded-full ${current ? "bg-brand ring-2 ring-brand/25" : done ? "bg-brand/60" : "bg-muted-foreground/25"}`}
+                      />
+                      <span className={`text-[10px] ${current ? "font-semibold text-brand" : done ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
+                        {s.label}
+                      </span>
+                      {i < LESSON_STAGES.length - 1 && (
+                        <span className="w-4 h-px bg-border" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">
+                  {readingPct >= 98 ? "✓ Read" : "Reading"}
+                </span>
+                <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-blue-500 to-violet-600 transition-[width] duration-200"
+                    style={{ width: `${readingPct}%` }}
+                  />
+                </div>
+                <span className="text-[10px] text-muted-foreground tabular-nums w-8 text-right">{readingPct}%</span>
+              </div>
+            </div>
+          )}
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto">
             {!messages.length ? (
@@ -864,18 +1010,25 @@ function AITutor() {
             ) : (
               <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
                 {messages.map((m) => (
-                  <MessageRow
-                    key={m.id}
-                    m={m}
-                    copied={copiedId === m.id}
-                    onCopy={() => copyMsg(m)}
-                    onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
-                    onQuickReply={(prompt) => submit({ prompt })}
-                    onSaveToNotebook={() => saveToNotebook.mutate(m)}
-                    onContextAction={(action) => runContextAction(action, m)}
-                    savingToNotebook={saveToNotebook.isPending}
-                    actionDisabled={send.isPending || regenerate.isPending}
-                  />
+                  <div key={m.id}>
+                    <MessageRow
+                      m={m}
+                      copied={copiedId === m.id}
+                      onCopy={() => copyMsg(m)}
+                      onRegenerate={(modeOverride) => regenerate.mutate({ msg: m, modeOverride })}
+                      onQuickReply={(prompt) => submit({ prompt })}
+                      onSaveToNotebook={() => saveToNotebook.mutate(m)}
+                      onContextAction={(action) => runContextAction(action, m)}
+                      savingToNotebook={saveToNotebook.isPending}
+                      actionDisabled={send.isPending || regenerate.isPending}
+                    />
+                    {pauseAfterIds.has(m.id) && m.id !== lastAssistant?.id && (
+                      <PauseCard
+                        onContinue={() => submit({ prompt: "Continue teaching from your previous answer. Add the next logical concept naturally." })}
+                        onPractice={() => runContextAction("quiz", m)}
+                      />
+                    )}
+                  </div>
                 ))}
                 {streamingReply?.content ? (
                   <MessageRow
@@ -895,6 +1048,43 @@ function AITutor() {
               </div>
             )}
           </div>
+
+          {/* Sticky Continue bar — always tells the student the single next step. */}
+          {stickyNext && lastAssistant && (
+            <div className="border-t border-border bg-card/95 backdrop-blur px-4 sm:px-6 py-2">
+              <div className="max-w-3xl mx-auto flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">
+                  <ArrowRight className="size-3 text-brand" /> Next
+                </div>
+                <button
+                  type="button"
+                  onClick={() => runContextAction(stickyNext.dominant, lastAssistant)}
+                  disabled={send.isPending || regenerate.isPending}
+                  className="flex-1 inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-50"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <span aria-hidden>{NEXT_STEP_ICONS[stickyNext.dominant]}</span>
+                    <span className="truncate">
+                      {CONTEXT_ACTIONS.find((x) => x.id === stickyNext.dominant)!.label}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-4 shrink-0" />
+                </button>
+                {stickyNext.alternatives.slice(0, 2).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => runContextAction(id, lastAssistant)}
+                    disabled={send.isPending || regenerate.isPending}
+                    className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium px-2.5 py-2 rounded-xl border border-border hover:border-brand hover:text-brand transition disabled:opacity-50 shrink-0"
+                  >
+                    <span aria-hidden>{NEXT_STEP_ICONS[id]}</span>
+                    {CONTEXT_ACTIONS.find((x) => x.id === id)!.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4">
@@ -1299,6 +1489,36 @@ function TypingIndicator() {
           <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
           <span className="size-2 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
         </div>
+      </div>
+    </div>
+  );
+}
+
+function PauseCard({ onContinue, onPractice }: { onContinue: () => void; onPractice: () => void }) {
+  return (
+    <div className="my-4 rounded-2xl border border-dashed border-brand/30 bg-brand-soft/40 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className="size-9 rounded-xl bg-brand/15 text-brand grid place-items-center shrink-0">
+        <Coffee className="size-4" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-semibold">You've learned enough to practice.</div>
+        <div className="text-[12px] text-muted-foreground">Take a short break — or lock it in with a quick practice round.</div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onPractice}
+          className="text-[12px] font-semibold px-3 py-1.5 rounded-lg border border-border hover:border-brand hover:text-brand transition"
+        >
+          Practice first
+        </button>
+        <button
+          type="button"
+          onClick={onContinue}
+          className="text-[12px] font-semibold px-3 py-1.5 rounded-lg bg-brand text-brand-foreground hover:opacity-90 transition"
+        >
+          Continue
+        </button>
       </div>
     </div>
   );
