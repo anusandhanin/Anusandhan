@@ -179,6 +179,8 @@ function PdfTeacher() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const readerWrapRef = useRef<HTMLDivElement>(null);
   const [pageWidth, setPageWidth] = useState<number>(720);
+  useEffect(() => { setRamanBusy(sending); }, [sending]);
+
 
   useEffect(() => {
     if (!readerWrapRef.current) return;
