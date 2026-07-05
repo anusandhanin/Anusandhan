@@ -726,6 +726,18 @@ function NovaTutor() {
     send.mutate({ content: content || "(attached files)", attachments: pendingFiles });
   };
 
+  // Chip pipeline — chips anywhere in the app arrive as raman:action events.
+  useEffect(() => {
+    return onRamanAction(({ prompt }) => {
+      if (send.isPending) return;
+      try { send.mutate({ content: prompt, attachments: [] }); }
+      catch { toast.error("Couldn't run that action."); setRamanBusy(false); }
+    });
+  }, [send]);
+
+  useEffect(() => { setRamanBusy(send.isPending); }, [send.isPending]);
+
+
   const togglePin = (id: string) =>
     setMeta((m) => ({
       ...m,
