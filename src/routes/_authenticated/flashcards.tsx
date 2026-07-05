@@ -43,11 +43,17 @@ function Flashcards() {
             tabIndex={0}
             aria-label={flipped ? "Show question" : "Show answer"}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFlipped((f) => !f); } }}
-            className="aspect-[3/2] bg-card border border-border rounded-3xl p-8 grid place-items-center text-center cursor-pointer shadow-soft hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150 select-none motion-reduce:transition-none"
+            className="relative aspect-[3/2] bg-card border border-border rounded-3xl p-8 sm:p-12 grid place-items-center text-center cursor-pointer shadow-xl hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-200 select-none motion-reduce:transition-none"
           >
-            <div>
-              <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground mb-3">{flipped ? "Answer" : "Question"}</div>
-              <div className="font-heading text-2xl font-bold leading-snug">{flipped ? card.back : card.front}</div>
+            <span aria-hidden className="absolute top-4 left-4 text-[9px] uppercase tracking-[0.18em] font-semibold px-2 py-0.5 rounded-full bg-brand-soft text-brand">
+              {flipped ? "A" : "Q"}
+            </span>
+            <div className="w-full max-w-full break-words">
+              <div className={`font-heading font-bold leading-tight tracking-tight ${
+                flipped
+                  ? ((card.back?.length ?? 0) > 200 ? "text-lg sm:text-xl lg:text-2xl leading-relaxed text-left" : "text-xl sm:text-2xl lg:text-3xl leading-snug")
+                  : ((card.front?.length ?? 0) > 120 ? "text-2xl sm:text-3xl lg:text-4xl" : "text-3xl sm:text-4xl lg:text-5xl")
+              }`}>{flipped ? card.back : card.front}</div>
             </div>
           </div>
           <div className="flex items-center justify-between mt-6">
