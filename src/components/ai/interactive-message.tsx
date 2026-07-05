@@ -864,6 +864,37 @@ const SUBJECT_CHIPS: Record<Subject, Chip[]> = {
   general: [],
 };
 
+const STYLE_CHIP: Record<LearnerStyle, Chip | null> = {
+  visual:   { label: "Draw it",     prompt: "Explain this with a diagram or visual first.",                    icon: <Palette className="size-3.5" /> },
+  formula:  { label: "Formula view",prompt: "Give me the key formula, then derive it step-by-step.",            icon: <Sparkles className="size-3.5" /> },
+  exam:     { label: "PYQ",         prompt: "Give me one previous-year exam question on this with a shortcut.", icon: <GraduationCap className="size-3.5" /> },
+  concept:  { label: "Why?",        prompt: "Explain the deeper reason this concept works, in 3 short lines.",  icon: <Brain className="size-3.5" /> },
+  language: { label: "Simpler",     prompt: "Explain this in the simplest English possible.",                   icon: <BookOpen className="size-3.5" /> },
+  balanced: null,
+};
+
+const EXAM_CHIP: Record<string, Chip> = {
+  jee:  { label: "JEE-style",  prompt: "Ask me one JEE-style question on this with a difficulty badge.",            icon: <GraduationCap className="size-3.5" /> },
+  neet: { label: "NEET-style", prompt: "Ask me one NCERT-based NEET-style question on this.",                       icon: <GraduationCap className="size-3.5" /> },
+  upsc: { label: "UPSC angle", prompt: "Give me the concept + application angle for this in UPSC style.",           icon: <GraduationCap className="size-3.5" /> },
+  gate: { label: "GATE focus", prompt: "Emphasise the key formulas and a numerical for GATE on this topic.",        icon: <GraduationCap className="size-3.5" /> },
+  ssc:  { label: "SSC shortcut", prompt: "Give me the fastest SSC-style shortcut for this.",                        icon: <GraduationCap className="size-3.5" /> },
+  cat:  { label: "CAT strategy", prompt: "Show me a time-saving strategy for a CAT-style version of this.",         icon: <GraduationCap className="size-3.5" /> },
+};
+
+function reorderBySubjectStyle(chips: Chip[], style: LearnerStyle): Chip[] {
+  const preferred: Record<LearnerStyle, RegExp> = {
+    visual:   /diagram|visual|map/i,
+    formula:  /formula|derive|variable|complexity/i,
+    exam:     /pyq|neet|jee|shortcut|practice/i,
+    concept:  /why|causes|effects|mechanism/i,
+    language: /example|sentence|translate|simpler/i,
+    balanced: /$^/,
+  };
+  const re = preferred[style];
+  return chips.slice().sort((a, b) => Number(re.test(b.label)) - Number(re.test(a.label)));
+}
+
 function nextStepChip(anyCorrect: boolean, anyWrong: boolean, quick: boolean): Chip {
   if (anyWrong) return { label: "Simpler example",  prompt: "Give me a simpler prerequisite example, then re-ask a similar question.", icon: <ArrowDownRight className="size-3.5" /> };
   if (anyCorrect && quick) return { label: "Challenge me", prompt: "Ask me a harder question on this concept.", icon: <ArrowUpRight className="size-3.5" /> };
@@ -871,8 +902,47 @@ function nextStepChip(anyCorrect: boolean, anyWrong: boolean, quick: boolean): C
   return { label: "Continue", prompt: "Continue the lesson.", icon: <ArrowUpRight className="size-3.5" /> };
 }
 
+const WRAPUP_CHIP: Chip = {
+  label: "Wrap up",
+  prompt: "Wrap up this session with one clear recommendation for me — choose only one of: Continue, Practice, Revise, Flashcards, Mock Test, or Notes — and explain in one line why.",
+  icon: <Flag className="size-3.5" />,
+};
+
+const LEARNING_PATH: { key: string; label: string; prompt: string }[] = [
+  { key: "concept",   label: "Concept",   prompt: "Explain the core concept in 3–4 short lines." },
+  { key: "example",   label: "Example",   prompt: "Show me one worked example step-by-step." },
+  { key: "practice",  label: "Practice",  prompt: "Give me one practice question at my level." },
+  { key: "challenge", label: "Challenge", prompt: "Give me one harder challenge question on this." },
+  { key: "mastered",  label: "Mastered",  prompt: "Quick 3-question mastery check on this topic." },
+];
+
+function LearningPathStrip({ onAction }: { onAction: (p: string) => void }) {
+  return (
+    <div className="mt-2 rounded-2xl border border-border bg-background/60 p-2.5">
+      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <RouteIcon className="size-3.5" /> Learning path
+      </div>
+      <ol className="flex items-center gap-1 overflow-x-auto">
+        {LEARNING_PATH.map((s, i) => (
+          <li key={s.key} className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => onAction(s.prompt)}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground/80 hover:bg-sky-500/10 hover:text-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="tabular-nums text-muted-foreground">{i + 1}</span>
+              {s.label}
+            </button>
+            {i < LEARNING_PATH.length - 1 && <span className="text-muted-foreground">›</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function ActionChips({
-  onAction, hasQuestions, answered, anyCorrect, anyWrong, quick, subject,
+  onAction, hasQuestions, answered, anyCorrect, anyWrong, quick, subject, style, exam, sessionAnswered,
 }: {
   onAction: (p: string) => void;
   hasQuestions: boolean;
@@ -881,24 +951,48 @@ function ActionChips({
   anyWrong: boolean;
   quick: boolean;
   subject: Subject;
+  style: LearnerStyle;
+  exam: string | null;
+  sessionAnswered: number;
 }) {
-  // After grading a question, show one adaptive next-step + a couple of subject helpers.
+  const examKey = (exam || "").toLowerCase();
+  const examChip = EXAM_CHIP[examKey];
+  const styleChip = STYLE_CHIP[style];
+  const subjectChips = reorderBySubjectStyle(SUBJECT_CHIPS[subject], style);
+
   const chips: Chip[] = hasQuestions && answered
-    ? [nextStepChip(anyCorrect, anyWrong, quick), ...SUBJECT_CHIPS[subject].slice(0, 2)]
-    : [...CORE_LESSON, ...SUBJECT_CHIPS[subject]];
+    ? [
+        nextStepChip(anyCorrect, anyWrong, quick),
+        ...(examChip ? [examChip] : []),
+        ...subjectChips.slice(0, 2),
+      ]
+    : [
+        ...(styleChip ? [styleChip] : []),
+        ...CORE_LESSON,
+        ...(examChip ? [examChip] : []),
+        ...subjectChips,
+        ...(sessionAnswered >= 2 ? [WRAPUP_CHIP] : []),
+      ];
+
   return (
-    <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
-      {chips.map((c) => (
-        <button
-          key={c.label}
-          type="button"
-          onClick={() => onAction(c.prompt)}
-          className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {c.icon}
-          {c.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
+        {chips.map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            onClick={() => onAction(c.prompt)}
+            className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {c.icon}
+            {c.label}
+          </button>
+        ))}
+      </div>
+      {!hasQuestions && <LearningPathStrip onAction={onAction} />}
+    </>
+  );
+}
+
   );
 }
