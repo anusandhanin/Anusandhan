@@ -512,29 +512,55 @@ function IconButton({ onClick, label, children }: { onClick: () => void; label: 
   );
 }
 
-function ToolbarButton({ icon: Icon, label, onClick }: { icon: React.ComponentType<{ className?: string }>; label: string; onClick: () => void }) {
+function ToolbarButton({ icon: Icon, label, onClick, prompt, onAction, onBefore }: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  onClick?: () => void;
+  prompt?: string;
+  onAction?: (p: string) => void;
+  onBefore?: () => void;
+}) {
+  const { busy, lastPrompt } = useRamanBus();
+  const active = !!prompt && busy && lastPrompt === prompt;
+  const disabled = !!prompt && busy && !active;
+  const handle = () => {
+    if (disabled) return;
+    onBefore?.();
+    if (prompt) dispatchAction(prompt, onAction, label);
+    else onClick?.();
+  };
   return (
     <button
-      type="button" onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors motion-reduce:transition-none"
+      type="button" onClick={handle} disabled={disabled} aria-pressed={active} aria-label={label}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed ${active ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-foreground hover:bg-muted"}`}
     >
-      <Icon className="size-3.5 text-muted-foreground" />
+      <Icon className={`size-3.5 ${active ? "text-primary animate-pulse" : "text-muted-foreground"}`} />
       <span>{label}</span>
     </button>
   );
 }
 
-function Chip({ icon: Icon, label, prompt, onAction }: { icon: React.ComponentType<{ className?: string }>; label: string; prompt: string; onAction: (p: string) => void }) {
+function Chip({ icon: Icon, label, prompt, onAction, pill }: {
+  icon?: React.ComponentType<{ className?: string }>;
+  label: string;
+  prompt: string;
+  onAction?: (p: string) => void;
+  pill?: boolean;
+}) {
+  const { busy, lastPrompt } = useRamanBus();
+  const active = busy && lastPrompt === prompt;
+  const disabled = busy && !active;
   return (
     <button
-      type="button" onClick={() => onAction(prompt)}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors motion-reduce:transition-none"
+      type="button" onClick={() => { if (!disabled) dispatchAction(prompt, onAction, label); }} disabled={disabled} aria-pressed={active}
+      className={`inline-flex items-center gap-1.5 rounded-full border ${pill ? "px-3" : "px-2.5"} py-1 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed ${active ? "border-primary bg-primary/10 text-primary" : "border-border bg-background text-foreground hover:bg-muted"}`}
     >
-      <Icon className="size-3.5 text-muted-foreground" />
+      {Icon && <Icon className={`size-3.5 ${active ? "text-primary animate-pulse" : "text-muted-foreground"}`} />}
       <span>{label}</span>
     </button>
   );
 }
+
 
 // ————————————————————————————————————————————————
 // Drawing skeleton (unchanged)
