@@ -917,6 +917,9 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
   const [stats, setStats] = useState({ correct: 0, incorrect: 0, time: 0 });
   const [dueOnly, setDueOnly] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<SmartCategory | "all">("all");
+  const [preRecall, setPreRecall] = useState<null | "know" | "think" | "dunno">(null);
+  const [confidence, setConfidence] = useState<null | 1 | 2 | 3 | 4>(null);
+  const [exiting, setExiting] = useState(false);
 
   const categoryByCard = useMemo(() => {
     const m = new Map<string, SmartCategory>();
