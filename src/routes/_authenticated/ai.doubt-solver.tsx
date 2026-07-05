@@ -10,6 +10,7 @@ import {
   loadDoubts, saveDoubts, placeholderAnswer,
 } from "@/lib/doubt-solver";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
+import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
 export const Route = createFileRoute("/_authenticated/ai/doubt-solver")({
   head: () => ({ meta: [{ title: "AI Doubt Solver — Anusandhan" }] }),
