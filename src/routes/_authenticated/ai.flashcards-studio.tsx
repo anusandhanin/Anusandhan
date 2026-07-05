@@ -1191,7 +1191,7 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
         {/* card */}
         <div className="perspective mb-6">
           <button onClick={() => setFlipped((f) => !f)}
-            className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
+            className="w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] relative transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none [transform-style:preserve-3d]"
             style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
             {/* front */}
             <div className="absolute inset-0 rounded-3xl bg-brand text-white p-6 sm:p-10 lg:p-12 flex flex-col shadow-xl [backface-visibility:hidden]">
@@ -1474,7 +1474,7 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
       <div className="perspective mb-6">
         <button
           onClick={() => setFlipped((f) => !f)}
-          className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
+          className="w-full min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] relative transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none [transform-style:preserve-3d]"
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
           <div className="absolute inset-0 rounded-3xl bg-brand text-white p-6 sm:p-10 lg:p-12 flex flex-col shadow-xl [backface-visibility:hidden]">
