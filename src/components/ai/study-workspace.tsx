@@ -48,9 +48,10 @@ function writeJson(key: string, val: unknown) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* */ }
 }
 
-function dispatchAction(prompt: string) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
+import { dispatchRamanAction, useRamanBus } from "@/lib/raman-bus";
+
+function dispatchAction(prompt: string, label?: string) {
+  dispatchRamanAction(prompt, { label, source: "study-workspace" });
 }
 
 // ————————————————————————————————————————————————
