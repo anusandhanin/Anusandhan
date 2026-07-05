@@ -13,7 +13,7 @@ import type {
 } from "./provider.server";
 
 const BASE_URL = "https://router.bynara.id/v1";
-const DEFAULT_MODEL = "mistral-large";
+const DEFAULT_MODEL = "kimi-k2.7-code-free";
 const TIMEOUT_MS = 30_000;
 
 type OAIContentPart =
