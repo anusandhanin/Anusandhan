@@ -1046,9 +1046,22 @@ function AITutor() {
                     isStreaming
                   />
                 ) : send.isPending || regenerate.isPending ? <TypingIndicator /> : null}
+                {activeSession && stageIndex >= LESSON_STAGES.length - 1 && !streamingReply && !send.isPending && !regenerate.isPending && (
+                  <div className="max-w-3xl mx-auto pt-2">
+                    <AfterActivity
+                      key={`lesson-complete-${activeSession.id}`}
+                      kind="lesson"
+                      title={activeSession.title || "Lesson"}
+                      context={{ topic: activeSession.title || undefined }}
+                      durationMs={Date.now() - sessionStart}
+                      hint="Lesson complete — here's what to do next"
+                    />
+                  </div>
+                )}
               </div>
             )}
           </div>
+
 
           {/* Sticky Continue bar — always tells the student the single next step. */}
           {stickyNext && lastAssistant && (
