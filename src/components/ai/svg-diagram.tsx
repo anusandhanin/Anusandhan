@@ -366,26 +366,21 @@ export function SvgDiagram({ svg, onAction, title = "Raman diagram" }: Props) {
 
         {/* Learning toolbar */}
         <div className="flex flex-wrap gap-1.5 border-t border-border bg-background/60 px-3 py-2">
-          <ToolbarButton icon={Eye} label="Observe" onClick={() => dispatchAction("Guide me through observing this diagram.", onAction)} />
+          <ToolbarButton icon={Eye} label="Observe" prompt="Guide me through observing this diagram." onAction={onAction} />
           <ToolbarButton icon={Tag} label="Show Labels" onClick={() => setLabelsHidden(false)} />
           <ToolbarButton icon={EyeOff} label="Hide Labels" onClick={() => setLabelsHidden(true)} />
-          <ToolbarButton icon={Puzzle} label="Identify Parts" onClick={() => dispatchAction("Help me identify each part of this diagram.", onAction)} />
-          <ToolbarButton icon={PenLine} label="Label Yourself" onClick={() => { setLabelsHidden(true); dispatchAction("I'll try labelling the parts. Give me the list to match.", onAction); }} />
+          <ToolbarButton icon={Puzzle} label="Identify Parts" prompt="Help me identify each part of this diagram." onAction={onAction} />
+          <ToolbarButton icon={PenLine} label="Label Yourself" prompt="I'll try labelling the parts. Give me the list to match." onAction={onAction} onBefore={() => setLabelsHidden(true)} />
           <ToolbarButton icon={Target} label="Quiz Me" onClick={startQuizMode} />
-          <ToolbarButton icon={Lightbulb} label="Explain Step-by-Step" onClick={() => dispatchAction("Explain this diagram step by step.", onAction)} />
-          <ToolbarButton icon={Save} label="Save to Notes" onClick={() => { saveHistory({ id: svgId, title, svg, date: Date.now() }); dispatchAction("Save this diagram and a short summary to my notes.", onAction); }} />
+          <ToolbarButton icon={Lightbulb} label="Explain Step-by-Step" prompt="Explain this diagram step by step." onAction={onAction} />
+          <ToolbarButton icon={Save} label="Save to Notes" prompt="Save this diagram and a short summary to my notes." onAction={onAction} onBefore={() => saveHistory({ id: svgId, title, svg, date: Date.now() })} />
         </div>
 
         {/* Guided learning journey */}
         <div className="flex flex-wrap items-center gap-1 border-t border-border bg-muted/30 px-3 py-2">
           {JOURNEY_STAGES.map((s, i) => (
             <div key={s.label} className="flex items-center gap-1">
-              <button
-                onClick={() => dispatchAction(s.prompt, onAction)}
-                className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors motion-reduce:transition-none"
-              >
-                {s.label}
-              </button>
+              <Chip label={s.label} prompt={s.prompt} onAction={onAction} pill />
               {i < JOURNEY_STAGES.length - 1 && <span aria-hidden className="text-muted-foreground">→</span>}
             </div>
           ))}
@@ -393,20 +388,21 @@ export function SvgDiagram({ svg, onAction, title = "Raman diagram" }: Props) {
 
         {/* Study chips */}
         <div className="flex flex-wrap gap-1.5 border-t border-border bg-background/60 px-3 py-2">
-          {STUDY_CHIPS.map((c) => <Chip key={c.label} {...c} onAction={(p) => dispatchAction(p, onAction)} />)}
+          {STUDY_CHIPS.map((c) => <Chip key={c.label} icon={c.icon} label={c.label} prompt={c.prompt} onAction={onAction} />)}
         </div>
 
         {/* Redraw variants */}
         <div className="flex flex-wrap gap-1.5 border-t border-border bg-muted/30 px-3 py-2">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide self-center mr-1">Redraw</span>
-          {REDRAW_VARIANTS.map((c) => <Chip key={c.label} {...c} onAction={(p) => dispatchAction(p, onAction)} />)}
+          {REDRAW_VARIANTS.map((c) => <Chip key={c.label} icon={c.icon} label={c.label} prompt={c.prompt} onAction={onAction} />)}
         </div>
 
         {/* Export actions */}
         <div className="flex flex-wrap gap-1.5 border-t border-border bg-background/60 px-3 py-2">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide self-center mr-1">Create</span>
-          {EXPORT_ACTIONS.map((c) => <Chip key={c.label} {...c} onAction={(p) => dispatchAction(p, onAction)} />)}
+          {EXPORT_ACTIONS.map((c) => <Chip key={c.label} icon={c.icon} label={c.label} prompt={c.prompt} onAction={onAction} />)}
         </div>
+
       </figure>
 
       {fullscreen && (
