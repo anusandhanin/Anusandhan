@@ -11,6 +11,7 @@ import {
   History, X, Sparkles, GraduationCap, Layers, Baby, Printer, ScanSearch,
   Trophy, ListChecks, MapIcon, StickyNote,
 } from "lucide-react";
+import { dispatchRamanAction, useRamanBus } from "@/lib/raman-bus";
 
 type Props = {
   svg: string;
@@ -21,12 +22,11 @@ type Props = {
 // ————————————————————————————————————————————————
 // Action dispatch (reuses existing raman:action pipeline)
 // ————————————————————————————————————————————————
-function dispatchAction(prompt: string, onAction?: (p: string) => void) {
+function dispatchAction(prompt: string, onAction?: (p: string) => void, label?: string) {
   if (onAction) return onAction(prompt);
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
-  }
+  dispatchRamanAction(prompt, { label, source: "svg-diagram" });
 }
+
 
 // ————————————————————————————————————————————————
 // Local diagram history (Study Hub → Diagrams)
