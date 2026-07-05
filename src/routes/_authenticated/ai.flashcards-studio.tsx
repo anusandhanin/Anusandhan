@@ -1477,18 +1477,18 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
           className="w-full min-h-[320px] sm:min-h-[400px] relative transition-transform duration-500 [transform-style:preserve-3d]"
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
-          <div className="absolute inset-0 rounded-3xl bg-brand text-white p-6 sm:p-10 flex flex-col [backface-visibility:hidden]">
-            <div className="text-[10px] uppercase tracking-widest opacity-80 mb-3 shrink-0">Question</div>
-            <div className={`flex-1 min-h-0 overflow-y-auto flex items-center justify-center ${cardTypography(card.front).align}`}>
-              <div className={`font-heading font-bold leading-relaxed ${cardTypography(card.front).size} break-words w-full`}>{card.front}</div>
+          <div className="absolute inset-0 rounded-3xl bg-brand text-white p-6 sm:p-10 lg:p-12 flex flex-col shadow-xl [backface-visibility:hidden]">
+            <span aria-hidden className="absolute top-4 left-4 text-[9px] uppercase tracking-[0.18em] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white/80">Q</span>
+            <div className={`flex-1 min-h-0 overflow-y-auto flex ${questionTypography(card.front).justify} ${questionTypography(card.front).align} py-6`}>
+              <div className={`font-heading font-bold ${questionTypography(card.front).leading} ${questionTypography(card.front).size} break-words w-full tracking-tight`}>{card.front}</div>
             </div>
-            {card.hint && <div className="mt-3 text-xs opacity-80 italic shrink-0">💡 {card.hint}</div>}
-            <div className="mt-2 text-xs opacity-70 shrink-0 text-center">Tap or press Space to flip</div>
+            {card.hint && <div className="mt-3 text-xs opacity-80 italic shrink-0 text-center">💡 {card.hint}</div>}
+            <div className="mt-2 text-[11px] opacity-60 shrink-0 text-center">Tap or press Space to flip</div>
           </div>
-          <div className="absolute inset-0 rounded-3xl bg-card border border-border p-6 sm:p-10 flex flex-col [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <div className="text-[10px] uppercase tracking-widest text-brand mb-3 shrink-0">Answer</div>
-            <div className={`flex-1 min-h-0 overflow-y-auto ${cardTypography(card.back).align}`}>
-              <div className={`font-heading font-bold leading-relaxed text-foreground ${cardTypography(card.back).size} break-words`}>
+          <div className="absolute inset-0 rounded-3xl bg-card border border-border p-6 sm:p-10 lg:p-12 flex flex-col shadow-xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <span aria-hidden className="absolute top-4 left-4 text-[9px] uppercase tracking-[0.18em] font-semibold px-2 py-0.5 rounded-full bg-brand-soft text-brand">A</span>
+            <div className={`flex-1 min-h-0 overflow-y-auto flex ${answerTypography(card.back).justify} ${answerTypography(card.back).align} py-6`}>
+              <div className={`font-heading font-semibold text-foreground ${answerTypography(card.back).leading} ${answerTypography(card.back).size} break-words w-full [&_p]:mb-3 [&_p:last-child]:mb-0`}>
                 <MarkdownView text={card.back} />
               </div>
             </div>
