@@ -108,11 +108,15 @@ export function InteractiveMessage({
           anyWrong={anyWrong}
           quick={quick}
           subject={subject}
+          style={style}
+          exam={exam}
+          sessionAnswered={answeredCount}
         />
       )}
     </div>
   );
 }
+
 
 
 function SegmentView({
