@@ -10,6 +10,7 @@ import {
   loadDoubts, saveDoubts, placeholderAnswer,
 } from "@/lib/doubt-solver";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
+import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
 export const Route = createFileRoute("/_authenticated/ai/doubt-solver")({
   head: () => ({ meta: [{ title: "AI Doubt Solver — Anusandhan" }] }),
@@ -33,6 +34,9 @@ function DoubtSolver() {
   }, []);
   useEffect(() => { saveDoubts(threads); }, [threads]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); });
+  useEffect(() => { setRamanBusy(busy); }, [busy]);
+  useEffect(() => onRamanAction(({ prompt }) => { if (!busy) void send(prompt); }), [busy]);
+
 
   const active = threads.find((t) => t.id === activeId) || null;
 

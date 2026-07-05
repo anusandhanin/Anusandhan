@@ -55,6 +55,7 @@ import {
   syncMissionProgress,
 } from "@/lib/learning-engine";
 import { toast } from "sonner";
+import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 import {
   THINKING_MESSAGES,
   READING_MESSAGES,
@@ -724,6 +725,18 @@ function NovaTutor() {
     if ((!content && !pendingFiles.length) || send.isPending) return;
     send.mutate({ content: content || "(attached files)", attachments: pendingFiles });
   };
+
+  // Chip pipeline — chips anywhere in the app arrive as raman:action events.
+  useEffect(() => {
+    return onRamanAction(({ prompt }) => {
+      if (send.isPending) return;
+      try { send.mutate({ content: prompt, attachments: [] }); }
+      catch { toast.error("Couldn't run that action."); setRamanBusy(false); }
+    });
+  }, [send]);
+
+  useEffect(() => { setRamanBusy(send.isPending); }, [send.isPending]);
+
 
   const togglePin = (id: string) =>
     setMeta((m) => ({

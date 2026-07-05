@@ -48,9 +48,10 @@ function writeJson(key: string, val: unknown) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* */ }
 }
 
-function dispatchAction(prompt: string) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("raman:action", { detail: prompt }));
+import { dispatchRamanAction, useRamanBus } from "@/lib/raman-bus";
+
+function dispatchAction(prompt: string, label?: string) {
+  dispatchRamanAction(prompt, { label, source: "study-workspace" });
 }
 
 // ————————————————————————————————————————————————
@@ -352,21 +353,29 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 function Actions({ items }: { items: Array<{ label: string; prompt: string }> }) {
+  const { busy, lastPrompt } = useRamanBus();
   return (
     <div className="flex flex-wrap gap-1.5 pt-1">
-      {items.map((a) => (
-        <button
-          key={a.label}
-          type="button"
-          onClick={() => dispatchAction(a.prompt)}
-          className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors motion-reduce:transition-none"
-        >
-          {a.label}
-        </button>
-      ))}
+      {items.map((a) => {
+        const active = busy && lastPrompt === a.prompt;
+        const disabled = busy && !active;
+        return (
+          <button
+            key={a.label}
+            type="button"
+            onClick={() => { if (!disabled) dispatchAction(a.prompt, a.label); }}
+            disabled={disabled}
+            aria-pressed={active}
+            className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.97] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed ${active ? "border-primary bg-primary/10 text-primary animate-pulse" : "border-border bg-background text-foreground hover:bg-muted"}`}
+          >
+            {a.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
+
 
 // ————————————————————————————————————————————————
 // Phase 29 — Mission Engine

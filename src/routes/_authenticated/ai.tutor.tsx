@@ -42,6 +42,7 @@ import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
+import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
 function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
   return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
@@ -732,6 +733,26 @@ function AITutor() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [newSession]);
+
+  // Chip pipeline: chips across the app dispatch through raman-bus. Consume
+  // them here so clicks actually run the model, and keep the shared busy
+  // state in sync so chips can show pressed/loading and disable repeats.
+  useEffect(() => {
+    return onRamanAction(({ prompt }) => {
+      try {
+        submit({ prompt });
+      } catch (err) {
+        toast.error("Couldn't run that action. Try again.");
+        setRamanBusy(false);
+      }
+    });
+  }, [submit]);
+
+  useEffect(() => {
+    const busy = send.isPending || regenerate.isPending || !!streamingReply;
+    setRamanBusy(busy);
+  }, [send.isPending, regenerate.isPending, streamingReply]);
+
 
   // Paste image from clipboard → attach as pending.
   const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {

@@ -54,6 +54,7 @@ import { indexPdfChunks } from "@/lib/pdf-search.functions";
 
 import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
 import { addBookmark } from "@/lib/bookmarks";
+import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
@@ -178,6 +179,8 @@ function PdfTeacher() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const readerWrapRef = useRef<HTMLDivElement>(null);
   const [pageWidth, setPageWidth] = useState<number>(720);
+  useEffect(() => { setRamanBusy(sending); }, [sending]);
+
 
   useEffect(() => {
     if (!readerWrapRef.current) return;
@@ -549,6 +552,9 @@ function PdfTeacher() {
     }
   }, [pdf, docIndex, page, numPages, currentSection, messages]);
 
+
+  // Chip pipeline — any chip dispatched via raman-bus runs here.
+  useEffect(() => onRamanAction(({ prompt }) => { void sendMessage(prompt); }), [sendMessage]);
 
   const quickActions = useMemo(() => {
     const chapterLabel = currentSection?.title;
