@@ -386,6 +386,30 @@ function AITutor() {
     textareaRef.current?.focus();
   }, [activeId]);
 
+  // Reading-progress: bind to the transcript scroll container.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const max = el.scrollHeight - el.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 0;
+      setReadingPct(pct);
+    };
+    onScroll();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [messages.length]);
+
+  // Escape exits focus mode.
+  useEffect(() => {
+    if (!focusMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFocusMode(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusMode]);
+
   useEffect(() => {
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches) {
       setSidebarOpen(false);
