@@ -22,11 +22,17 @@ const BOOKMARK_KEY = "raman:workspace-bookmarks:v1";
 const NOTES_KEY = "raman:workspace-notes:v1";
 const PROGRESS_KEY = "raman:workspace-progress:v1";
 const OPEN_KEY = "raman:workspace-open:v1";
+const MISSION_KEY = "raman:mission:v1";
+const MISSION_HISTORY_KEY = "raman:mission-history:v1";
 
 type Diagram = { id: string; title: string; svg: string; date: number };
 type Bookmark = { id: string; text: string; date: number };
 type NoteBlob = { updatedAt: number; text: string };
 type Progress = { messages: number; diagrams: number; actions: number; lastAt: number };
+type TaskStatus = "pending" | "active" | "completed" | "skipped";
+type Task = { id: string; label: string; prompt: string; minutes: number; purpose: "Learn" | "Practice" | "Revise" | "Remember" | "Challenge"; status: TaskStatus };
+type Mission = { id: string; type: string; startedAt: number; tasks: Task[]; totalMinutes: number };
+type MissionRecord = { id: string; type: string; date: number; completed: number; total: number; minutes: number };
 
 const AI_ROUTES = ["/ai/", "/mentor", "/quiz"];
 
