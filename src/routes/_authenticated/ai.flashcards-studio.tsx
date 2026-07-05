@@ -1454,8 +1454,47 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
           </div>
         </div>
       </div>
+
+      {summary && (
+        <div className="fixed inset-0 z-[70] bg-background/80 backdrop-blur-sm grid place-items-center p-4 motion-safe:animate-fade-in" role="dialog" aria-modal="true" aria-label="Session summary">
+          <div className="w-full max-w-lg rounded-3xl border border-border bg-card shadow-2xl p-6 sm:p-8 motion-safe:animate-scale-in">
+            <div className="text-center mb-5">
+              <div className="mx-auto size-12 rounded-2xl bg-brand text-white grid place-items-center font-black text-lg mb-2">R</div>
+              <h3 className="font-heading text-2xl font-bold">Session complete</h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                {summary.accuracy >= 80 ? "Superb focus today — memory is compounding." :
+                 summary.accuracy >= 60 ? "Solid session. A short review will lock the tricky ones in." :
+                 "Great effort. Tomorrow's review will make these stick."}
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              <div className="rounded-xl bg-muted p-3 text-center"><div className="text-xl font-bold">{summary.reviewed}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">Reviewed</div></div>
+              <div className="rounded-xl bg-success/15 text-success p-3 text-center"><div className="text-xl font-bold">{summary.accuracy}%</div><div className="text-[10px] uppercase tracking-wider">Accuracy</div></div>
+              <div className="rounded-xl bg-brand-soft text-brand p-3 text-center"><div className="text-xl font-bold">{Math.floor(summary.totalSec / 60)}m {summary.totalSec % 60}s</div><div className="text-[10px] uppercase tracking-wider">Time</div></div>
+            </div>
+            {summary.avgConfidence !== null && (
+              <div className="text-xs text-muted-foreground mb-3 text-center">📈 Average confidence: <b className="text-foreground">{summary.avgConfidence.toFixed(1)} / 4</b></div>
+            )}
+            {summary.strong.length > 0 && (
+              <div className="text-sm mb-1.5"><span className="font-bold text-success">Strong:</span> {summary.strong.join(", ")}</div>
+            )}
+            {summary.weak.length > 0 && (
+              <div className="text-sm mb-3"><span className="font-bold text-warning">Needs review:</span> {summary.weak.join(", ")}</div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => { setSummary(null); setIdx(0); setStats({ correct: 0, incorrect: 0, time: 0 }); setSessionLog([]); setStreak(0); setCoachMsg("Fresh round — let's go again."); }}
+                className="py-2.5 rounded-xl bg-brand text-white text-sm font-bold hover:opacity-90">🔄 Review again</button>
+              <button onClick={() => { setSummary(null); setDueOnly(true); setIdx(0); setStats({ correct: 0, incorrect: 0, time: 0 }); setSessionLog([]); }}
+                className="py-2.5 rounded-xl bg-warning/15 text-warning text-sm font-bold hover:bg-warning/25">🎯 Weak cards</button>
+              <button onClick={onExit} className="py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">📚 Study Hub</button>
+              <button onClick={() => { setSummary(null); onExit(); }} className="py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">Done</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
+
 
   return fullscreen ? body : <AppShell>{body}</AppShell>;
 }
