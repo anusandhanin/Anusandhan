@@ -137,11 +137,13 @@ function SegmentView({
   const withFeedback = (children: React.ReactNode) => (
     <div className="space-y-2">
       {children}
+      {answered == null && <HintRow onAction={onAction} />}
       {feedback != null && (
         <Feedback correct={feedback} explanation={explanation} onAction={onAction} />
       )}
     </div>
   );
+
 
   if (seg.type === "mcq") {
     return withFeedback(
