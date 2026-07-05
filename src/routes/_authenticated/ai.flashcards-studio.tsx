@@ -1020,17 +1020,45 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
 
   async function rate(kind: SrsGrade) {
     if (!card || !user) return;
+
+    // Coach acknowledgement shown briefly while the card slides out.
+    const coachByGrade: Record<SrsGrade, string> = {
+      again: "No worries — we'll revisit this soon. Every attempt trains memory.",
+      hard:  "Almost there. One more review should lock it in.",
+      good:  "Nice work — your memory is strengthening.",
+      easy:  "Excellent! This concept looks mastered.",
+    };
+    setRatingCoach(coachByGrade[kind]);
     setExiting(true);
-    await new Promise((r) => setTimeout(r, 220));
+    await new Promise((r) => setTimeout(r, 260));
     const elapsed = Math.round((Date.now() - startedAt) / 1000);
     const prior: any = reviews.find((r: any) => r.card_id === card.id);
     const srs = reviewSrs(prior, kind);
+    const subjectLabel = (deck as any)?.subject ?? null;
 
     setStats((s) => ({
       correct: s.correct + srs.correct,
       incorrect: s.incorrect + (srs.correct ? 0 : 1),
       time: s.time + elapsed,
     }));
+    setSessionLog((log) => [...log, { cardId: card.id, front: card.front, kind, subject: subjectLabel, correct: srs.correct, confidence }]);
+
+    // Streak + reward badge
+    const newStreak = srs.correct ? streak + 1 : 0;
+    setStreak(newStreak);
+    if (newStreak === 3) setStreakBadge("🔥 3 in a row");
+    else if (newStreak === 7) setStreakBadge("🔥 7 in a row — on fire!");
+    else if (newStreak === 10) setStreakBadge("🏆 10 in a row — legendary");
+    if (newStreak >= 3) setTimeout(() => setStreakBadge(null), 1600);
+
+    // Next coach message for the upcoming card
+    const remaining = order.length - (idx + 1) - 1;
+    if (remaining === 0) setCoachMsg("Last card — finish strong!");
+    else if (newStreak >= 5) setCoachMsg(`🌟 Great! You're on a ${newStreak}-card streak.`);
+    else if (kind === "again") setCoachMsg("🧠 Let's slow down and lock this in.");
+    else if (kind === "easy") setCoachMsg("💪 Confidence is rising — keep the rhythm.");
+    else if (remaining <= 3) setCoachMsg(`🔥 Only ${remaining} card${remaining === 1 ? "" : "s"} left!`);
+    else setCoachMsg("🎯 Steady progress. Trust the process.");
 
     await supabase.from("ai_flashcard_reviews").upsert({
       user_id: user.id, card_id: card.id, deck_id: deckId,
@@ -1060,11 +1088,31 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
       await syncMissionProgress();
     })();
 
+    setRatingCoach(null);
     setFlipped(false);
     if (idx < order.length - 1) next();
     else {
       const totalSec = Math.round((Date.now() - sessionStartedAt) / 1000);
-      toast.success(`Session complete! ${stats.correct + srs.correct}/${order.length} correct · ${Math.floor(totalSec / 60)}m ${totalSec % 60}s`);
+      const log = [...sessionLog, { cardId: card.id, front: card.front, kind, subject: subjectLabel, correct: srs.correct, confidence }];
+      const bySubject = new Map<string, { c: number; t: number }>();
+      for (const e of log) {
+        const key = e.subject ?? "General";
+        const cur = bySubject.get(key) ?? { c: 0, t: 0 };
+        cur.c += e.correct; cur.t += 1;
+        bySubject.set(key, cur);
+      }
+      const ranked = [...bySubject.entries()].map(([k, v]) => ({ k, acc: v.t ? v.c / v.t : 0 }));
+      const strong = ranked.filter((r) => r.acc >= 0.7).map((r) => r.k);
+      const weak = ranked.filter((r) => r.acc < 0.5).map((r) => r.k);
+      const confVals = log.map((e) => e.confidence).filter((v): v is number => typeof v === "number");
+      const avgConfidence = confVals.length ? confVals.reduce((a, b) => a + b, 0) / confVals.length : null;
+      const correct = stats.correct + srs.correct;
+      const incorrect = stats.incorrect + (srs.correct ? 0 : 1);
+      setSummary({
+        reviewed: log.length, correct, incorrect,
+        accuracy: log.length ? Math.round((correct / log.length) * 100) : 0,
+        totalSec, strong, weak, avgConfidence,
+      });
     }
   }
 
