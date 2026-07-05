@@ -1011,6 +1011,8 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
 
   async function rate(kind: SrsGrade) {
     if (!card || !user) return;
+    setExiting(true);
+    await new Promise((r) => setTimeout(r, 220));
     const elapsed = Math.round((Date.now() - startedAt) / 1000);
     const prior: any = reviews.find((r: any) => r.card_id === card.id);
     const srs = reviewSrs(prior, kind);
