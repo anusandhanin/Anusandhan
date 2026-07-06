@@ -3,23 +3,96 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  Sparkles, ArrowRight, ArrowLeft, Check, Loader2, GraduationCap,
-  BookOpen, Rocket, ChevronRight, PartyPopper,
+  Sparkles, ArrowRight, ArrowLeft, Loader2, Search, Clock, Target,
+  GraduationCap, Rocket, CheckCircle2, ChevronRight, BookOpen,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import {
-  COUNTRIES, EXAMS, LANGUAGES, LEARNING_STYLES, ONBOARDING_TOTAL_STEPS,
-  PERSONALIZATION_UNLOCKS, PREFERRED_TIMES, PRIMARY_GOALS,
-  type LearnerProfile, type LearnerLevel,
-} from "@/lib/onboarding";
+import type { LearnerProfile, PrimaryGoal, LearnerLevel } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
-  head: () => ({ meta: [{ title: "Welcome to Anusandhan — Let's personalize Raman" }] }),
+  head: () => ({ meta: [{ title: "Meet Raman — your teacher" }] }),
   component: OnboardingPage,
 });
 
-/* ────────────────────────────── shell ────────────────────────────── */
+/* ─────────────────── options (kept intentionally tiny) ─────────────────── */
+
+type ExamOption = { id: string; label: string; emoji: string; level: LearnerLevel; exam?: string };
+const EXAM_OPTIONS: ExamOption[] = [
+  { id: "school", label: "School",   emoji: "🎒", level: "school" },
+  { id: "college", label: "College", emoji: "🎓", level: "college" },
+  { id: "jee",     label: "JEE",     emoji: "⚙️", level: "other", exam: "JEE (Main/Advanced)" },
+  { id: "neet",    label: "NEET",    emoji: "🩺", level: "other", exam: "NEET" },
+  { id: "upsc",    label: "UPSC",    emoji: "🏛", level: "other", exam: "UPSC" },
+  { id: "ssc",     label: "SSC",     emoji: "📋", level: "other", exam: "SSC" },
+  { id: "banking", label: "Banking", emoji: "🏦", level: "other", exam: "Banking (IBPS/SBI)" },
+  { id: "psc",     label: "State PSC", emoji: "🗺", level: "other", exam: "State PSC" },
+  { id: "gate",    label: "GATE",    emoji: "🧪", level: "other", exam: "GATE" },
+  { id: "cat",     label: "CAT",     emoji: "📊", level: "other", exam: "CAT" },
+  { id: "other",   label: "Other",   emoji: "✨", level: "other", exam: "Other" },
+];
+
+type LevelOption = { id: "beginner" | "intermediate" | "advanced" | "unsure"; label: string; emoji: string };
+const LEVEL_OPTIONS: LevelOption[] = [
+  { id: "beginner",     label: "Beginner",     emoji: "🌱" },
+  { id: "intermediate", label: "Intermediate", emoji: "🚀" },
+  { id: "advanced",     label: "Advanced",     emoji: "🏆" },
+  { id: "unsure",       label: "Not sure",     emoji: "🤔" },
+];
+
+type GoalOption = { id: string; label: string; emoji: string; mapped: PrimaryGoal };
+const GOAL_OPTIONS: GoalOption[] = [
+  { id: "understand", label: "Understand concepts", emoji: "💡", mapped: "curiosity" },
+  { id: "score",      label: "Score higher",        emoji: "📈", mapped: "exam_prep" },
+  { id: "clear",      label: "Clear an exam",       emoji: "🎯", mapped: "exam_prep" },
+  { id: "revise",     label: "Revise quickly",      emoji: "🔁", mapped: "revision" },
+  { id: "practice",   label: "Practice questions",  emoji: "🧠", mapped: "skill" },
+  { id: "consistent", label: "Stay consistent",     emoji: "🗓", mapped: "skill" },
+];
+
+type TimeOption = { id: string; label: string; hours: number | null };
+const TIME_OPTIONS: TimeOption[] = [
+  { id: "15", label: "15 min", hours: 0.25 },
+  { id: "30", label: "30 min", hours: 0.5 },
+  { id: "60", label: "1 hour", hours: 1 },
+  { id: "120", label: "2 hours", hours: 2 },
+  { id: "flex", label: "Flexible", hours: null },
+];
+
+/* ─────────────────── first-mission suggestion ─────────────────── */
+
+type Mission = { topic: string; subject: string; steps: string[]; minutes: number };
+
+function suggestFirstMission(examId: string): Mission {
+  const map: Record<string, Mission> = {
+    school:   { topic: "Fractions & Decimals", subject: "Maths",    steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 12 },
+    college:  { topic: "Active Recall",         subject: "Study skills", steps: ["5-minute mini-lesson", "Try it on a topic you know", "3 flashcards"], minutes: 12 },
+    jee:      { topic: "Kinematics: Basics",    subject: "Physics",  steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 14 },
+    neet:     { topic: "Cell Structure",        subject: "Biology",  steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 12 },
+    upsc:     { topic: "The Preamble",          subject: "Polity",   steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 12 },
+    ssc:      { topic: "Percentages",           subject: "Quant",    steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 12 },
+    banking:  { topic: "Simple & Compound Interest", subject: "Quant", steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 14 },
+    psc:      { topic: "Freedom Struggle: Overview", subject: "History", steps: ["5-minute story-style walk", "5-question checkpoint", "3 flashcards"], minutes: 13 },
+    gate:     { topic: "Arrays & Complexity",   subject: "DSA",      steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 14 },
+    cat:      { topic: "Percentages & Ratios",  subject: "Quant",    steps: ["5-minute explanation", "5-question checkpoint", "3 flashcards"], minutes: 12 },
+    other:    { topic: "Learning How to Learn", subject: "Study skills", steps: ["5-minute mini-lesson", "Try it on a topic you know", "3 flashcards"], minutes: 10 },
+  };
+  return map[examId] ?? map.other;
+}
+
+function firstMissionPrompt(m: Mission): string {
+  return `Let's start today's first mission: **${m.topic}** (${m.subject}). Please teach it in three short parts — first a 5-minute explanation with a real-life analogy, then a 5-question checkpoint (one at a time), then wrap up with 3 flashcards I can review. Keep it friendly and paced for a first-time student.`;
+}
+
+/* ─────────────────── the page ─────────────────── */
+
+type Answers = {
+  examId?: string;
+  levelId?: LevelOption["id"];
+  goalId?: string;
+  timeId?: string;
+  customGoal?: string;
+};
 
 function OnboardingPage() {
   const { user } = useAuth();
@@ -32,7 +105,7 @@ function OnboardingPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("full_name, learner_profile, onboarding_step, onboarding_completed_at, onboarding_skipped_at")
+        .select("full_name, learner_profile, onboarding_completed_at")
         .eq("id", user!.id)
         .maybeSingle();
       if (error) throw error;
@@ -40,588 +113,542 @@ function OnboardingPage() {
     },
   });
 
-  const initialProfile = (profile?.learner_profile as LearnerProfile | null) ?? {};
   const [step, setStep] = useState<number>(0);
-  const [lp, setLp] = useState<LearnerProfile>({});
-  const seededRef = useRef(false);
-
-  // Seed local state once when the profile row arrives.
-  useEffect(() => {
-    if (seededRef.current || isLoading) return;
-    seededRef.current = true;
-    setLp(initialProfile ?? {});
-    setStep(profile?.onboarding_step ?? 0);
-    if (profile?.onboarding_completed_at) {
-      navigate({ to: "/dashboard", replace: true });
-    }
-  }, [isLoading, profile, initialProfile, navigate]);
-
-  // Debounced auto-save whenever the wizard state changes.
-  const saveTimer = useRef<number | null>(null);
-  useEffect(() => {
-    if (!user || isLoading) return;
-    if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      const merged = {
-        ...lp,
-        meta: { version: 1, updated_at: new Date().toISOString() },
-      };
-      supabase
-        .from("profiles")
-        .update({ learner_profile: merged, onboarding_step: step })
-        .eq("id", user.id)
-        .then(({ error }) => {
-          if (error) console.warn("onboarding autosave failed", error.message);
-        });
-    }, 500);
-    return () => {
-      if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    };
-  }, [lp, step, user, isLoading]);
-
+  const [ans, setAns] = useState<Answers>({});
   const [saving, setSaving] = useState(false);
 
-  async function commit(patch: Partial<{ completed: boolean; skipped: boolean }>) {
-    if (!user) return;
-    setSaving(true);
-    const now = new Date().toISOString();
-    const merged = { ...lp, meta: { version: 1, updated_at: now } };
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        learner_profile: merged,
-        onboarding_step: step,
-        onboarding_completed_at: patch.completed ? now : null,
-        onboarding_skipped_at: patch.skipped ? now : null,
-      })
-      .eq("id", user.id);
-    setSaving(false);
-    if (error) {
-      toast.error("Couldn't save your preferences. Please try again.");
-      return;
+  useEffect(() => {
+    if (!isLoading && profile?.onboarding_completed_at) {
+      navigate({ to: "/dashboard", replace: true });
     }
-    await qc.invalidateQueries({ queryKey: ["profile-onboarding", user.id] });
-    navigate({ to: "/dashboard", replace: true });
-  }
+  }, [isLoading, profile?.onboarding_completed_at, navigate]);
 
   const firstName =
     (profile?.full_name as string | null)?.split(" ")[0] ||
     user?.email?.split("@")[0] ||
     "there";
 
-  const pct = Math.round(((step + 1) / (ONBOARDING_TOTAL_STEPS + 1)) * 100);
+  const mission = useMemo(
+    () => suggestFirstMission(ans.examId ?? "other"),
+    [ans.examId],
+  );
+
+  async function persistAndGo(opts: { skipped?: boolean; toTutor?: boolean }) {
+    if (!user) return;
+    setSaving(true);
+    const now = new Date().toISOString();
+    const exam = EXAM_OPTIONS.find((e) => e.id === ans.examId);
+    const goal = GOAL_OPTIONS.find((g) => g.id === ans.goalId);
+    const time = TIME_OPTIONS.find((t) => t.id === ans.timeId);
+
+    const existing = (profile?.learner_profile as LearnerProfile | null) ?? {};
+    const merged: LearnerProfile = {
+      ...existing,
+      academic: {
+        ...(existing.academic ?? {}),
+        level: exam?.level ?? existing.academic?.level,
+        exam: exam?.exam ?? existing.academic?.exam,
+      },
+      preferences: {
+        ...(existing.preferences ?? {}),
+        primary_goal: goal?.mapped ?? existing.preferences?.primary_goal,
+        daily_study_hours: time?.hours ?? existing.preferences?.daily_study_hours,
+      },
+      meta: { version: 2, updated_at: now },
+    };
+    // Stash the conversational raw answers + first mission alongside meta so
+    // downstream surfaces (dashboard, timeline) can show the first mission
+    // without changing the mission engine schema.
+    (merged as Record<string, unknown>).onboarding_v2 = {
+      exam_id: ans.examId,
+      self_level: ans.levelId,
+      goal_id: ans.goalId,
+      goal_custom: ans.customGoal?.trim() || undefined,
+      time_id: ans.timeId,
+      first_mission: mission,
+      created_at: now,
+    };
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        learner_profile: merged as unknown as never,
+        onboarding_completed_at: opts.skipped ? null : now,
+        onboarding_skipped_at: opts.skipped ? now : null,
+      })
+      .eq("id", user.id);
+    setSaving(false);
+    if (error) {
+      toast.error("Couldn't save. Please try again.");
+      return;
+    }
+    // Stash the first-mission opener so the tutor surface (or any other
+    // consumer) can offer it without us modifying the tutor route itself.
+    try {
+      sessionStorage.setItem(
+        "raman:firstMissionPrompt",
+        firstMissionPrompt(mission),
+      );
+    } catch { /* ignore */ }
+    await qc.invalidateQueries({ queryKey: ["profile-onboarding", user.id] });
+    await qc.invalidateQueries({ queryKey: ["profile-onboarding-full", user.id] });
+    navigate({ to: opts.toTutor ? "/ai/tutor" : "/dashboard", replace: true });
+  }
+
+  const totalSteps = 5; // welcome + 4 questions (+ final personalised handoff)
+  const progressPct = Math.min(100, Math.round((step / totalSteps) * 100));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-violet-50 dark:from-slate-950 dark:via-indigo-950/40 dark:to-violet-950/30">
-      {/* Decorative background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
         <div className="absolute -top-32 -left-32 size-96 rounded-full bg-blue-400/20 blur-3xl" />
         <div className="absolute -bottom-32 -right-32 size-96 rounded-full bg-violet-400/20 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-6 sm:py-10">
-        {/* Header */}
-        <header className="mb-6 flex items-center justify-between gap-3">
+      <div className="relative mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-6 sm:py-10">
+        <header className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="size-9 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-md">
-              <Sparkles className="size-4" />
+              <Sparkles className="size-4" aria-hidden />
             </div>
             <span className="font-heading text-base font-bold tracking-tight bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent truncate">
               Anusandhan
             </span>
           </div>
-          {step > 0 && step < ONBOARDING_TOTAL_STEPS && (
+          {step > 0 && step < 5 && (
             <button
               type="button"
-              onClick={() => commit({ skipped: true })}
+              onClick={() => persistAndGo({ skipped: true, toTutor: true })}
               disabled={saving}
               className="text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground transition disabled:opacity-50"
             >
-              Skip for now
+              Skip — I know my way around
             </button>
           )}
         </header>
 
-        {/* Progress */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
-            <span>Step {Math.min(step + 1, ONBOARDING_TOTAL_STEPS + 1)} of {ONBOARDING_TOTAL_STEPS + 1}</span>
-            <span>{pct}%</span>
+        {step > 0 && (
+          <div className="mb-4" aria-hidden>
+            <div className="h-1 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 motion-safe:transition-all motion-safe:duration-500"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
-          <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 transition-all duration-500"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-        </div>
+        )}
 
-        {/* Body */}
         <main className="flex-1">
-          <div className="rounded-3xl border border-border/70 bg-card/80 backdrop-blur-xl shadow-xl shadow-indigo-500/5 p-5 sm:p-8">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-24 text-muted-foreground">
-                <Loader2 className="size-5 animate-spin" />
-              </div>
-            ) : (
-              <>
-                {step === 0 && <StepWelcome firstName={firstName} onNext={() => setStep(1)} />}
-                {step === 1 && (
-                  <StepAcademic value={lp} onChange={setLp} onNext={() => setStep(2)} onBack={() => setStep(0)} />
-                )}
-                {step === 2 && (
-                  <StepPreferences value={lp} onChange={setLp} onNext={() => setStep(3)} onBack={() => setStep(1)} />
-                )}
-                {step === 3 && (
-                  <StepPersonalizationPreview
-                    onBack={() => setStep(2)}
-                    onFinish={() => commit({ completed: true })}
-                    saving={saving}
-                  />
-                )}
-              </>
-            )}
-          </div>
-
-          <p className="mt-4 text-center text-[11px] text-muted-foreground">
-            Your answers auto-save. You can come back and edit them anytime from Profile.
-          </p>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-24 text-muted-foreground">
+              <Loader2 className="size-5 animate-spin" aria-label="Loading" />
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-border/70 bg-card/85 backdrop-blur-xl shadow-xl shadow-indigo-500/5 p-5 sm:p-7">
+              {step === 0 && (
+                <StepWelcome firstName={firstName} onNext={() => setStep(1)} />
+              )}
+              {step === 1 && (
+                <StepExam
+                  value={ans.examId}
+                  onChange={(examId) => setAns((a) => ({ ...a, examId }))}
+                  onBack={() => setStep(0)}
+                  onNext={() => setStep(2)}
+                />
+              )}
+              {step === 2 && (
+                <StepLevel
+                  value={ans.levelId}
+                  onChange={(levelId) => setAns((a) => ({ ...a, levelId }))}
+                  onBack={() => setStep(1)}
+                  onNext={() => setStep(3)}
+                />
+              )}
+              {step === 3 && (
+                <StepGoal
+                  goalId={ans.goalId}
+                  customGoal={ans.customGoal}
+                  onChange={(patch) => setAns((a) => ({ ...a, ...patch }))}
+                  onBack={() => setStep(2)}
+                  onNext={() => setStep(4)}
+                />
+              )}
+              {step === 4 && (
+                <StepTime
+                  value={ans.timeId}
+                  onChange={(timeId) => setAns((a) => ({ ...a, timeId }))}
+                  onBack={() => setStep(3)}
+                  onNext={() => setStep(5)}
+                />
+              )}
+              {step === 5 && (
+                <StepMission
+                  firstName={firstName}
+                  ans={ans}
+                  mission={mission}
+                  saving={saving}
+                  onBack={() => setStep(4)}
+                  onStart={() => persistAndGo({ toTutor: true })}
+                />
+              )}
+            </div>
+          )}
         </main>
+
+        <p className="mt-4 text-center text-[11px] text-muted-foreground">
+          You can update any of this later from your Profile.
+        </p>
       </div>
     </div>
   );
 }
 
-/* ────────────────────────────── steps ────────────────────────────── */
+/* ─────────────────── steps ─────────────────── */
 
 function StepWelcome({ firstName, onNext }: { firstName: string; onNext: () => void }) {
   return (
-    <div className="text-center py-6 sm:py-10">
+    <div className="text-center py-4 sm:py-8">
       <div className="mx-auto size-16 rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-xl shadow-indigo-500/30 mb-5">
-        <Sparkles className="size-8" />
+        <Sparkles className="size-8" aria-hidden />
       </div>
       <h1 className="font-heading text-3xl sm:text-4xl font-extrabold leading-tight">
-        Namaste, {firstName} 👋
+        Hi {firstName}, I'm Raman.
       </h1>
-      <p className="mt-3 text-base sm:text-lg text-muted-foreground max-w-lg mx-auto">
-        I'm <span className="font-semibold text-foreground">Raman</span>, your AI study companion. In
-        under 3 minutes, I'll learn a little about how you study so I can personalize everything for you.
-      </p>
-
-      <div className="mt-8 grid sm:grid-cols-3 gap-3 max-w-xl mx-auto text-left">
-        <MiniBenefit icon={<GraduationCap className="size-4" />} title="Academic context" desc="Class, board, exam, goals" />
-        <MiniBenefit icon={<BookOpen className="size-4" />} title="Study preferences" desc="Time, hours, style" />
-        <MiniBenefit icon={<Rocket className="size-4" />} title="Then Raman activates" desc="Missions, mentor, coach" />
-      </div>
-
-      <p className="mt-6 text-xs text-muted-foreground max-w-md mx-auto">
-        I won't ask you which subjects are weak or strong — I'll figure that out from how you learn.
+      <p className="mt-3 text-base sm:text-lg text-muted-foreground max-w-md mx-auto leading-relaxed">
+        I'll help you learn smarter, stay consistent, and prepare for your exams. Let's set up
+        your learning journey — it only takes about 2 minutes.
       </p>
 
       <button
         type="button"
         onClick={onNext}
-        className="mt-8 inline-flex items-center gap-2 px-6 h-12 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition"
+        autoFocus
+        className="mt-8 inline-flex items-center gap-2 px-7 h-12 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 motion-safe:hover:-translate-y-0.5 motion-safe:transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        Let's begin <ArrowRight className="size-4" />
+        Let's begin <ArrowRight className="size-4" aria-hidden />
       </button>
     </div>
   );
 }
 
-function StepAcademic({
-  value, onChange, onNext, onBack,
+function StepExam({
+  value, onChange, onBack, onNext,
 }: {
-  value: LearnerProfile;
-  onChange: (v: LearnerProfile) => void;
-  onNext: () => void;
+  value?: string;
+  onChange: (id: string) => void;
   onBack: () => void;
+  onNext: () => void;
 }) {
-  const a = value.academic ?? {};
-  const set = (patch: Partial<typeof a>) =>
-    onChange({ ...value, academic: { ...a, ...patch } });
-
-  const level: LearnerLevel = (a.level ?? "school") as LearnerLevel;
-  const canProceed = !!a.age && !!a.country && !!a.class_or_degree;
-
+  const [query, setQuery] = useState("");
+  const filtered = EXAM_OPTIONS.filter((e) =>
+    e.label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   return (
     <div>
-      <StepHeader
-        title="Tell me about your studies"
-        subtitle="Just the essentials — Raman will build the rest from how you learn."
-      />
-
-      <div className="mt-6 space-y-5">
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Age">
-            <input
-              type="number"
-              min={5}
-              max={99}
-              value={a.age ?? ""}
-              onChange={(e) => set({ age: e.target.value ? Number(e.target.value) : undefined })}
-              placeholder="e.g. 17"
-              className={inputCls}
-            />
-          </Field>
-          <Field label="Country">
-            <select
-              value={a.country ?? ""}
-              onChange={(e) => set({ country: e.target.value || undefined })}
-              className={inputCls}
-            >
-              <option value="">Select…</option>
-              {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </Field>
-        </div>
-
-        <Field label="I'm currently in">
-          <div className="grid grid-cols-3 gap-2">
-            {(["school", "college", "other"] as LearnerLevel[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => set({ level: l })}
-                className={`h-10 rounded-xl text-sm font-semibold border transition ${
-                  level === l
-                    ? "border-brand bg-brand-soft text-brand"
-                    : "border-border bg-card hover:bg-muted"
-                }`}
-              >
-                {l === "school" ? "School" : l === "college" ? "College" : "Other"}
-              </button>
-            ))}
-          </div>
-        </Field>
-
-        <Field label={level === "college" ? "College / University" : "School / Institution"}>
-          <input
-            type="text"
-            value={a.institution ?? ""}
-            onChange={(e) => set({ institution: e.target.value || undefined })}
-            placeholder={level === "college" ? "e.g. IIT Delhi" : "e.g. DPS RK Puram"}
-            className={inputCls}
-          />
-        </Field>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={level === "college" ? "Degree" : "Class"}>
-            <input
-              type="text"
-              value={a.class_or_degree ?? ""}
-              onChange={(e) => set({ class_or_degree: e.target.value || undefined })}
-              placeholder={level === "college" ? "B.Tech / M.Sc / …" : "10 / 11 / 12"}
-              className={inputCls}
-            />
-          </Field>
-          {level === "college" ? (
-            <Field label="Course / Branch">
-              <input
-                type="text"
-                value={a.course ?? ""}
-                onChange={(e) => set({ course: e.target.value || undefined })}
-                placeholder="e.g. Computer Science"
-                className={inputCls}
-              />
-            </Field>
-          ) : (
-            <Field label="Board (optional)">
-              <input
-                type="text"
-                value={a.board_or_university ?? ""}
-                onChange={(e) => set({ board_or_university: e.target.value || undefined })}
-                placeholder="CBSE / ICSE / State"
-                className={inputCls}
-              />
-            </Field>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Competitive exam (optional)">
-            <select
-              value={a.exam ?? ""}
-              onChange={(e) => set({ exam: e.target.value || undefined })}
-              className={inputCls}
-            >
-              <option value="">Not preparing for one</option>
-              {EXAMS.map((x) => <option key={x} value={x}>{x}</option>)}
-            </select>
-          </Field>
-          <Field label="Target year (optional)">
-            <input
-              type="number"
-              min={new Date().getFullYear()}
-              max={new Date().getFullYear() + 10}
-              value={a.target_year ?? ""}
-              onChange={(e) => set({ target_year: e.target.value ? Number(e.target.value) : undefined })}
-              placeholder={`e.g. ${new Date().getFullYear() + 1}`}
-              className={inputCls}
-            />
-          </Field>
-        </div>
+      <Bubble>What are you preparing for?</Bubble>
+      <div className="mt-4 relative">
+        <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search…"
+          aria-label="Search exam or program"
+          className="w-full h-11 pl-9 pr-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
       </div>
-
-      <StepNav onBack={onBack} onNext={onNext} disabled={!canProceed} />
+      <div role="radiogroup" aria-label="Exam or program" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {filtered.map((e) => (
+          <ChoiceChip
+            key={e.id}
+            active={value === e.id}
+            emoji={e.emoji}
+            label={e.label}
+            onClick={() => onChange(e.id)}
+          />
+        ))}
+        {filtered.length === 0 && (
+          <p className="col-span-full text-sm text-muted-foreground py-4 text-center">
+            No matches. Pick "Other" and tell Raman later.
+          </p>
+        )}
+      </div>
+      <StepNav onBack={onBack} onNext={onNext} disabled={!value} />
     </div>
   );
 }
 
-function StepPreferences({
-  value, onChange, onNext, onBack,
+function StepLevel({
+  value, onChange, onBack, onNext,
 }: {
-  value: LearnerProfile;
-  onChange: (v: LearnerProfile) => void;
+  value?: LevelOption["id"];
+  onChange: (id: LevelOption["id"]) => void;
+  onBack: () => void;
   onNext: () => void;
-  onBack: () => void;
 }) {
-  const p = value.preferences ?? {};
-  const set = (patch: Partial<typeof p>) =>
-    onChange({ ...value, preferences: { ...p, ...patch } });
-
-  const canProceed = !!p.language && !!p.daily_study_hours && !!p.learning_style && !!p.primary_goal;
-
   return (
     <div>
-      <StepHeader
-        title="How do you like to study?"
-        subtitle="These help Raman shape daily missions, revisions, and quiz difficulty."
-      />
-
-      <div className="mt-6 space-y-6">
-        <Field label="Preferred language">
-          <select
-            value={p.language ?? ""}
-            onChange={(e) => set({ language: e.target.value || undefined })}
-            className={inputCls}
-          >
-            <option value="">Select…</option>
-            {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
-          </select>
-        </Field>
-
-        <Field label={`Daily study hours: ${p.daily_study_hours ?? 2}h`}>
-          <input
-            type="range"
-            min={1}
-            max={12}
-            step={1}
-            value={p.daily_study_hours ?? 2}
-            onChange={(e) => set({ daily_study_hours: Number(e.target.value) })}
-            className="w-full accent-[var(--brand)]"
+      <Bubble>What is your current level?</Bubble>
+      <div role="radiogroup" aria-label="Current level" className="mt-4 grid grid-cols-2 gap-2">
+        {LEVEL_OPTIONS.map((l) => (
+          <ChoiceChip
+            key={l.id}
+            active={value === l.id}
+            emoji={l.emoji}
+            label={l.label}
+            onClick={() => onChange(l.id)}
+            large
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-            <span>1h</span><span>6h</span><span>12h</span>
-          </div>
-        </Field>
-
-        <Field label="Preferred study time">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {PREFERRED_TIMES.map((t) => {
-              const active = p.preferred_time === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => set({ preferred_time: t.id })}
-                  className={`h-14 rounded-xl border text-xs font-semibold transition flex flex-col items-center justify-center gap-0.5 ${
-                    active
-                      ? "border-brand bg-brand-soft text-brand"
-                      : "border-border bg-card hover:bg-muted"
-                  }`}
-                >
-                  <span className="text-lg leading-none">{t.emoji}</span>
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-
-        <Field label="Learning style">
-          <div className="grid grid-cols-2 gap-2">
-            {LEARNING_STYLES.map((s) => {
-              const active = p.learning_style === s.id;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => set({ learning_style: s.id })}
-                  className={`text-left p-3 rounded-xl border transition ${
-                    active
-                      ? "border-brand bg-brand-soft"
-                      : "border-border bg-card hover:bg-muted"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">{s.emoji}</span>
-                    <span className={`text-sm font-bold ${active ? "text-brand" : ""}`}>{s.label}</span>
-                    {active && <Check className="size-4 text-brand ml-auto" />}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{s.desc}</p>
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-
-        <Field label="Primary study goal">
-          <div className="space-y-2">
-            {PRIMARY_GOALS.map((g) => {
-              const active = p.primary_goal === g.id;
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => set({ primary_goal: g.id })}
-                  className={`w-full flex items-center gap-3 p-3 rounded-xl border transition text-left ${
-                    active
-                      ? "border-brand bg-brand-soft"
-                      : "border-border bg-card hover:bg-muted"
-                  }`}
-                >
-                  <span className="text-xl">{g.emoji}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-sm font-bold ${active ? "text-brand" : ""}`}>{g.label}</div>
-                    <div className="text-[11px] text-muted-foreground leading-snug">{g.desc}</div>
-                  </div>
-                  {active && <Check className="size-4 text-brand" />}
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-      </div>
-
-      <StepNav onBack={onBack} onNext={onNext} disabled={!canProceed} />
-    </div>
-  );
-}
-
-function StepPersonalizationPreview({
-  onBack, onFinish, saving,
-}: {
-  onBack: () => void;
-  onFinish: () => void;
-  saving: boolean;
-}) {
-  return (
-    <div>
-      <div className="text-center">
-        <div className="mx-auto size-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white grid place-items-center shadow-lg shadow-emerald-500/30 mb-4">
-          <PartyPopper className="size-7" />
-        </div>
-        <h2 className="font-heading text-2xl sm:text-3xl font-extrabold">You're all set</h2>
-        <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-lg mx-auto">
-          As you study, Raman will keep learning your patterns and personalize each of these for you.
-        </p>
-      </div>
-
-      <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        {PERSONALIZATION_UNLOCKS.map((u) => (
-          <div
-            key={u.label}
-            className="flex items-center gap-2 p-3 rounded-xl border border-border bg-card"
-          >
-            <span className="text-xl">{u.emoji}</span>
-            <span className="text-xs sm:text-sm font-semibold truncate">{u.label}</span>
-          </div>
         ))}
       </div>
+      <StepNav onBack={onBack} onNext={onNext} disabled={!value} />
+    </div>
+  );
+}
 
-      <div className="mt-6 rounded-2xl border border-dashed border-brand/40 bg-brand-soft/40 p-4">
-        <p className="text-xs sm:text-sm text-foreground/80">
-          <span className="font-bold">Raman continuously learns from</span> your quizzes, flashcard
-          reviews, tutor conversations, notes, missions, and revisions — no need to tell me your weak
-          topics; I'll find them.
-        </p>
+function StepGoal({
+  goalId, customGoal, onChange, onBack, onNext,
+}: {
+  goalId?: string;
+  customGoal?: string;
+  onChange: (patch: Partial<Answers>) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const custom = goalId === "custom";
+  return (
+    <div>
+      <Bubble>What is your biggest goal right now?</Bubble>
+      <div role="radiogroup" aria-label="Primary goal" className="mt-4 grid grid-cols-2 gap-2">
+        {GOAL_OPTIONS.map((g) => (
+          <ChoiceChip
+            key={g.id}
+            active={goalId === g.id}
+            emoji={g.emoji}
+            label={g.label}
+            onClick={() => onChange({ goalId: g.id })}
+          />
+        ))}
+        <ChoiceChip
+          active={custom}
+          emoji="✍️"
+          label="Something else"
+          onClick={() => onChange({ goalId: "custom" })}
+        />
+      </div>
+      {custom && (
+        <input
+          autoFocus
+          type="text"
+          value={customGoal ?? ""}
+          onChange={(e) => onChange({ customGoal: e.target.value })}
+          placeholder="Tell Raman in a sentence…"
+          aria-label="Your goal"
+          className="mt-3 w-full h-11 px-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+      )}
+      <StepNav onBack={onBack} onNext={onNext} disabled={!goalId || (custom && !customGoal?.trim())} />
+    </div>
+  );
+}
+
+function StepTime({
+  value, onChange, onBack, onNext,
+}: {
+  value?: string;
+  onChange: (id: string) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <div>
+      <Bubble>How much time can you study on most days?</Bubble>
+      <div role="radiogroup" aria-label="Daily study time" className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2">
+        {TIME_OPTIONS.map((t) => (
+          <ChoiceChip
+            key={t.id}
+            active={value === t.id}
+            emoji={t.id === "flex" ? "🌀" : "⏱"}
+            label={t.label}
+            onClick={() => onChange(t.id)}
+          />
+        ))}
+      </div>
+      <StepNav onBack={onBack} onNext={onNext} disabled={!value} nextLabel="See my plan" />
+    </div>
+  );
+}
+
+function StepMission({
+  firstName, ans, mission, saving, onBack, onStart,
+}: {
+  firstName: string;
+  ans: Answers;
+  mission: Mission;
+  saving: boolean;
+  onBack: () => void;
+  onStart: () => void;
+}) {
+  const exam = EXAM_OPTIONS.find((e) => e.id === ans.examId);
+  const time = TIME_OPTIONS.find((t) => t.id === ans.timeId);
+  const goal = GOAL_OPTIONS.find((g) => g.id === ans.goalId);
+
+  const summary = useMemo(() => {
+    const parts: string[] = [];
+    parts.push(`Great, ${firstName}.`);
+    if (exam && time) {
+      const t = time.hours === null ? "a flexible daily schedule" : `about ${time.label} each day`;
+      parts.push(
+        `Since you're focused on ${exam.label} and have ${t}, I'll balance concept learning, practice, and revision so nothing feels overwhelming.`,
+      );
+    }
+    if (goal?.mapped === "revision") parts.push("We'll lean into short revision sprints early on.");
+    if (goal?.mapped === "exam_prep") parts.push("We'll steadily build exam-style muscle without rushing basics.");
+    if (ans.goalId === "custom" && ans.customGoal) parts.push(`I've noted: "${ans.customGoal.trim()}".`);
+    return parts.join(" ");
+  }, [firstName, exam, time, goal, ans.customGoal, ans.goalId]);
+
+  return (
+    <div>
+      <div className="flex items-start gap-3">
+        <Avatar />
+        <div className="flex-1 min-w-0">
+          <div className="rounded-2xl rounded-tl-sm border border-border bg-muted/40 px-4 py-3">
+            <p className="text-sm sm:text-base leading-relaxed">{summary}</p>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-8 flex items-center justify-between gap-3">
+      <section
+        aria-labelledby="first-mission-title"
+        className="mt-5 rounded-2xl border border-indigo-200/70 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/40 dark:via-slate-900/40 dark:to-violet-950/40 p-5 shadow-sm"
+      >
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+          <Rocket className="size-3.5" aria-hidden /> Today's first mission
+        </div>
+        <h2 id="first-mission-title" className="mt-1 font-heading text-2xl sm:text-3xl font-extrabold leading-tight">
+          {mission.topic}
+        </h2>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{mission.subject}</p>
+
+        <ol className="mt-4 space-y-2">
+          {mission.steps.map((s, i) => (
+            <li key={s} className="flex items-center gap-3 text-sm">
+              <span className="size-6 shrink-0 rounded-full bg-white dark:bg-slate-900 border border-border grid place-items-center text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
+                {i + 1}
+              </span>
+              <span className="text-foreground/90">{s}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden /> ~{mission.minutes} min</span>
+          <span className="inline-flex items-center gap-1.5"><Target className="size-3.5" aria-hidden /> One quick win</span>
+          <span className="inline-flex items-center gap-1.5"><BookOpen className="size-3.5" aria-hidden /> Notes auto-generated</span>
+        </div>
+      </section>
+
+      <div className="mt-6 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
           disabled={saving}
-          className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xl text-sm font-semibold text-muted-foreground hover:bg-muted transition disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xl text-sm font-semibold text-muted-foreground hover:bg-muted transition disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ArrowLeft className="size-4" /> Back
+          <ArrowLeft className="size-4" aria-hidden /> Back
         </button>
         <button
           type="button"
-          onClick={onFinish}
+          onClick={onStart}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 h-12 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition disabled:opacity-60 disabled:hover:translate-y-0"
+          autoFocus
+          className="inline-flex items-center gap-2 px-6 h-12 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 motion-safe:hover:-translate-y-0.5 motion-safe:transition disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-          Enter Anusandhan
-          <ChevronRight className="size-4" />
+          {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <CheckCircle2 className="size-4" aria-hidden />}
+          Start my first mission
+          <ChevronRight className="size-4" aria-hidden />
         </button>
       </div>
     </div>
   );
 }
 
-/* ────────────────────────────── bits ────────────────────────────── */
+/* ─────────────────── bits ─────────────────── */
 
-const inputCls =
-  "w-full h-10 px-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Avatar() {
   return (
-    <label className="block">
-      <div className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
-        {label}
-      </div>
-      {children}
-    </label>
+    <div className="size-9 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-md" aria-hidden>
+      <GraduationCap className="size-4" />
+    </div>
   );
 }
 
-function StepHeader({ title, subtitle }: { title: string; subtitle: string }) {
+function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <div>
-      <h2 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight">{title}</h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
+    <div className="flex items-start gap-3">
+      <Avatar />
+      <div className="flex-1 min-w-0">
+        <div className="rounded-2xl rounded-tl-sm border border-border bg-muted/40 px-4 py-3">
+          <p className="text-base sm:text-lg font-semibold leading-relaxed">{children}</p>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function ChoiceChip({
+  active, emoji, label, onClick, large,
+}: {
+  active: boolean;
+  emoji: string;
+  label: string;
+  onClick: () => void;
+  large?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      onClick={onClick}
+      className={`min-h-11 ${large ? "h-14" : "h-12"} px-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 motion-safe:transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        active
+          ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200 dark:border-indigo-400 shadow-sm"
+          : "border-border bg-card hover:bg-muted"
+      }`}
+    >
+      <span className="text-lg leading-none" aria-hidden>{emoji}</span>
+      <span className="truncate">{label}</span>
+    </button>
   );
 }
 
 function StepNav({
-  onBack, onNext, disabled,
+  onBack, onNext, disabled, nextLabel = "Continue",
 }: {
   onBack: () => void;
   onNext: () => void;
   disabled?: boolean;
+  nextLabel?: string;
 }) {
   return (
-    <div className="mt-8 flex items-center justify-between gap-3">
+    <div className="mt-7 flex items-center justify-between gap-3">
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xl text-sm font-semibold text-muted-foreground hover:bg-muted transition"
+        className="inline-flex items-center gap-1.5 px-4 h-11 rounded-xl text-sm font-semibold text-muted-foreground hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <ArrowLeft className="size-4" /> Back
+        <ArrowLeft className="size-4" aria-hidden /> Back
       </button>
       <button
         type="button"
         onClick={onNext}
         disabled={disabled}
-        className="inline-flex items-center gap-2 px-5 h-11 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition disabled:opacity-50 disabled:hover:translate-y-0 disabled:shadow-md"
+        className="inline-flex items-center gap-2 px-5 h-11 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-bold text-sm shadow-md hover:shadow-lg motion-safe:hover:-translate-y-0.5 motion-safe:transition disabled:opacity-50 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        Continue <ArrowRight className="size-4" />
+        {nextLabel} <ArrowRight className="size-4" aria-hidden />
       </button>
-    </div>
-  );
-}
-
-function MiniBenefit({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="rounded-2xl border border-border/70 bg-card/80 p-3">
-      <div className="flex items-center gap-1.5 text-xs font-bold text-brand">
-        {icon} {title}
-      </div>
-      <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{desc}</p>
     </div>
   );
 }
