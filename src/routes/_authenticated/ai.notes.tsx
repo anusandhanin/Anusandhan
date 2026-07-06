@@ -168,6 +168,17 @@ function AINotesPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // Universal LearningContext handoff (Raman → Notes, or any other module).
+  const handoff = useStudioHandoff({
+    source: "notes",
+    onContext: (ctx) => {
+      setTopic(ctx.topic);
+      if (ctx.difficulty === "easy") setFormat("short");
+      else if (ctx.difficulty === "hard") setFormat("detailed");
+      toast.success(`Preparing notes on "${ctx.topic}"…`);
+    },
+  });
+
 
   const [title, setTitle] = useState("Untitled Notes");
   const [content, setContent] = useState("");
