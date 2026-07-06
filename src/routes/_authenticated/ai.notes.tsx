@@ -15,6 +15,7 @@ import { NotebookPage } from "@/components/ai/notebook-page";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { NotebookToc } from "@/components/ai/notebook-toc";
 import { ReadingProgress, useScrollProgress } from "@/components/ai/reading-progress";
+import { StudyLayer } from "@/components/ai/study-layer";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
@@ -925,23 +926,37 @@ function AINotesPage() {
                             createdAt={activeNote?.created_at ?? null}
                             updatedAt={activeNote?.updated_at ?? null}
                           />
-                          <NotebookPage
-                            title={title}
-                            subject={activeNote?.subject || topic || undefined}
-                            chapter={FORMATS.find((f) => f.id === format)?.label}
-                            createdAt={activeNote?.created_at ?? null}
-                            updatedAt={activeNote?.updated_at ?? null}
-                            pageNumber={1}
-                            totalPages={1}
-                            studentName={studentName}
-                            readingMinutes={activeNote?.reading_time_minutes ?? reading}
-                            revisionMinutes={revision}
-                            wordCount={words}
-                            difficulty={difficulty}
-                            showCover
+                          <StudyLayer
+                            note={{
+                              id: activeNoteId!,
+                              title,
+                              subject: activeNote?.subject ?? null,
+                              topic: activeNote?.topic ?? topic ?? null,
+                              format,
+                              difficulty,
+                            }}
+                            content={content}
                           >
-                            <NotebookMarkdown text={content} />
-                          </NotebookPage>
+                            {(displayed) => (
+                              <NotebookPage
+                                title={title}
+                                subject={activeNote?.subject || topic || undefined}
+                                chapter={FORMATS.find((f) => f.id === format)?.label}
+                                createdAt={activeNote?.created_at ?? null}
+                                updatedAt={activeNote?.updated_at ?? null}
+                                pageNumber={1}
+                                totalPages={1}
+                                studentName={studentName}
+                                readingMinutes={activeNote?.reading_time_minutes ?? reading}
+                                revisionMinutes={revision}
+                                wordCount={words}
+                                difficulty={difficulty}
+                                showCover
+                              >
+                                <NotebookMarkdown text={displayed} />
+                              </NotebookPage>
+                            )}
+                          </StudyLayer>
                         </>
                       );
                     })()}
@@ -952,13 +967,7 @@ function AINotesPage() {
                 )}
               </main>
             </article>
-            {/* Floating: Ask Raman about this note */}
-            <Link
-              to="/ai/nova"
-              className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-sky-500 text-white text-sm font-semibold shadow-lg hover:bg-sky-600 print:hidden"
-            >
-              <Sparkles className="size-4" /> Ask Raman about this note
-            </Link>
+            {/* Ask Raman is now part of the sticky Study Toolbar (Slice B). */}
             </>
 
           )}
