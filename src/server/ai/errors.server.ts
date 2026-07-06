@@ -9,6 +9,7 @@ export type AIErrorCode =
   | "timeout"
   | "upstream"
   | "provider_auth"
+  | "credits_exhausted"
   | "blocked"
   | "unauthorized"
   | "model_unavailable"

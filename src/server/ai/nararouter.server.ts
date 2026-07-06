@@ -256,6 +256,14 @@ async function callNara(
       if (res.status === 401 || res.status === 403) {
         throw new AIError("provider_auth", detail || "AI service rejected the request.", res.status, providerDebug(model, res.status, text));
       }
+      if (res.status === 402) {
+        throw new AIError(
+          "credits_exhausted",
+          "The AI provider is out of credits. Ask an admin to top up NaraRouter, then try again.",
+          402,
+          providerDebug(model, res.status, text),
+        );
+      }
       throw new AIError("upstream", detail || "AI service error.", 502, providerDebug(model, res.status, text));
     }
     return res;
@@ -354,19 +362,34 @@ export function createNaraRouterProvider(model: string = DEFAULT_MODEL): AIProvi
         max_tokens: opts.maxOutputTokens ?? 4096,
         response_format: { type: "json_object" },
       };
-      const res = await callNara(body, model, opts.signal);
-      const text = extractText(await res.json());
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        throw new AIError("upstream", "AI returned an unparseable response.", 502);
+      const MAX_JSON_RETRIES = 2;
+      for (let attempt = 0; attempt <= MAX_JSON_RETRIES; attempt++) {
+        const res = await callNara(body, model, opts.signal);
+        const text = extractText(await res.json());
+        if (!text.trim()) {
+          if (attempt < MAX_JSON_RETRIES) {
+            await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+            continue;
+          }
+          throw new AIError("upstream", "AI returned an empty response.", 502, providerDebug(model));
+        }
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          if (attempt < MAX_JSON_RETRIES) {
+            await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+            continue;
+          }
+          throw new AIError("upstream", "AI returned an unparseable response.", 502, providerDebug(model, undefined, text));
+        }
+        if (opts.parse) {
+          try { return opts.parse(parsed); }
+          catch { throw new AIError("upstream", "AI response failed validation.", 502, providerDebug(model)); }
+        }
+        return parsed as T;
       }
-      if (opts.parse) {
-        try { return opts.parse(parsed); }
-        catch { throw new AIError("upstream", "AI response failed validation.", 502); }
-      }
-      return parsed as T;
+      throw new AIError("upstream", "AI response failed after retries.", 502, providerDebug(model));
     },
   };
 }

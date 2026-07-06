@@ -13,11 +13,26 @@ import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 
-const AI_DEBUG = process.env.NODE_ENV !== "production";
+const AI_DEBUG_FULL = process.env.NODE_ENV !== "production";
 
 function providerMeta(provider: ReturnType<typeof getAIProvider>) {
   const [providerName, ...modelParts] = provider.name.split(":");
   return { provider: providerName || provider.name, model: modelParts.join(":") || provider.name };
+}
+
+// Safe provider diagnostics that are OK to return in production.
+// Excludes raw response bodies, headers, request payloads, and stacks.
+function safeDebug(debug: Record<string, unknown> | undefined) {
+  if (!debug) return undefined;
+  const out: Record<string, unknown> = {};
+  for (const k of ["provider", "model", "endpoint", "providerStatus", "statusText", "suggestedModel"]) {
+    if (debug[k] !== undefined) out[k] = debug[k];
+  }
+  // Extract a short upstream message if present, without leaking full body.
+  const pr = debug.providerResponse as { error?: { message?: string; type?: string } } | undefined;
+  if (pr?.error?.message) out.providerMessage = String(pr.error.message).slice(0, 240);
+  if (pr?.error?.type) out.providerErrorType = String(pr.error.type);
+  return out;
 }
 
 const AttachmentSchema = z.object({
@@ -258,14 +273,22 @@ export const Route = createFileRoute("/api/ai/generate")({
           const meta = providerMeta(provider);
           safeLog("generate", { phase: "dispatch", kind: body.kind, provider: meta.provider, model: meta.model });
           const result = await dispatch(body, supabase, provider);
-          return Response.json(AI_DEBUG ? { ...(result as Record<string, unknown>), debug: meta } : result);
+          // Always expose safe provider/model in `debug` so AI Debug stops
+          // showing "server-selected". Full raw payload only in dev.
+          return Response.json({
+            ...(result as Record<string, unknown>),
+            debug: AI_DEBUG_FULL ? { ...meta, providerRaw: result } : meta,
+          });
         } catch (err) {
           const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.");
           safeLog("generate", { error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
+          const safe = safeDebug(e.debug);
           return new Response(
             JSON.stringify({
               error: { code: e.code, message: e.message },
-              ...(AI_DEBUG ? { debug: { ...(e.debug ?? {}), stack: err instanceof Error ? err.stack : undefined } } : {}),
+              debug: AI_DEBUG_FULL
+                ? { ...(e.debug ?? {}), stack: err instanceof Error ? err.stack : undefined }
+                : safe,
             }),
             { status: e.status, headers: { "content-type": "application/json" } },
           );
