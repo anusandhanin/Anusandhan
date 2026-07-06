@@ -153,6 +153,7 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
 
           const provider = getAIProvider();
           const meta = providerMeta(provider);
+          safeLog("chat", { phase: "dispatch", surface: body.surface, provider: meta.provider, model: meta.model });
           const encoder = new TextEncoder();
           const stream = new ReadableStream({
             async start(controller) {
