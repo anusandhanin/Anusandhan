@@ -1219,3 +1219,37 @@
   .notebook-diagram { break-inside: avoid; box-shadow: none !important; }
   a { color: #111 !important; text-decoration: underline; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Reading polish (Notes v2, Slice A)                                 */
+/* ------------------------------------------------------------------ */
+
+/* Lazy-render heavy blocks — skips layout/paint work until near-viewport. */
+.notebook-diagram,
+.notebook-prose pre,
+.notebook-prose table,
+.notebook-prose img,
+.notebook-callout {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 320px;
+}
+
+/* Focusable heading anchors get a subtle focus ring, not a browser default. */
+.notebook-prose .notebook-heading:focus-visible {
+  outline: 2px solid var(--brand, currentColor);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Respect user motion preference across the app. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

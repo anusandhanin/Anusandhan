@@ -13,6 +13,8 @@ import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { NotebookPage } from "@/components/ai/notebook-page";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { NotebookToc } from "@/components/ai/notebook-toc";
+import { ReadingProgress, useScrollProgress } from "@/components/ai/reading-progress";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
@@ -260,6 +262,18 @@ function AINotesPage() {
     lastSavedRef.current = { title: n.title, content: n.content ?? "" };
     setAutoSaveState("saved");
     setLastSavedAt(n.updated_at ? new Date(n.updated_at) : new Date());
+    // Restore scroll position (persisted per note in localStorage) after render.
+    try {
+      const raw = localStorage.getItem(`ai-notes:scroll:${activeNoteId}`);
+      const y = raw ? Number(raw) : 0;
+      if (Number.isFinite(y) && y > 0) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          window.scrollTo({ top: y, behavior: "auto" });
+        }));
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    } catch { /* ignore storage errors */ }
     // fire-and-forget: record recency
     supabase
       .from("ai_notes")
@@ -267,6 +281,30 @@ function AINotesPage() {
       .eq("id", activeNoteId)
       .then(() => qc.invalidateQueries({ queryKey: ["ai-notes"] }));
   }, [activeNoteId, notes, qc]);
+
+  // Persist scroll position for the active note (debounced).
+  useEffect(() => {
+    if (!activeNoteId) return;
+    let raf = 0;
+    let last = 0;
+    const save = () => {
+      const now = Date.now();
+      if (now - last < 300) return;
+      last = now;
+      try { localStorage.setItem(`ai-notes:scroll:${activeNoteId}`, String(window.scrollY)); }
+      catch { /* ignore */ }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(save);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      save();
+    };
+  }, [activeNoteId]);
 
 
   // auto-save (debounced) for active note
@@ -790,6 +828,8 @@ function AINotesPage() {
             </>
           ) : (
             <>
+            <ReadingProgress />
+            <NotebookToc markdown={content} containerId="printable-note" />
             <article className="bg-card border border-border/60 rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">
@@ -807,7 +847,7 @@ function AINotesPage() {
                 </div>
                 <h1 className="mt-6 font-heading text-2xl font-bold text-slate-950">{title}</h1>
               </div>
-              <header className="px-2 sm:px-4 py-3 border-b border-border/60 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 print:hidden">
+              <header className="sticky top-[2px] z-10 bg-card/95 backdrop-blur px-2 sm:px-4 py-3 border-b border-border/60 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 print:hidden">
                 <button
                   onClick={() => setActiveNoteId(null)}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -855,7 +895,7 @@ function AINotesPage() {
               </header>
 
 
-              <div className="p-4 sm:p-6 lg:p-8 print:p-0">
+              <main id="note-main" className="p-4 sm:p-6 lg:p-8 print:p-0">
                 {generating ? (
                   <div className="flex items-center gap-3 text-muted-foreground py-12 justify-center">
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
@@ -866,6 +906,7 @@ function AINotesPage() {
                       const activeNote = notes.find((n) => n.id === activeNoteId);
                       const words = (content ?? "").trim().split(/\s+/).filter(Boolean).length;
                       const reading = Math.max(1, Math.round(words / 200));
+                      const revision = Math.max(1, Math.round(reading * 0.4));
                       const difficulty: "Beginner" | "Intermediate" | "Advanced" =
                         format === "detailed" || format === "exam" ? "Advanced"
                         : format === "short" || format === "bullets" ? "Beginner"
@@ -874,20 +915,34 @@ function AINotesPage() {
                         (user?.user_metadata?.full_name as string | undefined) ||
                         user?.email?.split("@")[0];
                       return (
-                        <NotebookPage
-                          title={title}
-                          subject={activeNote?.subject || topic || undefined}
-                          chapter={FORMATS.find((f) => f.id === format)?.label}
-                          updatedAt={activeNote?.updated_at ?? null}
-                          pageNumber={1}
-                          totalPages={1}
-                          studentName={studentName}
-                          readingMinutes={activeNote?.reading_time_minutes ?? reading}
-                          difficulty={difficulty}
-                          showCover
-                        >
-                          <NotebookMarkdown text={content} />
-                        </NotebookPage>
+                        <>
+                          <NoteMetaStrip
+                            subject={activeNote?.subject || topic || undefined}
+                            difficulty={difficulty}
+                            readingMinutes={activeNote?.reading_time_minutes ?? reading}
+                            revisionMinutes={revision}
+                            wordCount={words}
+                            createdAt={activeNote?.created_at ?? null}
+                            updatedAt={activeNote?.updated_at ?? null}
+                          />
+                          <NotebookPage
+                            title={title}
+                            subject={activeNote?.subject || topic || undefined}
+                            chapter={FORMATS.find((f) => f.id === format)?.label}
+                            createdAt={activeNote?.created_at ?? null}
+                            updatedAt={activeNote?.updated_at ?? null}
+                            pageNumber={1}
+                            totalPages={1}
+                            studentName={studentName}
+                            readingMinutes={activeNote?.reading_time_minutes ?? reading}
+                            revisionMinutes={revision}
+                            wordCount={words}
+                            difficulty={difficulty}
+                            showCover
+                          >
+                            <NotebookMarkdown text={content} />
+                          </NotebookPage>
+                        </>
                       );
                     })()}
                     {/* Hidden mirror for PDF export path which reads MarkdownView styling */}
@@ -895,7 +950,7 @@ function AINotesPage() {
                   </div>
 
                 )}
-              </div>
+              </main>
             </article>
             {/* Floating: Ask Raman about this note */}
             <Link
@@ -1117,6 +1172,50 @@ function NoteOverflowMenu(props: {
   );
 }
 
+
+function NoteMetaStrip(props: {
+  subject?: string;
+  difficulty?: "Beginner" | "Intermediate" | "Advanced";
+  readingMinutes: number;
+  revisionMinutes: number;
+  wordCount: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}) {
+  const { subject, difficulty, readingMinutes, revisionMinutes, wordCount, createdAt, updatedAt } = props;
+  const progress = useScrollProgress();
+  const fmt = (d?: string | null) => {
+    if (!d) return null;
+    const dt = new Date(d);
+    if (Number.isNaN(dt.getTime())) return null;
+    return dt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  };
+  const generated = fmt(createdAt) ?? fmt(updatedAt);
+  const updated = fmt(updatedAt);
+  const items: { label: string; value: string }[] = [];
+  if (subject) items.push({ label: "Subject", value: subject });
+  if (difficulty) items.push({ label: "Difficulty", value: difficulty });
+  items.push({ label: "Read", value: `~${readingMinutes} min` });
+  items.push({ label: "Revise", value: `~${revisionMinutes} min` });
+  items.push({ label: "Words", value: wordCount.toLocaleString() });
+  if (generated) items.push({ label: "Generated", value: generated });
+  if (updated && updated !== generated) items.push({ label: "Updated", value: updated });
+  items.push({ label: "Progress", value: `${progress}%` });
+
+  return (
+    <dl
+      aria-label="Note details"
+      className="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-2 rounded-2xl border border-border/60 bg-card/60 px-4 py-3 text-xs print:hidden"
+    >
+      {items.map((it) => (
+        <div key={it.label} className="min-w-0">
+          <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{it.label}</dt>
+          <dd className="font-medium text-foreground truncate">{it.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 function AutoSaveBadge({ state, at }: { state: "idle" | "saving" | "saved"; at: Date | null }) {
   // Re-render every 30s so the relative timestamp stays fresh.
