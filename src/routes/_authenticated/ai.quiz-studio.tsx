@@ -669,6 +669,23 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
       return data as unknown as AttemptRow | null;
     },
   });
+  const { user } = useAuth();
+
+  // Background auto-enrichment — starts as soon as results are visible.
+  useEffect(() => {
+    if (!attempt || !user) return;
+    void runAutoQuizEnrichment(
+      {
+        userId: user.id,
+        quizTitle: quiz.title,
+        questions: quiz.questions,
+        answers: (attempt.answers as Record<string, UserAnswer>) || {},
+        settings: quiz.settings,
+      },
+      { attemptId: attempt.id, status: (attempt as any).status ?? null },
+    );
+  }, [attempt?.id, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   return (
     <AppShell>
