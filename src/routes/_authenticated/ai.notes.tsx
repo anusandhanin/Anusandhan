@@ -843,13 +843,13 @@ function AINotesPage() {
                     pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
                     onPin={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)}
                     onCopy={copyNotes}
-                    onMarkdown={downloadMarkdown}
                     onPrint={printNotes}
-                    onRegenerate={regenerate}
+                    onRegenerate={requestRegenerate}
                     onDownloadPDF={downloadPDF}
                     onDelete={() => activeNoteId && deleteNote(activeNoteId)}
                     regenerating={generating}
                     exportingPDF={exportingPDF}
+                    pdfStatus={pdfStatus}
                   />
                 </div>
               </header>
