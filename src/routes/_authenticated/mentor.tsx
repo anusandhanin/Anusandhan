@@ -16,6 +16,7 @@ import {
   getReadinessScores, getLearningJourney, getStudyDNA, getMotivation,
   getCareerSuggestions, getParentReport, getTeacherInsight,
 } from "@/lib/mentor";
+import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
 
 export const Route = createFileRoute("/_authenticated/mentor")({
   head: () => ({
