@@ -42,7 +42,7 @@ export async function generateFlashcardsFromQuiz(ctx: QuizContextForAssets): Pro
     `Weak concepts: ${weak.join(", ") || "general"}\n\n` +
     `Focus on these missed questions:\n${bulletText || "(no wrong answers — pick the trickiest ideas from this topic)"}`;
 
-  const res: any = await generateFlashcards({ data: { topic, prompt, count } });
+  const res: any = await retryWithTimeout(() => generateFlashcards({ data: { topic, prompt, count } }));
   const aiCards = Array.isArray(res?.cards) ? res.cards : [];
   if (!aiCards.length) throw new Error("Raman couldn't build flashcards for this quiz.");
 
