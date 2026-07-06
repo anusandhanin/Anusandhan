@@ -589,7 +589,7 @@ function AITutor() {
     const latestUserText = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
     const memoryHint = buildLearningMemoryHint(user?.id, latestUserText);
     const roadmapHint = buildRoadmapHint(user?.id, latestUserText);
-    const baseDirective = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount);
+    const baseDirective = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount, latestUserText);
     const directive = [baseDirective, memoryHint, roadmapHint].filter(Boolean).join("\n\n");
     const outbound = directive
       ? history.map((m, i) =>
