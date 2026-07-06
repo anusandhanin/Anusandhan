@@ -43,7 +43,7 @@ import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
-import { buildLearningMemoryHint, updateLearningMemory } from "@/lib/raman-memory";
+import { buildLearningMemoryHint, buildRoadmapHint, updateLearningMemory } from "@/lib/raman-memory";
 
 function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
   return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
@@ -572,8 +572,9 @@ function AITutor() {
     const lessonTurnCount = history.filter((m) => m.role === "assistant").length;
     const latestUserText = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
     const memoryHint = buildLearningMemoryHint(user?.id, latestUserText);
+    const roadmapHint = buildRoadmapHint(user?.id, latestUserText);
     const baseDirective = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount);
-    const directive = memoryHint ? `${baseDirective}\n\n${memoryHint}` : baseDirective;
+    const directive = [baseDirective, memoryHint, roadmapHint].filter(Boolean).join("\n\n");
     const outbound = directive
       ? history.map((m, i) =>
           i === history.length - 1 && m.role === "user"
