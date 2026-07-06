@@ -16,6 +16,7 @@ import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { NotebookToc } from "@/components/ai/notebook-toc";
 import { ReadingProgress, useScrollProgress } from "@/components/ai/reading-progress";
 import { StudyLayer } from "@/components/ai/study-layer";
+import { ReadingPreferencesButton, useReadingPrefs } from "@/components/ai/reading-preferences";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
@@ -119,6 +120,7 @@ type SortKey = "recent" | "opened" | "created" | "title";
 function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const readingPrefs = useReadingPrefs(user?.id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
@@ -880,6 +882,11 @@ function AINotesPage() {
                   >
                     <Search className="size-4" />
                   </button>
+                  <ReadingPreferencesButton
+                    prefs={readingPrefs.prefs}
+                    onChange={readingPrefs.update}
+                    onReset={readingPrefs.reset}
+                  />
                   <NoteOverflowMenu
                     pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
                     onPin={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)}
@@ -896,7 +903,7 @@ function AINotesPage() {
               </header>
 
 
-              <main id="note-main" className="p-4 sm:p-6 lg:p-8 print:p-0">
+              <main id="note-main" className={`p-4 sm:p-6 lg:p-8 print:p-0 ${readingPrefs.surfaceClass}`}>
                 {generating ? (
                   <div className="flex items-center gap-3 text-muted-foreground py-12 justify-center">
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…

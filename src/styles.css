@@ -1270,3 +1270,61 @@
 @media (prefers-reduced-motion: reduce) {
   .note-search-mark--active { outline-width: 1px; }
 }
+
+/* Slice C — Reading Preferences (scoped to .reading-surface only) */
+.reading-surface {
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+  max-width: var(--reading-max-w, 72ch);
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-surface { transition: none; }
+}
+
+/* Text size — cascades through descendants via font-size on the surface. */
+.reading-size-sm { font-size: 0.9375rem; }
+.reading-size-md { font-size: 1rem; }
+.reading-size-lg { font-size: 1.0625rem; }
+.reading-size-lg .notebook-heading { letter-spacing: -0.005em; }
+
+/* Reading width. */
+.reading-width-narrow      { --reading-max-w: 60ch; }
+.reading-width-comfortable { --reading-max-w: 72ch; }
+.reading-width-wide        { --reading-max-w: 88ch; }
+
+/* Line spacing. */
+.reading-spacing-compact     { line-height: 1.55; }
+.reading-spacing-comfortable { line-height: 1.75; }
+.reading-spacing-relaxed     { line-height: 1.95; }
+.reading-spacing-compact .notebook-heading    { margin-top: 1.2em; margin-bottom: 0.35em; }
+.reading-spacing-relaxed .notebook-heading    { margin-top: 2em;   margin-bottom: 0.75em; }
+
+/* Theme — sepia (Kindle/Apple Books-inspired). */
+.reading-theme-sepia {
+  --reading-bg: #f6ecd8;
+  --reading-fg: #4b3a24;
+  --reading-border: rgba(75, 58, 36, 0.15);
+  background-color: var(--reading-bg);
+  color: var(--reading-fg);
+  border-radius: 0.75rem;
+}
+.reading-theme-sepia :is(h1, h2, h3, h4, strong, blockquote, p, li, td, th) { color: var(--reading-fg); }
+.reading-theme-sepia a { color: #8a3b1c; }
+.reading-theme-sepia :is(hr, table, th, td) { border-color: var(--reading-border); }
+.reading-theme-sepia :is(pre, code) { background-color: rgba(75, 58, 36, 0.08); color: #3a2c18; }
+
+.reading-theme-dark {
+  --reading-bg: #0f1115;
+  --reading-fg: #e6e8ec;
+  background-color: var(--reading-bg);
+  color: var(--reading-fg);
+  border-radius: 0.75rem;
+}
+.reading-theme-dark :is(h1, h2, h3, h4, strong) { color: #f5f6fa; }
+.reading-theme-dark :is(p, li, td, th)         { color: var(--reading-fg); }
+
+/* Reading font — long-form serif for body text; headings keep hierarchy. */
+.reading-font-reading :is(p, li, blockquote, td, th) {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", ui-serif, serif;
+}
+

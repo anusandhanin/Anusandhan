@@ -9,7 +9,12 @@
 //   • Callout renderer skips output entirely when both title and body are
 //     empty (prevents ghost stickers from broken JSON).
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { Children, isValidElement, useMemo } from "react";
+import { Children, isValidElement, lazy, Suspense, useMemo } from "react";
+
+// Lazy-load the interactive SVG viewer so notes without diagrams stay light.
+const SvgDiagram = lazy(() =>
+  import("@/components/ai/svg-diagram").then((m) => ({ default: m.SvgDiagram })),
+);
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -226,11 +231,18 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
     const svg = String(children ?? "").trim();
     if (!svg || !/^<svg[\s>]/i.test(svg)) return null;
     return (
-      <figure
-        className="notebook-diagram"
-        aria-label="Diagram"
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
+      <figure className="notebook-diagram not-prose my-6" aria-label="Diagram">
+        <Suspense
+          fallback={
+            <div
+              className="w-full aspect-video rounded-xl border border-border/60 bg-muted/40 animate-pulse"
+              aria-hidden
+            />
+          }
+        >
+          <SvgDiagram svg={svg} />
+        </Suspense>
+      </figure>
     );
   }
   return <code className={className} {...rest}>{children}</code>;
