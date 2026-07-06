@@ -313,6 +313,7 @@ export const Route = createFileRoute("/api/ai/generate")({
 
         } catch (err) {
           const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.", 500, { traceId });
+          transition(traceId, "failed", e.code);
           safeLog("generate", { traceId, error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
           const safe = safeDebug({ traceId, ...(e.debug ?? {}) });
           return new Response(
