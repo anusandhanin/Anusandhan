@@ -648,7 +648,7 @@ function RunnerShell({ quiz, resumeAttemptId, onDone, onExit }: {
       <button onClick={onExit} className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-surface hover:text-foreground">
         <ArrowLeft className="size-4" /> Back to Studio
       </button>
-      <AttemptRunner quizId={quiz.id} payload={payload} onComplete={onDone} resumeAttemptId={resumeAttemptId} />
+      <AttemptRunner quizId={quiz.id} payload={payload} onComplete={onDone} resumeAttemptId={resumeAttemptId} onExit={onExit} />
     </AppShell>
   );
 }
