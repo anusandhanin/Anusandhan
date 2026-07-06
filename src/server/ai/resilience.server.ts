@@ -12,9 +12,10 @@ import { AIError, safeLog, type AIErrorCode } from "./errors.server";
 import { createGeminiProvider } from "./gemini.server";
 import { createOpenAIProvider } from "./openai.server";
 import { createNaraRouterProvider } from "./nararouter.server";
+import { createGatewayProvider } from "./gateway.server";
 import type { AIProvider } from "./provider.server";
 
-export type ProviderKey = "nararouter" | "gemini" | "openai";
+export type ProviderKey = "gateway" | "nararouter" | "gemini" | "openai";
 
 export type ProviderSpec = { key: ProviderKey; model?: string };
 
@@ -30,8 +31,9 @@ export function makeProvider(spec: ProviderSpec): AIProvider {
   switch (spec.key) {
     case "gemini": return createGeminiProvider(spec.model);
     case "openai": return createOpenAIProvider(spec.model);
-    case "nararouter":
-    default: return createNaraRouterProvider(spec.model);
+    case "nararouter": return createNaraRouterProvider(spec.model);
+    case "gateway":
+    default: return createGatewayProvider(spec.model);
   }
 }
 
