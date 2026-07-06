@@ -17,6 +17,7 @@ import {
 import { buildQuizPrompt, normalizeQuestions, extractTitle } from "@/lib/quiz-prompt";
 import { generateQuiz } from "@/lib/ai.functions";
 import { friendlyError } from "@/lib/ai-microcopy";
+import { retryWithTimeout } from "@/lib/retry";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
   head: () => ({ meta: [
