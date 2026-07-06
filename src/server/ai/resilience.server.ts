@@ -249,12 +249,16 @@ export function getCostSnapshot() {
 export type RunContext = {
   traceId: string;
   kind: string;
+  userId?: string;
+  /** Approximate input size in characters for cost tracking. */
+  inputChars?: number;
   chain: ProviderSpec[];
   attempted: Array<{ provider: ProviderKey; model?: string; ok: boolean; latencyMs: number; code?: AIErrorCode; message?: string }>;
   retryCount: number;
   fallbackCount: number;
   finalProvider?: ProviderKey;
   finalModel?: string;
+  estimatedCost?: { inputTokens: number; outputTokens: number; usd: number };
 };
 
 export function newTraceId(): string {
@@ -289,13 +293,26 @@ export async function runResilient<T>(
         ctx.attempted.push({ provider: spec.key, model: spec.model, ok: true, latencyMs: latency });
         ctx.finalProvider = spec.key;
         ctx.finalModel = spec.model;
+        // Cost intelligence — approximate output size from the returned value.
+        const outputChars = typeof result === "string"
+          ? result.length
+          : JSON.stringify(result ?? "").length;
+        ctx.estimatedCost = trackCost({
+          provider: spec.key, model: spec.model,
+          inputChars: ctx.inputChars ?? 0,
+          outputChars,
+          kind: ctx.kind,
+          userId: ctx.userId,
+        });
         safeLog("resilience", {
           traceId: ctx.traceId, phase: "success", kind: ctx.kind,
           provider: spec.key, model: spec.model, latencyMs: latency,
           retryCount: ctx.retryCount, fallbackCount: ctx.fallbackCount,
+          estimatedUsd: ctx.estimatedCost.usd,
         });
         return result;
       } catch (err) {
+
         const e = err instanceof AIError ? err : new AIError("unknown", "Provider error", 500);
         const latency = Date.now() - start;
         recordFailure(spec.key, e, latency);
