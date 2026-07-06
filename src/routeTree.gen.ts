@@ -59,6 +59,7 @@ import { Route as AuthenticatedAiMindMapsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authenticated/ai.infographics'
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
+import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -323,6 +324,12 @@ const AuthenticatedAiDoubtSolverRoute =
     path: '/ai/doubt-solver',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminAiHealthRoute =
+  AuthenticatedAdminAiHealthRouteImport.update({
+    id: '/ai-health',
+    path: '/ai-health',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -335,7 +342,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByFullPath {
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
@@ -386,7 +394,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
@@ -408,6 +416,7 @@ export interface FileRoutesByTo {
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
@@ -439,7 +448,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
@@ -461,6 +470,7 @@ export interface FileRoutesById {
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/_authenticated/ai/infographics': typeof AuthenticatedAiInfographicsRoute
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/weekly-report'
     | '/categories/$slug'
+    | '/admin/ai-health'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
     | '/ai/infographics'
@@ -565,6 +576,7 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/weekly-report'
     | '/categories/$slug'
+    | '/admin/ai-health'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
     | '/ai/infographics'
@@ -617,6 +629,7 @@ export interface FileRouteTypes {
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
     | '/categories/$slug'
+    | '/_authenticated/admin/ai-health'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
     | '/_authenticated/ai/infographics'
@@ -1004,12 +1017,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiDoubtSolverRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/ai-health': {
+      id: '/_authenticated/admin/ai-health'
+      path: '/ai-health'
+      fullPath: '/admin/ai-health'
+      preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
@@ -1048,7 +1079,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,

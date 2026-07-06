@@ -4,7 +4,7 @@ import { AlertTriangle, Activity, DollarSign, Route as RouteIcon, RefreshCw } fr
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/_authenticated/admin.ai-health")({
+export const Route = createFileRoute("/_authenticated/admin/ai-health")({
   head: () => ({
     meta: [
       { title: "AI Ops — Anusandhan Admin" },
