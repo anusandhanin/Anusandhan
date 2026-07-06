@@ -1117,18 +1117,26 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     }
   }
 
-  function exportPDF() {
-    const pdf = buildFlashcardDeckPDF({
-      title: deck?.title ?? "Flashcards",
-      subject: (deck as any)?.subject ?? undefined,
+  async function exportPDF() {
+    const d = deck as any;
+    const qrUrl = typeof window !== "undefined" && d?.id
+      ? `${window.location.origin}/ai/flashcards-studio?deck=${d.id}`
+      : undefined;
+    const pdf = await buildFlashcardBookletPDF({
+      title: d?.title ?? "Flashcards",
+      subject: d?.subject ?? undefined,
+      chapter: d?.chapter ?? undefined,
+      difficulty: d?.difficulty ?? undefined,
+      qrUrl,
       cards: rawCards.map((c: any) => ({
         front: c.front,
         back: c.back,
         hint: c.hint,
         card_type: c.card_type,
+        difficulty: c.difficulty,
       })),
     });
-    pdf.save(deck?.title ?? "deck");
+    pdf.save(d?.title ?? "deck");
   }
 
   function exportCSV() {
