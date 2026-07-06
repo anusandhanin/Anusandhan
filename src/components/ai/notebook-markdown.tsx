@@ -9,7 +9,12 @@
 //   • Callout renderer skips output entirely when both title and body are
 //     empty (prevents ghost stickers from broken JSON).
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import { Children, isValidElement, useMemo } from "react";
+import { Children, isValidElement, lazy, Suspense, useMemo } from "react";
+
+// Lazy-load the interactive SVG viewer so notes without diagrams stay light.
+const SvgDiagram = lazy(() =>
+  import("@/components/ai/svg-diagram").then((m) => ({ default: m.default ?? (m as any).SvgDiagram })),
+);
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
