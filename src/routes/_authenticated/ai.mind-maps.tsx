@@ -241,6 +241,17 @@ function MindMapsStudio() {
     return () => { cancelled = true; };
   }, []);
 
+  // Universal LearningContext handoff — auto-seed a new map from the topic.
+  const handoff = useStudioHandoff({
+    source: "mindmap",
+    onContext: (ctx) => {
+      const m = seedMap(ctx.topic, "radial", "brand");
+      setMaps((x) => [m, ...x]);
+      setActiveId(m.id);
+      setView("editor");
+    },
+  });
+
 
   const active = maps.find((m) => m.id === activeId) ?? null;
 
