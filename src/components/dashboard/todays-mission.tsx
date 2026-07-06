@@ -15,7 +15,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2,
+  CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2, TrendingUp,
 } from "lucide-react";
 
 import { PrimaryActionLink } from "@/components/ui/page-primitives";
@@ -24,6 +24,15 @@ import { generateMissionCoach } from "@/lib/ai.functions";
 import type { DailyMission, MissionTask } from "@/lib/learning-engine";
 
 type Focus = { topic: string | null; weakTopics: string[]; momentum: number; streak: number };
+
+function greetingFor(date = new Date()) {
+  const h = date.getHours();
+  if (h < 5) return "Late night";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  if (h < 21) return "Good evening";
+  return "Good night";
+}
 
 function missionTaskDestination(t: MissionTask): string {
   switch (t.type) {
