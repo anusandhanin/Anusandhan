@@ -227,3 +227,128 @@ export function buildLearningMemoryHint(
     lines.join(" ")
   );
 }
+
+// ────────────────────────────────────────────────────────────────────────────
+// Slice D — Learning Planner & Curriculum Engine
+//
+// Small, opinionated roadmaps (ordered concept keys, lowercased) used only
+// to suggest ONE next lesson, warn about missing prerequisites, and nudge
+// spaced revision. Not a full curriculum — intentionally narrow.
+// ────────────────────────────────────────────────────────────────────────────
+
+const ROADMAPS: Record<string, string[]> = {
+  algebra: ["variables", "linear equations", "quadratic equations", "polynomials", "functions"],
+  calculus: ["limits", "differentiation", "applications of derivatives", "integration", "differential equations"],
+  mechanics: ["velocity", "acceleration", "newton's laws", "momentum", "energy", "work"],
+  thermodynamics: ["temperature", "heat", "laws of thermodynamics", "entropy"],
+  cell_biology: ["cell", "cell organelles", "mitosis", "meiosis"],
+  genetics: ["dna", "rna", "protein synthesis", "genes", "inheritance"],
+  chemistry_basics: ["atoms", "molecules", "chemical bonds", "chemical reactions", "oxidation", "reduction"],
+  probability_stats: ["counting", "permutation", "combination", "probability", "statistics"],
+};
+
+// Reverse index: concept → [subjectKey, index] so we can locate any topic.
+const CONCEPT_INDEX: Record<string, { subject: string; index: number }> = (() => {
+  const out: Record<string, { subject: string; index: number }> = {};
+  for (const [subject, path] of Object.entries(ROADMAPS)) {
+    path.forEach((c, i) => {
+      if (!(c in out)) out[c] = { subject, index: i };
+    });
+  }
+  return out;
+})();
+
+const REVISION_STALE_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
+
+export type RoadmapView = {
+  subject: string;
+  current: string | null;
+  completed: string[];
+  upcoming: string[];
+  recommendedRevision: string | null;
+};
+
+export function getRoadmapForCurrentTopic(
+  userId: string | null | undefined,
+  latestUserText: string,
+): RoadmapView | null {
+  if (!userId) return null;
+  const mem = safeRead(userId);
+  const hits = extractTopics(latestUserText);
+  const target = hits.map((h) => CONCEPT_INDEX[h]).find(Boolean);
+  if (!target) return null;
+  const path = ROADMAPS[target.subject];
+  const completed = path
+    .slice(0, target.index)
+    .filter((c) => {
+      const t = mem.topics[c];
+      return t && (t.mastery === "confident" || t.mastery === "mastered" || t.mastery === "practicing");
+    });
+  const upcoming = path.slice(target.index + 1, target.index + 3);
+  const stale = path
+    .slice(0, target.index)
+    .map((c) => mem.topics[c])
+    .filter((t): t is TopicMemory =>
+      !!t && (t.mastery === "learning" || t.mastery === "practicing") && Date.now() - t.lastSeen > REVISION_STALE_MS,
+    )
+    .sort((a, b) => a.lastSeen - b.lastSeen)[0];
+  return {
+    subject: target.subject,
+    current: path[target.index],
+    completed,
+    upcoming,
+    recommendedRevision: stale?.topic ?? null,
+  };
+}
+
+// Prompt-layer roadmap directive: current topic, ONE next concept, missing
+// prerequisite warning (never blocking), one revision nudge, and adaptive
+// difficulty cue based on recent struggle/mastery.
+export function buildRoadmapHint(
+  userId: string | null | undefined,
+  latestUserText: string,
+): string {
+  const view = getRoadmapForCurrentTopic(userId, latestUserText);
+  if (!view || !view.current) return "";
+  const mem = safeRead(userId!);
+  const path = ROADMAPS[view.subject];
+  const currentIdx = path.indexOf(view.current);
+
+  // Missing prerequisites: concepts immediately before current that the
+  // student has never touched.
+  const missingPrereq = path
+    .slice(Math.max(0, currentIdx - 2), currentIdx)
+    .find((c) => !mem.topics[c]);
+
+  // Adaptive difficulty: use recent topics' struggle/mastery mix.
+  const recent = Object.values(mem.topics).sort((a, b) => b.lastSeen - a.lastSeen).slice(0, 5);
+  const struggling = recent.filter((t) => t.struggled).length;
+  const strong = recent.filter((t) => t.mastery === "confident" || t.mastery === "mastered").length;
+  const difficulty =
+    struggling >= 2
+      ? "Recent signals suggest the student is struggling — favour simpler explanations, more worked examples, and extra practice."
+      : strong >= 2 && struggling === 0
+        ? "Recent signals suggest the student is progressing well — feel free to raise difficulty with a harder example, exam-level application, or advanced angle."
+        : null;
+
+  const label = (k: string) => (k.length <= 3 ? k.toUpperCase() : k.replace(/\b\w/g, (c) => c.toUpperCase()));
+  const bits: string[] = [];
+  bits.push(`Current topic on the roadmap: ${label(view.current)} (subject: ${label(view.subject.replace(/_/g, " "))}).`);
+  if (view.completed.length) bits.push(`Already covered nearby: ${view.completed.map(label).join(", ")}.`);
+  if (view.upcoming.length) bits.push(`One recommended next concept after this lesson: ${label(view.upcoming[0])}.`);
+  if (missingPrereq) {
+    bits.push(
+      `Prerequisite ${label(missingPrereq)} has not been seen yet — if it would clearly help, gently suggest a ~10 minute detour first, but never block the student from continuing.`,
+    );
+  }
+  if (view.recommendedRevision) {
+    bits.push(`Spaced revision suggestion: ${label(view.recommendedRevision)} was studied a few days ago and may need a quick refresh.`);
+  }
+  if (difficulty) bits.push(difficulty);
+
+  return (
+    "Learning roadmap (use silently to shape ONE dominant next-step CTA at the end of the lesson — do NOT paste this list, do NOT show a curriculum tree, do NOT stack multiple recommendations; use natural teacher phrasing like \"you're ready for...\", \"before moving ahead...\", or \"I recommend revising...\"): " +
+    bits.join(" ")
+  );
+}
+
