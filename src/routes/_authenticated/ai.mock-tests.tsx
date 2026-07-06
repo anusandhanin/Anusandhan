@@ -1058,11 +1058,20 @@ function Runner({
   };
 
   const doSubmit = () => {
+    // Flush current question's live time before scoring so post-test analytics
+    // reflect the full time spent on the last question.
+    const currentId = test.questions[idx]?.id;
+    const delta = Date.now() - visitStartRef.current;
+    const finalAnswers = currentId && delta >= 200
+      ? { ...answers, [currentId]: { ...(answers[currentId] || {}), timeSpentMs: ((answers[currentId]?.timeSpentMs) || 0) + delta } }
+      : answers;
+    setAnswers(finalAnswers);
     setSubmitStage(0);
     setTimeout(() => setSubmitStage(1), 500);
     setTimeout(() => setSubmitStage(2), 1150);
-    setTimeout(() => onSubmit({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed }), 1650);
+    setTimeout(() => onSubmit({ ...attempt, answers: finalAnswers, currentIndex: idx, durationUsedSec: elapsed }), 1650);
   };
+
 
   const submit = () => {
     if (!confirm("Submit this mock test?")) return;
