@@ -893,24 +893,17 @@ function Editor({ infographic, onClose, onChange, onDownloadInc }: {
 
   const exportPDF = () => {
     const portrait = infographic.orientation === "portrait";
-    const pdf = new jsPDF({ orientation: portrait ? "p" : "l", unit: "pt", format: "a4" });
-    const pageW = pdf.internal.pageSize.getWidth();
-    const margin = 40;
-    pdf.setFontSize(18);
-    pdf.text(infographic.title, margin, 60);
-    pdf.setFontSize(10);
-    pdf.setTextColor(120);
-    pdf.text(TEMPLATES.find((t) => t.value === infographic.template)?.label || "", margin, 78);
-    pdf.setTextColor(0);
-    let y = 110;
-    blocks.forEach((b) => {
-      pdf.setFontSize(b.kind === "heading" ? 16 : b.kind === "subheading" ? 13 : 10);
-      const lines = pdf.splitTextToSize(`[${b.kind}] ${b.content}`, pageW - margin * 2);
-      pdf.text(lines, margin, y);
-      y += lines.length * 14 + 8;
-      if (y > pdf.internal.pageSize.getHeight() - 40) { pdf.addPage(); y = 60; }
+    const templateLabel = TEMPLATES.find((t) => t.value === infographic.template)?.label;
+    const pdf = buildInfographicPDF({
+      title: infographic.title,
+      template: templateLabel,
+      orientation: portrait ? "portrait" : "landscape",
+      blocks: blocks.map((b): InfographicBlock => ({
+        kind: (b.kind === "heading" || b.kind === "subheading" || b.kind === "stat" || b.kind === "note") ? b.kind : "text",
+        content: b.content,
+      })),
     });
-    pdf.save(`${infographic.title}.pdf`);
+    pdf.save(infographic.title);
     onDownloadInc();
     toast.success("PDF exported");
   };
