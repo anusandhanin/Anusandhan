@@ -18,6 +18,7 @@ import { createLearningContext, getLearningContext, setActiveContextId } from "@
 import { getStudyHub, touchStudyHub, createStudyHub } from "@/lib/study-hubs";
 import { ExploreStage } from "@/components/study-hub/explore-stage";
 import { LearnStage } from "@/components/study-hub/learn-stage";
+import { DiscussStage } from "@/components/study-hub/discuss-stage";
 
 type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
 const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
@@ -238,12 +239,12 @@ function StagePanel({
     );
   }
 
-  // Fully implemented stages — Explore and Learn.
-  if (stage === "explore" || stage === "learn") {
+  // Fully implemented stages.
+  if (stage === "explore" || stage === "learn" || stage === "discuss") {
     const hub = getStudyHub(slug) ?? createStudyHub({ title: label, sourceType: "topic" });
-    return stage === "explore"
-      ? <ExploreStage hub={hub} slug={slug} />
-      : <LearnStage hub={hub} slug={slug} userId={uid} />;
+    if (stage === "explore") return <ExploreStage hub={hub} slug={slug} />;
+    if (stage === "learn")   return <LearnStage hub={hub} slug={slug} userId={uid} />;
+    return <DiscussStage hub={hub} slug={slug} userId={uid} />;
   }
 
   // Recommendation strip for non-archive stages
@@ -260,7 +261,6 @@ function StagePanel({
   // Stage-specific quick actions (explore/learn/archive handled above)
   const actions: { label: string; to: string; search?: Record<string, unknown> }[] = (() => {
     switch (stage) {
-      case "discuss":  return [{ label: "Open Raman for this topic", to: "/mentor", search: { topic: label } }];
       case "apply":    return [{ label: "Generate a practice quiz", to: "/ai/quiz-studio", search: { topic: label } }];
       case "master":   return [{ label: "View analytics", to: "/analytics" }];
       case "revise":   return [
