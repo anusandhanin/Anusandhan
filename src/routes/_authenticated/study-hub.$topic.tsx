@@ -243,13 +243,14 @@ function StagePanel({
   }
 
   // Fully implemented stages.
-  if (stage === "explore" || stage === "learn" || stage === "discuss" || stage === "apply" || stage === "master") {
+  if (stage === "explore" || stage === "learn" || stage === "discuss" || stage === "apply" || stage === "master" || stage === "revise") {
     const hub = getStudyHub(slug) ?? createStudyHub({ title: label, sourceType: "topic" });
     if (stage === "explore") return <ExploreStage hub={hub} slug={slug} />;
     if (stage === "learn")   return <LearnStage hub={hub} slug={slug} userId={uid} />;
     if (stage === "discuss") return <DiscussStage hub={hub} slug={slug} userId={uid} />;
     if (stage === "apply")   return <ApplyStage hub={hub} slug={slug} userId={uid} />;
-    return <MasterStage hub={hub} slug={slug} data={data} />;
+    if (stage === "master")  return <MasterStage hub={hub} slug={slug} data={data} />;
+    return <RevisionStage hub={hub} slug={slug} data={data} />;
   }
 
   // Recommendation strip for non-archive stages
