@@ -168,7 +168,21 @@ function AINotesPage() {
   const [content, setContent] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [autoSaveState, setAutoSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const lastSavedRef = useRef<{ title: string; content: string } | null>(null);
+
+  // Regenerate confirmation dialog
+  const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
+
+  // Async PDF cache — keyed by `${noteId}:${contentHash}`
+  const pdfCache = useRef<Map<string, { blob: Blob; filename: string }>>(new Map());
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "building" | "ready" | "error">("idle");
+  const pdfKeyRef = useRef<string>("");
+  function hashString(s: string): string {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  }
 
   const { data: folders = [] } = useQuery({
     queryKey: ["ai-folders", user?.id],
