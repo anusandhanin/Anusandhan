@@ -392,10 +392,14 @@ function drawRow(pdf: jsPDF, card: PreparedCard, y: number) {
   pdf.setDrawColor(...GOLD);
   pdf.setLineWidth(0.3);
   pdf.circle(badgeCX, badgeCY, 3.4, "S");
+  const label = String(card.index);
+  // Shrink the numeral for 3+ digit decks so it stays optically centred
+  // in the badge without touching the ring.
+  const numSize = label.length >= 3 ? 6 : label.length === 2 ? 7 : 7.5;
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(7.5);
+  pdf.setFontSize(numSize);
   pdf.setTextColor(...CHARCOAL);
-  pdf.text(String(card.index), badgeCX, badgeCY + 1.4, { align: "center" });
+  pdf.text(label, badgeCX, badgeCY + numSize * 0.32, { align: "center" });
 
   // Tag row (right side of Q col)
   pdf.setFont("helvetica", "bold");
