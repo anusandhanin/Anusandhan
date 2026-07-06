@@ -194,7 +194,7 @@ function buildTimeline(data: TopicWorkspace, hub: StudyHub, hasExplore: boolean)
 }
 
 export function MasterStage({ hub, slug, data }: Props) {
-  const hasExplore = useMemo(() => !!loadExplore(hub.id), [hub.id]);
+  const hasExplore = useMemo(() => !!readCachedExplore(hub.id), [hub.id]);
   const m = useMemo(() => computeMastery(data, hub, hasExplore), [data, hub, hasExplore]);
   const recs = useMemo(() => buildRecs(data, hub, m, hasExplore), [data, hub, m, hasExplore]);
   const timeline = useMemo(() => buildTimeline(data, hub, hasExplore), [data, hub, hasExplore]);
