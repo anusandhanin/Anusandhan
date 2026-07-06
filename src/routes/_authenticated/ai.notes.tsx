@@ -396,8 +396,14 @@ function AINotesPage() {
     }
   }
 
+  function requestRegenerate() {
+    if (!activeNoteId) return;
+    setRegenConfirmOpen(true);
+  }
+
   async function regenerate() {
     if (!activeNoteId) return;
+    setRegenConfirmOpen(false);
     setGenerating(true);
     const tid = toast.loading(NOTES_MESSAGES[0]);
     const stop = rotateToast(tid, NOTES_MESSAGES);
