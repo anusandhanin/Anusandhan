@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
 } from "lucide-react";
@@ -27,18 +27,17 @@ function DoubtSolver() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  const active = threads.find((t) => t.id === activeId) || null;
+
   useEffect(() => {
     const t = loadDoubts();
     setThreads(t);
     if (t.length) setActiveId(t[0].id);
   }, []);
   useEffect(() => { saveDoubts(threads); }, [threads]);
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); });
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
   useEffect(() => { setRamanBusy(busy); }, [busy]);
-  useEffect(() => onRamanAction(({ prompt }) => { if (!busy) void send(prompt); }), [busy]);
 
-
-  const active = threads.find((t) => t.id === activeId) || null;
 
   const newThread = () => {
     const t: DoubtThread = {
@@ -55,7 +54,8 @@ function DoubtSolver() {
     if (activeId === id) setActiveId(next[0]?.id ?? null);
   };
 
-  const send = async (override?: string) => {
+  const send = useCallback(async (override?: string) => {
+    if (busy) return;
     const text = override ?? input;
     if (!text.trim() && files.length === 0) return;
     let cur = active;
@@ -74,7 +74,7 @@ function DoubtSolver() {
       : t));
     const q = text;
     if (override == null) setInput("");
-    setFiles([]); setBusy(true);
+    setFiles([]); setBusy((previous) => (previous ? previous : true));
 
     let answer = "";
     try {
@@ -106,7 +106,7 @@ function DoubtSolver() {
     setThreads((prev) => prev.map((t) => t.id === cur!.id
       ? { ...t, messages: [...t.messages, aiMsg], updatedAt: Date.now() }
       : t));
-    setBusy(false);
+    setBusy((previous) => (previous ? false : previous));
     void (async () => {
       await recordLearningEvent({
         event_type: "doubt_solved",
@@ -116,7 +116,9 @@ function DoubtSolver() {
       });
       await syncMissionProgress();
     })();
-  };
+  }, [active, busy, files, input, mode]);
+
+  useEffect(() => onRamanAction(({ prompt }) => { void send(prompt); }), [send]);
 
 
   return (

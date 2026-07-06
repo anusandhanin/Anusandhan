@@ -24,10 +24,25 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: { componentStack?: string | null }) {
+    const componentStack = info.componentStack ?? "";
+    const origin = componentStack
+      .split("\n")
+      .map((line) => line.trim())
+      .find(Boolean)
+      ?.replace(/^at\s+/, "") ?? "unknown component";
+
+    console.error("React Error Boundary caught an error", {
+      boundary: this.props.boundary || "react_error_boundary",
+      origin,
+      error,
+      componentStack,
+    });
+
     try {
       reportLovableError(error, {
         boundary: this.props.boundary || "react_error_boundary",
-        componentStack: info.componentStack ?? undefined,
+        origin,
+        componentStack: componentStack || undefined,
       });
     } catch {
       // Reporting must never re-throw.

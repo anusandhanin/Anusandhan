@@ -1043,7 +1043,7 @@ function ActionChips({
       wasBusyRef.current = false;
       const k = pendingRef.current;
       if (k) {
-        setCompleted((c) => ({ ...c, [k]: true }));
+        setCompleted((c) => (c[k] ? c : { ...c, [k]: true }));
         pendingRef.current = null;
       }
     }

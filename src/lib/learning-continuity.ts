@@ -44,6 +44,14 @@ export type ActivityEntry = {
 const LS_TIMELINE = "anusandhan.continuity.timeline.v1";
 const LS_CONTEXT = "anusandhan.continuity.context.v1";
 const MAX_ENTRIES = 40;
+const EMPTY_TIMELINE: ActivityEntry[] = [];
+const EMPTY_CONTEXT: NonNullable<ActivityEntry["context"]> = {};
+
+let timelineCacheRaw: string | null | undefined;
+let timelineCache: ActivityEntry[] = EMPTY_TIMELINE;
+let contextCacheRaw: string | null | undefined;
+let contextCache: NonNullable<ActivityEntry["context"]> = EMPTY_CONTEXT;
+let lastActivitySignature: { key: string; at: number } | null = null;
 
 // ── Storage plumbing ─────────────────────────────────────────────────────
 
@@ -53,43 +61,72 @@ function emit() {
 }
 
 function readTimeline(): ActivityEntry[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return EMPTY_TIMELINE;
   try {
     const raw = window.localStorage.getItem(LS_TIMELINE);
-    if (!raw) return [];
+    if (raw === timelineCacheRaw) return timelineCache;
+    timelineCacheRaw = raw;
+    if (!raw) {
+      timelineCache = EMPTY_TIMELINE;
+      return timelineCache;
+    }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as ActivityEntry[]) : [];
+    timelineCache = Array.isArray(parsed) ? (parsed as ActivityEntry[]) : EMPTY_TIMELINE;
+    return timelineCache;
   } catch {
-    return [];
+    timelineCache = EMPTY_TIMELINE;
+    return timelineCache;
   }
 }
 
 function writeTimeline(entries: ActivityEntry[]) {
   if (typeof window === "undefined") return;
+  const trimmed = entries.slice(-MAX_ENTRIES);
+  const raw = JSON.stringify(trimmed);
   try {
-    window.localStorage.setItem(LS_TIMELINE, JSON.stringify(entries.slice(-MAX_ENTRIES)));
+    if (raw === timelineCacheRaw) return;
+    window.localStorage.setItem(LS_TIMELINE, raw);
+    timelineCacheRaw = raw;
+    timelineCache = trimmed;
   } catch {
     /* quota / private mode — silent */
   }
 }
 
 function readContext(): NonNullable<ActivityEntry["context"]> {
-  if (typeof window === "undefined") return {};
+  if (typeof window === "undefined") return EMPTY_CONTEXT;
   try {
     const raw = window.localStorage.getItem(LS_CONTEXT);
-    return raw ? (JSON.parse(raw) as NonNullable<ActivityEntry["context"]>) : {};
+    if (raw === contextCacheRaw) return contextCache;
+    contextCacheRaw = raw;
+    contextCache = raw ? (JSON.parse(raw) as NonNullable<ActivityEntry["context"]>) : EMPTY_CONTEXT;
+    return contextCache;
   } catch {
-    return {};
+    contextCache = EMPTY_CONTEXT;
+    return contextCache;
   }
 }
 
 function writeContext(ctx: NonNullable<ActivityEntry["context"]>) {
   if (typeof window === "undefined") return;
+  const raw = JSON.stringify(ctx);
   try {
-    window.localStorage.setItem(LS_CONTEXT, JSON.stringify(ctx));
+    if (raw === contextCacheRaw) return;
+    window.localStorage.setItem(LS_CONTEXT, raw);
+    contextCacheRaw = raw;
+    contextCache = ctx;
   } catch {
     /* silent */
   }
+}
+
+function activitySignature(entry: Omit<ActivityEntry, "id" | "at">): string {
+  return JSON.stringify({
+    kind: entry.kind,
+    title: entry.title,
+    context: entry.context ?? null,
+    score: entry.score ?? null,
+  });
 }
 
 // ── Public API ───────────────────────────────────────────────────────────
@@ -101,6 +138,10 @@ function writeContext(ctx: NonNullable<ActivityEntry["context"]>) {
  */
 export function logActivity(entry: Omit<ActivityEntry, "id" | "at"> & { at?: number }) {
   if (typeof window === "undefined") return;
+  const signature = activitySignature(entry);
+  const now = Date.now();
+  if (lastActivitySignature?.key === signature && now - lastActivitySignature.at < 2_000) return;
+  lastActivitySignature = { key: signature, at: now };
   const full: ActivityEntry = {
     id:
       typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -117,7 +158,10 @@ export function logActivity(entry: Omit<ActivityEntry, "id" | "at"> & { at?: num
 
 /** Overwrite / extend the running study context without adding a timeline entry. */
 export function setContext(patch: NonNullable<ActivityEntry["context"]>) {
-  writeContext({ ...readContext(), ...patch });
+  const current = readContext();
+  const next = { ...current, ...patch };
+  if (JSON.stringify(current) === JSON.stringify(next)) return;
+  writeContext(next);
   emit();
 }
 
@@ -126,6 +170,10 @@ export function clearContinuity() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(LS_TIMELINE);
   window.localStorage.removeItem(LS_CONTEXT);
+  timelineCacheRaw = null;
+  timelineCache = EMPTY_TIMELINE;
+  contextCacheRaw = null;
+  contextCache = EMPTY_CONTEXT;
   emit();
 }
 
@@ -152,11 +200,11 @@ function subscribe(cb: () => void) {
 }
 
 export function useLearningTimeline(): ActivityEntry[] {
-  return useSyncExternalStore(subscribe, readTimeline, () => []);
+  return useSyncExternalStore(subscribe, readTimeline, () => EMPTY_TIMELINE);
 }
 
 export function useLearningContext(): NonNullable<ActivityEntry["context"]> {
-  return useSyncExternalStore(subscribe, readContext, () => ({}));
+  return useSyncExternalStore(subscribe, readContext, () => EMPTY_CONTEXT);
 }
 
 // ── Auto-flow: what should come after X? ─────────────────────────────────

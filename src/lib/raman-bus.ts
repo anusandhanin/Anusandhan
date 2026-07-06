@@ -14,6 +14,7 @@ const EV_BUSY = "raman:busy";
 
 type BusState = { busy: boolean; lastPrompt: string | null; lastLabel: string | null };
 let state: BusState = { busy: false, lastPrompt: null, lastLabel: null };
+const SERVER_STATE: BusState = { busy: false, lastPrompt: null, lastLabel: null };
 const listeners = new Set<() => void>();
 function emit() { for (const l of listeners) l(); }
 
@@ -22,8 +23,12 @@ function emit() { for (const l of listeners) l(); }
 /** Fire a chip action. AI surfaces listen to `raman:action` and run it. */
 export function dispatchRamanAction(prompt: string, meta?: { label?: string; source?: string }) {
   if (typeof window === "undefined") return;
-  state = { busy: true, lastPrompt: prompt, lastLabel: meta?.label ?? null };
-  emit();
+  const next: BusState = { busy: true, lastPrompt: prompt, lastLabel: meta?.label ?? null };
+  const changed = state.busy !== next.busy || state.lastPrompt !== next.lastPrompt || state.lastLabel !== next.lastLabel;
+  if (changed) {
+    state = next;
+    emit();
+  }
   const detail: RamanAction = { prompt, label: meta?.label, source: meta?.source };
   window.dispatchEvent(new CustomEvent(EV_ACTION, { detail }));
   // Safety net: clear busy if no surface acknowledges within 30s
@@ -47,7 +52,7 @@ export function setRamanBusy(busy: boolean) {
 
 function subscribe(cb: () => void) { listeners.add(cb); return () => { listeners.delete(cb); }; }
 function getSnapshot() { return state; }
-function getServerSnapshot(): BusState { return { busy: false, lastPrompt: null, lastLabel: null }; }
+function getServerSnapshot(): BusState { return SERVER_STATE; }
 
 export function useRamanBus(): BusState {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
