@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import jsPDF from "jspdf";
+import { buildStudyPlannerPDF } from "@/lib/pdf";
 import {
   CalendarRange, Plus, Sparkles, Check, Target, BookOpen, Brain, Layers,
   FileText, FileType2, FileImage, Upload, X, ArrowLeft, Loader2, Search,
@@ -964,23 +964,20 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
 
   function exportPDF() {
     if (!plan) return;
-    const doc = new jsPDF();
-    doc.setFontSize(18); doc.text(plan.title, 14, 18);
-    doc.setFontSize(10); doc.text(`${plan.start_date} → ${plan.end_date} · ${meta.mode ?? ""}`, 14, 26);
-    let y = 38;
-    let currentDate = "";
-    enrichedItems.forEach((it: any) => {
-      if (y > 270) { doc.addPage(); y = 20; }
-      if (it.scheduled_date !== currentDate) {
-        currentDate = it.scheduled_date;
-        doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-        doc.text(new Date(currentDate).toDateString(), 14, y); y += 6;
-      }
-      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-      doc.text(`${it.completed ? "[x]" : "[ ]"} ${ITEM_META[it.item_type as ItemType]?.label}: ${it.title} (${it.duration_minutes}m)`, 18, y, { maxWidth: 175 });
-      y += 6;
+    const pdf = buildStudyPlannerPDF({
+      title: plan.title,
+      startDate: plan.start_date ?? "",
+      endDate: plan.end_date ?? "",
+      mode: meta.mode ?? undefined,
+      items: enrichedItems.map((it: any) => ({
+        scheduled_date: it.scheduled_date,
+        title: it.title,
+        item_type: ITEM_META[it.item_type as ItemType]?.label ?? it.item_type,
+        duration_minutes: it.duration_minutes,
+        completed: it.completed,
+      })),
     });
-    doc.save(`${plan.title}.pdf`);
+    pdf.save(plan.title);
   }
   function exportCSV() {
     const rows = [["date", "type", "title", "duration_min", "completed"], ...enrichedItems.map((i: any) => [i.scheduled_date, i.item_type, i.title, i.duration_minutes, i.completed])];
