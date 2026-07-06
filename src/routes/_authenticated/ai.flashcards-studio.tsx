@@ -42,6 +42,7 @@ function answerTypography(text: string): { size: string; align: string; justify:
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
+import { syncAfter } from "@/lib/sync-events";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
 import {
