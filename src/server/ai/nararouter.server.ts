@@ -130,6 +130,8 @@ async function callNara(
   const { signal, cancel } = combineSignal(TIMEOUT_MS, external);
   const url = `${BASE_URL}/chat/completions`;
   const isStream = body.stream === true;
+  // Phase: request — always log the exact model string being sent upstream.
+  safeLog("nararouter", { phase: "request", url, model, stream: isStream, attempt });
   try {
     const res = await fetch(url, {
       method: "POST",
