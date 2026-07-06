@@ -68,15 +68,52 @@ function StudyHubIndex() {
       <PageShell>
         <PageHeader
           title="Study Hub"
-          subtitle="Every AI-generated resource lives here, organized by subject and topic."
+          subtitle="One workspace per chapter. Anusandhan guides you from understanding to mastery."
+          actions={
+            <Link to="/study-hub/new">
+              <Button size="lg"><Plus className="w-4 h-4 mr-2" />Start a Chapter</Button>
+            </Link>
+          }
         />
 
-        <Section>
+        {hubs.length === 0 ? (
+          <Section>
+            <StartHero />
+          </Section>
+        ) : (
+          <Section title="Continue learning" action={<Link to="/study-hub/new" className="text-sm text-primary hover:underline inline-flex items-center gap-1"><Plus className="w-3.5 h-3.5" />New chapter</Link>}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {hubs.slice(0, 6).map((h) => (
+                <Link key={h.id} to="/study-hub/$topic" params={{ topic: h.id }} search={{ stage: h.currentStage }}>
+                  <Card className="p-4 h-full hover:border-primary/50 transition-colors">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[11px] uppercase tracking-widest text-muted-foreground">{h.subject || h.exam || h.sourceType}</div>
+                        <div className="font-semibold truncate mt-0.5">{h.title}</div>
+                      </div>
+                      <Badge variant="secondary" className="shrink-0 capitalize">{h.currentStage}</Badge>
+                    </div>
+                    <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div className="h-full bg-primary" style={{ width: `${Math.round((h.progress || 0) * 100)}%` }} />
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(h.lastOpenedAt).toLocaleDateString()}</span>
+                      <span className="inline-flex items-center gap-1 text-primary">Resume<ArrowRight className="w-3 h-3" /></span>
+                    </div>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        <Section title="Browse by topic">
           <div className="flex items-center gap-2 mb-4">
             <Search className="w-4 h-4 text-muted-foreground" />
             <Input placeholder="Search topics or subjects…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-md" />
             <div className="ml-auto text-sm text-muted-foreground">{totalTopics} topic{totalTopics === 1 ? "" : "s"}</div>
           </div>
+
 
           {isLoading ? (
             <LoadingState label="Gathering your learning graph…" />
