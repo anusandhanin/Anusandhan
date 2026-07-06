@@ -10,6 +10,20 @@ import { classifyAIFailure, logAIError, publishAIDebug } from "@/lib/ai-debug";
 
 const RETRYABLE = new Set(["network", "timeout", "rate_limited", "upstream", "unknown"]);
 
+const FRIENDLY: Record<string, string> = {
+  network: "We couldn't reach Raman just now. Check your connection and try again.",
+  timeout: "Raman took too long to respond. Please try again in a moment.",
+  rate_limited: "Raman is handling a lot of requests. Give it a few seconds and retry.",
+  upstream: "The AI service had a hiccup while preparing this. Please try again.",
+  provider_auth: "The AI service rejected the request — the key may be invalid.",
+  credits_exhausted: "The AI provider is out of credits. Ask an admin to top up, then try again.",
+  model_unavailable: "The selected AI model is unavailable. Try again shortly.",
+  blocked: "The response was blocked by safety filters.",
+  invalid_input: "That request looks malformed. Please adjust and try again.",
+  unauthorized: "Sign in again to continue using AI features.",
+  unknown: "We couldn't generate a high-quality result right now. Please try again in a moment.",
+};
+
 async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;
