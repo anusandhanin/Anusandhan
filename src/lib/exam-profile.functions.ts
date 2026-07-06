@@ -27,13 +27,13 @@ const UpdatePrefsInput = z.object({
   current_topic_id: z.string().uuid().nullable().optional(),
 });
 
+type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 export type ExamProfile = {
   hasSelection: boolean;
   exam: {
     id: string; slug: string; name: string; short_name: string | null;
     authority: string | null; official_url: string | null;
-    overview: Record<string, unknown>; pattern: Record<string, unknown>;
-    strategy: Record<string, unknown>;
+    overview: Json; pattern: Json; strategy: Json;
   } | null;
   prefs: {
     target_year: number | null;
