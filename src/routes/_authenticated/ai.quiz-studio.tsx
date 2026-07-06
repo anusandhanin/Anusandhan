@@ -670,6 +670,7 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
     },
   });
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   // Background auto-enrichment — starts as soon as results are visible.
   useEffect(() => {
@@ -682,7 +683,7 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
         answers: (attempt.answers as Record<string, UserAnswer>) || {},
         settings: quiz.settings,
       },
-      { attemptId: attempt.id, status: (attempt as any).status ?? null },
+      { attemptId: attempt.id, status: (attempt as any).status ?? null, queryClient },
     );
   }, [attempt?.id, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
