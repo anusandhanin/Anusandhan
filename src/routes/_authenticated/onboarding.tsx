@@ -172,7 +172,7 @@ function OnboardingPage() {
     const { error } = await supabase
       .from("profiles")
       .update({
-        learner_profile: merged as unknown as Record<string, unknown>,
+        learner_profile: merged as unknown as never,
         onboarding_completed_at: opts.skipped ? null : now,
         onboarding_skipped_at: opts.skipped ? now : null,
       })
