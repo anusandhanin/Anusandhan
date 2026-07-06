@@ -232,3 +232,54 @@ export const compareConcepts = createServerFn({ method: "POST" })
       }),
     );
   });
+
+// ─── Mistake Book v2 — bulk + practice ─────────────────────────────────────
+
+export const bulkResolveMistakes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) =>
+    z.object({ ids: z.array(z.string().uuid()).min(1).max(200), resolved: z.boolean().default(true) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as Ctx;
+    const patch = data.resolved
+      ? { resolved_at: new Date().toISOString(), mastery: 1, next_review_at: new Date(Date.now() + 14 * 864e5).toISOString() }
+      : { resolved_at: null, mastery: 0 };
+    const { error } = await supabase.from("mistakes").update(patch).in("id", data.ids).eq("user_id", userId);
+    if (error) throw new Error(error.message);
+    return { ok: true, count: data.ids.length };
+  });
+
+export const bulkDeleteMistakes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ ids: z.array(z.string().uuid()).min(1).max(200) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as Ctx;
+    const { error } = await supabase.from("mistakes").delete().in("id", data.ids).eq("user_id", userId);
+    if (error) throw new Error(error.message);
+    return { ok: true, count: data.ids.length };
+  });
+
+// Practice-mode outcome: bumps mastery and reschedules next_review.
+export const recordMistakePractice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) =>
+    z.object({ id: z.string().uuid(), outcome: z.enum(["got_it", "still_learning"]) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as Ctx;
+    const { data: row, error: e0 } = await supabase.from("mistakes")
+      .select("mastery, frequency").eq("id", data.id).eq("user_id", userId).maybeSingle();
+    if (e0 || !row) throw new Error(e0?.message || "Mistake not found");
+    const cur = Number(row.mastery ?? 0);
+    const next = data.outcome === "got_it" ? Math.min(1, cur + 0.25) : Math.max(0, cur - 0.1);
+    const days = data.outcome === "got_it" ? Math.max(2, Math.round((next * 14) + 1)) : 1;
+    const patch: Record<string, unknown> = {
+      mastery: next,
+      last_seen_at: new Date().toISOString(),
+      next_review_at: new Date(Date.now() + days * 864e5).toISOString(),
+    };
+    if (next >= 0.9) patch.resolved_at = new Date().toISOString();
+    else patch.resolved_at = null;
+    const { error } = await supabase.from("mistakes").update(patch).eq("id", data.id).eq("user_id", userId);
+    if (error) throw new Error(error.message);
+    return { mastery: next };
+  });
