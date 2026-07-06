@@ -14,6 +14,9 @@ import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 import { newTraceId, runResilient, type RunContext } from "@/server/ai/resilience.server";
 import { chainFor } from "@/server/ai/routing.server";
+import { beginTrace, transition, getTrace } from "@/server/ai/recovery.server";
+import { repairQuestions, repairFlashcards, scoreQuiz, scoreFlashcards } from "@/server/ai/repair.server";
+import { continueIfTruncated } from "@/server/ai/continuation.server";
 
 const AI_DEBUG_FULL = process.env.NODE_ENV !== "production";
 
