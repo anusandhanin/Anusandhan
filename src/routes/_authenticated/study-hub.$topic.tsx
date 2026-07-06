@@ -21,6 +21,7 @@ import { LearnStage } from "@/components/study-hub/learn-stage";
 import { DiscussStage } from "@/components/study-hub/discuss-stage";
 import { ApplyStage } from "@/components/study-hub/apply-stage";
 import { MasterStage } from "@/components/study-hub/master-stage";
+import { RevisionStage } from "@/components/study-hub/revise-stage";
 
 type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
 const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
