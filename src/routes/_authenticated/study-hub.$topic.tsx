@@ -239,12 +239,12 @@ function StagePanel({
     );
   }
 
-  // Fully implemented stages — Explore and Learn.
-  if (stage === "explore" || stage === "learn") {
+  // Fully implemented stages.
+  if (stage === "explore" || stage === "learn" || stage === "discuss") {
     const hub = getStudyHub(slug) ?? createStudyHub({ title: label, sourceType: "topic" });
-    return stage === "explore"
-      ? <ExploreStage hub={hub} slug={slug} />
-      : <LearnStage hub={hub} slug={slug} userId={uid} />;
+    if (stage === "explore") return <ExploreStage hub={hub} slug={slug} />;
+    if (stage === "learn")   return <LearnStage hub={hub} slug={slug} userId={uid} />;
+    return <DiscussStage hub={hub} slug={slug} userId={uid} />;
   }
 
   // Recommendation strip for non-archive stages
