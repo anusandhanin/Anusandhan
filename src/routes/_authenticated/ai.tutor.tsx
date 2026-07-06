@@ -307,11 +307,16 @@ function buildDirective(
   mode: ModeId | null,
   teachingMode: TeachingModeId,
   ctx?: PersonalizationContext | null,
+  lessonTurnCount = 0,
 ): string {
   const bits: string[] = [];
   const tm = TEACHING_MODES.find((x) => x.id === teachingMode) ?? TEACHING_MODES[0];
   bits.push(tm.directive);
-  if (teachingMode !== "quick") bits.push(TEACHING_STRUCTURE_DIRECTIVE);
+  if (teachingMode !== "quick") {
+    bits.push(TEACHING_STRUCTURE_DIRECTIVE);
+    bits.push(LESSON_FLOW_DIRECTIVE);
+    bits.push(buildLessonStateHint(lessonTurnCount));
+  }
   bits.push(TEACHING_TONE_DIRECTIVE);
   if (level !== "auto") {
     const l = LEVELS.find((x) => x.id === level)!;
@@ -325,6 +330,7 @@ function buildDirective(
   if (personalization) bits.push(personalization);
   return `\n\n---\n${bits.join(" ")}`;
 }
+
 
 
 
