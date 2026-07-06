@@ -52,6 +52,21 @@ export function AIDebugPanel() {
               <div className="space-y-1.5">
                 <DebugLine label="Provider" value={latest.provider ?? "unknown"} />
                 <DebugLine label="Model sent" value={latest.model ?? "unknown"} />
+                {(() => {
+                  const d = (latest.response as { debug?: Record<string, unknown> } | undefined)?.debug ?? {};
+                  const trace = typeof d.traceId === "string" ? d.traceId : undefined;
+                  const retries = typeof d.retryCount === "number" ? d.retryCount : undefined;
+                  const fallbacks = typeof d.fallbackCount === "number" ? d.fallbackCount : undefined;
+                  const chain = Array.isArray(d.fallbackChain) ? (d.fallbackChain as string[]).join(" → ") : undefined;
+                  return (
+                    <>
+                      {trace && <DebugLine label="Trace ID" value={trace} />}
+                      {retries !== undefined && <DebugLine label="Retries" value={String(retries)} />}
+                      {fallbacks !== undefined && <DebugLine label="Fallbacks" value={String(fallbacks)} />}
+                      {chain && <DebugLine label="Chain" value={chain} />}
+                    </>
+                  );
+                })()}
                 {endpoint && <DebugLine label="Endpoint" value={endpoint} />}
                 <DebugLine label="Request started" value={latest.requestStarted} />
                 <DebugLine label="Response received" value={latest.responseReceived ?? "pending"} />
@@ -59,6 +74,7 @@ export function AIDebugPanel() {
                 <DebugLine label="Error code" value={latest.errorCode ?? "none"} />
                 <DebugLine label="Error message" value={latest.errorMessage ?? "none"} />
                 <DebugLine label="Failure type" value={latest.failureType ?? "none"} />
+
 
                 {isModelUnavailable && (
                   <div className="mt-2 space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-2">
