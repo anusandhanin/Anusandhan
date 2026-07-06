@@ -148,7 +148,7 @@ function TopicWorkspacePage() {
           )}
         </Section>
 
-        <StagePanel stage={stage} label={label} data={data} recs={recs} />
+        <StagePanel stage={stage} label={label} slug={slug} uid={uid} data={data} recs={recs} />
 
       </PageShell>
     </AppShell>
