@@ -827,7 +827,7 @@ function AINotesPage() {
                     </button>
                   )}
                   <div className="text-[11px] text-muted-foreground truncate">
-                    <AutoSaveBadge state={autoSaveState} />
+                    <AutoSaveBadge state={autoSaveState} at={lastSavedAt} />
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
