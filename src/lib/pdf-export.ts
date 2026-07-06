@@ -398,7 +398,9 @@ export async function buildNotesPDF(opts: Options): Promise<{ blob: Blob; filena
       }
     }
 
-    pdf.save(`${title.replace(/[^\w\-]+/g, "_") || "Anusandhan-notes"}.pdf`);
+    const filename = `${title.replace(/[^\w\-]+/g, "_") || "Anusandhan-notes"}.pdf`;
+    const blob = pdf.output("blob");
+    return { blob, filename };
   } finally {
     try { root.unmount(); } catch { /* ignore */ }
     host.remove();
