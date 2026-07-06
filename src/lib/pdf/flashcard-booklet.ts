@@ -596,7 +596,7 @@ export async function buildFlashcardBookletPDF(
   const totalPages = pdf.getNumberOfPages();
   for (let p = 2; p <= totalPages; p++) {
     pdf.setPage(p);
-    drawHeader(pdf, { title: opts.title, subject: opts.subject }, p - 1);
+    drawHeader(pdf, { title: opts.title, subject: opts.subject });
     drawFooter(pdf, p - 1, totalPages - 1, qrDataUrl);
   }
 
