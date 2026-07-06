@@ -46,6 +46,7 @@ import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authen
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
+import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenticated/study-hub.new'
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
@@ -255,6 +256,12 @@ const ApiAiChatRoute = ApiAiChatRouteImport.update({
   path: '/api/ai/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedStudyHubNewRoute =
+  AuthenticatedStudyHubNewRouteImport.update({
+    id: '/study-hub/new',
+    path: '/study-hub/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStudyHubTopicRoute =
   AuthenticatedStudyHubTopicRouteImport.update({
     id: '/study-hub/$topic',
@@ -402,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
+  '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -457,6 +465,7 @@ export interface FileRoutesByTo {
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
+  '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -514,6 +523,7 @@ export interface FileRoutesById {
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
+  '/_authenticated/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -571,6 +581,7 @@ export interface FileRouteTypes {
     | '/quiz/$id'
     | '/revision-pack/$id'
     | '/study-hub/$topic'
+    | '/study-hub/new'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -626,6 +637,7 @@ export interface FileRouteTypes {
     | '/quiz/$id'
     | '/revision-pack/$id'
     | '/study-hub/$topic'
+    | '/study-hub/new'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -682,6 +694,7 @@ export interface FileRouteTypes {
     | '/_authenticated/quiz/$id'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/study-hub/$topic'
+    | '/_authenticated/study-hub/new'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -965,6 +978,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/study-hub/new': {
+      id: '/_authenticated/study-hub/new'
+      path: '/study-hub/new'
+      fullPath: '/study-hub/new'
+      preLoaderRoute: typeof AuthenticatedStudyHubNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/study-hub/$topic': {
       id: '/_authenticated/study-hub/$topic'
       path: '/study-hub/$topic'
@@ -1137,6 +1157,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
+  AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
   AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
 }
 
@@ -1179,6 +1200,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
+  AuthenticatedStudyHubNewRoute: AuthenticatedStudyHubNewRoute,
   AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
 }
 

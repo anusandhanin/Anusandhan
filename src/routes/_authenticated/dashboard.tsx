@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Sparkles, Clock, Target, CheckCircle2, Circle, Rocket,
   BookOpen, GraduationCap, PlayCircle, Layers, RefreshCw,
-  CalendarCheck, TrendingUp, ArrowRight, Bot,
+  CalendarCheck, TrendingUp, ArrowRight, Bot, Compass, Plus,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { DailyBriefing } from "@/components/site/daily-briefing";
@@ -244,6 +244,27 @@ function Dashboard() {
             minutes={mission?.estimated_minutes ?? null}
           />
         )}
+
+        {/* 3.5 Start a Chapter — primary Study Hub entry */}
+        <Section>
+          <Link to="/study-hub/new" className="block group">
+            <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/10 via-card to-card p-5 hover:border-primary/50 transition-colors">
+              <div className="flex items-center gap-4">
+                <div className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shrink-0">
+                  <Compass className="size-5" aria-hidden />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Study Hub</div>
+                  <div className="font-semibold mt-0.5">Start a new chapter</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">Upload a PDF, name a topic, or pick an exam — Anusandhan builds your workspace.</div>
+                </div>
+                <div className="inline-flex items-center gap-1.5 text-sm text-primary font-medium shrink-0">
+                  <Plus className="size-4" aria-hidden />New
+                </div>
+              </div>
+            </div>
+          </Link>
+        </Section>
 
         {/* 4. Continue Learning — resume where you stopped */}
         <ContinueLearningCard />

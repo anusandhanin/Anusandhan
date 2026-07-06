@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
   BookOpen, Layers, Wand2, Network, AlertTriangle, TrendingUp, Search, Sparkles,
+  Plus, ArrowRight, Clock, Compass,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { LoadingState, EmptyState } from "@/components/ui/state";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { loadTopicIndex, slugifyTopic } from "@/lib/study-hub";
+import { useStudyHubs } from "@/lib/study-hubs";
 
 export const Route = createFileRoute("/_authenticated/study-hub/")({
   head: () => ({
@@ -43,6 +45,7 @@ function StudyHubIndex() {
   const { user } = useAuth();
   const uid = user?.id ?? "";
   const [q, setQ] = useState("");
+  const hubs = useStudyHubs();
   const { data, isLoading } = useQuery({
     queryKey: ["study-hub-index", uid],
     queryFn: () => loadTopicIndex(uid),
@@ -65,15 +68,52 @@ function StudyHubIndex() {
       <PageShell>
         <PageHeader
           title="Study Hub"
-          subtitle="Every AI-generated resource lives here, organized by subject and topic."
+          subtitle="One workspace per chapter. Anusandhan guides you from understanding to mastery."
+          actions={
+            <Link to="/study-hub/new">
+              <Button size="lg"><Plus className="w-4 h-4 mr-2" />Start a Chapter</Button>
+            </Link>
+          }
         />
 
-        <Section>
+        {hubs.length === 0 ? (
+          <Section>
+            <StartHero />
+          </Section>
+        ) : (
+          <Section title="Continue learning" action={<Link to="/study-hub/new" className="text-sm text-primary hover:underline inline-flex items-center gap-1"><Plus className="w-3.5 h-3.5" />New chapter</Link>}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {hubs.slice(0, 6).map((h) => (
+                <Link key={h.id} to="/study-hub/$topic" params={{ topic: h.id }} search={{ stage: h.currentStage }}>
+                  <Card className="p-4 h-full hover:border-primary/50 transition-colors">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[11px] uppercase tracking-widest text-muted-foreground">{h.subject || h.exam || h.sourceType}</div>
+                        <div className="font-semibold truncate mt-0.5">{h.title}</div>
+                      </div>
+                      <Badge variant="secondary" className="shrink-0 capitalize">{h.currentStage}</Badge>
+                    </div>
+                    <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div className="h-full bg-primary" style={{ width: `${Math.round((h.progress || 0) * 100)}%` }} />
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(h.lastOpenedAt).toLocaleDateString()}</span>
+                      <span className="inline-flex items-center gap-1 text-primary">Resume<ArrowRight className="w-3 h-3" /></span>
+                    </div>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        <Section title="Browse by topic">
           <div className="flex items-center gap-2 mb-4">
             <Search className="w-4 h-4 text-muted-foreground" />
             <Input placeholder="Search topics or subjects…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-md" />
             <div className="ml-auto text-sm text-muted-foreground">{totalTopics} topic{totalTopics === 1 ? "" : "s"}</div>
           </div>
+
 
           {isLoading ? (
             <LoadingState label="Gathering your learning graph…" />
@@ -144,5 +184,29 @@ function Stat({ icon: Icon, n, label }: { icon: any; n: number; label: string })
       <span className="tabular-nums text-foreground">{n}</span>
       <span className="truncate">{label}</span>
     </div>
+  );
+}
+
+function StartHero() {
+  return (
+    <Card className="relative overflow-hidden p-8 md:p-10">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent pointer-events-none" />
+      <div className="relative flex flex-col md:flex-row md:items-center gap-6">
+        <div className="grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shrink-0">
+          <Compass className="w-7 h-7" />
+        </div>
+        <div className="flex-1">
+          <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Anusandhan</div>
+          <h2 className="text-2xl md:text-3xl font-semibold mt-1">Start your first chapter</h2>
+          <p className="text-sm text-muted-foreground mt-2 max-w-xl">
+            Upload a PDF, choose a book, name a topic, or pick an exam — Anusandhan will build a
+            complete learning workspace and guide you through seven stages from understanding to mastery.
+          </p>
+        </div>
+        <Link to="/study-hub/new">
+          <Button size="lg"><Sparkles className="w-4 h-4 mr-2" />Start a Chapter</Button>
+        </Link>
+      </div>
+    </Card>
   );
 }
