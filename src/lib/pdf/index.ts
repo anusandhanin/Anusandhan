@@ -24,14 +24,33 @@ export {
   buildQuizPDF,
   buildMockReportPDF,
   buildCertificatePDF,
+  buildRevisionBookletPDF,
   type FlashcardExport,
   type PlannerItem,
   type InfographicBlock,
   type QuizQuestionExport,
+  type RevisionSection,
 } from "./templates";
 export {
   buildFlashcardBookletPDF,
   type FlashcardBookletCard,
   type FlashcardBookletOpts,
 } from "./flashcard-booklet";
+export {
+  ChapterTitle,
+  DefinitionBox,
+  ExampleBox,
+  ExamTipBox,
+  FormulaBox,
+  MetadataGrid,
+  ProgressBar,
+  QRFooter,
+  RevisionSummary,
+  SectionTitle,
+  SummaryBox,
+  WarningBox,
+  generateQrDataUrl,
+  keepTogether,
+} from "./components";
+
 
