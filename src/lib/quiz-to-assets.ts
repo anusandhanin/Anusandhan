@@ -7,7 +7,7 @@ import { generateFlashcards, generateRevisionPack, generateMindMap, generateNote
 import { toast } from "sonner";
 import type { QuizQuestion, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
-import { retryWithTimeout, friendlyError } from "@/lib/retry";
+import { retryWithTimeout, toFriendlyMessage } from "@/lib/retry";
 
 export type QuizContextForAssets = {
   userId: string;
@@ -255,7 +255,7 @@ export async function runAutoQuizEnrichment(
         // Silent per-task failure — never block the pipeline. Show friendly hint.
         console.warn("[auto-enrich]", t.label, e?.message || e);
         toast.error(`${t.label.replace(" ready", "")} skipped`, {
-          description: friendlyError(e, "Raman will retry this later."),
+          description: toFriendlyMessage(e, "Raman will retry this later."),
           duration: 4000,
         });
       }

@@ -17,6 +17,7 @@ import {
 import { buildQuizPrompt, normalizeQuestions, extractTitle } from "@/lib/quiz-prompt";
 import { generateQuiz } from "@/lib/ai.functions";
 import { friendlyError } from "@/lib/ai-microcopy";
+import { retryWithTimeout } from "@/lib/retry";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
   head: () => ({ meta: [
@@ -92,11 +93,11 @@ function QuizGeneratorPage() {
 
       let raw: any;
       try {
-        raw = await generateQuiz({ data: {
+        raw = await retryWithTimeout(() => generateQuiz({ data: {
           system: prompt.system,
           prompt: prompt.user,
           settings,
-        } as any });
+        } as any }), { timeoutMs: 60_000 });
       } catch (err) {
         if (genId) await supabase.from("ai_quiz_generations").update({ status: "failed" }).eq("id", genId);
         throw err;
@@ -106,11 +107,11 @@ function QuizGeneratorPage() {
       let questions = normalizeQuestions(payload, settings.formats);
       if (questions.length === 0) {
         try {
-          const retry: any = await generateQuiz({ data: {
+          const retry: any = await retryWithTimeout(() => generateQuiz({ data: {
             system: prompt.system,
             prompt: `${prompt.user}\n\nStrict reminder: respond ONLY as valid JSON. Do not include markdown fences.`,
             settings,
-          } as any });
+          } as any }), { retries: 1, timeoutMs: 60_000 });
           const retryPayload = retry?.content ?? retry?.text ?? retry?.result ?? retry?.data ?? retry;
           questions = normalizeQuestions(retryPayload, settings.formats);
         } catch { /* fall through */ }
