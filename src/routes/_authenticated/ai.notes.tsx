@@ -19,7 +19,7 @@ import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning"
 import {
   PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, EmptyState as PrimEmptyState,
 } from "@/components/ui/page-primitives";
-import { exportNotesToPDF } from "@/lib/pdf-export";
+import { buildNotesPDF, saveBlob } from "@/lib/pdf-export";
 import {
   NOTES_MESSAGES,
   PDF_MESSAGES,
@@ -168,7 +168,21 @@ function AINotesPage() {
   const [content, setContent] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [autoSaveState, setAutoSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const lastSavedRef = useRef<{ title: string; content: string } | null>(null);
+
+  // Regenerate confirmation dialog
+  const [regenConfirmOpen, setRegenConfirmOpen] = useState(false);
+
+  // Async PDF cache — keyed by `${noteId}:${contentHash}`
+  const pdfCache = useRef<Map<string, { blob: Blob; filename: string }>>(new Map());
+  const [pdfStatus, setPdfStatus] = useState<"idle" | "building" | "ready" | "error">("idle");
+  const pdfKeyRef = useRef<string>("");
+  function hashString(s: string): string {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  }
 
   const { data: folders = [] } = useQuery({
     queryKey: ["ai-folders", user?.id],
@@ -245,6 +259,7 @@ function AINotesPage() {
     setFormat((n.format as NoteFormat) ?? "short");
     lastSavedRef.current = { title: n.title, content: n.content ?? "" };
     setAutoSaveState("saved");
+    setLastSavedAt(n.updated_at ? new Date(n.updated_at) : new Date());
     // fire-and-forget: record recency
     supabase
       .from("ai_notes")
@@ -266,6 +281,7 @@ function AINotesPage() {
       if (!error) {
         lastSavedRef.current = { title, content };
         setAutoSaveState("saved");
+        setLastSavedAt(new Date());
         qc.invalidateQueries({ queryKey: ["ai-notes"] });
       }
     }, 800);
@@ -380,8 +396,14 @@ function AINotesPage() {
     }
   }
 
+  function requestRegenerate() {
+    if (!activeNoteId) return;
+    setRegenConfirmOpen(true);
+  }
+
   async function regenerate() {
     if (!activeNoteId) return;
+    setRegenConfirmOpen(false);
     setGenerating(true);
     const tid = toast.loading(NOTES_MESSAGES[0]);
     const stop = rotateToast(tid, NOTES_MESSAGES);
@@ -460,27 +482,67 @@ function AINotesPage() {
     toast.success("Copied to clipboard");
   }
 
-  function downloadMarkdown() {
-    const blob = new Blob([content], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `${title}.md`; a.click();
-    URL.revokeObjectURL(url);
-  }
-
   const [exportingPDF, setExportingPDF] = useState(false);
+
+  // Background PDF pre-build: after content settles, build & cache the PDF blob
+  // so "Export PDF" is instant. Rebuilds only when content/title changes.
+  useEffect(() => {
+    if (!activeNoteId || !content.trim()) {
+      setPdfStatus("idle");
+      return;
+    }
+    const key = `${activeNoteId}:${hashString(title)}:${hashString(content)}`;
+    pdfKeyRef.current = key;
+    if (pdfCache.current.has(key)) {
+      setPdfStatus("ready");
+      return;
+    }
+    setPdfStatus("building");
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const built = await buildNotesPDF({
+          title: title || "Anusandhan Notes",
+          subject: topic || FORMATS.find((f) => f.id === format)?.label,
+          markdown: content,
+          brand: "Anusandhan",
+        });
+        if (cancelled || pdfKeyRef.current !== key) return;
+        pdfCache.current.set(key, built);
+        if (pdfCache.current.size > 8) {
+          const firstKey = pdfCache.current.keys().next().value;
+          if (firstKey) pdfCache.current.delete(firstKey);
+        }
+        setPdfStatus("ready");
+      } catch {
+        if (!cancelled) setPdfStatus("error");
+      }
+    }, 1200);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [activeNoteId, title, content, topic, format]);
+
   async function downloadPDF() {
     if (!content.trim()) { toast.error("Nothing to export yet"); return; }
+    const key = `${activeNoteId}:${hashString(title)}:${hashString(content)}`;
+    const cached = pdfCache.current.get(key);
+    if (cached) {
+      saveBlob(cached.blob, cached.filename);
+      toast.success("✅ PDF downloaded");
+      return;
+    }
     setExportingPDF(true);
     const t = toast.loading(PDF_MESSAGES[0]);
     const stop = rotateToast(t, PDF_MESSAGES, 1600);
     try {
-      await exportNotesToPDF({
+      const built = await buildNotesPDF({
         title: title || "Anusandhan Notes",
         subject: topic || FORMATS.find((f) => f.id === format)?.label,
         markdown: content,
         brand: "Anusandhan",
       });
+      pdfCache.current.set(key, built);
+      setPdfStatus("ready");
+      saveBlob(built.blob, built.filename);
       toast.success("✅ PDF downloaded", { id: t });
     } catch (e: unknown) {
       const fe = friendlyError("server", e instanceof Error ? e.message : undefined);
@@ -496,6 +558,7 @@ function AINotesPage() {
     await new Promise((r) => requestAnimationFrame(r));
     window.print();
   }
+
 
   return (
     <AppShell>
@@ -764,7 +827,7 @@ function AINotesPage() {
                     </button>
                   )}
                   <div className="text-[11px] text-muted-foreground truncate">
-                    <AutoSaveBadge state={autoSaveState} />
+                    <AutoSaveBadge state={autoSaveState} at={lastSavedAt} />
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -780,13 +843,13 @@ function AINotesPage() {
                     pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
                     onPin={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)}
                     onCopy={copyNotes}
-                    onMarkdown={downloadMarkdown}
                     onPrint={printNotes}
-                    onRegenerate={regenerate}
+                    onRegenerate={requestRegenerate}
                     onDownloadPDF={downloadPDF}
                     onDelete={() => activeNoteId && deleteNote(activeNoteId)}
                     regenerating={generating}
                     exportingPDF={exportingPDF}
+                    pdfStatus={pdfStatus}
                   />
                 </div>
               </header>
@@ -901,6 +964,34 @@ function AINotesPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={regenConfirmOpen} onOpenChange={setRegenConfirmOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Replace this note?</DialogTitle>
+            <DialogDescription>
+              Regenerating will overwrite the current content with a fresh AI version.
+              The existing note cannot be automatically restored.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setRegenConfirmOpen(false)}
+              className="h-10 px-4 rounded-full border border-border text-sm font-semibold hover:bg-muted"
+            >
+              Keep Current
+            </button>
+            <button
+              type="button"
+              onClick={regenerate}
+              className="h-10 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="size-4" /> Generate New Version
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
@@ -926,19 +1017,22 @@ function ToolBtn({ icon: Icon, label, onClick, loading }: { icon: any; label: st
   );
 }
 
+type MenuItem = { icon: any; label: string; onClick: () => void; loading?: boolean; danger?: boolean; hint?: string };
+type MenuGroup = { label: string; items: MenuItem[] };
+
 function NoteOverflowMenu(props: {
   pinned: boolean;
   onPin: () => void;
   onCopy: () => void;
-  onMarkdown: () => void;
   onPrint: () => void;
   onRegenerate: () => void;
   onDownloadPDF?: () => void;
   onDelete?: () => void;
   regenerating?: boolean;
   exportingPDF?: boolean;
+  pdfStatus?: "idle" | "building" | "ready" | "error";
 }) {
-  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, onDownloadPDF, onDelete, regenerating, exportingPDF } = props;
+  const { pinned, onPin, onCopy, onPrint, onRegenerate, onDownloadPDF, onDelete, regenerating, exportingPDF, pdfStatus } = props;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -949,14 +1043,38 @@ function NoteOverflowMenu(props: {
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
-  const items: { icon: any; label: string; onClick: () => void; loading?: boolean; danger?: boolean }[] = [
-    { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
-    ...(onDownloadPDF ? [{ icon: FileDown, label: "Export as PDF", onClick: onDownloadPDF, loading: exportingPDF }] : []),
-    { icon: Download, label: "Export as Markdown", onClick: onMarkdown },
-    { icon: Copy, label: "Copy text", onClick: onCopy },
-    { icon: Printer, label: "Print", onClick: onPrint },
-    { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
-    ...(onDelete ? [{ icon: Trash2, label: "Delete", onClick: onDelete, danger: true }] : []),
+
+  const pdfHint =
+    pdfStatus === "building" ? "Preparing…" :
+    pdfStatus === "ready" ? "Ready" :
+    pdfStatus === "error" ? "Retry" :
+    undefined;
+
+  const groups: MenuGroup[] = [
+    {
+      label: "Study",
+      items: [
+        { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
+        { icon: Copy, label: "Copy text", onClick: onCopy },
+      ],
+    },
+    {
+      label: "Export",
+      items: [
+        ...(onDownloadPDF ? [{ icon: FileDown, label: "Export PDF", onClick: onDownloadPDF, loading: exportingPDF, hint: pdfHint }] : []),
+        { icon: Printer, label: "Print", onClick: onPrint },
+      ],
+    },
+    {
+      label: "AI",
+      items: [
+        { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
+      ],
+    },
+    ...(onDelete ? [{
+      label: "Danger zone",
+      items: [{ icon: Trash2, label: "Delete", onClick: onDelete, danger: true }],
+    }] : []),
   ];
 
   return (
@@ -969,17 +1087,29 @@ function NoteOverflowMenu(props: {
         <MoreVertical className="size-4" />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-60 bg-card border border-border rounded-xl shadow-lg z-30 overflow-hidden">
-          {items.map((it) => (
-            <button
-              key={it.label}
-              onClick={() => { setOpen(false); it.onClick(); }}
-              disabled={it.loading}
-              className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-muted text-left disabled:opacity-60"
-            >
-              {it.loading ? <Loader2 className="size-4 animate-spin" /> : <it.icon className="size-4" />}
-              <span className="flex-1">{it.label}</span>
-            </button>
+        <div className="absolute right-0 mt-2 w-64 bg-card border border-border rounded-xl shadow-lg z-30 overflow-hidden py-1">
+          {groups.map((g, gi) => (
+            <div key={g.label} className={gi > 0 ? "border-t border-border/60 mt-1 pt-1" : ""}>
+              <div className="px-3 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {g.label}
+              </div>
+              {g.items.map((it) => (
+                <button
+                  key={it.label}
+                  onClick={() => { setOpen(false); it.onClick(); }}
+                  disabled={it.loading}
+                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left disabled:opacity-60 ${it.danger ? "text-destructive hover:bg-destructive/10" : "hover:bg-muted"}`}
+                >
+                  {it.loading ? <Loader2 className="size-4 animate-spin" /> : <it.icon className="size-4" />}
+                  <span className="flex-1">{it.label}</span>
+                  {it.hint && (
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${it.hint === "Ready" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
+                      {it.hint}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       )}
@@ -988,10 +1118,35 @@ function NoteOverflowMenu(props: {
 }
 
 
-function AutoSaveBadge({ state }: { state: "idle" | "saving" | "saved" }) {
+function AutoSaveBadge({ state, at }: { state: "idle" | "saving" | "saved"; at: Date | null }) {
+  // Re-render every 30s so the relative timestamp stays fresh.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (state !== "saved" || !at) return;
+    const id = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(id);
+  }, [state, at]);
+
   if (state === "saving") return <span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Saving…</span>;
-  if (state === "saved") return <span className="flex items-center gap-1 text-success"><Save className="size-3" /> Saved</span>;
+  if (state === "saved") {
+    const label = at ? `Saved ${relativeSaveTime(at)}` : "Saved";
+    return <span className="flex items-center gap-1 text-success"><Save className="size-3" /> {label}</span>;
+  }
   return <span>Draft</span>;
+}
+
+function relativeSaveTime(d: Date): string {
+  const s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+  if (s < 10) return "just now";
+  if (s < 60) return `${s}s ago`;
+  const m = Math.round(s / 60);
+  if (m === 1) return "1 minute ago";
+  if (m < 60) return `${m} minutes ago`;
+  const h = Math.round(m / 60);
+  if (h === 1) return "1 hour ago";
+  if (h < 24) return `${h} hours ago`;
+  const days = Math.round(h / 24);
+  return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
 function GeneratorPanel(props: {
