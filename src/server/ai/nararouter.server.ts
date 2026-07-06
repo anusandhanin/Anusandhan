@@ -189,6 +189,18 @@ async function callNara(
         if (typeof j?.error === "string") detail = j.error.slice(0, 240);
         else if (j?.error?.message) detail = j.error.message.slice(0, 240);
       } catch { /* ignore */ }
+      // Surface "model not available / not found" clearly in AI Debug with the exact model id.
+      const notAvailable = /not\s+available|not\s+found|unknown\s+model|no\s+such\s+model|invalid\s+model/i.test(
+        `${detail} ${text}`,
+      );
+      if (notAvailable) {
+        throw new AIError(
+          "model_unavailable",
+          `Model "${model}" is not available upstream. ${detail}`.trim(),
+          res.status || 400,
+          providerDebug(model, res.status, text),
+        );
+      }
       if (res.status === 400) {
         throw new AIError("invalid_input", detail || "The AI rejected this request.", 400, providerDebug(model, res.status, text));
       }
