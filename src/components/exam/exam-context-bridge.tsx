@@ -1,16 +1,17 @@
 // ExamContextBridge — mounts once inside the authenticated layout and
-// keeps `ai.functions.ts` aware of the learner's currently selected exam.
-// Every AI generator call then automatically inherits that context.
+// keeps `ai.functions.ts` aware of the learner's full Exam Profile
+// (exam + prefs + progress + recent activity). Every AI generator call
+// then automatically inherits that rich context.
 
 import { useEffect } from "react";
-import { useSelectedExam, buildExamPromptContext } from "@/lib/exam-context";
+import { useExamProfile, buildRichExamPromptContext } from "@/lib/exam-context";
 import { setAmbientExamContext } from "@/lib/ai.functions";
 
 export function ExamContextBridge() {
-  const { exam } = useSelectedExam();
+  const { data: profile } = useExamProfile();
   useEffect(() => {
-    setAmbientExamContext(buildExamPromptContext(exam));
+    setAmbientExamContext(buildRichExamPromptContext(profile));
     return () => setAmbientExamContext(null);
-  }, [exam]);
+  }, [profile]);
   return null;
 }
