@@ -565,6 +565,29 @@ function Stat({
   );
 }
 
+function SelectedExamChip() {
+  const { exam } = useSelectedExam();
+  if (!exam) {
+    return (
+      <Link
+        to="/exam-studio"
+        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/40 motion-safe:transition-colors"
+      >
+        <ExamIcon className="size-3" aria-hidden /> Choose your exam
+      </Link>
+    );
+  }
+  return (
+    <Link
+      to="/exam-studio/$exam"
+      params={{ exam: exam.slug }}
+      className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/30 px-3 py-1 text-[11px] font-semibold text-primary hover:bg-primary/15 motion-safe:transition-colors"
+    >
+      <ExamIcon className="size-3" aria-hidden /> Preparing for {exam.short_name ?? exam.name}
+    </Link>
+  );
+}
+
 // EmptyState import kept so the module continues to compile if future
 // variants need it without pulling a new dependency.
 export const _internal = { EmptyState };
