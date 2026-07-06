@@ -21,14 +21,18 @@ const SURFACE: [number, number, number] = [252, 250, 245];
 
 const PAGE_W = 210; // A4 portrait mm
 const PAGE_H = 297;
-const MARGIN_X = 16;
+// Symmetric margins so the printed booklet feels balanced on every edge.
+const MARGIN_X = 18;
 const MARGIN_TOP = 18;
-const MARGIN_BOTTOM = 20;
+const MARGIN_BOTTOM = 18;
 const CONTENT_W = PAGE_W - MARGIN_X * 2;
 const HEADER_H = 12;
-const FOOTER_H = 14;
+const FOOTER_H = 12;
 const BODY_TOP = MARGIN_TOP + HEADER_H;
 const BODY_BOTTOM = PAGE_H - MARGIN_BOTTOM - FOOTER_H;
+// Extra reserve on the last page so the QR + return-to-deck caption in the
+// footer strip never collides with content.
+const LAST_PAGE_QR_RESERVE = 6;
 
 // Two-column split for the Q|A booklet
 const GUTTER = 4;
