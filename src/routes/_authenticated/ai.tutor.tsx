@@ -1210,6 +1210,30 @@ function AITutor() {
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4">
             <div className="max-w-3xl mx-auto">
+              {/* Teaching mode strip — persists across the session */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold shrink-0 pr-1">
+                  Teach
+                </span>
+                {TEACHING_MODES.map((tm) => {
+                  const active = teachingMode === tm.id;
+                  return (
+                    <button
+                      key={tm.id}
+                      onClick={() => setTeachingMode(tm.id)}
+                      title={tm.hint}
+                      className={`shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border transition ${
+                        active
+                          ? "bg-brand text-brand-foreground border-brand"
+                          : "bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-brand/50"
+                      }`}
+                    >
+                      {tm.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Explanation mode strip */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold shrink-0 pr-1">
