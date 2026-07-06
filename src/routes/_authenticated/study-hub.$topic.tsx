@@ -238,6 +238,14 @@ function StagePanel({
     );
   }
 
+  // Fully implemented stages — Explore and Learn.
+  if (stage === "explore" || stage === "learn") {
+    const hub = getStudyHub(slug) ?? createStudyHub({ title: label, sourceType: "topic" });
+    return stage === "explore"
+      ? <ExploreStage hub={hub} slug={slug} />
+      : <LearnStage hub={hub} slug={slug} userId={uid} />;
+  }
+
   // Recommendation strip for non-archive stages
   const strip = recs.length > 0 && (
     <div className="mb-4 flex flex-wrap gap-2">
