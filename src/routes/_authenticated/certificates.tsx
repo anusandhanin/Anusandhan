@@ -271,21 +271,14 @@ function PreviewModal({ cert, onClose }: { cert: Cert; onClose: () => void }) {
 }
 
 function downloadPdf(cert: Cert) {
-  const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
-  const w = doc.internal.pageSize.getWidth();
-  const h = doc.internal.pageSize.getHeight();
-  doc.setFillColor(30, 64, 175); doc.rect(0, 0, w, h, "F");
-  doc.setDrawColor(255, 255, 255); doc.setLineWidth(2);
-  doc.rect(30, 30, w - 60, h - 60);
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(10); doc.text("ANUSANDHAN", w / 2, 90, { align: "center" });
-  doc.setFontSize(14); doc.text(`Certificate of ${KIND_META[cert.kind].label}`, w / 2, 120, { align: "center" });
-  doc.setFontSize(32); doc.text(cert.title, w / 2, 220, { align: "center" });
-  if (cert.subtitle) { doc.setFontSize(12); doc.text(cert.subtitle, w / 2, 260, { align: "center" }); }
-  doc.setFontSize(10);
-  doc.text(`Serial: ${cert.serial}`, 60, h - 60);
-  doc.text(`Issued: ${new Date(cert.issued_at).toLocaleDateString()}`, w - 60, h - 60, { align: "right" });
-  doc.save(`${cert.serial}.pdf`);
+  const pdf = buildCertificatePDF({
+    title: cert.title,
+    subtitle: cert.subtitle ?? undefined,
+    serial: cert.serial,
+    kindLabel: KIND_META[cert.kind].label,
+    issuedAt: cert.issued_at,
+  });
+  pdf.save(cert.serial);
 }
 
 async function share(cert: Cert) {
