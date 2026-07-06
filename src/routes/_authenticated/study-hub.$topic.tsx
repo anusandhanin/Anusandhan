@@ -287,7 +287,7 @@ function StagePanel({
             <p className="text-sm text-muted-foreground mt-1">
               The <span className="font-medium text-foreground">{meta.label}</span> stage will render inline here.
               For now, jump into a studio — everything you do there is already tied to this chapter's
-              learning context and will appear in the Archive tab.
+              learning context and will appear in the Library tab.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {actions.map((a) => (
