@@ -45,6 +45,7 @@ function StudyHubIndex() {
   const { user } = useAuth();
   const uid = user?.id ?? "";
   const [q, setQ] = useState("");
+  const hubs = useStudyHubs();
   const { data, isLoading } = useQuery({
     queryKey: ["study-hub-index", uid],
     queryFn: () => loadTopicIndex(uid),
