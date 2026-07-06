@@ -114,7 +114,6 @@ export function RevisionSummary(
 export function keepTogether(pdf: PdfDoc, estHeight: number, render: () => void) {
   if (pdf.y + estHeight > pdf.bodyBottom) {
     pdf.doc.addPage();
-    // @ts-expect-error page counter is public on PdfDoc
     pdf.page += 1;
     pdf.y = pdf.bodyTop;
     pdf.drawChrome();
