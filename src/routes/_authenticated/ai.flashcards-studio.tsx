@@ -146,6 +146,16 @@ function FlashcardsStudio() {
     source_type: string; source_id?: string | null; source_ref?: Record<string, any> | null;
   } | null>(null);
 
+  // Universal LearningContext handoff — Raman / Notes / any module → Flashcards.
+  const handoff = useStudioHandoff({
+    source: "flashcards",
+    onContext: (ctx) => {
+      setSeedTopic(ctx.topic);
+      setSeedSource({ source_type: ctx.source, source_id: ctx.id, source_ref: { subject: ctx.subject, difficulty: ctx.difficulty } });
+      setView("create");
+    },
+  });
+
   // Phase 4.3 — consume PDF selection handoff.
   useEffect(() => {
     let cancelled = false;
