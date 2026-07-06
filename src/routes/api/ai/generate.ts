@@ -265,6 +265,7 @@ export const Route = createFileRoute("/api/ai/generate")({
     handlers: {
       POST: async ({ request }) => {
         const traceId = newTraceId();
+        beginTrace(traceId);
         try {
           const { supabase, userId } = await authenticate(request);
           checkRateLimit(userId);
@@ -283,7 +284,10 @@ export const Route = createFileRoute("/api/ai/generate")({
           };
           safeLog("generate", { traceId, phase: "dispatch", kind: body.kind, chain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`) });
 
+          transition(traceId, "started");
           const result = await dispatch(body, supabase, ctx);
+          transition(traceId, "completed");
+          const gt = getTrace(traceId);
           const meta = {
             provider: ctx.finalProvider ?? "unknown",
             model: ctx.finalModel ?? "unknown",
@@ -293,6 +297,14 @@ export const Route = createFileRoute("/api/ai/generate")({
             fallbackChain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`),
             attempted: ctx.attempted,
             estimatedCost: ctx.estimatedCost,
+            recovery: gt ? {
+              state: gt.state,
+              interruptions: gt.interruptions,
+              continuationAttempts: gt.continuationAttempts,
+              repairCount: gt.repairCount,
+              repairedSections: gt.repairedSections,
+              qualityScore: gt.qualityScore,
+            } : undefined,
           };
           return Response.json({
             ...(result as Record<string, unknown>),
