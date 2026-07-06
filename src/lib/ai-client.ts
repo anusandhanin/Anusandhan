@@ -119,10 +119,12 @@ export async function streamChat(
     let responseBody: unknown = null;
     let provider = "server-selected";
     let model = "server-selected";
+    let debugPayload: Record<string, unknown> | undefined;
     try {
       const j = await res.json();
       responseBody = j;
       if (j?.error) err = j.error;
+      if (j?.debug) debugPayload = j.debug as Record<string, unknown>;
       if (j?.debug?.provider) provider = j.debug.provider;
       if (j?.debug?.model) model = j.debug.model;
     } catch {
@@ -140,6 +142,7 @@ export async function streamChat(
       failureType: classifyAIFailure(res.status, err.code, err.message),
       request: requestBody,
       response: responseBody,
+      providerResponse: debugPayload,
       provider,
       model,
       stack: new Error(err.message).stack,
