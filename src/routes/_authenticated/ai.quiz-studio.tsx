@@ -5,7 +5,7 @@ import {
   Wand2, Sparkles, Search, Pin, PinOff, Trash2, FolderPlus, Folder, Plus,
   BarChart3, ListChecks, PlayCircle, Clock, Grid3x3, List as ListIcon,
   ArrowLeft, ChevronRight, Star, Timer, Loader2,
-  TrendingUp, Layers,
+  TrendingUp, Layers, Package, RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
@@ -15,6 +15,7 @@ import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
+import { generateFlashcardsFromQuiz, generateRevisionPackFromQuiz } from "@/lib/quiz-to-assets";
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
