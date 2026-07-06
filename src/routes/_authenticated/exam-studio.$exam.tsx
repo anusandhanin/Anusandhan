@@ -15,6 +15,7 @@ import {
   useExamBySlug, useExamSyllabus, useSelectedExam, useSetSelectedExam,
   type ExamRow, type SyllabusSubject,
 } from "@/lib/exam-context";
+import { PreparationCard } from "@/components/exam/preparation-card";
 
 export const Route = createFileRoute("/_authenticated/exam-studio/$exam")({
   head: ({ params }) => ({
@@ -141,6 +142,8 @@ function ExamDetail() {
             </div>
           </div>
         </header>
+        {isSelected && <PreparationCard />}
+
 
         {/* Tabs */}
         <nav aria-label="Sections" className="flex flex-wrap gap-1 border-b border-border/60">
