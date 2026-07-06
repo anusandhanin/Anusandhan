@@ -14,7 +14,7 @@
 import {
   useCallback, useEffect, useMemo, useRef, useState, type ReactNode,
 } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -78,6 +78,7 @@ export function StudyLayer({
   content: string;
   children: (displayed: string) => ReactNode;
 }) {
+  const navigate = useNavigate();
   const [view, setView] = useState<ViewMode>("normal");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -133,7 +134,7 @@ export function StudyLayer({
           }),
         );
       } catch { /* ignore */ }
-      window.location.href = "/ai/nova";
+      void navigate({ to: "/ai/nova" });
       return;
     }
     const meta: Record<Exclude<StudyAction, "ask-raman">, { title: string }> = {
@@ -148,8 +149,9 @@ export function StudyLayer({
 
   // ---------------- Selection popup ----------------
 
+  const [popup, setPopup] = useState<{ text: string; x: number; y: number } | null>(null);
+
   useEffect(() => {
-    // Register text-selection listener on the note container.
     const container = document.getElementById("note-main");
     if (!container) return;
     const onUp = () => {
@@ -158,35 +160,34 @@ export function StudyLayer({
       if (!text || text.length < 4 || text.length > 1_500) {
         setPopup(null); return;
       }
-      // Only act if selection is inside the note.
       const anchor = sel!.anchorNode as Node | null;
       if (!anchor || !container.contains(anchor)) { setPopup(null); return; }
       const rect = sel!.getRangeAt(0).getBoundingClientRect();
+      // Fixed positioning is viewport-relative — do NOT add scrollX/Y.
       setPopup({
         text,
-        x: rect.left + rect.width / 2 + window.scrollX,
-        y: rect.top + window.scrollY,
+        x: rect.left + rect.width / 2,
+        y: rect.top,
       });
     };
     const onDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (target.closest("[data-selection-popup]")) return;
-      // Selection will re-fire on mouseup; hide until then.
       setPopup(null);
+    };
+    const onSelChange = () => {
+      const s = window.getSelection();
+      if (!s || s.isCollapsed) setPopup(null);
     };
     document.addEventListener("mouseup", onUp);
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("selectionchange", () => {
-      const s = window.getSelection();
-      if (!s || s.isCollapsed) setPopup(null);
-    });
+    document.addEventListener("selectionchange", onSelChange);
     return () => {
       document.removeEventListener("mouseup", onUp);
       document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("selectionchange", onSelChange);
     };
   }, []);
-
-  const [popup, setPopup] = useState<{ text: string; x: number; y: number } | null>(null);
 
   const runSelectionAction = useCallback((kind: SelectionAction) => {
     if (!popup) return;
@@ -211,12 +212,12 @@ export function StudyLayer({
           }),
         );
       } catch { /* ignore */ }
-      window.location.href = "/ai/nova";
+      void navigate({ to: "/ai/nova" });
       return;
     }
     setAction({ kind, title: titleMap[kind], prompt: "", selection });
     // Selection persists (we don't clear it) so the user can re-run actions.
-  }, [popup, note]);
+  }, [popup, note, navigate]);
 
   // ---------------- In-note search (Ctrl+F) ----------------
 
@@ -526,8 +527,11 @@ function InNoteSearch({ onClose, containerId }: { onClose: () => void; container
         placeholder="Search in this note…"
         className="w-56 bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground"
       />
-      <span className="text-[11px] text-muted-foreground tabular-nums">
-        {total ? `${idx}/${total}` : "0/0"}
+      <span
+        className={`text-[11px] tabular-nums ${q.length >= 2 && total === 0 ? "text-destructive" : "text-muted-foreground"}`}
+        aria-live="polite"
+      >
+        {q.length < 2 ? "type to search" : total === 0 ? "no matches" : `${idx}/${total}`}
       </span>
       <button aria-label="Previous match" onClick={() => go(-1)} className="p-1 rounded hover:bg-muted"><ChevronUp className="size-3.5" /></button>
       <button aria-label="Next match" onClick={() => go(1)} className="p-1 rounded hover:bg-muted"><ChevronDown className="size-3.5" /></button>
@@ -588,10 +592,12 @@ function unmark(root: HTMLElement) {
   });
 }
 
-function scrollToMark(mk: HTMLElement, i: number) {
+function scrollToMark(mk: HTMLElement, _i: number) {
   document.querySelectorAll("mark." + MARK_ACTIVE_CLASS).forEach((n) => n.classList.remove(MARK_ACTIVE_CLASS));
   mk.classList.add(MARK_ACTIVE_CLASS);
-  mk.scrollIntoView({ behavior: "smooth", block: "center" });
+  const reduce = typeof window !== "undefined"
+    && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  mk.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 }
 
 // ---------------- AI response dialog ----------------
@@ -654,9 +660,17 @@ function StudyResultDialog({
           </div>
         )}
 
-        {q.data && (
+        {q.data && q.data.trim() && (
           <div className="prose prose-sm max-w-none dark:prose-invert">
             <NotebookMarkdown text={q.data} />
+          </div>
+        )}
+
+        {q.isSuccess && (!q.data || !q.data.trim()) && (
+          <div className="text-sm text-muted-foreground py-4">
+            Raman didn't find enough in this note to answer that yet.{" "}
+            <button className="underline" onClick={() => q.refetch()}>Try again</button>
+            {" "}or highlight a shorter passage.
           </div>
         )}
 
