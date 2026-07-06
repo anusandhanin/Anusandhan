@@ -197,7 +197,7 @@ export const updateExamPrefs = createServerFn({ method: "POST" })
 
     const { error } = await context.supabase
       .from("user_exam_selection")
-      .update(patch)
+      .update(patch as never)
       .eq("user_id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
