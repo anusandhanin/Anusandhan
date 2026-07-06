@@ -297,6 +297,7 @@ function MindMapsStudio() {
 
   return (
     <AppShell>
+      {handoff.banner}
       <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="size-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white grid place-items-center shadow-lg shadow-indigo-500/30">
