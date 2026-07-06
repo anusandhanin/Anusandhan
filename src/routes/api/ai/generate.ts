@@ -7,7 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { getAIProvider, type AIMessage } from "@/server/ai/index.server";
+import type { AIMessage } from "@/server/ai/index.server";
 import { PROMPTS } from "@/server/ai/prompts.server";
 import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
