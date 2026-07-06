@@ -13,7 +13,7 @@ import { Children, isValidElement, lazy, Suspense, useMemo } from "react";
 
 // Lazy-load the interactive SVG viewer so notes without diagrams stay light.
 const SvgDiagram = lazy(() =>
-  import("@/components/ai/svg-diagram").then((m) => ({ default: m.default ?? (m as any).SvgDiagram })),
+  import("@/components/ai/svg-diagram").then((m) => ({ default: m.SvgDiagram })),
 );
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
