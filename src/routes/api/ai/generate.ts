@@ -50,6 +50,7 @@ const Base = {
   prompt: z.string().min(1).max(20_000).optional(),
   topic: z.string().min(1).max(500).optional(),
   attachments: z.array(AttachmentSchema).max(6).optional(),
+  examContext: z.string().max(4_000).optional(),
 };
 
 const BodySchema = z.discriminatedUnion("kind", [
