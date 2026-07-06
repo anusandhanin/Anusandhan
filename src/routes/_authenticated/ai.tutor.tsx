@@ -322,6 +322,7 @@ function buildDirective(
   teachingMode: TeachingModeId,
   ctx?: PersonalizationContext | null,
   lessonTurnCount = 0,
+  latestUserText = "",
 ): string {
   const bits: string[] = [];
   const tm = TEACHING_MODES.find((x) => x.id === teachingMode) ?? TEACHING_MODES[0];
@@ -331,7 +332,9 @@ function buildDirective(
     bits.push(LESSON_FLOW_DIRECTIVE);
     bits.push(buildLessonStateHint(lessonTurnCount));
   }
+  if (latestUserText) bits.push(buildLengthHint(latestUserText));
   bits.push(TEACHING_TONE_DIRECTIVE);
+  bits.push(QUALITY_DIRECTIVE);
   if (level !== "auto") {
     const l = LEVELS.find((x) => x.id === level)!;
     bits.push(`Student level: ${l.label}. Match your explanation to this level.`);
