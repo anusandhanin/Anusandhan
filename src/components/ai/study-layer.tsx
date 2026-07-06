@@ -589,10 +589,12 @@ function unmark(root: HTMLElement) {
   });
 }
 
-function scrollToMark(mk: HTMLElement, i: number) {
+function scrollToMark(mk: HTMLElement, _i: number) {
   document.querySelectorAll("mark." + MARK_ACTIVE_CLASS).forEach((n) => n.classList.remove(MARK_ACTIVE_CLASS));
   mk.classList.add(MARK_ACTIVE_CLASS);
-  mk.scrollIntoView({ behavior: "smooth", block: "center" });
+  const reduce = typeof window !== "undefined"
+    && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  mk.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
 }
 
 // ---------------- AI response dialog ----------------
