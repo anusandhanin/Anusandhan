@@ -21,6 +21,7 @@ import { LearnStage } from "@/components/study-hub/learn-stage";
 import { DiscussStage } from "@/components/study-hub/discuss-stage";
 import { ApplyStage } from "@/components/study-hub/apply-stage";
 import { MasterStage } from "@/components/study-hub/master-stage";
+import { RevisionStage } from "@/components/study-hub/revise-stage";
 
 type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
 const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
@@ -242,13 +243,14 @@ function StagePanel({
   }
 
   // Fully implemented stages.
-  if (stage === "explore" || stage === "learn" || stage === "discuss" || stage === "apply" || stage === "master") {
+  if (stage === "explore" || stage === "learn" || stage === "discuss" || stage === "apply" || stage === "master" || stage === "revise") {
     const hub = getStudyHub(slug) ?? createStudyHub({ title: label, sourceType: "topic" });
     if (stage === "explore") return <ExploreStage hub={hub} slug={slug} />;
     if (stage === "learn")   return <LearnStage hub={hub} slug={slug} userId={uid} />;
     if (stage === "discuss") return <DiscussStage hub={hub} slug={slug} userId={uid} />;
     if (stage === "apply")   return <ApplyStage hub={hub} slug={slug} userId={uid} />;
-    return <MasterStage hub={hub} slug={slug} data={data} />;
+    if (stage === "master")  return <MasterStage hub={hub} slug={slug} data={data} />;
+    return <RevisionStage hub={hub} slug={slug} data={data} />;
   }
 
   // Recommendation strip for non-archive stages
