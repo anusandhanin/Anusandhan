@@ -78,7 +78,7 @@ function SmartCards() {
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ["smart-cards-stats", user?.id] });
-      syncAfter(qc, "flashcard-reviewed");
+      syncAfter(qc, "flashcards-reviewed");
     },
   });
 
