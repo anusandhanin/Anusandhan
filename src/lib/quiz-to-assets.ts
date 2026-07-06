@@ -3,7 +3,8 @@
 // generators — no prompt or backend changes.
 
 import { supabase } from "@/integrations/supabase/client";
-import { generateFlashcards, generateRevisionPack } from "@/lib/ai.functions";
+import { generateFlashcards, generateRevisionPack, generateMindMap, generateNotes } from "@/lib/ai.functions";
+import { toast } from "sonner";
 import type { QuizQuestion, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
 
@@ -104,4 +105,155 @@ export async function generateRevisionPackFromQuiz(ctx: QuizContextForAssets): P
   }).select("id").single();
   if (error || !note) throw error || new Error("Failed to save revision pack");
   return { noteId: note.id, title };
+}
+
+/* --------------------------------------------------------------------------
+ * Mind Map — save as an ai_notes row with format='mindmap' so it is
+ * durable, downloadable, and viewable across sessions.
+ * ------------------------------------------------------------------------ */
+export async function generateMindMapFromQuiz(ctx: QuizContextForAssets): Promise<{ noteId: string }> {
+  const { weak, bulletText } = buildContextText(ctx);
+  const topic = ctx.quizTitle;
+  const res: any = await generateMindMap({
+    data: {
+      topic,
+      prompt:
+        `Build a hierarchical mind map (Markdown outline with headings and nested bullets) ` +
+        `centered on "${topic}". Emphasise these weak areas: ${weak.join(", ") || "core ideas"}. ` +
+        `Anchor branches on the concepts behind these missed questions:\n${bulletText || "(none)"}`,
+    },
+  });
+  const md = String(res?.content ?? res?.text ?? res?.markdown ?? "").trim();
+  if (!md) throw new Error("Mind map generation returned empty output");
+  const { data: note, error } = await supabase.from("ai_notes").insert({
+    user_id: ctx.userId, title: `${topic} — Mind Map`, content: md,
+    format: "mindmap", topic, tags: ["mindmap", "quiz"],
+    metadata: { quiz_title: topic, weak_concepts: weak } as any,
+  }).select("id").single();
+  if (error || !note) throw error || new Error("Failed to save mind map");
+  return { noteId: note.id };
+}
+
+/* --------------------------------------------------------------------------
+ * AI Notes — condensed explanatory notes for the weak areas.
+ * ------------------------------------------------------------------------ */
+export async function generateNotesFromQuiz(ctx: QuizContextForAssets): Promise<{ noteId: string }> {
+  const { weak, bulletText } = buildContextText(ctx);
+  const topic = ctx.quizTitle;
+  const res: any = await generateNotes({
+    data: {
+      topic,
+      prompt:
+        `Write concise, exam-focused study notes for "${topic}" tailored to a student who just ` +
+        `missed the following. Weak concepts: ${weak.join(", ") || "general"}. ` +
+        `Missed questions:\n${bulletText || "(none)"}\n` +
+        `Include: Overview, Core Concepts, Worked Examples, Common Pitfalls, Quick Recap.`,
+    },
+  });
+  const md = String(res?.content ?? res?.text ?? "").trim();
+  if (!md) throw new Error("Notes generation returned empty output");
+  const { data: note, error } = await supabase.from("ai_notes").insert({
+    user_id: ctx.userId, title: `${topic} — Study Notes`, content: md,
+    format: "notes", topic, tags: ["notes", "quiz"],
+    metadata: { quiz_title: topic, weak_concepts: weak } as any,
+  }).select("id").single();
+  if (error || !note) throw error || new Error("Failed to save notes");
+  return { noteId: note.id };
+}
+
+/* --------------------------------------------------------------------------
+ * Auto-enrichment preferences (localStorage per user).
+ * Mistake Book / concept mastery / analytics are always on — those are
+ * DB-side triggers on submit_quiz_attempt, no client work needed.
+ * ------------------------------------------------------------------------ */
+export type AutoEnrichPrefs = {
+  flashcards: boolean;
+  revisionPack: boolean;
+  mindMap: boolean;
+  notes: boolean;
+};
+const PREFS_KEY = "anusandhan.auto_enrich.v1";
+export const DEFAULT_AUTO_ENRICH: AutoEnrichPrefs = {
+  flashcards: true, revisionPack: true, mindMap: false, notes: false,
+};
+export function loadAutoEnrichPrefs(): AutoEnrichPrefs {
+  if (typeof window === "undefined") return DEFAULT_AUTO_ENRICH;
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return DEFAULT_AUTO_ENRICH;
+    return { ...DEFAULT_AUTO_ENRICH, ...(JSON.parse(raw) as Partial<AutoEnrichPrefs>) };
+  } catch { return DEFAULT_AUTO_ENRICH; }
+}
+export function saveAutoEnrichPrefs(p: AutoEnrichPrefs) {
+  if (typeof window === "undefined") return;
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch { /* ignore */ }
+}
+
+/* --------------------------------------------------------------------------
+ * Orchestrator — runs enabled enrichers independently in the background.
+ * Each task is isolated: one failure never blocks the others.
+ * ------------------------------------------------------------------------ */
+export type AutoEnrichmentOptions = {
+  attemptId: string;
+  prefs?: AutoEnrichPrefs;
+  status?: string | null; // skip if 'abandoned'
+};
+
+const ATTEMPT_MARK_PREFIX = "anusandhan.enriched.";
+
+export function isAttemptEnriched(attemptId: string) {
+  if (typeof window === "undefined") return false;
+  try { return !!localStorage.getItem(ATTEMPT_MARK_PREFIX + attemptId); } catch { return false; }
+}
+function markAttemptEnriched(attemptId: string) {
+  if (typeof window === "undefined") return;
+  try { localStorage.setItem(ATTEMPT_MARK_PREFIX + attemptId, String(Date.now())); } catch { /* ignore */ }
+}
+
+export async function runAutoQuizEnrichment(
+  ctx: QuizContextForAssets,
+  opts: AutoEnrichmentOptions,
+): Promise<void> {
+  if (opts.status === "abandoned") return;
+  if (isAttemptEnriched(opts.attemptId)) return;
+
+  const prefs = opts.prefs ?? loadAutoEnrichPrefs();
+  const graded = gradeAll(ctx.questions, ctx.answers, ctx.settings);
+  const wrongCount = graded.graded.filter((g) => !g.correct).length;
+
+  // Smart-condition guard: only spend AI credits on a quiz worth learning from.
+  if (ctx.questions.length < 5) return;
+  if (wrongCount === 0) { markAttemptEnriched(opts.attemptId); return; }
+
+  markAttemptEnriched(opts.attemptId); // set early so re-mounts don't double-run
+
+  const tasks: Array<{ label: string; run: () => Promise<void> }> = [];
+  if (prefs.flashcards) tasks.push({
+    label: "🧠 Flashcards ready",
+    run: async () => { await generateFlashcardsFromQuiz(ctx); },
+  });
+  if (prefs.revisionPack) tasks.push({
+    label: "📘 Revision Pack ready",
+    run: async () => { await generateRevisionPackFromQuiz(ctx); },
+  });
+  if (prefs.mindMap) tasks.push({
+    label: "🗺️ Mind Map ready",
+    run: async () => { await generateMindMapFromQuiz(ctx); },
+  });
+  if (prefs.notes) tasks.push({
+    label: "📝 Study Notes ready",
+    run: async () => { await generateNotesFromQuiz(ctx); },
+  });
+
+  await Promise.allSettled(
+    tasks.map(async (t) => {
+      try {
+        await t.run();
+        toast.success(t.label, { duration: 3500 });
+      } catch (e: any) {
+        // Silent per-task failure — never block the pipeline.
+        console.warn("[auto-enrich]", t.label, e?.message || e);
+      }
+    }),
+  );
 }
