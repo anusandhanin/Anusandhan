@@ -793,15 +793,14 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
     img.src = url;
   }
   function exportPDF() {
-    const pdf = new jsPDF({ orientation: "landscape" });
-    pdf.setFontSize(18); pdf.text(map.title, 14, 18);
-    pdf.setFontSize(10); let y = 30;
-    const lines = outline(root, 0);
-    lines.forEach((l) => {
-      if (y > 190) { pdf.addPage(); y = 20; }
-      pdf.text(l, 14, y); y += 6;
-    });
-    pdf.save(`${map.title}.pdf`);
+    const nodes: { depth: number; label: string }[] = [];
+    const walk = (n: MindNode, depth: number) => {
+      nodes.push({ depth, label: n.title });
+      n.children.forEach((c) => walk(c, depth + 1));
+    };
+    walk(root, 0);
+    const pdf = buildMindMapPDF({ title: map.title, outline: nodes });
+    pdf.save(map.title);
   }
   function exportMD() {
     const md = `# ${map.title}\n\n` + outline(root, 0).map((l) => l).join("\n");
