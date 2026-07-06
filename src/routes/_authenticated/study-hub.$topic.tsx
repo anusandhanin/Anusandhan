@@ -64,6 +64,7 @@ export const Route = createFileRoute("/_authenticated/study-hub/$topic")({
 
 function TopicWorkspacePage() {
   const { topic: slug } = Route.useParams();
+  const { stage } = Route.useSearch();
   const label = unslugifyTopic(slug);
   const { user } = useAuth();
   const uid = user?.id ?? "";
@@ -75,7 +76,17 @@ function TopicWorkspacePage() {
     enabled: !!uid,
   });
 
+  // Persistent LearningContext for this Study Hub — one per topic slug.
+  const hubContextId = useMemo(() => `hub_${slug}`, [slug]);
+  useEffect(() => {
+    if (!getLearningContext(hubContextId)) {
+      createLearningContext({ id: hubContextId, source: "raman", topic: label, status: "active" });
+    }
+    setActiveContextId(hubContextId);
+  }, [hubContextId, label]);
+
   const recs = useMemo(() => buildRecommendations(data), [data]);
+
 
   if (isLoading || !data) {
     return (
