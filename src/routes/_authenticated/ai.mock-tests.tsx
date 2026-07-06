@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   component: MockTestStudio,
 });
 
-type View = "dashboard" | "library" | "create" | "runner" | "results" | "recovery";
+type View = "dashboard" | "library" | "create" | "preflight" | "runner" | "results" | "recovery";
 
 const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }[] = [
   { id: "topic",          label: "Manual Topic",        icon: Sparkles,     desc: "Type any topic" },
