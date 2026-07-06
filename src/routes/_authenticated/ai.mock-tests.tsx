@@ -1543,8 +1543,8 @@ function fmtTime(sec: number) {
 /* =============================== RESULTS =============================== */
 
 function Results({
-  test, attempt, onBack, onRetry, onRecovery,
-}: { test: MockTest; attempt: MockAttempt; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
+  test, attempt, allAttempts, onBack, onRetry, onRecovery,
+}: { test: MockTest; attempt: MockAttempt; allAttempts: MockAttempt[]; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
   const pct = attempt.maxScore ? Math.round((Math.max(0, attempt.score || 0) / attempt.maxScore) * 100) : 0;
   const answered = (attempt.correct || 0) + (attempt.wrong || 0);
   const speed = answered ? Math.round((attempt.durationUsedSec || 0) / answered) : 0;
