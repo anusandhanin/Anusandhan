@@ -966,9 +966,9 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
     if (!plan) return;
     const pdf = buildStudyPlannerPDF({
       title: plan.title,
-      startDate: plan.start_date,
-      endDate: plan.end_date,
-      mode: meta.mode ?? undefined ?? undefined,
+      startDate: plan.start_date ?? "",
+      endDate: plan.end_date ?? "",
+      mode: meta.mode ?? undefined,
       items: enrichedItems.map((it: any) => ({
         scheduled_date: it.scheduled_date,
         title: it.title,
