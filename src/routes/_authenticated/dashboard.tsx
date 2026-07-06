@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Sparkles, Clock, Target, CheckCircle2, Circle, Rocket,
   BookOpen, GraduationCap, PlayCircle, Layers, RefreshCw,
-  CalendarCheck, TrendingUp, ArrowRight, Bot,
+  CalendarCheck, TrendingUp, ArrowRight, Bot, Compass, Plus,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { DailyBriefing } from "@/components/site/daily-briefing";
