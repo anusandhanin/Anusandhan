@@ -37,6 +37,8 @@ export const Route = createFileRoute("/api/ai/health")({
         return Response.json({
           providers: getHealthSnapshot(),
           cost: getCostSnapshot(),
+          recovery: getRecoverySnapshot(),
+          recentTraces: listRecentTraces(25),
           chains: {
             default: chainFor("default"),
             quiz: chainFor("quiz"),
