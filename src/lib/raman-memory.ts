@@ -163,7 +163,7 @@ export function updateLearningMemory(
       mastery: nextMastery,
       encounters,
       lastSeen: now,
-      struggled: struggled || (existing?.struggled ?? false && encounters < 3),
+      struggled: struggled || ((existing?.struggled ?? false) && encounters < 3),
       revised: !struggled && encounters > 1,
     };
   }
