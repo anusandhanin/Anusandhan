@@ -16,6 +16,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2, TrendingUp,
+  Zap, BookOpen, Target, RefreshCw, Moon,
 } from "lucide-react";
 
 import { PrimaryActionLink } from "@/components/ui/page-primitives";
@@ -126,11 +127,41 @@ export function TodaysMission({
     () => (mission?.tasks as unknown as MissionTask[]) ?? [],
     [mission?.tasks],
   );
-  const completed = tasks.filter((t) => t.done).length;
-  const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-  const remaining = tasks.length - completed;
-  const next = tasks.find((t) => !t.done);
-  const allDone = tasks.length > 0 && completed === tasks.length;
+
+  // Adaptive mission length. Persist per (user, day) so choice survives
+  // reloads but resets each day. "full" = show everything the engine planned.
+  type Budget = "quick" | "focused" | "deep";
+  const budgetKey = mission ? `anusandhan.mission-budget.${mission.mission_date}` : null;
+  const [budget, setBudget] = useState<Budget | null>(null);
+  useEffect(() => {
+    if (!budgetKey) return;
+    try {
+      const stored = window.localStorage.getItem(budgetKey) as Budget | null;
+      if (stored === "quick" || stored === "focused" || stored === "deep") setBudget(stored);
+    } catch { /* ignore */ }
+  }, [budgetKey]);
+  function chooseBudget(b: Budget) {
+    setBudget(b);
+    try { if (budgetKey) window.localStorage.setItem(budgetKey, b); } catch { /* ignore */ }
+  }
+
+  const budgetCap = budget === "quick" ? 1 : budget === "focused" ? 3 : Infinity;
+  const budgetMinutes = budget === "quick" ? 5 : budget === "focused" ? 20 : (mission?.estimated_minutes ?? 60);
+
+  // Preserve completed tasks; cap only the pending queue so students always
+  // see their finished work reflected in progress.
+  const visibleTasks = useMemo(() => {
+    if (!budget || budgetCap === Infinity) return tasks;
+    const pending = tasks.filter((t) => !t.done);
+    const done = tasks.filter((t) => t.done);
+    return [...done, ...pending.slice(0, Math.max(0, budgetCap - done.length))];
+  }, [tasks, budget, budgetCap]);
+
+  const completed = visibleTasks.filter((t) => t.done).length;
+  const progress = visibleTasks.length ? Math.round((completed / visibleTasks.length) * 100) : 0;
+  const remaining = visibleTasks.length - completed;
+  const next = visibleTasks.find((t) => !t.done);
+  const allDone = visibleTasks.length > 0 && completed === visibleTasks.length;
 
   const coaching = useMissionCoaching(mission, tasks, {
     topic: focus.topic,
@@ -197,7 +228,7 @@ export function TodaysMission({
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="size-3.5" aria-hidden />
-            ~{mission.estimated_minutes ?? 20} min
+            ~{budgetMinutes} min
           </span>
           {mission.difficulty && (
             <span className="hidden sm:inline capitalize">{mission.difficulty}</span>
@@ -241,6 +272,42 @@ export function TodaysMission({
         {masteryImpact}
       </div>
 
+      {/* Adaptive mission length — one-tap workload resize */}
+      {!allDone && (
+        <div className="mt-4">
+          <div className="text-[11px] uppercase tracking-widest font-medium text-muted-foreground mb-1.5">
+            {budget ? "Time today" : "How much time do you have today?"}
+          </div>
+          <div role="radiogroup" aria-label="Time budget" className="inline-flex flex-wrap gap-1.5">
+            {([
+              { id: "quick",    label: "5 min",  Icon: Zap },
+              { id: "focused",  label: "20 min", Icon: BookOpen },
+              { id: "deep",     label: "1 hour", Icon: Target },
+            ] as const).map((opt) => {
+              const active = budget === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => chooseBudget(opt.id)}
+                  className={
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                    (active
+                      ? "border-indigo-500 bg-indigo-500 text-white"
+                      : "border-border/60 bg-background/60 text-foreground/80 hover:border-foreground/40")
+                  }
+                >
+                  <opt.Icon className="size-3.5" aria-hidden />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Progress bar */}
       <div className="mt-5 flex items-center gap-3">
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden" aria-hidden>
@@ -250,13 +317,13 @@ export function TodaysMission({
           />
         </div>
         <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-          {completed}/{tasks.length} · {progress}%
+          {completed}/{visibleTasks.length} · {progress}%
         </span>
       </div>
 
       {/* Tasks */}
       <ul className="mt-5 space-y-1.5" aria-label="Mission tasks">
-        {tasks.map((t) => {
+        {visibleTasks.map((t) => {
           const Icon = t.done ? CheckCircle2 : Circle;
           return (
             <li key={t.id}>
@@ -293,29 +360,57 @@ export function TodaysMission({
         })}
       </ul>
 
-      {/* Primary CTA + remaining */}
-      <div className="mt-6 flex items-center justify-between gap-3 flex-wrap">
-        {allDone ? (
-          <div className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+      {/* Primary CTA / completion "what's next" */}
+      {allDone ? (
+        <div className="mt-6 rounded-2xl border border-emerald-200/60 bg-emerald-50/70 dark:border-emerald-800/40 dark:bg-emerald-950/30 p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="size-4" aria-hidden />
-            Mission complete for today. Beautifully done.
+            Mission complete. Beautifully done.
           </div>
-        ) : next ? (
-          <PrimaryActionLink
-            to={missionTaskDestination(next)}
-            size="lg"
-            icon={<PlayCircle className="size-4" aria-hidden />}
-          >
-            {completed === 0 ? "Start your mission" : `Continue: ${shortLabel(next.label)}`}
-          </PrimaryActionLink>
-        ) : null}
-        {!allDone && remaining > 0 && (
-          <span className="text-xs text-muted-foreground">
-            {remaining} task{remaining === 1 ? "" : "s"} remaining
-          </span>
-        )}
-      </div>
+          <p className="mt-1 text-xs text-emerald-800/80 dark:text-emerald-200/70">
+            What would you like to do next?
+          </p>
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <NextStep to="/study-hub" Icon={BookOpen} label="Continue a hub" />
+            <NextStep to="/ai/smart-flashcards" Icon={RefreshCw} label="Revise" />
+            <NextStep to="/ai/quiz-studio" Icon={Target} label="Practice more" />
+            <NextStep to="/ai/mock-tests" Icon={Sparkles} label="Mock test" />
+          </div>
+          <div className="mt-2 text-[11px] text-emerald-800/70 dark:text-emerald-200/60 inline-flex items-center gap-1.5">
+            <Moon className="size-3" aria-hidden /> Or rest for today — you've earned it.
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 flex items-center justify-between gap-3 flex-wrap">
+          {next && (
+            <PrimaryActionLink
+              to={missionTaskDestination(next)}
+              size="lg"
+              icon={<PlayCircle className="size-4" aria-hidden />}
+            >
+              {completed === 0 ? "Start your mission" : `Continue: ${shortLabel(next.label)}`}
+            </PrimaryActionLink>
+          )}
+          {remaining > 0 && (
+            <span className="text-xs text-muted-foreground">
+              {remaining} task{remaining === 1 ? "" : "s"} remaining
+            </span>
+          )}
+        </div>
+      )}
     </section>
+  );
+}
+
+function NextStep({ to, Icon, label }: { to: string; Icon: typeof BookOpen; label: string }) {
+  return (
+    <Link
+      to={to}
+      className="group flex items-center gap-2 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40 bg-background/60 px-3 py-2 text-xs font-medium text-foreground hover:border-emerald-500/60 motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Icon className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+      <span className="truncate">{label}</span>
+    </Link>
   );
 }
 
