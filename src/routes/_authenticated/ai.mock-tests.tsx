@@ -20,6 +20,7 @@ import {
   type MockTest, type MockFolder, type MockAttempt, type MockAnswerState,
 } from "@/lib/mock-tests";
 import { RecoveryView } from "@/components/mock-tests/intelligence-view";
+import { recoveryFor } from "@/lib/mock-intelligence";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
@@ -1535,11 +1536,20 @@ function Results({
   const bySubject = group(test.questions, (q) => q.subject || "General", attempt);
   const byTopic = group(test.questions, (q) => q.topic || "—", attempt);
   const byDiff = group(test.questions, (q) => q.difficulty, attempt);
-  const byChapter = group(test.questions, (q) => q.chapter || "—", attempt);
+
+  // Deep analytics (pace, time, confidence, weak/strong topics, priority)
+  const report = useMemo(() => recoveryFor(test, attempt), [test, attempt]);
+  const { pace, timeMgmt, confidenceCal, weakTopics, strongTopics, priority, wrong } = report;
 
   const r = 62, c = 2 * Math.PI * r;
   const off = c - (pct / 100) * c;
   const scoreTone = pct >= 70 ? "text-emerald-400" : pct >= 40 ? "text-amber-400" : "text-rose-400";
+  const nextMove =
+    weakTopics[0]
+      ? `Start with ${weakTopics[0].key} — accuracy ${weakTopics[0].accuracy}%. A focused 20-minute revision closes most of the gap.`
+      : pct >= 80
+        ? "Solid attempt. Move up one difficulty level or try a mixed-topic mock next."
+        : "Retry the wrong questions in Recovery mode to lock in corrections.";
 
   return (
     <div className="space-y-5">
@@ -1585,25 +1595,182 @@ function Results({
               <Pill label="Negative" value={`−${attempt.negative}`} tone="warn" />
               <Pill label="Accuracy" value={`${attempt.accuracy}%`} />
               <Pill label="Speed"    value={`${speed}s / q`} />
+              <Pill label="Readiness" value={`${report.readiness}%`} tone="ok" />
               <Pill label="Time"     value={fmtTime(attempt.durationUsedSec || 0)} />
-              <Pill label="Questions" value={test.questions.length} />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Breakdowns */}
-      <div className="grid lg:grid-cols-2 gap-4">
-        <Breakdown title="By subject" rows={bySubject} />
-        <Breakdown title="By topic" rows={byTopic} />
-        <Breakdown title="By difficulty" rows={byDiff} />
-        <Breakdown title="By chapter" rows={byChapter} />
+      {/* Next best move */}
+      <section className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-5 md:p-6">
+        <div className="flex items-start gap-4">
+          <div className="size-11 rounded-2xl bg-indigo-600 text-white grid place-items-center shrink-0"><Sparkles className="size-5" /></div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-700 dark:text-indigo-300">Your next best move</div>
+            <p className="mt-1 text-base font-medium">{nextMove}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={onRecovery} className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-3.5 py-1.5">
+                <Brain className="size-3.5" /> Open recovery plan
+              </button>
+              <button onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-200 text-sm font-semibold px-3.5 py-1.5">
+                <Play className="size-3.5" /> Retry wrong questions
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Intelligence grid: Pace · Time · Confidence */}
+      <div className="grid md:grid-cols-3 gap-4">
+        <AnalyticsCard icon={Gauge} title="Pace" tone={pace.pace === "on-track" ? "ok" : pace.pace === "behind" ? "warn" : "info"}>
+          <div className="text-2xl font-semibold tabular-nums">{pace.avgSecPerAnswered}s <span className="text-sm text-muted-foreground font-normal">/ q</span></div>
+          <div className="text-xs text-muted-foreground mt-0.5">Ideal ≈ {pace.idealSecPerQ}s · {pace.pace === "behind" ? `${pace.paceDeltaPct}% slower` : pace.pace === "ahead" ? `${Math.abs(pace.paceDeltaPct)}% faster` : "on target"}</div>
+          <div className="mt-3 text-xs">
+            {pace.finishedEarlyMin > 0
+              ? <>Finished with <b>{pace.finishedEarlyMin} min</b> to spare.</>
+              : <>Used <b>{pace.usedPct}%</b> of allotted time.</>}
+          </div>
+        </AnalyticsCard>
+
+        <AnalyticsCard icon={Timer} title="Time management" tone={timeMgmt.timeOnWrongSec > timeMgmt.timeOnCorrectSec ? "warn" : "ok"}>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <TimeStat label="Quick wins" value={timeMgmt.quickWins} tone="ok" />
+            <TimeStat label="Rushed" value={timeMgmt.rushedCount} tone="warn" />
+            <TimeStat label="Overthought" value={timeMgmt.overthoughtCount} tone="info" />
+          </div>
+          {timeMgmt.insights[0] && (
+            <div className="mt-3 text-xs text-muted-foreground line-clamp-3">{timeMgmt.insights[0]}</div>
+          )}
+        </AnalyticsCard>
+
+        <AnalyticsCard icon={Brain} title="Confidence calibration" tone={confidenceCal.overconfidenceGap >= 30 ? "warn" : "ok"}>
+          <div className="text-2xl font-semibold tabular-nums">{confidenceCal.calibrationScore}<span className="text-sm text-muted-foreground font-normal"> / 100</span></div>
+          <div className="mt-2 space-y-1">
+            {confidenceCal.buckets.filter((b) => b.count > 0 && b.level !== "unmarked").map((b) => (
+              <div key={b.level} className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">{b.label}</span>
+                <span className="tabular-nums font-medium">{b.correct}/{b.count} · {b.accuracy}%</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 text-xs text-muted-foreground line-clamp-2">{confidenceCal.note}</div>
+        </AnalyticsCard>
       </div>
 
-      {/* Answer review */}
+      {/* Topic mastery + personalised priority */}
+      <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4">
+        <div className="p-6 rounded-3xl bg-card border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <Target className="size-4 text-indigo-500" />
+            <h3 className="font-heading font-semibold">Topic mastery</h3>
+          </div>
+          {byTopic.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No topic data.</p>
+          ) : (
+            <div className="space-y-2.5">
+              {byTopic
+                .slice()
+                .sort((a, b) => (a.c / Math.max(1, a.t)) - (b.c / Math.max(1, b.t)))
+                .map((r) => {
+                  const p = r.t ? Math.round((r.c / r.t) * 100) : 0;
+                  const band = p >= 80 ? "Mastered" : p >= 60 ? "Developing" : p >= 30 ? "Shaky" : "Weak";
+                  return (
+                    <div key={r.k}>
+                      <div className="flex justify-between text-sm mb-1">
+                        <span className="font-medium truncate pr-2">{r.k} <span className="text-[10px] uppercase tracking-wider text-muted-foreground ml-1">{band}</span></span>
+                        <span className="text-muted-foreground tabular-nums shrink-0">{r.c}/{r.t} · {p}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-muted overflow-hidden">
+                        <div className={`h-full transition-all duration-700 ${p >= 70 ? "bg-emerald-500" : p >= 40 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          )}
+        </div>
+
+        <div className="p-6 rounded-3xl bg-card border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <TrendingUp className="size-4 text-indigo-500" />
+            <h3 className="font-heading font-semibold">Personalised revision plan</h3>
+          </div>
+          {priority.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nothing to fix — try a harder mock next.</p>
+          ) : (
+            <ol className="space-y-2.5">
+              {priority.map((p, i) => (
+                <li key={p.topic} className="flex items-start gap-3 rounded-2xl border border-border p-3">
+                  <span className="size-7 rounded-full bg-indigo-600 text-white text-xs font-bold grid place-items-center shrink-0">{i + 1}</span>
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">{p.topic}</div>
+                    <div className="text-xs text-muted-foreground">{p.reason} · {p.effort}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          {strongTopics.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-border">
+              <div className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1.5">Keep warm</div>
+              <div className="flex flex-wrap gap-1.5">
+                {strongTopics.slice(0, 5).map((t) => (
+                  <span key={t.key} className="text-xs px-2 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">{t.key} · {t.accuracy}%</span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Secondary breakdowns */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Breakdown title="By subject" rows={bySubject} />
+        <Breakdown title="By difficulty" rows={byDiff} />
+      </div>
+
+      {/* Mistake analysis */}
       <div className="p-6 rounded-3xl bg-card border border-border">
-        <h3 className="font-heading font-semibold mb-3">Answer review</h3>
-        <div className="space-y-2">
+        <div className="flex items-center gap-2 mb-3">
+          <AlertCircle className="size-4 text-rose-500" />
+          <h3 className="font-heading font-semibold">Mistake analysis</h3>
+          <span className="text-xs text-muted-foreground ml-1">{wrong.length} to review</span>
+        </div>
+        {wrong.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No wrong answers — clean sweep.</p>
+        ) : (
+          <div className="space-y-2">
+            {wrong.slice(0, 8).map((w) => (
+              <div key={w.question.id} className="rounded-2xl border border-border p-3 bg-muted/20">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {QTYPE_META[w.question.type].short} · {w.question.difficulty} · {w.question.topic || "—"} · −{w.marksLost} marks
+                </div>
+                <div className="font-medium mt-0.5 line-clamp-2">{w.question.prompt}</div>
+                <div className="grid sm:grid-cols-2 gap-1 mt-2 text-xs">
+                  <div><span className="text-muted-foreground">Yours:</span> <span className="text-rose-600 dark:text-rose-400 font-medium">{w.studentAnswer || "—"}</span></div>
+                  <div><span className="text-muted-foreground">Correct:</span> <span className="text-emerald-600 dark:text-emerald-400 font-medium">{w.correctAnswer}</span></div>
+                </div>
+                {w.question.explanation && (
+                  <div className="text-xs text-muted-foreground italic border-l-2 border-indigo-400 pl-3 mt-2">{w.question.explanation}</div>
+                )}
+              </div>
+            ))}
+            {wrong.length > 8 && (
+              <button onClick={onRecovery} className="w-full text-sm font-semibold text-indigo-600 dark:text-indigo-400 py-2 hover:underline">
+                See all {wrong.length} in recovery plan →
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Full answer review */}
+      <details className="p-6 rounded-3xl bg-card border border-border">
+        <summary className="cursor-pointer font-heading font-semibold flex items-center gap-2">
+          <ListChecks className="size-4 text-indigo-500" /> Full answer review ({test.questions.length})
+        </summary>
+        <div className="space-y-2 mt-3">
           {test.questions.map((q, i) => {
             const a = attempt.answers[q.id] || {};
             const ans = Array.isArray(q.answer) ? q.answer.join(", ") : String(q.answer);
@@ -1648,10 +1815,51 @@ function Results({
             );
           })}
         </div>
-      </div>
+      </details>
     </div>
   );
 }
+
+function AnalyticsCard({
+  icon: Icon, title, tone = "info", children,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  tone?: "ok" | "warn" | "info";
+  children: React.ReactNode;
+}) {
+  const ring =
+    tone === "ok" ? "border-emerald-200 dark:border-emerald-900/60" :
+    tone === "warn" ? "border-amber-200 dark:border-amber-900/60" :
+    "border-border";
+  const dot =
+    tone === "ok" ? "text-emerald-500" :
+    tone === "warn" ? "text-amber-500" :
+    "text-indigo-500";
+  return (
+    <div className={`p-5 rounded-3xl bg-card border ${ring}`}>
+      <div className="flex items-center gap-2 mb-2">
+        <Icon className={`size-4 ${dot}`} />
+        <div className="text-[11px] uppercase tracking-widest font-semibold text-muted-foreground">{title}</div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TimeStat({ label, value, tone }: { label: string; value: number; tone: "ok" | "warn" | "info" }) {
+  const cls =
+    tone === "ok" ? "text-emerald-600 dark:text-emerald-400" :
+    tone === "warn" ? "text-amber-600 dark:text-amber-400" :
+    "text-indigo-600 dark:text-indigo-400";
+  return (
+    <div>
+      <div className={`text-lg font-semibold tabular-nums ${cls}`}>{value}</div>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
 
 function Pill({ label, value, tone }: { label: string; value: any; tone?: "ok" | "err" | "warn" }) {
   const toneCls =
