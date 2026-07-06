@@ -337,8 +337,3 @@ function QuestionRow({ q, onBookmark }: {
     </div>
   );
 }
-
-// Helper: useServerFn returns a stable fn but we need it inside mutationFn
-function useServerFnDirect<T extends (...a: never[]) => unknown>(fn: T): T {
-  return fn;
-}
