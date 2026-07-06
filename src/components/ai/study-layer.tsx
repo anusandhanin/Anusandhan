@@ -212,12 +212,12 @@ export function StudyLayer({
           }),
         );
       } catch { /* ignore */ }
-      window.location.href = "/ai/nova";
+      void navigate({ to: "/ai/nova" });
       return;
     }
     setAction({ kind, title: titleMap[kind], prompt: "", selection });
     // Selection persists (we don't clear it) so the user can re-run actions.
-  }, [popup, note]);
+  }, [popup, note, navigate]);
 
   // ---------------- In-note search (Ctrl+F) ----------------
 
