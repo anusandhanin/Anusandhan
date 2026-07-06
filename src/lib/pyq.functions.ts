@@ -241,7 +241,7 @@ export const startPyqSession = createServerFn({ method: "POST" })
         source: data.source,
         is_timed: data.isTimed,
         time_limit_seconds: timeLimit,
-        filters: data.filters as unknown as Record<string, unknown>,
+        filters: data.filters as never,
         question_ids: questionIds,
         total_questions: totalQuestions,
         max_score: totalQuestions,
