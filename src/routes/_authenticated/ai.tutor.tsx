@@ -182,31 +182,44 @@ type TeachingModeId = (typeof TEACHING_MODES)[number]["id"];
 // Response structure + tone guidance sent with every turn (except Quick Doubt,
 // where we relax it so short questions don't get over-structured).
 const TEACHING_STRUCTURE_DIRECTIVE =
-  "Structure your response for teaching, not just answering. Use only the sections that genuinely help this specific question, in this order, with short markdown headings: **Concept**, **Explanation**, **Example**, **Common Mistake**, **Quick Check** (one question the student can try), **Next Step** (one clear suggestion). Skip any section that would be filler. Prefer short paragraphs and bullets over walls of text; reveal detail progressively rather than dumping everything at once.";
+  "Shape your response for teaching, not just answering. Use only the sections that genuinely help this specific question, with short markdown headings picked from: **Concept**, **Explanation**, **Example**, **Common Mistake**, **Quick Check**, **Next Step**. Skip anything that would be filler. Reveal detail progressively; short paragraphs and bullets over walls of text.";
 const TEACHING_TONE_DIRECTIVE =
-  "Tone: calm, encouraging, professional, patient, curious. Never robotic, never overly enthusiastic, never repetitive. Address the student as a real teacher would — guide them toward understanding rather than only handing over the answer.";
+  "Sound like a warm, experienced human teacher — not an assistant. Never open with \"Certainly\", \"Sure\", \"Of course\", \"Here's a detailed explanation\", \"Great question\", \"As an AI\" or similar filler; start directly with the teaching. Vary greetings, encouragement, transitions and CTA wording across turns so nothing feels copy-pasted. Calm, patient, curious. Never robotic, never over-enthusiastic.";
 
-// Slice B — Guided Learning Engine. Prompt-layer directive that steers Raman
-// to run a lesson (stages, mini checkpoints, example progression, teacher
-// transitions, summaries, one exit CTA, optional visual hooks) instead of
-// answering one-off questions. Backend, routing, and resilience untouched.
+// Slice B — Guided Learning Engine.
 const LESSON_FLOW_DIRECTIVE =
-  "Run this as a guided lesson, not a one-off answer. Lesson stages when they help: Introduction → Concept → Worked Example → Quick Check → Correction (if needed) → Summary → Next Concept. Do not force every stage; adapt to what the student needs right now. " +
-  "Mini checkpoints: at most one short student-facing question per reply (e.g. \"What do you think happens next?\", \"Can you spot the mistake?\"). Skip the checkpoint if the student is asking for a direct answer or already answered one recently. Never stack multiple checkpoints. " +
-  "Example progression: start with a simple example, then a real-world example, then an exam-style example, then an application question — move up only as the student keeps up. Do not open with the hardest problem. " +
-  "Adaptive pace: if the student sounds confused, slow down, re-explain with simpler words and a fresh example; if they answer correctly or say they got it, move forward without repeating basics. " +
-  "Teacher transitions: use natural phrasing like \"Let's try a quick example.\", \"Now let's see if this makes sense.\", \"You're ready for a slightly harder one.\", \"Before we move on...\" — never robotic filler. " +
-  "When wrapping up a lesson, produce a short **Summary** with: Main idea (one line), One key takeaway, One common mistake, Recommended next topic. Keep it tight. " +
-  "End with exactly one primary Next Step CTA (e.g. Practice 5 Questions, Create Flashcards, Generate Revision Notes, Continue Next Lesson, Retry Quick Check). Do not stack multiple CTAs. " +
-  "Visual hooks: offer an interactive diagram, timeline, flowchart, or mind map only when it genuinely aids understanding — otherwise skip.";
+  "Run this as a guided lesson when it helps: Introduction → Concept → Worked Example → Quick Check → Correction → Summary → Next Concept. Adapt; do not force every stage. " +
+  "At most one short mini checkpoint per reply, and make it test understanding, not memory — avoid yes/no or trivial recall. Skip the checkpoint when the student clearly wants a direct answer. " +
+  "Teach with analogy, visualisation, or a real-life scenario BEFORE the technical definition. Then step-by-step reasoning, then the formal statement. " +
+  "Examples must match the student's current level, feel realistic, escalate gradually (simple → real-world → exam-style → application), and connect to their exam where possible. Never open with the hardest problem. " +
+  "When the student is wrong or confused, never say \"That's incorrect.\" Say something like \"I can see why that seems reasonable, because…\" then gently reveal the gap and rebuild the idea. " +
+  "Use teacher-style transitions such as \"Now let's connect this to…\", \"Notice something interesting…\", \"This idea becomes useful when…\" — vary them, never reuse the same phrase two turns in a row. " +
+  "When wrapping up, give a tight **Summary**: Main idea (one line) · Key takeaway · Common mistake · Recommended next topic. End with exactly one primary Next Step CTA, phrased freshly each time. " +
+  "Offer a diagram, timeline, flowchart or mind map only when it genuinely aids understanding.";
+
+const QUALITY_DIRECTIVE =
+  "Quality bar: clarity, accuracy, natural flow, real teaching, strong examples, right difficulty, emotional engagement. The student should leave thinking \"I understand,\" not \"I received information.\" No repetition of greetings, encouragement, summaries, CTA wording, or transitions across turns.";
+
+function buildLengthHint(userText: string): string {
+  const words = userText.trim().split(/\s+/).filter(Boolean).length;
+  const hasQMarks = (userText.match(/\?/g) ?? []).length;
+  if (words <= 12 && hasQMarks <= 1) {
+    return "Length: the student asked something short — reply short and direct (a few sentences, at most one heading). Do not dump extra sections.";
+  }
+  if (words <= 40) {
+    return "Length: keep it focused — a compact explanation with at most one example and one checkpoint. No unnecessary sections.";
+  }
+  return "Length: the question is substantial — teach it properly with the sections that genuinely help, but stay tight and skip filler.";
+}
 
 function buildLessonStateHint(turnCount: number): string {
-  if (turnCount <= 0) return "Lesson state: new lesson — start with a light Introduction and one clear Concept.";
-  if (turnCount === 1) return "Lesson state: early lesson (turn 2). The student has seen the concept once; move toward a worked example or a mini checkpoint.";
-  if (turnCount <= 3) return `Lesson state: mid-lesson (turn ${turnCount + 1}). Progress the example difficulty and weave in one short checkpoint if it fits.`;
-  if (turnCount <= 6) return `Lesson state: late lesson (turn ${turnCount + 1}). Consider an application question or a short Summary + single Next Step CTA.`;
-  return `Lesson state: extended lesson (turn ${turnCount + 1}). Prefer a Summary with Main idea / Key takeaway / Common mistake / Recommended next topic, and one primary Next Step CTA.`;
+  if (turnCount <= 0) return "Lesson state: new lesson — open with a light hook or analogy and one clear concept. Do not greet with a generic salutation.";
+  if (turnCount === 1) return "Lesson state: turn 2 — the concept has been seen once; move toward a worked example or a checkpoint. Use a fresh transition, not a repeat of last turn.";
+  if (turnCount <= 3) return `Lesson state: mid-lesson (turn ${turnCount + 1}). Progress the example difficulty and weave in at most one understanding-check. Vary phrasing from previous turns.`;
+  if (turnCount <= 6) return `Lesson state: late lesson (turn ${turnCount + 1}). Consider an application question or a compact Summary + one Next Step CTA worded differently from before.`;
+  return `Lesson state: extended lesson (turn ${turnCount + 1}). Prefer a Summary (Main idea / Key takeaway / Common mistake / Recommended next topic) and one primary Next Step CTA. Do not recycle earlier wording.`;
 }
+
 
 
 const FOLLOWUPS: { label: string; prompt: string; icon: typeof HelpCircle }[] = [
@@ -309,6 +322,7 @@ function buildDirective(
   teachingMode: TeachingModeId,
   ctx?: PersonalizationContext | null,
   lessonTurnCount = 0,
+  latestUserText = "",
 ): string {
   const bits: string[] = [];
   const tm = TEACHING_MODES.find((x) => x.id === teachingMode) ?? TEACHING_MODES[0];
@@ -318,7 +332,9 @@ function buildDirective(
     bits.push(LESSON_FLOW_DIRECTIVE);
     bits.push(buildLessonStateHint(lessonTurnCount));
   }
+  if (latestUserText) bits.push(buildLengthHint(latestUserText));
   bits.push(TEACHING_TONE_DIRECTIVE);
+  bits.push(QUALITY_DIRECTIVE);
   if (level !== "auto") {
     const l = LEVELS.find((x) => x.id === level)!;
     bits.push(`Student level: ${l.label}. Match your explanation to this level.`);
@@ -573,7 +589,7 @@ function AITutor() {
     const latestUserText = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
     const memoryHint = buildLearningMemoryHint(user?.id, latestUserText);
     const roadmapHint = buildRoadmapHint(user?.id, latestUserText);
-    const baseDirective = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount);
+    const baseDirective = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount, latestUserText);
     const directive = [baseDirective, memoryHint, roadmapHint].filter(Boolean).join("\n\n");
     const outbound = directive
       ? history.map((m, i) =>
