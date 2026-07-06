@@ -3,7 +3,7 @@ import {
   LayoutDashboard, BookOpenCheck, Layers, NotebookPen, Bookmark, Trophy, Shield,
   Sparkles, Wand2, CalendarRange, Brain, Medal, Award, Flame, FileText, Network, Image as ImageIcon,
   GraduationCap, BarChart3, Swords, Compass, Map as MapIcon,
-  AlertTriangle, GitCompare, Clock, LineChart,
+  AlertTriangle, GitCompare, Clock, LineChart, Library,
 } from "lucide-react";
 
 import type { ReactNode } from "react";
