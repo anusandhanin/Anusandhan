@@ -185,6 +185,28 @@ const TEACHING_STRUCTURE_DIRECTIVE =
 const TEACHING_TONE_DIRECTIVE =
   "Tone: calm, encouraging, professional, patient, curious. Never robotic, never overly enthusiastic, never repetitive. Address the student as a real teacher would — guide them toward understanding rather than only handing over the answer.";
 
+// Slice B — Guided Learning Engine. Prompt-layer directive that steers Raman
+// to run a lesson (stages, mini checkpoints, example progression, teacher
+// transitions, summaries, one exit CTA, optional visual hooks) instead of
+// answering one-off questions. Backend, routing, and resilience untouched.
+const LESSON_FLOW_DIRECTIVE =
+  "Run this as a guided lesson, not a one-off answer. Lesson stages when they help: Introduction → Concept → Worked Example → Quick Check → Correction (if needed) → Summary → Next Concept. Do not force every stage; adapt to what the student needs right now. " +
+  "Mini checkpoints: at most one short student-facing question per reply (e.g. \"What do you think happens next?\", \"Can you spot the mistake?\"). Skip the checkpoint if the student is asking for a direct answer or already answered one recently. Never stack multiple checkpoints. " +
+  "Example progression: start with a simple example, then a real-world example, then an exam-style example, then an application question — move up only as the student keeps up. Do not open with the hardest problem. " +
+  "Adaptive pace: if the student sounds confused, slow down, re-explain with simpler words and a fresh example; if they answer correctly or say they got it, move forward without repeating basics. " +
+  "Teacher transitions: use natural phrasing like \"Let's try a quick example.\", \"Now let's see if this makes sense.\", \"You're ready for a slightly harder one.\", \"Before we move on...\" — never robotic filler. " +
+  "When wrapping up a lesson, produce a short **Summary** with: Main idea (one line), One key takeaway, One common mistake, Recommended next topic. Keep it tight. " +
+  "End with exactly one primary Next Step CTA (e.g. Practice 5 Questions, Create Flashcards, Generate Revision Notes, Continue Next Lesson, Retry Quick Check). Do not stack multiple CTAs. " +
+  "Visual hooks: offer an interactive diagram, timeline, flowchart, or mind map only when it genuinely aids understanding — otherwise skip.";
+
+function buildLessonStateHint(turnCount: number): string {
+  if (turnCount <= 0) return "Lesson state: new lesson — start with a light Introduction and one clear Concept.";
+  if (turnCount === 1) return "Lesson state: early lesson (turn 2). The student has seen the concept once; move toward a worked example or a mini checkpoint.";
+  if (turnCount <= 3) return `Lesson state: mid-lesson (turn ${turnCount + 1}). Progress the example difficulty and weave in one short checkpoint if it fits.`;
+  if (turnCount <= 6) return `Lesson state: late lesson (turn ${turnCount + 1}). Consider an application question or a short Summary + single Next Step CTA.`;
+  return `Lesson state: extended lesson (turn ${turnCount + 1}). Prefer a Summary with Main idea / Key takeaway / Common mistake / Recommended next topic, and one primary Next Step CTA.`;
+}
+
 
 const FOLLOWUPS: { label: string; prompt: string; icon: typeof HelpCircle }[] = [
   { label: "Practice questions", prompt: "Give me 3 practice questions on this, with solutions hidden below.", icon: ClipboardList },
