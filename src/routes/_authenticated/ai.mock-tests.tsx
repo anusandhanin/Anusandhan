@@ -318,24 +318,13 @@ function Dashboard({
             <h3 className="font-heading text-base font-semibold tracking-tight">Continue where you left off</h3>
             <Activity className="size-4 text-muted-foreground" />
           </div>
-          {inProgress ? (
-            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/60 dark:bg-indigo-950/30">
-              <div className="min-w-0">
-                <div className="font-semibold truncate">
-                  {tests.find((t) => t.id === inProgress.testId)?.title || "In-progress test"}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1 tabular-nums">
-                  Question {inProgress.currentIndex + 1} · started {new Date(inProgress.startedAt).toLocaleTimeString()}
-                </div>
-              </div>
-              <button
-                onClick={onContinue}
-                className="shrink-0 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition"
-              >
-                <Play className="size-4" /> Resume
-              </button>
-            </div>
-          ) : (
+          {inProgress ? (() => {
+            const inTest = tests.find((t) => t.id === inProgress.testId);
+            if (!inTest) return null;
+            return (
+              <ResumeCard test={inTest} attempt={inProgress} onContinue={onContinue} />
+            );
+          })() : (
             <div className="text-sm text-muted-foreground py-8 text-center border border-dashed border-border rounded-2xl">
               No test in progress. Start one to see it here.
             </div>
