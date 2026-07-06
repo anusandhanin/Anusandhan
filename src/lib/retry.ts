@@ -55,7 +55,7 @@ export async function retryWithTimeout<T>(
 }
 
 /** Map any error into a friendly, non-technical sentence for end users. */
-export function friendlyError(err: unknown, fallback = "Something went wrong. Please try again."): string {
+export function toFriendlyMessage(err: unknown, fallback = "Something went wrong. Please try again."): string {
   const msg = String((err as any)?.message ?? err ?? "").toLowerCase();
   if (!msg) return fallback;
   if (msg.includes("timed out")) return "This is taking longer than expected. Please try again.";
