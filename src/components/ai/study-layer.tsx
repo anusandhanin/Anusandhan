@@ -527,8 +527,11 @@ function InNoteSearch({ onClose, containerId }: { onClose: () => void; container
         placeholder="Search in this note…"
         className="w-56 bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground"
       />
-      <span className="text-[11px] text-muted-foreground tabular-nums">
-        {total ? `${idx}/${total}` : "0/0"}
+      <span
+        className={`text-[11px] tabular-nums ${q.length >= 2 && total === 0 ? "text-destructive" : "text-muted-foreground"}`}
+        aria-live="polite"
+      >
+        {q.length < 2 ? "type to search" : total === 0 ? "no matches" : `${idx}/${total}`}
       </span>
       <button aria-label="Previous match" onClick={() => go(-1)} className="p-1 rounded hover:bg-muted"><ChevronUp className="size-3.5" /></button>
       <button aria-label="Next match" onClick={() => go(1)} className="p-1 rounded hover:bg-muted"><ChevronDown className="size-3.5" /></button>
