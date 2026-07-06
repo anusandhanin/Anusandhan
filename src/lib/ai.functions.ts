@@ -101,12 +101,21 @@ async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
       return json as TOut;
     }
     const errObj = (json as { error?: { code?: string; message?: string } })?.error || {};
+    const code = errObj.code || "unknown";
+    const upstreamMsg =
+      (json as { debug?: { providerMessage?: string; providerErrorType?: string } })?.debug?.providerMessage;
+    const friendly = FRIENDLY[code] || FRIENDLY.unknown;
+    const message = errObj.message && errObj.message !== `Request failed (${res.status})`
+      ? errObj.message
+      : upstreamMsg
+        ? `${friendly} (${upstreamMsg})`
+        : friendly;
     lastErr = {
-      code: errObj.code || "unknown",
-      message: errObj.message || `Request failed (${res.status})`,
+      code,
+      message,
       status: res.status,
       response: json,
-      stack: new Error(errObj.message || `Request failed (${res.status})`).stack,
+      stack: new Error(message).stack,
     };
     publishAIDebug({
       id: debugId,
