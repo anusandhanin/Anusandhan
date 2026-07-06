@@ -15,7 +15,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
-import jsPDF from "jspdf";
+import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/ai/infographics")({
   head: () => ({ meta: [{ title: "AI Infographics Studio — Anusandhan" }] }),
