@@ -256,6 +256,14 @@ async function callNara(
       if (res.status === 401 || res.status === 403) {
         throw new AIError("provider_auth", detail || "AI service rejected the request.", res.status, providerDebug(model, res.status, text));
       }
+      if (res.status === 402) {
+        throw new AIError(
+          "credits_exhausted",
+          "The AI provider is out of credits. Ask an admin to top up NaraRouter, then try again.",
+          402,
+          providerDebug(model, res.status, text),
+        );
+      }
       throw new AIError("upstream", detail || "AI service error.", 502, providerDebug(model, res.status, text));
     }
     return res;
