@@ -256,4 +256,12 @@ export async function runAutoQuizEnrichment(
       }
     }),
   );
+
+  // Refresh Raman's Intelligence Engine so next-best-action reflects this attempt.
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    await supabase.rpc("compute_raman_priority_scores" as never);
+  } catch (e: any) {
+    console.warn("[auto-enrich] priority recompute skipped:", e?.message || e);
+  }
 }
