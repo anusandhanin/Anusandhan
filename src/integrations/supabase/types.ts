@@ -2214,6 +2214,44 @@ export type Database = {
           },
         ]
       }
+      raman_priority_scores: {
+        Row: {
+          computed_at: string
+          concept_id: string
+          confidence: number
+          factors: Json
+          id: string
+          score: number
+          user_id: string
+        }
+        Insert: {
+          computed_at?: string
+          concept_id: string
+          confidence?: number
+          factors?: Json
+          id?: string
+          score?: number
+          user_id: string
+        }
+        Update: {
+          computed_at?: string
+          concept_id?: string
+          confidence?: number
+          factors?: Json
+          id?: string
+          score?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raman_priority_scores_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       smart_flashcard_reviews: {
         Row: {
           due_at: string
@@ -2735,6 +2773,10 @@ export type Database = {
           status: string
         }[]
       }
+      compute_raman_priority_scores: {
+        Args: { _user_id?: string }
+        Returns: number
+      }
       derive_mastery_status: {
         Args: { _attempts: number; _mastery: number }
         Returns: string
@@ -2776,6 +2818,7 @@ export type Database = {
           sort_order: number
         }[]
       }
+      get_raman_next_best_action: { Args: { _user_id?: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
