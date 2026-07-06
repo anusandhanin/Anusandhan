@@ -1,41 +1,29 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Flame, Trophy, Sparkles, Zap, FileText, Wand2, Layers,
-  GraduationCap, CalendarRange, Bot, Target, Clock, BookOpenCheck,
-  CheckCircle2, Circle, Brain, TrendingUp,
+  Flame, Sparkles, Clock, Target, CheckCircle2, Circle, Rocket,
+  BookOpen, GraduationCap, PlayCircle, Layers, RefreshCw,
+  CalendarCheck, TrendingUp, ArrowRight, Bot,
 } from "lucide-react";
-import { LineChart, Line, ResponsiveContainer, Tooltip } from "recharts";
 import { AppShell } from "@/components/site/app-shell";
 import { ContinueLearningCard } from "@/components/site/continue-learning-card";
-import { NovaCompanion } from "@/components/nova/nova-companion";
 import {
-  PageShell, PageHeader, Section, PrimaryActionLink,
-  Disclosure, ListRow,
+  PageShell, Section, PrimaryActionLink, Disclosure, ListRow, EmptyState,
 } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { useLearningEngine, getChallengeDestination, type MissionTask } from "@/lib/learning-engine";
+import {
+  useLearningEngine, type MissionTask,
+} from "@/lib/learning-engine";
+import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continuity";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
   component: Dashboard,
 });
 
-function xpForLevel(level: number) {
-  return Math.max(0, (level - 1) ** 2 * 100);
-}
-
-type QuickAction = { to: string; label: string; subtitle: string; icon: any };
-
-const QUICK_ACTIONS: QuickAction[] = [
-  { to: "/ai/nova",              label: "AI Tutor",   subtitle: "Ask anything",   icon: Bot },
-  { to: "/ai/notes",             label: "Notes",      subtitle: "Generate notes", icon: FileText },
-  { to: "/ai/quiz-studio",       label: "Quiz",       subtitle: "Practice tests", icon: Wand2 },
-  { to: "/ai/flashcards-studio", label: "Flashcards", subtitle: "Quick revision", icon: Layers },
-  { to: "/ai/study-planner",     label: "Planner",    subtitle: "Study goals",    icon: CalendarRange },
-  { to: "/ai/mock-tests",        label: "Mock Tests", subtitle: "Exam practice",  icon: GraduationCap },
-];
+/* ────────────────────────────── helpers ────────────────────────────── */
 
 function greetingFor(date = new Date()) {
   const h = date.getHours();
@@ -46,442 +34,279 @@ function greetingFor(date = new Date()) {
   return "Good night";
 }
 
+function missionTaskDestination(t: MissionTask): string {
+  switch (t.type) {
+    case "quiz_attempted":
+    case "quiz_scored":       return "/quizzes";
+    case "flashcard_reviewed":return "/flashcards";
+    case "note_created":
+    case "note_read":         return "/ai/notes";
+    case "pdf_uploaded":      return "/ai/pdf";
+    case "mindmap_created":   return "/ai/mind-maps";
+    case "infographic_created":return "/ai/infographics";
+    case "planner_task_completed": return "/ai/study-planner";
+    case "mock_test_attempted":return "/ai/mock-tests";
+    case "raman_message":
+    case "doubt_solved":      return "/ai/tutor";
+    case "bookmark_added":    return "/bookmarks";
+    case "revision_session":  return "/ai/smart-flashcards";
+    default:                  return "/ai/tutor";
+  }
+}
+
+function activityIcon(kind: ActivityEntry["kind"]) {
+  switch (kind) {
+    case "lesson":    return GraduationCap;
+    case "notes":     return BookOpen;
+    case "flashcards":return Layers;
+    case "quiz":
+    case "practice":  return Target;
+    case "mistakes":  return RefreshCw;
+    case "revision":  return RefreshCw;
+    case "pdf":       return BookOpen;
+    case "mission":   return Rocket;
+    case "mindmap":   return Sparkles;
+    default:          return CheckCircle2;
+  }
+}
+
+function activityDestination(a: ActivityEntry): string {
+  if (a.context?.to) return a.context.to;
+  switch (a.kind) {
+    case "notes":     return "/ai/notes";
+    case "flashcards":return "/flashcards";
+    case "quiz":
+    case "practice":  return "/quizzes";
+    case "revision":  return "/ai/smart-flashcards";
+    case "pdf":       return "/ai/pdf";
+    case "mindmap":   return "/ai/mind-maps";
+    case "mission":   return "/dashboard";
+    case "lesson":    return "/ai/tutor";
+    default:          return "/ai/tutor";
+  }
+}
+
+function isSameDay(a: Date, b: Date) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+/* ────────────────────────────── page ────────────────────────────── */
+
 function Dashboard() {
   const { user } = useAuth();
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
 
-  const { stats, mission, challenges, recommendations } = useLearningEngine();
-
-  const { data: attempts = [] } = useQuery({
-    queryKey: ["my-attempts", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("quiz_attempts")
-        .select("id, quiz_id, score, correct_count, total_count, created_at")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  const { data: xp } = useQuery({
-    queryKey: ["user-xp", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase.from("user_xp").select("total_xp, level").eq("user_id", user!.id).maybeSingle();
-      return data ?? { total_xp: 0, level: 1 };
-    },
-  });
+  const { stats, mission, recommendations } = useLearningEngine();
+  const timeline = useLearningTimeline();
 
   const { data: streak } = useQuery({
     queryKey: ["user-streak", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase.from("user_streaks").select("current_streak, longest_streak").eq("user_id", user!.id).maybeSingle();
+      const { data } = await supabase
+        .from("user_streaks")
+        .select("current_streak, longest_streak")
+        .eq("user_id", user!.id)
+        .maybeSingle();
       return data ?? { current_streak: 0, longest_streak: 0 };
     },
   });
 
-  const { data: leaderboard = [] } = useQuery({
-    queryKey: ["weekly-leaderboard-top5"],
+  const { data: weekAttempts = [] } = useQuery({
+    queryKey: ["week-attempts", user?.id],
+    enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase.rpc("weekly_leaderboard");
-      return (data ?? []).slice(0, 5);
+      const since = new Date();
+      since.setDate(since.getDate() - 6);
+      const { data } = await supabase
+        .from("quiz_attempts")
+        .select("correct_count, total_count, created_at")
+        .eq("user_id", user!.id)
+        .gte("created_at", since.toISOString());
+      return data ?? [];
     },
   });
 
-  const totalCorrect = attempts.reduce((a, x) => a + (x.correct_count ?? 0), 0);
-  const totalQ = attempts.reduce((a, x) => a + (x.total_count ?? 0), 0);
-  const accuracy = totalQ ? Math.round((totalCorrect / totalQ) * 100) : 0;
-  const chartData = [...attempts].reverse().map((a, i) => ({ name: `#${i + 1}`, score: Number(a.score) || 0 }));
-
-  const level = xp?.level ?? 1;
-  const totalXp = xp?.total_xp ?? 0;
-  const curLevelXp = xpForLevel(level);
-  const nextLevelXp = xpForLevel(level + 1);
-  const inLevel = totalXp - curLevelXp;
-  const span = Math.max(1, nextLevelXp - curLevelXp);
-  const pct = Math.min(100, Math.round((inLevel / span) * 100));
-  const currentStreak = streak?.current_streak ?? 0;
-
-  const missionTasks = ((mission?.tasks as unknown as MissionTask[]) ?? []);
-  const missionProgress = missionTasks.length
-    ? Math.round((missionTasks.filter((t) => t.done).length / missionTasks.length) * 100)
-    : 0;
-
-  const readiness = Math.round(Number(stats?.exam_readiness ?? 0) * 100);
-  const momentum = Math.round(Number(stats?.learning_momentum ?? 0) * 100);
-  const consistency = Math.round(Number(stats?.study_consistency ?? 0) * 100);
-  const weak = (stats?.weak_topics as string[] | null) ?? [];
-  const strong = (stats?.strong_topics as string[] | null) ?? [];
-
-  // Ranked recommendations, capped at 3
-  const recoItems: Array<{ key: string; to: string; icon: any; label: string; sub: string; rank: number }> = [];
-  if (recommendations?.recommended_quiz) {
-    const q = recommendations.recommended_quiz;
-    recoItems.push({ key: "quiz", to: "/ai/quiz-studio", icon: Wand2, label: q.topic ? `Quiz: ${q.topic}` : "Practice quiz", sub: `${q.difficulty} difficulty`, rank: q.rank });
-  }
-  if (recommendations?.recommended_flashcards) {
-    const f = recommendations.recommended_flashcards;
-    recoItems.push({ key: "cards", to: "/ai/flashcards-studio", icon: Layers, label: f.topic ? `Flashcards: ${f.topic}` : "Flashcard warm-up", sub: `${f.count} cards`, rank: f.rank });
-  }
-  if (recommendations?.recommended_revision?.topic) {
-    const r = recommendations.recommended_revision;
-    recoItems.push({ key: "revise", to: "/ai/notes", icon: BookOpenCheck, label: `Revise ${r.topic}`, sub: r.reason, rank: r.rank });
-  }
-  recoItems.sort((a, b) => b.rank - a.rank);
-  const topReco = recoItems[0];
-
+  /* Today's Focus — one dominant recommendation. */
+  const missionTasks: MissionTask[] = (mission?.tasks as unknown as MissionTask[]) ?? [];
   const completedCount = missionTasks.filter((t) => t.done).length;
-  const missionCta = missionTasks.length
-    ? (missionProgress === 100 ? "Review today's mission" : missionProgress > 0 ? "Continue mission" : "Start today's mission")
-    : "Ask Raman anything";
-  const firstOpenTask = missionTasks.find((t) => !t.done);
-  const missionDest = firstOpenTask ? (missionTaskDestination(firstOpenTask) ?? "/ai/nova") : "/ai/nova";
+  const missionProgress = missionTasks.length
+    ? Math.round((completedCount / missionTasks.length) * 100)
+    : 0;
+  const firstOpen = missionTasks.find((t) => !t.done);
+
+  const focus = useMemo(() => {
+    // Prefer an in-progress mission task (why: continuity of teaching flow).
+    if (firstOpen) {
+      return {
+        topic: firstOpen.label,
+        minutes: mission?.estimated_minutes ?? 20,
+        reason: completedCount > 0
+          ? `You're ${completedCount} of ${missionTasks.length} through today's mission.`
+          : `Building on ${stats?.recommended_next_topic ? stats.recommended_next_topic : "your recent lessons"}.`,
+        progress: missionProgress,
+        to: missionTaskDestination(firstOpen),
+        cta: completedCount > 0 ? "Continue learning" : "Start learning",
+      };
+    }
+    // Otherwise fall back to the recommendation engine.
+    const topic = stats?.recommended_next_topic
+      ?? recommendations?.recommended_quiz?.topic
+      ?? recommendations?.recommended_revision?.topic
+      ?? null;
+    if (topic) {
+      return {
+        topic: `Learn ${topic}`,
+        minutes: recommendations?.recommended_quiz?.minutes ?? 15,
+        reason: recommendations?.mentor_advice ?? "Raman picked this as your next best step.",
+        progress: 0,
+        to: "/ai/tutor",
+        cta: "Start learning",
+      };
+    }
+    // Empty state — welcome mission.
+    return null;
+  }, [firstOpen, completedCount, missionTasks.length, missionProgress, mission?.estimated_minutes, stats?.recommended_next_topic, recommendations]);
+
+  /* Learning snapshot chips. */
+  const todaysStudyMin = mission?.estimated_minutes ?? 20;
+  const currentSubject = stats?.recommended_next_topic ?? (missionTasks[0]?.label?.split(" ")?.slice(-1)[0] ?? "General");
+  const revisionDue = recommendations?.recommended_flashcards?.due ?? 0;
+  const revisionMinutes = recommendations?.recommended_revision?.minutes ?? recommendations?.recommended_flashcards?.count ?? 0;
+  const weeklyQ = weekAttempts.reduce((n, a) => n + (a.total_count ?? 0), 0);
+  const weeklyCorrect = weekAttempts.reduce((n, a) => n + (a.correct_count ?? 0), 0);
+  const weeklyAcc = weeklyQ ? Math.round((weeklyCorrect / weeklyQ) * 100) : 0;
+
+  /* Recent learning — split into Yesterday / Today. */
+  const now = new Date();
+  const yesterday = new Date(); yesterday.setDate(now.getDate() - 1);
+  const today = timeline.filter((e) => isSameDay(new Date(e.at), now)).slice(0, 4);
+  const yest = timeline.filter((e) => isSameDay(new Date(e.at), yesterday)).slice(0, 4);
+
+  /* Ready for revision. */
+  const revision = recommendations?.recommended_revision;
+  const flashRevision = recommendations?.recommended_flashcards;
+  const revisionCta =
+    revision?.topic ? `Start revising ${revision.topic}` :
+    flashRevision?.count ? `Revise ${flashRevision.count} flashcards` : null;
+  const revisionTo = flashRevision ? "/ai/smart-flashcards" : "/ai/notes";
+
+  const isEmpty = !focus && missionTasks.length === 0 && timeline.length === 0;
 
   return (
     <AppShell>
       <PageShell>
-        {/* 1. Greeting — quiet, one-line mission summary */}
-        <PageHeader
-          eyebrow={`${greetingFor()}, ${firstName}`}
-          title={<>What should I study next?</>}
-          subtitle={
-            mission?.summary ??
-            recommendations?.mentor_advice ??
-            (attempts.length > 0
-              ? "One focused session moves you closer to your goal."
-              : "Let's start your learning journey today.")
-          }
+        {/* Quiet greeting — no big hero chrome */}
+        <div className="pt-1">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
+            {greetingFor()}, {firstName}
+          </p>
+          <h1 className="mt-1 font-heading text-2xl sm:text-3xl font-semibold text-foreground">
+            Today's focus
+          </h1>
+        </div>
+
+        {/* 1. Today's Focus — the ONE dominant panel */}
+        {focus ? (
+          <TodayFocus focus={focus} />
+        ) : isEmpty ? (
+          <WelcomeMission firstName={firstName} />
+        ) : null}
+
+        {/* 2. Learning Snapshot — everything at a glance */}
+        <Snapshot
+          streak={streak?.current_streak ?? 0}
+          subject={String(currentSubject)}
+          lesson={firstOpen?.label ?? mission?.title ?? "Fresh start"}
+          weeklyAcc={weeklyAcc}
+          weeklyQ={weeklyQ}
+          revisionDue={revisionDue}
+          minutesToday={todaysStudyMin}
         />
 
-        {/* 2. Today's Mission — the ONE dominant panel */}
-        <Section tone="surface">
-          <div className="calm-in">
-            <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 font-medium uppercase tracking-wide">
-                <Target className="size-3.5" /> Today's mission
-              </span>
-              {mission?.estimated_minutes ? (
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <Clock className="size-3.5" /> ~{mission.estimated_minutes} min left
-                </span>
-              ) : null}
-            </div>
+        {/* 3. Today's Mission — Mission Engine, live progress */}
+        {missionTasks.length > 0 && (
+          <MissionPanel
+            title={mission?.title ?? "Today's mission"}
+            tasks={missionTasks}
+            progress={missionProgress}
+            completedCount={completedCount}
+            minutes={mission?.estimated_minutes ?? null}
+          />
+        )}
 
-            <h2 className="mt-3 font-heading text-2xl sm:text-3xl font-semibold text-foreground leading-tight text-balance">
-              {mission?.title ?? "Warm up your day"}
-            </h2>
+        {/* 4. Continue Learning — resume where you stopped */}
+        <ContinueLearningCard />
 
-            {missionTasks.length > 0 && (
-              <>
-                <div className="mt-5 flex items-center gap-3">
-                  <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-foreground rounded-full transition-all duration-500"
-                      style={{ width: `${missionProgress}%` }}
-                    />
-                  </div>
-                  <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                    {completedCount}/{missionTasks.length} · {missionProgress}%
-                  </span>
-                </div>
-
-                <ul className="mt-5 space-y-2">
-                  {missionTasks.slice(0, 4).map((t) => {
-                    const dest = missionTaskDestination(t);
-                    const inner = (
-                      <>
-                        {t.done ? (
-                          <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" />
-                        ) : (
-                          <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" />
-                        )}
-                        <span className={t.done ? "line-through text-muted-foreground" : "text-foreground"}>
-                          {t.label}
-                          {t.target > 1 && (
-                            <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
-                          )}
-                        </span>
-                      </>
-                    );
-                    return (
-                      <li key={t.id}>
-                        {dest ? (
-                          <Link
-                            to={dest}
-                            className="flex items-start gap-2.5 text-sm rounded-lg -mx-1 px-1 py-0.5 hover:bg-muted/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            {inner}
-                          </Link>
-                        ) : (
-                          <div className="flex items-start gap-2.5 text-sm">{inner}</div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )}
-
-            <div className="mt-6">
-              <PrimaryActionLink
-                to={missionDest}
-                size="lg"
-                icon={<Sparkles className="size-4" />}
-              >
-                {missionCta}
+        {/* 5. Ready for Revision */}
+        {(revision?.topic || (flashRevision?.count ?? 0) > 0) && revisionCta && (
+          <Section title="Ready for revision">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm text-foreground truncate">
+                  {revision?.topic ? `Topic: ${revision.topic}` : `${flashRevision?.count} flashcards due`}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {revisionMinutes ? `~${revisionMinutes} min` : "A quick warm-up will do"}
+                </p>
+              </div>
+              <PrimaryActionLink to={revisionTo} icon={<RefreshCw className="size-4" aria-hidden />}>
+                Start revision
               </PrimaryActionLink>
             </div>
+          </Section>
+        )}
+
+        {/* 6. Raman's Recommendation */}
+        {recommendations?.mentor_advice && (
+          <RamanNote text={recommendations.mentor_advice} />
+        )}
+
+        {/* 7. Weekly Progress */}
+        <Section title="This week" action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Stat label="Practice" value={`${weeklyQ}`} sub="questions" icon={<Target className="size-3.5" aria-hidden />} />
+            <Stat label="Accuracy" value={`${weeklyAcc}%`} sub="on quizzes" icon={<TrendingUp className="size-3.5" aria-hidden />} />
+            <Stat label="Streak" value={`${streak?.current_streak ?? 0}`} sub="days in a row" icon={<Flame className="size-3.5" aria-hidden />} />
+            <Stat label="Sessions" value={`${weekAttempts.length}`} sub="this week" icon={<CalendarCheck className="size-3.5" aria-hidden />} />
           </div>
         </Section>
 
-        {/* 3. Continue Learning — resume where you stopped */}
-        <ContinueLearningCard />
-
-        {/* 4. Raman recommends — surfaced only when the mission isn't the dominant next action */}
-        {topReco && (missionTasks.length === 0 || missionProgress === 100) && (
-          <Section title="Raman recommends">
-            <ListRow
-              to={topReco.to}
-              icon={<topReco.icon className="size-4" />}
-              title={topReco.label}
-              meta={topReco.sub}
-            />
+        {/* 8. Recent Learning — lightweight timeline */}
+        {(today.length > 0 || yest.length > 0) && (
+          <Section title="Recent learning" action={<Link to="/timeline" className="hover:text-foreground transition-colors">All</Link>}>
+            <div className="space-y-4">
+              {yest.length > 0 && <TimelineDay label="Yesterday" entries={yest} />}
+              {today.length > 0 && <TimelineDay label="Today" entries={today} />}
+            </div>
           </Section>
         )}
 
-        {/* 5. Recent activity — compact timeline */}
-        {attempts.length > 0 && (
-          <Section
-            title="Recent activity"
-            action={<Link to="/quizzes" className="hover:text-foreground transition-colors">All</Link>}
-          >
-            <ul className="divide-y divide-border/60">
-              {attempts.slice(0, 4).map((a, i) => {
-                const when = new Date(a.created_at as string);
-                const relative = timeAgo(when);
-                return (
-                  <li key={a.id ?? i}>
-                    <ListRow
-                      to="/quizzes"
-                      icon={<BookOpenCheck className="size-4" />}
-                      title={`Quiz attempt · ${a.correct_count}/${a.total_count}`}
-                      meta={relative}
-                      trailing={<span className="tabular-nums">{Math.round(Number(a.score) || 0)}%</span>}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-        )}
-
-        {/* Progressive disclosure — everything else lives here */}
-        <Disclosure label="More" hint="Streak, challenges, insights, tools">
-          <div className="space-y-8 pt-2">
-            {/* Streak — mission progress already lives in the hero */}
-            <Link
-              to="/achievements"
-              className="block rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Flame className="size-5 text-muted-foreground" />
-                <div>
-                  <div className="font-heading text-xl font-semibold leading-none tabular-nums">{currentStreak}</div>
-                  <div className="text-xs text-muted-foreground mt-1.5">Day streak</div>
-                </div>
-              </div>
-            </Link>
-
-            {/* AI Challenges */}
-            {challenges.length > 0 && (
-              <Section
-                title="AI challenges"
-                action={
-                  <span className="tabular-nums">
-                    {challenges.filter((c) => c.completed_at).length}/{challenges.length}
-                  </span>
-                }
-              >
-                <ul className="divide-y divide-border/60">
-                  {challenges.slice(0, 3).map((c) => {
-                    const done = !!c.completed_at;
-                    const dest = getChallengeDestination(
-                      c.challenge_type,
-                      recommendations?.recommended_topic ?? null,
-                    );
-                    return (
-                      <li key={c.id}>
-                        <ListRow
-                          to={dest.to}
-                          icon={done ? <CheckCircle2 className="size-4 text-success" /> : <Sparkles className="size-4" />}
-                          title={c.title}
-                          meta={`${c.progress}/${c.target_value} · +${c.xp_reward} XP`}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Section>
-            )}
-
-            {/* Learner insights */}
-            {(readiness > 0 || momentum > 0 || weak.length > 0) && (
-              <Section
-                title="Your learning"
-                action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}
-              >
-                <div className="grid grid-cols-3 gap-3">
-                  <StatCell icon={<TrendingUp className="size-3.5" />} label="Readiness" value={`${readiness}%`} />
-                  <StatCell icon={<Brain className="size-3.5" />} label="Momentum" value={`${momentum}%`} />
-                  <StatCell icon={<Clock className="size-3.5" />} label="Consistency" value={`${consistency}%`} />
-                </div>
-                {weak.length > 0 && (
-                  <div className="pt-2">
-                    <div className="text-xs text-muted-foreground mb-2">Focus on</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {weak.slice(0, 4).map((t) => (
-                        <TagPill key={t} to="/analytics">{t}</TagPill>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {strong.length > 0 && (
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-2">Confident in</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {strong.slice(0, 4).map((t) => (
-                        <TagPill key={t} to="/analytics">{t}</TagPill>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </Section>
-            )}
-
-            {/* Quick tools */}
+        {/* Progressive disclosure — everything else quieted down */}
+        <Disclosure label="More" hint="Streak history, insights, tools">
+          <div className="space-y-6 pt-2">
             <Section title="Tools">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {QUICK_ACTIONS.map((a) => (
+                {[
+                  { to: "/ai/tutor",             label: "Raman Tutor",  icon: Bot },
+                  { to: "/ai/notes",             label: "Notes",        icon: BookOpen },
+                  { to: "/ai/quiz-studio",       label: "Quiz",         icon: Target },
+                  { to: "/ai/flashcards-studio", label: "Flashcards",   icon: Layers },
+                  { to: "/ai/mock-tests",        label: "Mock Tests",   icon: GraduationCap },
+                  { to: "/ai/study-planner",     label: "Planner",      icon: CalendarCheck },
+                ].map((a) => (
                   <Link
                     key={a.to}
                     to={a.to}
-                    className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors"
+                    className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <a.icon className="size-4 text-muted-foreground mb-3" />
+                    <a.icon className="size-4 text-muted-foreground mb-3" aria-hidden />
                     <div className="text-sm font-medium text-foreground">{a.label}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{a.subtitle}</div>
                   </Link>
                 ))}
               </div>
-            </Section>
-
-            {/* Progress */}
-            <Section
-              title="Your progress"
-              action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}
-            >
-              <div className="flex items-center gap-4">
-                <div className="size-12 rounded-2xl bg-muted grid place-items-center shrink-0">
-                  <Zap className="size-5 text-muted-foreground" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="font-heading text-lg font-semibold leading-none">Level {level}</div>
-                    <div className="text-xs text-muted-foreground tabular-nums">{totalXp.toLocaleString()} XP</div>
-                  </div>
-                  <div className="mt-2.5 h-1 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-foreground rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                    {inLevel}/{span} XP to level {level + 1}
-                  </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <StatCell icon={<Trophy className="size-3.5" />} label="Best streak" value={`${streak?.longest_streak ?? 0}`} />
-                <StatCell icon={<Target className="size-3.5" />} label="Accuracy" value={`${accuracy}%`} />
-                <StatCell icon={<Sparkles className="size-3.5" />} label="Quizzes" value={`${attempts.length}`} />
-              </div>
-            </Section>
-
-            {/* Score trend */}
-            {chartData.length > 0 && (
-              <Section
-                title="Score trend"
-                action={<Link to="/quizzes" className="hover:text-foreground transition-colors">View all</Link>}
-              >
-                <div className="h-32">
-                  <ResponsiveContainer>
-                    <LineChart data={chartData}>
-                      <Tooltip
-                        contentStyle={{
-                          background: "var(--card)",
-                          border: "1px solid var(--border)",
-                          borderRadius: 12,
-                          fontSize: 12,
-                        }}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="score"
-                        stroke="var(--foreground)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </Section>
-            )}
-
-            {/* Raman companion */}
-            <Section title="Today with Raman">
-              <NovaCompanion />
-            </Section>
-
-            {/* Leaderboard */}
-            <Section
-              title="Weekly leaderboard"
-              action={<Link to="/leaderboard" className="hover:text-foreground transition-colors">Full</Link>}
-            >
-              {leaderboard.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4">
-                  No XP earned this week yet. Be the first.
-                </p>
-              ) : (
-                <ul className="divide-y divide-border/60">
-                  {leaderboard.map((row: any, i: number) => (
-                    <li
-                      key={row.user_id}
-                      className={`flex items-center justify-between py-3 ${
-                        row.user_id === user?.id ? "text-foreground" : ""
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-5 text-xs text-muted-foreground tabular-nums text-right">
-                          {i + 1}
-                        </div>
-                        <div className="text-sm font-medium truncate">
-                          {row.full_name}
-                          {row.user_id === user?.id && (
-                            <span className="ml-2 text-xs text-muted-foreground">(you)</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-sm tabular-nums text-muted-foreground">
-                        {row.weekly_xp.toLocaleString()} XP
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </Section>
           </div>
         </Disclosure>
@@ -490,69 +315,223 @@ function Dashboard() {
   );
 }
 
-function StatCell({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+/* ────────────────────────────── sub-components ────────────────────────────── */
+
+function TodayFocus({
+  focus,
+}: {
+  focus: { topic: string; minutes: number; reason: string; progress: number; to: string; cta: string };
+}) {
   return (
-    <div className="rounded-2xl bg-muted/40 p-3">
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        {icon}
-        <span className="text-xs">{label}</span>
+    <section
+      aria-labelledby="today-focus-heading"
+      className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-6 shadow-sm calm-in"
+    >
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+        <Rocket className="size-3.5" aria-hidden /> Today's focus
       </div>
-      <div className="font-heading text-lg font-semibold mt-1 tabular-nums text-foreground">
-        {value}
+      <h2
+        id="today-focus-heading"
+        className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold text-foreground leading-tight text-balance"
+      >
+        {focus.topic}
+      </h2>
+
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] sm:flex sm:flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <Clock className="size-4" aria-hidden /> ~{focus.minutes} min
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <Sparkles className="size-4" aria-hidden /> Why: <span className="text-foreground/80">{focus.reason}</span>
+        </span>
       </div>
+
+      {focus.progress > 0 && (
+        <div className="mt-4 flex items-center gap-3">
+          <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden" aria-hidden>
+            <div
+              className="h-full rounded-full bg-foreground motion-safe:transition-all motion-safe:duration-500"
+              style={{ width: `${focus.progress}%` }}
+            />
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums shrink-0">{focus.progress}%</span>
+        </div>
+      )}
+
+      <div className="mt-5">
+        <PrimaryActionLink to={focus.to} size="lg" icon={<PlayCircle className="size-4" aria-hidden />}>
+          {focus.cta}
+        </PrimaryActionLink>
+      </div>
+    </section>
+  );
+}
+
+function WelcomeMission({ firstName }: { firstName: string }) {
+  return (
+    <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6 shadow-sm">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+        <Rocket className="size-3.5" aria-hidden /> Welcome mission
+      </div>
+      <h2 className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold leading-tight">
+        Meet Raman & start your first lesson
+      </h2>
+      <p className="mt-2 text-sm text-muted-foreground max-w-md">
+        Hi {firstName} — pick your first topic with Raman and I'll build the rest of your desk from what
+        we learn together.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <PrimaryActionLink to="/ai/tutor" size="lg" icon={<PlayCircle className="size-4" aria-hidden />}>
+          Start with Raman
+        </PrimaryActionLink>
+        <Link
+          to="/onboarding"
+          className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Redo setup <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function Snapshot({
+  streak, subject, lesson, weeklyAcc, weeklyQ, revisionDue, minutesToday,
+}: {
+  streak: number; subject: string; lesson: string;
+  weeklyAcc: number; weeklyQ: number; revisionDue: number; minutesToday: number;
+}) {
+  const chips: { label: string; value: string; icon: React.ReactNode }[] = [
+    { label: "Streak",   value: `${streak}d`,               icon: <Flame className="size-3.5" aria-hidden /> },
+    { label: "Subject",  value: subject,                    icon: <BookOpen className="size-3.5" aria-hidden /> },
+    { label: "Lesson",   value: lesson,                     icon: <GraduationCap className="size-3.5" aria-hidden /> },
+    { label: "Week",     value: weeklyQ ? `${weeklyAcc}%` : "—", icon: <TrendingUp className="size-3.5" aria-hidden /> },
+    { label: "Revision", value: revisionDue ? `${revisionDue} due` : "None due", icon: <RefreshCw className="size-3.5" aria-hidden /> },
+    { label: "Today",    value: `~${minutesToday}m`,        icon: <Clock className="size-3.5" aria-hidden /> },
+  ];
+  return (
+    <section aria-label="Learning snapshot" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {chips.map((c) => (
+        <div key={c.label} className="rounded-xl border border-border/60 bg-card px-3 py-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
+            {c.icon}<span>{c.label}</span>
+          </div>
+          <div className="mt-1 text-sm font-semibold text-foreground truncate" title={c.value}>
+            {c.value}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function MissionPanel({
+  title, tasks, progress, completedCount, minutes,
+}: {
+  title: string; tasks: MissionTask[]; progress: number; completedCount: number; minutes: number | null;
+}) {
+  return (
+    <Section
+      title="Today's mission"
+      action={
+        <span className="tabular-nums text-muted-foreground">
+          {completedCount}/{tasks.length}
+          {minutes ? <> · ~{minutes} min</> : null}
+        </span>
+      }
+    >
+      <div className="mb-3 text-sm font-medium text-foreground">{title}</div>
+      <div className="mb-4 h-1.5 bg-muted rounded-full overflow-hidden" aria-hidden>
+        <div
+          className="h-full bg-foreground rounded-full motion-safe:transition-all motion-safe:duration-500"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <ul className="space-y-1.5">
+        {tasks.slice(0, 5).map((t) => {
+          const dest = missionTaskDestination(t);
+          return (
+            <li key={t.id}>
+              <Link
+                to={dest}
+                className="flex items-start gap-2.5 rounded-lg -mx-1 px-1 py-1 text-sm hover:bg-muted/60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t.done ? (
+                  <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-success" aria-hidden />
+                ) : (
+                  <Circle className="size-4 mt-0.5 shrink-0 text-muted-foreground/50" aria-hidden />
+                )}
+                <span className={`min-w-0 ${t.done ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                  {t.label}
+                  {t.target > 1 && (
+                    <span className="text-muted-foreground"> ({t.progress}/{t.target})</span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
+
+function RamanNote({ text }: { text: string }) {
+  return (
+    <section
+      aria-label="Raman's recommendation"
+      className="rounded-2xl border border-border/70 bg-card p-4 flex gap-3"
+    >
+      <div className="size-9 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-sm" aria-hidden>
+        <GraduationCap className="size-4" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">Raman says</div>
+        <p className="mt-1 text-sm text-foreground leading-relaxed">{text}</p>
+      </div>
+    </section>
+  );
+}
+
+function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry[] }) {
+  return (
+    <div>
+      <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground mb-1.5">{label}</div>
+      <ul className="divide-y divide-border/60">
+        {entries.map((e) => {
+          const Icon = activityIcon(e.kind);
+          return (
+            <li key={e.id}>
+              <ListRow
+                to={activityDestination(e)}
+                icon={<Icon className="size-4" aria-hidden />}
+                title={e.title}
+                meta={e.context?.topic ?? e.context?.subject ?? e.kind}
+              />
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
 
-function TagPill({ children, to }: { children: React.ReactNode; to?: string }) {
-  const className = "text-xs bg-muted/60 text-foreground/80 px-2.5 py-1 rounded-full hover:bg-muted transition-colors";
-  if (to) {
-    return (
-      <Link to={to} className={className}>
-        {children}
-      </Link>
-    );
-  }
-  return <span className={className}>{children}</span>;
+function Stat({
+  label, value, sub, icon,
+}: {
+  label: string; value: string; sub?: string; icon: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl border border-border/60 bg-card p-3">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {icon}<span>{label}</span>
+      </div>
+      <div className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">{value}</div>
+      {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
+    </div>
+  );
 }
 
-function missionTaskDestination(t: MissionTask): string | null {
-  switch (t.type) {
-    case "quiz_attempted":
-    case "quiz_scored":
-      return "/quizzes";
-    case "flashcard_reviewed":
-      return "/flashcards";
-    case "note_created":
-    case "note_read":
-      return "/ai/notes";
-    case "pdf_uploaded":
-      return "/ai/pdf";
-    case "mindmap_created":
-      return "/ai/mind-maps";
-    case "infographic_created":
-      return "/ai/infographics";
-    case "planner_task_completed":
-      return "/ai/study-planner";
-    case "mock_test_attempted":
-      return "/ai/mock-tests";
-    case "raman_message":
-    case "doubt_solved":
-      return "/ai/nova";
-    case "bookmark_added":
-      return "/bookmarks";
-    case "revision_session":
-      return "/ai/smart-flashcards";
-    default:
-      return null;
-  }
-}
-
-function timeAgo(d: Date) {
-  const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return "Just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
-  return d.toLocaleDateString();
-}
+// EmptyState import kept so the module continues to compile if future
+// variants need it without pulling a new dependency.
+export const _internal = { EmptyState };
