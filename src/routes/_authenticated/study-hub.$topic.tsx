@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useRouter, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   BookOpen, Layers, Wand2, Network, AlertTriangle, Sparkles, FileText,
   ArrowLeft, TrendingUp, PlayCircle, Plus, ExternalLink, MessageCircle,
+  Compass, GraduationCap, MessagesSquare, PenSquare, Trophy, Repeat, Archive,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,23 @@ import { LoadingState, EmptyState } from "@/components/ui/state";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { loadTopicWorkspace, unslugifyTopic } from "@/lib/study-hub";
+import { createLearningContext, getActiveContextId, getLearningContext, setActiveContextId } from "@/lib/learning-context";
+
+type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
+const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
+const STAGE_META: Record<Stage, { label: string; icon: React.ComponentType<{ className?: string }>; blurb: string }> = {
+  explore:  { label: "Explore",  icon: Compass,         blurb: "Understand what you're about to study." },
+  learn:    { label: "Learn",    icon: GraduationCap,   blurb: "Build knowledge with smart notes." },
+  discuss:  { label: "Discuss",  icon: MessagesSquare,  blurb: "Talk it through with Raman." },
+  apply:    { label: "Apply",    icon: PenSquare,       blurb: "Turn understanding into practice." },
+  master:   { label: "Master",   icon: Trophy,          blurb: "See your true mastery, not just scores." },
+  revise:   { label: "Revise",   icon: Repeat,          blurb: "Fast revision — flashcards, mind maps, cheatsheets." },
+  archive:  { label: "Archive",  icon: Archive,         blurb: "Everything you've generated for this chapter." },
+};
+function isStage(x: unknown): x is Stage {
+  return typeof x === "string" && (STAGE_ORDER as string[]).includes(x);
+}
+
 
 export const Route = createFileRoute("/_authenticated/study-hub/$topic")({
   head: ({ params }) => {
