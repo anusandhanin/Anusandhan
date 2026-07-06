@@ -683,6 +683,9 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
             onRetake={onRetake}
           />
           <div className="mt-6">
+            <QuizFollowUps quiz={quiz} attempt={attempt} onRetake={onRetake} />
+          </div>
+          <div className="mt-6">
             <AfterActivity
               key={`quiz-complete-${attempt.id}`}
               kind="quiz"
