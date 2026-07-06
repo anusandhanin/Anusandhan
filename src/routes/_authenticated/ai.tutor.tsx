@@ -43,7 +43,7 @@ import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
-import { buildLearningMemoryHint, updateLearningMemory } from "@/lib/raman-memory";
+import { buildLearningMemoryHint, buildRoadmapHint, updateLearningMemory } from "@/lib/raman-memory";
 
 function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
   return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
