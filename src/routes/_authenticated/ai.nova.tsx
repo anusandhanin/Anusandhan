@@ -46,6 +46,7 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
+import { RamanContinueCard, pickRecommended, deriveTopic } from "@/components/ai/shared/raman-continue-card";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
