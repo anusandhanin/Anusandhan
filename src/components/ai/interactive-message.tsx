@@ -945,6 +945,71 @@ function LearningPathStrip({ onAction }: { onAction: (p: string) => void }) {
   );
 }
 
+// ── Context-aware & completion-aware chip layer ─────────────────────────
+
+type ChipKind = "quiz" | "notes" | "flashcards" | "mindmap" | "memory" | "practice" | "summary";
+
+const COMPLETED_META: Record<ChipKind, { label: string; open: string; to: string }> = {
+  quiz:       { label: "Quiz Ready",         open: "Start Quiz",       to: "/ai/quiz-generator" },
+  notes:      { label: "Notes Saved",        open: "Open Notes",       to: "/ai/notes" },
+  flashcards: { label: "Flashcards Created", open: "Study Now",        to: "/ai/smart-flashcards" },
+  mindmap:    { label: "Mind Map Ready",     open: "Open Mind Map",    to: "/ai/mind-maps" },
+  memory:     { label: "Mnemonic Added",     open: "Review",           to: "/ai/smart-flashcards" },
+  practice:   { label: "Practice Ready",     open: "Practice Now",     to: "/ai/quiz-generator" },
+  summary:    { label: "Summary Saved",      open: "Open Notes",       to: "/ai/notes" },
+};
+
+function resolveChipKind(chip: Chip): ChipKind | null {
+  const t = (chip.label + " " + chip.prompt).toLowerCase();
+  if (/\bmind ?map\b/.test(t)) return "mindmap";
+  if (/\bflashcard/.test(t)) return "flashcards";
+  if (/\bmnemonic|memory trick\b/.test(t)) return "memory";
+  if (/\bsummari[sz]e|\bsummary\b/.test(t)) return "summary";
+  if (/\bquiz\b/.test(t)) return "quiz";
+  if (/\bnotes?\b/.test(t)) return "notes";
+  if (/\bpractice\b/.test(t)) return "practice";
+  return null;
+}
+
+function contextualizePrompt(chip: Chip, kind: ChipKind | null, topic?: string, subject?: string): string {
+  if (!kind || !topic) return chip.prompt;
+  const scope = subject ? `${topic} (${subject})` : topic;
+  const noStray = "Use only what we just studied together. Do not introduce unrelated topics.";
+  switch (kind) {
+    case "quiz":
+      return `Generate a 10-question quiz based only on the "${scope}" lesson we just studied. Start with 3 easy questions, then 4 medium, then 3 difficult. ${noStray}`;
+    case "flashcards":
+      return `Create a set of concise flashcards (Q on front, short A on back) for "${scope}" from the lesson we just studied. Focus on definitions, formulas, and must-know facts. ${noStray}`;
+    case "notes":
+      return `Write clean, exam-ready notes on "${scope}" from the lesson we just studied. Use short sections, bullet points, and highlight key formulas / definitions. ${noStray}`;
+    case "mindmap":
+      return `Create a mind map for "${scope}" from what we just studied — central node, main branches, and 2–3 sub-branches each. ${noStray}`;
+    case "memory":
+      return `Give me a strong memory trick / mnemonic to remember "${scope}" from the lesson we just studied, plus one line on how to use it. ${noStray}`;
+    case "practice":
+      return `Give me 5 practice questions on "${scope}" from the lesson we just studied, mixing conceptual and application. Provide answers after all questions. ${noStray}`;
+    case "summary":
+      return `Summarise "${scope}" from the lesson we just studied in a crisp, revision-friendly format: 5–7 bullets covering the key ideas and one takeaway line. ${noStray}`;
+  }
+}
+
+function CompletedChip({ kind }: { kind: ChipKind }) {
+  const meta = COMPLETED_META[kind];
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 pl-2.5 pr-1 py-1 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300">
+      <Check className="size-3.5" aria-hidden />
+      {meta.label}
+      <Link
+        to={meta.to}
+        className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white px-2.5 py-0.5 text-[11px] font-bold hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {meta.open}
+        <ExternalLink className="size-3" aria-hidden />
+      </Link>
+    </span>
+  );
+}
+
 function ActionChips({
   onAction, hasQuestions, answered, anyCorrect, anyWrong, quick, subject, style, exam, sessionAnswered,
 }: {
@@ -964,6 +1029,26 @@ function ActionChips({
   const styleChip = STYLE_CHIP[style];
   const subjectChips = reorderBySubjectStyle(SUBJECT_CHIPS[subject], style);
 
+  const ctx = useLearningContext();
+  const bus = useRamanBus();
+  const [completed, setCompleted] = useState<Partial<Record<ChipKind, true>>>({});
+  const pendingRef = useRef<ChipKind | null>(null);
+  const wasBusyRef = useRef(false);
+
+  // Watch bus busy transitions to mark the pending chip as completed.
+  useEffect(() => {
+    if (bus.busy) {
+      wasBusyRef.current = true;
+    } else if (wasBusyRef.current) {
+      wasBusyRef.current = false;
+      const k = pendingRef.current;
+      if (k) {
+        setCompleted((c) => ({ ...c, [k]: true }));
+        pendingRef.current = null;
+      }
+    }
+  }, [bus.busy]);
+
   const chips: Chip[] = hasQuestions && answered
     ? [
         nextStepChip(anyCorrect, anyWrong, quick),
@@ -978,20 +1063,32 @@ function ActionChips({
         ...(sessionAnswered >= 2 ? [WRAPUP_CHIP] : []),
       ];
 
+  const handleClick = (chip: Chip, kind: ChipKind | null) => {
+    const prompt = contextualizePrompt(chip, kind, ctx.topic, ctx.subject);
+    if (kind) pendingRef.current = kind;
+    onAction(prompt);
+  };
+
   return (
     <>
       <div className="pt-2 flex flex-wrap gap-1.5" aria-label="Continue the lesson">
-        {chips.map((c) => (
-          <button
-            key={c.label}
-            type="button"
-            onClick={() => onAction(c.prompt)}
-            className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {c.icon}
-            {c.label}
-          </button>
-        ))}
+        {chips.map((c) => {
+          const kind = resolveChipKind(c);
+          if (kind && completed[kind]) {
+            return <CompletedChip key={`done-${kind}-${c.label}`} kind={kind} />;
+          }
+          return (
+            <button
+              key={c.label}
+              type="button"
+              onClick={() => handleClick(c, kind)}
+              className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full text-[12px] font-semibold bg-muted hover:bg-sky-500/10 hover:text-sky-600 text-muted-foreground transition duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {c.icon}
+              {c.label}
+            </button>
+          );
+        })}
       </div>
       {!hasQuestions && <LearningPathStrip onAction={onAction} />}
     </>
