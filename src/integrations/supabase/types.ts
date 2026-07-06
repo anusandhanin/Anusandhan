@@ -2852,24 +2852,78 @@ export type Database = {
       }
       user_exam_selection: {
         Row: {
+          current_chapter_id: string | null
+          current_phase: string | null
+          current_subject_id: string | null
+          current_topic_id: string | null
+          daily_hours: number | null
           exam_id: string
+          learning_style: string | null
+          preferred_language: string | null
+          preparation_level: string | null
           selected_at: string
+          strategy_key: string | null
+          target_date: string | null
+          target_year: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          current_chapter_id?: string | null
+          current_phase?: string | null
+          current_subject_id?: string | null
+          current_topic_id?: string | null
+          daily_hours?: number | null
           exam_id: string
+          learning_style?: string | null
+          preferred_language?: string | null
+          preparation_level?: string | null
           selected_at?: string
+          strategy_key?: string | null
+          target_date?: string | null
+          target_year?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          current_chapter_id?: string | null
+          current_phase?: string | null
+          current_subject_id?: string | null
+          current_topic_id?: string | null
+          daily_hours?: number | null
           exam_id?: string
+          learning_style?: string | null
+          preferred_language?: string | null
+          preparation_level?: string | null
           selected_at?: string
+          strategy_key?: string | null
+          target_date?: string | null
+          target_year?: number | null
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "user_exam_selection_current_chapter_id_fkey"
+            columns: ["current_chapter_id"]
+            isOneToOne: false
+            referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_exam_selection_current_subject_id_fkey"
+            columns: ["current_subject_id"]
+            isOneToOne: false
+            referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_exam_selection_current_topic_id_fkey"
+            columns: ["current_topic_id"]
+            isOneToOne: false
+            referencedRelation: "exam_topics"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_exam_selection_exam_id_fkey"
             columns: ["exam_id"]
