@@ -15,6 +15,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import { buildMindMapPDF } from "@/lib/pdf";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 export const Route = createFileRoute("/_authenticated/ai/mind-maps")({
   head: () => ({ meta: [{ title: "AI Mind Maps Studio — Anusandhan" }] }),
