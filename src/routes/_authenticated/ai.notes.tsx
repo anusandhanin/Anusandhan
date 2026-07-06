@@ -989,19 +989,22 @@ function ToolBtn({ icon: Icon, label, onClick, loading }: { icon: any; label: st
   );
 }
 
+type MenuItem = { icon: any; label: string; onClick: () => void; loading?: boolean; danger?: boolean; hint?: string };
+type MenuGroup = { label: string; items: MenuItem[] };
+
 function NoteOverflowMenu(props: {
   pinned: boolean;
   onPin: () => void;
   onCopy: () => void;
-  onMarkdown: () => void;
   onPrint: () => void;
   onRegenerate: () => void;
   onDownloadPDF?: () => void;
   onDelete?: () => void;
   regenerating?: boolean;
   exportingPDF?: boolean;
+  pdfStatus?: "idle" | "building" | "ready" | "error";
 }) {
-  const { pinned, onPin, onCopy, onMarkdown, onPrint, onRegenerate, onDownloadPDF, onDelete, regenerating, exportingPDF } = props;
+  const { pinned, onPin, onCopy, onPrint, onRegenerate, onDownloadPDF, onDelete, regenerating, exportingPDF, pdfStatus } = props;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1012,14 +1015,38 @@ function NoteOverflowMenu(props: {
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
-  const items: { icon: any; label: string; onClick: () => void; loading?: boolean; danger?: boolean }[] = [
-    { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
-    ...(onDownloadPDF ? [{ icon: FileDown, label: "Export as PDF", onClick: onDownloadPDF, loading: exportingPDF }] : []),
-    { icon: Download, label: "Export as Markdown", onClick: onMarkdown },
-    { icon: Copy, label: "Copy text", onClick: onCopy },
-    { icon: Printer, label: "Print", onClick: onPrint },
-    { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
-    ...(onDelete ? [{ icon: Trash2, label: "Delete", onClick: onDelete, danger: true }] : []),
+
+  const pdfHint =
+    pdfStatus === "building" ? "Preparing…" :
+    pdfStatus === "ready" ? "Ready" :
+    pdfStatus === "error" ? "Retry" :
+    undefined;
+
+  const groups: MenuGroup[] = [
+    {
+      label: "Study",
+      items: [
+        { icon: pinned ? PinOff : Pin, label: pinned ? "Unpin" : "Pin", onClick: onPin },
+        { icon: Copy, label: "Copy text", onClick: onCopy },
+      ],
+    },
+    {
+      label: "Export",
+      items: [
+        ...(onDownloadPDF ? [{ icon: FileDown, label: "Export PDF", onClick: onDownloadPDF, loading: exportingPDF, hint: pdfHint }] : []),
+        { icon: Printer, label: "Print", onClick: onPrint },
+      ],
+    },
+    {
+      label: "AI",
+      items: [
+        { icon: RefreshCw, label: "Regenerate", onClick: onRegenerate, loading: regenerating },
+      ],
+    },
+    ...(onDelete ? [{
+      label: "Danger zone",
+      items: [{ icon: Trash2, label: "Delete", onClick: onDelete, danger: true }],
+    }] : []),
   ];
 
   return (
@@ -1032,17 +1059,29 @@ function NoteOverflowMenu(props: {
         <MoreVertical className="size-4" />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-60 bg-card border border-border rounded-xl shadow-lg z-30 overflow-hidden">
-          {items.map((it) => (
-            <button
-              key={it.label}
-              onClick={() => { setOpen(false); it.onClick(); }}
-              disabled={it.loading}
-              className="w-full flex items-center gap-2 px-3 py-2.5 text-sm hover:bg-muted text-left disabled:opacity-60"
-            >
-              {it.loading ? <Loader2 className="size-4 animate-spin" /> : <it.icon className="size-4" />}
-              <span className="flex-1">{it.label}</span>
-            </button>
+        <div className="absolute right-0 mt-2 w-64 bg-card border border-border rounded-xl shadow-lg z-30 overflow-hidden py-1">
+          {groups.map((g, gi) => (
+            <div key={g.label} className={gi > 0 ? "border-t border-border/60 mt-1 pt-1" : ""}>
+              <div className="px-3 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {g.label}
+              </div>
+              {g.items.map((it) => (
+                <button
+                  key={it.label}
+                  onClick={() => { setOpen(false); it.onClick(); }}
+                  disabled={it.loading}
+                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left disabled:opacity-60 ${it.danger ? "text-destructive hover:bg-destructive/10" : "hover:bg-muted"}`}
+                >
+                  {it.loading ? <Loader2 className="size-4 animate-spin" /> : <it.icon className="size-4" />}
+                  <span className="flex-1">{it.label}</span>
+                  {it.hint && (
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${it.hint === "Ready" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
+                      {it.hint}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       )}
@@ -1051,10 +1090,35 @@ function NoteOverflowMenu(props: {
 }
 
 
-function AutoSaveBadge({ state }: { state: "idle" | "saving" | "saved" }) {
+function AutoSaveBadge({ state, at }: { state: "idle" | "saving" | "saved"; at: Date | null }) {
+  // Re-render every 30s so the relative timestamp stays fresh.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (state !== "saved" || !at) return;
+    const id = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(id);
+  }, [state, at]);
+
   if (state === "saving") return <span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Saving…</span>;
-  if (state === "saved") return <span className="flex items-center gap-1 text-success"><Save className="size-3" /> Saved</span>;
+  if (state === "saved") {
+    const label = at ? `Saved ${relativeSaveTime(at)}` : "Saved";
+    return <span className="flex items-center gap-1 text-success"><Save className="size-3" /> {label}</span>;
+  }
   return <span>Draft</span>;
+}
+
+function relativeSaveTime(d: Date): string {
+  const s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+  if (s < 10) return "just now";
+  if (s < 60) return `${s}s ago`;
+  const m = Math.round(s / 60);
+  if (m === 1) return "1 minute ago";
+  if (m < 60) return `${m} minutes ago`;
+  const h = Math.round(m / 60);
+  if (h === 1) return "1 hour ago";
+  if (h < 24) return `${h} hours ago`;
+  const days = Math.round(h / 24);
+  return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
 function GeneratorPanel(props: {
