@@ -99,6 +99,16 @@ function QuizStudioPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
 
+  const handoff = useStudioHandoff({
+    source: "quiz",
+    onContext: (ctx) => {
+      // If Raman explicitly recommended a quiz, jump straight to generation.
+      if (ctx.recommendation === "quiz") {
+        navigate({ to: "/ai/quiz-generator", search: { contextId: ctx.id } as never });
+      }
+    },
+  });
+
   const quizzesQ = useQuery({
     queryKey: ["studio-quizzes", user?.id],
     enabled: !!user,
