@@ -898,10 +898,12 @@ function Editor({ infographic, onClose, onChange, onDownloadInc }: {
       title: infographic.title,
       template: templateLabel,
       orientation: portrait ? "portrait" : "landscape",
-      blocks: blocks.map((b): InfographicBlock => ({
-        kind: (b.kind === "heading" || b.kind === "subheading" || b.kind === "stat" || b.kind === "note") ? b.kind : "text",
-        content: b.content,
-      })),
+      blocks: blocks.map((b): InfographicBlock => {
+        const k = (b.kind === "heading" || b.kind === "subheading") ? b.kind
+          : (b.kind === "callout" || b.kind === "warning" || b.kind === "tip") ? "note"
+          : "text";
+        return { kind: k, content: b.content };
+      }),
     });
     pdf.save(infographic.title);
     onDownloadInc();
