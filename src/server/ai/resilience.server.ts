@@ -158,6 +158,92 @@ export function getHealthSnapshot() {
   }));
 }
 
+// ---------- Cost intelligence ----------
+//
+// Coarse-grained token/cost estimator. Real token counts require provider
+// usage headers we don't get consistently, so we approximate: ~4 chars/token.
+// Prices are configurable per (provider, model) — defaults are rough
+// order-of-magnitude only and never surfaced to students.
+
+type CostRate = { inPerK: number; outPerK: number }; // USD per 1K tokens
+const COST_TABLE: Record<string, CostRate> = {
+  "nararouter:kimi-k2.7-code-free": { inPerK: 0, outPerK: 0 },
+  "gemini:gemini-2.5-flash":         { inPerK: 0.000075, outPerK: 0.0003 },
+  "gemini:gemini-2.5-pro":           { inPerK: 0.00125,  outPerK: 0.005 },
+  "openai:gpt-5":                    { inPerK: 0.0025,   outPerK: 0.01 },
+};
+const DEFAULT_RATE: CostRate = { inPerK: 0.0005, outPerK: 0.0015 };
+
+type CostBucket = {
+  requests: number;
+  inputTokens: number;
+  outputTokens: number;
+  usd: number;
+};
+const COST_BY_PROVIDER: Map<string, CostBucket> = new Map();
+const COST_BY_KIND: Map<string, CostBucket> = new Map();
+const COST_BY_USER: Map<string, CostBucket> = new Map();
+
+function bucket(map: Map<string, CostBucket>, key: string): CostBucket {
+  let b = map.get(key);
+  if (!b) { b = { requests: 0, inputTokens: 0, outputTokens: 0, usd: 0 }; map.set(key, b); }
+  return b;
+}
+
+function approxTokens(chars: number): number {
+  return Math.max(1, Math.round(chars / 4));
+}
+
+export function trackCost(args: {
+  provider: ProviderKey; model?: string;
+  inputChars: number; outputChars: number;
+  kind: string; userId?: string;
+}) {
+  const rate = COST_TABLE[`${args.provider}:${args.model ?? ""}`] ?? DEFAULT_RATE;
+  const inTok = approxTokens(args.inputChars);
+  const outTok = approxTokens(args.outputChars);
+  const usd = (inTok / 1000) * rate.inPerK + (outTok / 1000) * rate.outPerK;
+  for (const [map, key] of [
+    [COST_BY_PROVIDER, `${args.provider}${args.model ? `:${args.model}` : ""}`],
+    [COST_BY_KIND, args.kind],
+    ...(args.userId ? [[COST_BY_USER, args.userId] as [Map<string, CostBucket>, string]] : []),
+  ] as Array<[Map<string, CostBucket>, string]>) {
+    const b = bucket(map, key);
+    b.requests += 1;
+    b.inputTokens += inTok;
+    b.outputTokens += outTok;
+    b.usd += usd;
+  }
+  return { inputTokens: inTok, outputTokens: outTok, usd };
+}
+
+function mapToArray(m: Map<string, CostBucket>) {
+  return Array.from(m.entries()).map(([key, b]) => ({
+    key,
+    requests: b.requests,
+    inputTokens: b.inputTokens,
+    outputTokens: b.outputTokens,
+    usd: Number(b.usd.toFixed(6)),
+  })).sort((a, b) => b.usd - a.usd);
+}
+
+export function getCostSnapshot() {
+  return {
+    byProvider: mapToArray(COST_BY_PROVIDER),
+    byKind: mapToArray(COST_BY_KIND),
+    topUsers: mapToArray(COST_BY_USER).slice(0, 20),
+    totals: (() => {
+      let requests = 0, usd = 0, inputTokens = 0, outputTokens = 0;
+      for (const b of COST_BY_PROVIDER.values()) {
+        requests += b.requests; usd += b.usd;
+        inputTokens += b.inputTokens; outputTokens += b.outputTokens;
+      }
+      return { requests, usd: Number(usd.toFixed(6)), inputTokens, outputTokens };
+    })(),
+  };
+}
+
+
 // ---------- Runner ----------
 
 export type RunContext = {
