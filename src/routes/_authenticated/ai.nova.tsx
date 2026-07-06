@@ -1766,6 +1766,12 @@ function MessageRow({
           Ask follow-up
         </MessageActionBtn>
       </div>
+      {showContinue && (
+        <RamanContinueCard
+          topic={deriveTopic(prevUserText ?? "")}
+          highlight={pickRecommended(prevUserText ?? "", m.content ?? "")}
+        />
+      )}
     </div>
   );
 }
