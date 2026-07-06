@@ -184,8 +184,10 @@ async function callNara(
         requestBody: redactBodyForLog(body),
       });
       let detail = "";
+      let parsedBody: unknown = null;
       try {
-        const j = JSON.parse(text) as { error?: { message?: string } | string };
+        parsedBody = JSON.parse(text);
+        const j = parsedBody as { error?: { message?: string } | string };
         if (typeof j?.error === "string") detail = j.error.slice(0, 240);
         else if (j?.error?.message) detail = j.error.message.slice(0, 240);
       } catch { /* ignore */ }
@@ -194,13 +196,60 @@ async function callNara(
         `${detail} ${text}`,
       );
       if (notAvailable) {
+        // Try to extract a suggested replacement model or a list of available models from the raw body.
+        let suggestedModel: string | undefined;
+        let availableModels: string[] | undefined;
+        try {
+          const b = parsedBody as Record<string, unknown> | null;
+          const err = (b?.error ?? {}) as Record<string, unknown>;
+          const pools: unknown[] = [
+            (b as Record<string, unknown> | null)?.suggested_model,
+            (b as Record<string, unknown> | null)?.suggestion,
+            err?.suggested_model,
+            err?.suggestion,
+            err?.did_you_mean,
+          ];
+          for (const p of pools) if (typeof p === "string" && !suggestedModel) suggestedModel = p;
+          const lists: unknown[] = [
+            (b as Record<string, unknown> | null)?.available_models,
+            (b as Record<string, unknown> | null)?.models,
+            err?.available_models,
+            err?.models,
+          ];
+          for (const l of lists) {
+            if (Array.isArray(l) && !availableModels) {
+              availableModels = l
+                .map((x) => (typeof x === "string" ? x : (x as { id?: string })?.id))
+                .filter((x): x is string => typeof x === "string");
+            }
+          }
+          if (!suggestedModel) {
+            const m = /did you mean\s+["']?([\w./:-]+)["']?/i.exec(`${detail} ${text}`);
+            if (m) suggestedModel = m[1];
+          }
+        } catch { /* best-effort */ }
+
         throw new AIError(
           "model_unavailable",
           `Model "${model}" is not available upstream. ${detail}`.trim(),
           res.status || 400,
-          providerDebug(model, res.status, text),
+          {
+            provider: "nararouter",
+            endpoint: url,
+            model,
+            providerStatus: res.status,
+            statusText: res.statusText,
+            responseHeaders: headersToObject(res.headers),
+            // Untruncated raw body per diagnostics spec.
+            providerResponseRaw: text,
+            providerResponse: parsedBody ?? text,
+            requestBody: redactBodyForLog(body),
+            ...(suggestedModel ? { suggestedModel } : {}),
+            ...(availableModels ? { availableModels } : {}),
+          },
         );
       }
+
       if (res.status === 400) {
         throw new AIError("invalid_input", detail || "The AI rejected this request.", 400, providerDebug(model, res.status, text));
       }
