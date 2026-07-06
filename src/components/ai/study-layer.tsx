@@ -149,8 +149,9 @@ export function StudyLayer({
 
   // ---------------- Selection popup ----------------
 
+  const [popup, setPopup] = useState<{ text: string; x: number; y: number } | null>(null);
+
   useEffect(() => {
-    // Register text-selection listener on the note container.
     const container = document.getElementById("note-main");
     if (!container) return;
     const onUp = () => {
@@ -159,35 +160,34 @@ export function StudyLayer({
       if (!text || text.length < 4 || text.length > 1_500) {
         setPopup(null); return;
       }
-      // Only act if selection is inside the note.
       const anchor = sel!.anchorNode as Node | null;
       if (!anchor || !container.contains(anchor)) { setPopup(null); return; }
       const rect = sel!.getRangeAt(0).getBoundingClientRect();
+      // Fixed positioning is viewport-relative — do NOT add scrollX/Y.
       setPopup({
         text,
-        x: rect.left + rect.width / 2 + window.scrollX,
-        y: rect.top + window.scrollY,
+        x: rect.left + rect.width / 2,
+        y: rect.top,
       });
     };
     const onDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (target.closest("[data-selection-popup]")) return;
-      // Selection will re-fire on mouseup; hide until then.
       setPopup(null);
+    };
+    const onSelChange = () => {
+      const s = window.getSelection();
+      if (!s || s.isCollapsed) setPopup(null);
     };
     document.addEventListener("mouseup", onUp);
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("selectionchange", () => {
-      const s = window.getSelection();
-      if (!s || s.isCollapsed) setPopup(null);
-    });
+    document.addEventListener("selectionchange", onSelChange);
     return () => {
       document.removeEventListener("mouseup", onUp);
       document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("selectionchange", onSelChange);
     };
   }, []);
-
-  const [popup, setPopup] = useState<{ text: string; x: number; y: number } | null>(null);
 
   const runSelectionAction = useCallback((kind: SelectionAction) => {
     if (!popup) return;
