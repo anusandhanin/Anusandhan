@@ -24,6 +24,50 @@ export interface TopicStat {
   marksLost: number;
 }
 
+export interface PaceReport {
+  totalTimeUsedSec: number;
+  totalTimeAllottedSec: number;
+  usedPct: number;
+  avgSecPerAnswered: number;
+  idealSecPerQ: number;
+  pace: "ahead" | "on-track" | "behind";
+  paceDeltaPct: number;   // negative = faster than ideal, positive = slower
+  questionsAnswered: number;
+  questionsSkipped: number;
+  finishedEarlyMin: number;
+}
+
+export interface TimeManagementReport {
+  timeOnCorrectSec: number;
+  timeOnWrongSec: number;
+  timeOnSkippedSec: number;
+  rushedCount: number;       // answered in <50% of estimated time AND wrong
+  overthoughtCount: number;  // >150% of estimated time (correct or wrong)
+  quickWins: number;         // <=estimated time AND correct
+  slowestQuestions: { index: number; topic: string; sec: number; correct: boolean }[];
+  insights: string[];
+}
+
+export interface ConfidenceCalibration {
+  buckets: {
+    level: "high" | "med" | "low" | "unmarked";
+    label: string;
+    count: number;
+    correct: number;
+    accuracy: number;
+  }[];
+  overconfidenceGap: number; // % marked "high" that were wrong
+  underconfidenceGap: number; // % marked "low" that were correct
+  calibrationScore: number;   // 0-100 — higher = better self-awareness
+  note: string;
+}
+
+export interface ObserverNote {
+  tone: "praise" | "observe" | "concern";
+  headline: string;
+  detail: string;
+}
+
 export interface RecoveryReport {
   wrong: WrongQuestion[];
   weakTopics: TopicStat[];
@@ -35,7 +79,12 @@ export interface RecoveryReport {
   priority: { topic: string; reason: string; effort: string }[];
   nextTopics: string[];
   suggestions: string[];
+  pace: PaceReport;
+  timeMgmt: TimeManagementReport;
+  confidenceCal: ConfidenceCalibration;
+  observerNotes: ObserverNote[];
 }
+
 
 export interface MentorReport {
   strengths: string[];
@@ -159,6 +208,16 @@ export function recoveryFor(test: MockTest, attempt: MockAttempt): RecoveryRepor
   const confidence = Math.max(10, Math.min(95, (attempt.accuracy || 0)));
   const readiness = Math.round(confidence * 0.7 + Math.min(100, (attempt.score || 0)) * 0.3);
 
+  const pace = paceFor(test, attempt);
+  const timeMgmt = timeManagementFor(test, attempt);
+  const confidenceCal = confidenceCalibrationFor(test, attempt);
+  const observerNotes = silentObserverNotes({
+    accuracy: attempt.accuracy || 0,
+    pace, timeMgmt, confidenceCal,
+    weakTopics: weakTopics.map((t) => t.key),
+    strongTopics: strongTopics.map((t) => t.key),
+  });
+
   return {
     wrong, weakTopics, strongTopics, conceptGaps,
     marksLost, confidence, readiness,
@@ -170,8 +229,176 @@ export function recoveryFor(test: MockTest, attempt: MockAttempt): RecoveryRepor
       "Schedule a 15-minute Raman conversation about the toughest concept.",
       "Take a 10-question targeted mock on your weakest chapter within 48 hours.",
     ],
+    pace, timeMgmt, confidenceCal, observerNotes,
   };
 }
+
+/* ------------------------- Pace / Time / Confidence -------------------------
+ * Deterministic, exam-safe analytics. Derived only from what the student
+ * already submitted — no answer content is exposed, and none of these helpers
+ * run during the exam. Raman uses these post-test to speak like a silent
+ * teacher who was watching from the back of the room.
+ * -------------------------------------------------------------------------- */
+
+const secOnQ = (q: MockQuestion, a: MockAttempt["answers"][string] | undefined) =>
+  Math.max(0, Math.round((a?.timeSpentMs || 0) / 1000));
+
+function isAnswered(a: MockAttempt["answers"][string] | undefined) {
+  return !!a && (a.selected !== undefined || (!!a.text && a.text.length > 0));
+}
+
+export function paceFor(test: MockTest, attempt: MockAttempt): PaceReport {
+  const totalAllotted = test.durationMinutes * 60;
+  const used = attempt.durationUsedSec || 0;
+  let answered = 0, skipped = 0, spentOnAnswered = 0;
+  for (const q of test.questions) {
+    const a = attempt.answers[q.id];
+    if (isAnswered(a)) { answered++; spentOnAnswered += secOnQ(q, a); }
+    else skipped++;
+  }
+  const ideal = Math.max(1, Math.round(totalAllotted / Math.max(1, test.questions.length)));
+  const avg = answered ? Math.round(spentOnAnswered / answered) : 0;
+  const deltaPct = avg ? Math.round(((avg - ideal) / ideal) * 100) : 0;
+  const pace: PaceReport["pace"] =
+    deltaPct <= -15 ? "ahead" : deltaPct >= 15 ? "behind" : "on-track";
+  return {
+    totalTimeUsedSec: used,
+    totalTimeAllottedSec: totalAllotted,
+    usedPct: Math.min(100, Math.round((used / Math.max(1, totalAllotted)) * 100)),
+    avgSecPerAnswered: avg,
+    idealSecPerQ: ideal,
+    pace, paceDeltaPct: deltaPct,
+    questionsAnswered: answered,
+    questionsSkipped: skipped,
+    finishedEarlyMin: Math.max(0, Math.round((totalAllotted - used) / 60)),
+  };
+}
+
+export function timeManagementFor(test: MockTest, attempt: MockAttempt): TimeManagementReport {
+  let timeCorrect = 0, timeWrong = 0, timeSkipped = 0;
+  let rushed = 0, overthought = 0, quickWins = 0;
+  const perQ: { index: number; topic: string; sec: number; correct: boolean }[] = [];
+  test.questions.forEach((q, i) => {
+    const a = attempt.answers[q.id];
+    const sec = secOnQ(q, a);
+    const est = q.estimatedSeconds || 60;
+    const answered = isAnswered(a);
+    const correct = answered && isCorrect(q, a);
+    if (!answered) timeSkipped += sec;
+    else if (correct) timeCorrect += sec;
+    else timeWrong += sec;
+    if (answered && sec > 0 && sec < est * 0.5 && !correct) rushed++;
+    if (sec > est * 1.5) overthought++;
+    if (answered && correct && sec > 0 && sec <= est) quickWins++;
+    perQ.push({ index: i + 1, topic: q.topic || q.subject || "General", sec, correct });
+  });
+  const slowest = [...perQ].sort((a, b) => b.sec - a.sec).slice(0, 5).filter((x) => x.sec > 0);
+  const insights: string[] = [];
+  if (timeWrong > timeCorrect && timeWrong > 60) {
+    insights.push(`You spent ${Math.round(timeWrong / 60)} min on questions you got wrong — more than on correct ones. Consider a firmer skip-and-return rule.`);
+  }
+  if (rushed >= 2) insights.push(`${rushed} answers were rushed (<50% of expected time) and wrong — slow down on unfamiliar prompts.`);
+  if (overthought >= 3) insights.push(`${overthought} questions took over 150% of expected time — mark and move; return with fresh eyes.`);
+  if (quickWins >= Math.max(3, Math.round(test.questions.length * 0.3))) {
+    insights.push(`${quickWins} quick wins — your recall on familiar territory is strong.`);
+  }
+  if (!insights.length) insights.push("Time distribution looks balanced across questions.");
+  return {
+    timeOnCorrectSec: timeCorrect,
+    timeOnWrongSec: timeWrong,
+    timeOnSkippedSec: timeSkipped,
+    rushedCount: rushed,
+    overthoughtCount: overthought,
+    quickWins,
+    slowestQuestions: slowest,
+    insights,
+  };
+}
+
+export function confidenceCalibrationFor(test: MockTest, attempt: MockAttempt): ConfidenceCalibration {
+  const rows: Record<"high" | "med" | "low" | "unmarked", { count: number; correct: number }> = {
+    high: { count: 0, correct: 0 },
+    med: { count: 0, correct: 0 },
+    low: { count: 0, correct: 0 },
+    unmarked: { count: 0, correct: 0 },
+  };
+  for (const q of test.questions) {
+    const a = attempt.answers[q.id];
+    if (!isAnswered(a)) continue;
+    const level = (a?.confidence as "high" | "med" | "low" | undefined) || "unmarked";
+    rows[level].count++;
+    if (isCorrect(q, a)) rows[level].correct++;
+  }
+  const buckets = (["high", "med", "low", "unmarked"] as const).map((level) => {
+    const r = rows[level];
+    return {
+      level,
+      label: level === "high" ? "Confident" : level === "med" ? "Unsure" : level === "low" ? "Guessed" : "Not marked",
+      count: r.count,
+      correct: r.correct,
+      accuracy: r.count ? Math.round((r.correct / r.count) * 100) : 0,
+    };
+  });
+  const highBucket = buckets.find((b) => b.level === "high")!;
+  const lowBucket = buckets.find((b) => b.level === "low")!;
+  const medBucket = buckets.find((b) => b.level === "med")!;
+  const overconfidenceGap = highBucket.count ? Math.round(((highBucket.count - highBucket.correct) / highBucket.count) * 100) : 0;
+  const underconfidenceGap = lowBucket.count ? Math.round((lowBucket.correct / lowBucket.count) * 100) : 0;
+  const dist =
+    (highBucket.count ? Math.abs(highBucket.accuracy - 100) : 0) +
+    (lowBucket.count ? Math.abs(lowBucket.accuracy - 0) : 0);
+  const calibrationScore = Math.max(0, Math.round(100 - dist / 2));
+  let note = "Not enough confidence tags to calibrate — mark confidence on each question next time.";
+  const anyTagged = highBucket.count + lowBucket.count + medBucket.count > 0;
+  if (anyTagged) {
+    if (overconfidenceGap >= 30) note = `Overconfidence signal: ${overconfidenceGap}% of "Confident" answers were wrong — pause to sanity-check assumptions.`;
+    else if (underconfidenceGap >= 60) note = `${underconfidenceGap}% of your "Guessed" answers were actually right — trust your reasoning more.`;
+    else note = "Your confidence tracks your accuracy well — good self-awareness.";
+  }
+  return { buckets, overconfidenceGap, underconfidenceGap, calibrationScore, note };
+}
+
+export function silentObserverNotes(ctx: {
+  accuracy: number;
+  pace: PaceReport;
+  timeMgmt: TimeManagementReport;
+  confidenceCal: ConfidenceCalibration;
+  weakTopics: string[];
+  strongTopics: string[];
+}): ObserverNote[] {
+  const notes: ObserverNote[] = [];
+  const { accuracy, pace, timeMgmt, confidenceCal, weakTopics, strongTopics } = ctx;
+
+  if (accuracy >= 80) notes.push({ tone: "praise", headline: "Sharp focus today", detail: `You landed ${accuracy}% accuracy — the fundamentals held up under time pressure.` });
+  else if (accuracy < 45) notes.push({ tone: "concern", headline: "Foundations need a revisit", detail: `Accuracy came in at ${accuracy}%. Rebuild from the core concepts before the next attempt.` });
+  else notes.push({ tone: "observe", headline: "Middle ground", detail: `You held ${accuracy}% accuracy. Turning two or three near-misses into wins will move the needle fast.` });
+
+  if (pace.pace === "behind") notes.push({ tone: "observe", headline: "Pace slipped behind schedule", detail: `Average ${pace.avgSecPerAnswered}s per question versus ~${pace.idealSecPerQ}s ideal. Practise timed sets on your weakest topic to speed up.` });
+  else if (pace.pace === "ahead" && accuracy < 70) notes.push({ tone: "concern", headline: "Answering fast, missing detail", detail: `You averaged ${pace.avgSecPerAnswered}s per question — quicker than needed. Slow down on prompts you don't fully parse.` });
+  else if (pace.pace === "on-track") notes.push({ tone: "praise", headline: "Rhythm was steady", detail: `You held a clean ${pace.avgSecPerAnswered}s per question — the exam clock was on your side.` });
+
+  if (pace.finishedEarlyMin >= 3 && pace.questionsSkipped > 0) {
+    notes.push({ tone: "observe", headline: `${pace.finishedEarlyMin} min left, ${pace.questionsSkipped} skipped`, detail: "Use the buffer — no marks are awarded for finishing early with blanks." });
+  }
+
+  if (timeMgmt.timeOnWrongSec > timeMgmt.timeOnCorrectSec && timeMgmt.timeOnWrongSec > 60) {
+    notes.push({ tone: "concern", headline: "Time bled into wrong answers", detail: `${Math.round(timeMgmt.timeOnWrongSec / 60)} min went into questions that ended up wrong — a firmer skip rule will protect your score.` });
+  }
+  if (timeMgmt.rushedCount >= 2) notes.push({ tone: "observe", headline: `${timeMgmt.rushedCount} rushed misses`, detail: "You answered these in under half the expected time and got them wrong. Read once more before locking in." });
+  if (timeMgmt.overthoughtCount >= 3) notes.push({ tone: "observe", headline: `${timeMgmt.overthoughtCount} deep-thinks`, detail: "Long stares on a few items — next time, mark and return rather than staying stuck." });
+
+  if (confidenceCal.overconfidenceGap >= 30) {
+    notes.push({ tone: "concern", headline: "Overconfident on tricky items", detail: confidenceCal.note });
+  } else if (confidenceCal.underconfidenceGap >= 60) {
+    notes.push({ tone: "praise", headline: "You're underrating yourself", detail: confidenceCal.note });
+  }
+
+  if (strongTopics.length) notes.push({ tone: "praise", headline: `Strong on ${strongTopics.slice(0, 2).join(", ")}`, detail: "Keep this territory warm — one flashcard sweep a week is enough." });
+  if (weakTopics.length) notes.push({ tone: "observe", headline: `Weakest chunk: ${weakTopics[0]}`, detail: "Start the next revision block here. Small, focused, then re-test." });
+
+  return notes.slice(0, 7);
+}
+
 
 export function mentorFor(tests: MockTest[], submitted: MockAttempt[]): MentorReport {
   if (!submitted.length) {

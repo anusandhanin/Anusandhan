@@ -150,6 +150,40 @@ function RecoveryPanel({ report, onRetryTest }: { report: RecoveryReport; onRetr
         </div>
       </div>
 
+      {/* Silent Observer — Raman as a teacher who watched from the back row */}
+      <ObserverCard notes={report.observerNotes} />
+
+      {/* Pace + Time management + Confidence calibration */}
+      <div className="grid lg:grid-cols-3 gap-4">
+        <PaceCard pace={report.pace} />
+        <TimeMgmtCard tm={report.timeMgmt} />
+        <ConfidenceCard cal={report.confidenceCal} />
+      </div>
+
+      {report.timeMgmt.slowestQuestions.length > 0 && (
+        <div className="p-5 rounded-3xl bg-card border border-border">
+          <h3 className="font-heading font-bold mb-3 flex items-center gap-2">
+            <Clock className="size-4 text-indigo-600" /> Where your time went
+          </h3>
+          <ul className="space-y-1.5 text-sm">
+            {report.timeMgmt.slowestQuestions.map((s) => (
+              <li key={s.index} className="flex items-center justify-between gap-3 py-1.5 border-b border-border last:border-none">
+                <span className="min-w-0 truncate">
+                  <span className="text-muted-foreground tabular-nums mr-2">Q{s.index}</span>
+                  <span className="font-medium">{s.topic}</span>
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${s.correct ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                    {s.correct ? "Correct" : "Wrong"}
+                  </span>
+                  <span className="tabular-nums text-muted-foreground text-xs">{Math.round(s.sec)}s</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* wrong question intelligence */}
       <div className="p-5 rounded-3xl bg-card border border-border">
         <h3 className="font-heading font-bold mb-3 flex items-center gap-2">
@@ -166,6 +200,136 @@ function RecoveryPanel({ report, onRetryTest }: { report: RecoveryReport; onRetr
     </div>
   );
 }
+
+/* -------- Silent observer + intelligence cards (post-test only) -------- */
+
+function ObserverCard({ notes }: { notes: RecoveryReport["observerNotes"] }) {
+  if (!notes.length) return null;
+  const tone = (t: "praise" | "observe" | "concern") =>
+    t === "praise" ? "bg-emerald-500" : t === "concern" ? "bg-rose-500" : "bg-indigo-500";
+  return (
+    <div className="p-5 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-slate-100 border border-slate-800">
+      <div className="flex items-center gap-3 mb-3">
+        <div className="size-10 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center">
+          <Brain className="size-5" />
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-indigo-300 font-semibold">Raman · Silent Observer</div>
+          <h3 className="font-heading font-bold text-lg">What I noticed while you were writing</h3>
+        </div>
+      </div>
+      <ul className="grid sm:grid-cols-2 gap-3">
+        {notes.map((n, i) => (
+          <li key={i} className="flex gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+            <span className={`mt-1 size-2 rounded-full shrink-0 ${tone(n.tone)}`} />
+            <div className="min-w-0">
+              <div className="font-semibold text-sm">{n.headline}</div>
+              <div className="text-xs text-slate-300 mt-0.5">{n.detail}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[10px] text-slate-400 mt-3 italic">Raman never speaks during the exam. These notes come from what your attempt showed after you submitted.</p>
+    </div>
+  );
+}
+
+function PaceCard({ pace }: { pace: RecoveryReport["pace"] }) {
+  const tone =
+    pace.pace === "ahead" ? "text-emerald-600 bg-emerald-500" :
+    pace.pace === "behind" ? "text-rose-600 bg-rose-500" :
+    "text-indigo-600 bg-indigo-500";
+  const [text, bar] = tone.split(" ");
+  return (
+    <div className="p-5 rounded-3xl bg-card border border-border">
+      <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Activity className={`size-4 ${text}`} /> Pace Analysis</h3>
+      <div className="text-3xl font-bold tabular-nums">{pace.avgSecPerAnswered}s <span className="text-sm font-normal text-muted-foreground">/ Q</span></div>
+      <div className="text-xs text-muted-foreground">Ideal ~{pace.idealSecPerQ}s · {pace.paceDeltaPct > 0 ? `+${pace.paceDeltaPct}` : pace.paceDeltaPct}% vs ideal</div>
+      <div className="mt-3 h-2 rounded-full bg-muted overflow-hidden">
+        <div className={`h-full ${bar}`} style={{ width: `${Math.min(100, pace.usedPct)}%` }} />
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+        <span className="px-2 py-0.5 rounded-full bg-muted">{pace.questionsAnswered} answered</span>
+        <span className="px-2 py-0.5 rounded-full bg-muted">{pace.questionsSkipped} skipped</span>
+        <span className="px-2 py-0.5 rounded-full bg-muted">{pace.finishedEarlyMin} min buffer</span>
+      </div>
+      <div className={`mt-3 text-xs font-semibold capitalize ${text}`}>Pace: {pace.pace.replace("-", " ")}</div>
+    </div>
+  );
+}
+
+function TimeMgmtCard({ tm }: { tm: RecoveryReport["timeMgmt"] }) {
+  const total = Math.max(1, tm.timeOnCorrectSec + tm.timeOnWrongSec + tm.timeOnSkippedSec);
+  const seg = (n: number) => `${Math.round((n / total) * 100)}%`;
+  return (
+    <div className="p-5 rounded-3xl bg-card border border-border">
+      <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Clock className="size-4 text-indigo-600" /> Time Management</h3>
+      <div className="flex h-2 rounded-full overflow-hidden bg-muted">
+        <div className="bg-emerald-500" style={{ width: seg(tm.timeOnCorrectSec) }} />
+        <div className="bg-rose-500" style={{ width: seg(tm.timeOnWrongSec) }} />
+        <div className="bg-slate-400" style={{ width: seg(tm.timeOnSkippedSec) }} />
+      </div>
+      <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground mt-1.5">
+        <span>Correct {Math.round(tm.timeOnCorrectSec / 60)}m</span>
+        <span>Wrong {Math.round(tm.timeOnWrongSec / 60)}m</span>
+        <span>Skipped {Math.round(tm.timeOnSkippedSec / 60)}m</span>
+      </div>
+      <div className="grid grid-cols-3 gap-2 mt-3 text-center">
+        <StatMini label="Quick wins" value={tm.quickWins} tone="emerald" />
+        <StatMini label="Rushed" value={tm.rushedCount} tone="amber" />
+        <StatMini label="Overthought" value={tm.overthoughtCount} tone="rose" />
+      </div>
+      <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+        {tm.insights.slice(0, 2).map((i, k) => (
+          <li key={k} className="flex items-start gap-1.5"><ChevronRight className="size-3 mt-0.5 text-indigo-600 shrink-0" />{i}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function StatMini({ label, value, tone }: { label: string; value: number; tone: "emerald" | "amber" | "rose" }) {
+  const c = tone === "emerald" ? "text-emerald-600" : tone === "amber" ? "text-amber-600" : "text-rose-600";
+  return (
+    <div className="p-2 rounded-lg bg-muted/50">
+      <div className={`text-lg font-bold tabular-nums ${c}`}>{value}</div>
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+function ConfidenceCard({ cal }: { cal: RecoveryReport["confidenceCal"] }) {
+  return (
+    <div className="p-5 rounded-3xl bg-card border border-border">
+      <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Target className="size-4 text-violet-600" /> Confidence Calibration</h3>
+      <div className="flex items-baseline gap-2">
+        <div className="text-3xl font-bold tabular-nums">{cal.calibrationScore}</div>
+        <div className="text-xs text-muted-foreground">/ 100 self-awareness</div>
+      </div>
+      <div className="mt-3 space-y-2">
+        {cal.buckets.filter((b) => b.count > 0).map((b) => {
+          const bar =
+            b.level === "high" ? "bg-emerald-500" :
+            b.level === "med" ? "bg-amber-500" :
+            b.level === "low" ? "bg-rose-500" : "bg-slate-400";
+          return (
+            <div key={b.level}>
+              <div className="flex justify-between text-xs">
+                <span className="font-medium">{b.label}</span>
+                <span className="text-muted-foreground tabular-nums">{b.correct}/{b.count} · {b.accuracy}%</span>
+              </div>
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden mt-0.5">
+                <div className={`h-full ${bar}`} style={{ width: `${b.accuracy}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground mt-3">{cal.note}</p>
+    </div>
+  );
+}
+
 
 function WrongCard({ idx, w }: { idx: number; w: WrongQuestion }) {
   const [open, setOpen] = useState(false);

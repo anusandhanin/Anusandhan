@@ -1010,6 +1010,7 @@ function Runner({
   const [submitStage, setSubmitStage] = useState<null | 0 | 1 | 2>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const lastSaveRef = useRef(Date.now());
+  const visitStartRef = useRef(Date.now());
 
   const totalSec = test.durationMinutes * 60;
   const remaining = Math.max(0, totalSec - elapsed);
@@ -1018,6 +1019,24 @@ function Runner({
     const i = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(i);
   }, []);
+
+  // Per-question time tracking — accumulate ms into answers[qid].timeSpentMs
+  // whenever the active question changes or the runner unmounts. Silent —
+  // never shown to the student during the exam; used only for post-test analytics.
+  useEffect(() => {
+    visitStartRef.current = Date.now();
+    const currentId = test.questions[idx]?.id;
+    return () => {
+      if (!currentId) return;
+      const delta = Date.now() - visitStartRef.current;
+      if (delta < 200) return;
+      setAnswers((cur) => {
+        const prev = cur[currentId] || {};
+        return { ...cur, [currentId]: { ...prev, timeSpentMs: (prev.timeSpentMs || 0) + delta } };
+      });
+    };
+  }, [idx, test.questions]);
+
 
   useEffect(() => {
     const now = Date.now();
@@ -1039,11 +1058,20 @@ function Runner({
   };
 
   const doSubmit = () => {
+    // Flush current question's live time before scoring so post-test analytics
+    // reflect the full time spent on the last question.
+    const currentId = test.questions[idx]?.id;
+    const delta = Date.now() - visitStartRef.current;
+    const finalAnswers = currentId && delta >= 200
+      ? { ...answers, [currentId]: { ...(answers[currentId] || {}), timeSpentMs: ((answers[currentId]?.timeSpentMs) || 0) + delta } }
+      : answers;
+    setAnswers(finalAnswers);
     setSubmitStage(0);
     setTimeout(() => setSubmitStage(1), 500);
     setTimeout(() => setSubmitStage(2), 1150);
-    setTimeout(() => onSubmit({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed }), 1650);
+    setTimeout(() => onSubmit({ ...attempt, answers: finalAnswers, currentIndex: idx, durationUsedSec: elapsed }), 1650);
   };
+
 
   const submit = () => {
     if (!confirm("Submit this mock test?")) return;
