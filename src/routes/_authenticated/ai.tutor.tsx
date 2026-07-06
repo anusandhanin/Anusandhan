@@ -662,6 +662,7 @@ function AITutor() {
           content: reply,
         });
         if (error) throw error;
+        updateLearningMemory(user?.id, content, reply);
       }
       await supabase
         .from("ai_tutor_sessions")
