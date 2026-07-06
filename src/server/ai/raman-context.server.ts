@@ -175,9 +175,67 @@ export async function buildRamanContext(
     }
   } catch { /* ignore */ }
 
+  // ---- Recent Quiz Attempts (accuracy per topic, last 14 days) ------------
+  try {
+    const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+    const { data: attempts } = await supabase
+      .from("ai_quiz_attempts")
+      .select("accuracy, completed_at, quiz_id, ai_generated_quizzes:quiz_id(title, settings)")
+      .eq("user_id", userId)
+      .eq("status", "completed")
+      .gte("completed_at", since)
+      .order("completed_at", { ascending: false })
+      .limit(6);
+    const rows = (attempts ?? []).map((a: unknown) => {
+      const row = a as { accuracy: unknown; ai_generated_quizzes: { title?: unknown; settings?: unknown } | null };
+      const q = row.ai_generated_quizzes ?? {};
+      const label = str((asObj(q.settings)).topic) || str(q.title) || "Quiz";
+      const pct = fmtPct(row.accuracy);
+      return pct ? `• ${label}: ${pct}` : null;
+    }).filter(Boolean) as string[];
+    if (rows.length) blocks.push(section("Recent Quiz Attempts", rows.slice(0, 5)));
+  } catch { /* ignore */ }
+
+  // ---- Weakest Concepts (user_concept_mastery) ----------------------------
+  try {
+    const { data: rows } = await supabase
+      .from("user_concept_mastery")
+      .select("mastery, concepts!inner(title, subject)")
+      .eq("user_id", userId)
+      .order("mastery", { ascending: true })
+      .limit(5);
+    const lines = (rows ?? []).map((r: unknown) => {
+      const row = r as { mastery: unknown; concepts: { title?: unknown; subject?: unknown } | null };
+      const c = row.concepts ?? {};
+      const label = str(c.title); if (!label) return null;
+      const pct = fmtPct(row.mastery) ?? "—";
+      const subj = str(c.subject);
+      return `• ${label}${subj ? ` (${subj})` : ""}: ${pct}`;
+    }).filter(Boolean) as string[];
+    if (lines.length) blocks.push(section("Weakest Concepts", lines));
+  } catch { /* ignore */ }
+
+  // ---- Personal Learning Assets (recent titles across surfaces) -----------
+  try {
+    const [notesR, decksR, quizzesR] = await Promise.all([
+      supabase.from("ai_notes").select("title, format, updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(4),
+      supabase.from("ai_flashcard_decks").select("title, updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(3),
+      supabase.from("ai_generated_quizzes").select("title, updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(3),
+    ]);
+    const notes = (notesR.data ?? []).filter((n: { format: string | null }) => n.format !== "mindmap");
+    const maps = (notesR.data ?? []).filter((n: { format: string | null }) => n.format === "mindmap");
+    const pick = (arr: { title: unknown }[]) => arr.map((x) => str(x.title)).filter(Boolean).slice(0, 3).join("; ");
+    const parts: string[] = [];
+    if (notes.length) parts.push(`Notes: ${pick(notes)}`);
+    if ((decksR.data ?? []).length) parts.push(`Flashcard decks: ${pick(decksR.data ?? [])}`);
+    if ((quizzesR.data ?? []).length) parts.push(`Quizzes: ${pick(quizzesR.data ?? [])}`);
+    if (maps.length) parts.push(`Mind maps: ${pick(maps)}`);
+    if (parts.length) blocks.push(section("Personal Learning Assets", parts));
+  } catch { /* ignore */ }
+
   if (!blocks.length) return "";
   let out = blocks.filter(Boolean).join("\n\n");
   if (out.length > MAX_CHARS) out = out.slice(0, MAX_CHARS - 3) + "...";
 
-  return `LEARNER CONTEXT (verified data — use silently to adapt teaching; do not read aloud, do not mention this label, never fabricate anything beyond what is listed):\n${out}`;
+  return `LEARNER CONTEXT (verified data — use silently to adapt teaching; do not read aloud, do not mention this label, never fabricate anything beyond what is listed. When the learner's topic matches a Recent Quiz Attempt, a Weakest Concept, or an existing Note/Deck/Mind Map, acknowledge it naturally in the first sentence — e.g. "I noticed your Mughal Architecture quiz was 42% — let's connect this to those mistakes." End substantive teaching turns with ONE concrete next step drawn ONLY from this context, e.g. "Next: retry that quiz" or "Next: review your Photosynthesis flashcards". Never invent scores, mastery, streaks, or assets that are not listed here.):\n${out}`;
 }
