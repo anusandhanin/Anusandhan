@@ -2,14 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Brain, Sparkles, ThumbsUp, ThumbsDown, RotateCw, Zap } from "lucide-react";
+import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { syncAfter } from "@/lib/sync-events";
 
 export const Route = createFileRoute("/_authenticated/ai/smart-flashcards")({
   head: () => ({ meta: [{ title: "Smart Flashcards — Anusandhan" }] }),
   component: SmartCards,
 });
+
+type ReviewStats = { reviewed: number; due: number; mastered: number };
 
 function SmartCards() {
   const { user } = useAuth();
@@ -31,10 +35,9 @@ function SmartCards() {
   const rate = useMutation({
     mutationFn: async (rating: number) => {
       if (!card || !user) return;
-      // SM-2 lite
       const base = 1;
       const interval = rating >= 3 ? base * (rating - 1) * 2 : 1;
-      await supabase.from("smart_flashcard_reviews").upsert(
+      const { error } = await supabase.from("smart_flashcard_reviews").upsert(
         {
           user_id: user.id,
           flashcard_id: card.id,
@@ -46,11 +49,36 @@ function SmartCards() {
         },
         { onConflict: "user_id,flashcard_id" }
       );
+      if (error) throw error;
     },
-    onSuccess: () => {
+    onMutate: async (rating: number) => {
+      const prevIdx = idx;
+      const prevFlipped = flipped;
       setFlipped(false);
       setIdx((i) => (i + 1) % Math.max(cards.length, 1));
-      qc.invalidateQueries({ queryKey: ["smart-cards-stats"] });
+
+      const key = ["smart-cards-stats", user?.id];
+      await qc.cancelQueries({ queryKey: key });
+      const prevStats = qc.getQueryData<ReviewStats>(key);
+      if (prevStats) {
+        qc.setQueryData<ReviewStats>(key, {
+          reviewed: prevStats.reviewed + 1,
+          due: Math.max(0, prevStats.due - 1),
+          mastered: prevStats.mastered + (rating >= 3 ? 1 : 0),
+        });
+      }
+      return { prevIdx, prevFlipped, prevStats };
+    },
+    onError: (_err, _rating, ctx) => {
+      if (!ctx) return;
+      setIdx(ctx.prevIdx);
+      setFlipped(ctx.prevFlipped);
+      if (ctx.prevStats) qc.setQueryData(["smart-cards-stats", user?.id], ctx.prevStats);
+      toast.error("Couldn't save your review. Please try again.");
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ["smart-cards-stats", user?.id] });
+      syncAfter(qc, "flashcards-reviewed");
     },
   });
 
