@@ -13,11 +13,26 @@ import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
 
-const AI_DEBUG = process.env.NODE_ENV !== "production";
+const AI_DEBUG_FULL = process.env.NODE_ENV !== "production";
 
 function providerMeta(provider: ReturnType<typeof getAIProvider>) {
   const [providerName, ...modelParts] = provider.name.split(":");
   return { provider: providerName || provider.name, model: modelParts.join(":") || provider.name };
+}
+
+// Safe provider diagnostics that are OK to return in production.
+// Excludes raw response bodies, headers, request payloads, and stacks.
+function safeDebug(debug: Record<string, unknown> | undefined) {
+  if (!debug) return undefined;
+  const out: Record<string, unknown> = {};
+  for (const k of ["provider", "model", "endpoint", "providerStatus", "statusText", "suggestedModel"]) {
+    if (debug[k] !== undefined) out[k] = debug[k];
+  }
+  // Extract a short upstream message if present, without leaking full body.
+  const pr = debug.providerResponse as { error?: { message?: string; type?: string } } | undefined;
+  if (pr?.error?.message) out.providerMessage = String(pr.error.message).slice(0, 240);
+  if (pr?.error?.type) out.providerErrorType = String(pr.error.type);
+  return out;
 }
 
 const AttachmentSchema = z.object({
