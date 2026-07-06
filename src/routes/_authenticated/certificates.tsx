@@ -5,7 +5,7 @@ import {
   Trophy, Download, Sparkles, Search, Printer, Share2, Eye, QrCode, X,
   Award, Flame, Target, BookOpenCheck, Filter,
 } from "lucide-react";
-import jsPDF from "jspdf";
+import { buildCertificatePDF } from "@/lib/pdf";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
