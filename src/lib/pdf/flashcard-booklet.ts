@@ -30,9 +30,8 @@ const HEADER_H = 12;
 const FOOTER_H = 12;
 const BODY_TOP = MARGIN_TOP + HEADER_H;
 const BODY_BOTTOM = PAGE_H - MARGIN_BOTTOM - FOOTER_H;
-// Extra reserve on the last page so the QR + return-to-deck caption in the
-// footer strip never collides with content.
-const LAST_PAGE_QR_RESERVE = 6;
+// (QR lives inside the footer strip now, so no extra last-page reserve
+// is required — the footer height already accommodates it.)
 
 // Two-column split for the Q|A booklet
 const GUTTER = 4;
