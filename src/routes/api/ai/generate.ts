@@ -87,6 +87,7 @@ const BodySchema = z.discriminatedUnion("kind", [
     kind: z.enum([
       "mentor", "recovery", "weakness", "recommend",
       "revisionPack", "explain", "mockAnalysis", "search",
+      "missionCoach",
     ]),
     context: z.string().min(1).max(20_000),
   }),
