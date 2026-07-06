@@ -21,6 +21,10 @@ import {
 } from "@/lib/mock-tests";
 import { RecoveryView } from "@/components/mock-tests/intelligence-view";
 import { recoveryFor } from "@/lib/mock-intelligence";
+import {
+  PreflightScreen, ResumeCard, AchievementBar, RamanMemory,
+  TeacherJournal, ExamReplay,
+} from "@/components/mock-tests/teacher-views";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
