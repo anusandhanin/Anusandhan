@@ -120,6 +120,7 @@ type SortKey = "recent" | "opened" | "created" | "title";
 function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const readingPrefs = useReadingPrefs(user?.id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
