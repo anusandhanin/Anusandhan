@@ -964,6 +964,34 @@ function AINotesPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={regenConfirmOpen} onOpenChange={setRegenConfirmOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Replace this note?</DialogTitle>
+            <DialogDescription>
+              Regenerating will overwrite the current content with a fresh AI version.
+              The existing note cannot be automatically restored.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setRegenConfirmOpen(false)}
+              className="h-10 px-4 rounded-full border border-border text-sm font-semibold hover:bg-muted"
+            >
+              Keep Current
+            </button>
+            <button
+              type="button"
+              onClick={regenerate}
+              className="h-10 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="size-4" /> Generate New Version
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
