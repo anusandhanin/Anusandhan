@@ -42,6 +42,7 @@ import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
+import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -232,6 +233,12 @@ const AuthenticatedAchievementsRoute =
     path: '/achievements',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStudyHubIndexRoute =
+  AuthenticatedStudyHubIndexRouteImport.update({
+    id: '/study-hub/',
+    path: '/study-hub/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
   id: '/api/ai/health',
   path: '/api/ai/health',
@@ -390,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/study-hub': typeof AuthenticatedStudyHubIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -498,6 +507,7 @@ export interface FileRoutesById {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -553,6 +563,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/study-hub/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -606,6 +617,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/study-hub'
   id:
     | '__root__'
     | '/'
@@ -660,6 +672,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/_authenticated/study-hub/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -911,6 +924,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/study-hub/': {
+      id: '/_authenticated/study-hub/'
+      path: '/study-hub'
+      fullPath: '/study-hub/'
+      preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/ai/health': {
       id: '/api/ai/health'
       path: '/api/ai/health'
@@ -1096,6 +1116,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
+  AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1136,6 +1157,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
+  AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
