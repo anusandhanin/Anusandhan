@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import jsPDF from "jspdf";
+import { buildStudyPlannerPDF } from "@/lib/pdf";
 import {
   CalendarRange, Plus, Sparkles, Check, Target, BookOpen, Brain, Layers,
   FileText, FileType2, FileImage, Upload, X, ArrowLeft, Loader2, Search,
