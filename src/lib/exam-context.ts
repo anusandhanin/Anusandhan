@@ -11,6 +11,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { setSelectedExam, clearSelectedExam } from "@/lib/exam.functions";
+import { getExamProfile, updateExamPrefs, type ExamProfile } from "@/lib/exam-profile.functions";
+export type { ExamProfile } from "@/lib/exam-profile.functions";
 
 export type ExamCategory = {
   id: string;
