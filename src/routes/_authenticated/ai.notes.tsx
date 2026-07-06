@@ -35,6 +35,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent } from "@/lib/learning-engine";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
@@ -167,6 +168,17 @@ function AINotesPage() {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  // Universal LearningContext handoff (Raman → Notes, or any other module).
+  const handoff = useStudioHandoff({
+    source: "notes",
+    onContext: (ctx) => {
+      setTopic(ctx.topic);
+      if (ctx.difficulty === "easy") setFormat("short");
+      else if (ctx.difficulty === "hard") setFormat("detailed");
+      toast.success(`Preparing notes on "${ctx.topic}"…`);
+    },
+  });
 
 
   const [title, setTitle] = useState("Untitled Notes");
@@ -809,6 +821,7 @@ function AINotesPage() {
 
               {/* 3. Generate Notes — compact entry point */}
               <Section title="Generate notes">
+                {handoff.banner}
                 <GeneratorPanel
                   topic={topic} setTopic={setTopic}
                   format={format} setFormat={setFormat}
