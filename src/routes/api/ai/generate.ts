@@ -91,6 +91,7 @@ const BodySchema = z.discriminatedUnion("kind", [
       "missionCoach",
     ]),
     context: z.string().min(1).max(20_000),
+    examContext: z.string().max(4_000).optional(),
   }),
   z.object({
     kind: z.literal("ramanCard"),
