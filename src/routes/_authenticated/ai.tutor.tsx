@@ -43,6 +43,7 @@ import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
+import { buildLearningMemoryHint, updateLearningMemory } from "@/lib/raman-memory";
 
 function NotebookMarkdownRenderer({ text }: { text: string; className?: string }) {
   return <NotebookMarkdown text={text} className="notebook-prose notebook-prose--chat" />;
@@ -569,7 +570,10 @@ function AITutor() {
     // Prepend adaptive directive to the last user turn so Raman honours level + mode.
     const activeMode = modeOverride === undefined ? mode : modeOverride;
     const lessonTurnCount = history.filter((m) => m.role === "assistant").length;
-    const directive = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount);
+    const latestUserText = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
+    const memoryHint = buildLearningMemoryHint(user?.id, latestUserText);
+    const baseDirective = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount);
+    const directive = memoryHint ? `${baseDirective}\n\n${memoryHint}` : baseDirective;
     const outbound = directive
       ? history.map((m, i) =>
           i === history.length - 1 && m.role === "user"
@@ -658,6 +662,7 @@ function AITutor() {
           content: reply,
         });
         if (error) throw error;
+        updateLearningMemory(user?.id, content, reply);
       }
       await supabase
         .from("ai_tutor_sessions")
@@ -701,6 +706,8 @@ function AITutor() {
           content: reply,
         });
         if (error) throw error;
+        const priorUser = [...messages.slice(0, messages.findIndex((m) => m.id === msg.id))].reverse().find((m) => m.role === "user")?.content ?? "";
+        updateLearningMemory(user?.id, priorUser, reply);
       }
       return activeId;
     },
