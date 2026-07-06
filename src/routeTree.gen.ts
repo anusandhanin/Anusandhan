@@ -68,6 +68,7 @@ import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authe
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -383,6 +384,12 @@ const AuthenticatedAdminAiHealthRoute =
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedPyqsSessionIdRoute =
+  AuthenticatedPyqsSessionIdRouteImport.update({
+    id: '/session/$id',
+    path: '/session/$id',
+    getParentRoute: () => AuthenticatedPyqsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -415,7 +422,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/pyqs': typeof AuthenticatedPyqsRoute
+  '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
@@ -443,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
+  '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -475,7 +483,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/pyqs': typeof AuthenticatedPyqsRoute
+  '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
@@ -503,6 +511,7 @@ export interface FileRoutesByTo {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
+  '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -537,7 +546,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
-  '/_authenticated/pyqs': typeof AuthenticatedPyqsRoute
+  '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
@@ -565,6 +574,7 @@ export interface FileRoutesById {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
+  '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -627,6 +637,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/study-hub/'
+    | '/pyqs/session/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -687,6 +698,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/study-hub'
+    | '/pyqs/session/$id'
   id:
     | '__root__'
     | '/'
@@ -748,6 +760,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/_authenticated/study-hub/'
+    | '/_authenticated/pyqs/session/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1181,6 +1194,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/pyqs/session/$id': {
+      id: '/_authenticated/pyqs/session/$id'
+      path: '/session/$id'
+      fullPath: '/pyqs/session/$id'
+      preLoaderRoute: typeof AuthenticatedPyqsSessionIdRouteImport
+      parentRoute: typeof AuthenticatedPyqsRoute
+    }
   }
 }
 
@@ -1209,6 +1229,17 @@ const AuthenticatedExamStudioRouteWithChildren =
     AuthenticatedExamStudioRouteChildren,
   )
 
+interface AuthenticatedPyqsRouteChildren {
+  AuthenticatedPyqsSessionIdRoute: typeof AuthenticatedPyqsSessionIdRoute
+}
+
+const AuthenticatedPyqsRouteChildren: AuthenticatedPyqsRouteChildren = {
+  AuthenticatedPyqsSessionIdRoute: AuthenticatedPyqsSessionIdRoute,
+}
+
+const AuthenticatedPyqsRouteWithChildren =
+  AuthenticatedPyqsRoute._addFileChildren(AuthenticatedPyqsRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
@@ -1231,7 +1262,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
-  AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRoute
+  AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedWeeklyReportRoute: typeof AuthenticatedWeeklyReportRoute
@@ -1277,7 +1308,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
-  AuthenticatedPyqsRoute: AuthenticatedPyqsRoute,
+  AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedWeeklyReportRoute: AuthenticatedWeeklyReportRoute,
