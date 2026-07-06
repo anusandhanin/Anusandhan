@@ -99,9 +99,13 @@ export const Route = createFileRoute("/api/ai/chat")({
             : PROMPTS.tutor;
 
           // Phase 15.1 — Raman Context Engine: prepend verified learner context.
+          // Bounded to 2.5s so a slow DB never delays the first token.
           let systemBase = system;
           try {
-            const ctx = await buildRamanContext(supabase, userId);
+            const ctx = await Promise.race([
+              buildRamanContext(supabase, userId),
+              new Promise<string>((resolve) => setTimeout(() => resolve(""), 2500)),
+            ]);
             if (ctx) systemBase = `${system}\n\n${ctx}`;
           } catch { /* best-effort; never block chat on context lookup */ }
 
