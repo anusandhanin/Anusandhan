@@ -265,7 +265,10 @@ function StagePanel({
   // Stage-specific quick actions (explore/learn/archive handled above)
   const actions: { label: string; to: string; search?: Record<string, unknown> }[] = (() => {
     switch (stage) {
-      case "master":   return [{ label: "View analytics", to: "/analytics" }];
+      case "revise":   return [
+        { label: "Review flashcards", to: "/ai/flashcards-studio", search: { topic: label } },
+        { label: "Open mind map", to: "/ai/mind-maps", search: { topic: label } },
+      ];
       case "revise":   return [
         { label: "Review flashcards", to: "/ai/flashcards-studio", search: { topic: label } },
         { label: "Open mind map", to: "/ai/mind-maps", search: { topic: label } },
