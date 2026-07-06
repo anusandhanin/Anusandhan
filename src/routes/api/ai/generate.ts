@@ -302,8 +302,22 @@ async function dispatch(
       return runJson(PROMPTS.quiz, prompt, QuizSchema);
     }
     case "mock": {
-      const prompt = `Exam: ${body.exam}\nDuration: ${body.durationMinutes} min\nQuestions: ${body.totalQuestions}\nTopic emphasis: ${body.topic ?? "all"}`;
-      return runJson(PROMPTS.mock, prompt, QuizSchema);
+      const typesLine = body.types?.length ? body.types.join(", ") : "mcq_single";
+      const chaptersLine = body.chapters?.length ? body.chapters.join(", ") : "all";
+      const prompt =
+        `Exam: ${body.exam}\n` +
+        `Subject: ${body.subject ?? "(unspecified)"}\n` +
+        `Chapters: ${chaptersLine}\n` +
+        `Language: ${body.language ?? "English"}\n` +
+        `Difficulty: ${body.difficulty ?? "mixed"}\n` +
+        `Duration: ${body.durationMinutes} min\n` +
+        `Total questions: ${body.totalQuestions}\n` +
+        `Question types to use (distribute across the paper): ${typesLine}\n` +
+        `Topic emphasis: ${body.topic ?? body.subject ?? "syllabus for the exam"}\n` +
+        `Extra guidance: ${body.prompt ?? "(none)"}\n\n` +
+        `Produce exactly ${body.totalQuestions} unique, exam-quality questions. ` +
+        `Each question object MUST include a "type" field matching one of the requested types.`;
+      return runJson(PROMPTS.mock, prompt, MockSchema);
     }
     case "flashcards": {
       const prompt = `Create ${body.count} flashcards.\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
