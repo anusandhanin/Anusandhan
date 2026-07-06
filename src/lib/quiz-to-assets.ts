@@ -229,29 +229,37 @@ export async function runAutoQuizEnrichment(
 
   markAttemptEnriched(opts.attemptId); // set early so re-mounts don't double-run
 
-  const tasks: Array<{ label: string; run: () => Promise<void> }> = [];
+  const tasks: Array<{ label: string; event: import("./sync-events").SyncEvent; run: () => Promise<void> }> = [];
   if (prefs.flashcards) tasks.push({
     label: "🧠 Flashcards ready",
+    event: "flashcards-created",
     run: async () => { await generateFlashcardsFromQuiz(ctx); },
   });
   if (prefs.revisionPack) tasks.push({
     label: "📘 Revision Pack ready",
+    event: "revision-pack-created",
     run: async () => { await generateRevisionPackFromQuiz(ctx); },
   });
   if (prefs.mindMap) tasks.push({
     label: "🗺️ Mind Map ready",
+    event: "mindmap-created",
     run: async () => { await generateMindMapFromQuiz(ctx); },
   });
   if (prefs.notes) tasks.push({
     label: "📝 Study Notes ready",
+    event: "notes-changed",
     run: async () => { await generateNotesFromQuiz(ctx); },
   });
+
+  const { syncAfter } = await import("./sync-events");
 
   await Promise.allSettled(
     tasks.map(async (t) => {
       try {
         await t.run();
         toast.success(t.label, { duration: 3500 });
+        // Per-task sync so the Study Hub / Timeline update as each asset lands.
+        if (opts.queryClient) syncAfter(opts.queryClient, t.event);
       } catch (e: any) {
         // Silent per-task failure — never block the pipeline. Show friendly hint.
         console.warn("[auto-enrich]", t.label, e?.message || e);
@@ -270,4 +278,9 @@ export async function runAutoQuizEnrichment(
   } catch (e: any) {
     console.warn("[auto-enrich] priority recompute skipped:", e?.message || e);
   }
+
+  // Final broad sync for quiz completion: dashboard, mistake book, mastery,
+  // timeline, raman context, next-best-action. Batched so the many prefixes
+  // above collapse with this into a single refetch wave.
+  if (opts.queryClient) syncAfter(opts.queryClient, "quiz-completed");
 }
