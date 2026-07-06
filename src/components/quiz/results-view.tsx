@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, XCircle, Sparkles, ChevronDown, BookOpen, Layers, Brain, RotateCcw } from "lucide-react";
+import { CheckCircle2, XCircle, Sparkles, ChevronDown, BookOpen, Layers, Brain, RotateCcw, MessageSquare } from "lucide-react";
 import type { QuizPayload, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
 
