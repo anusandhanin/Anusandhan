@@ -186,3 +186,27 @@ function Stat({ icon: Icon, n, label }: { icon: any; n: number; label: string })
     </div>
   );
 }
+
+function StartHero() {
+  return (
+    <Card className="relative overflow-hidden p-8 md:p-10">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent pointer-events-none" />
+      <div className="relative flex flex-col md:flex-row md:items-center gap-6">
+        <div className="grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shrink-0">
+          <Compass className="w-7 h-7" />
+        </div>
+        <div className="flex-1">
+          <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Anusandhan</div>
+          <h2 className="text-2xl md:text-3xl font-semibold mt-1">Start your first chapter</h2>
+          <p className="text-sm text-muted-foreground mt-2 max-w-xl">
+            Upload a PDF, choose a book, name a topic, or pick an exam — Anusandhan will build a
+            complete learning workspace and guide you through seven stages from understanding to mastery.
+          </p>
+        </div>
+        <Link to="/study-hub/new">
+          <Button size="lg"><Sparkles className="w-4 h-4 mr-2" />Start a Chapter</Button>
+        </Link>
+      </div>
+    </Card>
+  );
+}
