@@ -103,6 +103,40 @@ const QuizSchema = {
   required: ["title", "questions"],
 } as const;
 
+const MockSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          type: { type: "string" },
+          stem: { type: "string" },
+          options: { type: "array", items: { type: "string" } },
+          correctIndex: { type: "integer" },
+          correctIndices: { type: "array", items: { type: "integer" } },
+          answer: {},
+          pairs: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { left: { type: "string" }, right: { type: "string" } },
+              required: ["left", "right"],
+            },
+          },
+          explanation: { type: "string" },
+          difficulty: { type: "string" },
+          topic: { type: "string" },
+        },
+        required: ["stem", "explanation"],
+      },
+    },
+  },
+  required: ["title", "questions"],
+} as const;
+
 const FlashSchema = {
   type: "object",
   properties: {
