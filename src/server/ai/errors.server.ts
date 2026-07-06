@@ -11,6 +11,7 @@ export type AIErrorCode =
   | "provider_auth"
   | "blocked"
   | "unauthorized"
+  | "model_unavailable"
   | "unknown";
 
 export class AIError extends Error {

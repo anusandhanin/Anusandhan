@@ -85,6 +85,8 @@ async function callGemini(
   const separator = path.includes("?") ? "&" : "?";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${path}${separator}key=${encodeURIComponent(key)}`;
   const { signal, cancel } = combineSignal(TIMEOUT_MS, external);
+  // Phase: request — always log the exact model string being sent upstream.
+  safeLog("gemini", { phase: "request", model, path, attempt });
   try {
     const res = await fetch(
       url,
@@ -122,6 +124,17 @@ async function callGemini(
         const j = JSON.parse(text) as { error?: { message?: string; status?: string } };
         if (j?.error?.message) detail = j.error.message.slice(0, 240);
       } catch { /* ignore */ }
+      const notAvailable = /not\s+available|not\s+found|unknown\s+model|no\s+such\s+model|invalid\s+model/i.test(
+        `${detail} ${text}`,
+      );
+      if (notAvailable) {
+        throw new AIError(
+          "model_unavailable",
+          `Model "${model}" is not available upstream. ${detail}`.trim(),
+          res.status || 400,
+          providerDebug(model, res.status, text),
+        );
+      }
       if (res.status === 400) {
         throw new AIError("invalid_input", detail || "The AI rejected this request. Try a shorter prompt or different file.", 400, providerDebug(model, res.status, text));
       }

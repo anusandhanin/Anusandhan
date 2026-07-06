@@ -216,8 +216,10 @@ export const Route = createFileRoute("/api/ai/generate")({
           const body = parsed.data;
 
           const provider = getAIProvider();
+          const meta = providerMeta(provider);
+          safeLog("generate", { phase: "dispatch", kind: body.kind, provider: meta.provider, model: meta.model });
           const result = await dispatch(body, supabase, provider);
-          return Response.json(AI_DEBUG ? { ...(result as Record<string, unknown>), debug: providerMeta(provider) } : result);
+          return Response.json(AI_DEBUG ? { ...(result as Record<string, unknown>), debug: meta } : result);
         } catch (err) {
           const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.");
           safeLog("generate", { error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
