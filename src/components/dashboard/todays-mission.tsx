@@ -16,6 +16,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2, TrendingUp,
+  Zap, BookOpen, Target, RefreshCw, Moon,
 } from "lucide-react";
 
 import { PrimaryActionLink } from "@/components/ui/page-primitives";
