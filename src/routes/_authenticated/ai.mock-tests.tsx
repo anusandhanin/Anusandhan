@@ -738,9 +738,10 @@ function Creator({
   const generate = async () => {
     if (!types.length) return toast.error("Pick at least one question type.");
     setLoading(true);
+    const chapterList = chapters ? chapters.split(",").map((s) => s.trim()).filter(Boolean) : undefined;
     const t = generateMockTest({
       title, exam, source, sourceLabel: sourceLabel || subject,
-      subject, chapters: chapters ? chapters.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
+      subject, chapters: chapterList,
       language, mode, difficulty, count,
       durationMinutes: duration, marksPerQuestion: marks, negativeMarking: negative,
       randomizeQuestions: rq, randomizeOptions: ro, types,
@@ -749,26 +750,46 @@ function Creator({
     try {
       const { generateMockTest: aiGen } = await import("@/lib/ai.functions");
       const res: any = await aiGen({ data: {
-        exam, topic: subject || sourceLabel || title || undefined,
-        prompt: `Chapters: ${chapters || "all"}. Language: ${language}. Difficulty: ${difficulty}. Types: ${types.join(", ")}.`,
-        durationMinutes: duration, totalQuestions: count,
+        exam,
+        subject: subject || undefined,
+        chapters: chapterList,
+        language,
+        difficulty,
+        types,
+        topic: subject || sourceLabel || title || undefined,
+        prompt: `Produce exam-quality, unique questions with meaningful distractors. No placeholder text. Chapters: ${chapters || "syllabus"}.`,
+        durationMinutes: duration,
+        totalQuestions: count,
       } });
-      const aiQs = Array.isArray(res?.questions) ? res.questions : [];
-      if (aiQs.length && t.questions.length) {
-        for (let i = 0; i < t.questions.length && i < aiQs.length; i++) {
-          const q = t.questions[i];
-          const aq = aiQs[i];
-          q.prompt = String(aq.stem ?? q.prompt);
-          q.explanation = String(aq.explanation ?? q.explanation ?? "");
-          if (Array.isArray(aq.options) && q.type === "mcq_single") {
-            q.options = aq.options.map((o: string) => String(o));
-            const ci = Number.isInteger(aq.correctIndex) ? aq.correctIndex : 0;
-            q.answer = q.options![ci] ?? q.options![0];
-          }
-        }
+      const aiQs: Array<Record<string, unknown>> = Array.isArray(res?.questions) ? res.questions : [];
+      if (!aiQs.length) {
+        toast.error("AI didn't return any questions. Try again or narrow the topic.");
+        setLoading(false);
+        return;
+      }
+      const hydrated: typeof t.questions = [];
+      for (let i = 0; i < t.questions.length && i < aiQs.length; i++) {
+        const h = hydrateQuestionFromAI(t.questions[i], aiQs[i]);
+        if (h) hydrated.push(h);
+      }
+      if (!hydrated.length) {
+        toast.error("AI response was not usable. Please retry.");
+        setLoading(false);
+        return;
+      }
+      t.questions = hydrated;
+      // Rebuild sections to reference only surviving questions.
+      t.sections = t.sections.map((sec) => ({
+        ...sec,
+        questionIds: sec.questionIds.filter((id) => hydrated.some((q) => q.id === id)),
+      })).filter((sec) => sec.questionIds.length);
+      if (!t.sections.length) {
+        t.sections = [{ id: crypto.randomUUID(), name: "Full Paper", questionIds: hydrated.map((q) => q.id) }];
       }
     } catch (e: any) {
-      toast.error(e?.message || "AI generation fell back to template");
+      toast.error(e?.message || "AI generation failed. Please try again.");
+      setLoading(false);
+      return;
     }
     setLoading(false);
     onCreated(t);
