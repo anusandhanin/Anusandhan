@@ -44,8 +44,8 @@ export type ActivityEntry = {
 const LS_TIMELINE = "anusandhan.continuity.timeline.v1";
 const LS_CONTEXT = "anusandhan.continuity.context.v1";
 const MAX_ENTRIES = 40;
-const EMPTY_TIMELINE = Object.freeze([]) as ActivityEntry[];
-const EMPTY_CONTEXT = Object.freeze({}) as NonNullable<ActivityEntry["context"]>;
+const EMPTY_TIMELINE: ActivityEntry[] = [];
+const EMPTY_CONTEXT: NonNullable<ActivityEntry["context"]> = {};
 
 let timelineCacheRaw: string | null | undefined;
 let timelineCache: ActivityEntry[] = EMPTY_TIMELINE;
