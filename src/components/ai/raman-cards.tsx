@@ -79,24 +79,47 @@ export function MermaidView({ code, onRegenerate }: { code: string; onRegenerate
   useEffect(() => {
     let alive = true;
     setSvg(null); setFailed(false);
+
+    // Purge any orphan error nodes mermaid may have appended to <body>
+    // on a previous failed render. Mermaid v10/11 injects `<div id="d{id}">`
+    // containing the red "Syntax error in text" bomb icon and does NOT
+    // remove it on failure, so it persists across SPA route changes.
+    const purge = () => {
+      if (typeof document === "undefined") return;
+      document.querySelectorAll(
+        `#dm-${uid}, #m-${uid}, [id^="dmermaid-"], [id^="mermaid-"]`
+      ).forEach((el) => {
+        // Only purge nodes attached directly to body (mermaid's scratch pad),
+        // never our own rendered svg inside the component tree.
+        if (el.parentElement === document.body) el.remove();
+      });
+    };
+
     loadMermaid()
       .then(async (mermaid) => {
         try {
-          // Validate first so parser errors never bubble as UI text
-          await mermaid.parse(cleaned);
+          // suppressErrors → returns false instead of throwing, so no
+          // uncaught rejection ever surfaces to the UI.
+          const ok = await mermaid.parse(cleaned, { suppressErrors: true });
+          if (ok === false) throw new Error("invalid mermaid");
           const { svg } = await mermaid.render(`m-${uid}`, cleaned);
           if (alive) setSvg(svg);
         } catch (e) {
-          // Dev-only diagnostics, never user-facing
           if (typeof console !== "undefined") console.debug("[mermaid] parse/render failed", e);
           if (alive) setFailed(true);
+        } finally {
+          purge();
         }
       })
       .catch((e) => {
         if (typeof console !== "undefined") console.debug("[mermaid] load failed", e);
         if (alive) setFailed(true);
+        purge();
       });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+      purge();
+    };
   }, [cleaned, uid]);
 
   if (failed) {
