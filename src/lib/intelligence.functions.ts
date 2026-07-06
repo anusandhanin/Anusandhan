@@ -216,15 +216,19 @@ export const compareConcepts = createServerFn({ method: "POST" })
     }).parse(i),
   )
   .handler(async ({ data }): Promise<ConceptComparison> => {
-    const { getAIProvider } = await import("@/server/ai/index.server");
-    const provider = getAIProvider();
+    const { runResilient, newTraceId } = await import("@/server/ai/resilience.server");
+    const { chainFor } = await import("@/server/ai/routing.server");
     const system = `You are Raman, a master teacher. Produce a rigorous, exam-grade side-by-side comparison of two concepts. Be precise, concrete, and educational. Prefer physics/chemistry/biology/math conventions where relevant.${data.exam ? ` Tune examples toward ${data.exam}.` : ""}`;
     const user = `Compare "${data.a}" and "${data.b}". Return only the structured JSON — no prose. Fill every field with accurate content.`;
-    const result = await provider.json<ConceptComparison>({
-      messages: [{ role: "user", content: user }],
-      system,
-      schema: ComparisonSchema,
-      temperature: 0.3,
-    });
-    return result;
+    const traceId = newTraceId();
+    const chain = chainFor("explain");
+    return runResilient(
+      { traceId, kind: "explain", chain, attempted: [], retryCount: 0, fallbackCount: 0 },
+      (provider) => provider.json<ConceptComparison>({
+        messages: [{ role: "user", content: user }],
+        system,
+        schema: ComparisonSchema,
+        temperature: 0.3,
+      }),
+    );
   });
