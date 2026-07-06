@@ -51,7 +51,7 @@ export const FLASHCARD_MESSAGES = [
 ];
 
 export const PDF_MESSAGES = [
-  "📄 Building your branded PDF…",
+  "📄 Preparing PDF…",
   "🧪 Rendering equations…",
   "🖋️ Formatting pages…",
   "📐 Adding headers and footers…",
