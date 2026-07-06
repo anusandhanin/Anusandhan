@@ -4,6 +4,16 @@
 // layer lives here — content comes from the caller.
 
 import { PdfDoc } from "./doc";
+import {
+  ChapterTitle,
+  ExamTipBox,
+  FormulaBox,
+  ProgressBar,
+  RevisionSummary,
+  SectionTitle,
+  SummaryBox,
+  WarningBox,
+} from "./components";
 import { PDF_COLORS, type RGB } from "./theme";
 
 // ---------- Flashcards ----------
