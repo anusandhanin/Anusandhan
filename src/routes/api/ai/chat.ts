@@ -12,7 +12,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { getAIProvider, type AIMessage } from "@/server/ai/index.server";
+import type { AIMessage } from "@/server/ai/index.server";
 import { PROMPTS } from "@/server/ai/prompts.server";
 import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
@@ -20,12 +20,15 @@ import { AIError, safeLog } from "@/server/ai/errors.server";
 import { buildRamanContext } from "@/server/ai/raman-context.server";
 import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
 import { buildSelfReview } from "@/server/ai/raman-self-review.server";
+import { makeProvider, newTraceId, shouldFailover, type ProviderSpec } from "@/server/ai/resilience.server";
+import { chainFor } from "@/server/ai/routing.server";
 
 const AI_DEBUG = process.env.NODE_ENV !== "production";
 
-function providerMeta(provider: ReturnType<typeof getAIProvider>) {
-  const [providerName, ...modelParts] = provider.name.split(":");
-  return { provider: providerName || provider.name, model: modelParts.join(":") || provider.name };
+function surfaceToKind(surface: string): string {
+  if (surface === "mentor") return "mentor";
+  if (surface === "doubt") return "doubt";
+  return "doubt"; // tutor + homework → reasoning capability
 }
 
 const AttachmentSchema = z.object({
