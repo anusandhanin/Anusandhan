@@ -1,55 +1,59 @@
-# Quiz Studio Polish — Implementation Plan
+# Exam Intelligence System — Proposed Approach
 
-Scope covers all 16 items in your brief. Grouping them by area so we ship one coherent surface per pass instead of scattered tweaks.
+The full spec (categories, notifications, syllabus trees, PYQs, cut-offs, vacancies, current affairs, planner, tutor, notes, quiz, flashcards, mind maps, mocks, analytics, daily challenge, recommendations, search, knowledge graph) is a multi-month program. Building it in one pass would break the "production-ready before moving on" rule we just applied to the dashboard.
 
-## 1. Bug fix first (blocker)
-**Revision Pack crash — `<CircleCheck />` element-type invalid.**
+Recommendation: ship it in vertical slices, and start with the piece every later slice depends on — **the Exam context itself and its propagation through Raman + generators**. Everything else (PYQs, cut-offs, vacancies) plugs in once that spine exists.
 
-- I searched the codebase; `CircleCheck` isn't imported anywhere today, so the crash is coming from a path I can't see (either an install/lucide version mismatch, or a dynamic icon lookup). To fix this correctly I need one of:
-  - The exact route where you clicked "Revision Pack" (Quiz Studio results screen? Mentor? Quiz completion CTA?), or
-  - The full stack trace from the browser console.
-- With that I can reproduce in Playwright, patch the icon import (usually `CheckCircle` / `CheckCircle2` in lucide-react — `CircleCheck` was renamed), and add a runtime error boundary around the Revision Pack view so a future icon typo never nukes the page.
+## Slice 1 — Exam Studio spine (this task)
 
-## 2. Attempt UX — `src/components/quiz/attempt-runner.tsx`
-Single pass on the runner covers items 1, 2, 6, 7, 8, 14, 15, 16:
+Ship a real, navigable Exam Studio that already influences the rest of the app:
 
-- **Question palette** (item 1): color-coded chips with legend + live counts (answered / remaining / marked). New `QuestionPalette` subcomponent.
-- **Quit Quiz** (item 2): top-bar button → confirm dialog with `Continue / Save & Quit / Discard`. Save writes attempt state; discard sets `status = 'abandoned'`.
-- **Question header** (item 6): show `Q x / y · +marks · −negative · difficulty` pill row.
-- **Timer mode** (item 7): if `settings.totalTimerSeconds === 0`, render `∞ Untimed` badge, no ticker.
-- **Progress bar** (item 8): replace thin indicator with animated `<progress>`-style bar showing % complete.
-- **State recovery** (item 14): already partly saved to `ai_quiz_attempts`; add throttled autosave on every answer/mark change + `beforeunload` flush, and resume from `current_index` + `answers` on mount.
-- **Mobile polish** (item 15): make palette a bottom sheet under `md`, larger tap targets, sticky footer nav that doesn't overlap.
-- **Micro-animations** (item 16): fade/slide between questions, tick animation on select, skeleton loaders.
+1. **Schema (Lovable Cloud)**
+   - `exam_categories` (slug, name, icon, sort)
+   - `exams` (slug, category_id, name, short_name, authority, mode, official_url, overview jsonb, eligibility jsonb, pattern jsonb, tags text[])
+   - `exam_subjects` → `exam_chapters` → `exam_topics` (tree, nullable weightage/importance)
+   - `user_exam_selection` (user_id, exam_id, selected_at) — one row per user, upsert
+   - RLS: exams/categories/tree readable by `anon` + `authenticated`; selection scoped to `auth.uid()`. GRANTs per house rules.
+   - Seed a handful of exams across categories (JEE Main, NEET UG, UPSC CSE, SSC CGL, RPSC RAS, CUET) with realistic overview + pattern + a small syllabus tree, so the UI has something to render.
 
-## 3. Post-quiz experience — `src/components/quiz/results-view.tsx` + `ai.quiz-studio.tsx` ResultsShell
-Covers items 9, 10, 11, 12, 13:
+2. **Routes**
+   - `/_authenticated/exam-studio` — category grid + featured exams, search box
+   - `/_authenticated/exam-studio/$exam` — exam detail with tabs: Overview · Syllabus · Pattern · Strategy · Resources (Notifications, PYQs, Cut-offs, Vacancies, Current Affairs render as "Coming soon" cards so the IA is stable)
+   - "Set as my exam" button → upserts `user_exam_selection`
 
-- **Motivational result** (item 9): performance label from accuracy bands + a short Raman message generated once via existing `generateExplanation`-style server fn (no new backend).
-- **Actionable weak concepts** (item 10): each weak-concept chip opens a popover with "Explain · Practice · Notes · Flashcards · Revision" — each links to the correct existing route with `?topic=` prefill.
-- **Review section** (item 11): expand each reviewed row to show your answer, correct answer, explanation, topic tags, correct/wrong badge, and an `Ask Raman about this` button that deep-links to the tutor with question context.
-- **Intelligent summary** (item 12): Raman panel with strongest topics, weak topics, suggested next step buttons (Flashcards / Mistakes / Revision Pack / Retry).
-- **Auto-generated assets** (item 13): existing "Create Flashcards" and "Revision Pack" buttons become the direct triggers for §4.
+3. **Shared `useSelectedExam()` hook** in `src/lib/exam-context.ts`
+   - Reads current selection + returns the exam row, syllabus tree, and a compact `examPromptContext` string (name, pattern summary, current chapter).
+   - Cached via TanStack Query.
 
-## 4. One-click generators (items 3, 4)
-Add two helpers in `src/lib/quiz-to-assets.functions.ts`:
+4. **Raman + generators pick it up automatically**
+   - Extend `missionCoach` / notes / quiz / flashcard prompt builders in `src/server/ai/prompts.server.ts` to accept an optional `exam` block and prepend it to the system prompt (syllabus, pattern, marking scheme, language).
+   - Pass `examPromptContext` from client callers when a selection exists. No breakage when it's null.
 
-- `generateFlashcardsFromQuiz({ attemptId })` — pulls wrong answers + weak concepts, calls existing `generateFlashcards` server fn with a fixed pedagogical prompt, inserts into `ai_flashcards` + `ai_flashcard_decks`, returns the new deck id. Client-side button navigates straight to `/ai/flashcards-studio?deck=<id>`. No config screen.
-- `generateRevisionPackFromQuiz({ attemptId })` — calls existing `generateRevisionPack`, persists Markdown to a new row (reuses `ai_notes` with `source_type='revision_pack'`), opens a new `/revision-pack/$id` route that renders the pack and exposes "Download PDF" via the shared `buildRevisionBookletPDF` template already in `src/lib/pdf/`.
+5. **Dashboard surface**
+   - Small "Preparing for {exam}" chip on the dashboard header, linking to Exam Studio. Changing exam updates every subsequent AI call.
 
-Both trigger toast progress → success → auto-open. No prompt/AI-routing changes.
+6. **Design**
+   - Reuse existing tokens/primitives (`PageShell`, `Section`, `PrimaryActionLink`, card + rounded-3xl styles from Study Hub). No new visual language.
 
-## 5. New route: Revision Pack viewer
-`src/routes/_authenticated/revision-pack.$id.tsx`
+## What's explicitly out of scope for Slice 1
 
-- Loads the saved pack, renders sections (Summary / Key Concepts / Facts / Tables / Memory Tricks / Confusions / Exam Tips), gives a "Download premium PDF" that reuses `buildRevisionBookletPDF`.
-- This is also the crash-safe replacement for the current Mentor "Revision Pack" tab entry point.
+Deferred to later slices, in this rough order:
+- Slice 2: PYQ library + AI explanation/notes/quiz generation from a paper
+- Slice 3: Topic weightage analytics + cut-off & vacancy charts (needs data pipeline)
+- Slice 4: Current affairs adapter + Daily Challenge exam-awareness
+- Slice 5: AI Study Planner integration (30/60/90/180/365 day generators)
+- Slice 6: Natural-language search over the exam knowledge graph
+- Notifications/API ingestion, mind maps generator, mock test studio, voice tutor, offline, regional languages
 
-## What I will NOT change
-- AI generation prompts, model routing, mission engine, backend APIs, learner profile schema, storage.
-- The overall Quiz Studio visual identity — polish only, no redesign.
+## Two decisions I need from you before writing code
 
-## Open questions before I start coding
-1. Do you want me to attempt the CircleCheck fix blind (search-and-replace all `CircleCheck` → `CheckCircle2` + add an error boundary around Revision Pack), or wait for the stack trace so we know we're fixing the real path?
-2. For the Revision Pack storage in item 4, is a new row in `ai_notes` (with `source_type='revision_pack'`) fine, or would you rather I add a dedicated `revision_packs` table?
-3. For "Quit Without Saving" in item 2 — should that delete the in-progress attempt row entirely, or just mark it `abandoned` so history still shows the attempt?
+1. **Seed data source for Slice 1.** Two options:
+   - **(A) Curated static seed** — I write the initial ~6 exams' overview/pattern/syllabus by hand in a migration. Fast, deterministic, no external calls.
+   - **(B) AI-generated seed at runtime** — first visit to an exam triggers `google/gemini-3-flash-preview` to draft the overview/pattern/syllabus, cached to DB. More coverage, but every new exam costs credits and needs human review.
+
+   I recommend **A for Slice 1** and layer B in behind an admin/curator flow later.
+
+2. **Selection scope.** One exam per user vs. multiple pinned exams?
+   I recommend **one active exam** (single `user_exam_selection` row, upsert) — this is what makes Raman feel like "your JEE mentor" instead of a switcher.
+
+Confirm those two and I'll implement Slice 1 end-to-end. If you'd rather I just pick sensible defaults (A + single exam) and start building, say "go".

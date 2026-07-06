@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { StudyWorkspace } from "@/components/ai/study-workspace";
 import { ErrorBoundary } from "@/components/site/error-boundary";
+import { ExamContextBridge } from "@/components/exam/exam-context-bridge";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated")({
   },
   component: () => (
     <ErrorBoundary boundary="authenticated_ai_routes">
+      <ExamContextBridge />
       <Outlet />
       <StudyWorkspace />
     </ErrorBoundary>

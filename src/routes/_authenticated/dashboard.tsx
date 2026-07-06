@@ -22,6 +22,8 @@ import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continui
 import { TodaysMission } from "@/components/dashboard/todays-mission";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
+import { useSelectedExam } from "@/lib/exam-context";
+import { GraduationCap as ExamIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
@@ -208,9 +210,12 @@ function Dashboard() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
             {greetingFor()}, {firstName}
           </p>
-          <h1 className="mt-1 font-heading text-2xl sm:text-3xl font-semibold text-foreground">
-            Today's focus
-          </h1>
+          <div className="mt-1 flex items-center justify-between gap-3 flex-wrap">
+            <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground">
+              Today's focus
+            </h1>
+            <SelectedExamChip />
+          </div>
         </div>
 
         {/* 1. Today's Mission — the anchor of the intelligent dashboard */}
@@ -557,6 +562,29 @@ function Stat({
       <div className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">{value}</div>
       {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
     </div>
+  );
+}
+
+function SelectedExamChip() {
+  const { exam } = useSelectedExam();
+  if (!exam) {
+    return (
+      <Link
+        to="/exam-studio"
+        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border/60 px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/40 motion-safe:transition-colors"
+      >
+        <ExamIcon className="size-3" aria-hidden /> Choose your exam
+      </Link>
+    );
+  }
+  return (
+    <Link
+      to="/exam-studio/$exam"
+      params={{ exam: exam.slug }}
+      className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/30 px-3 py-1 text-[11px] font-semibold text-primary hover:bg-primary/15 motion-safe:transition-colors"
+    >
+      <ExamIcon className="size-3" aria-hidden /> Preparing for {exam.short_name ?? exam.name}
+    </Link>
   );
 }
 

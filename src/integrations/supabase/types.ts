@@ -1138,6 +1138,197 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      exam_chapters: {
+        Row: {
+          id: string
+          importance: number | null
+          name: string
+          sort_order: number
+          subject_id: string
+          weightage: number | null
+        }
+        Insert: {
+          id?: string
+          importance?: number | null
+          name: string
+          sort_order?: number
+          subject_id: string
+          weightage?: number | null
+        }
+        Update: {
+          id?: string
+          importance?: number | null
+          name?: string
+          sort_order?: number
+          subject_id?: string
+          weightage?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_chapters_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_subjects: {
+        Row: {
+          exam_id: string
+          id: string
+          name: string
+          sort_order: number
+          weightage: number | null
+        }
+        Insert: {
+          exam_id: string
+          id?: string
+          name: string
+          sort_order?: number
+          weightage?: number | null
+        }
+        Update: {
+          exam_id?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          weightage?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_subjects_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_topics: {
+        Row: {
+          chapter_id: string
+          id: string
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          chapter_id: string
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          chapter_id?: string
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_topics_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exams: {
+        Row: {
+          authority: string | null
+          category_id: string
+          created_at: string
+          eligibility: Json
+          featured: boolean
+          id: string
+          name: string
+          official_url: string | null
+          overview: Json
+          pattern: Json
+          short_name: string | null
+          slug: string
+          sort_order: number
+          strategy: Json
+          tags: string[]
+          updated_at: string
+        }
+        Insert: {
+          authority?: string | null
+          category_id: string
+          created_at?: string
+          eligibility?: Json
+          featured?: boolean
+          id?: string
+          name: string
+          official_url?: string | null
+          overview?: Json
+          pattern?: Json
+          short_name?: string | null
+          slug: string
+          sort_order?: number
+          strategy?: Json
+          tags?: string[]
+          updated_at?: string
+        }
+        Update: {
+          authority?: string | null
+          category_id?: string
+          created_at?: string
+          eligibility?: Json
+          featured?: boolean
+          id?: string
+          name?: string
+          official_url?: string | null
+          overview?: Json
+          pattern?: Json
+          short_name?: string | null
+          slug?: string
+          sort_order?: number
+          strategy?: Json
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exams_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "exam_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flashcards: {
         Row: {
           back: string
@@ -2655,6 +2846,35 @@ export type Database = {
             columns: ["challenge_id"]
             isOneToOne: false
             referencedRelation: "daily_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_exam_selection: {
+        Row: {
+          exam_id: string
+          selected_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          exam_id: string
+          selected_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          exam_id?: string
+          selected_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_exam_selection_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
             referencedColumns: ["id"]
           },
         ]
