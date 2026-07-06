@@ -255,7 +255,7 @@ export async function runAutoQuizEnrichment(
         // Silent per-task failure — never block the pipeline. Show friendly hint.
         console.warn("[auto-enrich]", t.label, e?.message || e);
         toast.error(`${t.label.replace(" ready", "")} skipped`, {
-          description: friendlyError(e, "Raman will retry this later."),
+          description: toFriendlyMessage(e, "Raman will retry this later."),
           duration: 4000,
         });
       }
