@@ -1618,6 +1618,10 @@ function Results({
         </div>
       </section>
 
+      <AchievementBar test={test} attempt={attempt} all={allAttempts} />
+
+      <RamanMemory test={test} attempt={attempt} all={allAttempts} />
+
       {/* Next best move */}
       <section className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-5 md:p-6">
         <div className="flex items-start gap-4">
