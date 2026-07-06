@@ -223,6 +223,8 @@ function Dashboard() {
               momentum: Number(stats?.learning_momentum ?? 0),
             }}
             streak={streak?.current_streak ?? 0}
+            firstName={firstName}
+            onRefresh={refresh}
           />
         ) : isEmpty ? (
           <WelcomeMission firstName={firstName} />
@@ -230,10 +232,19 @@ function Dashboard() {
           <TodayFocus focus={focus} />
         ) : null}
 
+        {/* 2. Actionable AI insights — one line, one action */}
+        <ActionableInsights
+          stats={stats}
+          mission={mission}
+          recommendations={recommendations}
+          weeklyQ={weeklyQ}
+          weeklyAcc={weeklyAcc}
+        />
+
         {/* Raman Intelligence Engine — deep signals, secondary to the mission */}
         <NextBestAction />
 
-        {/* Raman's Daily Briefing + Intelligent Cards */}
+        {/* Raman's Daily Briefing */}
         <DailyBriefing />
 
         {/* 2. Learning Snapshot — everything at a glance */}
