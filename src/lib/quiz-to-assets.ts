@@ -3,7 +3,8 @@
 // generators — no prompt or backend changes.
 
 import { supabase } from "@/integrations/supabase/client";
-import { generateFlashcards, generateRevisionPack } from "@/lib/ai.functions";
+import { generateFlashcards, generateRevisionPack, generateMindMap, generateNotes } from "@/lib/ai.functions";
+import { toast } from "sonner";
 import type { QuizQuestion, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
 
