@@ -118,7 +118,9 @@ function TopicWorkspacePage() {
           }
         />
 
-        {/* Dashboard */}
+        <StageTabs slug={slug} current={stage} />
+
+        {/* Dashboard — always visible above stages */}
         <Section>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
             <MetricCard icon={TrendingUp} label="Mastery" value={masteryPct != null ? `${masteryPct}%` : "—"} />
@@ -135,58 +137,8 @@ function TopicWorkspacePage() {
           )}
         </Section>
 
-        {/* Smart recommendations */}
-        {recs.length > 0 && (
-          <Section>
-            <h3 className="text-sm font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-4 h-4" /> Raman recommends</h3>
-            <div className="flex flex-wrap gap-2">
-              {recs.map((r) => (
-                <Link key={r.label} to={r.to} search={r.search as any} params={r.params as any}>
-                  <Button variant="secondary" size="sm">{r.icon}<span className="ml-2">{r.label}</span></Button>
-                </Link>
-              ))}
-            </div>
-          </Section>
-        )}
+        <StagePanel stage={stage} label={label} data={data} recs={recs} />
 
-        {/* Resources grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <ResourceBlock
-            icon={BookOpen} title="Notes" count={data.notes.length}
-            emptyCta={{ label: "Generate notes with Raman", to: "/ai/notes", search: { topic: label } }}
-            items={data.notes.map((n) => ({ id: n.id, label: n.title, to: "/notes", subtitle: n.updated_at ? new Date(n.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={Layers} title="Flashcard decks" count={data.decks.length}
-            emptyCta={{ label: "Create a deck", to: "/ai/flashcards-studio", search: { topic: label } }}
-            items={data.decks.map((d) => ({ id: d.id, label: d.title, to: "/flashcards", subtitle: d.updated_at ? new Date(d.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={Wand2} title="Quizzes" count={data.quizzes.length}
-            emptyCta={{ label: "Generate a quiz", to: "/ai/quiz-studio", search: { topic: label } }}
-            items={data.quizzes.map((q) => ({ id: q.id, label: q.title, to: "/ai/quiz-studio", subtitle: q.updated_at ? new Date(q.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={Network} title="Mind maps" count={data.mindMaps.length}
-            emptyCta={{ label: "Generate a mind map", to: "/ai/mind-maps", search: { topic: label } }}
-            items={data.mindMaps.map((m) => ({ id: m.id, label: m.title, to: "/ai/mind-maps", subtitle: m.updated_at ? new Date(m.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={AlertTriangle} title="Mistake book" count={data.mistakes.length}
-            emptyCta={{ label: "Practice mistakes", to: "/mistake-book" }}
-            items={data.mistakes.slice(0, 6).map((m) => ({ id: m.id, label: (m.question_text || "Question").slice(0, 90), to: "/mistake-book", subtitle: m.mastery != null ? `Mastery ${Math.round(m.mastery * 100)}%` : "" }))}
-          />
-          <ResourceBlock
-            icon={PlayCircle} title="Recent attempts" count={data.attempts.length}
-            emptyCta={{ label: "Take a quiz", to: "/ai/quiz-studio", search: { topic: label } }}
-            items={data.attempts.slice(0, 6).map((a) => ({
-              id: a.id,
-              label: a.status === "completed" ? `Score ${a.accuracy != null ? Math.round(a.accuracy * 100) + "%" : "—"}` : `In progress`,
-              to: "/ai/quiz-studio",
-              subtitle: a.completed_at ? new Date(a.completed_at).toLocaleDateString() : "",
-            }))}
-          />
-        </div>
       </PageShell>
     </AppShell>
   );
