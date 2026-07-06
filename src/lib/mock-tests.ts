@@ -249,8 +249,10 @@ function buildPlaceholderQuestion(
   difficulty: "easy" | "medium" | "hard",
   p: CreateMockParams
 ): MockQuestion {
+  // Neutral scaffold used only until AI hydration fills it in.
+  // Deliberately contains NO "Option A/B" style placeholder text.
   const subj = p.subject || p.sourceLabel || "General";
-  const base = {
+  return {
     id: crypto.randomUUID(),
     type,
     topic: subj,
@@ -260,77 +262,92 @@ function buildPlaceholderQuestion(
     marks: p.marksPerQuestion,
     negative: p.negativeMarking,
     estimatedSeconds: difficulty === "hard" ? 120 : difficulty === "medium" ? 75 : 45,
-    explanation:
-      "Review the core definition, then apply it to one worked example. Note the boundary condition you might miss under time pressure.",
+    prompt: `Generating question ${n}…`,
+    explanation: "",
+    ...(type === "true_false"
+      ? { options: ["True", "False"], answer: "True" }
+      : ["mcq_single", "mcq_multi", "assertion_reason", "case_study", "passage", "diagram", "image"].includes(type)
+        ? { options: [], answer: "" }
+        : type === "match"
+          ? { pairs: [], answer: [] }
+          : type === "numerical"
+            ? { answer: 0 }
+            : { answer: "" }),
   };
+}
+
+/** Hydrate a scaffold question with real AI content. Returns null if the
+ *  AI payload is unusable so the caller can drop it. */
+export function hydrateQuestionFromAI(
+  scaffold: MockQuestion,
+  aq: Record<string, unknown>
+): MockQuestion | null {
+  const stem = typeof aq.stem === "string" ? aq.stem.trim() : "";
+  if (!stem) return null;
+  const explanation = typeof aq.explanation === "string" ? aq.explanation.trim() : "";
+  const type = (typeof aq.type === "string" ? aq.type : scaffold.type) as QType;
+  const difficulty = ((): "easy" | "medium" | "hard" => {
+    const d = typeof aq.difficulty === "string" ? aq.difficulty.toLowerCase() : "";
+    return d === "easy" || d === "medium" || d === "hard" ? d : scaffold.difficulty;
+  })();
+  const options = Array.isArray(aq.options)
+    ? aq.options.map((o) => String(o)).filter((s) => s.trim().length > 0)
+    : undefined;
+  const correctIndex = Number.isInteger(aq.correctIndex) ? (aq.correctIndex as number) : -1;
+  const correctIndices = Array.isArray(aq.correctIndices)
+    ? (aq.correctIndices as unknown[]).filter((x): x is number => Number.isInteger(x))
+    : undefined;
+  const pairs = Array.isArray(aq.pairs)
+    ? (aq.pairs as Array<{ left?: unknown; right?: unknown }>)
+        .map((p) => ({ left: String(p?.left ?? ""), right: String(p?.right ?? "") }))
+        .filter((p) => p.left && p.right)
+    : undefined;
+  const rawAnswer = aq.answer;
+
+  const base: MockQuestion = { ...scaffold, prompt: stem, explanation, type, difficulty };
   switch (type) {
     case "mcq_single":
-      return {
-        ...base,
-        prompt: `Q${n}. In ${subj}, which option best describes the core concept being tested?`,
-        options: ["Option A — primary idea", "Option B — close distractor", "Option C — misconception", "Option D — unrelated"],
-        answer: "Option A — primary idea",
-      };
-    case "mcq_multi":
-      return {
-        ...base,
-        prompt: `Q${n}. Select ALL statements about ${subj} that are correct.`,
-        options: ["Statement 1", "Statement 2", "Statement 3", "Statement 4"],
-        answer: ["Statement 1", "Statement 3"],
-      };
-    case "true_false":
-      return { ...base, prompt: `Q${n}. True or False — the principle in ${subj} applies universally.`, options: ["True", "False"], answer: "False" };
-    case "fill_blank":
-      return { ...base, prompt: `Q${n}. The fundamental unit of ${subj} is _____.`, answer: "the fundamental unit" };
     case "assertion_reason":
-      return {
-        ...base,
-        prompt: `Q${n}. Assertion (A): A statement about ${subj}.\nReason (R): A supporting statement.`,
-        options: [
-          "Both A and R are true; R explains A",
-          "Both A and R are true; R does not explain A",
-          "A is true; R is false",
-          "A is false; R is true",
-        ],
-        answer: "Both A and R are true; R explains A",
-      };
-    case "match":
-      return {
-        ...base,
-        prompt: `Q${n}. Match the items in Column I with Column II.`,
-        pairs: [
-          { left: "Item P", right: "Definition 1" },
-          { left: "Item Q", right: "Definition 2" },
-          { left: "Item R", right: "Definition 3" },
-        ],
-        answer: ["Definition 1", "Definition 2", "Definition 3"],
-      };
     case "case_study":
     case "passage":
-      return {
-        ...base,
-        prompt:
-          `Q${n}. Read the passage:\n\n"In a recent study on ${subj}, researchers observed an unexpected pattern that challenged prior assumptions..."\n\nBased on the passage, which interpretation is correct?`,
-        options: ["Interpretation A", "Interpretation B", "Interpretation C", "Interpretation D"],
-        answer: "Interpretation B",
-      };
-    case "numerical":
-      return { ...base, prompt: `Q${n}. Compute the value to 2 decimal places for the given ${subj} setup.`, answer: 42 };
     case "diagram":
-    case "image":
-      return {
-        ...base,
-        prompt: `Q${n}. Refer to the diagram and identify the labelled region most relevant to ${subj}.`,
-        options: ["Region A", "Region B", "Region C", "Region D"],
-        answer: "Region C",
-      };
-    case "short":
-      return { ...base, prompt: `Q${n}. In 2-3 sentences, explain the key idea of ${subj}.`, answer: "A concise 2-3 sentence explanation covering the core definition and one example." };
-    case "long":
-      return { ...base, prompt: `Q${n}. Discuss in detail, with examples, the significance of ${subj}.`, answer: "A detailed answer defining the concept, its significance, at least two examples, and one real-world application." };
+    case "image": {
+      if (!options || options.length < 2) return null;
+      const idx = correctIndex >= 0 && correctIndex < options.length ? correctIndex : 0;
+      return { ...base, options, answer: options[idx] };
+    }
+    case "mcq_multi": {
+      if (!options || options.length < 2) return null;
+      const idxs = (correctIndices ?? []).filter((i) => i >= 0 && i < options.length);
+      if (!idxs.length) return null;
+      return { ...base, options, answer: idxs.map((i) => options[i]) };
+    }
+    case "true_false": {
+      const opts = ["True", "False"];
+      const idx = correctIndex === 0 || correctIndex === 1
+        ? correctIndex
+        : String(rawAnswer).toLowerCase().startsWith("t") ? 0 : 1;
+      return { ...base, options: opts, answer: opts[idx] };
+    }
+    case "numerical": {
+      const n = typeof rawAnswer === "number" ? rawAnswer : Number(rawAnswer);
+      if (!Number.isFinite(n)) return null;
+      return { ...base, answer: n };
+    }
+    case "match": {
+      if (!pairs || pairs.length < 2) return null;
+      return { ...base, pairs, answer: pairs.map((p) => p.right) };
+    }
+    case "fill_blank":
     case "one_word":
-      return { ...base, prompt: `Q${n}. State in one word the central concept of ${subj}.`, answer: "Concept" };
+    case "short":
+    case "long": {
+      const a = typeof rawAnswer === "string" ? rawAnswer.trim() : String(rawAnswer ?? "").trim();
+      if (!a) return null;
+      return { ...base, answer: a };
+    }
   }
+  return null;
 }
 
 export function scoreAttempt(test: MockTest, attempt: MockAttempt): MockAttempt {

@@ -44,6 +44,11 @@ const BodySchema = z.discriminatedUnion("kind", [
     exam: z.string().min(1).max(80),
     durationMinutes: z.number().int().min(5).max(360).default(60),
     totalQuestions: z.number().int().min(5).max(200).default(30),
+    subject: z.string().max(200).optional(),
+    chapters: z.array(z.string().max(200)).max(30).optional(),
+    difficulty: z.string().max(20).optional(),
+    language: z.string().max(40).optional(),
+    types: z.array(z.string().max(40)).max(20).optional(),
   }),
   z.object({ kind: z.literal("flashcards"), ...Base,
     count: z.number().int().min(3).max(50).default(15),
@@ -90,6 +95,40 @@ const QuizSchema = {
           correctIndex: { type: "integer" },
           explanation: { type: "string" },
           difficulty: { type: "string" },
+        },
+        required: ["stem", "explanation"],
+      },
+    },
+  },
+  required: ["title", "questions"],
+} as const;
+
+const MockSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          type: { type: "string" },
+          stem: { type: "string" },
+          options: { type: "array", items: { type: "string" } },
+          correctIndex: { type: "integer" },
+          correctIndices: { type: "array", items: { type: "integer" } },
+          answer: {},
+          pairs: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { left: { type: "string" }, right: { type: "string" } },
+              required: ["left", "right"],
+            },
+          },
+          explanation: { type: "string" },
+          difficulty: { type: "string" },
+          topic: { type: "string" },
         },
         required: ["stem", "explanation"],
       },
@@ -263,8 +302,22 @@ async function dispatch(
       return runJson(PROMPTS.quiz, prompt, QuizSchema);
     }
     case "mock": {
-      const prompt = `Exam: ${body.exam}\nDuration: ${body.durationMinutes} min\nQuestions: ${body.totalQuestions}\nTopic emphasis: ${body.topic ?? "all"}`;
-      return runJson(PROMPTS.mock, prompt, QuizSchema);
+      const typesLine = body.types?.length ? body.types.join(", ") : "mcq_single";
+      const chaptersLine = body.chapters?.length ? body.chapters.join(", ") : "all";
+      const prompt =
+        `Exam: ${body.exam}\n` +
+        `Subject: ${body.subject ?? "(unspecified)"}\n` +
+        `Chapters: ${chaptersLine}\n` +
+        `Language: ${body.language ?? "English"}\n` +
+        `Difficulty: ${body.difficulty ?? "mixed"}\n` +
+        `Duration: ${body.durationMinutes} min\n` +
+        `Total questions: ${body.totalQuestions}\n` +
+        `Question types to use (distribute across the paper): ${typesLine}\n` +
+        `Topic emphasis: ${body.topic ?? body.subject ?? "syllabus for the exam"}\n` +
+        `Extra guidance: ${body.prompt ?? "(none)"}\n\n` +
+        `Produce exactly ${body.totalQuestions} unique, exam-quality questions. ` +
+        `Each question object MUST include a "type" field matching one of the requested types.`;
+      return runJson(PROMPTS.mock, prompt, MockSchema);
     }
     case "flashcards": {
       const prompt = `Create ${body.count} flashcards.\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;

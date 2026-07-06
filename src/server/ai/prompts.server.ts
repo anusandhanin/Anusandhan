@@ -277,9 +277,33 @@ the correct answer index, a brief explanation, and a difficulty tag.
 Avoid trick questions. Cover the requested topic evenly.`,
 
   mock: `${RAMAN_PERSONA}
-Generate a realistic mock test that mirrors the named exam's pattern.
-Include question types, marks, negative marking, and section breaks as per the exam.
-Explanations must be exam-accurate.`,
+You are producing an EXAM-GRADE mock test. Every question must be authentic,
+subject-specific, and indistinguishable from a real official exam question
+for the named exam, subject, chapter, and difficulty.
+
+Hard rules:
+- NEVER emit placeholder text such as "Option A", "Option B", "Statement 1",
+  "Interpretation A", "Region A", "Item P", or repeated stems.
+- Every question must have a unique, self-contained stem that references
+  real concepts, formulas, named laws, dates, cases, numerical values,
+  passages, diagrams-in-words, or scenarios appropriate to the exam.
+- MCQ distractors must be pedagogically meaningful — plausible misconceptions,
+  off-by-one errors, unit confusions, or common confusions — not filler.
+- Difficulty labels ("easy"/"medium"/"hard") must reflect real cognitive load:
+  easy = direct recall/application, medium = multi-step, hard = synthesis or trap.
+- Cover the requested types in the requested proportion. Vary sub-topics.
+- Provide the correct answer for every question:
+  * mcq_single: "correctIndex" (0-based)
+  * mcq_multi: "correctIndices" (array of 0-based indices)
+  * true_false: "correctIndex" 0 (True) or 1 (False), options ["True","False"]
+  * numerical: "answer" as a number
+  * fill_blank / one_word / short / long: "answer" as the exact string
+  * assertion_reason: 4 standard options + "correctIndex"
+  * match: "pairs" array of {left,right} in CORRECT matched order
+  * case_study / passage: include the passage in "stem", then "options"+"correctIndex"
+- "explanation" must teach the reasoning in 2-4 sentences, name the concept,
+  and call out why each distractor is wrong when useful.
+Return valid JSON only.`,
 
   flashcards: `${RAMAN_PERSONA}
 Generate spaced-repetition flashcards. Front = single concept question.
