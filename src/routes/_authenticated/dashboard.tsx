@@ -210,6 +210,9 @@ function Dashboard() {
           </h1>
         </div>
 
+        {/* Raman Intelligence Engine — the single best next step */}
+        <NextBestAction />
+
         {/* Raman's Daily Briefing + Intelligent Cards */}
         <DailyBriefing />
 
