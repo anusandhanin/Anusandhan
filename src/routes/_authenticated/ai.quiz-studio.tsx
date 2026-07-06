@@ -5,7 +5,7 @@ import {
   Wand2, Sparkles, Search, Pin, PinOff, Trash2, FolderPlus, Folder, Plus,
   BarChart3, ListChecks, PlayCircle, Clock, Grid3x3, List as ListIcon,
   ArrowLeft, ChevronRight, Star, Timer, Loader2,
-  TrendingUp, Layers,
+  TrendingUp, Layers, Package, RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
@@ -15,6 +15,7 @@ import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
+import { generateFlashcardsFromQuiz, generateRevisionPackFromQuiz } from "@/lib/quiz-to-assets";
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
@@ -648,7 +649,7 @@ function RunnerShell({ quiz, resumeAttemptId, onDone, onExit }: {
       <button onClick={onExit} className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-surface hover:text-foreground">
         <ArrowLeft className="size-4" /> Back to Studio
       </button>
-      <AttemptRunner quizId={quiz.id} payload={payload} onComplete={onDone} resumeAttemptId={resumeAttemptId} />
+      <AttemptRunner quizId={quiz.id} payload={payload} onComplete={onDone} resumeAttemptId={resumeAttemptId} onExit={onExit} />
     </AppShell>
   );
 }
@@ -682,6 +683,9 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
             onRetake={onRetake}
           />
           <div className="mt-6">
+            <QuizFollowUps quiz={quiz} attempt={attempt} onRetake={onRetake} />
+          </div>
+          <div className="mt-6">
             <AfterActivity
               key={`quiz-complete-${attempt.id}`}
               kind="quiz"
@@ -696,6 +700,133 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
       )}
 
     </AppShell>
+  );
+}
+
+/* ---------------------------------------------- Quiz follow-ups (Raman) --- */
+
+function QuizFollowUps({ quiz, attempt, onRetake }: {
+  quiz: QuizRow; attempt: AttemptRow; onRetake: () => void;
+}) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const acc = attempt.accuracy ?? 0;
+  const label =
+    acc >= 0.9 ? { text: "Excellent", tone: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" }
+    : acc >= 0.75 ? { text: "Very Good", tone: "bg-sky-500/15 text-sky-600 dark:text-sky-400" }
+    : acc >= 0.6 ? { text: "Good", tone: "bg-brand-soft text-brand" }
+    : acc >= 0.4 ? { text: "Average", tone: "bg-amber-500/15 text-amber-600 dark:text-amber-400" }
+    : { text: "Needs Improvement", tone: "bg-destructive/15 text-destructive" };
+
+  const correct = attempt.correct_count ?? 0;
+  const total = attempt.total_count ?? quiz.questions.length;
+  const suggestedMinutes = Math.max(10, Math.round((total - correct) * 3));
+
+  const flashcards = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to generate flashcards");
+      return generateFlashcardsFromQuiz({
+        userId: user.id,
+        quizTitle: quiz.title,
+        questions: quiz.questions,
+        answers: (attempt.answers as any) || {},
+        settings: quiz.settings,
+      });
+    },
+    onSuccess: ({ count }) => {
+      toast.success(`✅ ${count} flashcards ready`, {
+        action: { label: "Open", onClick: () => navigate({ to: "/ai/flashcards-studio" }) },
+      });
+      navigate({ to: "/ai/flashcards-studio" });
+    },
+    onError: (e: any) => toast.error(e?.message || "Couldn't generate flashcards"),
+  });
+
+  const revision = useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error("Sign in to generate a revision pack");
+      return generateRevisionPackFromQuiz({
+        userId: user.id,
+        quizTitle: quiz.title,
+        questions: quiz.questions,
+        answers: (attempt.answers as any) || {},
+        settings: quiz.settings,
+      });
+    },
+    onSuccess: ({ noteId }) => {
+      toast.success("✅ Revision pack ready");
+      navigate({ to: "/revision-pack/$id", params: { id: noteId } });
+    },
+    onError: (e: any) => toast.error(e?.message || "Couldn't generate revision pack"),
+  });
+
+  return (
+    <div className="bg-card border border-border rounded-3xl p-5 sm:p-7 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${label.tone}`}>
+          <Sparkles className="size-3.5" /> {label.text}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          You scored <span className="font-bold text-foreground">{correct}/{total}</span> · Suggested study time: <span className="font-bold text-foreground">{suggestedMinutes} min</span>
+        </span>
+      </div>
+      <h3 className="font-heading text-lg font-bold">Turn this quiz into study material</h3>
+      <p className="text-sm text-muted-foreground mt-1">
+        Raman will analyze your wrong answers and weak concepts, then generate ready-to-use assets.
+      </p>
+      <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button
+          onClick={() => flashcards.mutate()}
+          disabled={flashcards.isPending}
+          className="group flex items-start gap-3 p-3.5 rounded-xl border border-border hover:border-brand/50 hover:bg-brand-soft/40 transition text-left disabled:opacity-60 min-h-16"
+        >
+          <span className="grid size-9 place-items-center rounded-lg bg-brand/10 text-brand shrink-0">
+            {flashcards.isPending ? <Loader2 className="size-4 animate-spin" /> : <Layers className="size-4" />}
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold text-sm">Create flashcards</span>
+            <span className="block text-[11px] text-muted-foreground mt-0.5">From your wrong answers</span>
+          </span>
+        </button>
+        <button
+          onClick={() => revision.mutate()}
+          disabled={revision.isPending}
+          className="group flex items-start gap-3 p-3.5 rounded-xl border border-border hover:border-brand/50 hover:bg-brand-soft/40 transition text-left disabled:opacity-60 min-h-16"
+        >
+          <span className="grid size-9 place-items-center rounded-lg bg-brand/10 text-brand shrink-0">
+            {revision.isPending ? <Loader2 className="size-4 animate-spin" /> : <Package className="size-4" />}
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold text-sm">Revision Pack</span>
+            <span className="block text-[11px] text-muted-foreground mt-0.5">Summary · tricks · exam tips</span>
+          </span>
+        </button>
+        <Link
+          to="/mistake-book"
+          className="group flex items-start gap-3 p-3.5 rounded-xl border border-border hover:border-brand/50 hover:bg-brand-soft/40 transition text-left min-h-16"
+        >
+          <span className="grid size-9 place-items-center rounded-lg bg-brand/10 text-brand shrink-0">
+            <ListChecks className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold text-sm">Review mistakes</span>
+            <span className="block text-[11px] text-muted-foreground mt-0.5">Fix wrong answers</span>
+          </span>
+        </Link>
+        <button
+          onClick={onRetake}
+          className="group flex items-start gap-3 p-3.5 rounded-xl border border-border hover:border-brand/50 hover:bg-brand-soft/40 transition text-left min-h-16"
+        >
+          <span className="grid size-9 place-items-center rounded-lg bg-brand/10 text-brand shrink-0">
+            <RotateCcw className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold text-sm">Retry quiz</span>
+            <span className="block text-[11px] text-muted-foreground mt-0.5">Improve your score</span>
+          </span>
+        </button>
+      </div>
+    </div>
   );
 }
 

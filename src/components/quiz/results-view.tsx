@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, XCircle, Sparkles, ChevronDown, BookOpen, Layers, Brain, RotateCcw } from "lucide-react";
+import { CheckCircle2, XCircle, Sparkles, ChevronDown, BookOpen, Layers, Brain, RotateCcw, MessageSquare } from "lucide-react";
 import type { QuizPayload, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
 
@@ -137,6 +137,15 @@ export function ResultsView({ payload, answers, flagged, timeTakenSeconds, onRet
                       {q.tags.map((t) => <span key={t} className="text-[10px] px-2 py-0.5 bg-surface border border-border rounded-full">{t}</span>)}
                     </div>
                   ) : null}
+                  <div className="pt-1">
+                    <Link
+                      to="/ai/nova"
+                      search={{ seed: `Explain this quiz question to me:\n\nQ: ${q.prompt}\n\nCorrect answer: ${renderCorrectText(q)}\n\nMy answer: ${renderAnswerText(ua)}\n\nWhy is the correct answer right, and where did I go wrong?` } as any}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand/30 bg-brand-soft text-brand text-xs font-semibold hover:bg-brand/15"
+                    >
+                      <MessageSquare className="size-3.5" /> Ask Raman about this
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
@@ -192,4 +201,20 @@ function renderCorrect(q: any): React.ReactNode {
   if (q.kind === "case") return <span className="text-muted-foreground">See each sub-question below.</span>;
   if (Array.isArray(q.answer)) return q.answer.join(" / ");
   return String(q.answer);
+}
+
+function renderAnswerText(ua: UserAnswer | undefined): string {
+  if (!ua) return "(skipped)";
+  const v: any = (ua as any).value;
+  if (v == null || v === "") return "(skipped)";
+  if (Array.isArray(v)) return v.join(", ");
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+function renderCorrectText(q: any): string {
+  if (q.kind === "match") return (q.pairs || []).map((p: any) => `${p.left} → ${p.right}`).join("; ");
+  if (q.kind === "case") return "(see sub-questions)";
+  if (Array.isArray(q.answer)) return q.answer.join(" / ");
+  return String(q.answer ?? "");
 }

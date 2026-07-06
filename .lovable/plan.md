@@ -1,106 +1,55 @@
-## Scope
+# Quiz Studio Polish — Implementation Plan
 
-Redesign four surfaces of `ai.mock-tests.tsx` + `intelligence-view.tsx` (~2,000 lines) as a **presentation-only** pass. All exports from `@/lib/mock-tests` (`generateMockTest`, `scoreAttempt`, `loadTests`/`saveTests`, `loadAttempts`, `loadContinue`, all types) and `learning-engine` calls stay wired exactly as they are. No new server functions, no schema changes, no new lib logic.
+Scope covers all 16 items in your brief. Grouping them by area so we ship one coherent surface per pass instead of scattered tweaks.
 
-## Design language — "Exam Focus"
+## 1. Bug fix first (blocker)
+**Revision Pack crash — `<CircleCheck />` element-type invalid.**
 
-- Palette (added to `src/styles.css` as tokens, no hardcoded hex in components): ink `#0f172a`, surface `#1e293b`, muted `#334155`, accent `#4f46e5`, success `#059669`, warning `#d97706`, danger `#dc2626`, paper `#f8fafc`.
-- Type: existing `font-heading` for display, tabular-nums for timers/scores/palette digits.
-- Motion: 150–250ms ease-out; no page bounce. Palette cells `scale-[0.97]` on active; question transitions cross-fade 180ms; submit flow uses staged fade+scale.
-- Radii: 12/16/24. Elevation via subtle inset borders + soft shadow-lg, not gradient chrome.
-- Retire the violet/fuchsia hero gradient in favor of a single slate hero with an indigo accent line and matte texture.
+- I searched the codebase; `CircleCheck` isn't imported anywhere today, so the crash is coming from a path I can't see (either an install/lucide version mismatch, or a dynamic icon lookup). To fix this correctly I need one of:
+  - The exact route where you clicked "Revision Pack" (Quiz Studio results screen? Mentor? Quiz completion CTA?), or
+  - The full stack trace from the browser console.
+- With that I can reproduce in Playwright, patch the icon import (usually `CheckCircle` / `CheckCircle2` in lucide-react — `CircleCheck` was renamed), and add a runtime error boundary around the Revision Pack view so a future icon typo never nukes the page.
 
-## Surface 1 — Dashboard
+## 2. Attempt UX — `src/components/quiz/attempt-runner.tsx`
+Single pass on the runner covers items 1, 2, 6, 7, 8, 14, 15, 16:
 
-```text
-┌─ Hero: greeting · streak · Continue CTA · New Test ─┐
-├─ Readiness ring (SVG) │ Weekly velocity sparkline    │
-├─ 4 stat tiles (accuracy, time, attempts, avg pace)   │
-├─ Focus panel: weak subjects with "Drill now" chips   │
-├─ Recent tests list  │  Recent scores with delta      │
-└─ Upcoming schedule row                                ┘
-```
+- **Question palette** (item 1): color-coded chips with legend + live counts (answered / remaining / marked). New `QuestionPalette` subcomponent.
+- **Quit Quiz** (item 2): top-bar button → confirm dialog with `Continue / Save & Quit / Discard`. Save writes attempt state; discard sets `status = 'abandoned'`.
+- **Question header** (item 6): show `Q x / y · +marks · −negative · difficulty` pill row.
+- **Timer mode** (item 7): if `settings.totalTimerSeconds === 0`, render `∞ Untimed` badge, no ticker.
+- **Progress bar** (item 8): replace thin indicator with animated `<progress>`-style bar showing % complete.
+- **State recovery** (item 14): already partly saved to `ai_quiz_attempts`; add throttled autosave on every answer/mark change + `beforeunload` flush, and resume from `current_index` + `answers` on mount.
+- **Mobile polish** (item 15): make palette a bottom sheet under `md`, larger tap targets, sticky footer nav that doesn't overlap.
+- **Micro-animations** (item 16): fade/slide between questions, tick animation on select, skeleton loaders.
 
-- Replace the current gradient card with a readiness **SVG ring** (uses existing `readiness` value).
-- Weak-subject rows gain a `Drill now` chip that jumps to Creator prefilled with that subject (uses existing `onCreate` + a new `initialSubject` prop threaded into `Creator`).
-- All numeric tiles use `tabular-nums`, delta arrows for recent scores.
+## 3. Post-quiz experience — `src/components/quiz/results-view.tsx` + `ai.quiz-studio.tsx` ResultsShell
+Covers items 9, 10, 11, 12, 13:
 
-## Surface 2 — Library
+- **Motivational result** (item 9): performance label from accuracy bands + a short Raman message generated once via existing `generateExplanation`-style server fn (no new backend).
+- **Actionable weak concepts** (item 10): each weak-concept chip opens a popover with "Explain · Practice · Notes · Flashcards · Revision" — each links to the correct existing route with `?topic=` prefill.
+- **Review section** (item 11): expand each reviewed row to show your answer, correct answer, explanation, topic tags, correct/wrong badge, and an `Ask Raman about this` button that deep-links to the tutor with question context.
+- **Intelligent summary** (item 12): Raman panel with strongest topics, weak topics, suggested next step buttons (Flashcards / Mistakes / Revision Pack / Retry).
+- **Auto-generated assets** (item 13): existing "Create Flashcards" and "Revision Pack" buttons become the direct triggers for §4.
 
-- Two-pane: left folder rail (collapsible on mobile → sheet), right test grid.
-- Test card: title, exam badge, question count, duration, mode chip, last-attempt score bar, primary `Start` + overflow menu (pin/archive/duplicate/delete — all existing handlers).
-- Sticky filter bar: search, exam, mode, difficulty, sort. Empty and zero-result states illustrated.
+## 4. One-click generators (items 3, 4)
+Add two helpers in `src/lib/quiz-to-assets.functions.ts`:
 
-## Surface 3 — Creator
+- `generateFlashcardsFromQuiz({ attemptId })` — pulls wrong answers + weak concepts, calls existing `generateFlashcards` server fn with a fixed pedagogical prompt, inserts into `ai_flashcards` + `ai_flashcard_decks`, returns the new deck id. Client-side button navigates straight to `/ai/flashcards-studio?deck=<id>`. No config screen.
+- `generateRevisionPackFromQuiz({ attemptId })` — calls existing `generateRevisionPack`, persists Markdown to a new row (reuses `ai_notes` with `source_type='revision_pack'`), opens a new `/revision-pack/$id` route that renders the pack and exposes "Download PDF" via the shared `buildRevisionBookletPDF` template already in `src/lib/pdf/`.
 
-- 3-step wizard (Source → Blueprint → Review) with progress rail; each step is a section inside one page (no route change). Existing single-form fields regrouped; all `generateMockTest` inputs preserved.
-- Source picker uses a 3-col grid of icon tiles (existing `SOURCE_OPTIONS`).
-- Review step shows a summary card + `Generate` primary; loading state has skeleton question preview.
+Both trigger toast progress → success → auto-open. No prompt/AI-routing changes.
 
-## Surface 4 — Runner (the centerpiece)
+## 5. New route: Revision Pack viewer
+`src/routes/_authenticated/revision-pack.$id.tsx`
 
-```text
-┌─ Sticky header: back · title · timer (tabular) · dark · fullscreen · submit ─┐
-├─ Section tabs (if multi-section) ────────────────────────────────────────────┤
-│                                                                              │
-│  ┌─────────── Question card ─────────────┐   ┌──── Palette rail ────┐        │
-│  │  Q 12 of 60  · Physics · 2 marks      │   │  Legend chips         │        │
-│  │  Prompt (prose)                       │   │  Grid: numbered cells │        │
-│  │  Options A/B/C/D (radio-cards)        │   │   • answered          │        │
-│  │  Numeric input / text as needed       │   │   • marked            │        │
-│  │  Confidence: Low · Med · High         │   │   • visited-empty     │        │
-│  │  Note (collapsible)                   │   │   • current           │        │
-│  └───────────────────────────────────────┘   │  Filter dropdown      │        │
-│                                              │  "Jump to first blank" │        │
-│  ┌──── Action bar (sticky bottom) ────┐      └───────────────────────┘        │
-│  │ ← Prev  |  Clear  |  Mark & Next  |  Save & Next  →                       │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+- Loads the saved pack, renders sections (Summary / Key Concepts / Facts / Tables / Memory Tricks / Confusions / Exam Tips), gives a "Download premium PDF" that reuses `buildRevisionBookletPDF`.
+- This is also the crash-safe replacement for the current Mentor "Revision Pack" tab entry point.
 
-- Mobile: palette collapses into a bottom sheet triggered by a floating "Palette" pill; action bar becomes full-width sticky.
-- Timer: monospace, turns amber < 10 min, red pulsing < 2 min. Auto-submit path unchanged.
-- Confidence + per-question note are stored in-memory on the attempt's existing `answers[qId]` object via two additive fields (`confidence?: "low"|"med"|"high"`, `note?: string`). Backwards-compatible; scoring ignores them.
-- Palette legend, filter, and "jump to first unanswered" wired to existing `currentIndex` state.
-- Keyboard: `1–4` picks option, `n`/`p` next/prev, `m` mark, `f` flag, `s` submit-modal. `?` opens a shortcut sheet.
-- Accessibility: radio-cards use real `<input type="radio">`; palette cells are `<button aria-label="Question N, answered">`; focus rings on every control; palette scroll region has `role="listbox"`.
+## What I will NOT change
+- AI generation prompts, model routing, mission engine, backend APIs, learner profile schema, storage.
+- The overall Quiz Studio visual identity — polish only, no redesign.
 
-## Surface 5 — Submit transition
-
-- Existing `onSubmit` runs synchronously. Wrap it in a 3-beat overlay: `Submitting…` (spinner) → `Analyzing…` (question tiles animate in) → `Preparing feedback…` — then routes to Results. Purely visual (400ms + 600ms + 400ms) around the synchronous `scoreAttempt` call; no async change.
-
-## Surface 6 — Results
-
-```text
-┌─ Header: test title · date · badge (Pass/Practice) ┐
-├─ Score hero:  ring % · marks x/y · percentile stub  │
-├─ Chips: Retry · Recovery Plan · Share · Review Qs   │
-├─ Section performance bars                           │
-├─ Topic heatmap grid                                 │
-├─ Time analytics: avg/question, fastest, slowest     │
-├─ Question review list (correct/incorrect/skipped)   │
-└─ Raman coach card (uses existing recovery hook)     ┘
-```
-
-- Uses the existing `scored` attempt object; no new computations beyond derived groupings already inferable from `test.questions` + `attempt.answers`.
-
-## Files touched
-
-- `src/routes/_authenticated/ai.mock-tests.tsx` — full rewrite of `Dashboard`, `Library`, `Creator`, `Runner`, `Results` presentational bodies. State machine (`view`, `activeTest`, `activeAttempt`) and every handler passed to children unchanged.
-- `src/components/mock-tests/attempt-runner.tsx` — internal Runner used by the route; refactored layout, extract `QuestionCard`, `PaletteRail`, `ActionBar`, `SubmitOverlay`.
-- `src/components/mock-tests/results-view.tsx` — new layout, same props.
-- `src/components/mock-tests/intelligence-view.tsx` — visual pass only; same props & handlers.
-- `src/styles.css` — add exam-focus tokens + `@utility tabular` helper. No Tailwind config edits.
-
-## Non-goals (explicit)
-
-- No changes to `src/lib/mock-tests.ts`, `learning-engine.ts`, storage keys, attempt shape (aside from optional `confidence`/`note` fields that older code ignores), or Raman prompts.
-- No new dependencies, no new routes, no auth changes.
-- Not touching other AI surfaces (Tutor, Doubt Solver, PDF, Mentor, Nova, Flashcards).
-
-## Verification
-
-1. `bun run build` clean.
-2. Playwright: sign in via injected session → open `/ai/mock-tests` → create a topic-based 5-question test → run through, mark two, submit → screenshot each surface (dashboard, creator step 3, runner desktop, runner mobile @375, submit overlay, results). View screenshots to confirm visual quality and that all previous actions still work.
-3. Confirm `loadContinue`/resume still restores mid-attempt after a reload (localStorage read).
-
-Approve and I will implement in one pass.
+## Open questions before I start coding
+1. Do you want me to attempt the CircleCheck fix blind (search-and-replace all `CircleCheck` → `CheckCircle2` + add an error boundary around Revision Pack), or wait for the stack trace so we know we're fixing the real path?
+2. For the Revision Pack storage in item 4, is a new row in `ai_notes` (with `source_type='revision_pack'`) fine, or would you rather I add a dedicated `revision_packs` table?
+3. For "Quit Without Saving" in item 2 — should that delete the in-progress attempt row entirely, or just mark it `abandoned` so history still shows the attempt?
