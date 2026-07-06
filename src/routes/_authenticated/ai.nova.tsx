@@ -46,6 +46,7 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
+import { RamanContinueCard, pickRecommended, deriveTopic } from "@/components/ai/shared/raman-continue-card";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { supabase } from "@/integrations/supabase/client";
@@ -1361,16 +1362,24 @@ function NovaTutor() {
               </div>
             ) : (
               <div className="reading-column px-4 sm:px-6 py-8 sm:py-10 space-y-8 sm:space-y-10">
-                {messages.map((m) => (
-                  <MessageRow
-                    key={m.id}
-                    m={m}
-                    copied={copiedId === m.id}
-                    onCopy={() => copyMsg(m)}
-                    onRegenerate={() => regenerate.mutate(m)}
-                    onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
-                  />
-                ))}
+                {messages.map((m, i) => {
+                  const isLast = i === messages.length - 1;
+                  const prevUser = m.role === "assistant"
+                    ? [...messages.slice(0, i)].reverse().find((x) => x.role === "user")?.content
+                    : undefined;
+                  return (
+                    <MessageRow
+                      key={m.id}
+                      m={m}
+                      copied={copiedId === m.id}
+                      onCopy={() => copyMsg(m)}
+                      onRegenerate={() => regenerate.mutate(m)}
+                      onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
+                      showContinue={isLast && m.role === "assistant" && !send.isPending && (m.content?.length ?? 0) > 200}
+                      prevUserText={prevUser}
+                    />
+                  );
+                })}
                 {send.isPending &&
                   (streamingText ? (
                     <StreamingMessage text={streamingText} />
@@ -1697,12 +1706,16 @@ function MessageRow({
   onCopy,
   onRegenerate,
   onAction,
+  showContinue,
+  prevUserText,
 }: {
   m: Msg;
   copied: boolean;
   onCopy: () => void;
   onRegenerate: () => void;
   onAction?: (prompt: string) => void;
+  showContinue?: boolean;
+  prevUserText?: string;
 }) {
   const isUser = m.role === "user";
 
@@ -1753,6 +1766,12 @@ function MessageRow({
           Ask follow-up
         </MessageActionBtn>
       </div>
+      {showContinue && (
+        <RamanContinueCard
+          topic={deriveTopic(prevUserText ?? "")}
+          highlight={pickRecommended(prevUserText ?? "", m.content ?? "")}
+        />
+      )}
     </div>
   );
 }
