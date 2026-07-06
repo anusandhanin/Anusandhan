@@ -15,7 +15,11 @@ import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
-import { generateFlashcardsFromQuiz, generateRevisionPackFromQuiz } from "@/lib/quiz-to-assets";
+import {
+  generateFlashcardsFromQuiz, generateRevisionPackFromQuiz,
+  runAutoQuizEnrichment, loadAutoEnrichPrefs, saveAutoEnrichPrefs,
+  type AutoEnrichPrefs,
+} from "@/lib/quiz-to-assets";
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
