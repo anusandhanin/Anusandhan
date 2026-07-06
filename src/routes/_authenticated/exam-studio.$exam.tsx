@@ -142,6 +142,8 @@ function ExamDetail() {
             </div>
           </div>
         </header>
+        {isSelected && <PreparationCard />}
+
 
         {/* Tabs */}
         <nav aria-label="Sections" className="flex flex-wrap gap-1 border-b border-border/60">
