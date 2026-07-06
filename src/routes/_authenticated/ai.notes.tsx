@@ -882,6 +882,11 @@ function AINotesPage() {
                   >
                     <Search className="size-4" />
                   </button>
+                  <ReadingPreferencesButton
+                    prefs={readingPrefs.prefs}
+                    onChange={readingPrefs.update}
+                    onReset={readingPrefs.reset}
+                  />
                   <NoteOverflowMenu
                     pinned={notes.find((n) => n.id === activeNoteId)?.pinned ?? false}
                     onPin={() => togglePin(activeNoteId, notes.find((n) => n.id === activeNoteId)?.pinned ?? false)}
