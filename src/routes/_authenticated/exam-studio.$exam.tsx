@@ -15,6 +15,7 @@ import {
   useExamBySlug, useExamSyllabus, useSelectedExam, useSetSelectedExam,
   type ExamRow, type SyllabusSubject,
 } from "@/lib/exam-context";
+import { PreparationCard } from "@/components/exam/preparation-card";
 
 export const Route = createFileRoute("/_authenticated/exam-studio/$exam")({
   head: ({ params }) => ({
