@@ -61,7 +61,7 @@ async function loadLibrary(userId: string): Promise<LibraryData> {
     supabase.from("ai_generated_quizzes").select("id, title, settings, updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(500),
     supabase.from("ai_quiz_attempts").select("id, quiz_id, accuracy, completed_at, status, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
     supabase.from("mistakes").select("id, question_text, subject, chapter, last_seen_at, mastery, resolved_at").eq("user_id", userId).is("resolved_at", null).order("last_seen_at", { ascending: false }).limit(500),
-    supabase.from("bookmarks").select("id, item_id, item_type, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500).then((r) => ({ ...r, data: r.data ?? [] })).catch(() => ({ data: [] as any[], error: null })),
+    supabase.from("bookmarks").select("id, question_id, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
   ]);
   return {
     notes: (notesR.data ?? []) as any,
