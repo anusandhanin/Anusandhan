@@ -103,7 +103,7 @@ function Dashboard() {
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
 
-  const { stats, mission, recommendations } = useLearningEngine();
+  const { stats, mission, recommendations, refresh } = useLearningEngine();
   const timeline = useLearningTimeline();
 
   const { data: streak } = useQuery({
