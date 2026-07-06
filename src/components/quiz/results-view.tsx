@@ -137,6 +137,15 @@ export function ResultsView({ payload, answers, flagged, timeTakenSeconds, onRet
                       {q.tags.map((t) => <span key={t} className="text-[10px] px-2 py-0.5 bg-surface border border-border rounded-full">{t}</span>)}
                     </div>
                   ) : null}
+                  <div className="pt-1">
+                    <Link
+                      to="/ai/nova"
+                      search={{ seed: `Explain this quiz question to me:\n\nQ: ${q.prompt}\n\nCorrect answer: ${renderCorrectText(q)}\n\nMy answer: ${renderAnswerText(ua)}\n\nWhy is the correct answer right, and where did I go wrong?` } as any}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-brand/30 bg-brand-soft text-brand text-xs font-semibold hover:bg-brand/15"
+                    >
+                      <MessageSquare className="size-3.5" /> Ask Raman about this
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
