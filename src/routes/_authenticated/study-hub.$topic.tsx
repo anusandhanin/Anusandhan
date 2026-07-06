@@ -18,6 +18,7 @@ import { createLearningContext, getLearningContext, setActiveContextId } from "@
 import { getStudyHub, touchStudyHub, createStudyHub } from "@/lib/study-hubs";
 import { ExploreStage } from "@/components/study-hub/explore-stage";
 import { LearnStage } from "@/components/study-hub/learn-stage";
+import { DiscussStage } from "@/components/study-hub/discuss-stage";
 
 type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
 const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
