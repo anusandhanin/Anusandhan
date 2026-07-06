@@ -73,9 +73,9 @@ function NotebookCover({
  * Content-agnostic: pass rendered markdown / children inside.
  */
 export function NotebookPage({
-  title, subject, chapter, updatedAt,
+  title, subject, chapter, updatedAt, createdAt,
   pageNumber = 1, totalPages,
-  studentName, readingMinutes, difficulty,
+  studentName, readingMinutes, revisionMinutes, wordCount, difficulty,
   summary, conceptCount,
   showCover = true,
   children,
@@ -85,8 +85,9 @@ export function NotebookPage({
       {showCover && (
         <NotebookCover
           title={title} subject={subject} chapter={chapter}
-          studentName={studentName} updatedAt={updatedAt}
-          readingMinutes={readingMinutes} difficulty={difficulty}
+          studentName={studentName} updatedAt={updatedAt} createdAt={createdAt}
+          readingMinutes={readingMinutes} revisionMinutes={revisionMinutes}
+          wordCount={wordCount} difficulty={difficulty}
           totalPages={totalPages}
           summary={summary} conceptCount={conceptCount}
         />
@@ -103,9 +104,9 @@ export function NotebookPage({
             )}
             <h1 className="notebook-page__title truncate">{title}</h1>
           </div>
-          <div className="notebook-page__meta shrink-0">
-            {updatedAt && <div>Updated {formatDate(updatedAt)}</div>}
-            <div className="opacity-70">Notebook · Raman AI</div>
+          <div className="notebook-page__meta shrink-0 text-right">
+            {typeof readingMinutes === "number" && <div>~{readingMinutes} min read</div>}
+            {updatedAt && <div className="opacity-70">Updated {formatDate(updatedAt)}</div>}
           </div>
         </header>
 
