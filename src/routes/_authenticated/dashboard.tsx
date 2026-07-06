@@ -20,6 +20,8 @@ import {
 } from "@/lib/learning-engine";
 import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continuity";
 import { TodaysMission } from "@/components/dashboard/todays-mission";
+import { MissionHistory } from "@/components/dashboard/mission-history";
+import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
@@ -101,7 +103,7 @@ function Dashboard() {
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
 
-  const { stats, mission, recommendations } = useLearningEngine();
+  const { stats, mission, recommendations, refresh } = useLearningEngine();
   const timeline = useLearningTimeline();
 
   const { data: streak } = useQuery({
@@ -221,6 +223,8 @@ function Dashboard() {
               momentum: Number(stats?.learning_momentum ?? 0),
             }}
             streak={streak?.current_streak ?? 0}
+            firstName={firstName}
+            onRefresh={refresh}
           />
         ) : isEmpty ? (
           <WelcomeMission firstName={firstName} />
@@ -228,10 +232,19 @@ function Dashboard() {
           <TodayFocus focus={focus} />
         ) : null}
 
+        {/* 2. Actionable AI insights — one line, one action */}
+        <ActionableInsights
+          stats={stats}
+          mission={mission}
+          recommendations={recommendations}
+          weeklyQ={weeklyQ}
+          weeklyAcc={weeklyAcc}
+        />
+
         {/* Raman Intelligence Engine — deep signals, secondary to the mission */}
         <NextBestAction />
 
-        {/* Raman's Daily Briefing + Intelligent Cards */}
+        {/* Raman's Daily Briefing */}
         <DailyBriefing />
 
         {/* 2. Learning Snapshot — everything at a glance */}
@@ -303,6 +316,9 @@ function Dashboard() {
             <Stat label="Sessions" value={`${weekAttempts.length}`} sub="this week" icon={<CalendarCheck className="size-3.5" aria-hidden />} />
           </div>
         </Section>
+
+        {/* 7b. Weekly consistency — mission history from daily_missions */}
+        <MissionHistory />
 
         {/* 8. Recent Learning — lightweight timeline */}
         {(today.length > 0 || yest.length > 0) && (

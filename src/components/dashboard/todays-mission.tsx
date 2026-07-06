@@ -15,7 +15,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2,
+  CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2, TrendingUp,
 } from "lucide-react";
 
 import { PrimaryActionLink } from "@/components/ui/page-primitives";
@@ -24,6 +24,15 @@ import { generateMissionCoach } from "@/lib/ai.functions";
 import type { DailyMission, MissionTask } from "@/lib/learning-engine";
 
 type Focus = { topic: string | null; weakTopics: string[]; momentum: number; streak: number };
+
+function greetingFor(date = new Date()) {
+  const h = date.getHours();
+  if (h < 5) return "Late night";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  if (h < 21) return "Good evening";
+  return "Good night";
+}
 
 function missionTaskDestination(t: MissionTask): string {
   switch (t.type) {
@@ -104,10 +113,14 @@ export function TodaysMission({
   mission,
   focus,
   streak,
+  firstName,
+  onRefresh,
 }: {
   mission: DailyMission | null;
   focus: { topic: string | null; weakTopics: string[]; momentum: number };
   streak: number;
+  firstName?: string;
+  onRefresh?: () => void;
 }) {
   const tasks: MissionTask[] = useMemo(
     () => (mission?.tasks as unknown as MissionTask[]) ?? [],
@@ -115,6 +128,7 @@ export function TodaysMission({
   );
   const completed = tasks.filter((t) => t.done).length;
   const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+  const remaining = tasks.length - completed;
   const next = tasks.find((t) => !t.done);
   const allDone = tasks.length > 0 && completed === tasks.length;
 
@@ -125,13 +139,57 @@ export function TodaysMission({
     streak,
   });
 
+  // Live sync: refresh mission when the tab regains focus so completed
+  // quizzes, flashcards, and notes are reflected without a manual reload.
+  useEffect(() => {
+    if (!onRefresh) return;
+    const handler = () => { if (document.visibilityState === "visible") onRefresh(); };
+    window.addEventListener("focus", handler);
+    document.addEventListener("visibilitychange", handler);
+    return () => {
+      window.removeEventListener("focus", handler);
+      document.removeEventListener("visibilitychange", handler);
+    };
+  }, [onRefresh]);
+
+  // Subtle celebration when the mission crosses into completion.
+  const [celebrate, setCelebrate] = useState(false);
+  const prevAllDone = useRef(allDone);
+  useEffect(() => {
+    if (allDone && !prevAllDone.current) {
+      setCelebrate(true);
+      const t = setTimeout(() => setCelebrate(false), 2400);
+      prevAllDone.current = allDone;
+      return () => clearTimeout(t);
+    }
+    prevAllDone.current = allDone;
+  }, [allDone]);
+
   if (!mission) return null;
+
+  const masteryImpact = focus.topic
+    ? `Boosts mastery of ${focus.topic}`
+    : focus.weakTopics[0]
+      ? `Strengthens ${focus.weakTopics[0]}`
+      : `Keeps your ${streak > 0 ? `${streak}-day streak` : "learning rhythm"} going`;
 
   return (
     <section
       aria-labelledby="todays-mission-heading"
-      className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-7 shadow-sm calm-in"
+      className={
+        "relative rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-7 shadow-sm calm-in overflow-hidden " +
+        (celebrate ? "ring-2 ring-emerald-400/60 motion-safe:transition-all motion-safe:duration-500" : "")
+      }
     >
+      {celebrate && (
+        <div
+          aria-live="polite"
+          className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500 text-white text-[11px] font-semibold px-2.5 py-1 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2"
+        >
+          <CheckCircle2 className="size-3.5" aria-hidden /> Mission complete
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
           <Rocket className="size-3.5" aria-hidden /> Today's mission
@@ -147,9 +205,15 @@ export function TodaysMission({
         </div>
       </div>
 
+      {firstName && (
+        <p className="mt-3 text-[11px] uppercase tracking-widest font-medium text-muted-foreground">
+          {greetingFor()}, {firstName}
+        </p>
+      )}
+
       <h2
         id="todays-mission-heading"
-        className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold text-foreground leading-tight text-balance"
+        className="mt-1 font-heading text-2xl sm:text-3xl font-extrabold text-foreground leading-tight text-balance"
       >
         {mission.title}
       </h2>
@@ -171,11 +235,17 @@ export function TodaysMission({
         )}
       </div>
 
+      {/* Impact chip */}
+      <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-background/60 border border-border/50 px-2.5 py-1 text-[11px] text-foreground/80">
+        <TrendingUp className="size-3 text-indigo-500" aria-hidden />
+        {masteryImpact}
+      </div>
+
       {/* Progress bar */}
       <div className="mt-5 flex items-center gap-3">
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden" aria-hidden>
           <div
-            className="h-full rounded-full bg-foreground motion-safe:transition-all motion-safe:duration-500"
+            className="h-full rounded-full bg-foreground motion-safe:transition-all motion-safe:duration-700"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -194,19 +264,19 @@ export function TodaysMission({
                 to={missionTaskDestination(t)}
                 className={
                   "group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 -mx-1 " +
-                  "hover:border-border/60 hover:bg-background/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+                  "hover:border-border/60 hover:bg-background/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-all motion-safe:duration-300"
                 }
               >
                 <Icon
                   className={
-                    "size-4 shrink-0 " +
+                    "size-4 shrink-0 motion-safe:transition-colors motion-safe:duration-300 " +
                     (t.done ? "text-emerald-500" : "text-muted-foreground group-hover:text-foreground")
                   }
                   aria-hidden
                 />
                 <span
                   className={
-                    "flex-1 text-sm min-w-0 truncate " +
+                    "flex-1 text-sm min-w-0 truncate motion-safe:transition-colors motion-safe:duration-300 " +
                     (t.done ? "line-through text-muted-foreground" : "text-foreground")
                   }
                 >
@@ -223,8 +293,8 @@ export function TodaysMission({
         })}
       </ul>
 
-      {/* Primary CTA */}
-      <div className="mt-6">
+      {/* Primary CTA + remaining */}
+      <div className="mt-6 flex items-center justify-between gap-3 flex-wrap">
         {allDone ? (
           <div className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="size-4" aria-hidden />
@@ -239,6 +309,11 @@ export function TodaysMission({
             {completed === 0 ? "Start your mission" : `Continue: ${shortLabel(next.label)}`}
           </PrimaryActionLink>
         ) : null}
+        {!allDone && remaining > 0 && (
+          <span className="text-xs text-muted-foreground">
+            {remaining} task{remaining === 1 ? "" : "s"} remaining
+          </span>
+        )}
       </div>
     </section>
   );
