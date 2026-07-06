@@ -208,9 +208,12 @@ function Dashboard() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
             {greetingFor()}, {firstName}
           </p>
-          <h1 className="mt-1 font-heading text-2xl sm:text-3xl font-semibold text-foreground">
-            Today's focus
-          </h1>
+          <div className="mt-1 flex items-center justify-between gap-3 flex-wrap">
+            <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground">
+              Today's focus
+            </h1>
+            <SelectedExamChip />
+          </div>
         </div>
 
         {/* 1. Today's Mission — the anchor of the intelligent dashboard */}
