@@ -2210,6 +2210,471 @@ export type Database = {
         }
         Relationships: []
       }
+      pyq_bookmarks: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          question_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          question_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          question_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_bookmarks_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_flags: {
+        Row: {
+          created_at: string
+          flag_type: string
+          id: string
+          question_id: string
+          reason: string | null
+          resolved_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          flag_type?: string
+          id?: string
+          question_id: string
+          reason?: string | null
+          resolved_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          flag_type?: string
+          id?: string
+          question_id?: string
+          reason?: string | null
+          resolved_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_flags_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_papers: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          exam_id: string
+          id: string
+          is_official: boolean
+          language: string | null
+          metadata: Json
+          paper_date: string | null
+          paper_name: string | null
+          shift: string | null
+          source: string | null
+          source_url: string | null
+          total_marks: number | null
+          total_questions: number | null
+          updated_at: string
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          exam_id: string
+          id?: string
+          is_official?: boolean
+          language?: string | null
+          metadata?: Json
+          paper_date?: string | null
+          paper_name?: string | null
+          shift?: string | null
+          source?: string | null
+          source_url?: string | null
+          total_marks?: number | null
+          total_questions?: number | null
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          exam_id?: string
+          id?: string
+          is_official?: boolean
+          language?: string | null
+          metadata?: Json
+          paper_date?: string | null
+          paper_name?: string | null
+          shift?: string | null
+          source?: string | null
+          source_url?: string | null
+          total_marks?: number | null
+          total_questions?: number | null
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_papers_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_practice_sessions: {
+        Row: {
+          accuracy: number | null
+          answered_count: number
+          avg_time_per_question: number | null
+          confidence_score: number | null
+          correct_count: number
+          created_at: string
+          duration_seconds: number | null
+          exam_id: string | null
+          filters: Json
+          id: string
+          is_timed: boolean
+          max_score: number | null
+          mode: Database["public"]["Enums"]["pyq_session_mode"]
+          predicted_readiness: number | null
+          question_ids: string[]
+          report: Json
+          score: number | null
+          skipped_count: number
+          source: Database["public"]["Enums"]["pyq_session_source"]
+          started_at: string
+          status: Database["public"]["Enums"]["pyq_session_status"]
+          strong_topics: Json
+          submitted_at: string | null
+          time_limit_seconds: number | null
+          topic_breakdown: Json
+          total_questions: number
+          updated_at: string
+          user_id: string
+          weak_topics: Json
+          wrong_count: number
+        }
+        Insert: {
+          accuracy?: number | null
+          answered_count?: number
+          avg_time_per_question?: number | null
+          confidence_score?: number | null
+          correct_count?: number
+          created_at?: string
+          duration_seconds?: number | null
+          exam_id?: string | null
+          filters?: Json
+          id?: string
+          is_timed?: boolean
+          max_score?: number | null
+          mode: Database["public"]["Enums"]["pyq_session_mode"]
+          predicted_readiness?: number | null
+          question_ids?: string[]
+          report?: Json
+          score?: number | null
+          skipped_count?: number
+          source?: Database["public"]["Enums"]["pyq_session_source"]
+          started_at?: string
+          status?: Database["public"]["Enums"]["pyq_session_status"]
+          strong_topics?: Json
+          submitted_at?: string | null
+          time_limit_seconds?: number | null
+          topic_breakdown?: Json
+          total_questions?: number
+          updated_at?: string
+          user_id: string
+          weak_topics?: Json
+          wrong_count?: number
+        }
+        Update: {
+          accuracy?: number | null
+          answered_count?: number
+          avg_time_per_question?: number | null
+          confidence_score?: number | null
+          correct_count?: number
+          created_at?: string
+          duration_seconds?: number | null
+          exam_id?: string | null
+          filters?: Json
+          id?: string
+          is_timed?: boolean
+          max_score?: number | null
+          mode?: Database["public"]["Enums"]["pyq_session_mode"]
+          predicted_readiness?: number | null
+          question_ids?: string[]
+          report?: Json
+          score?: number | null
+          skipped_count?: number
+          source?: Database["public"]["Enums"]["pyq_session_source"]
+          started_at?: string
+          status?: Database["public"]["Enums"]["pyq_session_status"]
+          strong_topics?: Json
+          submitted_at?: string | null
+          time_limit_seconds?: number | null
+          topic_breakdown?: Json
+          total_questions?: number
+          updated_at?: string
+          user_id?: string
+          weak_topics?: Json
+          wrong_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_practice_sessions_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_questions: {
+        Row: {
+          ai_model: string | null
+          chapter: string | null
+          chapter_id: string | null
+          concept_id: string | null
+          correct_answer: Json
+          created_at: string
+          created_by: string | null
+          difficulty: Database["public"]["Enums"]["pyq_difficulty"]
+          exam_id: string
+          expected_time_seconds: number | null
+          explanation: string | null
+          explanation_html: string | null
+          hints: Json
+          id: string
+          is_ai_generated: boolean
+          marks: number | null
+          metadata: Json
+          negative_marks: number | null
+          options: Json
+          paper_id: string | null
+          passage: string | null
+          quality_score: number | null
+          question_number: number | null
+          question_type: Database["public"]["Enums"]["pyq_question_type"]
+          source: string | null
+          stem: string
+          stem_html: string | null
+          subject: string | null
+          subject_id: string | null
+          tags: string[]
+          times_asked: number
+          topic: string | null
+          topic_id: string | null
+          updated_at: string
+          year: number | null
+        }
+        Insert: {
+          ai_model?: string | null
+          chapter?: string | null
+          chapter_id?: string | null
+          concept_id?: string | null
+          correct_answer?: Json
+          created_at?: string
+          created_by?: string | null
+          difficulty?: Database["public"]["Enums"]["pyq_difficulty"]
+          exam_id: string
+          expected_time_seconds?: number | null
+          explanation?: string | null
+          explanation_html?: string | null
+          hints?: Json
+          id?: string
+          is_ai_generated?: boolean
+          marks?: number | null
+          metadata?: Json
+          negative_marks?: number | null
+          options?: Json
+          paper_id?: string | null
+          passage?: string | null
+          quality_score?: number | null
+          question_number?: number | null
+          question_type?: Database["public"]["Enums"]["pyq_question_type"]
+          source?: string | null
+          stem: string
+          stem_html?: string | null
+          subject?: string | null
+          subject_id?: string | null
+          tags?: string[]
+          times_asked?: number
+          topic?: string | null
+          topic_id?: string | null
+          updated_at?: string
+          year?: number | null
+        }
+        Update: {
+          ai_model?: string | null
+          chapter?: string | null
+          chapter_id?: string | null
+          concept_id?: string | null
+          correct_answer?: Json
+          created_at?: string
+          created_by?: string | null
+          difficulty?: Database["public"]["Enums"]["pyq_difficulty"]
+          exam_id?: string
+          expected_time_seconds?: number | null
+          explanation?: string | null
+          explanation_html?: string | null
+          hints?: Json
+          id?: string
+          is_ai_generated?: boolean
+          marks?: number | null
+          metadata?: Json
+          negative_marks?: number | null
+          options?: Json
+          paper_id?: string | null
+          passage?: string | null
+          quality_score?: number | null
+          question_number?: number | null
+          question_type?: Database["public"]["Enums"]["pyq_question_type"]
+          source?: string | null
+          stem?: string
+          stem_html?: string | null
+          subject?: string | null
+          subject_id?: string | null
+          tags?: string[]
+          times_asked?: number
+          topic?: string | null
+          topic_id?: string | null
+          updated_at?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_questions_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_questions_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_questions_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_questions_paper_id_fkey"
+            columns: ["paper_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_papers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_questions_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_questions_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "exam_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_session_attempts: {
+        Row: {
+          answered_at: string | null
+          confidence: string | null
+          created_at: string
+          id: string
+          is_correct: boolean | null
+          is_flagged: boolean
+          is_skipped: boolean
+          marks_awarded: number | null
+          question_id: string
+          question_index: number
+          session_id: string
+          time_taken_seconds: number | null
+          user_answer: Json | null
+          user_id: string
+        }
+        Insert: {
+          answered_at?: string | null
+          confidence?: string | null
+          created_at?: string
+          id?: string
+          is_correct?: boolean | null
+          is_flagged?: boolean
+          is_skipped?: boolean
+          marks_awarded?: number | null
+          question_id: string
+          question_index: number
+          session_id: string
+          time_taken_seconds?: number | null
+          user_answer?: Json | null
+          user_id: string
+        }
+        Update: {
+          answered_at?: string | null
+          confidence?: string | null
+          created_at?: string
+          id?: string
+          is_correct?: boolean | null
+          is_flagged?: boolean
+          is_skipped?: boolean
+          marks_awarded?: number | null
+          question_id?: string
+          question_index?: number
+          session_id?: string
+          time_taken_seconds?: number | null
+          user_answer?: Json | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_session_attempts_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_session_attempts_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_practice_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       questions: {
         Row: {
           correct_index: number
@@ -3141,6 +3606,17 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "student"
+      pyq_difficulty: "easy" | "medium" | "hard"
+      pyq_question_type:
+        | "mcq_single"
+        | "mcq_multi"
+        | "numerical"
+        | "descriptive"
+        | "true_false"
+        | "assertion_reason"
+      pyq_session_mode: "single" | "mini" | "practice" | "full" | "paper"
+      pyq_session_source: "official" | "ai" | "mixed"
+      pyq_session_status: "in_progress" | "submitted" | "abandoned"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3269,6 +3745,18 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "student"],
+      pyq_difficulty: ["easy", "medium", "hard"],
+      pyq_question_type: [
+        "mcq_single",
+        "mcq_multi",
+        "numerical",
+        "descriptive",
+        "true_false",
+        "assertion_reason",
+      ],
+      pyq_session_mode: ["single", "mini", "practice", "full", "paper"],
+      pyq_session_source: ["official", "ai", "mixed"],
+      pyq_session_status: ["in_progress", "submitted", "abandoned"],
     },
   },
 } as const
