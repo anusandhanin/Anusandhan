@@ -19,7 +19,7 @@ import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning"
 import {
   PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, EmptyState as PrimEmptyState,
 } from "@/components/ui/page-primitives";
-import { exportNotesToPDF } from "@/lib/pdf-export";
+import { buildNotesPDF, saveBlob } from "@/lib/pdf-export";
 import {
   NOTES_MESSAGES,
   PDF_MESSAGES,
