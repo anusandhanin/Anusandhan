@@ -138,16 +138,16 @@ export function DiscussStage({
         { role: "user" as const, content },
       ];
       setStreaming("");
+      const errBox: { current: { code: string; message: string } | null } = { current: null };
       let acc = "";
-      let streamErr: { code: string; message: string } | null = null;
       await streamChat(
         { surface: "tutor", messages: history },
         {
           onDelta: (t) => { acc += t; setStreaming(acc); },
-          onError: (e) => { streamErr = e; },
+          onError: (e) => { errBox.current = e; },
         },
       );
-      if (streamErr && !acc) throw new Error(streamErr.message);
+      if (errBox.current && !acc) throw new Error(errBox.current.message);
       const reply = acc || "I couldn't generate a response — try again.";
       const { error: aErr } = await supabase.from("ai_tutor_messages").insert({
         session_id: sessionId, user_id: userId, role: "assistant", content: reply,
