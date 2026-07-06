@@ -198,6 +198,7 @@ export type AutoEnrichmentOptions = {
   attemptId: string;
   prefs?: AutoEnrichPrefs;
   status?: string | null; // skip if 'abandoned'
+  queryClient?: import("@tanstack/react-query").QueryClient;
 };
 
 const ATTEMPT_MARK_PREFIX = "anusandhan.enriched.";
