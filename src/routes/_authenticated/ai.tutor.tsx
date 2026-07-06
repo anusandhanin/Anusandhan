@@ -121,6 +121,71 @@ const MODES = [
 ] as const;
 type ModeId = (typeof MODES)[number]["id"];
 
+// Adaptive teaching modes — shape tone, depth, and response structure.
+// These sit above per-answer MODES: they persist per session and steer Raman
+// to teach (not just answer). Each directive is prompt-level only — no
+// changes to AI routing, resilience, or backend prompts.
+const TEACHING_MODES = [
+  {
+    id: "auto",
+    label: "Auto",
+    hint: "Raman picks the best teaching style for each question.",
+    directive:
+      "Teaching mode: Auto. Read the question and prior turns, then pick the pace and depth that fits. If the student sounds confused, slow down and re-explain with a simpler example. If they already show understanding, move forward without repeating basics.",
+  },
+  {
+    id: "beginner",
+    label: "Beginner",
+    hint: "Assume no prior knowledge. Everyday language, one idea at a time.",
+    directive:
+      "Teaching mode: Beginner. Assume zero prior knowledge. Use everyday language, short sentences, and one idea at a time. Prefer a small concrete example before any formula. Avoid jargon; if a term is needed, define it in one line.",
+  },
+  {
+    id: "intermediate",
+    label: "Intermediate",
+    hint: "Student knows the basics — build on them with reasoning.",
+    directive:
+      "Teaching mode: Intermediate. Assume the student knows the basics. Focus on the reasoning that ties ideas together, edge cases, and where students commonly slip. Keep examples grounded in the syllabus.",
+  },
+  {
+    id: "advanced",
+    label: "Advanced",
+    hint: "Rigorous, concise, exam-topper depth.",
+    directive:
+      "Teaching mode: Advanced. Be rigorous and concise. Use precise terminology, derive results where useful, and connect the topic to adjacent concepts. Skip introductory scaffolding.",
+  },
+  {
+    id: "revision",
+    label: "Exam Revision",
+    hint: "High-yield recap: definitions, formulas, exam tips.",
+    directive:
+      "Teaching mode: Exam Revision. Deliver a high-yield recap: crisp definitions, key formulas boxed or bolded, exam-weight cues, common traps, and one quick self-check. No storytelling.",
+  },
+  {
+    id: "quick",
+    label: "Quick Doubt",
+    hint: "Direct answer first, one-line why, tiny follow-up.",
+    directive:
+      "Teaching mode: Quick Doubt. Give the direct answer first in one or two lines, then a one-line reason. Only expand if the student asks. Skip headings and long structure.",
+  },
+  {
+    id: "deep",
+    label: "Deep Understanding",
+    hint: "Explore intuition, derivation, and connections.",
+    directive:
+      "Teaching mode: Deep Understanding. Build intuition from first principles. Show why the idea is true, where it comes from, and how it connects to other topics the student already knows. Use analogies and a worked example.",
+  },
+] as const;
+type TeachingModeId = (typeof TEACHING_MODES)[number]["id"];
+
+// Response structure + tone guidance sent with every turn (except Quick Doubt,
+// where we relax it so short questions don't get over-structured).
+const TEACHING_STRUCTURE_DIRECTIVE =
+  "Structure your response for teaching, not just answering. Use only the sections that genuinely help this specific question, in this order, with short markdown headings: **Concept**, **Explanation**, **Example**, **Common Mistake**, **Quick Check** (one question the student can try), **Next Step** (one clear suggestion). Skip any section that would be filler. Prefer short paragraphs and bullets over walls of text; reveal detail progressively rather than dumping everything at once.";
+const TEACHING_TONE_DIRECTIVE =
+  "Tone: calm, encouraging, professional, patient, curious. Never robotic, never overly enthusiastic, never repetitive. Address the student as a real teacher would — guide them toward understanding rather than only handing over the answer.";
+
+
 const FOLLOWUPS: { label: string; prompt: string; icon: typeof HelpCircle }[] = [
   { label: "Practice questions", prompt: "Give me 3 practice questions on this, with solutions hidden below.", icon: ClipboardList },
   { label: "Common mistakes", prompt: "What are the most common mistakes students make on this topic?", icon: HelpCircle },
@@ -215,20 +280,31 @@ function buildPersonalizationDirective(ctx?: PersonalizationContext | null): str
   return bits.length ? `Learner context: ${bits.join(" | ")}. Use this subtly; do not expose private analytics unless directly relevant.` : "";
 }
 
-function buildDirective(level: LevelId, mode: ModeId | null, ctx?: PersonalizationContext | null): string {
+function buildDirective(
+  level: LevelId,
+  mode: ModeId | null,
+  teachingMode: TeachingModeId,
+  ctx?: PersonalizationContext | null,
+): string {
   const bits: string[] = [];
+  const tm = TEACHING_MODES.find((x) => x.id === teachingMode) ?? TEACHING_MODES[0];
+  bits.push(tm.directive);
+  if (teachingMode !== "quick") bits.push(TEACHING_STRUCTURE_DIRECTIVE);
+  bits.push(TEACHING_TONE_DIRECTIVE);
   if (level !== "auto") {
     const l = LEVELS.find((x) => x.id === level)!;
     bits.push(`Student level: ${l.label}. Match your explanation to this level.`);
   }
   if (mode) {
     const m = MODES.find((x) => x.id === mode)!;
-    bits.push(`Mode: ${m.label}. ${m.hint}`);
+    bits.push(`Per-answer style: ${m.label}. ${m.hint}`);
   }
   const personalization = buildPersonalizationDirective(ctx);
   if (personalization) bits.push(personalization);
-  return bits.length ? `\n\n---\n${bits.join(" ")}` : "";
+  return `\n\n---\n${bits.join(" ")}`;
 }
+
+
 
 function buildContextActionPrompt(action: ContextActionId, source: Msg): string {
   const config = CONTEXT_ACTIONS.find((x) => x.id === action)!;
@@ -292,6 +368,16 @@ function AITutor() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [level, setLevel] = useState<LevelId>("auto");
   const [mode, setMode] = useState<ModeId | null>(null);
+  const [teachingMode, setTeachingMode] = useState<TeachingModeId>(() => {
+    if (typeof window === "undefined") return "auto";
+    const saved = window.sessionStorage.getItem("raman-teaching-mode");
+    return TEACHING_MODES.some((m) => m.id === saved) ? (saved as TeachingModeId) : "auto";
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("raman-teaching-mode", teachingMode);
+    }
+  }, [teachingMode]);
   const [dragActive, setDragActive] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [readingPct, setReadingPct] = useState(0);
@@ -454,7 +540,7 @@ function AITutor() {
     const errBox: { current: { code: string; message: string } | null } = { current: null };
     // Prepend adaptive directive to the last user turn so Raman honours level + mode.
     const activeMode = modeOverride === undefined ? mode : modeOverride;
-    const directive = buildDirective(level, activeMode, learnerContext);
+    const directive = buildDirective(level, activeMode, teachingMode, learnerContext);
     const outbound = directive
       ? history.map((m, i) =>
           i === history.length - 1 && m.role === "user"
@@ -1124,6 +1210,30 @@ function AITutor() {
           {/* Composer */}
           <div className="border-t border-border p-3 sm:p-4">
             <div className="max-w-3xl mx-auto">
+              {/* Teaching mode strip — persists across the session */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
+                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold shrink-0 pr-1">
+                  Teach
+                </span>
+                {TEACHING_MODES.map((tm) => {
+                  const active = teachingMode === tm.id;
+                  return (
+                    <button
+                      key={tm.id}
+                      onClick={() => setTeachingMode(tm.id)}
+                      title={tm.hint}
+                      className={`shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border transition ${
+                        active
+                          ? "bg-brand text-brand-foreground border-brand"
+                          : "bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-brand/50"
+                      }`}
+                    >
+                      {tm.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Explanation mode strip */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold shrink-0 pr-1">
