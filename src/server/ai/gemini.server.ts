@@ -85,6 +85,8 @@ async function callGemini(
   const separator = path.includes("?") ? "&" : "?";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${path}${separator}key=${encodeURIComponent(key)}`;
   const { signal, cancel } = combineSignal(TIMEOUT_MS, external);
+  // Phase: request — always log the exact model string being sent upstream.
+  safeLog("gemini", { phase: "request", model, path, attempt });
   try {
     const res = await fetch(
       url,
