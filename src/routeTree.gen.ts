@@ -33,6 +33,7 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
+import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authenticated/exam-studio'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
@@ -51,6 +52,7 @@ import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
+import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
 import { Route as AuthenticatedAiSmartFlashcardsRouteImport } from './routes/_authenticated/ai.smart-flashcards'
@@ -189,6 +191,11 @@ const AuthenticatedFlashcardsRoute = AuthenticatedFlashcardsRouteImport.update({
   path: '/flashcards',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedExamStudioRoute = AuthenticatedExamStudioRouteImport.update({
+  id: '/exam-studio',
+  path: '/exam-studio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -285,6 +292,12 @@ const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   path: '/quiz/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedExamStudioExamRoute =
+  AuthenticatedExamStudioExamRouteImport.update({
+    id: '/$exam',
+    path: '/$exam',
+    getParentRoute: () => AuthenticatedExamStudioRoute,
+  } as any)
 const AuthenticatedAiTutorRoute = AuthenticatedAiTutorRouteImport.update({
   id: '/ai/tutor',
   path: '/ai/tutor',
@@ -385,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
@@ -413,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -442,6 +457,7 @@ export interface FileRoutesByTo {
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
@@ -470,6 +486,7 @@ export interface FileRoutesByTo {
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -501,6 +518,7 @@ export interface FileRoutesById {
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
   '/_authenticated/compete': typeof AuthenticatedCompeteRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
   '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
@@ -529,6 +547,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -560,6 +579,7 @@ export interface FileRouteTypes {
     | '/comparator'
     | '/compete'
     | '/dashboard'
+    | '/exam-studio'
     | '/flashcards'
     | '/gamification'
     | '/learning-map'
@@ -588,6 +608,7 @@ export interface FileRouteTypes {
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
+    | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/revision-pack/$id'
     | '/study-hub/$topic'
@@ -617,6 +638,7 @@ export interface FileRouteTypes {
     | '/comparator'
     | '/compete'
     | '/dashboard'
+    | '/exam-studio'
     | '/flashcards'
     | '/gamification'
     | '/learning-map'
@@ -645,6 +667,7 @@ export interface FileRouteTypes {
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
+    | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/revision-pack/$id'
     | '/study-hub/$topic'
@@ -675,6 +698,7 @@ export interface FileRouteTypes {
     | '/_authenticated/comparator'
     | '/_authenticated/compete'
     | '/_authenticated/dashboard'
+    | '/_authenticated/exam-studio'
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
     | '/_authenticated/learning-map'
@@ -703,6 +727,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/smart-flashcards'
     | '/_authenticated/ai/study-planner'
     | '/_authenticated/ai/tutor'
+    | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/study-hub/$topic'
@@ -899,6 +924,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFlashcardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/exam-studio': {
+      id: '/_authenticated/exam-studio'
+      path: '/exam-studio'
+      fullPath: '/exam-studio'
+      preLoaderRoute: typeof AuthenticatedExamStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -1025,6 +1057,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuizIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/exam-studio/$exam': {
+      id: '/_authenticated/exam-studio/$exam'
+      path: '/$exam'
+      fullPath: '/exam-studio/$exam'
+      preLoaderRoute: typeof AuthenticatedExamStudioExamRouteImport
+      parentRoute: typeof AuthenticatedExamStudioRoute
+    }
     '/_authenticated/ai/tutor': {
       id: '/_authenticated/ai/tutor'
       path: '/ai/tutor'
@@ -1137,6 +1176,20 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedExamStudioRouteChildren {
+  AuthenticatedExamStudioExamRoute: typeof AuthenticatedExamStudioExamRoute
+}
+
+const AuthenticatedExamStudioRouteChildren: AuthenticatedExamStudioRouteChildren =
+  {
+    AuthenticatedExamStudioExamRoute: AuthenticatedExamStudioExamRoute,
+  }
+
+const AuthenticatedExamStudioRouteWithChildren =
+  AuthenticatedExamStudioRoute._addFileChildren(
+    AuthenticatedExamStudioRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
@@ -1148,6 +1201,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
   AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedExamStudioRoute: typeof AuthenticatedExamStudioRouteWithChildren
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
   AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
@@ -1192,6 +1246,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
   AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedExamStudioRoute: AuthenticatedExamStudioRouteWithChildren,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
   AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,
