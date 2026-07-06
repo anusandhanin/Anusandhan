@@ -42,6 +42,7 @@ function answerTypography(text: string): { size: string; align: string; justify:
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
+import { syncAfter } from "@/lib/sync-events";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
 import {
@@ -645,6 +646,7 @@ function DeckCard({ deck, reviewsForDeck, onStudy, onPin, onFavorite, onRename, 
 type CreateSeedSource = { source_type: string; source_id?: string | null; source_ref?: Record<string, any> | null } | null;
 function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSource }: { onCancel: () => void; onCreated: (id: string) => void; folders: any[]; initialTopic?: string; initialSource?: CreateSeedSource }) {
   const { user } = useAuth();
+  const qc = useQueryClient();
   const [source, setSource] = useState<SourceType>("topic");
   const [topic, setTopic] = useState(initialTopic ?? "");
   const [subject, setSubject] = useState("");
@@ -704,7 +706,14 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
         topic: title, prompt: promptExtras || undefined, count,
         attachments: attachments.length ? attachments : undefined,
       } });
-      const aiCards = Array.isArray(res?.cards) ? res.cards : [];
+      const aiCards = Array.isArray(res?.cards) ? res.cards.filter((c: any) => c?.front && c?.back) : [];
+
+      // AI failed to produce real cards — surface a real error and let the user
+      // retry from the same panel. Never insert placeholder decks silently or
+      // navigate to an empty Flashcards screen.
+      if (aiCards.length === 0) {
+        throw new Error("AI couldn't generate flashcards from this source. Please try again or refine your topic.");
+      }
 
       const { data: deck, error } = await supabase.from("ai_flashcard_decks").insert({
         user_id: user.id, title: res?.title ?? title, description: `Generated from ${source}`,
@@ -713,11 +722,10 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
       }).select().single();
       if (error) throw error;
 
-      const fallback = aiCards.length ? aiCards : makePlaceholderCards({ topic: topic || title, count, types });
       const cardSourceType = initialSource?.source_type ?? "manual";
       const cardSourceId = initialSource?.source_id ?? null;
       const cardSourceRef = initialSource?.source_ref ?? {};
-      const rows = fallback.map((c: any, i: number) => ({
+      const rows = aiCards.map((c: any, i: number) => ({
         user_id: user.id, deck_id: deck.id,
         card_type: c.card_type ?? types[i % types.length] ?? "qa",
         front: String(c.front ?? ""), back: String(c.back ?? ""),
@@ -726,11 +734,17 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
       }));
       const { error: e2 } = await supabase.from("ai_flashcards").insert(rows);
       if (e2) throw e2;
-      toast.success("✅ Flashcards ready");
+
+      toast.success(`${aiCards.length} flashcards created`, { description: res?.title ?? title });
+      syncAfter(qc, "flashcards-created");
       onCreated(deck.id);
     } catch (e: any) {
       const fe = friendlyError(e?.code, e?.message);
-      toast.error(fe.title, { description: fe.body });
+      toast.error(fe.title, {
+        description: fe.body,
+        action: { label: "Retry", onClick: () => { void generate(); } },
+      });
+      // Stay on the create panel — do NOT navigate to an empty flashcards view.
     } finally {
       setBusy(false);
     }
