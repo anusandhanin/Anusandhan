@@ -67,10 +67,12 @@ function beautifyText(input: string): string {
     "\\times": "×", "\\cdot": "·", "\\pm": "±", "\\mp": "∓",
     "\\leq": "≤", "\\geq": "≥", "\\neq": "≠", "\\approx": "≈",
     "\\rightarrow": "→", "\\leftarrow": "←", "\\Rightarrow": "⇒",
-    "\\infty": "∞", "\\partial": "∂", "\\nabla": "∇", "\\sqrt": "√",
+    "\\infty": "∞", "\\partial": "∂", "\\nabla": "∇",
     "\\deg": "°", "\\degree": "°",
   };
   for (const [k, v] of Object.entries(sym)) s = s.split(k).join(v);
+  // \sqrt{x} → √(x); bare \sqrt → √
+  s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)").replace(/\\sqrt\b/g, "√");
   // Fractions \frac{a}{b} → (a/b)
   s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
   // Sub/superscripts a^{2}, a_{n}
