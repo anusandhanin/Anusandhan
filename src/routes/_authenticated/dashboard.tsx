@@ -19,6 +19,7 @@ import {
   useLearningEngine, type MissionTask,
 } from "@/lib/learning-engine";
 import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continuity";
+import { TodaysMission } from "@/components/dashboard/todays-mission";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
