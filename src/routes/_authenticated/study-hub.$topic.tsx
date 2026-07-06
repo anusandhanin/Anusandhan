@@ -32,7 +32,7 @@ const STAGE_META: Record<Stage, { label: string; icon: React.ComponentType<{ cla
   apply:    { label: "Apply",    icon: PenSquare,       blurb: "Turn understanding into practice." },
   master:   { label: "Master",   icon: Trophy,          blurb: "See your true mastery, not just scores." },
   revise:   { label: "Revise",   icon: Repeat,          blurb: "Fast revision — flashcards, mind maps, cheatsheets." },
-  archive:  { label: "Archive",  icon: Archive,         blurb: "Everything you've generated for this chapter." },
+  archive:  { label: "Library",  icon: Library,         blurb: "This chapter's notes, decks, quizzes and mistakes — always synced." },
 };
 function isStage(x: unknown): x is Stage {
   return typeof x === "string" && (STAGE_ORDER as string[]).includes(x);
