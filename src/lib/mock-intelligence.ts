@@ -24,6 +24,50 @@ export interface TopicStat {
   marksLost: number;
 }
 
+export interface PaceReport {
+  totalTimeUsedSec: number;
+  totalTimeAllottedSec: number;
+  usedPct: number;
+  avgSecPerAnswered: number;
+  idealSecPerQ: number;
+  pace: "ahead" | "on-track" | "behind";
+  paceDeltaPct: number;   // negative = faster than ideal, positive = slower
+  questionsAnswered: number;
+  questionsSkipped: number;
+  finishedEarlyMin: number;
+}
+
+export interface TimeManagementReport {
+  timeOnCorrectSec: number;
+  timeOnWrongSec: number;
+  timeOnSkippedSec: number;
+  rushedCount: number;       // answered in <50% of estimated time AND wrong
+  overthoughtCount: number;  // >150% of estimated time (correct or wrong)
+  quickWins: number;         // <=estimated time AND correct
+  slowestQuestions: { index: number; topic: string; sec: number; correct: boolean }[];
+  insights: string[];
+}
+
+export interface ConfidenceCalibration {
+  buckets: {
+    level: "high" | "med" | "low" | "unmarked";
+    label: string;
+    count: number;
+    correct: number;
+    accuracy: number;
+  }[];
+  overconfidenceGap: number; // % marked "high" that were wrong
+  underconfidenceGap: number; // % marked "low" that were correct
+  calibrationScore: number;   // 0-100 — higher = better self-awareness
+  note: string;
+}
+
+export interface ObserverNote {
+  tone: "praise" | "observe" | "concern";
+  headline: string;
+  detail: string;
+}
+
 export interface RecoveryReport {
   wrong: WrongQuestion[];
   weakTopics: TopicStat[];
@@ -35,7 +79,12 @@ export interface RecoveryReport {
   priority: { topic: string; reason: string; effort: string }[];
   nextTopics: string[];
   suggestions: string[];
+  pace: PaceReport;
+  timeMgmt: TimeManagementReport;
+  confidenceCal: ConfidenceCalibration;
+  observerNotes: ObserverNote[];
 }
+
 
 export interface MentorReport {
   strengths: string[];
