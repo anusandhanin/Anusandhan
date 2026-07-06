@@ -135,6 +135,28 @@ function MockTestStudio() {
               }}
             />
           )}
+          {view === "preflight" && activeTest && (
+            <PreflightScreen
+              test={activeTest}
+              allAttempts={attempts}
+              onCancel={() => setView("library")}
+              onStart={() => {
+                const att: MockAttempt = {
+                  id: crypto.randomUUID(),
+                  testId: activeTest.id,
+                  startedAt: Date.now(),
+                  durationUsedSec: 0,
+                  answers: {},
+                  currentIndex: 0,
+                  status: "in_progress",
+                };
+                persistAttempts([att, ...attempts]);
+                saveContinue(att.id);
+                setActiveAttemptId(att.id);
+                setView("runner");
+              }}
+            />
+          )}
           {view === "runner" && activeTest && activeAttempt && (
             <Runner
               test={activeTest}
@@ -159,6 +181,7 @@ function MockTestStudio() {
             <Results
               test={activeTest}
               attempt={activeAttempt}
+              allAttempts={attempts}
               onBack={() => setView("dashboard")}
               onRetry={() => {
                 const att: MockAttempt = {
