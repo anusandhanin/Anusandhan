@@ -114,20 +114,9 @@ function MockTestStudio() {
               onBack={() => setView("dashboard")}
               onCreate={() => setView("create")}
               onStart={(t) => {
-                const att: MockAttempt = {
-                  id: crypto.randomUUID(),
-                  testId: t.id,
-                  startedAt: Date.now(),
-                  durationUsedSec: 0,
-                  answers: {},
-                  currentIndex: 0,
-                  status: "in_progress",
-                };
-                persistAttempts([att, ...attempts]);
-                saveContinue(att.id);
                 setActiveTestId(t.id);
-                setActiveAttemptId(att.id);
-                setView("runner");
+                setActiveAttemptId(null);
+                setView("preflight");
               }}
               setTests={persistTests}
               setFolders={persistFolders}
