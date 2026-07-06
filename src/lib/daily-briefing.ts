@@ -88,7 +88,7 @@ async function buildBriefing(userId: string): Promise<DailyBriefing> {
     const t = a.completed_at ?? a.created_at;
     return t && t >= startOfYesterday.toISOString() && t < startOfToday.toISOString();
   });
-  const yestFlash = (flashR.data ?? []).filter((r) => r.reviewed_at && r.reviewed_at < startOfToday.toISOString());
+  const yestFlash = (flashR.data ?? []).filter((r) => r.last_reviewed_at && r.last_reviewed_at < startOfToday.toISOString());
   const yestNotes = (notesR.data ?? []).filter((n) => n.updated_at && n.updated_at < startOfToday.toISOString());
 
   const yestSubjects = new Set<string>();
