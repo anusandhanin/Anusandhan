@@ -1173,6 +1173,50 @@ function NoteOverflowMenu(props: {
 }
 
 
+function NoteMetaStrip(props: {
+  subject?: string;
+  difficulty?: "Beginner" | "Intermediate" | "Advanced";
+  readingMinutes: number;
+  revisionMinutes: number;
+  wordCount: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}) {
+  const { subject, difficulty, readingMinutes, revisionMinutes, wordCount, createdAt, updatedAt } = props;
+  const progress = useScrollProgress();
+  const fmt = (d?: string | null) => {
+    if (!d) return null;
+    const dt = new Date(d);
+    if (Number.isNaN(dt.getTime())) return null;
+    return dt.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  };
+  const generated = fmt(createdAt) ?? fmt(updatedAt);
+  const updated = fmt(updatedAt);
+  const items: { label: string; value: string }[] = [];
+  if (subject) items.push({ label: "Subject", value: subject });
+  if (difficulty) items.push({ label: "Difficulty", value: difficulty });
+  items.push({ label: "Read", value: `~${readingMinutes} min` });
+  items.push({ label: "Revise", value: `~${revisionMinutes} min` });
+  items.push({ label: "Words", value: wordCount.toLocaleString() });
+  if (generated) items.push({ label: "Generated", value: generated });
+  if (updated && updated !== generated) items.push({ label: "Updated", value: updated });
+  items.push({ label: "Progress", value: `${progress}%` });
+
+  return (
+    <dl
+      aria-label="Note details"
+      className="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-2 rounded-2xl border border-border/60 bg-card/60 px-4 py-3 text-xs print:hidden"
+    >
+      {items.map((it) => (
+        <div key={it.label} className="min-w-0">
+          <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{it.label}</dt>
+          <dd className="font-medium text-foreground truncate">{it.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function AutoSaveBadge({ state, at }: { state: "idle" | "saving" | "saved"; at: Date | null }) {
   // Re-render every 30s so the relative timestamp stays fresh.
   const [, tick] = useState(0);
