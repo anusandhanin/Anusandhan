@@ -413,6 +413,17 @@ function Dashboard({
         </div>
       </div>
 
+      <TeacherJournal
+        tests={tests}
+        attempts={attempts}
+        onOpen={(aid) => {
+          const a = attempts.find((x) => x.id === aid);
+          if (a) onReview(a);
+        }}
+      />
+
+
+
       {/* Recommended practice */}
       <div className="p-6 rounded-3xl border border-dashed border-border bg-muted/30">
         <div className="flex items-center justify-between gap-3 flex-wrap">
