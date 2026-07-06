@@ -15,6 +15,7 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 export const Route = createFileRoute("/_authenticated/ai/study-planner")({
   head: () => ({ meta: [{ title: "AI Study Planner — Anusandhan" }] }),
