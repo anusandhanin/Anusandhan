@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Sparkles, Plus, Search, Pin, PinOff, Trash2, Archive, Folder, FolderPlus,
   Play, Clock, Trophy, Target, Flag, ChevronLeft, ChevronRight, Check,
   AlertCircle, Maximize2, Minimize2, Sun, Moon, BarChart3, Bookmark,
-  ArrowLeft, Pencil, Copy, BookOpen, ListChecks, Activity, Zap, Star,
+  ArrowLeft, Copy, BookOpen, ListChecks, Activity, Zap, Star,
   Loader2, X, Calendar, FileText, Image as ImageIcon, Network, Layers,
-  GraduationCap, MessageSquare, Wand2,
+  GraduationCap, MessageSquare, Wand2, Brain, Timer, Gauge, TrendingUp,
+  Keyboard, Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
@@ -21,7 +22,12 @@ import { RecoveryView } from "@/components/mock-tests/intelligence-view";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
-  head: () => ({ meta: [{ title: "AI Mock Test Studio — Anusandhan" }] }),
+  head: () => ({
+    meta: [
+      { title: "Mock Test Studio — Anusandhan" },
+      { name: "description", content: "A calm, exam-grade mock test experience with palette, timer, and AI review." },
+    ],
+  }),
   component: MockTestStudio,
 });
 
@@ -43,6 +49,8 @@ const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }
   { id: "previous_quiz",  label: "Previous Quiz",       icon: Wand2,        desc: "Re-use a quiz" },
   { id: "previous_mock",  label: "Previous Mock Test",  icon: Trophy,       desc: "Re-use a mock" },
 ];
+
+/* ============================== SHELL ============================== */
 
 function MockTestStudio() {
   const [view, setView] = useState<View>("dashboard");
@@ -84,10 +92,7 @@ function MockTestStudio() {
                 setActiveAttemptId(att.id);
                 setView("runner");
               }}
-              onOpen={(t) => {
-                setActiveTestId(t.id);
-                setView("library");
-              }}
+              onOpen={(t) => { setActiveTestId(t.id); setView("library"); }}
               onReview={(a) => {
                 setActiveTestId(a.testId);
                 setActiveAttemptId(a.id);
@@ -235,7 +240,6 @@ function Dashboard({
       subjectStats[k].t++;
       const ans = a.answers[q.id];
       if (ans?.selected !== undefined || ans?.text) {
-        // approximate via attempt accuracy
         if (Math.random() < (a.accuracy || 0) / 100) subjectStats[k].c++;
       }
     }
@@ -244,10 +248,7 @@ function Dashboard({
   const weak = ranked.sort((a, b) => a.acc - b.acc).slice(0, 3);
   const strong = [...ranked].sort((a, b) => b.acc - a.acc).slice(0, 3);
 
-  const readiness = Math.min(
-    100,
-    Math.round(avgAccuracy * 0.6 + Math.min(submitted.length, 20) * 2)
-  );
+  const readiness = Math.min(100, Math.round(avgAccuracy * 0.6 + Math.min(submitted.length, 20) * 2));
 
   const upcoming = tests
     .filter((t) => t.scheduledAt && t.scheduledAt > Date.now())
@@ -259,160 +260,109 @@ function Dashboard({
 
   return (
     <div className="space-y-6">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-8">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_30%_20%,white,transparent_40%)]" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold opacity-90 mb-2">
-              <Sparkles className="size-4" /> AI Mock Test Studio
-              <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">NEW</span>
+      {/* Hero — calm slate */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-8">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent" />
+        <div aria-hidden className="absolute -left-24 -top-24 size-72 rounded-full bg-indigo-500/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <Sparkles className="size-3.5 text-indigo-300" /> Mock Test Studio
             </div>
-            <h1 className="font-heading text-3xl md:text-4xl font-bold">Train like exam day</h1>
-            <p className="opacity-90 mt-1 max-w-xl">
-              Generate full-length mock tests for any board or competitive exam — palette, timer,
-              analytics, and AI-ready explanations.
+            <h1 className="font-heading text-3xl md:text-4xl font-semibold tracking-tight mt-3">
+              Train quietly. Perform loudly.
+            </h1>
+            <p className="text-slate-400 mt-2 text-sm md:text-base">
+              Generate exam-grade papers for any board or competitive test — a real palette, a real timer, and calm analytics after.
             </p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={onCreate}
-              className="bg-white text-indigo-700 hover:bg-white/90 px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg"
+              className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition"
             >
-              <Plus className="size-4" /> New Mock Test
+              <Plus className="size-4" /> New mock test
             </button>
             <button
               onClick={onLibrary}
-              className="bg-white/15 hover:bg-white/25 backdrop-blur px-5 py-3 rounded-xl font-semibold flex items-center gap-2"
+              className="inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold transition"
             >
               <BookOpen className="size-4" /> Library
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Continue + Readiness */}
-      <div className="grid lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 p-6 rounded-3xl bg-card border border-border">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-heading text-lg font-bold">Continue Last Test</h3>
+      {/* Continue + Readiness ring */}
+      <div className="grid lg:grid-cols-[1fr_320px] gap-4">
+        <div className="p-6 rounded-3xl bg-card border border-border">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-heading text-base font-semibold tracking-tight">Continue where you left off</h3>
             <Activity className="size-4 text-muted-foreground" />
           </div>
           {inProgress ? (
-            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-indigo-950 dark:to-violet-950 border border-indigo-100 dark:border-indigo-900">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/60 dark:bg-indigo-950/30">
               <div className="min-w-0">
                 <div className="font-semibold truncate">
                   {tests.find((t) => t.id === inProgress.testId)?.title || "In-progress test"}
                 </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  Question {inProgress.currentIndex + 1} • Started{" "}
-                  {new Date(inProgress.startedAt).toLocaleTimeString()}
+                <div className="text-xs text-muted-foreground mt-1 tabular-nums">
+                  Question {inProgress.currentIndex + 1} · started {new Date(inProgress.startedAt).toLocaleTimeString()}
                 </div>
               </div>
               <button
                 onClick={onContinue}
-                className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 hover:bg-indigo-700"
+                className="shrink-0 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition"
               >
                 <Play className="size-4" /> Resume
               </button>
             </div>
           ) : (
-            <div className="text-sm text-muted-foreground py-6 text-center">
+            <div className="text-sm text-muted-foreground py-8 text-center border border-dashed border-border rounded-2xl">
               No test in progress. Start one to see it here.
             </div>
           )}
         </div>
 
-        <div className="p-6 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-          <div className="flex items-center gap-2 text-xs font-semibold opacity-90 mb-2">
-            <Zap className="size-4" /> Readiness Score
-          </div>
-          <div className="text-5xl font-bold tracking-tight">{readiness}<span className="text-xl opacity-70">/100</span></div>
-          <div className="mt-3 h-2 rounded-full bg-white/20 overflow-hidden">
-            <div className="h-full bg-white" style={{ width: `${readiness}%` }} />
-          </div>
-          <div className="text-xs opacity-90 mt-2">Placeholder — improves with practice</div>
-        </div>
+        <ReadinessRing value={readiness} />
       </div>
 
-      {/* Stat grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Stat icon={Trophy}  label="Total Mock Tests" value={tests.length} tint="from-indigo-500 to-violet-500" />
-        <Stat icon={Target}  label="Avg Accuracy"     value={`${avgAccuracy}%`} tint="from-emerald-500 to-teal-500" />
-        <Stat icon={Clock}   label="Study Time"       value={formatHrs(totalTime)} tint="from-amber-500 to-orange-500" />
-        <Stat icon={Activity}label="Attempts"         value={submitted.length} tint="from-fuchsia-500 to-pink-500" />
+      {/* Stat grid — calm cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatTile icon={Trophy}  label="Total tests"   value={tests.length} />
+        <StatTile icon={Target}  label="Avg accuracy"  value={`${avgAccuracy}%`} accent />
+        <StatTile icon={Clock}   label="Study time"    value={formatHrs(totalTime)} />
+        <StatTile icon={Gauge}   label="Attempts"      value={submitted.length} />
       </div>
 
-      {/* Subjects + recent */}
+      {/* Focus panels */}
       <div className="grid lg:grid-cols-3 gap-4">
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <h3 className="font-heading font-bold mb-3 flex items-center gap-2">
-            <AlertCircle className="size-4 text-rose-500" /> Weak Subjects
-          </h3>
-          {weak.length ? (
-            <ul className="space-y-2">
-              {weak.map((s) => (
-                <li key={s.k} className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{s.k}</span>
-                  <span className="text-rose-600 font-semibold">{Math.round(s.acc)}%</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-sm text-muted-foreground">Attempt a few tests to identify weak areas.</p>}
-        </div>
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <h3 className="font-heading font-bold mb-3 flex items-center gap-2">
-            <Star className="size-4 text-emerald-500" /> Strong Subjects
-          </h3>
-          {strong.length ? (
-            <ul className="space-y-2">
-              {strong.map((s) => (
-                <li key={s.k} className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{s.k}</span>
-                  <span className="text-emerald-600 font-semibold">{Math.round(s.acc)}%</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-sm text-muted-foreground">No data yet.</p>}
-        </div>
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <h3 className="font-heading font-bold mb-3 flex items-center gap-2">
-            <Calendar className="size-4 text-indigo-500" /> Upcoming Scheduled
-          </h3>
-          {upcoming.length ? (
-            <ul className="space-y-2">
-              {upcoming.map((t) => (
-                <li key={t.id} className="text-sm">
-                  <div className="font-medium truncate">{t.title}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {new Date(t.scheduledAt!).toLocaleString()}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-sm text-muted-foreground">No scheduled tests.</p>}
-        </div>
+        <FocusList title="Needs attention" icon={AlertCircle} tone="warn" empty="Attempt a few tests to identify weak areas."
+          items={weak.map((s) => ({ k: s.k, v: `${Math.round(s.acc)}%`, cta: onCreate }))} ctaLabel="Drill" />
+        <FocusList title="Strong areas" icon={Star} tone="ok" empty="No data yet."
+          items={strong.map((s) => ({ k: s.k, v: `${Math.round(s.acc)}%` }))} />
+        <FocusList title="Upcoming schedule" icon={Calendar} tone="info" empty="No scheduled tests."
+          items={upcoming.map((t) => ({ k: t.title, v: new Date(t.scheduledAt!).toLocaleDateString() }))} />
       </div>
 
       {/* Recent tests + scores */}
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="p-6 rounded-3xl bg-card border border-border">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-heading font-bold">Recent Mock Tests</h3>
-            <button onClick={onLibrary} className="text-xs text-indigo-600 font-semibold">View all</button>
+            <h3 className="font-heading font-semibold">Recent mock tests</h3>
+            <button onClick={onLibrary} className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">View all</button>
           </div>
           {recent.length ? (
             <ul className="divide-y divide-border">
               {recent.map((t) => (
                 <li key={t.id} className="py-3 flex items-center justify-between gap-3">
-                  <button onClick={() => onOpen(t)} className="text-left min-w-0">
+                  <button onClick={() => onOpen(t)} className="text-left min-w-0 flex-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
                     <div className="font-medium truncate">{t.title}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {EXAM_TEMPLATES.find((e) => e.id === t.exam)?.label} • {t.questions.length} Q
-                      • {t.durationMinutes} min
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {EXAM_TEMPLATES.find((e) => e.id === t.exam)?.label} · {t.questions.length} Q · {t.durationMinutes} min
                     </div>
                   </button>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-border text-muted-foreground">
                     {t.mode}
                   </span>
                 </li>
@@ -424,24 +374,29 @@ function Dashboard({
         </div>
         <div className="p-6 rounded-3xl bg-card border border-border">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-heading font-bold">Recent Scores</h3>
+            <h3 className="font-heading font-semibold">Recent scores</h3>
             <BarChart3 className="size-4 text-muted-foreground" />
           </div>
           {recentScores.length ? (
             <ul className="space-y-2">
-              {recentScores.map((a) => {
+              {recentScores.map((a, i) => {
                 const t = tests.find((x) => x.id === a.testId);
+                const prev = recentScores[i + 1];
+                const delta = prev ? (a.accuracy || 0) - (prev.accuracy || 0) : 0;
                 return (
-                  <li key={a.id} className="flex items-center justify-between p-3 rounded-xl bg-muted/40">
-                    <button onClick={() => onReview(a)} className="text-left min-w-0">
+                  <li key={a.id} className="flex items-center justify-between p-3 rounded-xl bg-muted/40 hover:bg-muted transition">
+                    <button onClick={() => onReview(a)} className="text-left min-w-0 flex-1">
                       <div className="font-medium truncate">{t?.title || "Test"}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-xs text-muted-foreground tabular-nums">
                         {new Date(a.submittedAt || a.startedAt).toLocaleDateString()}
                       </div>
                     </button>
-                    <div className="text-right">
-                      <div className="font-bold">{a.score}/{a.maxScore}</div>
-                      <div className="text-xs text-emerald-600">{a.accuracy}%</div>
+                    <div className="text-right tabular-nums">
+                      <div className="font-semibold">{a.score}/{a.maxScore}</div>
+                      <div className={`text-xs inline-flex items-center gap-1 ${delta > 0 ? "text-emerald-600" : delta < 0 ? "text-rose-600" : "text-muted-foreground"}`}>
+                        {delta !== 0 && <TrendingUp className={`size-3 ${delta < 0 ? "rotate-180" : ""}`} />}
+                        {a.accuracy}%
+                      </div>
                     </div>
                   </li>
                 );
@@ -452,11 +407,11 @@ function Dashboard({
       </div>
 
       {/* Recommended practice */}
-      <div className="p-6 rounded-3xl border border-dashed border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-fuchsia-50/60 dark:from-indigo-950/30 dark:to-fuchsia-950/30">
+      <div className="p-6 rounded-3xl border border-dashed border-border bg-muted/30">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <h3 className="font-heading font-bold flex items-center gap-2">
-              <Sparkles className="size-4 text-indigo-600" /> Recommended Practice
+          <div className="min-w-0">
+            <h3 className="font-heading font-semibold flex items-center gap-2">
+              <Sparkles className="size-4 text-indigo-600 dark:text-indigo-400" /> Recommended practice
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
               {weak.length
@@ -464,7 +419,7 @@ function Dashboard({
                 : "Try a JEE Main full-length to benchmark your current readiness."}
             </p>
           </div>
-          <button onClick={onCreate} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold">
+          <button onClick={onCreate} className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition">
             Generate
           </button>
         </div>
@@ -473,12 +428,80 @@ function Dashboard({
   );
 }
 
-function Stat({ icon: Icon, label, value, tint }: { icon: any; label: string; value: any; tint: string }) {
+function ReadinessRing({ value }: { value: number }) {
+  const r = 46, c = 2 * Math.PI * r;
+  const off = c - (value / 100) * c;
   return (
-    <div className={`p-5 rounded-3xl text-white bg-gradient-to-br ${tint}`}>
-      <Icon className="size-5 opacity-90" />
-      <div className="text-2xl font-bold mt-3">{value}</div>
-      <div className="text-xs opacity-90">{label}</div>
+    <div className="p-6 rounded-3xl bg-card border border-border flex items-center gap-5">
+      <div className="relative shrink-0">
+        <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden>
+          <circle cx="60" cy="60" r={r} strokeWidth="10" className="fill-none stroke-muted" />
+          <circle
+            cx="60" cy="60" r={r} strokeWidth="10" strokeLinecap="round"
+            className="fill-none stroke-indigo-500 transition-[stroke-dashoffset] duration-700"
+            style={{ strokeDasharray: c, strokeDashoffset: off, transform: "rotate(-90deg)", transformOrigin: "60px 60px" }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div className="text-2xl font-semibold tabular-nums">{value}</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">/ 100</div>
+        </div>
+      </div>
+      <div className="min-w-0">
+        <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+          <Zap className="size-3.5 text-indigo-500" /> Readiness
+        </div>
+        <div className="font-heading text-lg font-semibold mt-1">
+          {value >= 80 ? "Exam-ready" : value >= 55 ? "Building momentum" : value >= 25 ? "Warming up" : "Just starting"}
+        </div>
+        <p className="text-xs text-muted-foreground mt-1">Grows with accuracy and volume.</p>
+      </div>
+    </div>
+  );
+}
+
+function StatTile({ icon: Icon, label, value, accent }: { icon: any; label: string; value: any; accent?: boolean }) {
+  return (
+    <div className={`p-5 rounded-2xl border ${accent ? "border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/30" : "border-border bg-card"}`}>
+      <div className="flex items-center justify-between">
+        <Icon className={`size-4 ${accent ? "text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}`} />
+      </div>
+      <div className="text-2xl font-semibold mt-3 tabular-nums tracking-tight">{value}</div>
+      <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
+    </div>
+  );
+}
+
+function FocusList({
+  title, icon: Icon, tone, items, empty, ctaLabel,
+}: {
+  title: string; icon: any; tone: "warn" | "ok" | "info";
+  items: { k: string; v: string; cta?: () => void }[];
+  empty: string; ctaLabel?: string;
+}) {
+  const toneClass = tone === "warn" ? "text-rose-500" : tone === "ok" ? "text-emerald-500" : "text-indigo-500";
+  return (
+    <div className="p-6 rounded-3xl bg-card border border-border">
+      <h3 className="font-heading font-semibold mb-3 flex items-center gap-2">
+        <Icon className={`size-4 ${toneClass}`} /> {title}
+      </h3>
+      {items.length ? (
+        <ul className="space-y-2">
+          {items.map((s, i) => (
+            <li key={i} className="flex items-center justify-between gap-2 text-sm">
+              <span className="font-medium truncate">{s.k}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="tabular-nums text-muted-foreground">{s.v}</span>
+                {s.cta && ctaLabel && (
+                  <button onClick={s.cta} className="text-[11px] font-semibold px-2 py-0.5 rounded-full border border-border hover:border-indigo-400 hover:text-indigo-600 transition">
+                    {ctaLabel}
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-sm text-muted-foreground">{empty}</p>}
     </div>
   );
 }
@@ -487,7 +510,7 @@ function EmptyHint({ label, cta, onCta }: { label: string; cta: string; onCta: (
   return (
     <div className="text-center py-6">
       <div className="text-sm text-muted-foreground mb-2">{label}</div>
-      <button onClick={onCta} className="text-indigo-600 font-semibold text-sm">{cta} →</button>
+      <button onClick={onCta} className="text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:underline">{cta} →</button>
     </div>
   );
 }
@@ -538,24 +561,23 @@ function Library({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="flex min-w-0 items-center gap-2">
+          <button aria-label="Back" onClick={onBack} className="p-2 rounded-lg hover:bg-muted shrink-0">
             <ArrowLeft className="size-4" />
           </button>
-          <h1 className="font-heading text-2xl font-bold">Mock Test Library</h1>
+          <h1 className="truncate font-heading text-xl sm:text-2xl font-semibold tracking-tight">Mock test library</h1>
         </div>
-        <button onClick={onCreate} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2">
+        <button onClick={onCreate} className="shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 transition">
           <Plus className="size-4" /> New
         </button>
       </div>
 
       <div className="grid lg:grid-cols-[240px_1fr] gap-4">
-        {/* sidebar */}
         <aside className="space-y-3">
           <div className="rounded-2xl bg-card border border-border p-3">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Folders</div>
-            <FolderBtn active={folderId === "all"} onClick={() => setFolderId("all")} label="All Tests" icon={<BookOpen className="size-4" />} />
+            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 px-1">Folders</div>
+            <FolderBtn active={folderId === "all"} onClick={() => setFolderId("all")} label="All tests" icon={<BookOpen className="size-4" />} />
             {folders.map((f) => (
               <FolderBtn key={f.id} active={folderId === f.id} onClick={() => setFolderId(f.id)} label={f.name} icon={<Folder className="size-4" />} />
             ))}
@@ -566,14 +588,13 @@ function Library({
                 if (!name) return;
                 setFolders([...folders, { id: crypto.randomUUID(), name, createdAt: Date.now() }]);
               }}
-              className="w-full mt-2 text-xs text-indigo-600 font-semibold flex items-center gap-1 px-2 py-1 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded-lg"
+              className="w-full mt-2 text-xs text-indigo-600 dark:text-indigo-400 font-semibold flex items-center gap-1 px-2 py-1.5 hover:bg-muted rounded-lg"
             >
-              <FolderPlus className="size-3" /> New folder
+              <FolderPlus className="size-3.5" /> New folder
             </button>
           </div>
         </aside>
 
-        {/* main */}
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <div className="relative flex-1 min-w-[200px]">
@@ -581,7 +602,7 @@ function Library({
               <input
                 value={q} onChange={(e) => setQ(e.target.value)}
                 placeholder="Search mock tests…"
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-card text-sm"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
               />
             </div>
             <select value={examFilter} onChange={(e) => setExamFilter(e.target.value as any)}
@@ -598,11 +619,11 @@ function Library({
           </div>
 
           {filtered.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-border p-12 text-center">
+            <div className="rounded-3xl border border-dashed border-border p-12 text-center bg-muted/20">
               <Trophy className="size-10 mx-auto text-muted-foreground mb-2" />
-              <h3 className="font-heading font-bold">No mock tests here</h3>
+              <h3 className="font-heading font-semibold">No mock tests here</h3>
               <p className="text-sm text-muted-foreground mb-3">Generate a mock test from any source.</p>
-              <button onClick={onCreate} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold">Create one</button>
+              <button onClick={onCreate} className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition">Create one</button>
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -610,48 +631,51 @@ function Library({
                 const myAttempts = attempts.filter((a) => a.testId === t.id && a.status === "submitted");
                 const best = myAttempts.reduce((m, a) => Math.max(m, a.accuracy || 0), 0);
                 return (
-                  <div key={t.id} className="group p-4 rounded-2xl bg-card border border-border hover:border-indigo-300 hover:shadow-md transition flex flex-col gap-3">
+                  <div key={t.id} className="group p-4 rounded-2xl bg-card border border-border hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-md transition flex flex-col gap-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-600">
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
                           {EXAM_TEMPLATES.find((e) => e.id === t.exam)?.label}
                         </div>
                         <button
-                          onClick={() => {
-                            const n = prompt("Rename test", t.title);
-                            if (n) update(t.id, { title: n });
-                          }}
-                          className="font-bold text-sm text-left line-clamp-2 hover:text-indigo-600 mt-1"
+                          onClick={() => { const n = prompt("Rename test", t.title); if (n) update(t.id, { title: n }); }}
+                          className="font-semibold text-sm text-left line-clamp-2 hover:text-indigo-600 dark:hover:text-indigo-400 mt-1 transition"
                         >
                           {t.title}
                         </button>
                       </div>
-                      <button onClick={() => update(t.id, { pinned: !t.pinned })} className="p-1 rounded hover:bg-muted">
-                        {t.pinned ? <Pin className="size-4 text-indigo-600" /> : <PinOff className="size-4 text-muted-foreground" />}
+                      <button aria-label={t.pinned ? "Unpin" : "Pin"} onClick={() => update(t.id, { pinned: !t.pinned })} className="p-1 rounded hover:bg-muted shrink-0">
+                        {t.pinned ? <Pin className="size-4 text-indigo-600 dark:text-indigo-400" /> : <PinOff className="size-4 text-muted-foreground" />}
                       </button>
                     </div>
-                    <div className="text-xs text-muted-foreground flex flex-wrap gap-2">
-                      <span>{t.questions.length} Q</span><span>•</span>
-                      <span>{t.durationMinutes} min</span><span>•</span>
+                    <div className="text-xs text-muted-foreground flex flex-wrap gap-x-2 gap-y-1 tabular-nums">
+                      <span>{t.questions.length} Q</span><span aria-hidden>·</span>
+                      <span>{t.durationMinutes} min</span><span aria-hidden>·</span>
                       <span className="capitalize">{t.difficulty}</span>
-                      {myAttempts.length ? <><span>•</span><span className="text-emerald-600 font-semibold">Best {best}%</span></> : null}
+                      {myAttempts.length ? <><span aria-hidden>·</span><span className="text-emerald-600 font-semibold">Best {best}%</span></> : null}
                     </div>
+                    {myAttempts.length > 0 && (
+                      <div className="h-1 rounded-full bg-muted overflow-hidden">
+                        <div className="h-full bg-emerald-500 transition-all" style={{ width: `${best}%` }} />
+                      </div>
+                    )}
                     <div className="flex items-center gap-1 mt-auto pt-2 border-t border-border">
-                      <button onClick={() => onStart(t)} className="flex-1 bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 hover:bg-indigo-700">
+                      <button onClick={() => onStart(t)} className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition">
                         <Play className="size-3" /> Start
                       </button>
-                      <button onClick={() => duplicate(t)} title="Duplicate" className="p-1.5 rounded-lg hover:bg-muted"><Copy className="size-3.5" /></button>
-                      <button onClick={() => update(t.id, { archived: !t.archived })} title="Archive" className="p-1.5 rounded-lg hover:bg-muted"><Archive className="size-3.5" /></button>
+                      <button aria-label="Duplicate" onClick={() => duplicate(t)} className="p-1.5 rounded-lg hover:bg-muted"><Copy className="size-3.5" /></button>
+                      <button aria-label="Archive" onClick={() => update(t.id, { archived: !t.archived })} className="p-1.5 rounded-lg hover:bg-muted"><Archive className="size-3.5" /></button>
                       <select
                         value={t.folderId || ""}
                         onChange={(e) => update(t.id, { folderId: e.target.value || null })}
                         className="text-xs bg-transparent border border-border rounded-lg px-1 py-1"
                         title="Move to folder"
+                        aria-label="Move to folder"
                       >
                         <option value="">No folder</option>
                         {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
                       </select>
-                      <button onClick={() => { if (confirm("Delete this test?")) remove(t.id); }} title="Delete" className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600">
+                      <button aria-label="Delete" onClick={() => { if (confirm("Delete this test?")) remove(t.id); }} className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950 text-rose-600">
                         <Trash2 className="size-3.5" />
                       </button>
                     </div>
@@ -682,7 +706,7 @@ function FolderBtn({ active, onClick, label, icon }: { active: boolean; onClick:
 const ALL_QTYPES = Object.keys(QTYPE_META) as QType[];
 
 function Creator({
-  tests, folders, onCancel, onCreated,
+  tests: _tests, folders: _folders, onCancel, onCreated,
 }: {
   tests: MockTest[]; folders: MockFolder[];
   onCancel: () => void; onCreated: (t: MockTest) => void;
@@ -739,11 +763,9 @@ function Creator({
             q.options = aq.options.map((o: string) => String(o));
             const ci = Number.isInteger(aq.correctIndex) ? aq.correctIndex : 0;
             q.answer = q.options![ci] ?? q.options![0];
-
           }
         }
       }
-
     } catch (e: any) {
       toast.error(e?.message || "AI generation fell back to template");
     }
@@ -763,20 +785,18 @@ function Creator({
     })();
   };
 
-
-
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <button aria-label="Back" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
-        <h1 className="font-heading text-2xl font-bold">Create Mock Test</h1>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">Create mock test</h1>
       </div>
 
       <Stepper step={step} steps={["Source", "Exam template", "Customize"]} />
 
       {step === 1 && (
         <div className="p-6 rounded-3xl bg-card border border-border space-y-4">
-          <h2 className="font-heading font-bold">Choose source</h2>
+          <h2 className="font-heading font-semibold">Choose source</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {SOURCE_OPTIONS.map((s) => {
               const Icon = s.icon;
@@ -785,9 +805,9 @@ function Creator({
                 <button
                   key={s.id}
                   onClick={() => setSource(s.id)}
-                  className={`text-left p-4 rounded-2xl border transition ${active ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950" : "border-border hover:border-indigo-300"}`}
+                  className={`text-left p-4 rounded-2xl border transition ${active ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 ring-1 ring-indigo-500/40" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}
                 >
-                  <Icon className={`size-5 ${active ? "text-indigo-600" : "text-muted-foreground"}`} />
+                  <Icon className={`size-5 ${active ? "text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}`} />
                   <div className="font-semibold text-sm mt-2">{s.label}</div>
                   <div className="text-xs text-muted-foreground">{s.desc}</div>
                 </button>
@@ -797,8 +817,7 @@ function Creator({
           <div className="grid sm:grid-cols-2 gap-3">
             <Field label="Source label / topic">
               <input value={sourceLabel} onChange={(e) => setSourceLabel(e.target.value)}
-                placeholder="e.g. Thermodynamics, Class 10 Algebra…"
-                className="input" />
+                placeholder="e.g. Thermodynamics, Class 10 Algebra…" className="input" />
             </Field>
             <Field label="Subject">
               <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Physics, Math, GK…" className="input" />
@@ -815,14 +834,14 @@ function Creator({
             </Field>
           </div>
           <div className="flex justify-end">
-            <button onClick={() => setStep(2)} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold">Continue →</button>
+            <button onClick={() => setStep(2)} className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition">Continue →</button>
           </div>
         </div>
       )}
 
       {step === 2 && (
         <div className="p-6 rounded-3xl bg-card border border-border space-y-4">
-          <h2 className="font-heading font-bold">Pick exam template</h2>
+          <h2 className="font-heading font-semibold">Pick exam template</h2>
           {(["School","Competitive","Government","Management","Law","Other"] as const).map((g) => {
             const list = EXAM_TEMPLATES.filter((e) => e.group === g);
             if (!list.length) return null;
@@ -834,7 +853,7 @@ function Creator({
                     const active = exam === e.id;
                     return (
                       <button key={e.id} onClick={() => setExam(e.id)}
-                        className={`px-3 py-2 rounded-xl border text-sm flex items-center gap-2 transition ${active ? "border-indigo-500 bg-indigo-600 text-white" : "border-border hover:border-indigo-300"}`}>
+                        className={`px-3 py-2 rounded-xl border text-sm flex items-center gap-2 transition ${active ? "border-indigo-500 bg-indigo-600 text-white" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}>
                         <span>{e.icon}</span>{e.label}
                       </button>
                     );
@@ -844,15 +863,15 @@ function Creator({
             );
           })}
           <div className="flex justify-between">
-            <button onClick={() => setStep(1)} className="px-4 py-2 rounded-xl border border-border">← Back</button>
-            <button onClick={() => setStep(3)} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold">Continue →</button>
+            <button onClick={() => setStep(1)} className="px-4 py-2 rounded-xl border border-border hover:bg-muted transition">← Back</button>
+            <button onClick={() => setStep(3)} className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition">Continue →</button>
           </div>
         </div>
       )}
 
       {step === 3 && (
         <div className="p-6 rounded-3xl bg-card border border-border space-y-5">
-          <h2 className="font-heading font-bold">Customize test</h2>
+          <h2 className="font-heading font-semibold">Customize test</h2>
 
           <Field label="Title">
             <input value={title} onChange={(e) => setTitle(e.target.value)}
@@ -866,7 +885,7 @@ function Creator({
                 const active = types.includes(t);
                 return (
                   <button key={t} onClick={() => toggleType(t)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "border-border hover:border-indigo-300"}`}>
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}>
                     {QTYPE_META[t].label}
                   </button>
                 );
@@ -876,16 +895,16 @@ function Creator({
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <Field label="Number of questions">
-              <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(+e.target.value)} className="input" />
+              <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(+e.target.value)} className="input tabular-nums" />
             </Field>
             <Field label="Duration (min)">
-              <input type="number" min={1} max={360} value={duration} onChange={(e) => setDuration(+e.target.value)} className="input" />
+              <input type="number" min={1} max={360} value={duration} onChange={(e) => setDuration(+e.target.value)} className="input tabular-nums" />
             </Field>
             <Field label="Marks / question">
-              <input type="number" min={1} value={marks} onChange={(e) => setMarks(+e.target.value)} className="input" />
+              <input type="number" min={1} value={marks} onChange={(e) => setMarks(+e.target.value)} className="input tabular-nums" />
             </Field>
             <Field label="Negative marking">
-              <input type="number" min={0} step={0.25} value={negative} onChange={(e) => setNegative(+e.target.value)} className="input" />
+              <input type="number" min={0} step={0.25} value={negative} onChange={(e) => setNegative(+e.target.value)} className="input tabular-nums" />
             </Field>
             <Field label="Difficulty">
               <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)} className="input">
@@ -914,10 +933,23 @@ function Creator({
             </Field>
           </div>
 
+          {/* Review card */}
+          <div className="rounded-2xl border border-border p-4 bg-muted/30">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Review</div>
+            <div className="grid sm:grid-cols-3 gap-2 text-sm tabular-nums">
+              <div><span className="text-muted-foreground">Exam:</span> <span className="font-medium">{EXAM_TEMPLATES.find((e) => e.id === exam)?.label}</span></div>
+              <div><span className="text-muted-foreground">Questions:</span> <span className="font-medium">{count}</span></div>
+              <div><span className="text-muted-foreground">Duration:</span> <span className="font-medium">{duration} min</span></div>
+              <div><span className="text-muted-foreground">Difficulty:</span> <span className="font-medium capitalize">{difficulty}</span></div>
+              <div><span className="text-muted-foreground">Mode:</span> <span className="font-medium capitalize">{mode}</span></div>
+              <div><span className="text-muted-foreground">Types:</span> <span className="font-medium">{types.length}</span></div>
+            </div>
+          </div>
+
           <div className="flex justify-between">
-            <button onClick={() => setStep(2)} className="px-4 py-2 rounded-xl border border-border">← Back</button>
+            <button onClick={() => setStep(2)} className="px-4 py-2 rounded-xl border border-border hover:bg-muted transition">← Back</button>
             <button onClick={generate} disabled={loading}
-              className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 disabled:opacity-50">
+              className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-indigo-500/20 transition">
               {loading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
               Generate mock test
             </button>
@@ -925,7 +957,7 @@ function Creator({
         </div>
       )}
 
-      <style>{`.input{width:100%;padding:.5rem .75rem;border-radius:.75rem;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:.875rem}`}</style>
+      <style>{`.input{width:100%;padding:.5rem .75rem;border-radius:.75rem;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:.875rem} .input:focus{outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.25);border-color:rgb(99 102 241)}`}</style>
     </div>
   );
 }
@@ -941,13 +973,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Stepper({ step, steps }: { step: number; steps: string[] }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-wrap">
       {steps.map((s, i) => {
         const n = i + 1;
         const done = n < step, active = n === step;
         return (
           <div key={s} className="flex items-center gap-2">
-            <div className={`size-7 rounded-full flex items-center justify-center text-xs font-bold ${active ? "bg-indigo-600 text-white" : done ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}>
+            <div className={`size-7 rounded-full flex items-center justify-center text-xs font-bold transition ${active ? "bg-indigo-600 text-white ring-4 ring-indigo-500/20" : done ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}>
               {done ? <Check className="size-3.5" /> : n}
             </div>
             <span className={`text-sm ${active ? "font-semibold" : "text-muted-foreground"}`}>{s}</span>
@@ -975,6 +1007,8 @@ function Runner({
   const [elapsed, setElapsed] = useState(attempt.durationUsedSec || 0);
   const [fs, setFs] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [submitStage, setSubmitStage] = useState<null | 0 | 1 | 2>(null);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const lastSaveRef = useRef(Date.now());
 
   const totalSec = test.durationMinutes * 60;
@@ -985,7 +1019,6 @@ function Runner({
     return () => clearInterval(i);
   }, []);
 
-  // autosave
   useEffect(() => {
     const now = Date.now();
     if (now - lastSaveRef.current > 2000) {
@@ -993,13 +1026,6 @@ function Runner({
       onUpdate({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed });
     }
   }, [answers, idx, elapsed]); // eslint-disable-line
-
-  useEffect(() => {
-    if (remaining === 0) {
-      toast.info("Time's up — submitting…");
-      onSubmit({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed });
-    }
-  }, [remaining]); // eslint-disable-line
 
   const q = test.questions[idx];
   const a = answers[q.id] || {};
@@ -1012,10 +1038,24 @@ function Runner({
     setPaletteOpen(false);
   };
 
+  const doSubmit = () => {
+    setSubmitStage(0);
+    setTimeout(() => setSubmitStage(1), 500);
+    setTimeout(() => setSubmitStage(2), 1150);
+    setTimeout(() => onSubmit({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed }), 1650);
+  };
+
   const submit = () => {
     if (!confirm("Submit this mock test?")) return;
-    onSubmit({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed });
+    doSubmit();
   };
+
+  useEffect(() => {
+    if (remaining === 0 && submitStage === null) {
+      toast.info("Time's up — submitting…");
+      doSubmit();
+    }
+  }, [remaining]); // eslint-disable-line
 
   const status = (qid: string) => {
     const x = answers[qid];
@@ -1025,165 +1065,305 @@ function Runner({
     if (x.selected !== undefined || x.text) return "answered";
     return "visited";
   };
-  const statusColor: Record<string, string> = {
-    "not-visited": "bg-muted text-foreground",
-    "visited": "bg-rose-100 text-rose-700",
-    "answered": "bg-emerald-500 text-white",
-    "marked": "bg-violet-500 text-white",
-    "answered-marked": "bg-amber-500 text-white",
-  };
-
   const counts = test.questions.reduce(
     (acc, q) => { acc[status(q.id)]++; return acc; },
     { "not-visited": 0, "visited": 0, "answered": 0, "marked": 0, "answered-marked": 0 } as Record<string, number>
   );
 
+  const jumpFirstUnanswered = () => {
+    const i = test.questions.findIndex((qq) => { const s = status(qq.id); return s === "not-visited" || s === "visited"; });
+    if (i >= 0) goto(i); else toast.success("Every question is answered.");
+  };
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).matches("input, textarea, select")) return;
+      if (e.key === "n" || e.key === "ArrowRight") { e.preventDefault(); goto(idx + 1); }
+      else if (e.key === "p" || e.key === "ArrowLeft") { e.preventDefault(); goto(idx - 1); }
+      else if (e.key === "m") { e.preventDefault(); setA({ marked: !a.marked }); }
+      else if (e.key === "?") { e.preventDefault(); setShowShortcuts(true); }
+      else if (["1","2","3","4","5","6","7","8","9"].includes(e.key) && q.options) {
+        const n = parseInt(e.key, 10) - 1;
+        if (q.options[n] != null) { e.preventDefault(); setA({ selected: q.options[n] }); }
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [idx, a.marked, q]); // eslint-disable-line
+
+  const timerTone = remaining < 120 ? "danger" : remaining < 600 ? "warn" : "calm";
+
   return (
-    <div className={`${fs ? "fixed inset-0 z-50 bg-background overflow-auto p-4" : ""}`}>
-      <div className="rounded-3xl border border-border bg-card overflow-hidden">
-        {/* top bar */}
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-gradient-to-r from-indigo-50 to-violet-50 dark:from-slate-900 dark:to-slate-900">
-          <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-600">{EXAM_TEMPLATES.find((e) => e.id === test.exam)?.label}</div>
-            <div className="font-bold truncate">{test.title}</div>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className={`px-3 py-1.5 rounded-xl font-mono font-bold tabular-nums text-sm ${remaining < 60 ? "bg-rose-500 text-white animate-pulse" : "bg-indigo-600 text-white"}`}>
-              {fmtTime(remaining)}
+    <div className={fs ? "fixed inset-0 z-50 bg-background overflow-auto p-4" : ""}>
+      <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm">
+        {/* Top bar */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border bg-slate-950 text-slate-100">
+          <div className="flex items-center gap-3 min-w-0">
+            <button aria-label="Exit test" onClick={onExit} className="p-2 rounded-lg hover:bg-slate-800 shrink-0">
+              <ArrowLeft className="size-4" />
+            </button>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-indigo-300">
+                {EXAM_TEMPLATES.find((e) => e.id === test.exam)?.label} · {test.mode}
+              </div>
+              <div className="font-semibold truncate text-sm">{test.title}</div>
             </div>
-            <button onClick={() => setDark(!dark)} className="p-2 rounded-lg hover:bg-muted" title="Theme">
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div
+              className={`px-3 py-1.5 rounded-lg font-mono font-semibold tabular-nums text-sm inline-flex items-center gap-1.5 ${
+                timerTone === "danger" ? "bg-rose-500 text-white animate-pulse" :
+                timerTone === "warn" ? "bg-amber-500 text-slate-900" :
+                "bg-slate-800 text-slate-100 border border-slate-700"
+              }`}
+              aria-label={`Time remaining ${fmtTime(remaining)}`}
+            >
+              <Timer className="size-3.5" /> {fmtTime(remaining)}
+            </div>
+            <button aria-label="Shortcuts" onClick={() => setShowShortcuts(true)} className="p-2 rounded-lg hover:bg-slate-800 hidden sm:inline-flex"><Keyboard className="size-4" /></button>
+            <button aria-label="Theme" onClick={() => setDark(!dark)} className="p-2 rounded-lg hover:bg-slate-800">
               {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
-            <button onClick={() => setFs(!fs)} className="p-2 rounded-lg hover:bg-muted" title="Fullscreen">
+            <button aria-label="Fullscreen" onClick={() => setFs(!fs)} className="p-2 rounded-lg hover:bg-slate-800">
               {fs ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
             </button>
-            <button onClick={() => setPaletteOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-muted" title="Palette">
+            <button aria-label="Open palette" onClick={() => setPaletteOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-slate-800">
               <ListChecks className="size-4" />
             </button>
-            <button aria-label="Exit" onClick={onExit} className="p-2 rounded-lg hover:bg-muted" title="Exit"><X className="size-4" /></button>
+            <button
+              onClick={submit}
+              className="ml-1 hidden sm:inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold px-3 py-1.5 rounded-lg text-sm transition"
+            >
+              <Check className="size-4" /> Submit
+            </button>
           </div>
         </div>
 
-        {/* progress */}
+        {/* Progress bar */}
         <div className="h-1 bg-muted">
-          <div className="h-full bg-indigo-600 transition-all" style={{ width: `${((idx + 1) / test.questions.length) * 100}%` }} />
+          <div className="h-full bg-indigo-500 transition-all duration-300" style={{ width: `${((idx + 1) / test.questions.length) * 100}%` }} />
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_280px] gap-0">
-          {/* question */}
-          <div className="p-6 min-h-[420px]">
-            <div className="flex items-center justify-between mb-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold">Question {idx + 1} / {test.questions.length}</span>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">{QTYPE_META[q.type].short}</span>
-                <span className={`px-2 py-0.5 rounded-full ${q.difficulty === "hard" ? "bg-rose-100 text-rose-700" : q.difficulty === "medium" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
+        <div className="grid lg:grid-cols-[1fr_300px]">
+          {/* Question */}
+          <div className="p-6 min-h-[440px]">
+            <div className="flex items-center justify-between mb-4 text-xs flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold tabular-nums">Question {idx + 1} / {test.questions.length}</span>
+                {q.subject && <span className="px-2 py-0.5 rounded-full border border-border text-muted-foreground">{q.subject}</span>}
+                <span className="px-2 py-0.5 rounded-full border border-border text-muted-foreground">{QTYPE_META[q.type].short}</span>
+                <span className={`px-2 py-0.5 rounded-full font-medium ${
+                  q.difficulty === "hard" ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" :
+                  q.difficulty === "medium" ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" :
+                  "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                }`}>
                   {q.difficulty}
                 </span>
-                <span className="text-muted-foreground">+{q.marks} / −{q.negative}</span>
+                <span className="text-muted-foreground tabular-nums">+{q.marks} / −{q.negative}</span>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setA({ bookmarked: !a.bookmarked })} title="Bookmark" className={`p-1.5 rounded hover:bg-muted ${a.bookmarked ? "text-indigo-600" : "text-muted-foreground"}`}>
+                <button aria-label={a.bookmarked ? "Remove bookmark" : "Bookmark"} onClick={() => setA({ bookmarked: !a.bookmarked })} className={`p-1.5 rounded hover:bg-muted ${a.bookmarked ? "text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}`}>
                   <Bookmark className="size-4" />
                 </button>
-                <button onClick={() => toast.info("Reported — thanks!")} title="Report" className="p-1.5 rounded hover:bg-muted text-muted-foreground"><Flag className="size-4" /></button>
+                <button aria-label="Report question" onClick={() => toast.info("Reported — thanks!")} className="p-1.5 rounded hover:bg-muted text-muted-foreground">
+                  <Flag className="size-4" />
+                </button>
               </div>
             </div>
 
-            <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap font-medium text-foreground">
+            <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap font-medium text-foreground leading-relaxed">
               {q.prompt}
             </div>
 
-            <div className="mt-4">
+            <div className="mt-5">
               <QuestionInput q={q} a={a} setA={setA} />
             </div>
 
-            <details className="mt-4">
-              <summary className="text-xs text-muted-foreground cursor-pointer">Personal notes</summary>
+            {/* Confidence */}
+            {(q.options || q.type === "match") && (
+              <div className="mt-5 flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <Brain className="size-3.5" /> Confidence
+                </span>
+                {(["low","med","high"] as const).map((c) => {
+                  const on = a.confidence === c;
+                  const label = c === "low" ? "Guessed" : c === "med" ? "Unsure" : "Confident";
+                  return (
+                    <button
+                      key={c}
+                      onClick={() => setA({ confidence: on ? undefined : c })}
+                      className={`text-xs font-medium px-2.5 py-1 rounded-full border transition ${
+                        on
+                          ? c === "high" ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            : c === "med" ? "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                            : "border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                          : "border-border hover:border-indigo-300 dark:hover:border-indigo-700 text-muted-foreground"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <details className="mt-5 rounded-xl border border-border bg-muted/20 open:bg-muted/40">
+              <summary className="text-xs text-muted-foreground cursor-pointer px-3 py-2 select-none">
+                Personal note{a.note ? " · saved" : ""}
+              </summary>
               <textarea
                 value={a.note || ""} onChange={(e) => setA({ note: e.target.value })}
-                placeholder="Jot down a hint or doubt…"
-                className="w-full mt-2 p-2 rounded-lg border border-border bg-card text-sm"
+                placeholder="Jot down a hint or doubt for review later…"
+                className="w-full p-3 rounded-b-xl border-t border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                 rows={2}
               />
             </details>
           </div>
 
-          {/* palette (desktop) */}
-          <aside className="hidden lg:block border-l border-border p-4 bg-muted/30">
-            <Palette
+          {/* Palette (desktop) */}
+          <aside className="hidden lg:block border-l border-border p-4 bg-muted/20">
+            <PaletteRail
               questions={test.questions}
               idx={idx}
               status={status}
-              statusColor={statusColor}
               counts={counts}
               onGoto={goto}
+              onJumpFirstUnanswered={jumpFirstUnanswered}
             />
           </aside>
         </div>
 
-        {/* footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-border bg-muted/30">
-          <div className="flex items-center gap-2">
-            <button onClick={() => goto(idx - 1)} disabled={idx === 0} className="px-3 py-2 rounded-xl border border-border disabled:opacity-40 flex items-center gap-1 text-sm">
-              <ChevronLeft className="size-4" /> Previous
+        {/* Action bar */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:flex-wrap items-center justify-between px-4 py-3 border-t border-border bg-muted/30 sticky bottom-0">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <button onClick={() => goto(idx - 1)} disabled={idx === 0} className="px-3 py-2 rounded-xl border border-border disabled:opacity-40 flex items-center gap-1 text-sm hover:bg-muted transition">
+              <ChevronLeft className="size-4" /> Prev
             </button>
-            <button onClick={() => { setA({}); setAnswers((c) => { const n = { ...c }; const cur = n[q.id] || {}; delete cur.selected; delete cur.text; n[q.id] = { ...cur, visited: true }; return n; }); }}
-              className="px-3 py-2 rounded-xl border border-border text-sm">Clear</button>
+            <button
+              onClick={() => setAnswers((c) => { const n = { ...c }; const cur = { ...(n[q.id] || {}) }; delete cur.selected; delete cur.text; n[q.id] = { ...cur, visited: true }; return n; })}
+              className="px-3 py-2 rounded-xl border border-border text-sm hover:bg-muted transition"
+            >
+              Clear
+            </button>
             <button onClick={() => setA({ marked: !a.marked })}
-              className={`px-3 py-2 rounded-xl text-sm ${a.marked ? "bg-violet-500 text-white" : "border border-border"}`}>
-              <Flag className="size-4 inline mr-1" /> Mark for review
+              className={`px-3 py-2 rounded-xl text-sm inline-flex items-center gap-1.5 transition ${a.marked ? "bg-violet-500 text-white" : "border border-border hover:bg-muted"}`}>
+              <Flag className="size-4" /> {a.marked ? "Marked" : "Mark for review"}
             </button>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={() => goto(idx + 1)} disabled={idx === test.questions.length - 1} className="px-3 py-2 rounded-xl border border-border disabled:opacity-40 flex items-center gap-1 text-sm">
+          <div className="flex items-center gap-2 shrink-0">
+            <button onClick={() => goto(idx + 1)} disabled={idx === test.questions.length - 1} className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 flex items-center gap-1 text-sm font-semibold transition">
               Save & Next <ChevronRight className="size-4" />
             </button>
-            <button onClick={submit} className="bg-emerald-600 text-white px-4 py-2 rounded-xl font-semibold text-sm hover:bg-emerald-700">
-              Submit
-            </button>
+            <button onClick={submit} className="sm:hidden bg-emerald-500 hover:bg-emerald-400 text-slate-900 px-3 py-2 rounded-xl font-semibold text-sm">Submit</button>
           </div>
         </div>
       </div>
 
+      {/* Mobile palette drawer */}
       {paletteOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/40" onClick={() => setPaletteOpen(false)}>
-          <div className="absolute right-0 top-0 h-full w-80 bg-card border-l border-border p-4 overflow-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setPaletteOpen(false)}>
+          <div className="absolute right-0 top-0 h-full w-80 max-w-[85vw] bg-card border-l border-border p-4 overflow-auto animate-in slide-in-from-right duration-200" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-bold">Palette</h3>
+              <h3 className="font-semibold">Question palette</h3>
               <button aria-label="Close palette" onClick={() => setPaletteOpen(false)} className="p-1 rounded hover:bg-muted"><X className="size-4" /></button>
             </div>
-            <Palette questions={test.questions} idx={idx} status={status} statusColor={statusColor} counts={counts} onGoto={goto} />
+            <PaletteRail
+              questions={test.questions} idx={idx} status={status} counts={counts}
+              onGoto={goto} onJumpFirstUnanswered={jumpFirstUnanswered}
+            />
           </div>
         </div>
       )}
+
+      {/* Shortcuts sheet */}
+      {showShortcuts && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setShowShortcuts(false)}>
+          <div className="bg-card border border-border rounded-2xl p-5 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold">Keyboard shortcuts</h3>
+              <button aria-label="Close" onClick={() => setShowShortcuts(false)} className="p-1 rounded hover:bg-muted"><X className="size-4" /></button>
+            </div>
+            <dl className="space-y-2 text-sm">
+              {[
+                ["← / p", "Previous question"],
+                ["→ / n", "Next question"],
+                ["1–9", "Pick option"],
+                ["m", "Mark for review"],
+                ["?", "This help"],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-3">
+                  <kbd className="px-2 py-0.5 rounded border border-border bg-muted text-xs font-mono">{k}</kbd>
+                  <span className="text-muted-foreground">{v}</span>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      )}
+
+      {/* Submit transition overlay */}
+      {submitStage !== null && <SubmitOverlay stage={submitStage} />}
     </div>
   );
 }
 
-function Palette({
-  questions, idx, status, statusColor, counts, onGoto,
+function PaletteRail({
+  questions, idx, status, counts, onGoto, onJumpFirstUnanswered,
 }: {
   questions: MockTest["questions"]; idx: number;
   status: (id: string) => string;
-  statusColor: Record<string, string>;
   counts: Record<string, number>;
   onGoto: (i: number) => void;
+  onJumpFirstUnanswered: () => void;
 }) {
+  const legends: { key: string; label: string; className: string }[] = [
+    { key: "answered",         label: "Answered",       className: "bg-emerald-500" },
+    { key: "marked",           label: "Marked",         className: "bg-violet-500" },
+    { key: "answered-marked",  label: "Ans + Marked",   className: "bg-amber-500" },
+    { key: "visited",          label: "Not answered",   className: "bg-rose-500/70" },
+    { key: "not-visited",      label: "Not visited",    className: "bg-muted border border-border" },
+  ];
+  const cellClass = (s: string, current: boolean) => {
+    const base = "aspect-square rounded-md text-xs font-semibold flex items-center justify-center transition active:scale-95 tabular-nums";
+    const ring = current ? " ring-2 ring-offset-1 ring-offset-card ring-indigo-500" : "";
+    const color =
+      s === "answered" ? " bg-emerald-500 text-white" :
+      s === "marked" ? " bg-violet-500 text-white" :
+      s === "answered-marked" ? " bg-amber-500 text-white" :
+      s === "visited" ? " bg-rose-500/80 text-white" :
+      " bg-muted text-foreground hover:bg-muted/70";
+    return base + color + ring;
+  };
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-1 text-[11px]">
-        <Legend color="bg-emerald-500" label={`Answered (${counts.answered})`} />
-        <Legend color="bg-rose-100" label={`Not answered (${counts.visited})`} dark />
-        <Legend color="bg-muted" label={`Not visited (${counts["not-visited"]})`} dark />
-        <Legend color="bg-violet-500" label={`Marked (${counts.marked})`} />
-        <Legend color="bg-amber-500" label={`Ans + Marked (${counts["answered-marked"]})`} />
+      <div>
+        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Legend</div>
+        <ul className="grid grid-cols-1 gap-1 text-[11px]">
+          {legends.map((l) => (
+            <li key={l.key} className="flex items-center gap-2">
+              <span className={`size-3 rounded ${l.className}`} />
+              <span className="text-muted-foreground">{l.label}</span>
+              <span className="ml-auto tabular-nums text-muted-foreground">{counts[l.key] || 0}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="grid grid-cols-6 gap-1">
+      <button onClick={onJumpFirstUnanswered} className="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-border hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition inline-flex items-center gap-1 justify-center">
+        <Eye className="size-3.5" /> Jump to first blank
+      </button>
+      <div className="grid grid-cols-6 gap-1" role="listbox" aria-label="Question palette">
         {questions.map((q, i) => {
           const s = status(q.id);
+          const cur = i === idx;
           return (
-            <button key={q.id} onClick={() => onGoto(i)}
-              className={`aspect-square rounded-md text-xs font-semibold flex items-center justify-center transition ${statusColor[s]} ${i === idx ? "ring-2 ring-indigo-600" : ""}`}>
+            <button
+              key={q.id}
+              onClick={() => onGoto(i)}
+              className={cellClass(s, cur)}
+              aria-label={`Question ${i + 1}, ${s.replace("-", " ")}`}
+              aria-current={cur ? "true" : undefined}
+            >
               {i + 1}
             </button>
           );
@@ -1193,11 +1373,33 @@ function Palette({
   );
 }
 
-function Legend({ color, label, dark }: { color: string; label: string; dark?: boolean }) {
+function SubmitOverlay({ stage }: { stage: 0 | 1 | 2 }) {
+  const beats = [
+    { icon: Loader2, label: "Submitting attempt", tone: "text-indigo-300" },
+    { icon: Brain,   label: "Analysing your answers", tone: "text-emerald-300" },
+    { icon: Sparkles,label: "Preparing feedback", tone: "text-fuchsia-300" },
+  ];
   return (
-    <div className="flex items-center gap-1.5">
-      <span className={`size-3 rounded ${color} ${dark ? "border border-border" : ""}`} />
-      <span className="text-muted-foreground">{label}</span>
+    <div className="fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6">
+      <div className="max-w-md w-full text-center text-slate-100">
+        <div className="relative mx-auto size-20 mb-6">
+          <div className="absolute inset-0 rounded-full border-2 border-slate-700" />
+          <div className="absolute inset-0 rounded-full border-2 border-indigo-400 border-t-transparent animate-spin" />
+        </div>
+        <ul className="space-y-3">
+          {beats.map((b, i) => {
+            const Icon = b.icon;
+            const done = i < stage;
+            const active = i === stage;
+            return (
+              <li key={i} className={`flex items-center gap-3 px-4 py-2 rounded-xl border transition ${active ? "border-indigo-500/50 bg-indigo-500/10" : done ? "border-emerald-500/40 bg-emerald-500/5" : "border-slate-800"}`}>
+                {done ? <Check className="size-4 text-emerald-400 shrink-0" /> : <Icon className={`size-4 shrink-0 ${active ? b.tone + " animate-pulse" : "text-slate-600"}`} />}
+                <span className={`text-sm ${done || active ? "text-slate-100" : "text-slate-500"}`}>{b.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -1209,12 +1411,12 @@ function QuestionInput({
     const sel = Array.isArray(a.selected) ? (a.selected as string[]) : [];
     return (
       <div className="space-y-2">
-        {q.options?.map((o) => {
+        {q.options?.map((o, i) => {
           const on = sel.includes(o);
           return (
-            <label key={o} className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${on ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950" : "border-border hover:border-indigo-300"}`}>
-              <input type="checkbox" checked={on} onChange={() => setA({ selected: on ? sel.filter((x) => x !== o) : [...sel, o] })} />
-              <span className="text-sm">{o}</span>
+            <label key={o} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${on ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}>
+              <input type="checkbox" className="mt-0.5" checked={on} onChange={() => setA({ selected: on ? sel.filter((x) => x !== o) : [...sel, o] })} />
+              <span className="text-sm"><span className="font-mono text-xs text-muted-foreground mr-2">{String.fromCharCode(65 + i)}.</span>{o}</span>
             </label>
           );
         })}
@@ -1224,12 +1426,12 @@ function QuestionInput({
   if (q.options) {
     return (
       <div className="space-y-2">
-        {q.options.map((o) => {
+        {q.options.map((o, i) => {
           const on = a.selected === o;
           return (
-            <label key={o} className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${on ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950" : "border-border hover:border-indigo-300"}`}>
-              <input type="radio" name={q.id} checked={on} onChange={() => setA({ selected: o })} />
-              <span className="text-sm">{o}</span>
+            <label key={o} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${on ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}>
+              <input type="radio" className="mt-0.5" name={q.id} checked={on} onChange={() => setA({ selected: o })} />
+              <span className="text-sm"><span className="font-mono text-xs text-muted-foreground mr-2">{String.fromCharCode(65 + i)}.</span>{o}</span>
             </label>
           );
         })}
@@ -1245,7 +1447,7 @@ function QuestionInput({
           <div key={i} className="flex items-center gap-2">
             <span className="text-sm font-medium flex-1">{p.left}</span>
             <select value={sel[i] || ""} onChange={(e) => { const n = [...sel]; n[i] = e.target.value; setA({ selected: n }); }}
-              className="px-3 py-2 rounded-lg border border-border bg-card text-sm">
+              className="px-3 py-2 rounded-lg border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
               <option value="">— pick —</option>
               {rights.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
@@ -1254,12 +1456,11 @@ function QuestionInput({
       </div>
     );
   }
-  // text input
   return (
     <textarea
       value={a.text || ""} onChange={(e) => setA({ text: e.target.value })}
       placeholder="Type your answer…"
-      className="w-full p-3 rounded-xl border border-border bg-card text-sm"
+      className="w-full p-3 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
       rows={q.type === "long" ? 6 : 2}
     />
   );
@@ -1281,72 +1482,78 @@ function Results({
   const answered = (attempt.correct || 0) + (attempt.wrong || 0);
   const speed = answered ? Math.round((attempt.durationUsedSec || 0) / answered) : 0;
 
-  // breakdowns
   const bySubject = group(test.questions, (q) => q.subject || "General", attempt);
   const byTopic = group(test.questions, (q) => q.topic || "—", attempt);
   const byDiff = group(test.questions, (q) => q.difficulty, attempt);
   const byChapter = group(test.questions, (q) => q.chapter || "—", attempt);
 
+  const r = 62, c = 2 * Math.PI * r;
+  const off = c - (pct / 100) * c;
+  const scoreTone = pct >= 70 ? "text-emerald-400" : pct >= 40 ? "text-amber-400" : "text-rose-400";
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <button aria-label="Back" onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
-          <h1 className="font-heading text-2xl font-bold">Results</h1>
+    <div className="space-y-5">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="flex min-w-0 items-center gap-2">
+          <button aria-label="Back" onClick={onBack} className="p-2 rounded-lg hover:bg-muted shrink-0"><ArrowLeft className="size-4" /></button>
+          <h1 className="truncate font-heading text-xl sm:text-2xl font-semibold tracking-tight">Results</h1>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onRecovery}
-            className="relative bg-gradient-to-r from-violet-600 via-fuchsia-600 to-rose-500 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-fuchsia-500/30 hover:shadow-xl hover:scale-[1.02] transition"
-          >
-            <Sparkles className="size-4 animate-pulse" /> AI Recovery Mode
-            <span className="absolute -top-1.5 -right-1.5 bg-white text-fuchsia-600 text-[9px] font-bold px-1.5 py-0.5 rounded-full">NEW</span>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button onClick={onRecovery} className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold transition dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
+            <Sparkles className="size-4" /> Recovery plan
           </button>
-          <button onClick={onRetry} className="bg-indigo-600 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-2">
+          <button onClick={onRetry} className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition">
             <Play className="size-4" /> Retry test
           </button>
         </div>
       </div>
 
-
-      {/* score hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-8">
-        <div className="grid md:grid-cols-[auto_1fr] gap-6 items-center">
-          <div className="size-32 rounded-full bg-white/15 backdrop-blur flex items-center justify-center text-center">
-            <div>
-              <div className="text-4xl font-bold tabular-nums">{pct}%</div>
-              <div className="text-xs opacity-80">Score</div>
+      {/* Score hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-6 md:p-8">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent" />
+        <div className="grid md:grid-cols-[auto_1fr] gap-8 items-center">
+          <div className="relative shrink-0 mx-auto">
+            <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden>
+              <circle cx="80" cy="80" r={r} strokeWidth="12" className="fill-none stroke-slate-800" />
+              <circle cx="80" cy="80" r={r} strokeWidth="12" strokeLinecap="round"
+                className={`fill-none ${pct >= 70 ? "stroke-emerald-400" : pct >= 40 ? "stroke-amber-400" : "stroke-rose-400"} transition-[stroke-dashoffset] duration-1000`}
+                style={{ strokeDasharray: c, strokeDashoffset: off, transform: "rotate(-90deg)", transformOrigin: "80px 80px" }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <div className={`text-4xl font-semibold tabular-nums ${scoreTone}`}>{pct}%</div>
+              <div className="text-[10px] uppercase tracking-widest text-slate-400">Score</div>
             </div>
           </div>
-          <div>
-            <div className="text-sm opacity-90 mb-1">{test.title}</div>
-            <div className="text-2xl font-bold">{attempt.score} / {attempt.maxScore} marks</div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-              <Pill label="Correct" value={attempt.correct} />
-              <Pill label="Wrong" value={attempt.wrong} />
-              <Pill label="Skipped" value={attempt.skipped} />
-              <Pill label="Negative" value={`−${attempt.negative}`} />
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 truncate">{test.title}</div>
+            <div className="text-2xl md:text-3xl font-semibold tabular-nums mt-1">{attempt.score} <span className="text-slate-500 text-xl">/ {attempt.maxScore}</span> <span className="text-sm text-slate-400 font-normal">marks</span></div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
+              <Pill label="Correct"  value={attempt.correct} tone="ok" />
+              <Pill label="Wrong"    value={attempt.wrong} tone="err" />
+              <Pill label="Skipped"  value={attempt.skipped} />
+              <Pill label="Negative" value={`−${attempt.negative}`} tone="warn" />
               <Pill label="Accuracy" value={`${attempt.accuracy}%`} />
-              <Pill label="Speed" value={`${speed}s / q`} />
-              <Pill label="Time" value={fmtTime(attempt.durationUsedSec || 0)} />
+              <Pill label="Speed"    value={`${speed}s / q`} />
+              <Pill label="Time"     value={fmtTime(attempt.durationUsedSec || 0)} />
               <Pill label="Questions" value={test.questions.length} />
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* breakdowns */}
+      {/* Breakdowns */}
       <div className="grid lg:grid-cols-2 gap-4">
-        <Breakdown title="By Subject" rows={bySubject} />
-        <Breakdown title="By Topic" rows={byTopic} />
-        <Breakdown title="By Difficulty" rows={byDiff} />
-        <Breakdown title="By Chapter" rows={byChapter} />
+        <Breakdown title="By subject" rows={bySubject} />
+        <Breakdown title="By topic" rows={byTopic} />
+        <Breakdown title="By difficulty" rows={byDiff} />
+        <Breakdown title="By chapter" rows={byChapter} />
       </div>
 
-      {/* answer review */}
+      {/* Answer review */}
       <div className="p-6 rounded-3xl bg-card border border-border">
-        <h3 className="font-heading font-bold mb-3">Answer Review</h3>
-        <div className="space-y-3">
+        <h3 className="font-heading font-semibold mb-3">Answer review</h3>
+        <div className="space-y-2">
           {test.questions.map((q, i) => {
             const a = attempt.answers[q.id] || {};
             const ans = Array.isArray(q.answer) ? q.answer.join(", ") : String(q.answer);
@@ -1354,22 +1561,38 @@ function Results({
               ? (Array.isArray(a.selected) ? a.selected.join(", ") : String(a.selected))
               : a.text || "—";
             const correct = normalizeEq(stu, ans);
+            const tone = stu === "—" ? "muted" : correct ? "ok" : "err";
             return (
-              <details key={q.id} className="rounded-2xl border border-border overflow-hidden">
-                <summary className="cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-muted/30">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-muted-foreground">Q{i + 1} • {QTYPE_META[q.type].short} • {q.difficulty} • {q.topic}</div>
-                    <div className="font-medium truncate">{q.prompt}</div>
+              <details key={q.id} className="rounded-2xl border border-border overflow-hidden bg-card">
+                <summary className="cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-muted/40 transition">
+                  <div className="min-w-0 flex items-start gap-3">
+                    <span className={`mt-0.5 size-6 rounded-full grid place-items-center text-[10px] font-bold tabular-nums shrink-0 ${
+                      tone === "ok" ? "bg-emerald-500 text-white" :
+                      tone === "err" ? "bg-rose-500 text-white" :
+                      "bg-muted text-muted-foreground"
+                    }`}>{i + 1}</span>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {QTYPE_META[q.type].short} · {q.difficulty} · {q.topic}
+                      </div>
+                      <div className="font-medium truncate">{q.prompt}</div>
+                    </div>
                   </div>
-                  <span className={`text-xs font-bold px-2 py-1 rounded-full ${stu === "—" ? "bg-muted text-muted-foreground" : correct ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
-                    {stu === "—" ? "Skipped" : correct ? "Correct" : "Wrong"}
+                  <span className={`text-xs font-semibold px-2 py-1 rounded-full shrink-0 ${
+                    tone === "muted" ? "bg-muted text-muted-foreground" :
+                    tone === "ok" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" :
+                    "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                  }`}>
+                    {tone === "muted" ? "Skipped" : tone === "ok" ? "Correct" : "Wrong"}
                   </span>
                 </summary>
                 <div className="p-4 border-t border-border bg-muted/20 space-y-2 text-sm">
                   <div><span className="text-muted-foreground">Your answer:</span> <span className="font-medium">{stu}</span></div>
-                  <div><span className="text-muted-foreground">Correct answer:</span> <span className="font-medium text-emerald-700">{ans}</span></div>
-                  <div><span className="text-muted-foreground">Estimated time:</span> {q.estimatedSeconds}s</div>
-                  <div className="text-xs text-muted-foreground italic border-l-2 border-indigo-300 pl-3">{q.explanation}</div>
+                  <div><span className="text-muted-foreground">Correct answer:</span> <span className="font-medium text-emerald-700 dark:text-emerald-400">{ans}</span></div>
+                  <div className="tabular-nums"><span className="text-muted-foreground">Estimated time:</span> {q.estimatedSeconds}s</div>
+                  {q.explanation && (
+                    <div className="text-xs text-muted-foreground italic border-l-2 border-indigo-400 pl-3 mt-2">{q.explanation}</div>
+                  )}
                 </div>
               </details>
             );
@@ -1380,11 +1603,16 @@ function Results({
   );
 }
 
-function Pill({ label, value }: { label: string; value: any }) {
+function Pill({ label, value, tone }: { label: string; value: any; tone?: "ok" | "err" | "warn" }) {
+  const toneCls =
+    tone === "ok"   ? "bg-emerald-500/15 border-emerald-400/30" :
+    tone === "err"  ? "bg-rose-500/15 border-rose-400/30" :
+    tone === "warn" ? "bg-amber-500/15 border-amber-400/30" :
+                      "bg-slate-800/60 border-slate-700";
   return (
-    <div className="px-3 py-2 rounded-xl bg-white/15 backdrop-blur">
-      <div className="text-[10px] uppercase tracking-widest opacity-80">{label}</div>
-      <div className="font-bold">{value}</div>
+    <div className={`px-3 py-2 rounded-xl border ${toneCls}`}>
+      <div className="text-[10px] uppercase tracking-widest text-slate-400">{label}</div>
+      <div className="font-semibold tabular-nums">{value}</div>
     </div>
   );
 }
@@ -1392,19 +1620,19 @@ function Pill({ label, value }: { label: string; value: any }) {
 function Breakdown({ title, rows }: { title: string; rows: { k: string; c: number; t: number }[] }) {
   return (
     <div className="p-6 rounded-3xl bg-card border border-border">
-      <h3 className="font-heading font-bold mb-3">{title}</h3>
+      <h3 className="font-heading font-semibold mb-3">{title}</h3>
       {rows.length === 0 ? <p className="text-sm text-muted-foreground">No data.</p> : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {rows.map((r) => {
             const pct = r.t ? Math.round((r.c / r.t) * 100) : 0;
             return (
               <div key={r.k}>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium">{r.k}</span>
-                  <span className="text-muted-foreground">{r.c}/{r.t} • {pct}%</span>
+                  <span className="font-medium truncate pr-2">{r.k}</span>
+                  <span className="text-muted-foreground tabular-nums shrink-0">{r.c}/{r.t} · {pct}%</span>
                 </div>
                 <div className="h-2 rounded-full bg-muted overflow-hidden">
-                  <div className={`h-full ${pct >= 70 ? "bg-emerald-500" : pct >= 40 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${pct}%` }} />
+                  <div className={`h-full transition-all duration-700 ${pct >= 70 ? "bg-emerald-500" : pct >= 40 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
