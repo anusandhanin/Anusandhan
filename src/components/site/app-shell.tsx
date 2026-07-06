@@ -18,6 +18,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
     label: "Learn",
     items: [
       { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/study-hub", label: "Study Hub", icon: Compass, badge: "New" },
       { to: "/learning-map", label: "AI Learning Map", icon: MapIcon, badge: "New" },
       { to: "/mistake-book", label: "AI Mistake Book", icon: AlertTriangle, badge: "New" },
       { to: "/comparator", label: "Concept Comparator", icon: GitCompare, badge: "New" },
