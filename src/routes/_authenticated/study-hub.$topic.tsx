@@ -269,10 +269,6 @@ function StagePanel({
         { label: "Review flashcards", to: "/ai/flashcards-studio", search: { topic: label } },
         { label: "Open mind map", to: "/ai/mind-maps", search: { topic: label } },
       ];
-      case "revise":   return [
-        { label: "Review flashcards", to: "/ai/flashcards-studio", search: { topic: label } },
-        { label: "Open mind map", to: "/ai/mind-maps", search: { topic: label } },
-      ];
       default: return [];
     }
   })();
