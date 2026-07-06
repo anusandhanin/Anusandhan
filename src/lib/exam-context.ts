@@ -194,11 +194,25 @@ export function useExamProfile() {
   });
 }
 
+export type ExamPrefsPatch = {
+  target_year?: number | null;
+  target_date?: string | null;
+  daily_hours?: number | null;
+  preferred_language?: string | null;
+  current_phase?: string | null;
+  preparation_level?: string | null;
+  learning_style?: string | null;
+  strategy_key?: string | null;
+  current_subject_id?: string | null;
+  current_chapter_id?: string | null;
+  current_topic_id?: string | null;
+};
+
 export function useUpdateExamPrefs() {
   const qc = useQueryClient();
   const fn = useServerFn(updateExamPrefs);
   return useMutation({
-    mutationFn: (data: Parameters<typeof updateExamPrefs>[0]) => fn({ data } as never),
+    mutationFn: (data: ExamPrefsPatch) => fn({ data } as never),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["exam-profile"] }),
   });
 }
