@@ -15,7 +15,7 @@ import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives"
 import { useAuth } from "@/lib/auth";
 import { loadTopicWorkspace, unslugifyTopic } from "@/lib/study-hub";
 import { createLearningContext, getLearningContext, setActiveContextId } from "@/lib/learning-context";
-import { getStudyHub, touchStudyHub, updateStudyHub, createStudyHub } from "@/lib/study-hubs";
+import { getStudyHub, touchStudyHub, createStudyHub } from "@/lib/study-hubs";
 
 type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
 const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
