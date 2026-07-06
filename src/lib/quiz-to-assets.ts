@@ -7,6 +7,7 @@ import { generateFlashcards, generateRevisionPack, generateMindMap, generateNote
 import { toast } from "sonner";
 import type { QuizQuestion, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
+import { retryWithTimeout, friendlyError } from "@/lib/retry";
 
 export type QuizContextForAssets = {
   userId: string;
@@ -41,7 +42,7 @@ export async function generateFlashcardsFromQuiz(ctx: QuizContextForAssets): Pro
     `Weak concepts: ${weak.join(", ") || "general"}\n\n` +
     `Focus on these missed questions:\n${bulletText || "(no wrong answers — pick the trickiest ideas from this topic)"}`;
 
-  const res: any = await generateFlashcards({ data: { topic, prompt, count } });
+  const res: any = await retryWithTimeout(() => generateFlashcards({ data: { topic, prompt, count } }));
   const aiCards = Array.isArray(res?.cards) ? res.cards : [];
   if (!aiCards.length) throw new Error("Raman couldn't build flashcards for this quiz.");
 
@@ -88,7 +89,7 @@ export async function generateRevisionPackFromQuiz(ctx: QuizContextForAssets): P
     `Include these sections as Markdown headings:\n` +
     `# ${topic} — Revision Pack\n## Summary\n## Key Concepts\n## Important Facts\n## Comparison Tables\n## Memory Tricks\n## Frequently Confused Topics\n## Exam Tips\n## Previous-Year Style Insights`;
 
-  const res: any = await generateRevisionPack({ data: { context: contextText } });
+  const res: any = await retryWithTimeout(() => generateRevisionPack({ data: { context: contextText } }));
   const md = String(res?.content ?? res?.text ?? "").trim();
   if (!md) throw new Error("Raman couldn't build a revision pack. Try again in a moment.");
 
@@ -114,7 +115,7 @@ export async function generateRevisionPackFromQuiz(ctx: QuizContextForAssets): P
 export async function generateMindMapFromQuiz(ctx: QuizContextForAssets): Promise<{ noteId: string }> {
   const { weak, bulletText } = buildContextText(ctx);
   const topic = ctx.quizTitle;
-  const res: any = await generateMindMap({
+  const res: any = await retryWithTimeout(() => generateMindMap({
     data: {
       topic,
       prompt:
@@ -122,7 +123,7 @@ export async function generateMindMapFromQuiz(ctx: QuizContextForAssets): Promis
         `centered on "${topic}". Emphasise these weak areas: ${weak.join(", ") || "core ideas"}. ` +
         `Anchor branches on the concepts behind these missed questions:\n${bulletText || "(none)"}`,
     },
-  });
+  }));
   const md = String(res?.content ?? res?.text ?? res?.markdown ?? "").trim();
   if (!md) throw new Error("Mind map generation returned empty output");
   const { data: note, error } = await supabase.from("ai_notes").insert({
@@ -251,8 +252,12 @@ export async function runAutoQuizEnrichment(
         await t.run();
         toast.success(t.label, { duration: 3500 });
       } catch (e: any) {
-        // Silent per-task failure — never block the pipeline.
+        // Silent per-task failure — never block the pipeline. Show friendly hint.
         console.warn("[auto-enrich]", t.label, e?.message || e);
+        toast.error(`${t.label.replace(" ready", "")} skipped`, {
+          description: friendlyError(e, "Raman will retry this later."),
+          duration: 4000,
+        });
       }
     }),
   );
