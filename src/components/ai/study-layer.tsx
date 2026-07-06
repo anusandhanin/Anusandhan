@@ -134,7 +134,7 @@ export function StudyLayer({
           }),
         );
       } catch { /* ignore */ }
-      window.location.href = "/ai/nova";
+      void navigate({ to: "/ai/nova" });
       return;
     }
     const meta: Record<Exclude<StudyAction, "ask-raman">, { title: string }> = {
