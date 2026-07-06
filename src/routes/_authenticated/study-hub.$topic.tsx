@@ -33,6 +33,9 @@ function isStage(x: unknown): x is Stage {
 
 
 export const Route = createFileRoute("/_authenticated/study-hub/$topic")({
+  validateSearch: (raw: Record<string, unknown>): { stage: Stage } => ({
+    stage: isStage(raw.stage) ? raw.stage : "explore",
+  }),
   head: ({ params }) => {
     const t = unslugifyTopic(params.topic);
     return {
