@@ -121,6 +121,71 @@ const MODES = [
 ] as const;
 type ModeId = (typeof MODES)[number]["id"];
 
+// Adaptive teaching modes — shape tone, depth, and response structure.
+// These sit above per-answer MODES: they persist per session and steer Raman
+// to teach (not just answer). Each directive is prompt-level only — no
+// changes to AI routing, resilience, or backend prompts.
+const TEACHING_MODES = [
+  {
+    id: "auto",
+    label: "Auto",
+    hint: "Raman picks the best teaching style for each question.",
+    directive:
+      "Teaching mode: Auto. Read the question and prior turns, then pick the pace and depth that fits. If the student sounds confused, slow down and re-explain with a simpler example. If they already show understanding, move forward without repeating basics.",
+  },
+  {
+    id: "beginner",
+    label: "Beginner",
+    hint: "Assume no prior knowledge. Everyday language, one idea at a time.",
+    directive:
+      "Teaching mode: Beginner. Assume zero prior knowledge. Use everyday language, short sentences, and one idea at a time. Prefer a small concrete example before any formula. Avoid jargon; if a term is needed, define it in one line.",
+  },
+  {
+    id: "intermediate",
+    label: "Intermediate",
+    hint: "Student knows the basics — build on them with reasoning.",
+    directive:
+      "Teaching mode: Intermediate. Assume the student knows the basics. Focus on the reasoning that ties ideas together, edge cases, and where students commonly slip. Keep examples grounded in the syllabus.",
+  },
+  {
+    id: "advanced",
+    label: "Advanced",
+    hint: "Rigorous, concise, exam-topper depth.",
+    directive:
+      "Teaching mode: Advanced. Be rigorous and concise. Use precise terminology, derive results where useful, and connect the topic to adjacent concepts. Skip introductory scaffolding.",
+  },
+  {
+    id: "revision",
+    label: "Exam Revision",
+    hint: "High-yield recap: definitions, formulas, exam tips.",
+    directive:
+      "Teaching mode: Exam Revision. Deliver a high-yield recap: crisp definitions, key formulas boxed or bolded, exam-weight cues, common traps, and one quick self-check. No storytelling.",
+  },
+  {
+    id: "quick",
+    label: "Quick Doubt",
+    hint: "Direct answer first, one-line why, tiny follow-up.",
+    directive:
+      "Teaching mode: Quick Doubt. Give the direct answer first in one or two lines, then a one-line reason. Only expand if the student asks. Skip headings and long structure.",
+  },
+  {
+    id: "deep",
+    label: "Deep Understanding",
+    hint: "Explore intuition, derivation, and connections.",
+    directive:
+      "Teaching mode: Deep Understanding. Build intuition from first principles. Show why the idea is true, where it comes from, and how it connects to other topics the student already knows. Use analogies and a worked example.",
+  },
+] as const;
+type TeachingModeId = (typeof TEACHING_MODES)[number]["id"];
+
+// Response structure + tone guidance sent with every turn (except Quick Doubt,
+// where we relax it so short questions don't get over-structured).
+const TEACHING_STRUCTURE_DIRECTIVE =
+  "Structure your response for teaching, not just answering. Use only the sections that genuinely help this specific question, in this order, with short markdown headings: **Concept**, **Explanation**, **Example**, **Common Mistake**, **Quick Check** (one question the student can try), **Next Step** (one clear suggestion). Skip any section that would be filler. Prefer short paragraphs and bullets over walls of text; reveal detail progressively rather than dumping everything at once.";
+const TEACHING_TONE_DIRECTIVE =
+  "Tone: calm, encouraging, professional, patient, curious. Never robotic, never overly enthusiastic, never repetitive. Address the student as a real teacher would — guide them toward understanding rather than only handing over the answer.";
+
+
 const FOLLOWUPS: { label: string; prompt: string; icon: typeof HelpCircle }[] = [
   { label: "Practice questions", prompt: "Give me 3 practice questions on this, with solutions hidden below.", icon: ClipboardList },
   { label: "Common mistakes", prompt: "What are the most common mistakes students make on this topic?", icon: HelpCircle },
