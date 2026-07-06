@@ -1,13 +1,13 @@
-// Developer-only AI health snapshot. Returns current provider health,
-// circuit-breaker state, latency, and error stats. Requires a signed-in user
-// so unauthenticated visitors can't scrape provider telemetry.
+// Admin-only AI operations snapshot: provider health, circuit-breaker state,
+// per-kind routing chains, and cost intelligence (approximate). Requires an
+// authenticated user with the `admin` role.
 
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { getHealthSnapshot } from "@/server/ai/resilience.server";
+import { getHealthSnapshot, getCostSnapshot } from "@/server/ai/resilience.server";
 import { chainFor } from "@/server/ai/routing.server";
 
-async function requireAuth(request: Request) {
+async function requireAdmin(request: Request): Promise<boolean> {
   const auth = request.headers.get("authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return false;
@@ -16,24 +16,34 @@ async function requireAuth(request: Request) {
     process.env.SUPABASE_PUBLISHABLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } },
   );
-  const { data, error } = await supabase.auth.getUser();
-  return !error && !!data.user;
+  const { data: userData, error } = await supabase.auth.getUser();
+  if (error || !userData.user) return false;
+  const { data: role } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userData.user.id)
+    .eq("role", "admin")
+    .maybeSingle();
+  return !!role;
 }
 
 export const Route = createFileRoute("/api/ai/health")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const ok = await requireAuth(request);
-        if (!ok) return new Response("Unauthorized", { status: 401 });
+        const ok = await requireAdmin(request);
+        if (!ok) return new Response("Forbidden", { status: 403 });
         return Response.json({
           providers: getHealthSnapshot(),
+          cost: getCostSnapshot(),
           chains: {
             default: chainFor("default"),
             quiz: chainFor("quiz"),
             mock: chainFor("mock"),
             doubt: chainFor("doubt"),
             flashcards: chainFor("flashcards"),
+            notes: chainFor("notes"),
+            mentor: chainFor("mentor"),
           },
           env: {
             forcedProvider: process.env.AI_PROVIDER ?? null,

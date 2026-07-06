@@ -272,8 +272,10 @@ export const Route = createFileRoute("/api/ai/generate")({
           const body = parsed.data;
 
           const chain = chainFor(body.kind);
+          // Coarse input-size estimate for cost tracking.
+          const inputChars = JSON.stringify(body).length;
           const ctx: RunContext = {
-            traceId, kind: body.kind, chain,
+            traceId, kind: body.kind, chain, userId, inputChars,
             attempted: [], retryCount: 0, fallbackCount: 0,
           };
           safeLog("generate", { traceId, phase: "dispatch", kind: body.kind, chain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`) });
@@ -287,11 +289,13 @@ export const Route = createFileRoute("/api/ai/generate")({
             fallbackCount: ctx.fallbackCount,
             fallbackChain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`),
             attempted: ctx.attempted,
+            estimatedCost: ctx.estimatedCost,
           };
           return Response.json({
             ...(result as Record<string, unknown>),
             debug: AI_DEBUG_FULL ? { ...meta, providerRaw: result } : meta,
           });
+
         } catch (err) {
           const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.", 500, { traceId });
           safeLog("generate", { traceId, error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
