@@ -62,9 +62,9 @@ async function buildBriefing(userId: string): Promise<DailyBriefing> {
       .order("created_at", { ascending: false })
       .limit(200),
     supabase.from("ai_flashcard_reviews")
-      .select("id, reviewed_at, deck_id")
+      .select("id, last_reviewed_at, deck_id")
       .eq("user_id", userId)
-      .gte("reviewed_at", startOfYesterday.toISOString())
+      .gte("last_reviewed_at", startOfYesterday.toISOString())
       .limit(500),
     supabase.from("ai_notes")
       .select("id, title, subject, topic, updated_at")
