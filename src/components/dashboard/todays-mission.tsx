@@ -228,7 +228,7 @@ export function TodaysMission({
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="size-3.5" aria-hidden />
-            ~{mission.estimated_minutes ?? 20} min
+            ~{budgetMinutes} min
           </span>
           {mission.difficulty && (
             <span className="hidden sm:inline capitalize">{mission.difficulty}</span>
