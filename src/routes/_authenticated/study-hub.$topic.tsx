@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import {
   BookOpen, Layers, Wand2, Network, AlertTriangle, Sparkles, FileText,
   ArrowLeft, TrendingUp, PlayCircle, Plus, ExternalLink, MessageCircle,
-  Compass, GraduationCap, MessagesSquare, PenSquare, Trophy, Repeat, Archive,
+  Compass, GraduationCap, MessagesSquare, PenSquare, Trophy, Repeat, Library,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
