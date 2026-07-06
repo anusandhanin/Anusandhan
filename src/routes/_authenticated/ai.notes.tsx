@@ -482,27 +482,67 @@ function AINotesPage() {
     toast.success("Copied to clipboard");
   }
 
-  function downloadMarkdown() {
-    const blob = new Blob([content], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `${title}.md`; a.click();
-    URL.revokeObjectURL(url);
-  }
-
   const [exportingPDF, setExportingPDF] = useState(false);
+
+  // Background PDF pre-build: after content settles, build & cache the PDF blob
+  // so "Export PDF" is instant. Rebuilds only when content/title changes.
+  useEffect(() => {
+    if (!activeNoteId || !content.trim()) {
+      setPdfStatus("idle");
+      return;
+    }
+    const key = `${activeNoteId}:${hashString(title)}:${hashString(content)}`;
+    pdfKeyRef.current = key;
+    if (pdfCache.current.has(key)) {
+      setPdfStatus("ready");
+      return;
+    }
+    setPdfStatus("building");
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const built = await buildNotesPDF({
+          title: title || "Anusandhan Notes",
+          subject: topic || FORMATS.find((f) => f.id === format)?.label,
+          markdown: content,
+          brand: "Anusandhan",
+        });
+        if (cancelled || pdfKeyRef.current !== key) return;
+        pdfCache.current.set(key, built);
+        if (pdfCache.current.size > 8) {
+          const firstKey = pdfCache.current.keys().next().value;
+          if (firstKey) pdfCache.current.delete(firstKey);
+        }
+        setPdfStatus("ready");
+      } catch {
+        if (!cancelled) setPdfStatus("error");
+      }
+    }, 1200);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [activeNoteId, title, content, topic, format]);
+
   async function downloadPDF() {
     if (!content.trim()) { toast.error("Nothing to export yet"); return; }
+    const key = `${activeNoteId}:${hashString(title)}:${hashString(content)}`;
+    const cached = pdfCache.current.get(key);
+    if (cached) {
+      saveBlob(cached.blob, cached.filename);
+      toast.success("✅ PDF downloaded");
+      return;
+    }
     setExportingPDF(true);
     const t = toast.loading(PDF_MESSAGES[0]);
     const stop = rotateToast(t, PDF_MESSAGES, 1600);
     try {
-      await exportNotesToPDF({
+      const built = await buildNotesPDF({
         title: title || "Anusandhan Notes",
         subject: topic || FORMATS.find((f) => f.id === format)?.label,
         markdown: content,
         brand: "Anusandhan",
       });
+      pdfCache.current.set(key, built);
+      setPdfStatus("ready");
+      saveBlob(built.blob, built.filename);
       toast.success("✅ PDF downloaded", { id: t });
     } catch (e: unknown) {
       const fe = friendlyError("server", e instanceof Error ? e.message : undefined);
@@ -518,6 +558,7 @@ function AINotesPage() {
     await new Promise((r) => requestAnimationFrame(r));
     window.print();
   }
+
 
   return (
     <AppShell>
