@@ -58,7 +58,10 @@ async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
   for (let attempt = 0; attempt < MAX; attempt++) {
     const debugId = crypto.randomUUID();
     const requestStarted = new Date().toISOString();
-    const requestBody = { kind, ...(input as Record<string, unknown>) };
+    const requestBody: Record<string, unknown> = { kind, ...(input as Record<string, unknown>) };
+    if (ambientExamContext && !("examContext" in requestBody)) {
+      requestBody.examContext = ambientExamContext;
+    }
     let res: Response;
     try {
       res = await fetch("/api/ai/generate", {
