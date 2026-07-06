@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { DailyBriefing } from "@/components/site/daily-briefing";
+import { NextBestAction } from "@/components/site/next-best-action";
 import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import {
   PageShell, Section, PrimaryActionLink, Disclosure, ListRow, EmptyState,
