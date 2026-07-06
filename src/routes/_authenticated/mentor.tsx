@@ -833,17 +833,19 @@ function MentorPage() {
         </div>
 
         <div>
-          {tab === "mentor" && <MentorView />}
-          {tab === "recovery" && <RecoveryView />}
-          {tab === "revision" && <RevisionPackView />}
-          {tab === "replay" && <ReplayView />}
-          {tab === "readiness" && <ReadinessView />}
-          {tab === "journey" && <JourneyView />}
-          {tab === "dna" && <DNAView />}
-          {tab === "motivation" && <MotivationView />}
-          {tab === "career" && <CareerView />}
-          {tab === "parent" && <ParentView />}
-          {tab === "teacher" && <TeacherView />}
+          <SectionErrorBoundary label={`mentor:${tab}`}>
+            {tab === "mentor" && <MentorView />}
+            {tab === "recovery" && <RecoveryView />}
+            {tab === "revision" && <RevisionPackView />}
+            {tab === "replay" && <ReplayView />}
+            {tab === "readiness" && <ReadinessView />}
+            {tab === "journey" && <JourneyView />}
+            {tab === "dna" && <DNAView />}
+            {tab === "motivation" && <MotivationView />}
+            {tab === "career" && <CareerView />}
+            {tab === "parent" && <ParentView />}
+            {tab === "teacher" && <TeacherView />}
+          </SectionErrorBoundary>
         </div>
       </div>
     </AppShell>
