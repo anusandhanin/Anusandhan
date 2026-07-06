@@ -18,6 +18,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
+import { slugify, nodeText } from "@/lib/notebook-toc";
 
 const CALLOUTS: Record<string, { icon: string; label: string; className: string }> = {
   definition: { icon: "📘", label: "Definition", className: "notebook-callout--definition" },
