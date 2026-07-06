@@ -1785,6 +1785,8 @@ function Results({
         )}
       </div>
 
+      <ExamReplay test={test} attempt={attempt} />
+
       {/* Full answer review */}
       <details className="p-6 rounded-3xl bg-card border border-border">
         <summary className="cursor-pointer font-heading font-semibold flex items-center gap-2">
