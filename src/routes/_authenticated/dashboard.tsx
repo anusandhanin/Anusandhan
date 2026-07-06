@@ -7,6 +7,7 @@ import {
   CalendarCheck, TrendingUp, ArrowRight, Bot,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { DailyBriefing } from "@/components/site/daily-briefing";
 import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import {
   PageShell, Section, PrimaryActionLink, Disclosure, ListRow, EmptyState,
@@ -207,6 +208,9 @@ function Dashboard() {
             Today's focus
           </h1>
         </div>
+
+        {/* Raman's Daily Briefing + Intelligent Cards */}
+        <DailyBriefing />
 
         {/* 1. Today's Focus — the ONE dominant panel */}
         {focus ? (
