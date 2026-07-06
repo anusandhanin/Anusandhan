@@ -42,8 +42,8 @@ const MODES: { id: Mode; label: string; count: number; desc: string }[] = [
 function PyqIndex() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const exam = useCurrentExam();
-  const examId = exam?.examId;
+  const { exam } = useSelectedExam();
+  const examId = exam?.id;
 
   const [tab, setTab] = useState<"browse" | "practice" | "sessions">("practice");
   const [search, setSearch] = useState("");
