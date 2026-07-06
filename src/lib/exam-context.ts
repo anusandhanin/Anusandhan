@@ -198,7 +198,7 @@ export function useUpdateExamPrefs() {
   const qc = useQueryClient();
   const fn = useServerFn(updateExamPrefs);
   return useMutation({
-    mutationFn: (data: Parameters<typeof updateExamPrefs>[0]["data"]) => fn({ data }),
+    mutationFn: (data: Parameters<typeof updateExamPrefs>[0]) => fn({ data } as never),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["exam-profile"] }),
   });
 }
