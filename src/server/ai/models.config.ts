@@ -116,6 +116,7 @@ export const KIND_TO_CAPABILITY: Partial<Record<TaskKind, Capability>> = {
   notes:        "fast",
   search:       "fast",
   ramanCard:    "fast",
+  missionCoach: "fast",
 };
 
 export const DEFAULT_CAPABILITY: Capability = "fast";
