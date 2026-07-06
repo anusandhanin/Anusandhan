@@ -209,6 +209,9 @@ function Dashboard() {
           </h1>
         </div>
 
+        {/* Raman's Daily Briefing + Intelligent Cards */}
+        <DailyBriefing />
+
         {/* 1. Today's Focus — the ONE dominant panel */}
         {focus ? (
           <TodayFocus focus={focus} />
