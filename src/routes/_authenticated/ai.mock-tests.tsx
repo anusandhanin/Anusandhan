@@ -81,9 +81,17 @@ function MockTestStudio() {
   const activeTest = tests.find((t) => t.id === activeTestId) || null;
   const activeAttempt = attempts.find((a) => a.id === activeAttemptId) || null;
 
+  // Universal LearningContext handoff — jump to create view when Raman recommends a mock test.
+  const handoff = useStudioHandoff({
+    source: "mock-test",
+    onContext: () => { setView("create"); },
+  });
+
   return (
     <AppShell>
+      {handoff.banner}
       <div className={dark ? "dark" : ""}>
+
         <div className="dark:bg-slate-950 dark:text-slate-100 -mx-2 px-2 rounded-3xl transition-colors">
           {view === "dashboard" && (
             <Dashboard
