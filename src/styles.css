@@ -1253,3 +1253,20 @@
   }
 }
 
+
+/* Slice B — in-note search highlights */
+.note-search-mark {
+  background-color: color-mix(in oklab, var(--brand) 30%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.note-search-mark--active {
+  background-color: var(--brand);
+  color: var(--brand-foreground);
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-search-mark--active { outline-width: 1px; }
+}
