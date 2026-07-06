@@ -232,7 +232,14 @@ function Dashboard() {
           <TodayFocus focus={focus} />
         ) : null}
 
-        {/* 2. Actionable AI insights — one line, one action */}
+        {/* 2. Continue Learning — resume where you stopped */}
+        <ContinueLearningCard />
+
+        {/* 3. AI Recommendations — Raman's next best action + daily briefing */}
+        <NextBestAction />
+        <DailyBriefing />
+
+        {/* 4. Actionable Insights — one line, one action */}
         <ActionableInsights
           stats={stats}
           mission={mission}
@@ -241,25 +248,39 @@ function Dashboard() {
           weeklyAcc={weeklyAcc}
         />
 
-        {/* Raman Intelligence Engine — deep signals, secondary to the mission */}
-        <NextBestAction />
+        {/* 5. Upcoming Revision */}
+        {(revision?.topic || (flashRevision?.count ?? 0) > 0) && revisionCta && (
+          <Section title="Ready for revision">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm text-foreground truncate">
+                  {revision?.topic ? `Topic: ${revision.topic}` : `${flashRevision?.count} flashcards due`}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {revisionMinutes ? `~${revisionMinutes} min` : "A quick warm-up will do"}
+                </p>
+              </div>
+              <PrimaryActionLink to={revisionTo} icon={<RefreshCw className="size-4" aria-hidden />}>
+                Start revision
+              </PrimaryActionLink>
+            </div>
+          </Section>
+        )}
 
-        {/* Raman's Daily Briefing */}
-        <DailyBriefing />
+        {/* 6. Weekly Progress */}
+        <Section title="This week" action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Stat label="Practice" value={`${weeklyQ}`} sub="questions" icon={<Target className="size-3.5" aria-hidden />} />
+            <Stat label="Accuracy" value={`${weeklyAcc}%`} sub="on quizzes" icon={<TrendingUp className="size-3.5" aria-hidden />} />
+            <Stat label="Streak" value={`${streak?.current_streak ?? 0}`} sub="days in a row" icon={<Flame className="size-3.5" aria-hidden />} />
+            <Stat label="Sessions" value={`${weekAttempts.length}`} sub="this week" icon={<CalendarCheck className="size-3.5" aria-hidden />} />
+          </div>
+        </Section>
 
-        {/* 2. Learning Snapshot — everything at a glance */}
-        <Snapshot
-          streak={streak?.current_streak ?? 0}
-          subject={String(currentSubject)}
-          lesson={firstOpen?.label ?? mission?.title ?? "Fresh start"}
-          weeklyAcc={weeklyAcc}
-          weeklyQ={weeklyQ}
-          revisionDue={revisionDue}
-          minutesToday={todaysStudyMin}
-        />
+        {/* 7. Mission History — 7-day consistency strip */}
+        <MissionHistory />
 
-
-        {/* 3.5 Start a Chapter — primary Study Hub entry */}
+        {/* Quiet secondary: start a new chapter */}
         <Section>
           <Link to="/study-hub/new" className="block group">
             <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/10 via-card to-card p-5 hover:border-primary/50 transition-colors">
@@ -280,45 +301,6 @@ function Dashboard() {
           </Link>
         </Section>
 
-        {/* 4. Continue Learning — resume where you stopped */}
-        <ContinueLearningCard />
-
-        {/* 5. Ready for Revision */}
-        {(revision?.topic || (flashRevision?.count ?? 0) > 0) && revisionCta && (
-          <Section title="Ready for revision">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-sm text-foreground truncate">
-                  {revision?.topic ? `Topic: ${revision.topic}` : `${flashRevision?.count} flashcards due`}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {revisionMinutes ? `~${revisionMinutes} min` : "A quick warm-up will do"}
-                </p>
-              </div>
-              <PrimaryActionLink to={revisionTo} icon={<RefreshCw className="size-4" aria-hidden />}>
-                Start revision
-              </PrimaryActionLink>
-            </div>
-          </Section>
-        )}
-
-        {/* 6. Raman's Recommendation */}
-        {recommendations?.mentor_advice && (
-          <RamanNote text={recommendations.mentor_advice} />
-        )}
-
-        {/* 7. Weekly Progress */}
-        <Section title="This week" action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Stat label="Practice" value={`${weeklyQ}`} sub="questions" icon={<Target className="size-3.5" aria-hidden />} />
-            <Stat label="Accuracy" value={`${weeklyAcc}%`} sub="on quizzes" icon={<TrendingUp className="size-3.5" aria-hidden />} />
-            <Stat label="Streak" value={`${streak?.current_streak ?? 0}`} sub="days in a row" icon={<Flame className="size-3.5" aria-hidden />} />
-            <Stat label="Sessions" value={`${weekAttempts.length}`} sub="this week" icon={<CalendarCheck className="size-3.5" aria-hidden />} />
-          </div>
-        </Section>
-
-        {/* 7b. Weekly consistency — mission history from daily_missions */}
-        <MissionHistory />
 
         {/* 8. Recent Learning — lightweight timeline */}
         {(today.length > 0 || yest.length > 0) && (
