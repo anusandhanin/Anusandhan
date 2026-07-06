@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
 import {
   EXAM_TEMPLATES, QTYPE_META, generateMockTest, scoreAttempt,
+  hydrateQuestionFromAI,
   loadTests, saveTests, loadFolders, saveFolders, loadAttempts, saveAttempts,
   loadContinue, saveContinue,
   type ExamType, type QType, type SourceKind, type Difficulty, type TestMode,
