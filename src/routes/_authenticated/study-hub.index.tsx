@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
   BookOpen, Layers, Wand2, Network, AlertTriangle, TrendingUp, Search, Sparkles,
+  Plus, ArrowRight, Clock, Compass,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { LoadingState, EmptyState } from "@/components/ui/state";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { loadTopicIndex, slugifyTopic } from "@/lib/study-hub";
+import { useStudyHubs } from "@/lib/study-hubs";
 
 export const Route = createFileRoute("/_authenticated/study-hub/")({
   head: () => ({
