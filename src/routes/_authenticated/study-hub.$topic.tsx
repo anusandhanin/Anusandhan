@@ -257,11 +257,9 @@ function StagePanel({
     </div>
   );
 
-  // Stage-specific quick actions
+  // Stage-specific quick actions (explore/learn/archive handled above)
   const actions: { label: string; to: string; search?: Record<string, unknown> }[] = (() => {
     switch (stage) {
-      case "explore":  return [{ label: "Ask Raman for a chapter overview", to: "/mentor", search: { topic: label } }];
-      case "learn":    return [{ label: "Generate smart notes", to: "/ai/notes", search: { topic: label } }];
       case "discuss":  return [{ label: "Open Raman for this topic", to: "/mentor", search: { topic: label } }];
       case "apply":    return [{ label: "Generate a practice quiz", to: "/ai/quiz-studio", search: { topic: label } }];
       case "master":   return [{ label: "View analytics", to: "/analytics" }];
