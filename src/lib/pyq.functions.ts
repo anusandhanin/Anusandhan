@@ -298,7 +298,7 @@ export const saveAttempt = createServerFn({ method: "POST" })
       user_id: context.userId,
       question_id: data.questionId,
       question_index: data.questionIndex,
-      user_answer: (data.userAnswer as unknown) as Record<string, unknown> | null,
+      user_answer: (data.userAnswer as never) ?? null,
       is_correct: data.isSkipped ? null : isCorrect,
       is_skipped: data.isSkipped,
       is_flagged: data.isFlagged,
