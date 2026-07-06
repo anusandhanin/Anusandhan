@@ -202,3 +202,19 @@ function renderCorrect(q: any): React.ReactNode {
   if (Array.isArray(q.answer)) return q.answer.join(" / ");
   return String(q.answer);
 }
+
+function renderAnswerText(ua: UserAnswer | undefined): string {
+  if (!ua) return "(skipped)";
+  const v: any = (ua as any).value;
+  if (v == null || v === "") return "(skipped)";
+  if (Array.isArray(v)) return v.join(", ");
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+function renderCorrectText(q: any): string {
+  if (q.kind === "match") return (q.pairs || []).map((p: any) => `${p.left} → ${p.right}`).join("; ");
+  if (q.kind === "case") return "(see sub-questions)";
+  if (Array.isArray(q.answer)) return q.answer.join(" / ");
+  return String(q.answer ?? "");
+}
