@@ -261,37 +261,49 @@ export const Route = createFileRoute("/api/ai/generate")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const traceId = newTraceId();
         try {
           const { supabase, userId } = await authenticate(request);
           checkRateLimit(userId);
 
           const json = await request.json().catch(() => null);
           const parsed = BodySchema.safeParse(json);
-          if (!parsed.success) throw new AIError("invalid_input", "Invalid request.", 400);
+          if (!parsed.success) throw new AIError("invalid_input", "Invalid request.", 400, { traceId });
           const body = parsed.data;
 
-          const provider = getAIProvider();
-          const meta = providerMeta(provider);
-          safeLog("generate", { phase: "dispatch", kind: body.kind, provider: meta.provider, model: meta.model });
-          const result = await dispatch(body, supabase, provider);
-          // Always expose safe provider/model in `debug` so AI Debug stops
-          // showing "server-selected". Full raw payload only in dev.
+          const chain = chainFor(body.kind);
+          const ctx: RunContext = {
+            traceId, kind: body.kind, chain,
+            attempted: [], retryCount: 0, fallbackCount: 0,
+          };
+          safeLog("generate", { traceId, phase: "dispatch", kind: body.kind, chain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`) });
+
+          const result = await dispatch(body, supabase, ctx);
+          const meta = {
+            provider: ctx.finalProvider ?? "unknown",
+            model: ctx.finalModel ?? "unknown",
+            traceId,
+            retryCount: ctx.retryCount,
+            fallbackCount: ctx.fallbackCount,
+            fallbackChain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`),
+            attempted: ctx.attempted,
+          };
           return Response.json({
             ...(result as Record<string, unknown>),
             debug: AI_DEBUG_FULL ? { ...meta, providerRaw: result } : meta,
           });
         } catch (err) {
-          const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.");
-          safeLog("generate", { error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
-          const safe = safeDebug(e.debug);
+          const e = err instanceof AIError ? err : new AIError("unknown", "Something went wrong.", 500, { traceId });
+          safeLog("generate", { traceId, error: String(err), status: e.status, code: e.code, stack: err instanceof Error ? err.stack : undefined, debug: e.debug });
+          const safe = safeDebug({ traceId, ...(e.debug ?? {}) });
           return new Response(
             JSON.stringify({
               error: { code: e.code, message: e.message },
               debug: AI_DEBUG_FULL
-                ? { ...(e.debug ?? {}), stack: err instanceof Error ? err.stack : undefined }
+                ? { traceId, ...(e.debug ?? {}), stack: err instanceof Error ? err.stack : undefined }
                 : safe,
             }),
-            { status: e.status, headers: { "content-type": "application/json" } },
+            { status: e.status, headers: { "content-type": "application/json", "x-trace-id": traceId } },
           );
         }
       },
@@ -304,17 +316,19 @@ type Body = z.infer<typeof BodySchema>;
 async function dispatch(
   body: Body,
   supabase: import("@supabase/supabase-js").SupabaseClient,
-  provider: ReturnType<typeof getAIProvider>,
+  ctx: RunContext,
 ) {
   const atts = "attachments" in body
     ? await fetchAttachments(supabase, body.attachments)
     : [];
 
   const userMessages = (text: string): AIMessage[] => [{ role: "user", content: text, attachments: atts }];
-  const runText = async (system: string, text: string) =>
-    provider.generate({ messages: userMessages(text), system });
-  const runJson = async (system: string, text: string, schema: Record<string, unknown>) =>
-    (await provider.json<Record<string, unknown>>({ messages: userMessages(text), system, schema })) ?? {};
+  const runText = (system: string, text: string) =>
+    runResilient(ctx, (provider) => provider.generate({ messages: userMessages(text), system }));
+  const runJson = (system: string, text: string, schema: Record<string, unknown>) =>
+    runResilient(ctx, async (provider) =>
+      (await provider.json<Record<string, unknown>>({ messages: userMessages(text), system, schema })) ?? {},
+    );
 
   switch (body.kind) {
     case "notes": {
@@ -375,3 +389,4 @@ async function dispatch(
     }
   }
 }
+
