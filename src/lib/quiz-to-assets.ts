@@ -115,7 +115,7 @@ export async function generateRevisionPackFromQuiz(ctx: QuizContextForAssets): P
 export async function generateMindMapFromQuiz(ctx: QuizContextForAssets): Promise<{ noteId: string }> {
   const { weak, bulletText } = buildContextText(ctx);
   const topic = ctx.quizTitle;
-  const res: any = await generateMindMap({
+  const res: any = await retryWithTimeout(() => generateMindMap({
     data: {
       topic,
       prompt:
@@ -123,7 +123,7 @@ export async function generateMindMapFromQuiz(ctx: QuizContextForAssets): Promis
         `centered on "${topic}". Emphasise these weak areas: ${weak.join(", ") || "core ideas"}. ` +
         `Anchor branches on the concepts behind these missed questions:\n${bulletText || "(none)"}`,
     },
-  });
+  }));
   const md = String(res?.content ?? res?.text ?? res?.markdown ?? "").trim();
   if (!md) throw new Error("Mind map generation returned empty output");
   const { data: note, error } = await supabase.from("ai_notes").insert({
