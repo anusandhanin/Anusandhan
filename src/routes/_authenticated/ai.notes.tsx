@@ -13,6 +13,8 @@ import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { NotebookPage } from "@/components/ai/notebook-page";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { NotebookToc } from "@/components/ai/notebook-toc";
+import { ReadingProgress, useScrollProgress } from "@/components/ai/reading-progress";
 import { EmptyState } from "@/components/ai/shared/empty-state";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning";
