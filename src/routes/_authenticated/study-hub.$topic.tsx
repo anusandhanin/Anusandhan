@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import {
   BookOpen, Layers, Wand2, Network, AlertTriangle, Sparkles, FileText,
   ArrowLeft, TrendingUp, PlayCircle, Plus, ExternalLink, MessageCircle,
-  Compass, GraduationCap, MessagesSquare, PenSquare, Trophy, Repeat, Archive,
+  Compass, GraduationCap, MessagesSquare, PenSquare, Trophy, Repeat, Library,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
@@ -32,7 +32,7 @@ const STAGE_META: Record<Stage, { label: string; icon: React.ComponentType<{ cla
   apply:    { label: "Apply",    icon: PenSquare,       blurb: "Turn understanding into practice." },
   master:   { label: "Master",   icon: Trophy,          blurb: "See your true mastery, not just scores." },
   revise:   { label: "Revise",   icon: Repeat,          blurb: "Fast revision — flashcards, mind maps, cheatsheets." },
-  archive:  { label: "Archive",  icon: Archive,         blurb: "Everything you've generated for this chapter." },
+  archive:  { label: "Library",  icon: Library,         blurb: "This chapter's notes, decks, quizzes and mistakes — always synced." },
 };
 function isStage(x: unknown): x is Stage {
   return typeof x === "string" && (STAGE_ORDER as string[]).includes(x);
@@ -287,7 +287,7 @@ function StagePanel({
             <p className="text-sm text-muted-foreground mt-1">
               The <span className="font-medium text-foreground">{meta.label}</span> stage will render inline here.
               For now, jump into a studio — everything you do there is already tied to this chapter's
-              learning context and will appear in the Archive tab.
+              learning context and will appear in the Library tab.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {actions.map((a) => (

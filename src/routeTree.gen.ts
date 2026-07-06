@@ -29,6 +29,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedMistakeBookRouteImport } from './routes/_authenticated/mistake-book'
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
+import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
@@ -164,6 +165,11 @@ const AuthenticatedMistakeBookRoute =
 const AuthenticatedMentorRoute = AuthenticatedMentorRouteImport.update({
   id: '/mentor',
   path: '/mentor',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedLearningMapRoute =
@@ -382,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
+  '/library': typeof AuthenticatedLibraryRoute
   '/mentor': typeof AuthenticatedMentorRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/notes': typeof AuthenticatedNotesRoute
@@ -438,6 +445,7 @@ export interface FileRoutesByTo {
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
+  '/library': typeof AuthenticatedLibraryRoute
   '/mentor': typeof AuthenticatedMentorRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/notes': typeof AuthenticatedNotesRoute
@@ -496,6 +504,7 @@ export interface FileRoutesById {
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
   '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
+  '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRoute
   '/_authenticated/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
@@ -554,6 +563,7 @@ export interface FileRouteTypes {
     | '/flashcards'
     | '/gamification'
     | '/learning-map'
+    | '/library'
     | '/mentor'
     | '/mistake-book'
     | '/notes'
@@ -610,6 +620,7 @@ export interface FileRouteTypes {
     | '/flashcards'
     | '/gamification'
     | '/learning-map'
+    | '/library'
     | '/mentor'
     | '/mistake-book'
     | '/notes'
@@ -667,6 +678,7 @@ export interface FileRouteTypes {
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
     | '/_authenticated/learning-map'
+    | '/_authenticated/library'
     | '/_authenticated/mentor'
     | '/_authenticated/mistake-book'
     | '/_authenticated/notes'
@@ -857,6 +869,13 @@ declare module '@tanstack/react-router' {
       path: '/mentor'
       fullPath: '/mentor'
       preLoaderRoute: typeof AuthenticatedMentorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/library': {
+      id: '/_authenticated/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AuthenticatedLibraryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/learning-map': {
@@ -1132,6 +1151,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
   AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
+  AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
   AuthenticatedMistakeBookRoute: typeof AuthenticatedMistakeBookRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
@@ -1175,6 +1195,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
   AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,
+  AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedMentorRoute: AuthenticatedMentorRoute,
   AuthenticatedMistakeBookRoute: AuthenticatedMistakeBookRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
