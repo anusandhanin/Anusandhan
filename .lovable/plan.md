@@ -1,86 +1,106 @@
-## Goal
-Take Phase 5 to a production-ready MVP: one polished Quiz Generator wired end-to-end with Raman, Notebook Notes, and the AI PDF workspace. Existing tables (`ai_generated_quizzes`, `ai_quiz_attempts`, `ai_quiz_folders`, `ai_quiz_generations`) already fit — no migration.
+## Scope
 
-## Scope in this pass
-- All sources: PDF (indexed chunks + selection handoff), selected text, AI Notes, entire chapter (`pdf_sections`), custom topic, subject + exam preset.
-- All question formats: MCQ, True/False, Fill-in-the-Blank, Short Answer, Assertion–Reason, Match the Following, Numerical (with tolerance), Case-Based (passage + sub-questions).
-- Customization: difficulty (Easy/Medium/Hard/Expert), count, language, syllabus coverage %, exam style preset, per-question time OR total timer, negative marking, shuffle.
-- Attempt runner: keyboard-first, timer, flag/skip, per-question navigator, autosave to `ai_quiz_attempts` every answer, resume in-progress attempt.
-- Post-submit: Raman explains each option, weak-concept detector, recommends related Notes, Flashcards, and PDF sections with jump links.
-- Polish: mobile/tablet/desktop layouts, motion-safe animations, a11y (aria-live timer, focus rings, screen-reader results), reduced-motion, error/empty/offline states, optimistic history refresh.
+Redesign four surfaces of `ai.mock-tests.tsx` + `intelligence-view.tsx` (~2,000 lines) as a **presentation-only** pass. All exports from `@/lib/mock-tests` (`generateMockTest`, `scoreAttempt`, `loadTests`/`saveTests`, `loadAttempts`, `loadContinue`, all types) and `learning-engine` calls stay wired exactly as they are. No new server functions, no schema changes, no new lib logic.
 
-## Deliverables
+## Design language — "Exam Focus"
 
-### 1. Route restructure
-- Replace the stub `src/routes/_authenticated/ai.quiz-generator.tsx` with the new multi-step generator (Source → Format → Customize → Review → Generate).
-- Keep `ai.quiz-studio.tsx` as the library/attempt/results shell; refactor to share the new attempt runner and results view.
-- Add a stable "New quiz" CTA in the studio that routes to the generator.
+- Palette (added to `src/styles.css` as tokens, no hardcoded hex in components): ink `#0f172a`, surface `#1e293b`, muted `#334155`, accent `#4f46e5`, success `#059669`, warning `#d97706`, danger `#dc2626`, paper `#f8fafc`.
+- Type: existing `font-heading` for display, tabular-nums for timers/scores/palette digits.
+- Motion: 150–250ms ease-out; no page bounce. Palette cells `scale-[0.97]` on active; question transitions cross-fade 180ms; submit flow uses staged fade+scale.
+- Radii: 12/16/24. Elevation via subtle inset borders + soft shadow-lg, not gradient chrome.
+- Retire the violet/fuchsia hero gradient in favor of a single slate hero with an indigo accent line and matte texture.
 
-### 2. Source picker component (`src/components/quiz/source-picker.tsx`)
-Tabs: PDF · Notes · Chapter · Selected text · Topic · Exam preset.
-- PDF: list of user's `pdf_documents`, optional page range and kind filter (formula/definition/example).
-- Notes: searchable list from `ai_notes` with folder scoping.
-- Chapter: after picking a PDF, list `pdf_sections` where `level=1`; user picks one.
-- Selected text: consumes `pdf-handoff` seed if present, else free textarea.
-- Topic: text input + optional subject dropdown.
-- Exam preset: NEET, JEE Main, JEE Advanced, UPSC Prelims, GATE, Custom — sets style + default counts.
+## Surface 1 — Dashboard
 
-### 3. Format + customization step
-- Multi-select chips for question formats (defaults to MCQ + T/F). Show per-format mini-preview.
-- Sliders: number of questions (5–50), per-question time (off / 30s / 60s / 90s / 120s), total timer (off / 5–120 min).
-- Toggles: shuffle, negative marking, show hints, bilingual (English + Hindi).
-- Difficulty + syllabus coverage.
-
-### 4. Generation pipeline
-- Client function `buildQuizPrompt(settings, sourcePayload)` in `src/lib/quiz-prompt.ts` — assembles a strict JSON schema per format so Raman returns validated questions.
-- Reuse `generateQuiz` from `src/lib/ai.functions.ts` (`/api/ai/generate` kind=`quiz`). Extend the request payload with new fields; server already forwards `data` verbatim.
-- Zod validation on the response; on validation error, retry once with a corrective prompt, then fail with a clear toast.
-- Persist to `ai_generated_quizzes` with:
-  - `questions` = normalized array (see schema below)
-  - `settings` = full generator settings + sourceRef
-  - `source_type`, `source_content` mapped as today
-- Insert a matching `ai_quiz_generations` row for the history feed.
-
-### 5. Question schema (stored in `questions` JSON)
 ```text
-{ id, kind: 'mcq'|'tf'|'fib'|'short'|'ar'|'match'|'numerical'|'case',
-  prompt, options?, answer, tolerance?, pairs?, sub_questions?,
-  explanation, difficulty, tags[], hint?, source_ref? }
+┌─ Hero: greeting · streak · Continue CTA · New Test ─┐
+├─ Readiness ring (SVG) │ Weekly velocity sparkline    │
+├─ 4 stat tiles (accuracy, time, attempts, avg pace)   │
+├─ Focus panel: weak subjects with "Drill now" chips   │
+├─ Recent tests list  │  Recent scores with delta      │
+└─ Upcoming schedule row                                ┘
 ```
-`case` wraps a shared passage and its own list of sub-questions.
 
-### 6. Attempt runner (`src/components/quiz/attempt-runner.tsx`)
-- Timer bar (aria-live), question navigator grid with status (unseen/answered/flagged/current), previous/next, jump-to.
-- Format-specific input components: `AnswerMCQ`, `AnswerTF`, `AnswerFIB`, `AnswerShort`, `AnswerAR`, `AnswerMatch` (drag or paired selects, keyboard fallback), `AnswerNumerical`, `AnswerCase`.
-- Autosave `answers` + `current_index` + `flagged` on every change (debounced 500ms) into `ai_quiz_attempts`.
-- Resume: if a `status='in_progress'` attempt exists for the quiz, offer Resume vs Start Over.
-- Shortcuts: 1–4 pick option, F flag, Space next, Shift+Space back, Enter submit.
+- Replace the current gradient card with a readiness **SVG ring** (uses existing `readiness` value).
+- Weak-subject rows gain a `Drill now` chip that jumps to Creator prefilled with that subject (uses existing `onCreate` + a new `initialSubject` prop threaded into `Creator`).
+- All numeric tiles use `tabular-nums`, delta arrows for recent scores.
 
-### 7. Grading + results
-- Client-side grading for objective formats (MCQ, T/F, FIB exact/list, Numerical with tolerance, Match, AR).
-- Server-side grading for Short Answer via Raman (`explainQuestion` extended with grading rubric) — returns score 0–1 per response.
-- Results view: score ring, accuracy per format, time per question, weakest concepts, per-question explanation drawer.
-- "Study this" panel: recommends related Notes/Flashcards/PDF sections by matching question `tags` and `source_ref` to `pdf_chunks` (reuse `searchPdf`) and `ai_notes`.
+## Surface 2 — Library
 
-### 8. Cross-module integration
-- From PDF workspace `Generate Quiz` toolbar action → pdf-handoff seed → generator opens with source=Selected text prefilled.
-- From a Notebook Note → button "Quiz this note" → generator with source=Notes preselected.
-- After results → CTAs: "Save weak concepts as Flashcards", "Open cited pages", "Ask Raman about this".
+- Two-pane: left folder rail (collapsible on mobile → sheet), right test grid.
+- Test card: title, exam badge, question count, duration, mode chip, last-attempt score bar, primary `Start` + overflow menu (pin/archive/duplicate/delete — all existing handlers).
+- Sticky filter bar: search, exam, mode, difficulty, sort. Empty and zero-result states illustrated.
 
-### 9. UX polish
-- Framer-free motion-safe transitions between steps.
-- Mobile: bottom-sheet source picker, sticky Generate button.
-- Skeletons for history and results.
-- Global keyboard help modal (?) inside the runner.
-- All buttons meet 44×44 tap targets; focus-visible rings via tokens.
+## Surface 3 — Creator
 
-## Technical details
-- No DB migration; new fields live in `settings` and `questions` JSON.
-- Reuse existing `/api/ai/generate` route — server accepts arbitrary payload under the `quiz` kind.
-- Use `useServerFn` semantics via the existing `generateQuiz` client wrapper; no new server route required.
-- Files added: `src/components/quiz/source-picker.tsx`, `attempt-runner.tsx`, `results-view.tsx`, `answers/*.tsx`, `src/lib/quiz-prompt.ts`, `src/lib/quiz-grade.ts`, `src/lib/quiz-types.ts`.
-- Files edited: `src/routes/_authenticated/ai.quiz-generator.tsx` (full rewrite), `ai.quiz-studio.tsx` (delegate attempt/results to shared components, keep library).
-- Existing PDF chunking + `searchPdf` powers the "Study this" recommender.
+- 3-step wizard (Source → Blueprint → Review) with progress rail; each step is a section inside one page (no route change). Existing single-form fields regrouped; all `generateMockTest` inputs preserved.
+- Source picker uses a 3-col grid of icon tiles (existing `SOURCE_OPTIONS`).
+- Review step shows a summary card + `Generate` primary; loading state has skeleton question preview.
 
-## Out of scope (future phases)
-Multiplayer, leaderboards, achievements, deep analytics dashboards, spaced repetition scheduler, mock-test mode, offline attempt sync.
+## Surface 4 — Runner (the centerpiece)
+
+```text
+┌─ Sticky header: back · title · timer (tabular) · dark · fullscreen · submit ─┐
+├─ Section tabs (if multi-section) ────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────── Question card ─────────────┐   ┌──── Palette rail ────┐        │
+│  │  Q 12 of 60  · Physics · 2 marks      │   │  Legend chips         │        │
+│  │  Prompt (prose)                       │   │  Grid: numbered cells │        │
+│  │  Options A/B/C/D (radio-cards)        │   │   • answered          │        │
+│  │  Numeric input / text as needed       │   │   • marked            │        │
+│  │  Confidence: Low · Med · High         │   │   • visited-empty     │        │
+│  │  Note (collapsible)                   │   │   • current           │        │
+│  └───────────────────────────────────────┘   │  Filter dropdown      │        │
+│                                              │  "Jump to first blank" │        │
+│  ┌──── Action bar (sticky bottom) ────┐      └───────────────────────┘        │
+│  │ ← Prev  |  Clear  |  Mark & Next  |  Save & Next  →                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- Mobile: palette collapses into a bottom sheet triggered by a floating "Palette" pill; action bar becomes full-width sticky.
+- Timer: monospace, turns amber < 10 min, red pulsing < 2 min. Auto-submit path unchanged.
+- Confidence + per-question note are stored in-memory on the attempt's existing `answers[qId]` object via two additive fields (`confidence?: "low"|"med"|"high"`, `note?: string`). Backwards-compatible; scoring ignores them.
+- Palette legend, filter, and "jump to first unanswered" wired to existing `currentIndex` state.
+- Keyboard: `1–4` picks option, `n`/`p` next/prev, `m` mark, `f` flag, `s` submit-modal. `?` opens a shortcut sheet.
+- Accessibility: radio-cards use real `<input type="radio">`; palette cells are `<button aria-label="Question N, answered">`; focus rings on every control; palette scroll region has `role="listbox"`.
+
+## Surface 5 — Submit transition
+
+- Existing `onSubmit` runs synchronously. Wrap it in a 3-beat overlay: `Submitting…` (spinner) → `Analyzing…` (question tiles animate in) → `Preparing feedback…` — then routes to Results. Purely visual (400ms + 600ms + 400ms) around the synchronous `scoreAttempt` call; no async change.
+
+## Surface 6 — Results
+
+```text
+┌─ Header: test title · date · badge (Pass/Practice) ┐
+├─ Score hero:  ring % · marks x/y · percentile stub  │
+├─ Chips: Retry · Recovery Plan · Share · Review Qs   │
+├─ Section performance bars                           │
+├─ Topic heatmap grid                                 │
+├─ Time analytics: avg/question, fastest, slowest     │
+├─ Question review list (correct/incorrect/skipped)   │
+└─ Raman coach card (uses existing recovery hook)     ┘
+```
+
+- Uses the existing `scored` attempt object; no new computations beyond derived groupings already inferable from `test.questions` + `attempt.answers`.
+
+## Files touched
+
+- `src/routes/_authenticated/ai.mock-tests.tsx` — full rewrite of `Dashboard`, `Library`, `Creator`, `Runner`, `Results` presentational bodies. State machine (`view`, `activeTest`, `activeAttempt`) and every handler passed to children unchanged.
+- `src/components/mock-tests/attempt-runner.tsx` — internal Runner used by the route; refactored layout, extract `QuestionCard`, `PaletteRail`, `ActionBar`, `SubmitOverlay`.
+- `src/components/mock-tests/results-view.tsx` — new layout, same props.
+- `src/components/mock-tests/intelligence-view.tsx` — visual pass only; same props & handlers.
+- `src/styles.css` — add exam-focus tokens + `@utility tabular` helper. No Tailwind config edits.
+
+## Non-goals (explicit)
+
+- No changes to `src/lib/mock-tests.ts`, `learning-engine.ts`, storage keys, attempt shape (aside from optional `confidence`/`note` fields that older code ignores), or Raman prompts.
+- No new dependencies, no new routes, no auth changes.
+- Not touching other AI surfaces (Tutor, Doubt Solver, PDF, Mentor, Nova, Flashcards).
+
+## Verification
+
+1. `bun run build` clean.
+2. Playwright: sign in via injected session → open `/ai/mock-tests` → create a topic-based 5-question test → run through, mark two, submit → screenshot each surface (dashboard, creator step 3, runner desktop, runner mobile @375, submit overlay, results). View screenshots to confirm visual quality and that all previous actions still work.
+3. Confirm `loadContinue`/resume still restores mid-attempt after a reload (localStorage read).
+
+Approve and I will implement in one pass.
