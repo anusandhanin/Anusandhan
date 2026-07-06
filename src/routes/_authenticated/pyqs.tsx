@@ -75,12 +75,13 @@ function PyqIndex() {
     queryFn: () => sessionsFn({ data: { limit: 10 } }),
   });
 
+  const bookmarkFn = useServerFn(toggleBookmark);
   const bookmark = useMutation({
-    mutationFn: async (questionId: string) => {
-      const fn = useServerFnDirect(toggleBookmark);
-      return fn({ data: { questionId } });
+    mutationFn: (questionId: string) => bookmarkFn({ data: { questionId } }),
+    onSuccess: (r) => {
+      toast.success(r.bookmarked ? "Bookmarked" : "Bookmark removed");
+      qc.invalidateQueries({ queryKey: ["pyqs"] });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["pyqs"] }),
   });
 
   const start = useServerFn(startPyqSession);
