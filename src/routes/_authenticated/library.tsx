@@ -202,7 +202,7 @@ function LibraryPage() {
                 {data.bookmarks.map((b) => (
                   <Card key={b.id} className="p-4 flex items-center justify-between">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium truncate">{b.item_type ?? "Item"}</div>
+                      <div className="text-sm font-medium truncate">Bookmarked question</div>
                       <div className="text-[11px] text-muted-foreground">{b.created_at ? new Date(b.created_at).toLocaleString() : ""}</div>
                     </div>
                     <Link to="/bookmarks"><Button variant="ghost" size="sm">Open<ArrowRight className="w-3.5 h-3.5 ml-1" /></Button></Link>
