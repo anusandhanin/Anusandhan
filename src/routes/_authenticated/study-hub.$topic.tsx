@@ -16,6 +16,8 @@ import { useAuth } from "@/lib/auth";
 import { loadTopicWorkspace, unslugifyTopic } from "@/lib/study-hub";
 import { createLearningContext, getLearningContext, setActiveContextId } from "@/lib/learning-context";
 import { getStudyHub, touchStudyHub, createStudyHub } from "@/lib/study-hubs";
+import { ExploreStage } from "@/components/study-hub/explore-stage";
+import { LearnStage } from "@/components/study-hub/learn-stage";
 
 type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
 const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
@@ -146,7 +148,7 @@ function TopicWorkspacePage() {
           )}
         </Section>
 
-        <StagePanel stage={stage} label={label} data={data} recs={recs} />
+        <StagePanel stage={stage} label={label} slug={slug} uid={uid} data={data} recs={recs} />
 
       </PageShell>
     </AppShell>
@@ -188,8 +190,8 @@ function StageTabs({ slug, current }: { slug: string; current: Stage }) {
 }
 
 function StagePanel({
-  stage, label, data, recs,
-}: { stage: Stage; label: string; data: HubData; recs: Rec[] }) {
+  stage, label, slug, uid, data, recs,
+}: { stage: Stage; label: string; slug: string; uid: string; data: HubData; recs: Rec[] }) {
   const meta = STAGE_META[stage];
   const Icon = meta.icon;
 
@@ -236,6 +238,14 @@ function StagePanel({
     );
   }
 
+  // Fully implemented stages — Explore and Learn.
+  if (stage === "explore" || stage === "learn") {
+    const hub = getStudyHub(slug) ?? createStudyHub({ title: label, sourceType: "topic" });
+    return stage === "explore"
+      ? <ExploreStage hub={hub} slug={slug} />
+      : <LearnStage hub={hub} slug={slug} userId={uid} />;
+  }
+
   // Recommendation strip for non-archive stages
   const strip = recs.length > 0 && (
     <div className="mb-4 flex flex-wrap gap-2">
@@ -247,11 +257,9 @@ function StagePanel({
     </div>
   );
 
-  // Stage-specific quick actions
+  // Stage-specific quick actions (explore/learn/archive handled above)
   const actions: { label: string; to: string; search?: Record<string, unknown> }[] = (() => {
     switch (stage) {
-      case "explore":  return [{ label: "Ask Raman for a chapter overview", to: "/mentor", search: { topic: label } }];
-      case "learn":    return [{ label: "Generate smart notes", to: "/ai/notes", search: { topic: label } }];
       case "discuss":  return [{ label: "Open Raman for this topic", to: "/mentor", search: { topic: label } }];
       case "apply":    return [{ label: "Generate a practice quiz", to: "/ai/quiz-studio", search: { topic: label } }];
       case "master":   return [{ label: "View analytics", to: "/analytics" }];
