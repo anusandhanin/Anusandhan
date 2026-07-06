@@ -6,6 +6,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { getHealthSnapshot, getCostSnapshot } from "@/server/ai/resilience.server";
 import { chainFor } from "@/server/ai/routing.server";
+import { getRecoverySnapshot, listRecentTraces } from "@/server/ai/recovery.server";
 
 async function requireAdmin(request: Request): Promise<boolean> {
   const auth = request.headers.get("authorization") || "";
