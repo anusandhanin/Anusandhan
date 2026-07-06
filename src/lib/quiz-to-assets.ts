@@ -252,8 +252,12 @@ export async function runAutoQuizEnrichment(
         await t.run();
         toast.success(t.label, { duration: 3500 });
       } catch (e: any) {
-        // Silent per-task failure — never block the pipeline.
+        // Silent per-task failure — never block the pipeline. Show friendly hint.
         console.warn("[auto-enrich]", t.label, e?.message || e);
+        toast.error(`${t.label.replace(" ready", "")} skipped`, {
+          description: friendlyError(e, "Raman will retry this later."),
+          duration: 4000,
+        });
       }
     }),
   );
