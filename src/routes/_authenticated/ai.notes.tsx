@@ -259,6 +259,7 @@ function AINotesPage() {
     setFormat((n.format as NoteFormat) ?? "short");
     lastSavedRef.current = { title: n.title, content: n.content ?? "" };
     setAutoSaveState("saved");
+    setLastSavedAt(n.updated_at ? new Date(n.updated_at) : new Date());
     // fire-and-forget: record recency
     supabase
       .from("ai_notes")
