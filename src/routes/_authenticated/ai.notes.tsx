@@ -821,6 +821,7 @@ function AINotesPage() {
 
               {/* 3. Generate Notes — compact entry point */}
               <Section title="Generate notes">
+                {handoff.banner}
                 <GeneratorPanel
                   topic={topic} setTopic={setTopic}
                   format={format} setFormat={setFormat}
