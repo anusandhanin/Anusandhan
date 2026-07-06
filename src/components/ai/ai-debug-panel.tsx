@@ -18,8 +18,21 @@ export function AIDebugPanel() {
   if (!AI_DEBUG_ENABLED) return null;
   const latest = entries[0];
 
+  const pr = (latest?.providerResponse ?? {}) as Record<string, unknown>;
+  const isModelUnavailable = latest?.errorCode === "model_unavailable";
+  const suggested = typeof pr.suggestedModel === "string" ? pr.suggestedModel : undefined;
+  const available = Array.isArray(pr.availableModels) ? (pr.availableModels as string[]) : undefined;
+  const endpoint = typeof pr.endpoint === "string" ? pr.endpoint : undefined;
+  const rawBody = typeof pr.providerResponseRaw === "string"
+    ? pr.providerResponseRaw
+    : pr.providerResponse
+      ? JSON.stringify(pr.providerResponse, null, 2)
+      : undefined;
+  const respHeaders = pr.responseHeaders ? JSON.stringify(pr.responseHeaders, null, 2) : undefined;
+  const reqPayload = pr.requestBody ? JSON.stringify(pr.requestBody, null, 2) : undefined;
+
   return (
-    <div className="fixed bottom-24 right-3 z-[70] w-[min(360px,calc(100vw-1.5rem))] print:hidden">
+    <div className="fixed bottom-24 right-3 z-[70] w-[min(420px,calc(100vw-1.5rem))] print:hidden">
       <div className="overflow-hidden rounded-2xl border border-border bg-card/95 shadow-2xl backdrop-blur-xl">
         <button
           type="button"
@@ -34,19 +47,42 @@ export function AIDebugPanel() {
           {open ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
         </button>
         {open && (
-          <div className="border-t border-border p-3 text-[11px]">
+          <div className="max-h-[70vh] overflow-y-auto border-t border-border p-3 text-[11px]">
             {latest ? (
               <div className="space-y-1.5">
                 <DebugLine label="Provider" value={latest.provider ?? "unknown"} />
-                <DebugLine label="Model" value={latest.model ?? "unknown"} />
+                <DebugLine label="Model sent" value={latest.model ?? "unknown"} />
+                {endpoint && <DebugLine label="Endpoint" value={endpoint} />}
                 <DebugLine label="Request started" value={latest.requestStarted} />
                 <DebugLine label="Response received" value={latest.responseReceived ?? "pending"} />
                 <DebugLine label="HTTP status" value={String(latest.httpStatus ?? "pending")} />
                 <DebugLine label="Error code" value={latest.errorCode ?? "none"} />
                 <DebugLine label="Error message" value={latest.errorMessage ?? "none"} />
                 <DebugLine label="Failure type" value={latest.failureType ?? "none"} />
+
+                {isModelUnavailable && (
+                  <div className="mt-2 space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-2">
+                    <div className="text-[10px] font-semibold uppercase tracking-wide text-destructive">
+                      Model unavailable diagnostics
+                    </div>
+                    {suggested && <DebugLine label="Suggested" value={suggested} />}
+                    {available && available.length > 0 && (
+                      <div>
+                        <div className="text-muted-foreground">Available models</div>
+                        <ul className="mt-1 list-disc pl-4 font-mono">
+                          {available.slice(0, 30).map((m) => <li key={m}>{m}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {rawBody && <DebugBlock label="Raw provider response" value={rawBody} />}
+                {respHeaders && <DebugBlock label="Response headers" value={respHeaders} />}
+                {reqPayload && <DebugBlock label="Request payload (redacted)" value={reqPayload} />}
+
                 <div className="pt-2 text-[10px] text-muted-foreground">
-                  Full request, response, provider response, and stack are logged in the browser console.
+                  Full request, response, provider response, and stack are also logged in the browser console.
                 </div>
               </div>
             ) : (
@@ -61,9 +97,20 @@ export function AIDebugPanel() {
 
 function DebugLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid grid-cols-[105px_1fr] gap-2">
+    <div className="grid grid-cols-[110px_1fr] gap-2">
       <span className="text-muted-foreground">{label}</span>
-      <span className="truncate font-mono text-foreground" title={value}>{value}</span>
+      <span className="break-all font-mono text-foreground" title={value}>{value}</span>
+    </div>
+  );
+}
+
+function DebugBlock({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="mt-2">
+      <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <pre className="max-h-56 overflow-auto rounded-md border border-border bg-muted/40 p-2 font-mono text-[10px] leading-snug text-foreground whitespace-pre-wrap break-all">
+{value}
+      </pre>
     </div>
   );
 }
