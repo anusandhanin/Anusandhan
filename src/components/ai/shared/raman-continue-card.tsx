@@ -1,36 +1,68 @@
 // Premium "Continue your learning journey" card rendered after a meaningful
 // Raman reply. Launches the dedicated studio for the current topic with a
-// standard `?topic=...&fromRaman=1` handoff so each studio can auto-generate.
-import { Link } from "@tanstack/react-router";
+// rich `LearningContext` handoff so each studio can auto-generate without
+// asking the student to repeat themselves.
+import { useNavigate } from "@tanstack/react-router";
 import { FileText, Brain, Layers, GitBranch, ClipboardCheck, CalendarClock } from "lucide-react";
+import {
+  createLearningContext,
+  detectDifficulty,
+  detectSubject,
+  type LearningRecommendation,
+} from "@/lib/learning-context";
 
 type Action = {
-  key: string;
+  key: LearningRecommendation;
   icon: React.ComponentType<{ className?: string }>;
   emoji: string;
   label: string;
   desc: string;
   eta: string;
   to: string;
-  accent: string; // tailwind gradient classes
+  accent: string;
 };
 
-function buildActions(topic: string): Action[] {
-  const search = { topic, fromRaman: "1" } as const;
-  const s = encodeURIComponent(topic);
-  return [
-    { key: "notes",     icon: FileText,        emoji: "📄", label: "Smart Notes",     desc: "Structured, editable notes with equations & images.", eta: "~2 min", to: `/ai/notes?topic=${s}&fromRaman=1`,             accent: "from-sky-500/20 via-sky-500/10 to-transparent" },
-    { key: "quiz",      icon: Brain,           emoji: "🧠", label: "Practice Quiz",    desc: "AI-generated questions with instant feedback.",       eta: "~5 min", to: `/ai/quiz-studio?topic=${s}&fromRaman=1`,       accent: "from-violet-500/20 via-violet-500/10 to-transparent" },
-    { key: "flash",     icon: Layers,          emoji: "🃏", label: "Flashcards",      desc: "Spaced-repetition cards to lock this in memory.",     eta: "~3 min", to: `/ai/flashcards-studio?topic=${s}&fromRaman=1`, accent: "from-rose-500/20 via-rose-500/10 to-transparent" },
-    { key: "mindmap",   icon: GitBranch,       emoji: "🗺",  label: "Mind Map",        desc: "Visual map of concepts, links & hierarchy.",          eta: "~2 min", to: `/ai/mind-maps?topic=${s}&fromRaman=1`,         accent: "from-emerald-500/20 via-emerald-500/10 to-transparent" },
-    { key: "mock",      icon: ClipboardCheck,  emoji: "📝", label: "Mock Test",       desc: "Full exam simulation with timer & analysis.",         eta: "~30 min",to: `/ai/mock-tests?topic=${s}&fromRaman=1`,        accent: "from-amber-500/20 via-amber-500/10 to-transparent" },
-    { key: "revise",    icon: CalendarClock,   emoji: "📅", label: "Revision Plan",   desc: "Add to your spaced-revision schedule.",               eta: "~1 min", to: `/ai/study-planner?topic=${s}&fromRaman=1`,     accent: "from-cyan-500/20 via-cyan-500/10 to-transparent" },
-  ];
-}
+const ACTIONS: Action[] = [
+  { key: "notes",     icon: FileText,       emoji: "📄", label: "Smart Notes",   desc: "Structured, editable notes with equations & images.", eta: "~2 min",  to: "/ai/notes",             accent: "from-sky-500/20 via-sky-500/10 to-transparent" },
+  { key: "quiz",      icon: Brain,          emoji: "🧠", label: "Practice Quiz", desc: "AI-generated questions with instant feedback.",       eta: "~5 min",  to: "/ai/quiz-studio",       accent: "from-violet-500/20 via-violet-500/10 to-transparent" },
+  { key: "flashcards",icon: Layers,         emoji: "🃏", label: "Flashcards",    desc: "Spaced-repetition cards to lock this in memory.",     eta: "~3 min",  to: "/ai/flashcards-studio", accent: "from-rose-500/20 via-rose-500/10 to-transparent" },
+  { key: "mindmap",   icon: GitBranch,      emoji: "🗺",  label: "Mind Map",      desc: "Visual map of concepts, links & hierarchy.",          eta: "~2 min",  to: "/ai/mind-maps",         accent: "from-emerald-500/20 via-emerald-500/10 to-transparent" },
+  { key: "mock-test", icon: ClipboardCheck, emoji: "📝", label: "Mock Test",     desc: "Full exam simulation with timer & analysis.",         eta: "~30 min", to: "/ai/mock-tests",        accent: "from-amber-500/20 via-amber-500/10 to-transparent" },
+  { key: "revision",  icon: CalendarClock,  emoji: "📅", label: "Revision Plan", desc: "Add to your spaced-revision schedule.",               eta: "~1 min",  to: "/ai/study-planner",     accent: "from-cyan-500/20 via-cyan-500/10 to-transparent" },
+];
 
-export function RamanContinueCard({ topic, highlight }: { topic: string; highlight?: string }) {
+
+export function RamanContinueCard({
+  topic,
+  highlight,
+  conversationSummary,
+  language,
+}: {
+  topic: string;
+  highlight?: LearningRecommendation;
+  conversationSummary?: string;
+  language?: string;
+}) {
+  const navigate = useNavigate();
   const clean = (topic || "this topic").trim().slice(0, 120);
-  const actions = buildActions(clean);
+
+  const launch = (a: Action) => {
+    const ctx = createLearningContext({
+      source: "raman",
+      topic: clean,
+      subject: detectSubject(clean + " " + (conversationSummary ?? "")),
+      difficulty: detectDifficulty(conversationSummary ?? ""),
+      language,
+      conversationSummary,
+      recommendation: a.key,
+      status: "active",
+    });
+    navigate({
+      to: a.to,
+      search: { contextId: ctx.id, topic: clean, fromRaman: "1" } as never,
+    });
+  };
+
   return (
     <section
       aria-label="Continue your learning journey"
@@ -45,12 +77,13 @@ export function RamanContinueCard({ topic, highlight }: { topic: string; highlig
         </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        {actions.map((a) => {
+        {ACTIONS.map((a) => {
           const isRec = highlight === a.key;
           return (
-            <Link
+            <button
               key={a.key}
-              to={a.to}
+              type="button"
+              onClick={() => launch(a)}
               className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] ${
                 isRec ? "border-brand ring-2 ring-brand/25 bg-brand-soft" : "border-border/60 bg-card/70"
               }`}
@@ -65,7 +98,7 @@ export function RamanContinueCard({ topic, highlight }: { topic: string; highlig
                 <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2 leading-snug">{a.desc}</div>
                 <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">{a.eta}</div>
               </div>
-            </Link>
+            </button>
           );
         })}
       </div>
@@ -73,18 +106,20 @@ export function RamanContinueCard({ topic, highlight }: { topic: string; highlig
   );
 }
 
+
 /** Lightweight intent detector — picks the most useful next step from the reply. */
-export function pickRecommended(userText: string, assistantText: string): string | undefined {
+export function pickRecommended(userText: string, assistantText: string): LearningRecommendation | undefined {
   const t = `${userText}\n${assistantText}`.toLowerCase();
-  if (/\b(forget|forgot|memori[sz]e|recall|remember)\b/.test(t)) return "flash";
-  if (/\b(exam tomorrow|test tomorrow|last minute|revise|revision|quick review)\b/.test(t)) return "revise";
-  if (/\b(mock|full[-\s]?length|previous year|pyq|simulate)\b/.test(t)) return "mock";
+  if (/\b(forget|forgot|memori[sz]e|recall|remember)\b/.test(t)) return "flashcards";
+  if (/\b(exam tomorrow|test tomorrow|last minute|revise|revision|quick review)\b/.test(t)) return "revision";
+  if (/\b(mock|full[-\s]?length|previous year|pyq|simulate)\b/.test(t)) return "mock-test";
   if (/\b(don't understand|confused|explain again|not clear|doubt)\b/.test(t)) return undefined;
   if (/\b(already know|test me|quiz me|practice|questions?)\b/.test(t)) return "quiz";
   if (/\b(visual|diagram|map|connect|relation|overview)\b/.test(t)) return "mindmap";
   // Default after a first explanation: notes.
   return "notes";
 }
+
 
 /** Derive a compact topic label from the last user message. */
 export function deriveTopic(userText: string): string {
