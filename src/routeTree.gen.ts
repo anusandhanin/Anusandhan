@@ -42,9 +42,11 @@ import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
+import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
+import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
@@ -232,6 +234,12 @@ const AuthenticatedAchievementsRoute =
     path: '/achievements',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStudyHubIndexRoute =
+  AuthenticatedStudyHubIndexRouteImport.update({
+    id: '/study-hub/',
+    path: '/study-hub/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
   id: '/api/ai/health',
   path: '/api/ai/health',
@@ -247,6 +255,12 @@ const ApiAiChatRoute = ApiAiChatRouteImport.update({
   path: '/api/ai/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedStudyHubTopicRoute =
+  AuthenticatedStudyHubTopicRouteImport.update({
+    id: '/study-hub/$topic',
+    path: '/study-hub/$topic',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRevisionPackIdRoute =
   AuthenticatedRevisionPackIdRouteImport.update({
     id: '/revision-pack/$id',
@@ -387,9 +401,11 @@ export interface FileRoutesByFullPath {
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -440,9 +456,11 @@ export interface FileRoutesByTo {
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/study-hub': typeof AuthenticatedStudyHubIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -495,9 +513,11 @@ export interface FileRoutesById {
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -550,9 +570,11 @@ export interface FileRouteTypes {
     | '/ai/tutor'
     | '/quiz/$id'
     | '/revision-pack/$id'
+    | '/study-hub/$topic'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/study-hub/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -603,9 +625,11 @@ export interface FileRouteTypes {
     | '/ai/tutor'
     | '/quiz/$id'
     | '/revision-pack/$id'
+    | '/study-hub/$topic'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/study-hub'
   id:
     | '__root__'
     | '/'
@@ -657,9 +681,11 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/tutor'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/revision-pack/$id'
+    | '/_authenticated/study-hub/$topic'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/_authenticated/study-hub/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -911,6 +937,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/study-hub/': {
+      id: '/_authenticated/study-hub/'
+      path: '/study-hub'
+      fullPath: '/study-hub/'
+      preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/ai/health': {
       id: '/api/ai/health'
       path: '/api/ai/health'
@@ -931,6 +964,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/ai/chat'
       preLoaderRoute: typeof ApiAiChatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/study-hub/$topic': {
+      id: '/_authenticated/study-hub/$topic'
+      path: '/study-hub/$topic'
+      fullPath: '/study-hub/$topic'
+      preLoaderRoute: typeof AuthenticatedStudyHubTopicRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revision-pack/$id': {
       id: '/_authenticated/revision-pack/$id'
@@ -1096,6 +1136,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
+  AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
+  AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1136,6 +1178,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
+  AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
+  AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
