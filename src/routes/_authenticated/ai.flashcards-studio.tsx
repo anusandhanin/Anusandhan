@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { friendlyError } from "@/lib/ai-microcopy";
-import { buildFlashcardDeckPDF } from "@/lib/pdf";
+import { buildFlashcardBookletPDF } from "@/lib/pdf";
 import {
   Sparkles, Layers, Plus, Search, Pin, PinOff, Trash2, Copy, Pencil, Star,
   Folder, FolderPlus, Upload, X, FileText, FileImage, FileType2, Wand2,
@@ -1117,18 +1117,26 @@ function StudyMode({ deckId, onExit }: { deckId: string; onExit: () => void }) {
     }
   }
 
-  function exportPDF() {
-    const pdf = buildFlashcardDeckPDF({
-      title: deck?.title ?? "Flashcards",
-      subject: (deck as any)?.subject ?? undefined,
+  async function exportPDF() {
+    const d = deck as any;
+    const qrUrl = typeof window !== "undefined" && d?.id
+      ? `${window.location.origin}/ai/flashcards-studio?deck=${d.id}`
+      : undefined;
+    const pdf = await buildFlashcardBookletPDF({
+      title: d?.title ?? "Flashcards",
+      subject: d?.subject ?? undefined,
+      chapter: d?.chapter ?? undefined,
+      difficulty: d?.difficulty ?? undefined,
+      qrUrl,
       cards: rawCards.map((c: any) => ({
         front: c.front,
         back: c.back,
         hint: c.hint,
         card_type: c.card_type,
+        difficulty: c.difficulty,
       })),
     });
-    pdf.save(deck?.title ?? "deck");
+    pdf.save(d?.title ?? "deck");
   }
 
   function exportCSV() {

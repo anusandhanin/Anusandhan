@@ -29,3 +29,9 @@ export {
   type InfographicBlock,
   type QuizQuestionExport,
 } from "./templates";
+export {
+  buildFlashcardBookletPDF,
+  type FlashcardBookletCard,
+  type FlashcardBookletOpts,
+} from "./flashcard-booklet";
+
