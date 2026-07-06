@@ -828,6 +828,8 @@ function AINotesPage() {
             </>
           ) : (
             <>
+            <ReadingProgress />
+            <NotebookToc markdown={content} containerId="printable-note" />
             <article className="bg-card border border-border/60 rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">
@@ -845,7 +847,7 @@ function AINotesPage() {
                 </div>
                 <h1 className="mt-6 font-heading text-2xl font-bold text-slate-950">{title}</h1>
               </div>
-              <header className="px-2 sm:px-4 py-3 border-b border-border/60 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 print:hidden">
+              <header className="sticky top-[2px] z-10 bg-card/95 backdrop-blur px-2 sm:px-4 py-3 border-b border-border/60 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 print:hidden">
                 <button
                   onClick={() => setActiveNoteId(null)}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -893,7 +895,7 @@ function AINotesPage() {
               </header>
 
 
-              <div className="p-4 sm:p-6 lg:p-8 print:p-0">
+              <main id="note-main" className="p-4 sm:p-6 lg:p-8 print:p-0">
                 {generating ? (
                   <div className="flex items-center gap-3 text-muted-foreground py-12 justify-center">
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
@@ -904,6 +906,7 @@ function AINotesPage() {
                       const activeNote = notes.find((n) => n.id === activeNoteId);
                       const words = (content ?? "").trim().split(/\s+/).filter(Boolean).length;
                       const reading = Math.max(1, Math.round(words / 200));
+                      const revision = Math.max(1, Math.round(reading * 0.4));
                       const difficulty: "Beginner" | "Intermediate" | "Advanced" =
                         format === "detailed" || format === "exam" ? "Advanced"
                         : format === "short" || format === "bullets" ? "Beginner"
@@ -912,20 +915,34 @@ function AINotesPage() {
                         (user?.user_metadata?.full_name as string | undefined) ||
                         user?.email?.split("@")[0];
                       return (
-                        <NotebookPage
-                          title={title}
-                          subject={activeNote?.subject || topic || undefined}
-                          chapter={FORMATS.find((f) => f.id === format)?.label}
-                          updatedAt={activeNote?.updated_at ?? null}
-                          pageNumber={1}
-                          totalPages={1}
-                          studentName={studentName}
-                          readingMinutes={activeNote?.reading_time_minutes ?? reading}
-                          difficulty={difficulty}
-                          showCover
-                        >
-                          <NotebookMarkdown text={content} />
-                        </NotebookPage>
+                        <>
+                          <NoteMetaStrip
+                            subject={activeNote?.subject || topic || undefined}
+                            difficulty={difficulty}
+                            readingMinutes={activeNote?.reading_time_minutes ?? reading}
+                            revisionMinutes={revision}
+                            wordCount={words}
+                            createdAt={activeNote?.created_at ?? null}
+                            updatedAt={activeNote?.updated_at ?? null}
+                          />
+                          <NotebookPage
+                            title={title}
+                            subject={activeNote?.subject || topic || undefined}
+                            chapter={FORMATS.find((f) => f.id === format)?.label}
+                            createdAt={activeNote?.created_at ?? null}
+                            updatedAt={activeNote?.updated_at ?? null}
+                            pageNumber={1}
+                            totalPages={1}
+                            studentName={studentName}
+                            readingMinutes={activeNote?.reading_time_minutes ?? reading}
+                            revisionMinutes={revision}
+                            wordCount={words}
+                            difficulty={difficulty}
+                            showCover
+                          >
+                            <NotebookMarkdown text={content} />
+                          </NotebookPage>
+                        </>
                       );
                     })()}
                     {/* Hidden mirror for PDF export path which reads MarkdownView styling */}
@@ -933,7 +950,7 @@ function AINotesPage() {
                   </div>
 
                 )}
-              </div>
+              </main>
             </article>
             {/* Floating: Ask Raman about this note */}
             <Link
