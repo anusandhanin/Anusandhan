@@ -80,11 +80,19 @@ function TopicWorkspacePage() {
   // Persistent LearningContext for this Study Hub — one per topic slug.
   const hubContextId = useMemo(() => `hub_${slug}`, [slug]);
   useEffect(() => {
+    // Ensure a StudyHub record exists — created here if the workspace was
+    // reached from the topic index (legacy path) rather than the intake.
+    const existingHub = getStudyHub(slug);
+    if (!existingHub) {
+      createStudyHub({ title: label, sourceType: "topic" });
+    } else {
+      touchStudyHub(slug, stage);
+    }
     if (!getLearningContext(hubContextId)) {
       createLearningContext({ id: hubContextId, source: "raman", topic: label, status: "active" });
     }
     setActiveContextId(hubContextId);
-  }, [hubContextId, label]);
+  }, [hubContextId, label, slug, stage]);
 
   const recs = useMemo(() => buildRecommendations(data), [data]);
 
