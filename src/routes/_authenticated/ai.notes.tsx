@@ -967,13 +967,7 @@ function AINotesPage() {
                 )}
               </main>
             </article>
-            {/* Floating: Ask Raman about this note */}
-            <Link
-              to="/ai/nova"
-              className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-sky-500 text-white text-sm font-semibold shadow-lg hover:bg-sky-600 print:hidden"
-            >
-              <Sparkles className="size-4" /> Ask Raman about this note
-            </Link>
+            {/* Ask Raman is now part of the sticky Study Toolbar (Slice B). */}
             </>
 
           )}
