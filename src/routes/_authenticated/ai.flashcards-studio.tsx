@@ -20,6 +20,7 @@ import { SourceBadge } from "@/components/ai/flashcards/source-badge";
 import { FlashcardsAnalytics } from "@/components/ai/flashcards/analytics-view";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 // Adaptive typography for flashcards. Questions are the hero of the card and
 // use a much larger scale than answers. Both sides shrink gracefully for long
@@ -144,6 +145,16 @@ function FlashcardsStudio() {
   const [seedSource, setSeedSource] = useState<{
     source_type: string; source_id?: string | null; source_ref?: Record<string, any> | null;
   } | null>(null);
+
+  // Universal LearningContext handoff — Raman / Notes / any module → Flashcards.
+  const handoff = useStudioHandoff({
+    source: "flashcards",
+    onContext: (ctx) => {
+      setSeedTopic(ctx.topic);
+      setSeedSource({ source_type: ctx.source, source_id: ctx.id, source_ref: { subject: ctx.subject, difficulty: ctx.difficulty } });
+      setView("create");
+    },
+  });
 
   // Phase 4.3 — consume PDF selection handoff.
   useEffect(() => {
@@ -384,6 +395,7 @@ function FlashcardsStudio() {
   if (view === "create") {
     return (
       <AppShell>
+        {handoff.banner}
         <CreateDeckPanel
           onCancel={() => { setView("library"); setSeedTopic(""); setSeedSource(null); }}
           onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); setSeedSource(null); }}

@@ -23,6 +23,7 @@ import {
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 type StudioSearch = {
   view: "library" | "analytics" | "history";
@@ -98,6 +99,16 @@ function QuizStudioPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
 
+  const handoff = useStudioHandoff({
+    source: "quiz",
+    onContext: (ctx) => {
+      // If Raman explicitly recommended a quiz, jump straight to generation.
+      if (ctx.recommendation === "quiz") {
+        navigate({ to: "/ai/quiz-generator", search: { contextId: ctx.id } as never });
+      }
+    },
+  });
+
   const quizzesQ = useQuery({
     queryKey: ["studio-quizzes", user?.id],
     enabled: !!user,
@@ -155,6 +166,7 @@ function QuizStudioPage() {
   if (activeQuiz && search.results) {
     return <ResultsShell quiz={activeQuiz} attemptId={search.results} onBack={() => navigate({ to: "/ai/quiz-studio", search: { view: "library" } as any })} onRetake={() => navigate({ to: "/ai/quiz-studio", search: { quiz: activeQuiz.id, attempt: 1 } as any })} />;
   }
+        {handoff.banner}
 
   return (
     <AppShell>

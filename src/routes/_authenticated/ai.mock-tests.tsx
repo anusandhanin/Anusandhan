@@ -26,6 +26,7 @@ import {
   TeacherJournal, ExamReplay,
 } from "@/components/mock-tests/teacher-views";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -80,9 +81,17 @@ function MockTestStudio() {
   const activeTest = tests.find((t) => t.id === activeTestId) || null;
   const activeAttempt = attempts.find((a) => a.id === activeAttemptId) || null;
 
+  // Universal LearningContext handoff — jump to create view when Raman recommends a mock test.
+  const handoff = useStudioHandoff({
+    source: "mock-test",
+    onContext: () => { setView("create"); },
+  });
+
   return (
     <AppShell>
+      {handoff.banner}
       <div className={dark ? "dark" : ""}>
+
         <div className="dark:bg-slate-950 dark:text-slate-100 -mx-2 px-2 rounded-3xl transition-colors">
           {view === "dashboard" && (
             <Dashboard

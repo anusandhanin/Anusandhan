@@ -15,6 +15,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import { buildMindMapPDF } from "@/lib/pdf";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 export const Route = createFileRoute("/_authenticated/ai/mind-maps")({
   head: () => ({ meta: [{ title: "AI Mind Maps Studio — Anusandhan" }] }),
@@ -240,6 +241,17 @@ function MindMapsStudio() {
     return () => { cancelled = true; };
   }, []);
 
+  // Universal LearningContext handoff — auto-seed a new map from the topic.
+  const handoff = useStudioHandoff({
+    source: "mindmap",
+    onContext: (ctx) => {
+      const m = seedMap(ctx.topic, "radial", "brand");
+      setMaps((x) => [m, ...x]);
+      setActiveId(m.id);
+      setView("editor");
+    },
+  });
+
 
   const active = maps.find((m) => m.id === activeId) ?? null;
 
@@ -285,6 +297,7 @@ function MindMapsStudio() {
 
   return (
     <AppShell>
+      {handoff.banner}
       <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="size-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white grid place-items-center shadow-lg shadow-indigo-500/30">

@@ -15,6 +15,7 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 export const Route = createFileRoute("/_authenticated/ai/study-planner")({
   head: () => ({ meta: [{ title: "AI Study Planner — Anusandhan" }] }),
@@ -293,10 +294,17 @@ function StudyPlannerStudio() {
     onSuccess: () => { toast.success("Plan duplicated"); qc.invalidateQueries({ queryKey: ["sp-plans"] }); qc.invalidateQueries({ queryKey: ["sp-all-items"] }); },
   });
 
+  // Universal LearningContext handoff — jump to create panel when Raman recommends revision.
+  const handoff = useStudioHandoff({
+    source: "revision",
+    onContext: () => { setView("create"); },
+  });
+
   // ---------- Render switch ----------
   if (view === "create") {
-    return <AppShell><CreatePlanPanel onCancel={() => setView("dashboard")} onCreated={(id) => { setActivePlanId(id); setView("plan"); }} /></AppShell>;
+    return <AppShell>{handoff.banner}<CreatePlanPanel onCancel={() => setView("dashboard")} onCreated={(id) => { setActivePlanId(id); setView("plan"); }} /></AppShell>;
   }
+
   if (view === "plan" && activePlanId) {
     return <AppShell><PlanDetail planId={activePlanId} onExit={() => setView("library")} /></AppShell>;
   }
