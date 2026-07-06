@@ -262,6 +262,18 @@ function AINotesPage() {
     lastSavedRef.current = { title: n.title, content: n.content ?? "" };
     setAutoSaveState("saved");
     setLastSavedAt(n.updated_at ? new Date(n.updated_at) : new Date());
+    // Restore scroll position (persisted per note in localStorage) after render.
+    try {
+      const raw = localStorage.getItem(`ai-notes:scroll:${activeNoteId}`);
+      const y = raw ? Number(raw) : 0;
+      if (Number.isFinite(y) && y > 0) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          window.scrollTo({ top: y, behavior: "auto" });
+        }));
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    } catch { /* ignore storage errors */ }
     // fire-and-forget: record recency
     supabase
       .from("ai_notes")
@@ -269,6 +281,30 @@ function AINotesPage() {
       .eq("id", activeNoteId)
       .then(() => qc.invalidateQueries({ queryKey: ["ai-notes"] }));
   }, [activeNoteId, notes, qc]);
+
+  // Persist scroll position for the active note (debounced).
+  useEffect(() => {
+    if (!activeNoteId) return;
+    let raf = 0;
+    let last = 0;
+    const save = () => {
+      const now = Date.now();
+      if (now - last < 300) return;
+      last = now;
+      try { localStorage.setItem(`ai-notes:scroll:${activeNoteId}`, String(window.scrollY)); }
+      catch { /* ignore */ }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(save);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      save();
+    };
+  }, [activeNoteId]);
 
 
   // auto-save (debounced) for active note
