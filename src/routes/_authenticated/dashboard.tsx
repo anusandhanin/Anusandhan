@@ -317,6 +317,9 @@ function Dashboard() {
           </div>
         </Section>
 
+        {/* 7b. Weekly consistency — mission history from daily_missions */}
+        <MissionHistory />
+
         {/* 8. Recent Learning — lightweight timeline */}
         {(today.length > 0 || yest.length > 0) && (
           <Section title="Recent learning" action={<Link to="/timeline" className="hover:text-foreground transition-colors">All</Link>}>
