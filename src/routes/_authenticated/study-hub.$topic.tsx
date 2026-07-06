@@ -190,8 +190,8 @@ function StageTabs({ slug, current }: { slug: string; current: Stage }) {
 }
 
 function StagePanel({
-  stage, label, data, recs,
-}: { stage: Stage; label: string; data: HubData; recs: Rec[] }) {
+  stage, label, slug, uid, data, recs,
+}: { stage: Stage; label: string; slug: string; uid: string; data: HubData; recs: Rec[] }) {
   const meta = STAGE_META[stage];
   const Icon = meta.icon;
 
