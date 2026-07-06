@@ -78,6 +78,7 @@ export function StudyLayer({
   content: string;
   children: (displayed: string) => ReactNode;
 }) {
+  const navigate = useNavigate();
   const [view, setView] = useState<ViewMode>("normal");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
