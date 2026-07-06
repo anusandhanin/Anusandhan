@@ -124,6 +124,7 @@ export interface MockAnswerState {
   timeSpentMs?: number;
   bookmarked?: boolean;
   note?: string;
+  confidence?: "low" | "med" | "high";
 }
 
 export interface MockAttempt {
