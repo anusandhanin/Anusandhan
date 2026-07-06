@@ -1270,3 +1270,59 @@
 @media (prefers-reduced-motion: reduce) {
   .note-search-mark--active { outline-width: 1px; }
 }
+
+/* Slice C — Reading Preferences (scoped to .reading-surface only) */
+.reading-surface { transition: background-color 200ms ease-out, color 200ms ease-out; }
+
+.reading-size-sm .prose { font-size: 0.9375rem; }
+.reading-size-md .prose { font-size: 1rem; }
+.reading-size-lg .prose { font-size: 1.125rem; }
+
+.reading-width-narrow .prose { max-width: 60ch; margin-inline: auto; }
+.reading-width-comfortable .prose { max-width: 72ch; margin-inline: auto; }
+.reading-width-wide .prose { max-width: 88ch; margin-inline: auto; }
+
+.reading-spacing-compact .prose { line-height: 1.55; }
+.reading-spacing-comfortable .prose { line-height: 1.75; }
+.reading-spacing-relaxed .prose { line-height: 2; }
+.reading-spacing-compact .prose :is(h1, h2, h3, h4) { margin-top: 1.2em; margin-bottom: 0.4em; }
+.reading-spacing-relaxed .prose :is(h1, h2, h3, h4) { margin-top: 2em; margin-bottom: 0.8em; }
+
+/* Kindle/Apple-Books-style sepia. Scoped so app chrome is unaffected. */
+.reading-theme-sepia {
+  --reading-bg: #f6ecd8;
+  --reading-fg: #4b3a24;
+  --reading-muted: #7a6a52;
+  --reading-border: rgba(75, 58, 36, 0.15);
+  background-color: var(--reading-bg);
+  color: var(--reading-fg);
+}
+.reading-theme-sepia .prose {
+  color: var(--reading-fg);
+}
+.reading-theme-sepia .prose :is(h1, h2, h3, h4, strong, blockquote, code) { color: var(--reading-fg); }
+.reading-theme-sepia .prose :is(p, li) { color: var(--reading-fg); }
+.reading-theme-sepia .prose a { color: #8a3b1c; }
+.reading-theme-sepia .prose hr,
+.reading-theme-sepia .prose thead,
+.reading-theme-sepia .prose tbody tr { border-color: var(--reading-border); }
+.reading-theme-sepia .prose :is(pre, code) { background-color: rgba(75, 58, 36, 0.08); }
+
+.reading-theme-dark {
+  --reading-bg: #0f1115;
+  --reading-fg: #e6e8ec;
+  background-color: var(--reading-bg);
+  color: var(--reading-fg);
+}
+.reading-theme-dark .prose { color: var(--reading-fg); }
+.reading-theme-dark .prose :is(h1, h2, h3, h4, strong) { color: #f5f6fa; }
+
+.reading-font-reading .prose,
+.reading-font-reading .prose :is(p, li, blockquote) {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", ui-serif, serif;
+}
+/* Headings stay in the display font even in reading-font mode for hierarchy. */
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-surface { transition: none; }
+}
