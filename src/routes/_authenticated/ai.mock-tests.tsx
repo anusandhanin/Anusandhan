@@ -21,6 +21,10 @@ import {
 } from "@/lib/mock-tests";
 import { RecoveryView } from "@/components/mock-tests/intelligence-view";
 import { recoveryFor } from "@/lib/mock-intelligence";
+import {
+  PreflightScreen, ResumeCard, AchievementBar, RamanMemory,
+  TeacherJournal, ExamReplay,
+} from "@/components/mock-tests/teacher-views";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
@@ -33,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   component: MockTestStudio,
 });
 
-type View = "dashboard" | "library" | "create" | "runner" | "results" | "recovery";
+type View = "dashboard" | "library" | "create" | "preflight" | "runner" | "results" | "recovery";
 
 const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }[] = [
   { id: "topic",          label: "Manual Topic",        icon: Sparkles,     desc: "Type any topic" },
@@ -110,20 +114,9 @@ function MockTestStudio() {
               onBack={() => setView("dashboard")}
               onCreate={() => setView("create")}
               onStart={(t) => {
-                const att: MockAttempt = {
-                  id: crypto.randomUUID(),
-                  testId: t.id,
-                  startedAt: Date.now(),
-                  durationUsedSec: 0,
-                  answers: {},
-                  currentIndex: 0,
-                  status: "in_progress",
-                };
-                persistAttempts([att, ...attempts]);
-                saveContinue(att.id);
                 setActiveTestId(t.id);
-                setActiveAttemptId(att.id);
-                setView("runner");
+                setActiveAttemptId(null);
+                setView("preflight");
               }}
               setTests={persistTests}
               setFolders={persistFolders}
@@ -139,6 +132,28 @@ function MockTestStudio() {
                 setActiveTestId(t.id);
                 toast.success("Mock test ready");
                 setView("library");
+              }}
+            />
+          )}
+          {view === "preflight" && activeTest && (
+            <PreflightScreen
+              test={activeTest}
+              allAttempts={attempts}
+              onCancel={() => setView("library")}
+              onStart={() => {
+                const att: MockAttempt = {
+                  id: crypto.randomUUID(),
+                  testId: activeTest.id,
+                  startedAt: Date.now(),
+                  durationUsedSec: 0,
+                  answers: {},
+                  currentIndex: 0,
+                  status: "in_progress",
+                };
+                persistAttempts([att, ...attempts]);
+                saveContinue(att.id);
+                setActiveAttemptId(att.id);
+                setView("runner");
               }}
             />
           )}
@@ -166,6 +181,7 @@ function MockTestStudio() {
             <Results
               test={activeTest}
               attempt={activeAttempt}
+              allAttempts={attempts}
               onBack={() => setView("dashboard")}
               onRetry={() => {
                 const att: MockAttempt = {
@@ -302,24 +318,13 @@ function Dashboard({
             <h3 className="font-heading text-base font-semibold tracking-tight">Continue where you left off</h3>
             <Activity className="size-4 text-muted-foreground" />
           </div>
-          {inProgress ? (
-            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/60 dark:bg-indigo-950/30">
-              <div className="min-w-0">
-                <div className="font-semibold truncate">
-                  {tests.find((t) => t.id === inProgress.testId)?.title || "In-progress test"}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1 tabular-nums">
-                  Question {inProgress.currentIndex + 1} · started {new Date(inProgress.startedAt).toLocaleTimeString()}
-                </div>
-              </div>
-              <button
-                onClick={onContinue}
-                className="shrink-0 inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition"
-              >
-                <Play className="size-4" /> Resume
-              </button>
-            </div>
-          ) : (
+          {inProgress ? (() => {
+            const inTest = tests.find((t) => t.id === inProgress.testId);
+            if (!inTest) return null;
+            return (
+              <ResumeCard test={inTest} attempt={inProgress} onContinue={onContinue} />
+            );
+          })() : (
             <div className="text-sm text-muted-foreground py-8 text-center border border-dashed border-border rounded-2xl">
               No test in progress. Start one to see it here.
             </div>
@@ -407,6 +412,17 @@ function Dashboard({
           ) : <p className="text-sm text-muted-foreground">No attempts yet.</p>}
         </div>
       </div>
+
+      <TeacherJournal
+        tests={tests}
+        attempts={attempts}
+        onOpen={(aid) => {
+          const a = attempts.find((x) => x.id === aid);
+          if (a) onReview(a);
+        }}
+      />
+
+
 
       {/* Recommended practice */}
       <div className="p-6 rounded-3xl border border-dashed border-border bg-muted/30">
@@ -1527,8 +1543,8 @@ function fmtTime(sec: number) {
 /* =============================== RESULTS =============================== */
 
 function Results({
-  test, attempt, onBack, onRetry, onRecovery,
-}: { test: MockTest; attempt: MockAttempt; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
+  test, attempt, allAttempts, onBack, onRetry, onRecovery,
+}: { test: MockTest; attempt: MockAttempt; allAttempts: MockAttempt[]; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
   const pct = attempt.maxScore ? Math.round((Math.max(0, attempt.score || 0) / attempt.maxScore) * 100) : 0;
   const answered = (attempt.correct || 0) + (attempt.wrong || 0);
   const speed = answered ? Math.round((attempt.durationUsedSec || 0) / answered) : 0;
@@ -1601,6 +1617,10 @@ function Results({
           </div>
         </div>
       </section>
+
+      <AchievementBar test={test} attempt={attempt} all={allAttempts} />
+
+      <RamanMemory test={test} attempt={attempt} all={allAttempts} />
 
       {/* Next best move */}
       <section className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-5 md:p-6">
@@ -1764,6 +1784,8 @@ function Results({
           </div>
         )}
       </div>
+
+      <ExamReplay test={test} attempt={attempt} />
 
       {/* Full answer review */}
       <details className="p-6 rounded-3xl bg-card border border-border">
