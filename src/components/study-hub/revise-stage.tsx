@@ -369,8 +369,8 @@ export function RevisionStage({ hub, slug, data }: Props) {
           Come back anytime — the Study Hub remembers everything and will keep coaching you toward true mastery.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 justify-center">
-          <Link to="/study-hub/$topic" params={{ topic: slug }} search={{ stage: "archive" }}>
-            <Button><Archive className="w-4 h-4 mr-2" />View Archive</Button>
+          <Link to="/library">
+            <Button><Library className="w-4 h-4 mr-2" />Open Library</Button>
           </Link>
           <Link to="/dashboard">
             <Button variant="secondary"><Home className="w-4 h-4 mr-2" />Return to Dashboard</Button>
