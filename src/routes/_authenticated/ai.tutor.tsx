@@ -568,7 +568,8 @@ function AITutor() {
     const errBox: { current: { code: string; message: string } | null } = { current: null };
     // Prepend adaptive directive to the last user turn so Raman honours level + mode.
     const activeMode = modeOverride === undefined ? mode : modeOverride;
-    const directive = buildDirective(level, activeMode, teachingMode, learnerContext);
+    const lessonTurnCount = history.filter((m) => m.role === "assistant").length;
+    const directive = buildDirective(level, activeMode, teachingMode, learnerContext, lessonTurnCount);
     const outbound = directive
       ? history.map((m, i) =>
           i === history.length - 1 && m.role === "user"
