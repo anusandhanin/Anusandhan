@@ -271,6 +271,96 @@ export function buildMockReportPDF(opts: {
     pdf.heading("Focus for next week", 3);
     pdf.list(opts.focus, { numbered: true });
   }
+  // Add richer detail using shared components so the report reads like a
+  // teacher's write-up rather than a raw statistics dump.
+  if (opts.topics.length) {
+    pdf.heading("Accuracy by topic", 3);
+    for (const t of opts.topics.slice(0, 8)) {
+      ProgressBar(
+        pdf,
+        `${t.name} · ${t.attempts} attempts`,
+        t.accuracy,
+        t.accuracy >= 75 ? "success" : t.accuracy >= 50 ? "brand" : "warn",
+      );
+    }
+    pdf.spacer(2);
+  }
+  return pdf;
+}
+
+// ---------- Revision booklet ----------
+
+export type RevisionSection = {
+  eyebrow?: string;
+  title: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  definitions?: { term: string; meaning: string }[];
+  formulas?: { label: string; formula: string }[];
+  tips?: string[];
+  mistakes?: string[];
+};
+
+/** Printable last-minute revision guide. Structured like a premium
+ *  crash-course handbook: cover, plan, one section per concept with
+ *  definitions / formulas / tips / mistakes, and a closing summary. */
+export function buildRevisionBookletPDF(opts: {
+  title: string;
+  subject?: string;
+  exam?: string;
+  sections: RevisionSection[];
+  planMinutes?: number;
+  finalAdvice?: string;
+  studentName?: string;
+}) {
+  const totalNodes = opts.sections.reduce(
+    (n, s) =>
+      n + (s.paragraphs?.length ?? 0) + (s.bullets?.length ?? 0)
+        + (s.definitions?.length ?? 0) + (s.formulas?.length ?? 0),
+    0,
+  );
+  const pdf = new PdfDoc({
+    title: opts.title,
+    subtitle: [opts.subject, opts.exam].filter(Boolean).join(" · "),
+    kind: "Revision Booklet",
+    subject: opts.subject,
+    accent: PDF_COLORS.brandDeep,
+    meta: [
+      opts.subject ?? "Revision",
+      opts.exam ?? "Exam prep",
+      `${opts.sections.length} sections`,
+    ].filter(Boolean) as string[],
+  });
+  pdf.cover({
+    hero:
+      "A printable last-minute revision guide. Work through it once end-to-end, then flip back to the sections you're weakest on.",
+    note: opts.studentName ? `Prepared for ${opts.studentName}` : undefined,
+  });
+
+  ChapterTitle(pdf, "Revision plan", opts.title);
+  RevisionSummary(pdf, {
+    total: totalNodes,
+    estMinutes: opts.planMinutes,
+    tip:
+      "Skim every section first, then revisit the callouts marked as common mistakes.",
+  });
+
+  for (const s of opts.sections) {
+    if (s.eyebrow) pdf.eyebrow(s.eyebrow);
+    SectionTitle(pdf, s.title);
+    for (const p of s.paragraphs ?? []) pdf.paragraph(p);
+    if (s.bullets?.length) pdf.list(s.bullets);
+    for (const d of s.definitions ?? []) pdf.callout(`Definition · ${d.term}`, d.meaning, "info");
+    for (const f of s.formulas ?? []) FormulaBox(pdf, f.label, f.formula);
+    for (const t of s.tips ?? []) ExamTipBox(pdf, t);
+    for (const m of s.mistakes ?? []) WarningBox(pdf, m);
+    pdf.divider();
+  }
+
+  if (opts.finalAdvice) {
+    pdf.heading("Raman's final advice", 2);
+    SummaryBox(pdf, opts.finalAdvice);
+  }
   return pdf;
 }
 
