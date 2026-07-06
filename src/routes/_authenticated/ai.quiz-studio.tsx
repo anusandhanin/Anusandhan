@@ -23,6 +23,7 @@ import {
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 type StudioSearch = {
   view: "library" | "analytics" | "history";
