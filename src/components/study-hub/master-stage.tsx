@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
-import { loadExplore } from "@/lib/study-hub-content";
+import { readCachedExplore } from "@/lib/study-hub-content";
 
 type Props = { hub: StudyHub; slug: string; data: TopicWorkspace };
 
