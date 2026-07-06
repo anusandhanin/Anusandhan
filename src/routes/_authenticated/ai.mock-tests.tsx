@@ -1010,6 +1010,7 @@ function Runner({
   const [submitStage, setSubmitStage] = useState<null | 0 | 1 | 2>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const lastSaveRef = useRef(Date.now());
+  const visitStartRef = useRef(Date.now());
 
   const totalSec = test.durationMinutes * 60;
   const remaining = Math.max(0, totalSec - elapsed);
@@ -1018,6 +1019,24 @@ function Runner({
     const i = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(i);
   }, []);
+
+  // Per-question time tracking — accumulate ms into answers[qid].timeSpentMs
+  // whenever the active question changes or the runner unmounts. Silent —
+  // never shown to the student during the exam; used only for post-test analytics.
+  useEffect(() => {
+    visitStartRef.current = Date.now();
+    const currentId = test.questions[idx]?.id;
+    return () => {
+      if (!currentId) return;
+      const delta = Date.now() - visitStartRef.current;
+      if (delta < 200) return;
+      setAnswers((cur) => {
+        const prev = cur[currentId] || {};
+        return { ...cur, [currentId]: { ...prev, timeSpentMs: (prev.timeSpentMs || 0) + delta } };
+      });
+    };
+  }, [idx, test.questions]);
+
 
   useEffect(() => {
     const now = Date.now();
