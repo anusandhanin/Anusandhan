@@ -236,6 +236,20 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
   return <code className={className} {...rest}>{children}</code>;
 }
 
+function makeHeading(Tag: "h1" | "h2" | "h3" | "h4") {
+  return function Heading(props: ComponentPropsWithoutRef<typeof Tag>) {
+    const seen = (props as any)["data-slug-map"];
+    const text = nodeText(props.children);
+    const id = slugify(text);
+    return (
+      <Tag id={id} tabIndex={-1} className="notebook-heading scroll-mt-24" {...props}>
+        {props.children}
+      </Tag>
+    );
+    void seen;
+  };
+}
+
 export function NotebookMarkdown({ text, className }: { text: string; className?: string }) {
   const normalized = useMemo(() => normalize(text ?? ""), [text]);
   return (
@@ -244,8 +258,13 @@ export function NotebookMarkdown({ text, className }: { text: string; className?
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeRaw, rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
         components={{
+          h1: makeHeading("h1"),
+          h2: makeHeading("h2"),
+          h3: makeHeading("h3"),
+          h4: makeHeading("h4"),
           blockquote: NotebookBlockquote,
           code: CodeBlock as any,
+          img: (props) => <img loading="lazy" decoding="async" {...props} />,
           mark: ({ className: cls, children }) => (
             <mark className={cls ?? "hl-yellow"}>{children}</mark>
           ),
