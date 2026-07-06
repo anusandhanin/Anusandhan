@@ -304,27 +304,6 @@ function buildDirective(
   return `\n\n---\n${bits.join(" ")}`;
 }
 
-function AITutor() {
-  const { user } = useAuth();
-  const qc = useQueryClient();
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [pendingFiles, setPendingFiles] = useState<Attachment[]>([]);
-  const [streamingReply, setStreamingReply] = useState<{ id: string; content: string } | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [level, setLevel] = useState<LevelId>("auto");
-  const [mode, setMode] = useState<ModeId | null>(null);
-  const [teachingMode, setTeachingMode] = useState<TeachingModeId>(() => {
-    if (typeof window === "undefined") return "auto";
-    const saved = window.sessionStorage.getItem("raman-teaching-mode");
-    return (TEACHING_MODES.some((m) => m.id === saved) ? (saved as TeachingModeId) : "auto");
-  });
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem("raman-teaching-mode", teachingMode);
-    }
-  }, [teachingMode]);
 
 
 function buildContextActionPrompt(action: ContextActionId, source: Msg): string {
