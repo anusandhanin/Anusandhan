@@ -22,6 +22,8 @@ import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continui
 import { TodaysMission } from "@/components/dashboard/todays-mission";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
+import { useSelectedExam } from "@/lib/exam-context";
+import { GraduationCap as ExamIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
