@@ -231,11 +231,18 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
     const svg = String(children ?? "").trim();
     if (!svg || !/^<svg[\s>]/i.test(svg)) return null;
     return (
-      <figure
-        className="notebook-diagram"
-        aria-label="Diagram"
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
+      <figure className="notebook-diagram not-prose my-6" aria-label="Diagram">
+        <Suspense
+          fallback={
+            <div
+              className="w-full aspect-video rounded-xl border border-border/60 bg-muted/40 animate-pulse"
+              aria-hidden
+            />
+          }
+        >
+          <SvgDiagram svg={svg} />
+        </Suspense>
+      </figure>
     );
   }
   return <code className={className} {...rest}>{children}</code>;
