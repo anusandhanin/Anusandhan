@@ -395,6 +395,7 @@ function FlashcardsStudio() {
   if (view === "create") {
     return (
       <AppShell>
+        {handoff.banner}
         <CreateDeckPanel
           onCancel={() => { setView("library"); setSeedTopic(""); setSeedSource(null); }}
           onCreated={(deckId) => { setActiveDeckId(deckId); setView("study"); setSeedTopic(""); setSeedSource(null); }}
