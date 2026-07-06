@@ -29,32 +29,105 @@ function loadMermaid() {
   return mermaidPromise;
 }
 
-export function MermaidView({ code }: { code: string }) {
+/**
+ * Sanitize AI-produced Mermaid: strip fences, invisible/smart chars, HTML
+ * entities in labels, trailing semicolons, and blank leading lines. This is
+ * the #1 reason "Syntax error in text" leaks to users.
+ */
+function sanitizeMermaid(raw: string): string {
+  let s = String(raw ?? "");
+  // Remove code fences if the AI wrapped them
+  s = s.replace(/^\s*```(?:mermaid)?\s*/i, "").replace(/```\s*$/i, "");
+  // Normalize smart quotes / dashes that break the parser
+  s = s.replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+       .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+       .replace(/[\u2013\u2014]/g, "-");
+  // Strip zero-width & BOM
+  s = s.replace(/[\u200B-\u200D\uFEFF]/g, "");
+  // Collapse leading blank lines
+  s = s.replace(/^\s*\n+/, "");
+  return s.trim();
+}
+
+/** Turn a mermaid graph into a plain outline as a graceful text fallback. */
+function mermaidToOutline(code: string): string[] {
+  const lines = code.split("\n").map((l) => l.trim()).filter(Boolean);
+  const nodes: string[] = [];
+  const re = /\[([^\]]+)\]|\(([^)]+)\)|\{([^}]+)\}|"([^"]+)"/g;
+  for (const line of lines) {
+    if (/^(graph|flowchart|sequenceDiagram|mindmap|classDiagram|stateDiagram)/i.test(line)) continue;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(line)) !== null) {
+      const label = (m[1] || m[2] || m[3] || m[4] || "").trim();
+      if (label && !nodes.includes(label)) nodes.push(label);
+    }
+    if (!re.lastIndex) {
+      const bare = line.replace(/[-=]+>?/g, " ").replace(/[;|]/g, " ").trim();
+      if (bare && !nodes.includes(bare)) nodes.push(bare);
+    }
+    re.lastIndex = 0;
+  }
+  return nodes.slice(0, 24);
+}
+
+export function MermaidView({ code, onRegenerate }: { code: string; onRegenerate?: () => void }) {
   const uid = useId().replace(/[:]/g, "");
   const [svg, setSvg] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const cleaned = sanitizeMermaid(code);
+
   useEffect(() => {
     let alive = true;
+    setSvg(null); setFailed(false);
     loadMermaid()
       .then(async (mermaid) => {
         try {
-          const { svg } = await mermaid.render(`m-${uid}`, code);
+          // Validate first so parser errors never bubble as UI text
+          await mermaid.parse(cleaned);
+          const { svg } = await mermaid.render(`m-${uid}`, cleaned);
           if (alive) setSvg(svg);
         } catch (e) {
-          if (alive) setError(e instanceof Error ? e.message : "diagram error");
+          // Dev-only diagnostics, never user-facing
+          if (typeof console !== "undefined") console.debug("[mermaid] parse/render failed", e);
+          if (alive) setFailed(true);
         }
       })
-      .catch(() => alive && setError("mermaid unavailable"));
+      .catch((e) => {
+        if (typeof console !== "undefined") console.debug("[mermaid] load failed", e);
+        if (alive) setFailed(true);
+      });
     return () => { alive = false; };
-  }, [code, uid]);
+  }, [cleaned, uid]);
 
-  if (error) {
+  if (failed) {
+    const outline = mermaidToOutline(cleaned);
     return (
       <div className="rounded-2xl border border-border bg-muted/30 p-3">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <GitBranch className="size-3.5" /> Diagram (text fallback)
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <GitBranch className="size-3.5" /> Concept map
+          </div>
+          {onRegenerate && (
+            <button
+              onClick={onRegenerate}
+              className="text-[11px] font-semibold text-brand hover:underline"
+            >
+              Regenerate diagram
+            </button>
+          )}
         </div>
-        <pre className="overflow-x-auto whitespace-pre text-xs leading-relaxed text-foreground/80">{code}</pre>
+        {outline.length > 0 ? (
+          <ul className="space-y-1 text-sm text-foreground/90">
+            {outline.map((n, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="text-muted-foreground">•</span>
+                <span>{n}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground">Diagram unavailable.</p>
+        )}
       </div>
     );
   }
