@@ -147,9 +147,9 @@ export const getExamProfile = createServerFn({ method: "GET" })
       exam: {
         id: exam.id, slug: exam.slug, name: exam.name, short_name: exam.short_name,
         authority: exam.authority, official_url: exam.official_url,
-        overview: (exam.overview ?? {}) as Record<string, unknown>,
-        pattern: (exam.pattern ?? {}) as Record<string, unknown>,
-        strategy: (exam.strategy ?? {}) as Record<string, unknown>,
+        overview: (exam.overview ?? {}) as Json,
+        pattern:  (exam.pattern  ?? {}) as Json,
+        strategy: (exam.strategy ?? {}) as Json,
       },
       prefs: {
         target_year: sel.target_year ?? null,
