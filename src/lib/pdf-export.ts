@@ -198,6 +198,22 @@ async function waitForFonts() {
 }
 
 export async function exportNotesToPDF(opts: Options): Promise<void> {
+  const { blob, filename } = await buildNotesPDF(opts);
+  saveBlob(blob, filename);
+}
+
+export function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function buildNotesPDF(opts: Options): Promise<{ blob: Blob; filename: string }> {
   const { title, subject, markdown, brand = "Anusandhan" } = opts;
   const sections = splitMarkdownIntoSections(markdown);
 
