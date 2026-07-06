@@ -154,52 +154,79 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
 
 
 
-          const provider = getAIProvider();
-          const meta = providerMeta(provider);
-          safeLog("chat", { phase: "dispatch", surface: body.surface, provider: meta.provider, model: meta.model });
+          const traceId = newTraceId();
+          const chain = chainFor(surfaceToKind(body.surface));
+          safeLog("chat", { traceId, phase: "dispatch", surface: body.surface, chain: chain.map((s) => `${s.key}${s.model ? `:${s.model}` : ""}`) });
           const encoder = new TextEncoder();
+
+          // Try each provider in the chain; failover only if the first chunk
+          // hasn't been committed to the client yet. Once tokens have shipped
+          // we cannot rewind, so late failures surface as stream errors.
+          const attempted: Array<{ provider: string; model?: string; ok: boolean; code?: string }> = [];
+          let committedMeta: { provider: string; model?: string } | null = null;
+
           const stream = new ReadableStream({
             async start(controller) {
               let fullResponse = "";
-              try {
-                for await (const chunk of provider.stream({ messages, system: systemWithMap })) {
-                  fullResponse += chunk;
-                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
-                }
+              let lastErr: AIError | null = null;
 
-                controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
-
-                // Phase 15.3 — Fire-and-forget analytics + silent self-review.
+              for (let i = 0; i < chain.length; i++) {
+                const spec: ProviderSpec = chain[i];
+                const provider = makeProvider(spec);
                 try {
-                  const { review, signals, quality_score } = buildSelfReview(body.messages, fullResponse);
-                  void supabase.from("raman_analytics_events").insert({
-                    user_id: userId,
-                    conversation_id: body.conversationId ?? null,
-                    surface: body.surface,
-                    event_type: "raman_response",
-                    subject: body.subject ?? null,
-                    chapter: body.chapter ?? null,
-                    concept: body.concept ?? null,
-                    quality_score,
-                    self_review: review,
-                    signals,
-                  }).then(({ error }) => {
-                    if (error) safeLog("analytics", { error: error.message });
-                  });
-                } catch (e) { safeLog("analytics", { error: String(e) }); }
-              } catch (err) {
-                const safe = err instanceof AIError
-                  ? {
-                      code: err.code,
-                      message: err.message,
-                      ...(AI_DEBUG ? { ...meta, ...(err.debug ?? {}), stack: err.stack } : {}),
+                  let committed = false;
+                  for await (const chunk of provider.stream({ messages, system: systemWithMap })) {
+                    if (!committed) {
+                      committed = true;
+                      committedMeta = { provider: spec.key, model: spec.model };
+                      attempted.push({ provider: spec.key, model: spec.model, ok: true });
+                      safeLog("chat", { traceId, phase: "committed", provider: spec.key, model: spec.model });
                     }
-                  : { code: "unknown", message: "Something went wrong." };
-                safeLog("chat", { surface: body.surface, error: String(err), stack: err instanceof Error ? err.stack : undefined, debug: err instanceof AIError ? err.debug : undefined });
-                controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: safe })}\n\n`));
-              } finally {
-                controller.close();
+                    fullResponse += chunk;
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
+                  }
+                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true, ...(AI_DEBUG ? { traceId, provider: spec.key, model: spec.model } : {}) })}\n\n`));
+
+                  // Fire-and-forget analytics + silent self-review.
+                  try {
+                    const { review, signals, quality_score } = buildSelfReview(body.messages, fullResponse);
+                    void supabase.from("raman_analytics_events").insert({
+                      user_id: userId,
+                      conversation_id: body.conversationId ?? null,
+                      surface: body.surface,
+                      event_type: "raman_response",
+                      subject: body.subject ?? null,
+                      chapter: body.chapter ?? null,
+                      concept: body.concept ?? null,
+                      quality_score,
+                      self_review: review,
+                      signals,
+                    }).then(({ error }) => { if (error) safeLog("analytics", { error: error.message }); });
+                  } catch (e) { safeLog("analytics", { error: String(e) }); }
+                  controller.close();
+                  return;
+                } catch (err) {
+                  const e = err instanceof AIError ? err : new AIError("unknown", "Provider error");
+                  lastErr = e;
+                  attempted.push({ provider: spec.key, model: spec.model, ok: false, code: e.code });
+                  safeLog("chat", { traceId, phase: "attempt_failed", provider: spec.key, model: spec.model, code: e.code, committed: !!committedMeta });
+                  // If we've already streamed tokens we cannot recover — bubble out.
+                  if (committedMeta) {
+                    const safe = { code: e.code, message: e.message, ...(AI_DEBUG ? { traceId, ...committedMeta, attempted } : {}) };
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: safe })}\n\n`));
+                    controller.close();
+                    return;
+                  }
+                  // Not committed: try next provider if this code is failover-eligible.
+                  if (!shouldFailover(e.code) && i < chain.length - 1) continue;
+                }
               }
+
+              // Exhausted the chain without committing.
+              const finalErr = lastErr ?? new AIError("upstream", "All AI providers failed.", 502);
+              const safe = { code: finalErr.code, message: finalErr.message, ...(AI_DEBUG ? { traceId, attempted } : {}) };
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: safe })}\n\n`));
+              controller.close();
             },
           });
 
@@ -208,7 +235,7 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
               "content-type": "text/event-stream; charset=utf-8",
               "cache-control": "no-cache, no-transform",
               "x-accel-buffering": "no",
-              ...(AI_DEBUG ? { "x-ai-provider": meta.provider, "x-ai-model": meta.model } : {}),
+              "x-trace-id": traceId,
             },
           });
         } catch (err) {
