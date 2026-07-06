@@ -1706,12 +1706,16 @@ function MessageRow({
   onCopy,
   onRegenerate,
   onAction,
+  showContinue,
+  prevUserText,
 }: {
   m: Msg;
   copied: boolean;
   onCopy: () => void;
   onRegenerate: () => void;
   onAction?: (prompt: string) => void;
+  showContinue?: boolean;
+  prevUserText?: string;
 }) {
   const isUser = m.role === "user";
 
