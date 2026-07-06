@@ -1,0 +1,250 @@
+// Today's Mission — the anchor of the intelligent dashboard.
+//
+// This is the hybrid mission surface described in Phase 2:
+//   • Tasks come from the deterministic engine (`buildMissionBlueprint`),
+//     already persisted to `daily_missions` and progressed automatically
+//     via `syncMissionProgress`.
+//   • The coaching narration is written by Raman (missionCoach kind),
+//     generated once per (user, day) and cached in localStorage so we
+//     don't spend credits on every render.
+//
+// The dashboard revolves around this panel — it replaces the old
+// TodayFocus + MissionPanel split so the student sees ONE thing when
+// they arrive: "here is what you are doing today, and why".
+
+import { Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  CheckCircle2, Circle, Clock, PlayCircle, Rocket, Sparkles, Loader2,
+} from "lucide-react";
+
+import { PrimaryActionLink } from "@/components/ui/page-primitives";
+import { useAuth } from "@/lib/auth";
+import { generateMissionCoach } from "@/lib/ai.functions";
+import type { DailyMission, MissionTask } from "@/lib/learning-engine";
+
+type Focus = { topic: string | null; weakTopics: string[]; momentum: number; streak: number };
+
+function missionTaskDestination(t: MissionTask): string {
+  switch (t.type) {
+    case "quiz_attempted":
+    case "quiz_scored":       return "/quizzes";
+    case "flashcard_reviewed":return "/flashcards";
+    case "note_created":
+    case "note_read":         return "/ai/notes";
+    case "pdf_uploaded":      return "/ai/pdf";
+    case "mindmap_created":   return "/ai/mind-maps";
+    case "infographic_created":return "/ai/infographics";
+    case "planner_task_completed": return "/ai/study-planner";
+    case "mock_test_attempted":return "/ai/mock-tests";
+    case "raman_message":
+    case "doubt_solved":      return "/ai/tutor";
+    case "bookmark_added":    return "/bookmarks";
+    case "revision_session":  return "/ai/smart-flashcards";
+    default:                  return "/ai/tutor";
+  }
+}
+
+function coachingContext(mission: DailyMission, tasks: MissionTask[], focus: Focus): string {
+  const lines = [
+    `Learner mission for today (${mission.mission_date}):`,
+    `Title: ${mission.title}`,
+    mission.summary ? `Summary: ${mission.summary}` : "",
+    `Difficulty: ${mission.difficulty ?? "medium"}. Estimated: ${mission.estimated_minutes ?? 20} min.`,
+    focus.topic ? `Focus topic: ${focus.topic}.` : "No single focus topic yet — this is a warm-up.",
+    focus.weakTopics.length ? `Weak areas: ${focus.weakTopics.slice(0, 3).join(", ")}.` : "",
+    `Learning momentum: ${(focus.momentum * 100).toFixed(0)}%. Current streak: ${focus.streak} day(s).`,
+    "Tasks:",
+    ...tasks.map((t, i) => `  ${i + 1}. ${t.label} — progress ${t.progress}/${t.target}${t.done ? " (done)" : ""}`),
+    "Write the coaching message now.",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+function useMissionCoaching(mission: DailyMission | null, tasks: MissionTask[], focus: Focus) {
+  const { user } = useAuth();
+  const [text, setText] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const inflight = useRef(false);
+
+  const cacheKey = user && mission
+    ? `anusandhan.mission-coach.${user.id}.${mission.mission_date}`
+    : null;
+
+  useEffect(() => {
+    if (!mission || !cacheKey || !user) return;
+    // Read cache
+    try {
+      const cached = window.localStorage.getItem(cacheKey);
+      if (cached) { setText(cached); return; }
+    } catch { /* ignore */ }
+
+    if (inflight.current) return;
+    inflight.current = true;
+    setLoading(true);
+    const ctx = coachingContext(mission, tasks, focus);
+    generateMissionCoach({ data: { context: ctx } })
+      .then((res) => {
+        const content = (res as { content?: string })?.content?.trim();
+        if (content) {
+          setText(content);
+          try { window.localStorage.setItem(cacheKey, content); } catch { /* ignore */ }
+        }
+      })
+      .catch(() => { /* silent — fall back to mission.summary */ })
+      .finally(() => { setLoading(false); inflight.current = false; });
+    // We intentionally only re-run when the mission identity changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mission?.id, cacheKey]);
+
+  return { text, loading };
+}
+
+export function TodaysMission({
+  mission,
+  focus,
+  streak,
+}: {
+  mission: DailyMission | null;
+  focus: { topic: string | null; weakTopics: string[]; momentum: number };
+  streak: number;
+}) {
+  const tasks: MissionTask[] = useMemo(
+    () => (mission?.tasks as unknown as MissionTask[]) ?? [],
+    [mission?.tasks],
+  );
+  const completed = tasks.filter((t) => t.done).length;
+  const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+  const next = tasks.find((t) => !t.done);
+  const allDone = tasks.length > 0 && completed === tasks.length;
+
+  const coaching = useMissionCoaching(mission, tasks, {
+    topic: focus.topic,
+    weakTopics: focus.weakTopics,
+    momentum: focus.momentum,
+    streak,
+  });
+
+  if (!mission) return null;
+
+  return (
+    <section
+      aria-labelledby="todays-mission-heading"
+      className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-7 shadow-sm calm-in"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+          <Rocket className="size-3.5" aria-hidden /> Today's mission
+        </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="size-3.5" aria-hidden />
+            ~{mission.estimated_minutes ?? 20} min
+          </span>
+          {mission.difficulty && (
+            <span className="hidden sm:inline capitalize">{mission.difficulty}</span>
+          )}
+        </div>
+      </div>
+
+      <h2
+        id="todays-mission-heading"
+        className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold text-foreground leading-tight text-balance"
+      >
+        {mission.title}
+      </h2>
+
+      {/* Raman's coaching narration — hybrid engine's voice */}
+      <div className="mt-3 flex items-start gap-2 text-sm text-foreground/85 leading-relaxed">
+        <Sparkles className="size-4 mt-0.5 text-indigo-500 shrink-0" aria-hidden />
+        {coaching.text ? (
+          <p className="text-balance">{coaching.text}</p>
+        ) : coaching.loading ? (
+          <span className="inline-flex items-center gap-2 text-muted-foreground">
+            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            Raman is preparing today's note…
+          </span>
+        ) : (
+          <p className="text-muted-foreground">
+            {mission.summary ?? "A short, personal mission to keep your learning moving today."}
+          </p>
+        )}
+      </div>
+
+      {/* Progress bar */}
+      <div className="mt-5 flex items-center gap-3">
+        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden" aria-hidden>
+          <div
+            className="h-full rounded-full bg-foreground motion-safe:transition-all motion-safe:duration-500"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+          {completed}/{tasks.length} · {progress}%
+        </span>
+      </div>
+
+      {/* Tasks */}
+      <ul className="mt-5 space-y-1.5" aria-label="Mission tasks">
+        {tasks.map((t) => {
+          const Icon = t.done ? CheckCircle2 : Circle;
+          return (
+            <li key={t.id}>
+              <Link
+                to={missionTaskDestination(t)}
+                className={
+                  "group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 -mx-1 " +
+                  "hover:border-border/60 hover:bg-background/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+                }
+              >
+                <Icon
+                  className={
+                    "size-4 shrink-0 " +
+                    (t.done ? "text-emerald-500" : "text-muted-foreground group-hover:text-foreground")
+                  }
+                  aria-hidden
+                />
+                <span
+                  className={
+                    "flex-1 text-sm min-w-0 truncate " +
+                    (t.done ? "line-through text-muted-foreground" : "text-foreground")
+                  }
+                >
+                  {t.label}
+                </span>
+                {t.target > 1 && !t.done && (
+                  <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
+                    {t.progress}/{t.target}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Primary CTA */}
+      <div className="mt-6">
+        {allDone ? (
+          <div className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="size-4" aria-hidden />
+            Mission complete for today. Beautifully done.
+          </div>
+        ) : next ? (
+          <PrimaryActionLink
+            to={missionTaskDestination(next)}
+            size="lg"
+            icon={<PlayCircle className="size-4" aria-hidden />}
+          >
+            {completed === 0 ? "Start your mission" : `Continue: ${shortLabel(next.label)}`}
+          </PrimaryActionLink>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function shortLabel(label: string, max = 42): string {
+  if (label.length <= max) return label;
+  return label.slice(0, max - 1).trimEnd() + "…";
+}

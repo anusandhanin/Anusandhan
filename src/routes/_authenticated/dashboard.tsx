@@ -19,6 +19,7 @@ import {
   useLearningEngine, type MissionTask,
 } from "@/lib/learning-engine";
 import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continuity";
+import { TodaysMission } from "@/components/dashboard/todays-mission";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
@@ -210,18 +211,28 @@ function Dashboard() {
           </h1>
         </div>
 
-        {/* Raman Intelligence Engine — the single best next step */}
+        {/* 1. Today's Mission — the anchor of the intelligent dashboard */}
+        {mission ? (
+          <TodaysMission
+            mission={mission}
+            focus={{
+              topic: (stats?.recommended_next_topic as string | null) ?? null,
+              weakTopics: ((stats?.weak_topics as string[] | null) ?? []),
+              momentum: Number(stats?.learning_momentum ?? 0),
+            }}
+            streak={streak?.current_streak ?? 0}
+          />
+        ) : isEmpty ? (
+          <WelcomeMission firstName={firstName} />
+        ) : focus ? (
+          <TodayFocus focus={focus} />
+        ) : null}
+
+        {/* Raman Intelligence Engine — deep signals, secondary to the mission */}
         <NextBestAction />
 
         {/* Raman's Daily Briefing + Intelligent Cards */}
         <DailyBriefing />
-
-        {/* 1. Today's Focus — the ONE dominant panel */}
-        {focus ? (
-          <TodayFocus focus={focus} />
-        ) : isEmpty ? (
-          <WelcomeMission firstName={firstName} />
-        ) : null}
 
         {/* 2. Learning Snapshot — everything at a glance */}
         <Snapshot
@@ -234,16 +245,6 @@ function Dashboard() {
           minutesToday={todaysStudyMin}
         />
 
-        {/* 3. Today's Mission — Mission Engine, live progress */}
-        {missionTasks.length > 0 && (
-          <MissionPanel
-            title={mission?.title ?? "Today's mission"}
-            tasks={missionTasks}
-            progress={missionProgress}
-            completedCount={completedCount}
-            minutes={mission?.estimated_minutes ?? null}
-          />
-        )}
 
         {/* 3.5 Start a Chapter — primary Study Hub entry */}
         <Section>

@@ -23,7 +23,8 @@ export type TaskKind =
   | "notes" | "quiz" | "mock" | "flashcards" | "planner"
   | "mindmap" | "infographic" | "doubt" | "ramanCard"
   | "mentor" | "recovery" | "weakness" | "recommend"
-  | "revisionPack" | "explain" | "mockAnalysis" | "search";
+  | "revisionPack" | "explain" | "mockAnalysis" | "search"
+  | "missionCoach";
 
 // ---------- Provider factory ----------
 
