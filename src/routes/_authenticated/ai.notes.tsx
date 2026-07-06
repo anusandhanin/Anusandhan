@@ -281,6 +281,7 @@ function AINotesPage() {
       if (!error) {
         lastSavedRef.current = { title, content };
         setAutoSaveState("saved");
+        setLastSavedAt(new Date());
         qc.invalidateQueries({ queryKey: ["ai-notes"] });
       }
     }, 800);
