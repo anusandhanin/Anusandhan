@@ -163,6 +163,7 @@ export const generateRevisionPack = wrap("revisionPack");
 export const explainQuestion = wrap("explain");
 export const analyzeMockAttempt = wrap("mockAnalysis");
 export const universalSearchSummarize = wrap("search");
+export const generateMissionCoach = wrap<{ context: string }>("missionCoach");
 
 export type RamanCardAction = "explain" | "why" | "example" | "simplify" | "translate" | "mnemonic";
 export const ramanCardAction = wrap<{
