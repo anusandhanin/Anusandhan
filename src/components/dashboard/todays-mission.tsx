@@ -127,11 +127,41 @@ export function TodaysMission({
     () => (mission?.tasks as unknown as MissionTask[]) ?? [],
     [mission?.tasks],
   );
-  const completed = tasks.filter((t) => t.done).length;
-  const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-  const remaining = tasks.length - completed;
-  const next = tasks.find((t) => !t.done);
-  const allDone = tasks.length > 0 && completed === tasks.length;
+
+  // Adaptive mission length. Persist per (user, day) so choice survives
+  // reloads but resets each day. "full" = show everything the engine planned.
+  type Budget = "quick" | "focused" | "deep";
+  const budgetKey = mission ? `anusandhan.mission-budget.${mission.mission_date}` : null;
+  const [budget, setBudget] = useState<Budget | null>(null);
+  useEffect(() => {
+    if (!budgetKey) return;
+    try {
+      const stored = window.localStorage.getItem(budgetKey) as Budget | null;
+      if (stored === "quick" || stored === "focused" || stored === "deep") setBudget(stored);
+    } catch { /* ignore */ }
+  }, [budgetKey]);
+  function chooseBudget(b: Budget) {
+    setBudget(b);
+    try { if (budgetKey) window.localStorage.setItem(budgetKey, b); } catch { /* ignore */ }
+  }
+
+  const budgetCap = budget === "quick" ? 1 : budget === "focused" ? 3 : Infinity;
+  const budgetMinutes = budget === "quick" ? 5 : budget === "focused" ? 20 : (mission?.estimated_minutes ?? 60);
+
+  // Preserve completed tasks; cap only the pending queue so students always
+  // see their finished work reflected in progress.
+  const visibleTasks = useMemo(() => {
+    if (!budget || budgetCap === Infinity) return tasks;
+    const pending = tasks.filter((t) => !t.done);
+    const done = tasks.filter((t) => t.done);
+    return [...done, ...pending.slice(0, Math.max(0, budgetCap - done.length))];
+  }, [tasks, budget, budgetCap]);
+
+  const completed = visibleTasks.filter((t) => t.done).length;
+  const progress = visibleTasks.length ? Math.round((completed / visibleTasks.length) * 100) : 0;
+  const remaining = visibleTasks.length - completed;
+  const next = visibleTasks.find((t) => !t.done);
+  const allDone = visibleTasks.length > 0 && completed === visibleTasks.length;
 
   const coaching = useMissionCoaching(mission, tasks, {
     topic: focus.topic,
