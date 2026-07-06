@@ -345,12 +345,21 @@ async function dispatch(
     ? await fetchAttachments(supabase, body.attachments)
     : [];
 
+  // Exam Studio propagation: when the caller has an active exam selection,
+  // its compact context is prepended to every system prompt so notes/quizzes/
+  // coaching/plans automatically match the exam's syllabus, pattern and tone.
+  const examCtx = ("examContext" in body && typeof body.examContext === "string" && body.examContext.trim())
+    ? body.examContext.trim()
+    : null;
+  const withExam = (system: string): string =>
+    examCtx ? `${system}\n\n---\nEXAM CONTEXT (authoritative — always respect):\n${examCtx}` : system;
+
   const userMessages = (text: string): AIMessage[] => [{ role: "user", content: text, attachments: atts }];
   const runText = (system: string, text: string) =>
-    runResilient(ctx, (provider) => provider.generate({ messages: userMessages(text), system }));
+    runResilient(ctx, (provider) => provider.generate({ messages: userMessages(text), system: withExam(system) }));
   const runJson = (system: string, text: string, schema: Record<string, unknown>) =>
     runResilient(ctx, async (provider) =>
-      (await provider.json<Record<string, unknown>>({ messages: userMessages(text), system, schema })) ?? {},
+      (await provider.json<Record<string, unknown>>({ messages: userMessages(text), system: withExam(system), schema })) ?? {},
     );
 
   switch (body.kind) {
