@@ -181,10 +181,32 @@ export function useSetSelectedExam() {
   return { set, clear };
 }
 
+/* ────────────────────────────── rich profile ────────────────────────────── */
+
+export function useExamProfile() {
+  const { user } = useAuth();
+  const fn = useServerFn(getExamProfile);
+  return useQuery({
+    queryKey: ["exam-profile", user?.id],
+    enabled: !!user,
+    staleTime: 60_000,
+    queryFn: () => fn(),
+  });
+}
+
+export function useUpdateExamPrefs() {
+  const qc = useQueryClient();
+  const fn = useServerFn(updateExamPrefs);
+  return useMutation({
+    mutationFn: (data: Parameters<typeof updateExamPrefs>[0]["data"]) => fn({ data }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["exam-profile"] }),
+  });
+}
+
 /* ────────────────────────────── prompt context ────────────────────────────── */
 
-// Turn an ExamRow into the compact string every AI generator can prepend to
-// its system context. Deterministic — no calls, no side effects.
+// Turn an ExamRow into a compact string every AI generator can prepend to
+// its system context. Kept for callers that don't yet have a profile.
 export function buildExamPromptContext(exam: ExamRow | null | undefined): string | null {
   if (!exam) return null;
   const p = exam.pattern as { papers?: Array<{ name?: string; questions?: unknown; marks?: unknown; duration_minutes?: unknown }>; marking?: { correct?: unknown; incorrect?: unknown }; medium?: string };
@@ -212,3 +234,79 @@ export function buildExamPromptContext(exam: ExamRow | null | undefined): string
   );
   return parts.join(" ");
 }
+
+/* ─────────────────────── rich exam profile → prompt ─────────────────────── */
+
+// Structured Exam Profile → the multi-line context block that every AI
+// generator receives. Deterministic, no side effects. Sections that are
+// empty are simply skipped so the prompt stays lean.
+export function buildRichExamPromptContext(p: ExamProfile | null | undefined): string | null {
+  if (!p || !p.hasSelection || !p.exam) return null;
+  const exam = p.exam;
+  const lines: string[] = [];
+  const push = (label: string, value: string | null | undefined) => {
+    if (value != null && String(value).length) lines.push(`- ${label}: ${value}`);
+  };
+
+  lines.push(`# Exam Profile — respect as authoritative`);
+  push("Exam", `${exam.name}${exam.short_name && exam.short_name !== exam.name ? ` (${exam.short_name})` : ""}`);
+  push("Conducting body", exam.authority);
+  const ov = exam.overview as { summary?: string; mode?: string; languages?: string[] };
+  push("Mode", ov.mode);
+  if (ov.languages?.length) push("Official languages", ov.languages.join(", "));
+  if (ov.summary) push("About", ov.summary);
+
+  const pat = exam.pattern as { papers?: Array<{ name?: string; questions?: unknown; marks?: unknown; duration_minutes?: unknown }>; marking?: { correct?: unknown; incorrect?: unknown } };
+  const paper = pat.papers?.[0];
+  if (paper) {
+    const bits = [paper.name, paper.questions != null ? `${paper.questions} Qs` : null,
+      paper.marks != null ? `${paper.marks} marks` : null,
+      paper.duration_minutes != null ? `${paper.duration_minutes} min` : null].filter(Boolean);
+    if (bits.length) push("Pattern", bits.join(" · "));
+  }
+  if (pat.marking?.correct != null) {
+    push("Marking", `+${pat.marking.correct}${pat.marking.incorrect != null ? ` / ${pat.marking.incorrect} wrong` : ""}`);
+  }
+
+  // Preferences
+  push("Target year", p.prefs.target_year ? String(p.prefs.target_year) : null);
+  push("Target exam date", p.prefs.target_date);
+  push("Days remaining", p.prefs.days_remaining != null ? String(p.prefs.days_remaining) : null);
+  push("Daily study hours", p.prefs.daily_hours != null ? `${p.prefs.daily_hours}h` : null);
+  push("Preferred language", p.prefs.preferred_language);
+  push("Current phase", p.prefs.current_phase);
+  push("Preparation level", p.prefs.preparation_level);
+  push("Learning style", p.prefs.learning_style);
+  push("Chosen strategy", p.prefs.strategy_key);
+
+  // Where they are right now
+  push("Current subject", p.current.subject);
+  push("Current chapter", p.current.chapter);
+  push("Current topic", p.current.topic);
+
+  // Progress signals
+  push("Current streak", p.progress.current_streak ? `${p.progress.current_streak} days (longest ${p.progress.longest_streak})` : null);
+  push("Quiz accuracy (30d)", p.progress.quiz_accuracy_30d != null
+    ? `${Math.round(p.progress.quiz_accuracy_30d * 100)}% over ${p.progress.quiz_attempts_30d} attempts` : null);
+  push("Study minutes (7d)", p.progress.study_minutes_7d ? String(p.progress.study_minutes_7d) : null);
+  push("Concepts mastered", p.progress.mastered_concepts ? String(p.progress.mastered_concepts) : null);
+  if (p.progress.weak_topics.length) {
+    push("Weak topics", p.progress.weak_topics.map((t) => `${t.title}${t.subject ? ` (${t.subject})` : ""} — ${Math.round(t.mastery * 100)}%`).join("; "));
+  }
+  if (p.progress.strong_topics.length) {
+    push("Strong topics", p.progress.strong_topics.map((t) => t.title).join("; "));
+  }
+
+  // Recent activity
+  push("Last studied chapter", p.recent.last_studied_chapter);
+  push("Last note", p.recent.last_note_title);
+  push("Last quiz", p.recent.last_quiz_title);
+  push("Last flashcard deck", p.recent.last_flashcard_deck);
+  push("Unresolved mistakes", p.recent.unresolved_mistakes ? String(p.recent.unresolved_mistakes) : null);
+
+  lines.push("");
+  lines.push("Guidance: Calibrate difficulty, terminology, examples, and language to this exam and to the learner's current level. Weight topics by real exam importance. When choosing what to reinforce, prefer the learner's weak topics and unresolved mistakes. Never ask the learner which exam, syllabus, or pattern to use — it is stated above.");
+
+  return lines.join("\n");
+}
+
