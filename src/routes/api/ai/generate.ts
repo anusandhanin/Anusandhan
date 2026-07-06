@@ -12,20 +12,20 @@ import { PROMPTS } from "@/server/ai/prompts.server";
 import { fetchAttachments } from "@/server/ai/files.server";
 import { checkRateLimit } from "@/server/ai/rate-limit.server";
 import { AIError, safeLog } from "@/server/ai/errors.server";
+import { newTraceId, runResilient, type RunContext } from "@/server/ai/resilience.server";
+import { chainFor } from "@/server/ai/routing.server";
 
 const AI_DEBUG_FULL = process.env.NODE_ENV !== "production";
-
-function providerMeta(provider: ReturnType<typeof getAIProvider>) {
-  const [providerName, ...modelParts] = provider.name.split(":");
-  return { provider: providerName || provider.name, model: modelParts.join(":") || provider.name };
-}
 
 // Safe provider diagnostics that are OK to return in production.
 // Excludes raw response bodies, headers, request payloads, and stacks.
 function safeDebug(debug: Record<string, unknown> | undefined) {
   if (!debug) return undefined;
   const out: Record<string, unknown> = {};
-  for (const k of ["provider", "model", "endpoint", "providerStatus", "statusText", "suggestedModel"]) {
+  for (const k of [
+    "provider", "model", "endpoint", "providerStatus", "statusText", "suggestedModel",
+    "traceId", "kind", "retryCount", "fallbackCount", "fallbackChain", "attempted",
+  ]) {
     if (debug[k] !== undefined) out[k] = debug[k];
   }
   // Extract a short upstream message if present, without leaking full body.
@@ -34,6 +34,7 @@ function safeDebug(debug: Record<string, unknown> | undefined) {
   if (pr?.error?.type) out.providerErrorType = String(pr.error.type);
   return out;
 }
+
 
 const AttachmentSchema = z.object({
   bucket: z.string().min(1).max(100),
