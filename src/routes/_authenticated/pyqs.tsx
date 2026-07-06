@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
-  FileQuestion, Filter, BookmarkCheck, Sparkles, Timer, Play,
+  FileQuestion, BookmarkCheck, Sparkles, Timer, Play,
   ChevronRight, Loader2, Search, Zap, Trophy,
 } from "lucide-react";
 
@@ -18,9 +18,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { supabase } from "@/integrations/supabase/client";
 import { listPyqs, startPyqSession, toggleBookmark, listMySessions, savePyqAiQuestions } from "@/lib/pyq.functions";
-import { useCurrentExam } from "@/lib/exam-context";
+import { useSelectedExam } from "@/lib/exam-context";
 import { generateQuiz } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/pyqs")({
