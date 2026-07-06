@@ -82,7 +82,7 @@ function RevisionPackPage() {
                   <Download className="size-4" /> Download PDF
                 </button>
               </header>
-              <MarkdownView content={String(data.content ?? "")} />
+              <MarkdownView text={String(data.content ?? "")} />
             </article>
           </RevisionPackErrorBoundary>
         )}

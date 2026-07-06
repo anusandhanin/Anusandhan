@@ -45,6 +45,7 @@ import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authent
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
+import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
@@ -246,6 +247,12 @@ const ApiAiChatRoute = ApiAiChatRouteImport.update({
   path: '/api/ai/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRevisionPackIdRoute =
+  AuthenticatedRevisionPackIdRouteImport.update({
+    id: '/revision-pack/$id',
+    path: '/revision-pack/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   id: '/quiz/$id',
   path: '/quiz/$id',
@@ -379,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -431,6 +439,7 @@ export interface FileRoutesByTo {
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -485,6 +494,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -539,6 +549,7 @@ export interface FileRouteTypes {
     | '/ai/study-planner'
     | '/ai/tutor'
     | '/quiz/$id'
+    | '/revision-pack/$id'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -591,6 +602,7 @@ export interface FileRouteTypes {
     | '/ai/study-planner'
     | '/ai/tutor'
     | '/quiz/$id'
+    | '/revision-pack/$id'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -644,6 +656,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/study-planner'
     | '/_authenticated/ai/tutor'
     | '/_authenticated/quiz/$id'
+    | '/_authenticated/revision-pack/$id'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -919,6 +932,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/revision-pack/$id': {
+      id: '/_authenticated/revision-pack/$id'
+      path: '/revision-pack/$id'
+      fullPath: '/revision-pack/$id'
+      preLoaderRoute: typeof AuthenticatedRevisionPackIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/quiz/$id': {
       id: '/_authenticated/quiz/$id'
       path: '/quiz/$id'
@@ -1075,6 +1095,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiStudyPlannerRoute: typeof AuthenticatedAiStudyPlannerRoute
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
+  AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1114,6 +1135,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiStudyPlannerRoute: AuthenticatedAiStudyPlannerRoute,
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
+  AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
