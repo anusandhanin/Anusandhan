@@ -830,7 +830,39 @@ function QuizFollowUps({ quiz, attempt, onRetake }: {
           </span>
         </button>
       </div>
+      <AutoEnrichPrefsPanel />
     </div>
+  );
+}
+
+function AutoEnrichPrefsPanel() {
+  const [prefs, setPrefs] = useState<AutoEnrichPrefs>(() => loadAutoEnrichPrefs());
+  const [open, setOpen] = useState(false);
+  const toggle = (k: keyof AutoEnrichPrefs) => {
+    const next = { ...prefs, [k]: !prefs[k] };
+    setPrefs(next); saveAutoEnrichPrefs(next);
+  };
+  const items: Array<{ k: keyof AutoEnrichPrefs; label: string }> = [
+    { k: "flashcards", label: "Auto-generate Flashcards" },
+    { k: "revisionPack", label: "Auto-generate Revision Pack" },
+    { k: "mindMap", label: "Auto-generate Mind Map" },
+    { k: "notes", label: "Auto-generate Study Notes" },
+  ];
+  return (
+    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="mt-4 rounded-xl border border-border/70 bg-surface/40 p-3 text-xs">
+      <summary className="cursor-pointer select-none font-semibold text-muted-foreground">⚙ AI auto-enrichment preferences</summary>
+      <p className="mt-2 text-muted-foreground">
+        Mistake Book, Concept Mastery, and Analytics always update after each quiz. Choose which AI assets Raman should build in the background.
+      </p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {items.map((it) => (
+          <label key={it.k} className="flex items-center gap-2 rounded-lg bg-card px-3 py-2 border border-border cursor-pointer">
+            <input type="checkbox" checked={prefs[it.k]} onChange={() => toggle(it.k)} className="size-4" />
+            <span className="font-medium">{it.label}</span>
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
 
