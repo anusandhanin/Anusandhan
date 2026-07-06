@@ -51,7 +51,7 @@ type LibraryData = {
   quizzes: Array<{ id: string; title: string; settings: any; updated_at: string | null }>;
   attempts: Array<{ id: string; quiz_id: string; accuracy: number | null; completed_at: string | null; status: string | null; created_at: string | null }>;
   mistakes: Array<{ id: string; question_text: string; subject: string | null; chapter: string | null; last_seen_at: string | null; mastery: number | null }>;
-  bookmarks: Array<{ id: string; item_id: string | null; item_type: string | null; created_at: string | null }>;
+  bookmarks: Array<{ id: string; question_id: string; created_at: string | null }>;
 };
 
 async function loadLibrary(userId: string): Promise<LibraryData> {
