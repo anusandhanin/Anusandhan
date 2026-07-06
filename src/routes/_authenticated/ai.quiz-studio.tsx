@@ -166,6 +166,7 @@ function QuizStudioPage() {
   if (activeQuiz && search.results) {
     return <ResultsShell quiz={activeQuiz} attemptId={search.results} onBack={() => navigate({ to: "/ai/quiz-studio", search: { view: "library" } as any })} onRetake={() => navigate({ to: "/ai/quiz-studio", search: { quiz: activeQuiz.id, attempt: 1 } as any })} />;
   }
+        {handoff.banner}
 
   return (
     <AppShell>
