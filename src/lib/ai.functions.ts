@@ -24,6 +24,12 @@ const FRIENDLY: Record<string, string> = {
   unknown: "We couldn't generate a high-quality result right now. Please try again in a moment.",
 };
 
+// Ambient exam context — set from `<ExamContextBridge>` at app root when the
+// learner has an active exam selection. Every AI call attaches it so
+// generators automatically adapt to that exam's syllabus and pattern.
+let ambientExamContext: string | null = null;
+export function setAmbientExamContext(ctx: string | null) { ambientExamContext = ctx?.trim() || null; }
+
 async function call<TIn, TOut>(kind: string, input: TIn): Promise<TOut> {
   const { data: { session } } = await supabase.auth.getSession();
   const token = session?.access_token;
