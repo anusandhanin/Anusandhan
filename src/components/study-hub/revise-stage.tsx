@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import {
   Repeat as RepeatIcon, Sparkles, Loader2, ArrowRight, Layers, Network,
-  FileText, Timer, Brain, Lightbulb, AlertTriangle, Home, Archive,
+  FileText, Timer, Brain, Lightbulb, AlertTriangle, Home, Library,
   RefreshCw, Zap,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
