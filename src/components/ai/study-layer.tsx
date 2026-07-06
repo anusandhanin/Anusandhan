@@ -14,7 +14,7 @@
 import {
   useCallback, useEffect, useMemo, useRef, useState, type ReactNode,
 } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
