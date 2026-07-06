@@ -660,9 +660,17 @@ function StudyResultDialog({
           </div>
         )}
 
-        {q.data && (
+        {q.data && q.data.trim() && (
           <div className="prose prose-sm max-w-none dark:prose-invert">
             <NotebookMarkdown text={q.data} />
+          </div>
+        )}
+
+        {q.isSuccess && (!q.data || !q.data.trim()) && (
+          <div className="text-sm text-muted-foreground py-4">
+            Raman didn't find enough in this note to answer that yet.{" "}
+            <button className="underline" onClick={() => q.refetch()}>Try again</button>
+            {" "}or highlight a shorter passage.
           </div>
         )}
 
