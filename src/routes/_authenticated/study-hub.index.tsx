@@ -65,8 +65,7 @@ function StudyHubIndex() {
       <PageShell>
         <PageHeader
           title="Study Hub"
-          description="Every AI-generated resource lives here, organized by subject and topic."
-          icon={Sparkles}
+          subtitle="Every AI-generated resource lives here, organized by subject and topic."
         />
 
         <Section>
@@ -77,7 +76,7 @@ function StudyHubIndex() {
           </div>
 
           {isLoading ? (
-            <LoadingState message="Gathering your learning graph…" />
+            <LoadingState label="Gathering your learning graph…" />
           ) : groups.length === 0 ? (
             <EmptyState
               icon={BookOpen}
