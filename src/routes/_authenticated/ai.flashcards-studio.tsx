@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { friendlyError } from "@/lib/ai-microcopy";
-import { buildFlashcardDeckPDF } from "@/lib/pdf";
+import { buildFlashcardBookletPDF } from "@/lib/pdf";
 import {
   Sparkles, Layers, Plus, Search, Pin, PinOff, Trash2, Copy, Pencil, Star,
   Folder, FolderPlus, Upload, X, FileText, FileImage, FileType2, Wand2,
