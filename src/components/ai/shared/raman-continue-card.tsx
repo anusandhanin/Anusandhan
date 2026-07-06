@@ -108,17 +108,18 @@ export function RamanContinueCard({
 
 
 /** Lightweight intent detector — picks the most useful next step from the reply. */
-export function pickRecommended(userText: string, assistantText: string): string | undefined {
+export function pickRecommended(userText: string, assistantText: string): LearningRecommendation | undefined {
   const t = `${userText}\n${assistantText}`.toLowerCase();
-  if (/\b(forget|forgot|memori[sz]e|recall|remember)\b/.test(t)) return "flash";
-  if (/\b(exam tomorrow|test tomorrow|last minute|revise|revision|quick review)\b/.test(t)) return "revise";
-  if (/\b(mock|full[-\s]?length|previous year|pyq|simulate)\b/.test(t)) return "mock";
+  if (/\b(forget|forgot|memori[sz]e|recall|remember)\b/.test(t)) return "flashcards";
+  if (/\b(exam tomorrow|test tomorrow|last minute|revise|revision|quick review)\b/.test(t)) return "revision";
+  if (/\b(mock|full[-\s]?length|previous year|pyq|simulate)\b/.test(t)) return "mock-test";
   if (/\b(don't understand|confused|explain again|not clear|doubt)\b/.test(t)) return undefined;
   if (/\b(already know|test me|quiz me|practice|questions?)\b/.test(t)) return "quiz";
   if (/\b(visual|diagram|map|connect|relation|overview)\b/.test(t)) return "mindmap";
   // Default after a first explanation: notes.
   return "notes";
 }
+
 
 /** Derive a compact topic label from the last user message. */
 export function deriveTopic(userText: string): string {
