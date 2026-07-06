@@ -89,7 +89,7 @@ export async function generateRevisionPackFromQuiz(ctx: QuizContextForAssets): P
     `Include these sections as Markdown headings:\n` +
     `# ${topic} — Revision Pack\n## Summary\n## Key Concepts\n## Important Facts\n## Comparison Tables\n## Memory Tricks\n## Frequently Confused Topics\n## Exam Tips\n## Previous-Year Style Insights`;
 
-  const res: any = await generateRevisionPack({ data: { context: contextText } });
+  const res: any = await retryWithTimeout(() => generateRevisionPack({ data: { context: contextText } }));
   const md = String(res?.content ?? res?.text ?? "").trim();
   if (!md) throw new Error("Raman couldn't build a revision pack. Try again in a moment.");
 
