@@ -32,9 +32,37 @@ const ACTIONS: Action[] = [
 ];
 
 
-export function RamanContinueCard({ topic, highlight }: { topic: string; highlight?: string }) {
+export function RamanContinueCard({
+  topic,
+  highlight,
+  conversationSummary,
+  language,
+}: {
+  topic: string;
+  highlight?: LearningRecommendation;
+  conversationSummary?: string;
+  language?: string;
+}) {
+  const navigate = useNavigate();
   const clean = (topic || "this topic").trim().slice(0, 120);
-  const actions = buildActions(clean);
+
+  const launch = (a: Action) => {
+    const ctx = createLearningContext({
+      source: "raman",
+      topic: clean,
+      subject: detectSubject(clean + " " + (conversationSummary ?? "")),
+      difficulty: detectDifficulty(conversationSummary ?? ""),
+      language,
+      conversationSummary,
+      recommendation: a.key,
+      status: "active",
+    });
+    navigate({
+      to: a.to,
+      search: { contextId: ctx.id, topic: clean, fromRaman: "1" } as never,
+    });
+  };
+
   return (
     <section
       aria-label="Continue your learning journey"
@@ -49,12 +77,13 @@ export function RamanContinueCard({ topic, highlight }: { topic: string; highlig
         </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        {actions.map((a) => {
+        {ACTIONS.map((a) => {
           const isRec = highlight === a.key;
           return (
-            <Link
+            <button
               key={a.key}
-              to={a.to}
+              type="button"
+              onClick={() => launch(a)}
               className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] ${
                 isRec ? "border-brand ring-2 ring-brand/25 bg-brand-soft" : "border-border/60 bg-card/70"
               }`}
@@ -69,13 +98,14 @@ export function RamanContinueCard({ topic, highlight }: { topic: string; highlig
                 <div className="mt-1 text-[11px] text-muted-foreground line-clamp-2 leading-snug">{a.desc}</div>
                 <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">{a.eta}</div>
               </div>
-            </Link>
+            </button>
           );
         })}
       </div>
     </section>
   );
 }
+
 
 /** Lightweight intent detector — picks the most useful next step from the reply. */
 export function pickRecommended(userText: string, assistantText: string): string | undefined {
