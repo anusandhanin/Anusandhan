@@ -706,6 +706,8 @@ function AITutor() {
           content: reply,
         });
         if (error) throw error;
+        const priorUser = [...messages.slice(0, messages.findIndex((m) => m.id === msg.id))].reverse().find((m) => m.role === "user")?.content ?? "";
+        updateLearningMemory(user?.id, priorUser, reply);
       }
       return activeId;
     },
