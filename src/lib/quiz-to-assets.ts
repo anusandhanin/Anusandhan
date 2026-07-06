@@ -7,6 +7,7 @@ import { generateFlashcards, generateRevisionPack, generateMindMap, generateNote
 import { toast } from "sonner";
 import type { QuizQuestion, UserAnswer } from "@/lib/quiz-types";
 import { gradeAll, weakConcepts } from "@/lib/quiz-grade";
+import { retryWithTimeout, friendlyError } from "@/lib/retry";
 
 export type QuizContextForAssets = {
   userId: string;
