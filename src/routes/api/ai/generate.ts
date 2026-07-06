@@ -353,11 +353,16 @@ async function dispatch(
   switch (body.kind) {
     case "notes": {
       const prompt = `Format: ${body.format}\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
-      return { format: body.format, content: await runText(PROMPTS.notes, prompt) };
+      const first = await runText(PROMPTS.notes, prompt);
+      const content = await continueIfTruncated(ctx, PROMPTS.notes, prompt, first);
+      return { format: body.format, content };
     }
     case "quiz": {
       const prompt = `Create ${body.count} ${body.type} questions, difficulty ${body.difficulty}.\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
-      return runJson(PROMPTS.quiz, prompt, QuizSchema);
+      const raw = await runJson(PROMPTS.quiz, prompt, QuizSchema) as { questions?: unknown[] };
+      const repaired = await repairQuestions(ctx, raw as never, { system: PROMPTS.quiz, schema: QuizSchema as never, contextPrompt: prompt });
+      const t = getTrace(ctx.traceId); if (t) t.qualityScore = scoreQuiz(repaired as never);
+      return repaired;
     }
     case "mock": {
       const typesLine = body.types?.length ? body.types.join(", ") : "mcq_single";
@@ -375,11 +380,17 @@ async function dispatch(
         `Extra guidance: ${body.prompt ?? "(none)"}\n\n` +
         `Produce exactly ${body.totalQuestions} unique, exam-quality questions. ` +
         `Each question object MUST include a "type" field matching one of the requested types.`;
-      return runJson(PROMPTS.mock, prompt, MockSchema);
+      const raw = await runJson(PROMPTS.mock, prompt, MockSchema);
+      const repaired = await repairQuestions(ctx, raw as never, { system: PROMPTS.mock, schema: MockSchema as never, contextPrompt: prompt });
+      const t = getTrace(ctx.traceId); if (t) t.qualityScore = scoreQuiz(repaired as never);
+      return repaired;
     }
     case "flashcards": {
       const prompt = `Create ${body.count} flashcards.\nTopic: ${body.topic ?? "(from attachments)"}\n${body.prompt ?? ""}`;
-      return runJson(PROMPTS.flashcards, prompt, FlashSchema);
+      const raw = await runJson(PROMPTS.flashcards, prompt, FlashSchema);
+      const repaired = await repairFlashcards(ctx, raw as never, { system: PROMPTS.flashcards, schema: FlashSchema as never, contextPrompt: prompt });
+      const t = getTrace(ctx.traceId); if (t) t.qualityScore = scoreFlashcards(repaired as never);
+      return repaired;
     }
     case "planner": {
       const prompt = `Goal: ${body.goal}\nWindow: ${body.days} days\nDaily capacity: ${body.hoursPerDay} hours\nContext: ${body.prompt ?? ""}`;
@@ -394,13 +405,18 @@ async function dispatch(
       return runJson(PROMPTS.infographic, prompt, InfoSchema);
     }
     case "doubt": {
-      return { mode: body.mode, content: await runText(PROMPTS.doubt(body.mode), body.question) };
+      const system = PROMPTS.doubt(body.mode);
+      const first = await runText(system, body.question);
+      const content = await continueIfTruncated(ctx, system, body.question, first);
+      return { mode: body.mode, content };
     }
     case "ramanCard": {
       const langLine = body.language ? `Respond in: ${body.language}\n` : "";
       const subjLine = body.subject ? `Subject: ${body.subject}\n` : "";
       const prompt = `Action: ${body.action}\n${subjLine}${langLine}Card front:\n${body.front}\n\nCard back:\n${body.back}`;
-      return { action: body.action, content: await runText(PROMPTS.ramanCard, prompt) };
+      const first = await runText(PROMPTS.ramanCard, prompt);
+      const content = await continueIfTruncated(ctx, PROMPTS.ramanCard, prompt, first);
+      return { action: body.action, content };
     }
     default: {
       // Plain text prompts keyed by name.
