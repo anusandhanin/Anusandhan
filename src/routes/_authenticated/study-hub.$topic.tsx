@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useRouter, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   BookOpen, Layers, Wand2, Network, AlertTriangle, Sparkles, FileText,
   ArrowLeft, TrendingUp, PlayCircle, Plus, ExternalLink, MessageCircle,
+  Compass, GraduationCap, MessagesSquare, PenSquare, Trophy, Repeat, Archive,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
@@ -13,8 +14,28 @@ import { LoadingState, EmptyState } from "@/components/ui/state";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { loadTopicWorkspace, unslugifyTopic } from "@/lib/study-hub";
+import { createLearningContext, getActiveContextId, getLearningContext, setActiveContextId } from "@/lib/learning-context";
+
+type Stage = "explore" | "learn" | "discuss" | "apply" | "master" | "revise" | "archive";
+const STAGE_ORDER: Stage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
+const STAGE_META: Record<Stage, { label: string; icon: React.ComponentType<{ className?: string }>; blurb: string }> = {
+  explore:  { label: "Explore",  icon: Compass,         blurb: "Understand what you're about to study." },
+  learn:    { label: "Learn",    icon: GraduationCap,   blurb: "Build knowledge with smart notes." },
+  discuss:  { label: "Discuss",  icon: MessagesSquare,  blurb: "Talk it through with Raman." },
+  apply:    { label: "Apply",    icon: PenSquare,       blurb: "Turn understanding into practice." },
+  master:   { label: "Master",   icon: Trophy,          blurb: "See your true mastery, not just scores." },
+  revise:   { label: "Revise",   icon: Repeat,          blurb: "Fast revision — flashcards, mind maps, cheatsheets." },
+  archive:  { label: "Archive",  icon: Archive,         blurb: "Everything you've generated for this chapter." },
+};
+function isStage(x: unknown): x is Stage {
+  return typeof x === "string" && (STAGE_ORDER as string[]).includes(x);
+}
+
 
 export const Route = createFileRoute("/_authenticated/study-hub/$topic")({
+  validateSearch: (raw: Record<string, unknown>): { stage: Stage } => ({
+    stage: isStage(raw.stage) ? raw.stage : "explore",
+  }),
   head: ({ params }) => {
     const t = unslugifyTopic(params.topic);
     return {
@@ -43,6 +64,7 @@ export const Route = createFileRoute("/_authenticated/study-hub/$topic")({
 
 function TopicWorkspacePage() {
   const { topic: slug } = Route.useParams();
+  const { stage } = Route.useSearch();
   const label = unslugifyTopic(slug);
   const { user } = useAuth();
   const uid = user?.id ?? "";
@@ -54,7 +76,17 @@ function TopicWorkspacePage() {
     enabled: !!uid,
   });
 
+  // Persistent LearningContext for this Study Hub — one per topic slug.
+  const hubContextId = useMemo(() => `hub_${slug}`, [slug]);
+  useEffect(() => {
+    if (!getLearningContext(hubContextId)) {
+      createLearningContext({ id: hubContextId, source: "raman", topic: label, status: "active" });
+    }
+    setActiveContextId(hubContextId);
+  }, [hubContextId, label]);
+
   const recs = useMemo(() => buildRecommendations(data), [data]);
+
 
   if (isLoading || !data) {
     return (
@@ -86,7 +118,9 @@ function TopicWorkspacePage() {
           }
         />
 
-        {/* Dashboard */}
+        <StageTabs slug={slug} current={stage} />
+
+        {/* Dashboard — always visible above stages */}
         <Section>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
             <MetricCard icon={TrendingUp} label="Mastery" value={masteryPct != null ? `${masteryPct}%` : "—"} />
@@ -103,62 +137,151 @@ function TopicWorkspacePage() {
           )}
         </Section>
 
-        {/* Smart recommendations */}
-        {recs.length > 0 && (
-          <Section>
-            <h3 className="text-sm font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-4 h-4" /> Raman recommends</h3>
-            <div className="flex flex-wrap gap-2">
-              {recs.map((r) => (
-                <Link key={r.label} to={r.to} search={r.search as any} params={r.params as any}>
-                  <Button variant="secondary" size="sm">{r.icon}<span className="ml-2">{r.label}</span></Button>
-                </Link>
-              ))}
-            </div>
-          </Section>
-        )}
+        <StagePanel stage={stage} label={label} data={data} recs={recs} />
 
-        {/* Resources grid */}
+      </PageShell>
+    </AppShell>
+  );
+}
+
+type HubData = NonNullable<Awaited<ReturnType<typeof loadTopicWorkspace>>>;
+
+function StageTabs({ slug, current }: { slug: string; current: Stage }) {
+  return (
+    <nav
+      aria-label="Learning stages"
+      className="mb-6 -mx-1 flex gap-1.5 overflow-x-auto rounded-2xl border border-border/60 bg-card/60 backdrop-blur p-1.5"
+    >
+      {STAGE_ORDER.map((s) => {
+        const meta = STAGE_META[s];
+        const Icon = meta.icon;
+        const active = s === current;
+        return (
+          <Link
+            key={s}
+            to="/study-hub/$topic"
+            params={{ topic: slug }}
+            search={{ stage: s }}
+            className={`group inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+              active
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            }`}
+            aria-current={active ? "page" : undefined}
+          >
+            <Icon className="w-4 h-4" />
+            <span>{meta.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function StagePanel({
+  stage, label, data, recs,
+}: { stage: Stage; label: string; data: HubData; recs: Rec[] }) {
+  const meta = STAGE_META[stage];
+  const Icon = meta.icon;
+
+  const header = (
+    <div className="mb-4 flex items-start gap-3">
+      <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="w-5 h-5" /></div>
+      <div>
+        <div className="text-[11px] uppercase tracking-widest font-bold text-primary">{meta.label}</div>
+        <div className="text-sm text-muted-foreground">{meta.blurb}</div>
+      </div>
+    </div>
+  );
+
+  if (stage === "archive") {
+    return (
+      <>
+        {header}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <ResourceBlock
-            icon={BookOpen} title="Notes" count={data.notes.length}
+          <ResourceBlock icon={BookOpen} title="Notes" count={data.notes.length}
             emptyCta={{ label: "Generate notes with Raman", to: "/ai/notes", search: { topic: label } }}
-            items={data.notes.map((n) => ({ id: n.id, label: n.title, to: "/notes", subtitle: n.updated_at ? new Date(n.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={Layers} title="Flashcard decks" count={data.decks.length}
+            items={data.notes.map((n) => ({ id: n.id, label: n.title, to: "/notes", subtitle: n.updated_at ? new Date(n.updated_at).toLocaleDateString() : "" }))} />
+          <ResourceBlock icon={Layers} title="Flashcard decks" count={data.decks.length}
             emptyCta={{ label: "Create a deck", to: "/ai/flashcards-studio", search: { topic: label } }}
-            items={data.decks.map((d) => ({ id: d.id, label: d.title, to: "/flashcards", subtitle: d.updated_at ? new Date(d.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={Wand2} title="Quizzes" count={data.quizzes.length}
+            items={data.decks.map((d) => ({ id: d.id, label: d.title, to: "/flashcards", subtitle: d.updated_at ? new Date(d.updated_at).toLocaleDateString() : "" }))} />
+          <ResourceBlock icon={Wand2} title="Quizzes" count={data.quizzes.length}
             emptyCta={{ label: "Generate a quiz", to: "/ai/quiz-studio", search: { topic: label } }}
-            items={data.quizzes.map((q) => ({ id: q.id, label: q.title, to: "/ai/quiz-studio", subtitle: q.updated_at ? new Date(q.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={Network} title="Mind maps" count={data.mindMaps.length}
+            items={data.quizzes.map((q) => ({ id: q.id, label: q.title, to: "/ai/quiz-studio", subtitle: q.updated_at ? new Date(q.updated_at).toLocaleDateString() : "" }))} />
+          <ResourceBlock icon={Network} title="Mind maps" count={data.mindMaps.length}
             emptyCta={{ label: "Generate a mind map", to: "/ai/mind-maps", search: { topic: label } }}
-            items={data.mindMaps.map((m) => ({ id: m.id, label: m.title, to: "/ai/mind-maps", subtitle: m.updated_at ? new Date(m.updated_at).toLocaleDateString() : "" }))}
-          />
-          <ResourceBlock
-            icon={AlertTriangle} title="Mistake book" count={data.mistakes.length}
+            items={data.mindMaps.map((m) => ({ id: m.id, label: m.title, to: "/ai/mind-maps", subtitle: m.updated_at ? new Date(m.updated_at).toLocaleDateString() : "" }))} />
+          <ResourceBlock icon={AlertTriangle} title="Mistake book" count={data.mistakes.length}
             emptyCta={{ label: "Practice mistakes", to: "/mistake-book" }}
-            items={data.mistakes.slice(0, 6).map((m) => ({ id: m.id, label: (m.question_text || "Question").slice(0, 90), to: "/mistake-book", subtitle: m.mastery != null ? `Mastery ${Math.round(m.mastery * 100)}%` : "" }))}
-          />
-          <ResourceBlock
-            icon={PlayCircle} title="Recent attempts" count={data.attempts.length}
+            items={data.mistakes.slice(0, 6).map((m) => ({ id: m.id, label: (m.question_text || "Question").slice(0, 90), to: "/mistake-book", subtitle: m.mastery != null ? `Mastery ${Math.round(m.mastery * 100)}%` : "" }))} />
+          <ResourceBlock icon={PlayCircle} title="Recent attempts" count={data.attempts.length}
             emptyCta={{ label: "Take a quiz", to: "/ai/quiz-studio", search: { topic: label } }}
             items={data.attempts.slice(0, 6).map((a) => ({
               id: a.id,
               label: a.status === "completed" ? `Score ${a.accuracy != null ? Math.round(a.accuracy * 100) + "%" : "—"}` : `In progress`,
               to: "/ai/quiz-studio",
               subtitle: a.completed_at ? new Date(a.completed_at).toLocaleDateString() : "",
-            }))}
-          />
+            }))} />
         </div>
-      </PageShell>
-    </AppShell>
+      </>
+    );
+  }
+
+  // Recommendation strip for non-archive stages
+  const strip = recs.length > 0 && (
+    <div className="mb-4 flex flex-wrap gap-2">
+      {recs.slice(0, 4).map((r) => (
+        <Link key={r.label} to={r.to} search={r.search as never} params={r.params as never}>
+          <Button variant="secondary" size="sm">{r.icon}<span className="ml-2">{r.label}</span></Button>
+        </Link>
+      ))}
+    </div>
+  );
+
+  // Stage-specific quick actions
+  const actions: { label: string; to: string; search?: Record<string, unknown> }[] = (() => {
+    switch (stage) {
+      case "explore":  return [{ label: "Ask Raman for a chapter overview", to: "/mentor", search: { topic: label } }];
+      case "learn":    return [{ label: "Generate smart notes", to: "/ai/notes", search: { topic: label } }];
+      case "discuss":  return [{ label: "Open Raman for this topic", to: "/mentor", search: { topic: label } }];
+      case "apply":    return [{ label: "Generate a practice quiz", to: "/ai/quiz-studio", search: { topic: label } }];
+      case "master":   return [{ label: "View analytics", to: "/analytics" }];
+      case "revise":   return [
+        { label: "Review flashcards", to: "/ai/flashcards-studio", search: { topic: label } },
+        { label: "Open mind map", to: "/ai/mind-maps", search: { topic: label } },
+      ];
+      default: return [];
+    }
+  })();
+
+  return (
+    <>
+      {header}
+      {strip}
+      <Card className="p-6">
+        <div className="flex items-start gap-3">
+          <Sparkles className="w-4 h-4 mt-1 text-primary" />
+          <div className="flex-1">
+            <div className="font-semibold">Coming online in the next slice</div>
+            <p className="text-sm text-muted-foreground mt-1">
+              The <span className="font-medium text-foreground">{meta.label}</span> stage will render inline here.
+              For now, jump into a studio — everything you do there is already tied to this chapter's
+              learning context and will appear in the Archive tab.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {actions.map((a) => (
+                <Link key={a.label} to={a.to} search={a.search as never}>
+                  <Button size="sm"><Sparkles className="w-4 h-4 mr-2" />{a.label}</Button>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Card>
+    </>
   );
 }
+
 
 function MetricCard({ icon: Icon, label, value }: { icon: any; label: string; value: any }) {
   return (
