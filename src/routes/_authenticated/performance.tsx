@@ -466,7 +466,7 @@ function ReadinessBreakdown({ snapshot }: { snapshot?: PerformanceSnapshot }) {
   );
 }
 
-function ActivityTimeline({ timeline }: { timeline: Array<{ id: string; kind: string; title: string; occurredAt: string }> }) {
+function ActivityTimeline({ timeline }: { timeline: Array<{ id: string; kind: string; title: string; at: number }> }) {
   if (!timeline.length) return null;
   return (
     <Card>
@@ -475,11 +475,11 @@ function ActivityTimeline({ timeline }: { timeline: Array<{ id: string; kind: st
       </CardHeader>
       <CardContent>
         <ol className="relative border-l border-border ml-3 space-y-3">
-          {timeline.map((e) => (
+          {timeline.slice(0, 8).map((e) => (
             <li key={e.id} className="ml-4">
               <div className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-primary" />
               <div className="text-sm font-medium">{e.title}</div>
-              <div className="text-xs text-muted-foreground">{relativeTime(e.occurredAt)} · {e.kind}</div>
+              <div className="text-xs text-muted-foreground">{relativeTime(e.at)} · {e.kind}</div>
             </li>
           ))}
         </ol>
@@ -488,14 +488,13 @@ function ActivityTimeline({ timeline }: { timeline: Array<{ id: string; kind: st
   );
 }
 
-function relativeTime(iso: string) {
-  const d = new Date(iso).getTime();
-  const diff = Date.now() - d;
+function relativeTime(ms: number) {
+  const diff = Date.now() - ms;
   const day = 86_400_000;
   if (diff < 60_000) return "Just now";
   if (diff < 3_600_000) return `${Math.round(diff / 60_000)}m ago`;
   if (diff < day) return `${Math.round(diff / 3_600_000)}h ago`;
   if (diff < 2 * day) return "Yesterday";
   if (diff < 7 * day) return `${Math.round(diff / day)}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return new Date(ms).toLocaleDateString();
 }
