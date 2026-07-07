@@ -20,6 +20,7 @@ import { AIError, safeLog } from "@/server/ai/errors.server";
 import { buildRamanContext } from "@/server/ai/raman-context.server";
 import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
 import { buildSelfReview } from "@/server/ai/raman-self-review.server";
+import { buildKbContext, type KbCitation } from "@/server/ai/raman-kb.server";
 import { makeProvider, newTraceId, shouldFailover, type ProviderSpec } from "@/server/ai/resilience.server";
 import { chainFor } from "@/server/ai/routing.server";
 
@@ -155,6 +156,23 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
               }
             }
           } catch { /* best-effort; never block chat on graph lookup */ }
+          // Slice 6 — Academic Knowledge Base retrieval (RAG grounding).
+          // Bounded 2.5s so a slow embed/RPC never blocks the first token.
+          let kbCitations: KbCitation[] = [];
+          try {
+            const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+            if (lastUser.trim().length > 5) {
+              const kb = await Promise.race([
+                buildKbContext(supabase, lastUser, { subject: body.subject ?? null }),
+                new Promise<{ systemBlock: string; citations: KbCitation[] }>((resolve) =>
+                  setTimeout(() => resolve({ systemBlock: "", citations: [] }), 2500),
+                ),
+              ]);
+              if (kb.systemBlock) systemWithMap = `${systemWithMap}\n\n${kb.systemBlock}`;
+              kbCitations = kb.citations;
+            }
+          } catch { /* best-effort */ }
+
 
 
 
@@ -185,6 +203,9 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       committedMeta = { provider: spec.key, model: spec.model };
                       attempted.push({ provider: spec.key, model: spec.model, ok: true });
                       safeLog("chat", { traceId, phase: "committed", provider: spec.key, model: spec.model });
+                      if (kbCitations.length > 0) {
+                        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ citations: kbCitations })}\n\n`));
+                      }
                     }
                     fullResponse += chunk;
                     controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
