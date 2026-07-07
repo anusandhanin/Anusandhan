@@ -3194,30 +3194,42 @@ export type Database = {
       user_concept_mastery: {
         Row: {
           attempts: number
+          avg_time_seconds: number | null
           concept_id: string
+          confidence: number
           correct: number
           last_practiced_at: string | null
           mastery: number
+          recent_accuracy: number | null
+          recent_attempts: number
           status: string
           updated_at: string
           user_id: string
         }
         Insert: {
           attempts?: number
+          avg_time_seconds?: number | null
           concept_id: string
+          confidence?: number
           correct?: number
           last_practiced_at?: string | null
           mastery?: number
+          recent_accuracy?: number | null
+          recent_attempts?: number
           status?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           attempts?: number
+          avg_time_seconds?: number | null
           concept_id?: string
+          confidence?: number
           correct?: number
           last_practiced_at?: string | null
           mastery?: number
+          recent_accuracy?: number | null
+          recent_attempts?: number
           status?: string
           updated_at?: string
           user_id?: string
@@ -3516,10 +3528,17 @@ export type Database = {
         Args: { _user_id?: string }
         Returns: number
       }
-      derive_mastery_status: {
-        Args: { _attempts: number; _mastery: number }
-        Returns: string
-      }
+      derive_mastery_status:
+        | { Args: { _attempts: number; _mastery: number }; Returns: string }
+        | {
+            Args: {
+              _attempts: number
+              _days_since: number
+              _mastery: number
+              _recent_accuracy: number
+            }
+            Returns: string
+          }
       find_root_blockers: {
         Args: { _limit?: number; _user_id?: string }
         Returns: {
@@ -3546,6 +3565,7 @@ export type Database = {
           title: string
         }[]
       }
+      get_performance_snapshot: { Args: { _user_id?: string }; Returns: Json }
       get_quiz_questions: {
         Args: { _quiz_id: string }
         Returns: {
@@ -3558,12 +3578,43 @@ export type Database = {
         }[]
       }
       get_raman_next_best_action: { Args: { _user_id?: string }; Returns: Json }
+      get_strong_topics: {
+        Args: { _limit?: number; _user_id?: string }
+        Returns: {
+          attempts: number
+          chapter: string
+          concept_id: string
+          mastery: number
+          slug: string
+          status: string
+          subject: string
+          title: string
+        }[]
+      }
+      get_weak_topics: {
+        Args: { _limit?: number; _user_id?: string }
+        Returns: {
+          attempts: number
+          chapter: string
+          concept_id: string
+          last_practiced_at: string
+          mastery: number
+          slug: string
+          status: string
+          subject: string
+          title: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      ingest_pyq_session_mastery: {
+        Args: { _session_id: string }
+        Returns: number
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
       match_pdf_chunks: {
