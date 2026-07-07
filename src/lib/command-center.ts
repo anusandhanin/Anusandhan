@@ -29,7 +29,8 @@ export type CommandEntry = {
 // Navigation targets — kept in one place so future modules plug in trivially.
 export const NAV_ENTRIES: CommandEntry[] = [
   { id: "nav.dashboard", label: "Dashboard", group: "navigation", to: "/dashboard", icon: "LayoutDashboard", keywords: ["home", "today"] },
-  { id: "nav.performance", label: "Performance", group: "navigation", to: "/performance", icon: "BarChart3", keywords: ["stats", "analytics"] },
+ { id: "nav.performance", label: "Performance", group: "navigation", to: "/performance", icon: "BarChart3", keywords: ["stats", "analytics"] },
+  { id: "nav.progress", label: "Progress & Achievements", group: "navigation", to: "/progress", icon: "Trophy", keywords: ["xp", "level", "streak", "badges", "achievements", "heatmap"] },
   { id: "nav.planner", label: "Planner", group: "navigation", to: "/planner", icon: "Calendar", keywords: ["schedule", "plan"] },
   { id: "nav.pyqs", label: "PYQs", group: "navigation", to: "/pyqs", icon: "FileText", keywords: ["previous", "year", "questions"] },
   { id: "nav.notes", label: "Notes Studio", group: "learning", to: "/ai/notes", icon: "NotebookPen", keywords: ["note", "writing"] },

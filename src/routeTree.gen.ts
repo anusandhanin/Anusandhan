@@ -24,6 +24,7 @@ import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authent
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
 import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticated/quizzes'
 import { Route as AuthenticatedPyqsRouteImport } from './routes/_authenticated/pyqs'
+import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
 import { Route as AuthenticatedPerformanceRouteImport } from './routes/_authenticated/performance'
@@ -150,6 +151,11 @@ const AuthenticatedQuizzesRoute = AuthenticatedQuizzesRouteImport.update({
 const AuthenticatedPyqsRoute = AuthenticatedPyqsRouteImport.update({
   id: '/pyqs',
   path: '/pyqs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProgressRoute = AuthenticatedProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
@@ -472,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/progress': typeof AuthenticatedProgressRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/timeline': typeof AuthenticatedTimelineRoute
@@ -540,6 +547,7 @@ export interface FileRoutesByTo {
   '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/progress': typeof AuthenticatedProgressRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
   '/timeline': typeof AuthenticatedTimelineRoute
@@ -610,6 +618,7 @@ export interface FileRoutesById {
   '/_authenticated/performance': typeof AuthenticatedPerformanceRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
@@ -680,6 +689,7 @@ export interface FileRouteTypes {
     | '/performance'
     | '/planner'
     | '/profile'
+    | '/progress'
     | '/pyqs'
     | '/quizzes'
     | '/timeline'
@@ -748,6 +758,7 @@ export interface FileRouteTypes {
     | '/performance'
     | '/planner'
     | '/profile'
+    | '/progress'
     | '/pyqs'
     | '/quizzes'
     | '/timeline'
@@ -817,6 +828,7 @@ export interface FileRouteTypes {
     | '/_authenticated/performance'
     | '/_authenticated/planner'
     | '/_authenticated/profile'
+    | '/_authenticated/progress'
     | '/_authenticated/pyqs'
     | '/_authenticated/quizzes'
     | '/_authenticated/timeline'
@@ -973,6 +985,13 @@ declare module '@tanstack/react-router' {
       path: '/pyqs'
       fullPath: '/pyqs'
       preLoaderRoute: typeof AuthenticatedPyqsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/progress': {
+      id: '/_authenticated/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AuthenticatedProgressRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/profile': {
@@ -1409,6 +1428,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPerformanceRoute: typeof AuthenticatedPerformanceRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
@@ -1459,6 +1479,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPerformanceRoute: AuthenticatedPerformanceRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
