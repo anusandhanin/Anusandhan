@@ -174,14 +174,14 @@ function ConceptPage() {
           <Section title="Recommended next">
             <div className="grid gap-2 sm:grid-cols-2">
               {recs.map((r) => (
-                <Card key={r.id ?? `${r.title}-${r.topic}`} className="p-3">
+                <Card key={r.id} className="p-3">
                   <div className="text-sm font-medium">{r.title}</div>
-                  {r.rationale && (
-                    <div className="mt-1 text-xs text-muted-foreground line-clamp-2">{r.rationale}</div>
+                  {r.reason && (
+                    <div className="mt-1 text-xs text-muted-foreground line-clamp-2">{r.reason}</div>
                   )}
-                  {r.route_to && (
+                  {r.cta?.to && (
                     <Button asChild size="sm" variant="ghost" className="mt-2 px-0 text-primary">
-                      <Link to={r.route_to}>Open →</Link>
+                      <Link to={r.cta.to}>{r.cta.label || "Open"} →</Link>
                     </Button>
                   )}
                 </Card>
