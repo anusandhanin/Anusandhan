@@ -444,15 +444,17 @@ async function stageEmbed(supabaseAdmin: any, job: Job): Promise<{ embedded: num
     }
   }
 
+  // Processing pipeline done → document is READY for admin review.
+  // publish is a separate, human decision (see promoteDocumentReviewStatus).
   await supabaseAdmin
     .from("content_documents")
     .update({
       status: "ready",
       processing_stage: null,
       processed_at: new Date().toISOString(),
-      published_at: new Date().toISOString(),
     })
     .eq("id", job.document_id);
+
 
   return { embedded };
 }
