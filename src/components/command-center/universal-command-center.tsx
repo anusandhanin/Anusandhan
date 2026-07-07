@@ -37,6 +37,9 @@ import {
 import { useStudentIntelligence } from "@/lib/student-intelligence";
 import { useDailyMission } from "@/lib/mission";
 import { useMissionSession } from "@/lib/mission-session";
+import { searchLearningAssets, type UnifiedAsset } from "@/lib/learning-assets.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 
 function iconFor(name?: string) {
   if (!name) return Icons.ChevronRight;
