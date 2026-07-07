@@ -1467,6 +1467,81 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_assets: {
+        Row: {
+          asset_type: string
+          bookmark_count: number
+          chapter: string | null
+          created_at: string
+          difficulty: string | null
+          exam: string | null
+          id: string
+          language: string | null
+          linked_asset_ids: string[]
+          metadata: Json
+          quality_score: number
+          route_to: string | null
+          source: string
+          subject: string | null
+          summary: string | null
+          tags: string[]
+          title: string
+          topic: string | null
+          updated_at: string
+          usage_count: number
+          user_id: string
+          version: number
+        }
+        Insert: {
+          asset_type: string
+          bookmark_count?: number
+          chapter?: string | null
+          created_at?: string
+          difficulty?: string | null
+          exam?: string | null
+          id?: string
+          language?: string | null
+          linked_asset_ids?: string[]
+          metadata?: Json
+          quality_score?: number
+          route_to?: string | null
+          source?: string
+          subject?: string | null
+          summary?: string | null
+          tags?: string[]
+          title: string
+          topic?: string | null
+          updated_at?: string
+          usage_count?: number
+          user_id: string
+          version?: number
+        }
+        Update: {
+          asset_type?: string
+          bookmark_count?: number
+          chapter?: string | null
+          created_at?: string
+          difficulty?: string | null
+          exam?: string | null
+          id?: string
+          language?: string | null
+          linked_asset_ids?: string[]
+          metadata?: Json
+          quality_score?: number
+          route_to?: string | null
+          source?: string
+          subject?: string | null
+          summary?: string | null
+          tags?: string[]
+          title?: string
+          topic?: string | null
+          updated_at?: string
+          usage_count?: number
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       learning_events: {
         Row: {
           accuracy: number | null
@@ -3502,7 +3577,19 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      learning_assets_unified: {
+        Row: {
+          asset_type: string | null
+          id: string | null
+          route_to: string | null
+          subject: string | null
+          title: string | null
+          topic: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       award_xp: {

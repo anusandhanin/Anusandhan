@@ -37,11 +37,33 @@ import {
 import { useStudentIntelligence } from "@/lib/student-intelligence";
 import { useDailyMission } from "@/lib/mission";
 import { useMissionSession } from "@/lib/mission-session";
+import { searchLearningAssets, type UnifiedAsset } from "@/lib/learning-assets.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 
 function iconFor(name?: string) {
   if (!name) return Icons.ChevronRight;
   const I = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
   return I ?? Icons.ChevronRight;
+}
+
+function assetIcon(type: string): string {
+  switch (type) {
+    case "note": return "NotebookPen";
+    case "flashcards": return "Layers";
+    case "quiz": return "ListChecks";
+    case "mindmap": return "Network";
+    case "mock": return "Timer";
+    case "pyq": return "FileText";
+    case "raman_session":
+    case "raman_explanation": return "Bot";
+    case "formula_sheet":
+    case "cheat_sheet": return "Sigma";
+    case "summary": return "AlignLeft";
+    case "diagram": return "Image";
+    case "revision_pack": return "RefreshCw";
+    default: return "FileText";
+  }
 }
 
 export function UniversalCommandCenter() {
@@ -179,11 +201,37 @@ export function UniversalCommandCenter() {
     }
   }, [open]);
 
+  // Debounced query for content-intelligence asset search
+  const searchAssets = useServerFn(searchLearningAssets);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 180);
+    return () => clearTimeout(t);
+  }, [query]);
+  const assetsQuery = useQuery({
+    queryKey: ["command-assets", debouncedQuery],
+    enabled: open,
+    queryFn: () => searchAssets({ data: { q: debouncedQuery, limit: 12 } }),
+    staleTime: 30_000,
+  });
+  const assetEntries: CommandEntry[] = useMemo(() => {
+    const items: UnifiedAsset[] = assetsQuery.data?.items ?? [];
+    return items.map((a) => ({
+      id: `asset:${a.asset_type}:${a.id}`,
+      label: a.title || "Untitled",
+      hint: [a.asset_type, a.subject, a.topic].filter(Boolean).join(" · "),
+      group: "learning",
+      icon: assetIcon(a.asset_type),
+      to: a.route_to,
+      keywords: [a.asset_type, a.subject ?? "", a.topic ?? ""],
+    }));
+  }, [assetsQuery.data]);
+
   const byId = useMemo(() => {
     const map = new Map<string, CommandEntry>();
-    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries]) map.set(e.id, e);
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries]) map.set(e.id, e);
     return map;
-  }, [dynamicEntries, contextEntries]);
+  }, [dynamicEntries, contextEntries, assetEntries]);
 
   const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
   const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
@@ -242,6 +290,15 @@ export function UniversalCommandCenter() {
         <CommandGroup heading="Quick actions">
           {ACTION_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
         </CommandGroup>
+
+        {assetEntries.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Your content">
+              {assetEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+          </>
+        )}
 
         {dynamicEntries.length > 0 && (
           <>
