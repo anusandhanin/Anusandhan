@@ -247,7 +247,7 @@ function buildDataPayload(kind: ExtractKind, raw: any): Record<string, unknown> 
 async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: number }> {
   const { data: doc, error } = await supabaseAdmin
     .from("content_documents")
-    .select("id,title,exam,subject,metadata,extracted_text_length,language")
+    .select("id,title,exam,subject,year,document_type,metadata,extracted_text_length,language")
     .eq("id", job.document_id)
     .single();
   if (error || !doc) throw new Error(`document not found: ${error?.message ?? ""}`);
@@ -256,6 +256,12 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
     .from("content_documents")
     .update({ status: "extracting", processing_stage: "extract" })
     .eq("id", doc.id);
+
+  // PYQ papers use a dedicated extractor and schema. Everything else
+  // continues to use the general academic extractor below.
+  if (doc.document_type === "pyq_paper") {
+    return await stagePyqExtract(supabaseAdmin, doc);
+  }
 
   const text: string =
     doc.metadata?.extracted_text_full ?? doc.metadata?.extracted_text_preview ?? "";
@@ -409,6 +415,116 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
   return { inserted: count ?? 0 };
 }
 
+
+// ---------- Stage: extract (PYQ papers) -----------------------------------
+// Runs when document_type === 'pyq_paper'. Uses the PYQ extractor to emit
+// one content_extracted_items row per question with kind='pyq', so the
+// existing review workflow can promote each to public.pyq_questions.
+// Idempotent: deletes prior un-promoted pyq items for the doc before insert.
+async function stagePyqExtract(supabaseAdmin: any, doc: any): Promise<{ inserted: number }> {
+  const { extractPyqPaper } = await import("@/lib/pyq-extract.server");
+  const text: string =
+    doc.metadata?.extracted_text_full ?? doc.metadata?.extracted_text_preview ?? "";
+  const defaultLang = (doc.language as string) || "en";
+
+  const result = await extractPyqPaper({
+    text,
+    paper_title: doc.title,
+    exam_hint: doc.exam ?? null,
+    subject_hint: doc.subject ?? null,
+    year_hint: typeof doc.year === "number" ? doc.year : null,
+    language_hint: defaultLang,
+  });
+
+  // Idempotency: drop previous pending pyq items for this doc (never touch
+  // ones that were already promoted — they're linked to a real pyq_question).
+  await supabaseAdmin
+    .from("content_extracted_items")
+    .delete()
+    .eq("document_id", doc.id)
+    .eq("kind", "pyq")
+    .is("pyq_question_id", null);
+
+  let inserted = 0;
+  if (result.items.length > 0) {
+    const rows = result.items.map((it, i) => ({
+      document_id: doc.id,
+      kind: "pyq" as const,
+      ordinal: it.ordinal ?? i,
+      title: it.question_number ? `Q${it.question_number}` : `Q${i + 1}`,
+      body: it.stem,
+      confidence: it.confidence,
+      difficulty: it.difficulty,
+      language: it.language || defaultLang,
+      tags: it.tags,
+      page_start: it.source_page,
+      page_end: it.source_page,
+      importance_score: it.confidence,
+      data: {
+        // fields consumed by promote_extracted_pyq()
+        stem: it.stem,
+        question_number: it.question_number,
+        question_type: it.question_type,
+        options: it.options,
+        correct_answer: it.correct_answer,
+        alternative_answer: it.alternative_answer,
+        explanation: it.explanation,
+        marks: it.marks,
+        negative_marks: it.negative_marks,
+        difficulty: it.difficulty,
+        subject: it.subject ?? result.paper_meta.subject ?? doc.subject,
+        chapter: it.chapter,
+        topic: it.topic,
+        subtopic: it.subtopic,
+        concept: it.concept,
+        learning_objectives: it.learning_objectives,
+        year: it.year ?? result.paper_meta.year ?? doc.year ?? null,
+        session: it.session ?? result.paper_meta.session,
+        shift: it.shift ?? result.paper_meta.shift,
+        exam_name: it.exam_name ?? result.paper_meta.exam ?? doc.exam,
+        board: it.board ?? result.paper_meta.board,
+        university: it.university ?? result.paper_meta.university,
+        source_page: it.source_page,
+        has_diagram: it.has_diagram,
+        has_table: it.has_table,
+        has_equation: it.has_equation,
+        figure_refs: it.figure_refs,
+        tags: it.tags,
+        source: result.paper_meta.paper_title ?? doc.title,
+      },
+    }));
+    const { data: ins, error: insErr } = await supabaseAdmin
+      .from("content_extracted_items")
+      .insert(rows)
+      .select("id");
+    if (insErr) throw new Error("pyq insert: " + insErr.message);
+    inserted = ins?.length ?? 0;
+  }
+
+  // Stash paper-level metadata for the review UI.
+  const priorMeta = (doc.metadata ?? {}) as Record<string, unknown>;
+  await supabaseAdmin
+    .from("content_documents")
+    .update({
+      metadata: {
+        ...priorMeta,
+        pyq_paper_meta: result.paper_meta,
+        pyq_extract_warnings: result.warnings,
+        pyq_extract_count: inserted,
+      },
+    })
+    .eq("id", doc.id);
+
+  // Continue into the embed stage so extracted stems get vectors.
+  await supabaseAdmin.rpc("enqueue_ingestion_job", {
+    _document_id: doc.id,
+    _stage: "embed",
+    _priority: 100,
+    _payload: {},
+  });
+
+  return { inserted };
+}
 
 // ---------- Stage: embed ---------------------------------------------------
 async function stageEmbed(supabaseAdmin: any, job: Job): Promise<{ embedded: number }> {
