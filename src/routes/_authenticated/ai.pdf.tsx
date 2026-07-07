@@ -175,6 +175,7 @@ function PdfTeacher() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string>("");
+  const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
   const [sending, setSending] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const readerWrapRef = useRef<HTMLDivElement>(null);
