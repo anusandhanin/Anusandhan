@@ -1207,6 +1207,8 @@ export type Database = {
           page_end: number | null
           page_start: number | null
           parent_id: string | null
+          promotion_status: string | null
+          pyq_question_id: string | null
           tags: string[]
           title: string | null
           updated_at: string
@@ -1231,6 +1233,8 @@ export type Database = {
           page_end?: number | null
           page_start?: number | null
           parent_id?: string | null
+          promotion_status?: string | null
+          pyq_question_id?: string | null
           tags?: string[]
           title?: string | null
           updated_at?: string
@@ -1255,6 +1259,8 @@ export type Database = {
           page_end?: number | null
           page_start?: number | null
           parent_id?: string | null
+          promotion_status?: string | null
+          pyq_question_id?: string | null
           tags?: string[]
           title?: string | null
           updated_at?: string
@@ -1272,6 +1278,13 @@ export type Database = {
             columns: ["parent_id"]
             isOneToOne: false
             referencedRelation: "content_extracted_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_extracted_items_pyq_question_id_fkey"
+            columns: ["pyq_question_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_questions"
             referencedColumns: ["id"]
           },
         ]
@@ -4389,6 +4402,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      bulk_promote_extracted_pyqs: {
+        Args: { _item_ids: string[] }
+        Returns: Json
+      }
       check_concept_prerequisites: {
         Args: { _concept_slug: string; _user_id?: string }
         Returns: {
@@ -4575,7 +4592,14 @@ export type Database = {
           text: string
         }[]
       }
-      promote_extracted_pyq: { Args: { _item_id: string }; Returns: string }
+      promote_extracted_pyq: {
+        Args: {
+          _exam_id_override?: string
+          _item_id: string
+          _paper_id_override?: string
+        }
+        Returns: string
+      }
       recompute_user_mastery: { Args: { _user_id?: string }; Returns: number }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
