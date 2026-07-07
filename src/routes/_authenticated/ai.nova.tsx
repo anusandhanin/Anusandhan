@@ -254,6 +254,8 @@ function NovaTutor() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState<string>("");
+  const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
+  const capturedCitesRef = useRef<import("@/lib/ai-client").ChatCitation[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
