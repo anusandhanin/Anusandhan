@@ -142,12 +142,15 @@ export function DiscussStage({
         { role: "user" as const, content },
       ];
       setStreaming("");
+      setStreamingCitations([]);
       const errBox: { current: { code: string; message: string } | null } = { current: null };
       let acc = "";
+      let capturedCites: ChatCitation[] = [];
       await streamChat(
         { surface: "tutor", messages: history },
         {
           onDelta: (t) => { acc += t; setStreaming(acc); },
+          onCitations: (c) => { capturedCites = c; setStreamingCitations(c); },
           onError: (e) => { errBox.current = e; },
         },
       );
@@ -155,6 +158,7 @@ export function DiscussStage({
       const reply = acc || "I couldn't generate a response — try again.";
       const { error: aErr } = await supabase.from("ai_tutor_messages").insert({
         session_id: sessionId, user_id: userId, role: "assistant", content: reply,
+        ...(capturedCites.length > 0 ? { metadata: { citations: capturedCites } as never } : {}),
       });
       if (aErr) throw new Error(aErr.message);
       await supabase.from("ai_tutor_sessions")
@@ -164,11 +168,13 @@ export function DiscussStage({
     onSuccess: () => {
       setDraft("");
       setStreaming(null);
+      setStreamingCitations([]);
       qc.invalidateQueries({ queryKey: ["hub-discuss-messages", sessionId] });
       setTimeout(() => textareaRef.current?.focus(), 20);
     },
     onError: (e: Error) => {
       setStreaming(null);
+      setStreamingCitations([]);
       toast.error(e.message || "Raman couldn't respond.");
     },
   });
