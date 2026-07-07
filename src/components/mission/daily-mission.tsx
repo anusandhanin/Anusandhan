@@ -35,7 +35,7 @@ export function DailyMissionHero() {
   const sess = useMissionSession();
   const name = firstNameFrom(user);
 
-  if (m.loading) return <Skeleton className="h-80 rounded-3xl" />;
+  if (m.loading) return <MissionSkeleton />;
 
   const firstTask = m.tasks[0];
 
@@ -156,16 +156,58 @@ export function DailyMissionHero() {
   );
 }
 
+function MissionSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading today's mission"
+      className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background p-6 space-y-5"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-3 flex-1 min-w-0">
+          <Skeleton className="h-3 w-32 rounded-md" />
+          <Skeleton className="h-7 w-2/3 rounded-md" />
+          <Skeleton className="h-4 w-full max-w-lg rounded-md" />
+        </div>
+        <Skeleton className="h-12 w-20 rounded-xl shrink-0" />
+      </div>
+      <div className="flex gap-1.5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-6 w-16 rounded-full" />
+        ))}
+      </div>
+      <div className="rounded-2xl border bg-card/60 p-4 space-y-3">
+        <Skeleton className="h-4 w-40 rounded-md" />
+        <Skeleton className="h-1.5 w-full rounded-full" />
+        <div className="flex gap-2 pt-1">
+          <Skeleton className="h-10 w-48 rounded-xl" />
+          <Skeleton className="h-10 w-40 rounded-xl" />
+        </div>
+      </div>
+      <div className="space-y-2">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-16 w-full rounded-xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 function MissionCard({ task, step }: { task: MissionTask; step: number }) {
   const Icon = task.icon;
   const isBreak = task.kind === "break";
   return (
-    <li className={
-      "group flex items-start gap-3 rounded-xl border p-3 transition-colors " +
-      (isBreak
-        ? "bg-muted/40 border-dashed"
-        : "bg-background/70 hover:border-primary/60")
-    }>
+    <li
+      style={{ animationDelay: `${Math.min(step - 1, 8) * 45}ms` }}
+      className={
+        "group flex items-start gap-3 rounded-xl border p-3 animate-fade-up motion-reduce:animate-none transition-colors " +
+        (isBreak
+          ? "bg-muted/40 border-dashed"
+          : "bg-background/70 hover:border-primary/60")
+      }>
+
       <div className={
         "shrink-0 h-9 w-9 rounded-xl grid place-items-center " +
         (isBreak ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary")
