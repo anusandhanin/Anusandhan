@@ -158,19 +158,29 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
             }
           } catch { /* best-effort; never block chat on graph lookup */ }
           // Slice 6 — Academic Knowledge Base retrieval (RAG grounding).
-          // Bounded 2.5s so a slow embed/RPC never blocks the first token.
+          // Slice 5 — PYQ Intelligence retrieval (parallel; shared 2.5s budget).
+          // Both are best-effort and never block the first token.
           let kbCitations: KbCitation[] = [];
+          let pyqInsight: PyqInsight | null = null;
           try {
             const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
             if (lastUser.trim().length > 5) {
-              const kb = await Promise.race([
-                buildKbContext(supabase, lastUser, { subject: body.subject ?? null }),
-                new Promise<{ systemBlock: string; citations: KbCitation[] }>((resolve) =>
-                  setTimeout(() => resolve({ systemBlock: "", citations: [] }), 2500),
-                ),
+              const timeout = <T,>(fallback: T) =>
+                new Promise<T>((resolve) => setTimeout(() => resolve(fallback), 2500));
+              const [kb, pyq] = await Promise.all([
+                Promise.race([
+                  buildKbContext(supabase, lastUser, { subject: body.subject ?? null }),
+                  timeout({ systemBlock: "", citations: [] as KbCitation[] }),
+                ]),
+                Promise.race([
+                  buildPyqInsight(supabase, userId, lastUser, { subject: body.subject ?? null }),
+                  timeout({ systemBlock: "", insight: null as PyqInsight | null }),
+                ]),
               ]);
               if (kb.systemBlock) systemWithMap = `${systemWithMap}\n\n${kb.systemBlock}`;
               kbCitations = kb.citations;
+              if (pyq.systemBlock) systemWithMap = `${systemWithMap}\n\n${pyq.systemBlock}`;
+              pyqInsight = pyq.insight;
             }
           } catch { /* best-effort */ }
 
