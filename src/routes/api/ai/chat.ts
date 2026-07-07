@@ -240,7 +240,7 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       quality_score,
                       self_review: review,
                       signals: {
-                        ...(signals as Record<string, unknown>),
+                        ...(signals as unknown as Record<string, unknown>),
                         pyq: pyqInsight ? {
                           hit: pyqInsight.found ? 1 : 0,
                           asked_count: pyqInsight.asked_count,
