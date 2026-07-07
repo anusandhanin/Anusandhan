@@ -20,6 +20,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { getPerformanceSnapshot, getWeakTopics, getStrongTopics, type PerformanceSnapshot, type TopicRow } from "@/lib/performance.functions";
 import { useExamProfile } from "@/lib/exam-context";
 import { useLearningTimeline } from "@/lib/learning-continuity";
+import { NextActionsPanel } from "@/components/recommendations/next-actions";
 
 export const Route = createFileRoute("/_authenticated/performance")({
   head: () => ({ meta: [
@@ -79,7 +80,7 @@ function PerformancePage() {
           <StrongPanel rows={strong.data ?? []} loading={strong.isLoading} />
         </div>
 
-        <SmartRecommendations weak={weak.data ?? []} snapshot={snap.data} />
+        <NextActionsPanel />
 
         <div className="grid gap-6 md:grid-cols-2">
           <SubjectPerformance snapshot={snap.data} loading={snap.isLoading} />
