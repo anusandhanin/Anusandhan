@@ -620,6 +620,9 @@ function AITutor() {
           acc += t;
           onProgress?.(acc);
         },
+        onCitations: (cites) => {
+          onCitations?.(cites);
+        },
         onError: (e) => {
           errBox.current = e;
         },
