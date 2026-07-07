@@ -20,11 +20,13 @@ export type QuizMode =
   | "chapter_focus"
   | "topic_focus";
 
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
+
 export type PickedPyq = {
   id: string;
   stem: string;
-  options: unknown;
-  correct_answer: unknown;
+  options: JsonValue;
+  correct_answer: JsonValue;
   explanation: string | null;
   year: number | null;
   marks: number | null;
