@@ -96,7 +96,7 @@ export function DiscussStage({
       if (!sessionId) return [];
       const { data, error } = await supabase
         .from("ai_tutor_messages")
-        .select("id, role, content, created_at")
+        .select("id, role, content, created_at, metadata")
         .eq("session_id", sessionId)
         .order("created_at", { ascending: true });
       if (error) throw error;
@@ -105,6 +105,7 @@ export function DiscussStage({
         role: m.role as "user" | "assistant",
         content: m.content,
         created_at: m.created_at,
+        metadata: (m as { metadata?: Msg["metadata"] }).metadata ?? null,
       }));
     },
     enabled: !!sessionId,
