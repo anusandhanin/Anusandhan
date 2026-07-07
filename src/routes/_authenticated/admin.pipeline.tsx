@@ -75,6 +75,14 @@ const STATUS_TONE: Record<string, string> = {
   leased: "bg-primary/10 text-primary",
   succeeded: "bg-success/10 text-success",
 };
+const REVIEW_TONE: Record<string, string> = {
+  pending_review: "bg-warning/10 text-warning",
+  approved: "bg-primary/10 text-primary",
+  published: "bg-success/10 text-success",
+  rejected: "bg-destructive/10 text-destructive",
+  archived: "bg-muted text-muted-foreground",
+};
+
 
 function PipelinePage() {
   const qc = useQueryClient();
