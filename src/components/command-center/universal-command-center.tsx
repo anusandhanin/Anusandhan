@@ -142,8 +142,8 @@ export function UniversalCommandCenter() {
   // ---- Dynamic student entries ----
   const dynamicEntries: CommandEntry[] = useMemo(() => {
     const list: CommandEntry[] = [];
-    const weak = si.data?.weak?.slice(0, 5) ?? [];
-    const strong = si.data?.strong?.slice(0, 3) ?? [];
+    const weak = si.data?.mastery?.weak?.slice(0, 5) ?? [];
+    const strong = si.data?.mastery?.strong?.slice(0, 3) ?? [];
     for (const w of weak) {
       list.push({
         id: `weak:${w.concept_id}`,
