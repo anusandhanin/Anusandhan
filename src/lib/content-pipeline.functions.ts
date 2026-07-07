@@ -37,7 +37,7 @@ export const listContentDocuments = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("content_documents")
       .select(
-        "id,title,exam,subject,chapter,language,year,document_type,status,processing_stage,quality_scores,page_count,ocr_used,last_error,size_bytes,mime_type,created_at,updated_at,source_id",
+        "id,title,exam,subject,chapter,language,year,document_type,status,processing_stage,review_status,reviewed_by,reviewed_at,review_notes,quality_scores,page_count,ocr_used,last_error,size_bytes,mime_type,created_at,updated_at,published_at,source_id",
       )
       .order("created_at", { ascending: false })
       .limit(200);
@@ -65,29 +65,42 @@ export const getPipelineStats = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const supabase = context.supabase;
-    const [docs, jobsQueued, jobsRunning, jobsFailed, items] = await Promise.all([
-      supabase.from("content_documents").select("id", { count: "exact", head: true }),
-      supabase
-        .from("content_ingestion_jobs")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["queued", "leased"]),
-      supabase
-        .from("content_ingestion_jobs")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "running"),
-      supabase
-        .from("content_ingestion_jobs")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "failed"),
-      supabase.from("content_extracted_items").select("id", { count: "exact", head: true }),
-    ]);
+    const [docs, jobsQueued, jobsRunning, jobsFailed, items, pendingReview, published] =
+      await Promise.all([
+        supabase.from("content_documents").select("id", { count: "exact", head: true }),
+        supabase
+          .from("content_ingestion_jobs")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["queued", "leased"]),
+        supabase
+          .from("content_ingestion_jobs")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "running"),
+        supabase
+          .from("content_ingestion_jobs")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "failed"),
+        supabase.from("content_extracted_items").select("id", { count: "exact", head: true }),
+        supabase
+          .from("content_documents")
+          .select("id", { count: "exact", head: true })
+          .eq("review_status", "pending_review")
+          .eq("status", "ready"),
+        supabase
+          .from("content_documents")
+          .select("id", { count: "exact", head: true })
+          .eq("review_status", "published"),
+      ]);
     return {
       documents: docs.count ?? 0,
       jobs_pending: (jobsQueued.count ?? 0) + (jobsRunning.count ?? 0),
       jobs_failed: jobsFailed.count ?? 0,
       extracted_items: items.count ?? 0,
+      pending_review: pendingReview.count ?? 0,
+      published: published.count ?? 0,
     };
   });
+
 
 // ---------- Writes ---------------------------------------------------------
 
@@ -197,3 +210,123 @@ export const deleteContentDocument = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+// ---------- Review workflow ------------------------------------------------
+// Legal transitions:
+//   pending_review → approved | rejected
+//   approved       → published | rejected | archived
+//   published      → archived  | rejected
+//   rejected       → pending_review (reopen)
+//   archived       → pending_review (reopen)
+
+type ReviewAction = "approve" | "publish" | "reject" | "archive" | "reopen";
+const REVIEW_ACTIONS: ReadonlyArray<ReviewAction> = [
+  "approve",
+  "publish",
+  "reject",
+  "archive",
+  "reopen",
+];
+
+const REVIEW_TRANSITIONS: Record<ReviewAction, { from: string[]; to: string }> = {
+  approve: { from: ["pending_review"], to: "approved" },
+  publish: { from: ["approved", "pending_review"], to: "published" },
+  reject: { from: ["pending_review", "approved", "published"], to: "rejected" },
+  archive: { from: ["approved", "published"], to: "archived" },
+  reopen: { from: ["rejected", "archived"], to: "pending_review" },
+};
+
+export const setDocumentReviewStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const d = (input ?? {}) as { document_id?: string; action?: string; notes?: string };
+    if (!d.document_id) throw new Error("document_id required");
+    if (!d.action || !REVIEW_ACTIONS.includes(d.action as ReviewAction))
+      throw new Error(`action must be one of ${REVIEW_ACTIONS.join(",")}`);
+    return {
+      document_id: d.document_id,
+      action: d.action as ReviewAction,
+      notes: typeof d.notes === "string" ? d.notes.slice(0, 2_000) : null,
+    };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+
+    const { data: doc, error: dErr } = await context.supabase
+      .from("content_documents")
+      .select("id,review_status,status")
+      .eq("id", data.document_id)
+      .single();
+    if (dErr || !doc) throw new Error(dErr?.message ?? "document not found");
+
+    const rule = REVIEW_TRANSITIONS[data.action];
+    if (!rule.from.includes(doc.review_status)) {
+      throw new Error(
+        `Cannot ${data.action} from ${doc.review_status}. Allowed from: ${rule.from.join(", ")}.`,
+      );
+    }
+    // Publishing requires the pipeline to have finished processing.
+    if (data.action === "publish" && doc.status !== "ready") {
+      throw new Error(`Document is not ready to publish (status=${doc.status}).`);
+    }
+
+    const now = new Date().toISOString();
+    const patch: {
+      review_status: string;
+      reviewed_by: string;
+      reviewed_at: string;
+      review_notes: string | null;
+      published_at?: string | null;
+      archived_at?: string | null;
+    } = {
+      review_status: rule.to,
+      reviewed_by: context.userId,
+      reviewed_at: now,
+      review_notes: data.notes,
+    };
+    if (data.action === "publish") patch.published_at = now;
+    if (data.action === "archive") patch.archived_at = now;
+    if (data.action === "reopen") {
+      patch.published_at = null;
+      patch.archived_at = null;
+    }
+
+
+    const { error: uErr } = await context.supabase
+      .from("content_documents")
+      .update(patch)
+      .eq("id", data.document_id);
+    if (uErr) throw new Error(uErr.message);
+
+    const { error: evErr } = await context.supabase.from("content_review_events").insert({
+      document_id: data.document_id,
+      actor_id: context.userId,
+      action: data.action,
+      from_status: doc.review_status,
+      to_status: rule.to,
+      notes: data.notes,
+    });
+    if (evErr) throw new Error(evErr.message);
+
+    return { ok: true, from: doc.review_status, to: rule.to };
+  });
+
+export const listReviewEvents = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const d = (input ?? {}) as { document_id?: string };
+    if (!d.document_id) throw new Error("document_id required");
+    return { document_id: d.document_id };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: events, error } = await context.supabase
+      .from("content_review_events")
+      .select("id,action,from_status,to_status,notes,actor_id,created_at")
+      .eq("document_id", data.document_id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error(error.message);
+    return events ?? [];
+  });
+

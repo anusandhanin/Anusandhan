@@ -1079,6 +1079,10 @@ export type Database = {
           processing_stage: string | null
           published_at: string | null
           quality_scores: Json
+          review_notes: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           size_bytes: number | null
           source_id: string | null
           status: string
@@ -1112,6 +1116,10 @@ export type Database = {
           processing_stage?: string | null
           published_at?: string | null
           quality_scores?: Json
+          review_notes?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           size_bytes?: number | null
           source_id?: string | null
           status?: string
@@ -1145,6 +1153,10 @@ export type Database = {
           processing_stage?: string | null
           published_at?: string | null
           quality_scores?: Json
+          review_notes?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           size_bytes?: number | null
           source_id?: string | null
           status?: string
@@ -1325,6 +1337,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "content_ingestion_jobs_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "content_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_review_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          document_id: string
+          from_status: string | null
+          id: string
+          notes: string | null
+          to_status: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          document_id: string
+          from_status?: string | null
+          id?: string
+          notes?: string | null
+          to_status: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          document_id?: string
+          from_status?: string | null
+          id?: string
+          notes?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_review_events_document_id_fkey"
             columns: ["document_id"]
             isOneToOne: false
             referencedRelation: "content_documents"

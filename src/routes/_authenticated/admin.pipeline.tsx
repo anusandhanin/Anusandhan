@@ -17,6 +17,12 @@ import {
   Cpu,
   AlertTriangle,
   CheckCircle2,
+  ShieldCheck,
+  Send,
+  XCircle,
+  Archive,
+  RotateCcw,
+  ClipboardCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
@@ -33,7 +39,9 @@ import {
   listContentSources,
   listIngestionJobs,
   retryIngestionJob,
+  setDocumentReviewStatus,
 } from "@/lib/content-pipeline.functions";
+
 
 export const Route = createFileRoute("/_authenticated/admin/pipeline")({
   head: () => ({
@@ -67,6 +75,14 @@ const STATUS_TONE: Record<string, string> = {
   leased: "bg-primary/10 text-primary",
   succeeded: "bg-success/10 text-success",
 };
+const REVIEW_TONE: Record<string, string> = {
+  pending_review: "bg-warning/10 text-warning",
+  approved: "bg-primary/10 text-primary",
+  published: "bg-success/10 text-success",
+  rejected: "bg-destructive/10 text-destructive",
+  archived: "bg-muted text-muted-foreground",
+};
+
 
 function PipelinePage() {
   const qc = useQueryClient();
@@ -77,6 +93,8 @@ function PipelinePage() {
   const createDoc = useServerFn(createContentDocument);
   const retryJob = useServerFn(retryIngestionJob);
   const deleteDoc = useServerFn(deleteContentDocument);
+  const reviewDoc = useServerFn(setDocumentReviewStatus);
+
 
   const stats = useQuery({
     queryKey: ["pipeline-stats"],
@@ -123,6 +141,17 @@ function PipelinePage() {
     onError: (e: any) => toast.error(e?.message ?? "Delete failed"),
   });
 
+  const review = useMutation({
+    mutationFn: (v: { document_id: string; action: "approve" | "publish" | "reject" | "archive" | "reopen"; notes?: string | null }) =>
+      reviewDoc({ data: v }),
+    onSuccess: (res: any) => {
+      toast.success(`Moved ${res.from} → ${res.to}`);
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Review action failed"),
+  });
+
+
   return (
     <AppShell>
       <header className="mb-6">
@@ -167,7 +196,10 @@ function PipelinePage() {
         loading={docs.isLoading}
         onDelete={(id) => del.mutate(id)}
         deleting={del.isPending}
+        onReview={(v) => review.mutate(v)}
+        reviewing={review.isPending}
       />
+
 
       <JobsTable
         jobs={jobs.data ?? []}
@@ -182,13 +214,16 @@ function PipelinePage() {
 function StatsRow({ stats, loading }: { stats: any; loading: boolean }) {
   const cells = [
     { label: "Documents", value: stats?.documents ?? 0, icon: FileText },
+    { label: "Pending review", value: stats?.pending_review ?? 0, icon: ClipboardCheck },
+    { label: "Published", value: stats?.published ?? 0, icon: ShieldCheck },
     { label: "Jobs pending", value: stats?.jobs_pending ?? 0, icon: Cpu },
     { label: "Jobs failed", value: stats?.jobs_failed ?? 0, icon: AlertTriangle },
     { label: "Extracted items", value: stats?.extracted_items ?? 0, icon: ListChecks },
   ];
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
       {cells.map((c) => (
+
         <Card key={c.label} className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-xs">
             <c.icon className="size-3.5" /> {c.label}
@@ -320,11 +355,19 @@ function DocumentsTable({
   loading,
   onDelete,
   deleting,
+  onReview,
+  reviewing,
 }: {
   docs: any[];
   loading: boolean;
   onDelete: (id: string) => void;
   deleting: boolean;
+  onReview: (v: {
+    document_id: string;
+    action: "approve" | "publish" | "reject" | "archive" | "reopen";
+    notes?: string | null;
+  }) => void;
+  reviewing: boolean;
 }) {
   return (
     <Card className="p-5 mb-6">
@@ -343,15 +386,15 @@ function DocumentsTable({
               <tr>
                 <th className="py-2 pr-4">Title</th>
                 <th className="py-2 pr-4">Exam / Subject</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2 pr-4">Stage</th>
+                <th className="py-2 pr-4">Pipeline</th>
+                <th className="py-2 pr-4">Review</th>
                 <th className="py-2 pr-4">Updated</th>
                 <th className="py-2" />
               </tr>
             </thead>
             <tbody>
               {docs.map((d) => (
-                <tr key={d.id} className="border-t">
+                <tr key={d.id} className="border-t align-top">
                   <td className="py-2 pr-4">
                     <div className="font-medium">{d.title}</div>
                     <div className="text-xs text-muted-foreground">
@@ -367,14 +410,23 @@ function DocumentsTable({
                       {d.status === "ready" && <CheckCircle2 className="size-3 mr-1 inline" />}
                       {d.status}
                     </Badge>
-                  </td>
-                  <td className="py-2 pr-4 text-xs text-muted-foreground">
-                    {d.processing_stage ?? "—"}
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {d.processing_stage ?? "—"}
+                    </div>
                     {d.last_error ? (
-                      <div className="text-destructive truncate max-w-[240px]" title={d.last_error}>
+                      <div
+                        className="text-xs text-destructive truncate max-w-[240px]"
+                        title={d.last_error}
+                      >
                         {d.last_error}
                       </div>
                     ) : null}
+                  </td>
+                  <td className="py-2 pr-4">
+                    <Badge className={REVIEW_TONE[d.review_status] ?? ""}>
+                      {d.review_status ?? "pending_review"}
+                    </Badge>
+                    <ReviewActions doc={d} onReview={onReview} disabled={reviewing} />
                   </td>
                   <td className="py-2 pr-4 text-xs text-muted-foreground">
                     {new Date(d.updated_at).toLocaleString()}
@@ -391,6 +443,7 @@ function DocumentsTable({
                   </td>
                 </tr>
               ))}
+
             </tbody>
           </table>
         </div>
@@ -468,5 +521,66 @@ function JobsTable({
         </div>
       )}
     </Card>
+  );
+}
+
+// Legal transitions mirror the server-side rules in setDocumentReviewStatus.
+// Publish also requires status === "ready" (pipeline finished).
+type ReviewAction = "approve" | "publish" | "reject" | "archive" | "reopen";
+const ACTIONS_BY_STATUS: Record<string, ReviewAction[]> = {
+  pending_review: ["approve", "publish", "reject"],
+  approved: ["publish", "reject", "archive"],
+  published: ["archive", "reject"],
+  rejected: ["reopen"],
+  archived: ["reopen"],
+};
+const ACTION_META: Record<ReviewAction, { label: string; icon: any; variant: "default" | "outline" | "ghost" | "destructive" }> = {
+  approve: { label: "Approve", icon: ShieldCheck, variant: "outline" },
+  publish: { label: "Publish", icon: Send, variant: "default" },
+  reject: { label: "Reject", icon: XCircle, variant: "ghost" },
+  archive: { label: "Archive", icon: Archive, variant: "ghost" },
+  reopen: { label: "Reopen", icon: RotateCcw, variant: "outline" },
+};
+
+function ReviewActions({
+  doc,
+  onReview,
+  disabled,
+}: {
+  doc: any;
+  onReview: (v: { document_id: string; action: ReviewAction; notes?: string | null }) => void;
+  disabled: boolean;
+}) {
+  const status = (doc.review_status ?? "pending_review") as string;
+  const actions = ACTIONS_BY_STATUS[status] ?? [];
+  if (actions.length === 0) return null;
+  const notReady = doc.status !== "ready";
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {actions.map((a) => {
+        const meta = ACTION_META[a];
+        const publishBlocked = a === "publish" && notReady;
+        return (
+          <Button
+            key={a}
+            size="sm"
+            variant={meta.variant}
+            disabled={disabled || publishBlocked}
+            title={publishBlocked ? "Pipeline must finish (status=ready) to publish." : meta.label}
+            onClick={() => {
+              if (a === "reject" || a === "archive") {
+                const notes = window.prompt(`Optional note for ${a}:`, "") ?? undefined;
+                onReview({ document_id: doc.id, action: a, notes });
+              } else {
+                onReview({ document_id: doc.id, action: a });
+              }
+            }}
+          >
+            <meta.icon className="size-3.5 mr-1" />
+            {meta.label}
+          </Button>
+        );
+      })}
+    </div>
   );
 }
