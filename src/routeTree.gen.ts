@@ -42,6 +42,7 @@ import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
+import { Route as AuthenticatedCareerRouteImport } from './routes/_authenticated/career'
 import { Route as AuthenticatedBookmarksRouteImport } from './routes/_authenticated/bookmarks'
 import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
@@ -245,6 +246,11 @@ const AuthenticatedCertificatesRoute =
     path: '/certificates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCareerRoute = AuthenticatedCareerRouteImport.update({
+  id: '/career',
+  path: '/career',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBookmarksRoute = AuthenticatedBookmarksRouteImport.update({
   id: '/bookmarks',
   path: '/bookmarks',
@@ -440,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/comparator': typeof AuthenticatedComparatorRoute
@@ -506,6 +513,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/comparator': typeof AuthenticatedComparatorRoute
@@ -574,6 +582,7 @@ export interface FileRoutesById {
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/_authenticated/career': typeof AuthenticatedCareerRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
@@ -642,6 +651,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/badges'
     | '/bookmarks'
+    | '/career'
     | '/certificates'
     | '/challenges'
     | '/comparator'
@@ -708,6 +718,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/badges'
     | '/bookmarks'
+    | '/career'
     | '/certificates'
     | '/challenges'
     | '/comparator'
@@ -775,6 +786,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analytics'
     | '/_authenticated/badges'
     | '/_authenticated/bookmarks'
+    | '/_authenticated/career'
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
     | '/_authenticated/comparator'
@@ -1076,6 +1088,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/career': {
+      id: '/_authenticated/career'
+      path: '/career'
+      fullPath: '/career'
+      preLoaderRoute: typeof AuthenticatedCareerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/bookmarks': {
       id: '/_authenticated/bookmarks'
       path: '/bookmarks'
@@ -1349,6 +1368,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
+  AuthenticatedCareerRoute: typeof AuthenticatedCareerRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
@@ -1398,6 +1418,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
+  AuthenticatedCareerRoute: AuthenticatedCareerRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
