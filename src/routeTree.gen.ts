@@ -26,6 +26,7 @@ import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPyqsRouteImport } from './routes/_authenticated/pyqs'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
+import { Route as AuthenticatedPerformanceRouteImport } from './routes/_authenticated/performance'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedMistakeBookRouteImport } from './routes/_authenticated/mistake-book'
@@ -155,6 +156,12 @@ const AuthenticatedPlannerRoute = AuthenticatedPlannerRouteImport.update({
   path: '/planner',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPerformanceRoute =
+  AuthenticatedPerformanceRouteImport.update({
+    id: '/performance',
+    path: '/performance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -420,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
@@ -481,6 +489,7 @@ export interface FileRoutesByTo {
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
@@ -544,6 +553,7 @@ export interface FileRoutesById {
   '/_authenticated/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/performance': typeof AuthenticatedPerformanceRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/mistake-book'
     | '/notes'
     | '/onboarding'
+    | '/performance'
     | '/planner'
     | '/profile'
     | '/pyqs'
@@ -668,6 +679,7 @@ export interface FileRouteTypes {
     | '/mistake-book'
     | '/notes'
     | '/onboarding'
+    | '/performance'
     | '/planner'
     | '/profile'
     | '/pyqs'
@@ -730,6 +742,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mistake-book'
     | '/_authenticated/notes'
     | '/_authenticated/onboarding'
+    | '/_authenticated/performance'
     | '/_authenticated/planner'
     | '/_authenticated/profile'
     | '/_authenticated/pyqs'
@@ -898,6 +911,13 @@ declare module '@tanstack/react-router' {
       path: '/planner'
       fullPath: '/planner'
       preLoaderRoute: typeof AuthenticatedPlannerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/performance': {
+      id: '/_authenticated/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof AuthenticatedPerformanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/onboarding': {
@@ -1260,6 +1280,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMistakeBookRoute: typeof AuthenticatedMistakeBookRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedPerformanceRoute: typeof AuthenticatedPerformanceRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
@@ -1306,6 +1327,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMistakeBookRoute: AuthenticatedMistakeBookRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedPerformanceRoute: AuthenticatedPerformanceRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
