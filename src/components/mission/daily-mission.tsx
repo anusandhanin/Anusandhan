@@ -18,6 +18,8 @@ import {
   useDailyMission, MISSION_TYPES,
   type MissionType, type MissionTask,
 } from "@/lib/mission";
+import { useMissionSession } from "@/lib/mission-session";
+import { FocusMode } from "@/components/mission/focus-mode";
 
 function firstNameFrom(user: { user_metadata?: { full_name?: string; name?: string }; email?: string } | null): string {
   const meta = user?.user_metadata ?? {};
@@ -110,14 +112,21 @@ export function DailyMissionHero() {
 
           {firstTask ? (
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button asChild size="lg" className="gap-2">
-                <Link to={firstTask.cta.to}>
-                  <Rocket className="h-4 w-4" /> Start mission — {firstTask.cta.label}
-                </Link>
+              <Button
+                size="lg"
+                className="gap-2"
+                onClick={() => sess.start(m.tasks)}
+              >
+                <Rocket className="h-4 w-4" /> Start mission (Focus Mode)
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link to="/ai/nova"><Sparkles className="h-4 w-4 mr-1.5" /> Ask Raman what's next</Link>
               </Button>
+              {sess.isRunning ? (
+                <Button size="lg" variant="secondary" onClick={() => sess.start(m.tasks)}>
+                  Resume mission
+                </Button>
+              ) : null}
             </div>
           ) : null}
         </div>
