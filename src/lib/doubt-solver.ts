@@ -1,4 +1,6 @@
-// Client-side doubt-solver store (localStorage). No backend changes.
+// Client-side doubt-solver store (localStorage).
+
+import type { ChatCitation } from "@/lib/ai-client";
 
 export type DoubtMode =
   | "simple" | "detailed" | "step" | "hint" | "teacher" | "exam";
@@ -18,6 +20,7 @@ export type DoubtMessage = {
   text: string;
   mode?: DoubtMode;
   attachments?: { name: string; type: string }[];
+  metadata?: { citations?: ChatCitation[] } | null;
   createdAt: number;
 };
 
