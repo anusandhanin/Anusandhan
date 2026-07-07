@@ -79,6 +79,7 @@ import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
 const TermsRoute = TermsRouteImport.update({
@@ -457,6 +458,12 @@ const AuthenticatedAdminAiHealthRoute =
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicHooksProcessIngestionJobsRoute =
+  ApiPublicHooksProcessIngestionJobsRouteImport.update({
+    id: '/api/public/hooks/process-ingestion-jobs',
+    path: '/api/public/hooks/process-ingestion-jobs',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedPyqsSessionIdRoute =
   AuthenticatedPyqsSessionIdRouteImport.update({
     id: '/session/$id',
@@ -535,6 +542,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -607,6 +615,7 @@ export interface FileRoutesByTo {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -681,6 +690,7 @@ export interface FileRoutesById {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -755,6 +765,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/study-hub/'
     | '/pyqs/session/$id'
+    | '/api/public/hooks/process-ingestion-jobs'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -827,6 +838,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/study-hub'
     | '/pyqs/session/$id'
+    | '/api/public/hooks/process-ingestion-jobs'
   id:
     | '__root__'
     | '/'
@@ -900,6 +912,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
+    | '/api/public/hooks/process-ingestion-jobs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -916,6 +929,7 @@ export interface RootRouteChildren {
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1410,6 +1424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/process-ingestion-jobs': {
+      id: '/api/public/hooks/process-ingestion-jobs'
+      path: '/api/public/hooks/process-ingestion-jobs'
+      fullPath: '/api/public/hooks/process-ingestion-jobs'
+      preLoaderRoute: typeof ApiPublicHooksProcessIngestionJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/pyqs/session/$id': {
       id: '/_authenticated/pyqs/session/$id'
       path: '/session/$id'
@@ -1600,6 +1621,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiPublicHooksProcessIngestionJobsRoute:
+    ApiPublicHooksProcessIngestionJobsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
