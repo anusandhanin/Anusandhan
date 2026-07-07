@@ -271,7 +271,14 @@ export const setDocumentReviewStatus = createServerFn({ method: "POST" })
     }
 
     const now = new Date().toISOString();
-    const patch: Record<string, unknown> = {
+    const patch: {
+      review_status: string;
+      reviewed_by: string;
+      reviewed_at: string;
+      review_notes: string | null;
+      published_at?: string | null;
+      archived_at?: string | null;
+    } = {
       review_status: rule.to,
       reviewed_by: context.userId,
       reviewed_at: now,
@@ -283,6 +290,7 @@ export const setDocumentReviewStatus = createServerFn({ method: "POST" })
       patch.published_at = null;
       patch.archived_at = null;
     }
+
 
     const { error: uErr } = await context.supabase
       .from("content_documents")
