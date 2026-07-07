@@ -1,29 +1,24 @@
 // ExamContextBridge — mounts once inside the authenticated layout and
-// keeps `ai.functions.ts` aware of the learner's full Exam Profile
-// plus the current adaptive recommendations. Every AI generator call
-// then automatically inherits that rich, live context.
+// keeps every AI feature aware of the learner's full Student Intelligence
+// Layer (exam profile + performance + mastery + revision queue + top
+// recommendations). One place, one contract — every AI generator call
+// automatically inherits this rich, live mentor memory.
 
 import { useEffect, useMemo } from "react";
 import { useExamProfile, buildRichExamPromptContext } from "@/lib/exam-context";
 import { setAmbientExamContext } from "@/lib/ai.functions";
-import { useRecommendations } from "@/components/recommendations/next-actions";
+import { useStudentIntelligence, buildStudentIntelligencePromptBlock } from "@/lib/student-intelligence";
 
 export function ExamContextBridge() {
   const { data: profile } = useExamProfile();
-  const { data: recs } = useRecommendations();
+  const { data: si } = useStudentIntelligence();
 
   const block = useMemo(() => {
     const base = buildRichExamPromptContext(profile);
-    if (!base) return null;
-    if (!recs || recs.length === 0) return base;
-    const lines = ["", "# Current Adaptive Recommendations (top 5, ranked by impact)"];
-    for (const r of recs) {
-      lines.push(`- [P${r.priority}] ${r.title} — ${r.reason} (~${r.estimated_minutes}m)`);
-    }
-    lines.push("");
-    lines.push("Guidance: When the learner asks 'what should I do next?', prefer these recommendations verbatim. When helping on a topic, weight your examples and drills toward the weak topics listed above.");
-    return `${base}\n${lines.join("\n")}`;
-  }, [profile, recs]);
+    const sil = buildStudentIntelligencePromptBlock(si);
+    if (!base && !sil) return null;
+    return [base, sil].filter(Boolean).join("\n\n");
+  }, [profile, si]);
 
   useEffect(() => {
     setAmbientExamContext(block);
