@@ -82,7 +82,7 @@ export const registerLearningAsset = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: row, error } = await supabase
       .from("learning_assets")
-      .insert({ ...data, user_id: userId })
+      .insert({ ...data, metadata: (data.metadata ?? {}) as never, user_id: userId })
       .select("id")
       .maybeSingle();
     if (error) throw new Error(error.message);
