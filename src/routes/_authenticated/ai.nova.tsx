@@ -1389,21 +1389,28 @@ function NovaTutor() {
                     ? [...messages.slice(0, i)].reverse().find((x) => x.role === "user")?.content
                     : undefined;
                   return (
-                    <MessageRow
-                      key={m.id}
-                      m={m}
-                      copied={copiedId === m.id}
-                      onCopy={() => copyMsg(m)}
-                      onRegenerate={() => regenerate.mutate(m)}
-                      onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
-                      showContinue={isLast && m.role === "assistant" && !send.isPending && (m.content?.length ?? 0) > 200}
-                      prevUserText={prevUser}
-                    />
+                    <div key={m.id}>
+                      <MessageRow
+                        m={m}
+                        copied={copiedId === m.id}
+                        onCopy={() => copyMsg(m)}
+                        onRegenerate={() => regenerate.mutate(m)}
+                        onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
+                        showContinue={isLast && m.role === "assistant" && !send.isPending && (m.content?.length ?? 0) > 200}
+                        prevUserText={prevUser}
+                      />
+                      {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
+                        <CitationsPanel citations={m.metadata!.citations!} />
+                      ) : null}
+                    </div>
                   );
                 })}
                 {send.isPending &&
                   (streamingText ? (
-                    <StreamingMessage text={streamingText} />
+                    <>
+                      <StreamingMessage text={streamingText} />
+                      {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+                    </>
                   ) : (
                     <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />
                   ))}
