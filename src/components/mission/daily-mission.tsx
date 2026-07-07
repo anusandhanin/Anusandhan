@@ -199,12 +199,15 @@ function MissionCard({ task, step }: { task: MissionTask; step: number }) {
   const Icon = task.icon;
   const isBreak = task.kind === "break";
   return (
-    <li className={
-      "group flex items-start gap-3 rounded-xl border p-3 transition-colors " +
-      (isBreak
-        ? "bg-muted/40 border-dashed"
-        : "bg-background/70 hover:border-primary/60")
-    }>
+    <li
+      style={{ animationDelay: `${Math.min(step - 1, 8) * 45}ms` }}
+      className={
+        "group flex items-start gap-3 rounded-xl border p-3 animate-fade-up motion-reduce:animate-none transition-colors " +
+        (isBreak
+          ? "bg-muted/40 border-dashed"
+          : "bg-background/70 hover:border-primary/60")
+      }>
+
       <div className={
         "shrink-0 h-9 w-9 rounded-xl grid place-items-center " +
         (isBreak ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary")
