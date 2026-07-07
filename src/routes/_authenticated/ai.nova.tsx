@@ -490,6 +490,8 @@ function NovaTutor() {
       setStreamingText("");
       setStreamingCitations([]);
       capturedCitesRef.current = [];
+      setStreamingPyq(null);
+      capturedPyqRef.current = null;
       setRetryAttempt(0);
       const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
       setIsReading(hasAttachments);
