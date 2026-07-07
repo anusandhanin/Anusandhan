@@ -186,6 +186,9 @@ export async function streamChat(
         const evt = parseStreamEvent(payload);
         if (!evt) continue;
         if (evt.delta) handlers.onDelta(evt.delta);
+        else if (evt.citations && Array.isArray(evt.citations)) {
+          handlers.onCitations?.(evt.citations);
+        }
         else if (evt.error) {
           const streamError: StreamError = evt.error;
           finalError = streamError;
