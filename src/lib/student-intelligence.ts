@@ -40,6 +40,7 @@ const INVALIDATE_ON_EVENT = [
   ["nova-context"],
   ["daily-briefing"],
   ["revision-plan"],
+  ["daily-mission"],
 ];
 
 export function useStudentIntelligence() {
