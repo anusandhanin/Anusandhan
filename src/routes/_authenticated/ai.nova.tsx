@@ -402,9 +402,17 @@ function NovaTutor() {
     },
   });
 
+  // Only auto-scroll when the user is already near the bottom, so we never
+  // steal scroll from someone reading an earlier reply mid-stream.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    const el = scrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 160) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, streamingText]);
+
 
   useEffect(() => {
     const ta = textareaRef.current;
