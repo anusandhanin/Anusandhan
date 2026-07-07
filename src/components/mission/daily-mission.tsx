@@ -32,6 +32,7 @@ export function DailyMissionHero() {
   const [missionType, setMissionType] = useState<MissionType>("standard");
   const { user } = useAuth();
   const m = useDailyMission(missionType);
+  const sess = useMissionSession();
   const name = firstNameFrom(user);
 
   if (m.loading) return <Skeleton className="h-80 rounded-3xl" />;
