@@ -49,10 +49,15 @@ function toVectorLiteral(v: number[]): string {
 // on the document row, and enqueues the extract stage. Binary formats (PDF,
 // DOCX, images) are marked as needing an external parser rather than
 // silently succeeding on garbage.
-async function stageParse(supabaseAdmin: any, job: Job): Promise<{ text: string }> {
+async function stageParse(
+  supabaseAdmin: any,
+  job: Job,
+): Promise<{ text_length: number; format: string; page_count: number | null; needs_ocr: boolean; warnings: string[] }> {
+  const { parseDocument, detectFormat } = await import("@/lib/content-parsers.server");
+
   const { data: doc, error } = await supabaseAdmin
     .from("content_documents")
-    .select("id,storage_path,mime_type")
+    .select("id,title,storage_path,mime_type,metadata")
     .eq("id", job.document_id)
     .single();
   if (error || !doc) throw new Error(`document not found: ${error?.message ?? ""}`);
@@ -67,38 +72,52 @@ async function stageParse(supabaseAdmin: any, job: Job): Promise<{ text: string 
     .download(doc.storage_path);
   if (dlErr || !file) throw new Error(`download failed: ${dlErr?.message ?? "no file"}`);
 
-  const mime = (doc.mime_type ?? "").toLowerCase();
-  let text = "";
-  if (
-    mime.startsWith("text/") ||
-    mime === "application/json" ||
-    mime === "application/xml" ||
-    mime === "text/html"
-  ) {
-    text = await file.text();
-  } else {
-    // Placeholder: binary parsers (PDF/DOCX/OCR) plug in here in a later pass.
-    text = `[Binary source of type ${mime || "unknown"} — awaiting binary parser.]`;
-  }
+  const bytes = new Uint8Array(await (file as Blob).arrayBuffer());
+  const format = detectFormat(doc.mime_type ?? "", doc.storage_path ?? doc.title ?? "");
+  const parsed = await parseDocument(bytes, doc.mime_type ?? "", doc.storage_path ?? doc.title ?? "");
 
-  const trimmed = text.slice(0, 500_000); // guardrail
+  const completeness = parsed.needs_ocr
+    ? 0.2
+    : parsed.text.length > 2_000
+      ? 0.85
+      : parsed.text.length > 200
+        ? 0.6
+        : 0.3;
+
+  const priorMeta = (doc.metadata ?? {}) as Record<string, unknown>;
   await supabaseAdmin
     .from("content_documents")
     .update({
-      extracted_text_length: trimmed.length,
-      metadata: { extracted_text_preview: trimmed.slice(0, 4_000) },
-      quality_scores: { completeness: trimmed.length > 0 ? 0.6 : 0.1 },
+      extracted_text_length: parsed.text.length,
+      page_count: parsed.page_count ?? null,
+      metadata: {
+        ...priorMeta,
+        format: parsed.format,
+        detected_format: format,
+        extracted_text_preview: parsed.text.slice(0, 4_000),
+        extracted_text_full: parsed.text,
+        parse_warnings: parsed.warnings,
+      },
+      quality_scores: { completeness, needs_ocr: parsed.needs_ocr },
     })
     .eq("id", doc.id);
 
-  // Chain: extract
+  // Chain: extract. When OCR is needed, an image/scanned-PDF branch handles
+  // it in a later slice — for now we still enqueue extract so structured
+  // extraction runs against whatever text we did recover.
   await supabaseAdmin.rpc("enqueue_ingestion_job", {
     _document_id: doc.id,
     _stage: "extract",
     _priority: 100,
     _payload: {},
   });
-  return { text: trimmed };
+  return {
+    text_length: parsed.text.length,
+    format: parsed.format,
+    page_count: parsed.page_count,
+    needs_ocr: parsed.needs_ocr,
+    warnings: parsed.warnings,
+  };
 }
 
 // ---------- Stage: extract -------------------------------------------------
