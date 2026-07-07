@@ -214,13 +214,16 @@ function PipelinePage() {
 function StatsRow({ stats, loading }: { stats: any; loading: boolean }) {
   const cells = [
     { label: "Documents", value: stats?.documents ?? 0, icon: FileText },
+    { label: "Pending review", value: stats?.pending_review ?? 0, icon: ClipboardCheck },
+    { label: "Published", value: stats?.published ?? 0, icon: ShieldCheck },
     { label: "Jobs pending", value: stats?.jobs_pending ?? 0, icon: Cpu },
     { label: "Jobs failed", value: stats?.jobs_failed ?? 0, icon: AlertTriangle },
     { label: "Extracted items", value: stats?.extracted_items ?? 0, icon: ListChecks },
   ];
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+    <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
       {cells.map((c) => (
+
         <Card key={c.label} className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground text-xs">
             <c.icon className="size-3.5" /> {c.label}
