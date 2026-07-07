@@ -397,6 +397,10 @@ function StudyPlannerStudio() {
         <StatTile icon={GraduationCap} label="Next exam" value={nextExam ? daysUntil(nextExam) + "d" : "—"} tone="success" />
       </section>
 
+      <section className="mb-6">
+        <PyqPlanPanel />
+      </section>
+
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
         {/* Today */}
         <section className="lg:col-span-2 bg-card border border-border rounded-3xl p-5">
