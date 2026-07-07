@@ -71,6 +71,7 @@ import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authe
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
@@ -405,6 +406,12 @@ const AuthenticatedAdminStudioRoute =
     path: '/studio',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/content',
+    path: '/content',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminAiHealthRoute =
   AuthenticatedAdminAiHealthRouteImport.update({
     id: '/ai-health',
@@ -457,6 +464,7 @@ export interface FileRoutesByFullPath {
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -522,6 +530,7 @@ export interface FileRoutesByTo {
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
+  '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -589,6 +598,7 @@ export interface FileRoutesById {
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
+  '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -656,6 +666,7 @@ export interface FileRouteTypes {
     | '/weekly-report'
     | '/categories/$slug'
     | '/admin/ai-health'
+    | '/admin/content'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -721,6 +732,7 @@ export interface FileRouteTypes {
     | '/weekly-report'
     | '/categories/$slug'
     | '/admin/ai-health'
+    | '/admin/content'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -787,6 +799,7 @@ export interface FileRouteTypes {
     | '/_authenticated/weekly-report'
     | '/categories/$slug'
     | '/_authenticated/admin/ai-health'
+    | '/_authenticated/admin/content'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
@@ -1266,6 +1279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudioRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/content': {
+      id: '/_authenticated/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/ai-health': {
       id: '/_authenticated/admin/ai-health'
       path: '/ai-health'
@@ -1285,11 +1305,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
+  AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
+  AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
 
