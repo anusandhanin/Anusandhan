@@ -4,11 +4,13 @@ import {
   Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
   DOUBT_MODES, type DoubtMode, type DoubtThread, type DoubtMessage,
-  loadDoubts, saveDoubts, placeholderAnswer,
+  loadDoubts, saveDoubts,
 } from "@/lib/doubt-solver";
+import { streamChat, type ChatCitation, type ChatTurn } from "@/lib/ai-client";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
@@ -24,6 +26,8 @@ function DoubtSolver() {
   const [input, setInput] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
+  const [streamingAnswer, setStreamingAnswer] = useState("");
+  const [streamingCitations, setStreamingCitations] = useState<ChatCitation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -74,9 +78,13 @@ function DoubtSolver() {
       : t));
     const q = text;
     if (override == null) setInput("");
-    setFiles([]); setBusy((previous) => (previous ? previous : true));
+    setFiles([]);
+    setStreamingAnswer("");
+    setStreamingCitations([]);
+    setBusy((previous) => (previous ? previous : true));
 
     let answer = "";
+    let capturedCitations: ChatCitation[] = [];
     try {
       // Upload any files so the AI can read them.
       const { supabase: sb } = await import("@/integrations/supabase/client");
@@ -88,24 +96,48 @@ function DoubtSolver() {
         const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
         if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
       }
-      const { solveDoubt } = await import("@/lib/ai.functions");
-      const res: any = await solveDoubt({ data: {
-        question: q || "(see attached material)",
+      const prior: ChatTurn[] = cur.messages.slice(-10).map((m) => ({
+        role: m.role,
+        content: m.text,
+      }));
+      await streamChat({
+        surface: "doubt",
         mode,
-        attachments: attachments.length ? attachments : undefined,
-      } });
-      answer = String(res?.content ?? "");
+        messages: [
+          ...prior,
+          {
+            role: "user",
+            content: q || "(see attached material)",
+            attachments: attachments.length ? attachments : undefined,
+          },
+        ],
+      }, {
+        onDelta: (delta) => {
+          answer += delta;
+          setStreamingAnswer((prev) => prev + delta);
+        },
+        onCitations: (citations) => {
+          capturedCitations = citations;
+          setStreamingCitations(citations);
+        },
+        onError: (err) => {
+          if (!answer.trim()) answer = `Sorry — ${err.message}`;
+        },
+      });
     } catch (e: any) {
-      answer = e?.message ? `Sorry — ${e.message}` : placeholderAnswer(q || "your uploaded material", mode);
+      answer = e?.message ? `Sorry — ${e.message}` : "Sorry — Raman couldn't solve this doubt right now.";
     }
     const aiMsg: DoubtMessage = {
       id: crypto.randomUUID(), role: "assistant",
-      text: answer || placeholderAnswer(q || "your uploaded material", mode),
-      mode, createdAt: Date.now(),
+      text: answer || "Sorry — Raman couldn't solve this doubt right now.",
+      mode,
+      metadata: capturedCitations.length > 0 ? { citations: capturedCitations } : null,
+      createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
       ? { ...t, messages: [...t.messages, aiMsg], updatedAt: Date.now() }
       : t));
+    setStreamingAnswer("");
     setBusy((previous) => (previous ? false : previous));
     void (async () => {
       await recordLearningEvent({
@@ -191,21 +223,41 @@ function DoubtSolver() {
                   {m.role === "user" ? (
                     <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
                   ) : (
-                    <InteractiveMessage
-                      id={m.id}
-                      text={m.text}
-                      onAction={(p) => void send(p)}
-                    />
+                    <>
+                      <InteractiveMessage
+                        id={m.id}
+                        text={m.text}
+                        onAction={(p) => void send(p)}
+                      />
+                      {(m.metadata?.citations?.length ?? 0) > 0 ? (
+                        <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
+                      ) : null}
+                    </>
                   )}
                 </div>
               </div>
             ))}
             {busy && (
-              <div className="flex justify-start"><div className="bg-muted rounded-2xl px-4 py-3 text-sm flex gap-1">
-                <span className="size-2 bg-brand rounded-full animate-bounce" />
-                <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:120ms]" />
-                <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:240ms]" />
-              </div></div>
+              <div className="flex justify-start">
+                <div className="max-w-[85%] bg-muted rounded-2xl px-4 py-3 text-sm">
+                  {streamingAnswer ? (
+                    <>
+                      <InteractiveMessage
+                        id="doubt-streaming"
+                        text={streamingAnswer}
+                        onAction={(p) => void send(p)}
+                      />
+                      {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
+                    </>
+                  ) : (
+                    <div className="flex gap-1">
+                      <span className="size-2 bg-brand rounded-full animate-bounce" />
+                      <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:120ms]" />
+                      <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:240ms]" />
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
             <div ref={bottomRef} />
           </div>
