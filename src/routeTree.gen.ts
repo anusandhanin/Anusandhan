@@ -64,6 +64,7 @@ import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authent
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
 import { Route as AuthenticatedAiSmartFlashcardsRouteImport } from './routes/_authenticated/ai.smart-flashcards'
+import { Route as AuthenticatedAiRevisionStudioRouteImport } from './routes/_authenticated/ai.revision-studio'
 import { Route as AuthenticatedAiQuizStudioRouteImport } from './routes/_authenticated/ai.quiz-studio'
 import { Route as AuthenticatedAiQuizGeneratorRouteImport } from './routes/_authenticated/ai.quiz-generator'
 import { Route as AuthenticatedAiPdfRouteImport } from './routes/_authenticated/ai.pdf'
@@ -375,6 +376,12 @@ const AuthenticatedAiSmartFlashcardsRoute =
     path: '/ai/smart-flashcards',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAiRevisionStudioRoute =
+  AuthenticatedAiRevisionStudioRouteImport.update({
+    id: '/ai/revision-studio',
+    path: '/ai/revision-studio',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAiQuizStudioRoute =
   AuthenticatedAiQuizStudioRouteImport.update({
     id: '/ai/quiz-studio',
@@ -550,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/ai/pdf': typeof AuthenticatedAiPdfRoute
   '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/ai/quiz-studio': typeof AuthenticatedAiQuizStudioRoute
+  '/ai/revision-studio': typeof AuthenticatedAiRevisionStudioRoute
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
@@ -626,6 +634,7 @@ export interface FileRoutesByTo {
   '/ai/pdf': typeof AuthenticatedAiPdfRoute
   '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/ai/quiz-studio': typeof AuthenticatedAiQuizStudioRoute
+  '/ai/revision-studio': typeof AuthenticatedAiRevisionStudioRoute
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
@@ -704,6 +713,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/pdf': typeof AuthenticatedAiPdfRoute
   '/_authenticated/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/_authenticated/ai/quiz-studio': typeof AuthenticatedAiQuizStudioRoute
+  '/_authenticated/ai/revision-studio': typeof AuthenticatedAiRevisionStudioRoute
   '/_authenticated/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
@@ -782,6 +792,7 @@ export interface FileRouteTypes {
     | '/ai/pdf'
     | '/ai/quiz-generator'
     | '/ai/quiz-studio'
+    | '/ai/revision-studio'
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
@@ -858,6 +869,7 @@ export interface FileRouteTypes {
     | '/ai/pdf'
     | '/ai/quiz-generator'
     | '/ai/quiz-studio'
+    | '/ai/revision-studio'
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
@@ -935,6 +947,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/pdf'
     | '/_authenticated/ai/quiz-generator'
     | '/_authenticated/ai/quiz-studio'
+    | '/_authenticated/ai/revision-studio'
     | '/_authenticated/ai/smart-flashcards'
     | '/_authenticated/ai/study-planner'
     | '/_authenticated/ai/tutor'
@@ -1359,6 +1372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiSmartFlashcardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ai/revision-studio': {
+      id: '/_authenticated/ai/revision-studio'
+      path: '/ai/revision-studio'
+      fullPath: '/ai/revision-studio'
+      preLoaderRoute: typeof AuthenticatedAiRevisionStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ai/quiz-studio': {
       id: '/_authenticated/ai/quiz-studio'
       path: '/ai/quiz-studio'
@@ -1591,6 +1611,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiPdfRoute: typeof AuthenticatedAiPdfRoute
   AuthenticatedAiQuizGeneratorRoute: typeof AuthenticatedAiQuizGeneratorRoute
   AuthenticatedAiQuizStudioRoute: typeof AuthenticatedAiQuizStudioRoute
+  AuthenticatedAiRevisionStudioRoute: typeof AuthenticatedAiRevisionStudioRoute
   AuthenticatedAiSmartFlashcardsRoute: typeof AuthenticatedAiSmartFlashcardsRoute
   AuthenticatedAiStudyPlannerRoute: typeof AuthenticatedAiStudyPlannerRoute
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
@@ -1644,6 +1665,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiPdfRoute: AuthenticatedAiPdfRoute,
   AuthenticatedAiQuizGeneratorRoute: AuthenticatedAiQuizGeneratorRoute,
   AuthenticatedAiQuizStudioRoute: AuthenticatedAiQuizStudioRoute,
+  AuthenticatedAiRevisionStudioRoute: AuthenticatedAiRevisionStudioRoute,
   AuthenticatedAiSmartFlashcardsRoute: AuthenticatedAiSmartFlashcardsRoute,
   AuthenticatedAiStudyPlannerRoute: AuthenticatedAiStudyPlannerRoute,
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
