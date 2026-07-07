@@ -1209,19 +1209,26 @@ function AITutor() {
                   </div>
                 ))}
                 {streamingReply?.content ? (
-                  <MessageRow
-                    key={streamingReply.id}
-                    m={{ id: streamingReply.id, role: "assistant", content: streamingReply.content, created_at: new Date().toISOString() }}
-                    copied={false}
-                    onCopy={() => navigator.clipboard.writeText(streamingReply.content)}
-                    onRegenerate={() => undefined}
-                    onQuickReply={() => undefined}
-                    onSaveToNotebook={() => undefined}
-                    onContextAction={() => undefined}
-                    savingToNotebook={false}
-                    actionDisabled
-                    isStreaming
-                  />
+                  <>
+                    <MessageRow
+                      key={streamingReply.id}
+                      m={{ id: streamingReply.id, role: "assistant", content: streamingReply.content, created_at: new Date().toISOString() }}
+                      copied={false}
+                      onCopy={() => navigator.clipboard.writeText(streamingReply.content)}
+                      onRegenerate={() => undefined}
+                      onQuickReply={() => undefined}
+                      onSaveToNotebook={() => undefined}
+                      onContextAction={() => undefined}
+                      savingToNotebook={false}
+                      actionDisabled
+                      isStreaming
+                    />
+                    {streamingCitations.length > 0 ? (
+                      <div className="max-w-3xl mx-auto px-4">
+                        <CitationsPanel citations={streamingCitations} />
+                      </div>
+                    ) : null}
+                  </>
                 ) : send.isPending || regenerate.isPending ? <TypingIndicator /> : null}
                 {activeSession && stageIndex >= LESSON_STAGES.length - 1 && !streamingReply && !send.isPending && !regenerate.isPending && (
                   <div className="max-w-3xl mx-auto pt-2">
