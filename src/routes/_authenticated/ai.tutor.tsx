@@ -580,6 +580,7 @@ function AITutor() {
     history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
     modeOverride?: ModeId | null,
     onProgress?: (text: string) => void,
+    onCitations?: (citations: import("@/lib/ai-client").ChatCitation[]) => void,
   ): Promise<string | null> => {
     const { streamChat } = await import("@/lib/ai-client");
     let acc = "";
