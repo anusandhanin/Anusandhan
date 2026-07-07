@@ -21,10 +21,22 @@ export type ChatTurn = {
 
 export type ChatSurface = "tutor" | "doubt" | "mentor" | "homework";
 
+export type ChatCitation = {
+  id: string;
+  document_id: string;
+  document_title: string | null;
+  kind: string;
+  title: string | null;
+  page_start: number | null;
+  page_end: number | null;
+  similarity: number;
+};
+
 export type ChatStreamHandlers = {
   onDelta: (text: string) => void;
   onDone?: () => void;
   onError?: (err: { code: string; message: string }) => void;
+  onCitations?: (citations: ChatCitation[]) => void;
 };
 
 type StreamError = {
@@ -37,7 +49,7 @@ type StreamError = {
 };
 
 function parseStreamEvent(payload: string):
-  | { delta?: string; done?: boolean; error?: StreamError }
+  | { delta?: string; done?: boolean; error?: StreamError; citations?: ChatCitation[] }
   | null {
   try {
     return JSON.parse(payload);
@@ -174,6 +186,9 @@ export async function streamChat(
         const evt = parseStreamEvent(payload);
         if (!evt) continue;
         if (evt.delta) handlers.onDelta(evt.delta);
+        else if (evt.citations && Array.isArray(evt.citations)) {
+          handlers.onCitations?.(evt.citations);
+        }
         else if (evt.error) {
           const streamError: StreamError = evt.error;
           finalError = streamError;

@@ -39,6 +39,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
@@ -409,6 +410,7 @@ function AITutor() {
   const [draft, setDraft] = useState("");
   const [pendingFiles, setPendingFiles] = useState<Attachment[]>([]);
   const [streamingReply, setStreamingReply] = useState<{ id: string; content: string } | null>(null);
+  const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [level, setLevel] = useState<LevelId>("auto");
@@ -579,6 +581,7 @@ function AITutor() {
     history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
     modeOverride?: ModeId | null,
     onProgress?: (text: string) => void,
+    onCitations?: (citations: import("@/lib/ai-client").ChatCitation[]) => void,
   ): Promise<string | null> => {
     const { streamChat } = await import("@/lib/ai-client");
     let acc = "";
@@ -617,6 +620,9 @@ function AITutor() {
         onDelta: (t) => {
           acc += t;
           onProgress?.(acc);
+        },
+        onCitations: (cites) => {
+          onCitations?.(cites);
         },
         onError: (e) => {
           errBox.current = e;
@@ -670,7 +676,13 @@ function AITutor() {
       ];
       const streamId = `stream-${crypto.randomUUID()}`;
       setStreamingReply({ id: streamId, content: "" });
-      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
+      setStreamingCitations([]);
+      const reply = await runAIStream(
+        history,
+        modeOverride,
+        (text) => setStreamingReply({ id: streamId, content: text }),
+        (cites) => setStreamingCitations(cites),
+      );
       if (reply) {
         const { error } = await supabase.from("ai_tutor_messages").insert({
           session_id: sid!,
@@ -711,7 +723,13 @@ function AITutor() {
       }));
       const streamId = `regen-${msg.id}`;
       setStreamingReply({ id: streamId, content: "" });
-      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
+      setStreamingCitations([]);
+      const reply = await runAIStream(
+        history,
+        modeOverride,
+        (text) => setStreamingReply({ id: streamId, content: text }),
+        (cites) => setStreamingCitations(cites),
+      );
       if (!reply) return activeId;
       const { error: deleteError } = await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
       if (deleteError) throw deleteError;
@@ -1192,19 +1210,26 @@ function AITutor() {
                   </div>
                 ))}
                 {streamingReply?.content ? (
-                  <MessageRow
-                    key={streamingReply.id}
-                    m={{ id: streamingReply.id, role: "assistant", content: streamingReply.content, created_at: new Date().toISOString() }}
-                    copied={false}
-                    onCopy={() => navigator.clipboard.writeText(streamingReply.content)}
-                    onRegenerate={() => undefined}
-                    onQuickReply={() => undefined}
-                    onSaveToNotebook={() => undefined}
-                    onContextAction={() => undefined}
-                    savingToNotebook={false}
-                    actionDisabled
-                    isStreaming
-                  />
+                  <>
+                    <MessageRow
+                      key={streamingReply.id}
+                      m={{ id: streamingReply.id, role: "assistant", content: streamingReply.content, created_at: new Date().toISOString() }}
+                      copied={false}
+                      onCopy={() => navigator.clipboard.writeText(streamingReply.content)}
+                      onRegenerate={() => undefined}
+                      onQuickReply={() => undefined}
+                      onSaveToNotebook={() => undefined}
+                      onContextAction={() => undefined}
+                      savingToNotebook={false}
+                      actionDisabled
+                      isStreaming
+                    />
+                    {streamingCitations.length > 0 ? (
+                      <div className="max-w-3xl mx-auto px-4">
+                        <CitationsPanel citations={streamingCitations} />
+                      </div>
+                    ) : null}
+                  </>
                 ) : send.isPending || regenerate.isPending ? <TypingIndicator /> : null}
                 {activeSession && stageIndex >= LESSON_STAGES.length - 1 && !streamingReply && !send.isPending && !regenerate.isPending && (
                   <div className="max-w-3xl mx-auto pt-2">
