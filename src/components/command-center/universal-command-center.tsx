@@ -256,9 +256,9 @@ export function UniversalCommandCenter() {
 
   const byId = useMemo(() => {
     const map = new Map<string, CommandEntry>();
-    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries]) map.set(e.id, e);
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries, ...conceptEntries]) map.set(e.id, e);
     return map;
-  }, [dynamicEntries, contextEntries, assetEntries]);
+  }, [dynamicEntries, contextEntries, assetEntries, conceptEntries]);
 
   const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
   const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
