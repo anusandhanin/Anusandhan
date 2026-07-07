@@ -919,8 +919,22 @@ function Creator({
       )}
 
       {step === 3 && (
+        <>
+          <PyqBlueprintPanel
+            exam={exam}
+            totalQuestions={count}
+            durationMinutes={duration}
+            marksPerQuestion={marks}
+            negativeMarking={negative}
+            language={language}
+            difficulty={difficulty}
+            testMode={mode}
+            titleHint={title}
+            onGenerated={onCreated}
+          />
+
         <div className="p-6 rounded-3xl bg-card border border-border space-y-5">
-          <h2 className="font-heading font-semibold">Customize test</h2>
+          <h2 className="font-heading font-semibold">Or customize an AI mock test</h2>
 
           <Field label="Title">
             <input value={title} onChange={(e) => setTitle(e.target.value)}
