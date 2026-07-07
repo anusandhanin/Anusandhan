@@ -70,7 +70,7 @@ function PerformancePage() {
           </div>
         </header>
 
-        <Hero snapshot={snap.data} loading={snap.isLoading} exam={profile?.exam?.name} targetYear={profile?.preferences?.target_year ?? null} />
+        <Hero snapshot={snap.data} loading={snap.isLoading} exam={profile?.exam?.name} targetYear={profile?.prefs?.target_year ?? null} />
 
         <MasteryOverview snapshot={snap.data} loading={snap.isLoading} />
 
