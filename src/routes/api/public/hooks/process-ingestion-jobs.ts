@@ -136,8 +136,9 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
     .update({ status: "extracting", processing_stage: "extract" })
     .eq("id", doc.id);
 
-  const text: string = doc.metadata?.extracted_text_preview ?? "";
-  if (!text || text.startsWith("[Binary source")) {
+  const text: string =
+    doc.metadata?.extracted_text_full ?? doc.metadata?.extracted_text_preview ?? "";
+  if (!text || text.length < 20) {
     // Nothing structured to extract yet; still chain embed on the title so
     // downstream search sees the doc, and mark modest confidence.
     await supabaseAdmin.from("content_extracted_items").insert({
