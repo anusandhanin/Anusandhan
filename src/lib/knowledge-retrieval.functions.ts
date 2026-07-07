@@ -21,7 +21,7 @@ export type KnowledgeMatch = {
   kind: string;
   title: string | null;
   body: string | null;
-  data: unknown;
+  data: Record<string, string | number | boolean | null | undefined | string[]>;
   page_start: number | null;
   page_end: number | null;
   language: string;
