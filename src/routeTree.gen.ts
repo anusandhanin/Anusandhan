@@ -81,6 +81,7 @@ import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
@@ -472,6 +473,12 @@ const AuthenticatedAdminAiHealthRoute =
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicHooksPyqReindexRoute =
+  ApiPublicHooksPyqReindexRouteImport.update({
+    id: '/api/public/hooks/pyq-reindex',
+    path: '/api/public/hooks/pyq-reindex',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksProcessIngestionJobsRoute =
   ApiPublicHooksProcessIngestionJobsRouteImport.update({
     id: '/api/public/hooks/process-ingestion-jobs',
@@ -559,6 +566,7 @@ export interface FileRoutesByFullPath {
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
+  '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -634,6 +642,7 @@ export interface FileRoutesByTo {
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
+  '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -711,6 +720,7 @@ export interface FileRoutesById {
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
+  '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -788,6 +798,7 @@ export interface FileRouteTypes {
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
+    | '/api/public/hooks/pyq-reindex'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -863,6 +874,7 @@ export interface FileRouteTypes {
     | '/study-hub'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
+    | '/api/public/hooks/pyq-reindex'
   id:
     | '__root__'
     | '/'
@@ -939,6 +951,7 @@ export interface FileRouteTypes {
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
+    | '/api/public/hooks/pyq-reindex'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -956,6 +969,7 @@ export interface RootRouteChildren {
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
   ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
+  ApiPublicHooksPyqReindexRoute: typeof ApiPublicHooksPyqReindexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1464,6 +1478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/pyq-reindex': {
+      id: '/api/public/hooks/pyq-reindex'
+      path: '/api/public/hooks/pyq-reindex'
+      fullPath: '/api/public/hooks/pyq-reindex'
+      preLoaderRoute: typeof ApiPublicHooksPyqReindexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/process-ingestion-jobs': {
       id: '/api/public/hooks/process-ingestion-jobs'
       path: '/api/public/hooks/process-ingestion-jobs'
@@ -1667,6 +1688,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiHealthRoute: ApiAiHealthRoute,
   ApiPublicHooksProcessIngestionJobsRoute:
     ApiPublicHooksProcessIngestionJobsRoute,
+  ApiPublicHooksPyqReindexRoute: ApiPublicHooksPyqReindexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
