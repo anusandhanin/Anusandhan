@@ -45,6 +45,7 @@ export const NAV_ENTRIES: CommandEntry[] = [
   { id: "nav.learningMap", label: "Learning Map", group: "student", to: "/learning-map", icon: "Map" },
   { id: "nav.timeline", label: "Study History", group: "student", to: "/timeline", icon: "History", keywords: ["history", "past"] },
   { id: "nav.journey", label: "Learning Journey", group: "student", to: "/journey", icon: "Sparkles", keywords: ["journal", "memory", "reflection", "milestones"] },
+  { id: "nav.adminStudio", label: "Admin Studio", group: "student", to: "/admin/studio", icon: "ShieldCheck", keywords: ["admin", "operations", "platform"] },
   { id: "nav.weekly", label: "Weekly Report", group: "student", to: "/weekly-report", icon: "TrendingUp" },
   { id: "nav.compete", label: "Compete", group: "student", to: "/compete", icon: "Trophy" },
   { id: "nav.achievements", label: "Achievements", group: "student", to: "/achievements", icon: "Award" },
