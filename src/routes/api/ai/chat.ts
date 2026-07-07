@@ -239,7 +239,17 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       concept: body.concept ?? null,
                       quality_score,
                       self_review: review,
-                      signals,
+                      signals: {
+                        ...(signals as Record<string, unknown>),
+                        pyq: pyqInsight ? {
+                          hit: pyqInsight.found ? 1 : 0,
+                          asked_count: pyqInsight.asked_count,
+                          similar_returned: pyqInsight.similar.length,
+                          latency_ms: pyqInsight.analytics.latency_ms,
+                          importance: pyqInsight.importance.score,
+                          low_confidence: pyqInsight.low_confidence,
+                        } : { hit: 0 },
+                      },
                     }).then(({ error }) => { if (error) safeLog("analytics", { error: error.message }); });
                   } catch (e) { safeLog("analytics", { error: String(e) }); }
                   controller.close();
