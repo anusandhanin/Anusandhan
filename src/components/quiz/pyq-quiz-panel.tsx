@@ -52,7 +52,10 @@ export function PyqQuizPanel() {
   const build = useMutation({
     mutationFn: async () => {
       if (!user || !exam?.id) throw new Error("Select an exam first");
-      const args: Parameters<typeof buildPyqQuiz>[0]["data"] = {
+      const args: {
+        exam_id: string; mode: QuizMode; count: number; exclude_recent_days: number;
+        chapter_id?: string; topic_id?: string; seed_question_id?: string;
+      } = {
         exam_id: exam.id,
         mode,
         count,
