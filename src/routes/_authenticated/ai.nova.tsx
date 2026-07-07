@@ -528,6 +528,10 @@ function NovaTutor() {
               capturedCitesRef.current = cites;
               setStreamingCitations(cites);
             },
+            onPyqInsight: (insight) => {
+              capturedPyqRef.current = insight;
+              setStreamingPyq(insight);
+            },
             onError: (e) => {
               errBox.current = e;
             },
