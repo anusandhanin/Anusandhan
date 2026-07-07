@@ -1212,6 +1212,9 @@ function AITutor() {
                       savingToNotebook={saveToNotebook.isPending}
                       actionDisabled={send.isPending || regenerate.isPending}
                     />
+                    {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
+                      <CitationsPanel citations={m.metadata!.citations!} />
+                    ) : null}
                     {pauseAfterIds.has(m.id) && m.id !== lastAssistant?.id && (
                       <PauseCard
                         onContinue={() => submit({ prompt: "Continue teaching from your previous answer. Add the next logical concept naturally." })}
