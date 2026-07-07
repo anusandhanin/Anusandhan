@@ -1018,6 +1018,7 @@ function Creator({
             </button>
           </div>
         </div>
+        </>
       )}
 
       <style>{`.input{width:100%;padding:.5rem .75rem;border-radius:.75rem;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:.875rem} .input:focus{outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.25);border-color:rgb(99 102 241)}`}</style>
