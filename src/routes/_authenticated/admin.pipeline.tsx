@@ -141,6 +141,17 @@ function PipelinePage() {
     onError: (e: any) => toast.error(e?.message ?? "Delete failed"),
   });
 
+  const review = useMutation({
+    mutationFn: (v: { document_id: string; action: "approve" | "publish" | "reject" | "archive" | "reopen"; notes?: string | null }) =>
+      reviewDoc({ data: v }),
+    onSuccess: (res: any) => {
+      toast.success(`Moved ${res.from} → ${res.to}`);
+      invalidate();
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Review action failed"),
+  });
+
+
   return (
     <AppShell>
       <header className="mb-6">
