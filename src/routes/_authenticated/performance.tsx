@@ -21,6 +21,7 @@ import { getPerformanceSnapshot, getWeakTopics, getStrongTopics, type Performanc
 import { useExamProfile } from "@/lib/exam-context";
 import { useLearningTimeline } from "@/lib/learning-continuity";
 import { NextActionsPanel } from "@/components/recommendations/next-actions";
+import { RevisionIntelligenceCard } from "@/components/revision/revision-intelligence-card";
 
 export const Route = createFileRoute("/_authenticated/performance")({
   head: () => ({ meta: [
@@ -81,6 +82,8 @@ function PerformancePage() {
         </div>
 
         <NextActionsPanel />
+
+        <RevisionIntelligenceCard />
 
         <div className="grid gap-6 md:grid-cols-2">
           <SubjectPerformance snapshot={snap.data} loading={snap.isLoading} />
