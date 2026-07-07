@@ -135,7 +135,7 @@ export function NovaLauncher() {
       >
         <span className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 blur-xl opacity-60 group-hover:opacity-90 transition" />
         <span className="relative flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-500/40 hover:scale-[1.04] transition">
-          <span className="size-7 grid place-items-center rounded-full bg-white/15">
+          <span className="size-7 grid place-items-center rounded-full bg-card/15">
             <Sparkles className="size-4" />
           </span>
           <span className="text-sm font-semibold pr-1">Ask Raman</span>
@@ -146,38 +146,38 @@ export function NovaLauncher() {
 
 
       {/* Backdrop */}
-      {open && <div className="fixed inset-0 z-[70] bg-slate-900/30 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)} />}
+      {open && <div className="fixed inset-0 z-[70] bg-foreground/20 backdrop-blur-sm animate-fade-in" onClick={() => setOpen(false)} />}
 
       {/* Panel */}
       {open && (
-        <div className="fixed z-[71] inset-x-3 bottom-3 sm:inset-auto sm:right-5 sm:bottom-5 sm:w-[420px] h-[78vh] sm:h-[640px] max-h-[calc(100vh-2rem)] flex flex-col bg-white rounded-3xl shadow-2xl shadow-indigo-900/20 border border-slate-200 overflow-hidden animate-scale-in">
+        <div className="fixed z-[71] inset-x-3 bottom-3 sm:inset-auto sm:right-5 sm:bottom-5 sm:w-[420px] h-[78vh] sm:h-[640px] max-h-[calc(100vh-2rem)] flex flex-col bg-card rounded-3xl shadow-2xl shadow-indigo-900/20 border border-border overflow-hidden animate-scale-in">
           {/* Header */}
           <div className="relative px-5 py-4 bg-gradient-to-br from-indigo-600 via-violet-600 to-blue-600 text-white">
             <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, white 0, transparent 40%)" }} />
             <div className="relative flex items-center gap-3">
-              <div className="size-11 rounded-2xl bg-white/15 backdrop-blur grid place-items-center">
+              <div className="size-11 rounded-2xl bg-card/15 backdrop-blur grid place-items-center">
                 <Bot className="size-6" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <h3 className="font-heading font-bold text-lg leading-none">Raman</h3>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/20">Beta</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-card/20">Beta</span>
                 </div>
                 <p className="text-xs opacity-80 mt-1 flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-emerald-300 animate-pulse" /> Your AI learning companion
                 </p>
               </div>
-              <button onClick={() => setOpen(false)} aria-label="Close" className="size-8 grid place-items-center rounded-full hover:bg-white/15">
+              <button onClick={() => setOpen(false)} aria-label="Close" className="size-8 grid place-items-center rounded-full hover:bg-card/15">
                 <X className="size-4" />
               </button>
             </div>
           </div>
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-indigo-50/40 to-white">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-indigo-50/40 to-card">
             {!user && (
-              <div className="rounded-2xl border border-indigo-100 bg-white p-4 text-sm text-slate-600">
-                <div className="flex items-center gap-2 font-semibold text-slate-900 mb-1">
+              <div className="rounded-2xl border border-indigo-100 bg-card p-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2 font-semibold text-foreground mb-1">
                   <Heart className="size-4 text-rose-500" /> Sign in to save our chats
                 </div>
                 You can still try Raman now — but signing in unlocks streaks, goals, and personalised recommendations.
@@ -191,7 +191,7 @@ export function NovaLauncher() {
                     <Sparkles className="size-3.5" />
                   </div>
                 )}
-                <div className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${m.role === "user" ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-md" : "bg-white border border-slate-200 text-slate-800 rounded-bl-md"}`}>
+                <div className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${m.role === "user" ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-md" : "bg-card border border-border text-foreground rounded-bl-md"}`}>
                   {m.content}
                 </div>
               </div>
@@ -201,10 +201,10 @@ export function NovaLauncher() {
                 <div className="size-7 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white">
                   <Sparkles className="size-3.5" />
                 </div>
-                <div className="px-3.5 py-3 rounded-2xl bg-white border border-slate-200 flex gap-1">
-                  <span className="size-1.5 rounded-full bg-slate-400 animate-bounce" />
-                  <span className="size-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:120ms]" />
-                  <span className="size-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:240ms]" />
+                <div className="px-3.5 py-3 rounded-2xl bg-card border border-border flex gap-1">
+                  <span className="size-1.5 rounded-full bg-muted-foreground animate-bounce" />
+                  <span className="size-1.5 rounded-full bg-muted-foreground animate-bounce [animation-delay:120ms]" />
+                  <span className="size-1.5 rounded-full bg-muted-foreground animate-bounce [animation-delay:240ms]" />
                 </div>
               </div>
             )}
@@ -217,7 +217,7 @@ export function NovaLauncher() {
                 <button
                   key={q.label}
                   onClick={() => send(q.label)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-card border border-border text-foreground hover:border-indigo-300 hover:text-indigo-700 transition"
                 >
                   <q.icon className="size-3.5" /> {q.label}
                 </button>
@@ -226,15 +226,15 @@ export function NovaLauncher() {
           )}
 
           {/* Composer */}
-          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="p-3 border-t border-slate-200 bg-white">
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 focus-within:border-indigo-300 focus-within:bg-white transition px-3 py-2">
+          <form onSubmit={(e) => { e.preventDefault(); send(); }} className="p-3 border-t border-border bg-card">
+            <div className="flex items-end gap-2 rounded-2xl border border-border bg-muted focus-within:border-indigo-300 focus-within:bg-card transition px-3 py-2">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder="Ask Raman anything…"
                 rows={1}
-                className="flex-1 bg-transparent text-sm resize-none outline-none max-h-32 py-1.5 text-slate-800 placeholder:text-slate-400"
+                className="flex-1 bg-transparent text-sm resize-none outline-none max-h-32 py-1.5 text-foreground placeholder:text-muted-foreground"
               />
               <button
                 type="submit"
@@ -245,7 +245,7 @@ export function NovaLauncher() {
                 <Send className="size-4" />
               </button>
             </div>
-            <p className="mt-1.5 text-[10px] text-slate-400 text-center">Press Enter to send · Shift + Enter for a new line</p>
+            <p className="mt-1.5 text-[10px] text-muted-foreground text-center">Press Enter to send · Shift + Enter for a new line</p>
           </form>
         </div>
       )}
