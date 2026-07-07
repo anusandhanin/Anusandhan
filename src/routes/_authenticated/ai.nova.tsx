@@ -726,7 +726,8 @@ function NovaTutor() {
   const copyMsg = async (m: Msg) => {
     await navigator.clipboard.writeText(m.content);
     setCopiedId(m.id);
-    setTimeout(() => setCopiedId(null), 1500);
+    setTimeout(() => setCopiedId(null), 1000);
+
   };
 
   const submit = () => {
