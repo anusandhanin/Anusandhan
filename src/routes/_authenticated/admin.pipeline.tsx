@@ -352,11 +352,19 @@ function DocumentsTable({
   loading,
   onDelete,
   deleting,
+  onReview,
+  reviewing,
 }: {
   docs: any[];
   loading: boolean;
   onDelete: (id: string) => void;
   deleting: boolean;
+  onReview: (v: {
+    document_id: string;
+    action: "approve" | "publish" | "reject" | "archive" | "reopen";
+    notes?: string | null;
+  }) => void;
+  reviewing: boolean;
 }) {
   return (
     <Card className="p-5 mb-6">
@@ -375,15 +383,15 @@ function DocumentsTable({
               <tr>
                 <th className="py-2 pr-4">Title</th>
                 <th className="py-2 pr-4">Exam / Subject</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2 pr-4">Stage</th>
+                <th className="py-2 pr-4">Pipeline</th>
+                <th className="py-2 pr-4">Review</th>
                 <th className="py-2 pr-4">Updated</th>
                 <th className="py-2" />
               </tr>
             </thead>
             <tbody>
               {docs.map((d) => (
-                <tr key={d.id} className="border-t">
+                <tr key={d.id} className="border-t align-top">
                   <td className="py-2 pr-4">
                     <div className="font-medium">{d.title}</div>
                     <div className="text-xs text-muted-foreground">
@@ -399,14 +407,23 @@ function DocumentsTable({
                       {d.status === "ready" && <CheckCircle2 className="size-3 mr-1 inline" />}
                       {d.status}
                     </Badge>
-                  </td>
-                  <td className="py-2 pr-4 text-xs text-muted-foreground">
-                    {d.processing_stage ?? "—"}
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {d.processing_stage ?? "—"}
+                    </div>
                     {d.last_error ? (
-                      <div className="text-destructive truncate max-w-[240px]" title={d.last_error}>
+                      <div
+                        className="text-xs text-destructive truncate max-w-[240px]"
+                        title={d.last_error}
+                      >
                         {d.last_error}
                       </div>
                     ) : null}
+                  </td>
+                  <td className="py-2 pr-4">
+                    <Badge className={REVIEW_TONE[d.review_status] ?? ""}>
+                      {d.review_status ?? "pending_review"}
+                    </Badge>
+                    <ReviewActions doc={d} onReview={onReview} disabled={reviewing} />
                   </td>
                   <td className="py-2 pr-4 text-xs text-muted-foreground">
                     {new Date(d.updated_at).toLocaleString()}
@@ -423,6 +440,7 @@ function DocumentsTable({
                   </td>
                 </tr>
               ))}
+
             </tbody>
           </table>
         </div>
