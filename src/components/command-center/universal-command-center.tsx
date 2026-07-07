@@ -44,7 +44,29 @@ import { useQuery } from "@tanstack/react-query";
 function iconFor(name?: string) {
   if (!name) return Icons.ChevronRight;
   const I = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
+function iconFor(name?: string) {
+  if (!name) return Icons.ChevronRight;
+  const I = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
   return I ?? Icons.ChevronRight;
+}
+
+function assetIcon(type: string): string {
+  switch (type) {
+    case "note": return "NotebookPen";
+    case "flashcards": return "Layers";
+    case "quiz": return "ListChecks";
+    case "mindmap": return "Network";
+    case "mock": return "Timer";
+    case "pyq": return "FileText";
+    case "raman_session":
+    case "raman_explanation": return "Bot";
+    case "formula_sheet":
+    case "cheat_sheet": return "Sigma";
+    case "summary": return "AlignLeft";
+    case "diagram": return "Image";
+    case "revision_pack": return "RefreshCw";
+    default: return "FileText";
+  }
 }
 
 export function UniversalCommandCenter() {
