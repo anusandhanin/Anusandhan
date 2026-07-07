@@ -1796,21 +1796,29 @@ function MessageActionBtn({
   children,
   onClick,
   icon,
+  highlight = false,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   icon: React.ReactNode;
+  highlight?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs hover:bg-muted hover:text-foreground transition-colors"
+      className={
+        "press inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+        (highlight
+          ? "bg-success/10 text-success"
+          : "hover:bg-muted hover:text-foreground")
+      }
     >
       {icon}
       {children}
     </button>
   );
 }
+
 
 function StreamingMessage({ text }: { text: string }) {
   return (
