@@ -2,25 +2,26 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter, Link, useRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
-function DefaultError({ error, reset }: { error: Error; reset: () => void }) {
+function DefaultError({ reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
   return (
-    <div className="min-h-[60vh] grid place-items-center px-4">
+    <div className="min-h-[60vh] grid place-items-center px-4 animate-scale-in">
       <div className="max-w-md text-center space-y-3">
+        <div aria-hidden className="mx-auto size-12 rounded-2xl bg-destructive/10 text-destructive grid place-items-center text-2xl">!</div>
         <h2 className="text-lg font-heading font-bold">This page didn't load</h2>
         <p className="text-sm text-muted-foreground">
-          {error?.message?.slice(0, 200) || "Something went wrong. Please try again."}
+          Something went wrong on our end — your work is safe. Try again, or head back home and pick up from there.
         </p>
         <div className="flex justify-center gap-2 pt-2">
           <button
             onClick={() => { router.invalidate(); reset(); }}
-            className="h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="press h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Try again
           </button>
           <Link
             to="/"
-            className="h-11 px-5 rounded-full border border-border bg-background text-sm font-semibold grid place-items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="press h-11 px-5 rounded-full border border-border bg-background text-sm font-semibold grid place-items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Go home
           </Link>

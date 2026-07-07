@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw, Layers } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, Layers, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
+import { EmptyState, SkeletonList } from "@/components/ui/state";
 
 export const Route = createFileRoute("/_authenticated/flashcards")({
   head: () => ({ meta: [{ title: "Flashcards — Anusandhan" }] }),
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/flashcards")({
 });
 
 function Flashcards() {
-  const { data: cards = [] } = useQuery({
+  const { data: cards = [], isLoading } = useQuery({
     queryKey: ["flashcards"],
     queryFn: async () => {
       const { data, error } = await supabase.from("flashcards").select("*").limit(50);
@@ -29,12 +30,22 @@ function Flashcards() {
       <h1 className="font-heading text-3xl font-bold mb-2">Flashcards</h1>
       <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate.</p>
 
-      {cards.length === 0 ? (
-        <div className="bg-card border border-border rounded-3xl p-12 text-center">
-          <Layers className="size-10 text-muted-foreground mx-auto mb-3" />
-          <h2 className="font-heading text-xl font-bold mb-1">No flashcards yet</h2>
-          <p className="text-muted-foreground text-sm">Ask an admin to add flashcards to your subjects.</p>
-        </div>
+      {isLoading ? (
+        <div className="max-w-xl mx-auto"><SkeletonList rows={3} /></div>
+      ) : cards.length === 0 ? (
+        <EmptyState
+          icon={Layers}
+          title="Your flashcard deck is empty"
+          description="Generate your first AI deck from any note, PYQ, or concept — Raman turns them into spaced-repetition cards in seconds."
+          action={
+            <Link
+              to="/ai/flashcards-studio"
+              className="press inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Sparkles className="size-4" aria-hidden /> Generate flashcards
+            </Link>
+          }
+        />
       ) : (
         <div className="max-w-xl mx-auto">
           <div
