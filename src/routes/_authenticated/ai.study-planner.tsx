@@ -16,6 +16,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import { PyqPlanPanel } from "@/components/study-planner/pyq-plan-panel";
 
 export const Route = createFileRoute("/_authenticated/ai/study-planner")({
   head: () => ({ meta: [{ title: "AI Study Planner — Anusandhan" }] }),
@@ -394,6 +395,10 @@ function StudyPlannerStudio() {
         <StatTile icon={CalendarDays} label="This week" value={`${stats.weekDone}/${stats.weekItems}`} tone="purple" />
         <StatTile icon={Trophy} label="XP earned" value={stats.done * 10} tone="warning" />
         <StatTile icon={GraduationCap} label="Next exam" value={nextExam ? daysUntil(nextExam) + "d" : "—"} tone="success" />
+      </section>
+
+      <section className="mb-6">
+        <PyqPlanPanel />
       </section>
 
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
