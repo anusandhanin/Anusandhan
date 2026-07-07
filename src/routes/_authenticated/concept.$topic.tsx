@@ -114,7 +114,7 @@ function ConceptPage() {
   const recs = useMemo(() => {
     const t = topic.toLowerCase();
     return (si.data?.recommendations ?? []).filter(
-      (r) => (r.topic ?? "").toLowerCase() === t || (r.title ?? "").toLowerCase().includes(t),
+      (r) => (r.topic?.title ?? "").toLowerCase() === t || (r.title ?? "").toLowerCase().includes(t),
     ).slice(0, 4);
   }, [si.data, topic]);
 
