@@ -32,6 +32,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
   currentSectionFor,
