@@ -498,6 +498,7 @@ function PdfTeacher() {
     setDraft("");
     setSending(true);
     setStreaming("");
+    setStreamingCitations([]);
 
     const docContext = docContextForPrompt(docIndex, page);
     const pageContext = numPages
@@ -522,6 +523,7 @@ function PdfTeacher() {
     try {
       const { streamChat } = await import("@/lib/ai-client");
       let acc = "";
+      let capturedCites: import("@/lib/ai-client").ChatCitation[] = [];
       const errBox: { current: { code: string; message: string } | null } = { current: null };
       await streamChat(
         { surface: "tutor", messages: history },
@@ -531,12 +533,17 @@ function PdfTeacher() {
             acc += t;
             setStreaming(acc);
           },
+          onCitations: (c) => {
+            if (controller.signal.aborted) return;
+            capturedCites = c;
+            setStreamingCitations(c);
+          },
           onError: (e) => { errBox.current = e; },
         },
       );
       if (controller.signal.aborted) return;
       if (acc) {
-        setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: acc }]);
+        setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: acc, citations: capturedCites.length > 0 ? capturedCites : undefined }]);
       } else if (errBox.current) {
         toast.error(errBox.current.message);
       }
@@ -547,6 +554,7 @@ function PdfTeacher() {
     } finally {
       if (sendAbortRef.current === controller) {
         setStreaming("");
+        setStreamingCitations([]);
         setSending(false);
         sendAbortRef.current = null;
       }
