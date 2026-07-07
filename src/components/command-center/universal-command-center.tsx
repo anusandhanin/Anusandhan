@@ -1,0 +1,293 @@
+// Phase 3.2 — Universal Command Center
+//
+// A Spotlight/Raycast-style palette layered over the entire authenticated app.
+// Opens on Cmd/Ctrl+K, "/" (when no input is focused), or programmatic call.
+// Aggregates:
+//   • Static navigation targets & quick actions (command-center.ts)
+//   • Dynamic context (weak/strong topics, current mission, revision queue)
+//   • Focus-mode / running-session priority commands
+//   • "Ask Raman" fallback for any unmatched natural-language query
+//
+// Zero new schema. All dynamic data reuses existing hooks:
+//   useStudentIntelligence, useDailyMission, useMissionSession.
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import * as Icons from "lucide-react";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@/components/ui/command";
+import {
+  ALL_STATIC_ENTRIES,
+  expandQueryKeywords,
+  NAV_ENTRIES,
+  ACTION_ENTRIES,
+  pushRecent,
+  readPinned,
+  readRecent,
+  togglePinned,
+  type CommandEntry,
+} from "@/lib/command-center";
+import { useStudentIntelligence } from "@/lib/student-intelligence";
+import { useDailyMission } from "@/lib/mission";
+import { useMissionSession } from "@/lib/mission-session";
+
+function iconFor(name?: string) {
+  if (!name) return Icons.ChevronRight;
+  const I = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
+  return I ?? Icons.ChevronRight;
+}
+
+export function UniversalCommandCenter() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const si = useStudentIntelligence();
+  const mission = useDailyMission("standard");
+  const sess = useMissionSession();
+
+  // Global keyboard shortcut
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const isK = e.key === "k" || e.key === "K";
+      if (isK && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((v) => !v);
+        return;
+      }
+      // "/" opens palette when not typing in an input
+      if (e.key === "/" && !open) {
+        const t = e.target as HTMLElement | null;
+        const tag = t?.tagName;
+        const editable = t?.isContentEditable;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && !editable) {
+          e.preventDefault();
+          setOpen(true);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    // Expose an imperative opener for triggers elsewhere in the app
+    (window as unknown as { openCommandCenter?: () => void }).openCommandCenter = () => setOpen(true);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Reset query when closing
+  useEffect(() => {
+    if (!open) setQuery("");
+  }, [open]);
+
+  const execute = useCallback(
+    (entry: CommandEntry) => {
+      pushRecent(entry.id);
+      setOpen(false);
+
+      // Custom actions
+      if (entry.action === "start-mission") {
+        if (!sess.isRunning && mission.tasks.length) sess.start(mission.tasks);
+        navigate({ to: "/dashboard" });
+        return;
+      }
+      if (entry.action === "resume-focus") {
+        navigate({ to: "/dashboard" });
+        return;
+      }
+      if (entry.action === "ask-raman") {
+        // Persist question for Raman to pick up if it opts in later
+        try {
+          if (query.trim()) localStorage.setItem("raman.pending-question", query.trim());
+        } catch { /* noop */ }
+        navigate({ to: "/ai/nova" });
+        return;
+      }
+      if (entry.action === "toggle-pin") {
+        togglePinned(entry.id.replace(/^pin:/, ""));
+        return;
+      }
+
+      if (entry.to) {
+        navigate({ to: entry.to, search: entry.search as never });
+      }
+    },
+    [mission, sess, navigate, query],
+  );
+
+  // ---- Context-aware priority group ----
+  const contextEntries: CommandEntry[] = useMemo(() => {
+    const list: CommandEntry[] = [];
+    if (sess.isRunning) {
+      list.push({
+        id: "ctx.resume", label: "Resume Focus Mode", group: "context",
+        action: "resume-focus", icon: "Focus",
+        hint: `${sess.progressPct}% · ${sess.remainingMinutes}m left`,
+      });
+    } else if (mission.tasks.length) {
+      list.push({
+        id: "ctx.startMission", label: "Start today's mission", group: "context",
+        action: "start-mission", icon: "Rocket",
+        hint: `${mission.tasks.length} tasks · ${mission.totalMinutes}m`,
+      });
+    }
+    return list;
+  }, [sess.isRunning, sess.progressPct, sess.remainingMinutes, mission.tasks.length, mission.totalMinutes]);
+
+  // ---- Dynamic student entries ----
+  const dynamicEntries: CommandEntry[] = useMemo(() => {
+    const list: CommandEntry[] = [];
+    const weak = si.data?.mastery?.weak?.slice(0, 5) ?? [];
+    const strong = si.data?.mastery?.strong?.slice(0, 3) ?? [];
+    for (const w of weak) {
+      list.push({
+        id: `weak:${w.concept_id}`,
+        label: `Study weak topic: ${w.title}`,
+        hint: `${w.subject ?? ""}${w.chapter ? " · " + w.chapter : ""} · ${Math.round((w.mastery ?? 0) * 100)}% mastery`,
+        group: "student",
+        icon: "TrendingDown",
+        keywords: ["weak", "practice", w.subject ?? "", w.chapter ?? ""],
+        to: w.slug ? `/study-hub/${w.slug}` : "/performance",
+      });
+    }
+    for (const s of strong) {
+      list.push({
+        id: `strong:${s.concept_id}`,
+        label: `Strong topic: ${s.title}`,
+        hint: `${s.subject ?? ""} · ${Math.round((s.mastery ?? 0) * 100)}% mastery`,
+        group: "student",
+        icon: "TrendingUp",
+        keywords: ["strong", s.subject ?? ""],
+        to: s.slug ? `/study-hub/${s.slug}` : "/performance",
+      });
+    }
+    return list;
+  }, [si.data]);
+
+  // ---- Recent & pinned ----
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  useEffect(() => {
+    if (open) {
+      setRecentIds(readRecent());
+      setPinnedIds(readPinned());
+    }
+  }, [open]);
+
+  const byId = useMemo(() => {
+    const map = new Map<string, CommandEntry>();
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries]) map.set(e.id, e);
+    return map;
+  }, [dynamicEntries, contextEntries]);
+
+  const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
+  const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
+
+  const trimmed = query.trim();
+  const askRamanEntry: CommandEntry = {
+    id: "raman.ask",
+    label: trimmed ? `Ask Raman: "${trimmed}"` : "Ask Raman anything",
+    hint: "Opens Raman with your question",
+    group: "raman",
+    action: "ask-raman",
+    icon: "Bot",
+  };
+
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandInput
+        placeholder="Search anything, or ask Raman…  (Ctrl/Cmd + K)"
+        value={query}
+        onValueChange={setQuery}
+      />
+      <CommandList>
+        <CommandEmpty>
+          <div className="py-6 text-center text-sm text-muted-foreground">
+            No matches. Press Enter to ask Raman.
+          </div>
+        </CommandEmpty>
+
+        {contextEntries.length > 0 && (
+          <>
+            <CommandGroup heading="Right now">
+              {contextEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        {!trimmed && pinnedEntries.length > 0 && (
+          <>
+            <CommandGroup heading="Pinned">
+              {pinnedEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        {!trimmed && recentEntries.length > 0 && (
+          <>
+            <CommandGroup heading="Recent">
+              {recentEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        <CommandGroup heading="Quick actions">
+          {ACTION_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
+        </CommandGroup>
+
+        {dynamicEntries.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Your topics">
+              {dynamicEntries.map((e) => renderItem(withKeywords(e, query), execute))}
+            </CommandGroup>
+          </>
+        )}
+
+        <CommandSeparator />
+        <CommandGroup heading="Navigate">
+          {NAV_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
+        </CommandGroup>
+
+        <CommandSeparator />
+        <CommandGroup heading="Raman">
+          {renderItem(askRamanEntry, execute)}
+        </CommandGroup>
+
+        {/* Small footer hint */}
+        <div className="px-3 py-2 text-[11px] text-muted-foreground border-t border-border/40">
+          {pathname} · ↑↓ navigate · ↵ open · Esc close
+        </div>
+      </CommandList>
+    </CommandDialog>
+  );
+}
+
+function withKeywords(entry: CommandEntry, query: string): CommandEntry {
+  if (!query) return entry;
+  const expanded = expandQueryKeywords(query);
+  if (expanded === query) return entry;
+  return { ...entry, keywords: [...(entry.keywords ?? []), expanded] };
+}
+
+function renderItem(entry: CommandEntry, execute: (e: CommandEntry) => void) {
+  const Icon = iconFor(entry.icon);
+  const value = [entry.label, ...(entry.keywords ?? [])].join(" ");
+  return (
+    <CommandItem key={entry.id} value={value} onSelect={() => execute(entry)}>
+      <Icon className="mr-2 h-4 w-4 text-muted-foreground" />
+      <span className="flex-1">{entry.label}</span>
+      {entry.hint && (
+        <span className="ml-3 text-xs text-muted-foreground">{entry.hint}</span>
+      )}
+    </CommandItem>
+  );
+}
