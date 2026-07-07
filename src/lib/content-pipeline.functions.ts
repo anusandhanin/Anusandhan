@@ -37,7 +37,7 @@ export const listContentDocuments = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("content_documents")
       .select(
-        "id,title,exam,subject,chapter,language,year,document_type,status,processing_stage,quality_scores,page_count,ocr_used,last_error,size_bytes,mime_type,created_at,updated_at,source_id",
+        "id,title,exam,subject,chapter,language,year,document_type,status,processing_stage,review_status,reviewed_by,reviewed_at,review_notes,quality_scores,page_count,ocr_used,last_error,size_bytes,mime_type,created_at,updated_at,published_at,source_id",
       )
       .order("created_at", { ascending: false })
       .limit(200);
