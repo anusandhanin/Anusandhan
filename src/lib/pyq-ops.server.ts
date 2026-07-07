@@ -295,7 +295,7 @@ export async function analyticsSummary(supabase: SupabaseClient): Promise<Analyt
   const [ingest, promo, emb, clus, raman, mock, quiz, rev, planner, retrieval] = await Promise.all([
     q(supabase.from("content_extracted_items").select("id", { count: "exact", head: true }).gte("created_at", day) as any),
     q(supabase.from("content_extracted_items").select("id", { count: "exact", head: true }).eq("promotion_status", "promoted").gte("approved_at", day) as any),
-    q(supabase.from("pyq_embeddings").select("question_id", { count: "exact", head: true }).gte("created_at", week) as any).catch(() => 0),
+    q(supabase.from("pyq_embeddings").select("question_id", { count: "exact", head: true }) as any).then((n) => n, () => 0),
     q(supabase.from("pyq_clusters").select("id", { count: "exact", head: true }).gte("created_at", week) as any),
     evt("pyq_raman_used", week),
     evt("pyq_mock_generated", week),
