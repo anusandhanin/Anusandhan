@@ -39,6 +39,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanNextStep, RamanReadingSurface } from "@/components/ai/shared/raman-next-step";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
