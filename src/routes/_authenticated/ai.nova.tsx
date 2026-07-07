@@ -660,6 +660,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
         });
       }
       setStreamingText("");
