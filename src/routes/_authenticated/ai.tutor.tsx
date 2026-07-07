@@ -730,11 +730,15 @@ function AITutor() {
       const streamId = `regen-${msg.id}`;
       setStreamingReply({ id: streamId, content: "" });
       setStreamingCitations([]);
+      let capturedCites: import("@/lib/ai-client").ChatCitation[] = [];
       const reply = await runAIStream(
         history,
         modeOverride,
         (text) => setStreamingReply({ id: streamId, content: text }),
-        (cites) => setStreamingCitations(cites),
+        (cites) => {
+          capturedCites = cites;
+          setStreamingCitations(cites);
+        },
       );
       if (!reply) return activeId;
       const { error: deleteError } = await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
@@ -745,6 +749,7 @@ function AITutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCites.length > 0 ? { citations: capturedCites } : {}) as never,
         });
         if (error) throw error;
         const priorUser = [...messages.slice(0, messages.findIndex((m) => m.id === msg.id))].reverse().find((m) => m.role === "user")?.content ?? "";
