@@ -722,7 +722,13 @@ function AITutor() {
       }));
       const streamId = `regen-${msg.id}`;
       setStreamingReply({ id: streamId, content: "" });
-      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
+      setStreamingCitations([]);
+      const reply = await runAIStream(
+        history,
+        modeOverride,
+        (text) => setStreamingReply({ id: streamId, content: text }),
+        (cites) => setStreamingCitations(cites),
+      );
       if (!reply) return activeId;
       const { error: deleteError } = await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
       if (deleteError) throw deleteError;
