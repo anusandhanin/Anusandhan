@@ -113,6 +113,7 @@ export function DiscussStage({
 
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string | null>(null);
+  const [streamingCitations, setStreamingCitations] = useState<ChatCitation[]>([]);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const systemPrompt = useMemo(() => buildSystemPrompt(hub), [hub]);
