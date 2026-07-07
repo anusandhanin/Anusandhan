@@ -106,17 +106,17 @@ function Tile({ icon: Icon, tone, label, value, sub, progress }: { icon: any; to
     rose: "from-rose-100 to-pink-100 text-rose-700",
   } as const;
   return (
-    <div className="rounded-2xl bg-white/80 backdrop-blur border border-white p-4">
+    <div className="rounded-2xl bg-card/80 backdrop-blur border border-border p-4">
       <div className="flex items-center gap-2">
         <div className={`size-8 rounded-lg grid place-items-center bg-gradient-to-br ${tones[tone]}`}>
           <Icon className="size-4" />
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
       </div>
-      <div className="mt-2 text-sm font-bold text-slate-900 line-clamp-1">{value}</div>
-      <div className="text-xs text-slate-500 mt-0.5">{sub}</div>
+      <div className="mt-2 text-sm font-bold text-foreground line-clamp-1">{value}</div>
+      <div className="text-xs text-muted-foreground mt-0.5">{sub}</div>
       {typeof progress === "number" && (
-        <div className="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
           <div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500" style={{ width: `${progress}%` }} />
         </div>
       )}
@@ -126,15 +126,15 @@ function Tile({ icon: Icon, tone, label, value, sub, progress }: { icon: any; to
 
 function Suggestion({ icon: Icon, title, subtitle, to, params }: { icon: any; title: string; subtitle: string; to: string; params?: any }) {
   const link = (
-    <span className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-500/10 transition group">
+    <span className="flex items-center gap-3 p-4 rounded-2xl bg-card border border-border hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-md hover:shadow-indigo-500/10 transition group">
       <span className="size-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white shrink-0">
         <Icon className="size-5" />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-sm font-semibold text-slate-900 line-clamp-1">{title}</span>
-        <span className="block text-xs text-slate-500">{subtitle}</span>
+        <span className="block text-sm font-semibold text-foreground line-clamp-1">{title}</span>
+        <span className="block text-xs text-muted-foreground">{subtitle}</span>
       </span>
-      <ArrowRight className="size-4 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition" />
+      <ArrowRight className="size-4 text-muted-foreground group-hover:text-indigo-600 group-hover:translate-x-0.5 transition" />
     </span>
   );
   return params ? (
