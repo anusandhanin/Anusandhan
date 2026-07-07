@@ -224,6 +224,9 @@ export async function streamChat(
         else if (evt.citations && Array.isArray(evt.citations)) {
           handlers.onCitations?.(evt.citations);
         }
+        else if (evt.pyq_insight) {
+          handlers.onPyqInsight?.(evt.pyq_insight);
+        }
         else if (evt.error) {
           const streamError: StreamError = evt.error;
           finalError = streamError;
