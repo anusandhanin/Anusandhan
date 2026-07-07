@@ -52,7 +52,7 @@ function PerformancePage() {
     staleTime: 60_000,
   });
   const { data: profile } = useExamProfile();
-  const { data: timeline } = useLearningTimeline(8);
+  const timeline = useLearningTimeline();
 
   return (
     <AppShell>
