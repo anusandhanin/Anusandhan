@@ -226,15 +226,23 @@ export function DiscussStage({
           ) : (
             <>
               {messages.map((m) => (
-                <MessageBubble key={m.id} msg={m} hub={hub} slug={slug} />
+                <div key={m.id} className="space-y-2">
+                  <MessageBubble msg={m} hub={hub} slug={slug} />
+                  {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
+                    <CitationsPanel citations={m.metadata!.citations!} />
+                  ) : null}
+                </div>
               ))}
               {streaming !== null && (
-                <MessageBubble
-                  msg={{ id: "streaming", role: "assistant", content: streaming || "…", created_at: "" }}
-                  hub={hub}
-                  slug={slug}
-                  streaming
-                />
+                <div className="space-y-2">
+                  <MessageBubble
+                    msg={{ id: "streaming", role: "assistant", content: streaming || "…", created_at: "" }}
+                    hub={hub}
+                    slug={slug}
+                    streaming
+                  />
+                  {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+                </div>
               )}
             </>
           )}
