@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanContinueCard, pickRecommended, deriveTopic } from "@/components/ai/shared/raman-continue-card";
 import { useAuth } from "@/lib/auth";
@@ -88,6 +89,7 @@ type Msg = {
   content: string;
   created_at: string;
   attachments?: Attachment[] | null;
+  metadata?: { citations?: import("@/lib/ai-client").ChatCitation[] } | null;
 };
 type Session = { id: string; title: string; updated_at: string; created_at: string };
 
@@ -253,6 +255,8 @@ function NovaTutor() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState<string>("");
+  const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
+  const capturedCitesRef = useRef<import("@/lib/ai-client").ChatCitation[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -478,6 +482,8 @@ function NovaTutor() {
       history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
     ) => {
       setStreamingText("");
+      setStreamingCitations([]);
+      capturedCitesRef.current = [];
       setRetryAttempt(0);
       const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
       setIsReading(hasAttachments);
@@ -509,6 +515,10 @@ function NovaTutor() {
               acc += t;
               if (acc) setIsReading(false);
               setStreamingText(acc);
+            },
+            onCitations: (cites) => {
+              capturedCitesRef.current = cites;
+              setStreamingCitations(cites);
             },
             onError: (e) => {
               errBox.current = e;
@@ -589,6 +599,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
         });
       }
       // Auto-title from first user prompt if the session still has a default name
@@ -650,6 +661,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
         });
       }
       setStreamingText("");
@@ -1377,21 +1389,28 @@ function NovaTutor() {
                     ? [...messages.slice(0, i)].reverse().find((x) => x.role === "user")?.content
                     : undefined;
                   return (
-                    <MessageRow
-                      key={m.id}
-                      m={m}
-                      copied={copiedId === m.id}
-                      onCopy={() => copyMsg(m)}
-                      onRegenerate={() => regenerate.mutate(m)}
-                      onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
-                      showContinue={isLast && m.role === "assistant" && !send.isPending && (m.content?.length ?? 0) > 200}
-                      prevUserText={prevUser}
-                    />
+                    <div key={m.id}>
+                      <MessageRow
+                        m={m}
+                        copied={copiedId === m.id}
+                        onCopy={() => copyMsg(m)}
+                        onRegenerate={() => regenerate.mutate(m)}
+                        onAction={(prompt) => send.mutate({ content: prompt, attachments: [] })}
+                        showContinue={isLast && m.role === "assistant" && !send.isPending && (m.content?.length ?? 0) > 200}
+                        prevUserText={prevUser}
+                      />
+                      {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
+                        <CitationsPanel citations={m.metadata!.citations!} />
+                      ) : null}
+                    </div>
                   );
                 })}
                 {send.isPending &&
                   (streamingText ? (
-                    <StreamingMessage text={streamingText} />
+                    <>
+                      <StreamingMessage text={streamingText} />
+                      {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+                    </>
                   ) : (
                     <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />
                   ))}
