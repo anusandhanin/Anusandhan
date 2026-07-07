@@ -22,6 +22,7 @@ import { useLearningTimeline, type ActivityEntry } from "@/lib/learning-continui
 import { TodaysMission } from "@/components/dashboard/todays-mission";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
+import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
 
@@ -205,6 +206,10 @@ function Dashboard() {
   return (
     <AppShell>
       <PageShell>
+        {/* Phase 3.1 — AI Daily Mission is the primary answer to
+            "What should I do today?". Composes SIL + Revision + Recommendations. */}
+        <DailyMissionHero />
+
         {/* Quiet greeting — no big hero chrome */}
         <div className="pt-1">
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
