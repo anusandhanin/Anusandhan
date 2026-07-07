@@ -217,6 +217,9 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       if (kbCitations.length > 0) {
                         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ citations: kbCitations })}\n\n`));
                       }
+                      if (pyqInsight) {
+                        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ pyq_insight: pyqInsight })}\n\n`));
+                      }
                     }
                     fullResponse += chunk;
                     controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
