@@ -523,3 +523,64 @@ function JobsTable({
     </Card>
   );
 }
+
+// Legal transitions mirror the server-side rules in setDocumentReviewStatus.
+// Publish also requires status === "ready" (pipeline finished).
+type ReviewAction = "approve" | "publish" | "reject" | "archive" | "reopen";
+const ACTIONS_BY_STATUS: Record<string, ReviewAction[]> = {
+  pending_review: ["approve", "publish", "reject"],
+  approved: ["publish", "reject", "archive"],
+  published: ["archive", "reject"],
+  rejected: ["reopen"],
+  archived: ["reopen"],
+};
+const ACTION_META: Record<ReviewAction, { label: string; icon: any; variant: "default" | "outline" | "ghost" | "destructive" }> = {
+  approve: { label: "Approve", icon: ShieldCheck, variant: "outline" },
+  publish: { label: "Publish", icon: Send, variant: "default" },
+  reject: { label: "Reject", icon: XCircle, variant: "ghost" },
+  archive: { label: "Archive", icon: Archive, variant: "ghost" },
+  reopen: { label: "Reopen", icon: RotateCcw, variant: "outline" },
+};
+
+function ReviewActions({
+  doc,
+  onReview,
+  disabled,
+}: {
+  doc: any;
+  onReview: (v: { document_id: string; action: ReviewAction; notes?: string | null }) => void;
+  disabled: boolean;
+}) {
+  const status = (doc.review_status ?? "pending_review") as string;
+  const actions = ACTIONS_BY_STATUS[status] ?? [];
+  if (actions.length === 0) return null;
+  const notReady = doc.status !== "ready";
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {actions.map((a) => {
+        const meta = ACTION_META[a];
+        const publishBlocked = a === "publish" && notReady;
+        return (
+          <Button
+            key={a}
+            size="sm"
+            variant={meta.variant}
+            disabled={disabled || publishBlocked}
+            title={publishBlocked ? "Pipeline must finish (status=ready) to publish." : meta.label}
+            onClick={() => {
+              if (a === "reject" || a === "archive") {
+                const notes = window.prompt(`Optional note for ${a}:`, "") ?? undefined;
+                onReview({ document_id: doc.id, action: a, notes });
+              } else {
+                onReview({ document_id: doc.id, action: a });
+              }
+            }}
+          >
+            <meta.icon className="size-3.5 mr-1" />
+            {meta.label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
