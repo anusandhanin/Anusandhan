@@ -1761,10 +1761,17 @@ function MessageRow({
       <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
         <MessageActionBtn
           onClick={onCopy}
-          icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          icon={copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+          highlight={copied}
         >
-          {copied ? "Copied" : "Copy"}
+          <span
+            key={copied ? "copied" : "copy"}
+            className="animate-in fade-in duration-200"
+          >
+            {copied ? "Copied" : "Copy"}
+          </span>
         </MessageActionBtn>
+
         <MessageActionBtn onClick={onRegenerate} icon={<RefreshCw className="size-3.5" />}>
           Regenerate
         </MessageActionBtn>
