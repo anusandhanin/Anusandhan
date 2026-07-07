@@ -7,6 +7,8 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
+
 export type PaperMode = "full_exam" | "chapter" | "topic" | "weak_topic" | "revision";
 
 export type BlueprintRow = {
