@@ -57,7 +57,8 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
     label: "Progress",
     items: [
       { to: "/compete", label: "Competitive Hub", icon: Swords, badge: "New" },
-      { to: "/analytics", label: "Performance Analytics", icon: BarChart3, badge: "New" },
+      { to: "/performance", label: "Performance Intelligence", icon: BarChart3, badge: "New" },
+      { to: "/analytics", label: "Performance Analytics", icon: BarChart3 },
       { to: "/gamification", label: "XP & Rewards", icon: Sparkles, badge: "New" },
       { to: "/challenges", label: "Daily Challenges", icon: Flame },
       { to: "/achievements", label: "Achievements", icon: Medal },
