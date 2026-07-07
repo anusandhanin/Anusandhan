@@ -32,6 +32,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
   currentSectionFor,
@@ -79,7 +80,7 @@ type UploadedPdf = {
   blobUrl: string; // for local rendering — bytes never re-downloaded
 };
 
-type ChatMsg = { id: string; role: "user" | "assistant"; content: string };
+type ChatMsg = { id: string; role: "user" | "assistant"; content: string; citations?: import("@/lib/ai-client").ChatCitation[] };
 
 // Full pdfjs proxy — react-pdf hands the real object to onLoadSuccess.
 type PdfDocProxy = {
@@ -175,6 +176,7 @@ function PdfTeacher() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string>("");
+  const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
   const [sending, setSending] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const readerWrapRef = useRef<HTMLDivElement>(null);
@@ -497,6 +499,7 @@ function PdfTeacher() {
     setDraft("");
     setSending(true);
     setStreaming("");
+    setStreamingCitations([]);
 
     const docContext = docContextForPrompt(docIndex, page);
     const pageContext = numPages
@@ -521,6 +524,7 @@ function PdfTeacher() {
     try {
       const { streamChat } = await import("@/lib/ai-client");
       let acc = "";
+      let capturedCites: import("@/lib/ai-client").ChatCitation[] = [];
       const errBox: { current: { code: string; message: string } | null } = { current: null };
       await streamChat(
         { surface: "tutor", messages: history },
@@ -530,12 +534,17 @@ function PdfTeacher() {
             acc += t;
             setStreaming(acc);
           },
+          onCitations: (c) => {
+            if (controller.signal.aborted) return;
+            capturedCites = c;
+            setStreamingCitations(c);
+          },
           onError: (e) => { errBox.current = e; },
         },
       );
       if (controller.signal.aborted) return;
       if (acc) {
-        setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: acc }]);
+        setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: acc, citations: capturedCites.length > 0 ? capturedCites : undefined }]);
       } else if (errBox.current) {
         toast.error(errBox.current.message);
       }
@@ -546,6 +555,7 @@ function PdfTeacher() {
     } finally {
       if (sendAbortRef.current === controller) {
         setStreaming("");
+        setStreamingCitations([]);
         setSending(false);
         sendAbortRef.current = null;
       }
@@ -979,9 +989,19 @@ function PdfTeacher() {
         ) : (
           <div className="space-y-4">
             {messages.map((m) => (
-              <MessageBubble key={m.id} role={m.role} content={m.content} id={m.id} onAction={(p) => void sendMessage(p)} />
+              <div key={m.id} className="space-y-2">
+                <MessageBubble role={m.role} content={m.content} id={m.id} onAction={(p) => void sendMessage(p)} />
+                {m.role === "assistant" && m.citations && m.citations.length > 0 ? (
+                  <CitationsPanel citations={m.citations} />
+                ) : null}
+              </div>
             ))}
-            {streaming && <MessageBubble role="assistant" content={streaming} streaming id="__stream" />}
+            {streaming && (
+              <div className="space-y-2">
+                <MessageBubble role="assistant" content={streaming} streaming id="__stream" />
+                {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+              </div>
+            )}
             {sending && !streaming && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Raman is thinking…

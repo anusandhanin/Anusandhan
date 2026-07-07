@@ -12,7 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { LoadingState } from "@/components/ui/state";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { supabase } from "@/integrations/supabase/client";
-import { streamChat } from "@/lib/ai-client";
+import { streamChat, type ChatCitation } from "@/lib/ai-client";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { toast } from "sonner";
 import type { StudyHub } from "@/lib/study-hubs";
 
@@ -21,6 +22,7 @@ type Msg = {
   role: "user" | "assistant";
   content: string;
   created_at: string;
+  metadata?: { citations?: ChatCitation[] } | null;
 };
 
 // A stable, per-hub session title so returning to the Study Hub restores the
@@ -94,7 +96,7 @@ export function DiscussStage({
       if (!sessionId) return [];
       const { data, error } = await supabase
         .from("ai_tutor_messages")
-        .select("id, role, content, created_at")
+        .select("id, role, content, created_at, metadata")
         .eq("session_id", sessionId)
         .order("created_at", { ascending: true });
       if (error) throw error;
@@ -103,6 +105,7 @@ export function DiscussStage({
         role: m.role as "user" | "assistant",
         content: m.content,
         created_at: m.created_at,
+        metadata: (m as { metadata?: Msg["metadata"] }).metadata ?? null,
       }));
     },
     enabled: !!sessionId,
@@ -110,6 +113,7 @@ export function DiscussStage({
 
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState<string | null>(null);
+  const [streamingCitations, setStreamingCitations] = useState<ChatCitation[]>([]);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const systemPrompt = useMemo(() => buildSystemPrompt(hub), [hub]);
@@ -138,12 +142,15 @@ export function DiscussStage({
         { role: "user" as const, content },
       ];
       setStreaming("");
+      setStreamingCitations([]);
       const errBox: { current: { code: string; message: string } | null } = { current: null };
       let acc = "";
+      let capturedCites: ChatCitation[] = [];
       await streamChat(
         { surface: "tutor", messages: history },
         {
           onDelta: (t) => { acc += t; setStreaming(acc); },
+          onCitations: (c) => { capturedCites = c; setStreamingCitations(c); },
           onError: (e) => { errBox.current = e; },
         },
       );
@@ -151,6 +158,7 @@ export function DiscussStage({
       const reply = acc || "I couldn't generate a response — try again.";
       const { error: aErr } = await supabase.from("ai_tutor_messages").insert({
         session_id: sessionId, user_id: userId, role: "assistant", content: reply,
+        ...(capturedCites.length > 0 ? { metadata: { citations: capturedCites } as never } : {}),
       });
       if (aErr) throw new Error(aErr.message);
       await supabase.from("ai_tutor_sessions")
@@ -160,11 +168,13 @@ export function DiscussStage({
     onSuccess: () => {
       setDraft("");
       setStreaming(null);
+      setStreamingCitations([]);
       qc.invalidateQueries({ queryKey: ["hub-discuss-messages", sessionId] });
       setTimeout(() => textareaRef.current?.focus(), 20);
     },
     onError: (e: Error) => {
       setStreaming(null);
+      setStreamingCitations([]);
       toast.error(e.message || "Raman couldn't respond.");
     },
   });
@@ -216,15 +226,23 @@ export function DiscussStage({
           ) : (
             <>
               {messages.map((m) => (
-                <MessageBubble key={m.id} msg={m} hub={hub} slug={slug} />
+                <div key={m.id} className="space-y-2">
+                  <MessageBubble msg={m} hub={hub} slug={slug} />
+                  {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
+                    <CitationsPanel citations={m.metadata!.citations!} />
+                  ) : null}
+                </div>
               ))}
               {streaming !== null && (
-                <MessageBubble
-                  msg={{ id: "streaming", role: "assistant", content: streaming || "…", created_at: "" }}
-                  hub={hub}
-                  slug={slug}
-                  streaming
-                />
+                <div className="space-y-2">
+                  <MessageBubble
+                    msg={{ id: "streaming", role: "assistant", content: streaming || "…", created_at: "" }}
+                    hub={hub}
+                    slug={slug}
+                    streaming
+                  />
+                  {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+                </div>
               )}
             </>
           )}
