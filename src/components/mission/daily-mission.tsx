@@ -40,6 +40,8 @@ export function DailyMissionHero() {
   const firstTask = m.tasks[0];
 
   return (
+    <>
+    <FocusMode />
     <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-background overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -150,6 +152,7 @@ export function DailyMissionHero() {
         </div>
       </CardContent>
     </Card>
+    </>
   );
 }
 
