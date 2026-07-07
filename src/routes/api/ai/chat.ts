@@ -203,6 +203,9 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       committedMeta = { provider: spec.key, model: spec.model };
                       attempted.push({ provider: spec.key, model: spec.model, ok: true });
                       safeLog("chat", { traceId, phase: "committed", provider: spec.key, model: spec.model });
+                      if (kbCitations.length > 0) {
+                        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ citations: kbCitations })}\n\n`));
+                      }
                     }
                     fullResponse += chunk;
                     controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
