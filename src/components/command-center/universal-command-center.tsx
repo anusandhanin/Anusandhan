@@ -182,11 +182,37 @@ export function UniversalCommandCenter() {
     }
   }, [open]);
 
+  // Debounced query for content-intelligence asset search
+  const searchAssets = useServerFn(searchLearningAssets);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 180);
+    return () => clearTimeout(t);
+  }, [query]);
+  const assetsQuery = useQuery({
+    queryKey: ["command-assets", debouncedQuery],
+    enabled: open,
+    queryFn: () => searchAssets({ data: { q: debouncedQuery, limit: 12 } }),
+    staleTime: 30_000,
+  });
+  const assetEntries: CommandEntry[] = useMemo(() => {
+    const items: UnifiedAsset[] = assetsQuery.data?.items ?? [];
+    return items.map((a) => ({
+      id: `asset:${a.asset_type}:${a.id}`,
+      label: a.title || "Untitled",
+      hint: [a.asset_type, a.subject, a.topic].filter(Boolean).join(" · "),
+      group: "learning",
+      icon: assetIcon(a.asset_type),
+      to: a.route_to,
+      keywords: [a.asset_type, a.subject ?? "", a.topic ?? ""],
+    }));
+  }, [assetsQuery.data]);
+
   const byId = useMemo(() => {
     const map = new Map<string, CommandEntry>();
-    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries]) map.set(e.id, e);
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries]) map.set(e.id, e);
     return map;
-  }, [dynamicEntries, contextEntries]);
+  }, [dynamicEntries, contextEntries, assetEntries]);
 
   const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
   const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
