@@ -84,7 +84,7 @@ type StreamError = {
 };
 
 function parseStreamEvent(payload: string):
-  | { delta?: string; done?: boolean; error?: StreamError; citations?: ChatCitation[] }
+  | { delta?: string; done?: boolean; error?: StreamError; citations?: ChatCitation[]; pyq_insight?: PyqInsight }
   | null {
   try {
     return JSON.parse(payload);
