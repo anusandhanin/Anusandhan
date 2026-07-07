@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/state";
 
 import { listPyqs, startPyqSession, toggleBookmark, listMySessions, savePyqAiQuestions } from "@/lib/pyq.functions";
 import { useSelectedExam } from "@/lib/exam-context";
@@ -243,11 +244,22 @@ function PyqIndex() {
               </div>
             </CardHeader>
             <CardContent className="space-y-2">
-              {list.isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20" />)}
-              {list.data?.items.length === 0 && (
-                <div className="text-center py-10 text-muted-foreground text-sm">
-                  No questions match those filters. Try Practice tab with AI source to generate fresh ones.
-                </div>
+              {list.isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}
+              {!list.isLoading && list.data?.items.length === 0 && (
+                <EmptyState
+                  icon={FileQuestion}
+                  title="No questions match those filters"
+                  description="Widen the filters, or generate a fresh AI practice set on your weakest topics — Raman mirrors official PYQ style."
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setTab("practice")}
+                      className="press inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Sparkles className="size-4" aria-hidden /> Start AI practice
+                    </button>
+                  }
+                />
               )}
               {list.data?.items.map((q) => (
                 <QuestionRow key={q.id} q={q} onBookmark={() => bookmark.mutate(q.id)} />
@@ -257,12 +269,24 @@ function PyqIndex() {
         </TabsContent>
 
         <TabsContent value="sessions" className="space-y-3 mt-4">
-          {sessions.isLoading && <Skeleton className="h-32" />}
-          {sessions.data?.items.length === 0 && (
-            <Card><CardContent className="py-10 text-center text-muted-foreground text-sm">
-              No sessions yet — start one from the Practice tab.
-            </CardContent></Card>
+          {sessions.isLoading && <Skeleton className="h-32 rounded-2xl" />}
+          {!sessions.isLoading && sessions.data?.items.length === 0 && (
+            <EmptyState
+              icon={Trophy}
+              title="No sessions yet"
+              description="Start a Quick Practice, Mini Session, or full PYQ paper — every attempt sharpens your readiness score."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setTab("practice")}
+                  className="press inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Play className="size-4" aria-hidden /> Start a session
+                </button>
+              }
+            />
           )}
+
           {sessions.data?.items.map((s) => (
             <Link key={s.id} to="/pyqs/session/$id" params={{ id: s.id }}>
               <Card className="hover:border-primary/50 transition">
