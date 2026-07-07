@@ -1414,6 +1414,9 @@ function NovaTutor() {
                       {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
                         <CitationsPanel citations={m.metadata!.citations!} />
                       ) : null}
+                      {m.role === "assistant" && m.metadata?.pyq_insight ? (
+                        <PyqInsightPanel insight={m.metadata.pyq_insight} />
+                      ) : null}
                     </div>
                   );
                 })}
@@ -1422,6 +1425,7 @@ function NovaTutor() {
                     <>
                       <StreamingMessage text={streamingText} />
                       {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+                      {streamingPyq ? <PyqInsightPanel insight={streamingPyq} /> : null}
                     </>
                   ) : (
                     <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />
