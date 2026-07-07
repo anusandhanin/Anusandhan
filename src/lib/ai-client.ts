@@ -32,11 +32,46 @@ export type ChatCitation = {
   similarity: number;
 };
 
+export type PyqInsightSimilar = {
+  question_id: string;
+  stem: string;
+  year: number | null;
+  exam_id: string | null;
+  marks: number | null;
+  difficulty: string | null;
+  question_type: string | null;
+  similarity: number;
+};
+
+export type PyqInsightConcept = {
+  concept_id: string | null;
+  title: string | null;
+  frequency: number;
+  predicted_importance: number;
+  trend_slope: number | null;
+};
+
+export type PyqInsight = {
+  found: boolean;
+  low_confidence: boolean;
+  asked_count: number;
+  years: number[];
+  trend: "increasing" | "decreasing" | "stable" | "unknown";
+  importance: { score: number; reasons: string[] };
+  similar: PyqInsightSimilar[];
+  concepts: PyqInsightConcept[];
+  exam_id: string | null;
+  subject: string | null;
+  topic_hint: string;
+  analytics: { latency_ms: number; hit_rate: 0 | 1 };
+};
+
 export type ChatStreamHandlers = {
   onDelta: (text: string) => void;
   onDone?: () => void;
   onError?: (err: { code: string; message: string }) => void;
   onCitations?: (citations: ChatCitation[]) => void;
+  onPyqInsight?: (insight: PyqInsight) => void;
 };
 
 type StreamError = {
