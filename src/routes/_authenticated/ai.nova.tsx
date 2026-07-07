@@ -611,7 +611,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
-          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
+          metadata: ({ ...(capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}), ...(capturedPyqRef.current ? { pyq_insight: capturedPyqRef.current } : {}) }) as never,
         });
       }
       // Auto-title from first user prompt if the session still has a default name
@@ -673,7 +673,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
-          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
+          metadata: ({ ...(capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}), ...(capturedPyqRef.current ? { pyq_insight: capturedPyqRef.current } : {}) }) as never,
         });
       }
       setStreamingText("");
