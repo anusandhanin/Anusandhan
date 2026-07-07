@@ -409,6 +409,7 @@ function AITutor() {
   const [draft, setDraft] = useState("");
   const [pendingFiles, setPendingFiles] = useState<Attachment[]>([]);
   const [streamingReply, setStreamingReply] = useState<{ id: string; content: string } | null>(null);
+  const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [level, setLevel] = useState<LevelId>("auto");
