@@ -1,0 +1,87 @@
+// PYQ Intelligence nightly reindex worker.
+//
+// Called by pg_cron every night (and manually from the admin dashboard).
+// Steps:
+//   1. Embed any unembedded pyq_questions rows.
+//   2. Recompute clusters per (exam × topic) bucket in JS via greedy
+//      nearest-centroid grouping.
+//   3. Refresh yearly stats and concept weights via SECURITY DEFINER RPCs.
+//
+// Auth: /api/public/* bypasses site auth. We require the Supabase anon
+// apikey header to keep casual pings out; the actual privileged work uses
+// the service-role client loaded inside the handler.
+
+import { createFileRoute } from "@tanstack/react-router";
+
+const ANON_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+async function runReindex(examId?: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const {
+    embedUnembedded,
+    recomputeClusters,
+    refreshAggregates,
+  } = await import("@/lib/pyq-embed.server");
+
+  const started = Date.now();
+  const embed = await embedUnembedded(supabaseAdmin, { maxQuestions: 500, batchSize: 32 });
+  const clusters = await recomputeClusters(supabaseAdmin, { examId });
+  const aggregates = await refreshAggregates(supabaseAdmin, { examId });
+
+  return {
+    ok: true,
+    exam_id: examId ?? null,
+    duration_ms: Date.now() - started,
+    embed,
+    clusters,
+    aggregates,
+  };
+}
+
+async function handle(request: Request) {
+  const apikey =
+    request.headers.get("apikey") ??
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!ANON_KEY || apikey !== ANON_KEY) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  let examId: string | undefined;
+  if (request.method === "POST") {
+    try {
+      const body = (await request.json().catch(() => null)) as
+        | { exam_id?: string; trigger?: string }
+        | null;
+      if (body?.exam_id) examId = body.exam_id;
+    } catch {
+      /* ignore malformed body */
+    }
+  } else {
+    const url = new URL(request.url);
+    const e = url.searchParams.get("exam_id");
+    if (e) examId = e;
+  }
+
+  try {
+    const result = await runReindex(examId);
+    return new Response(JSON.stringify(result), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return new Response(JSON.stringify({ ok: false, error: message }), {
+      status: 500,
+      headers: { "content-type": "application/json" },
+    });
+  }
+}
+
+export const Route = createFileRoute("/api/public/hooks/pyq-reindex")({
+  server: {
+    handlers: {
+      GET: ({ request }) => handle(request),
+      POST: ({ request }) => handle(request),
+    },
+  },
+});
