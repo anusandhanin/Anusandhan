@@ -52,7 +52,15 @@ function toVectorLiteral(v: number[]): string {
 async function stageParse(
   supabaseAdmin: any,
   job: Job,
-): Promise<{ text_length: number; format: string; page_count: number | null; needs_ocr: boolean; warnings: string[] }> {
+): Promise<{
+  text_length: number;
+  format: string;
+  page_count: number | null;
+  needs_ocr: boolean;
+  ocr_applied: boolean;
+  ocr_confidence: number | null;
+  warnings: string[];
+}> {
   const { parseDocument, detectFormat } = await import("@/lib/content-parsers.server");
 
   const { data: doc, error } = await supabaseAdmin
@@ -76,35 +84,65 @@ async function stageParse(
   const format = detectFormat(doc.mime_type ?? "", doc.storage_path ?? doc.title ?? "");
   const parsed = await parseDocument(bytes, doc.mime_type ?? "", doc.storage_path ?? doc.title ?? "");
 
-  const completeness = parsed.needs_ocr
-    ? 0.2
-    : parsed.text.length > 2_000
-      ? 0.85
-      : parsed.text.length > 200
-        ? 0.6
-        : 0.3;
+  // OCR fallback: scanned PDFs and images arrive here with needs_ocr=true and
+  // little/no text. Run Gemini multimodal, merge recovered text, track conf.
+  let finalText = parsed.text;
+  let ocrApplied = false;
+  let ocrConfidence: number | null = null;
+  let ocrLowConf = false;
+  const warnings = [...parsed.warnings];
+
+  if (parsed.needs_ocr) {
+    try {
+      const { ocrDocument } = await import("@/lib/content-ocr.server");
+      const ocr = await ocrDocument(bytes, doc.mime_type ?? "", doc.storage_path ?? doc.title ?? "");
+      ocrApplied = true;
+      ocrConfidence = ocr.confidence;
+      ocrLowConf = ocr.low_confidence;
+      warnings.push(...ocr.warnings);
+      if (ocr.text.length > finalText.length) finalText = ocr.text;
+    } catch (ocrErr: any) {
+      warnings.push(`OCR failed: ${ocrErr?.message ?? String(ocrErr)}`);
+    }
+  }
+
+  // Completeness now factors OCR outcome — a successful OCR with reasonable
+  // confidence should not leave the doc looking empty.
+  const baseCompleteness =
+    finalText.length > 2_000 ? 0.85 : finalText.length > 200 ? 0.6 : 0.3;
+  const completeness = ocrApplied
+    ? Math.min(baseCompleteness, Math.max(0.2, ocrConfidence ?? 0.5))
+    : parsed.needs_ocr
+      ? 0.2
+      : baseCompleteness;
 
   const priorMeta = (doc.metadata ?? {}) as Record<string, unknown>;
   await supabaseAdmin
     .from("content_documents")
     .update({
-      extracted_text_length: parsed.text.length,
+      extracted_text_length: finalText.length,
       page_count: parsed.page_count ?? null,
       metadata: {
         ...priorMeta,
         format: parsed.format,
         detected_format: format,
-        extracted_text_preview: parsed.text.slice(0, 4_000),
-        extracted_text_full: parsed.text,
-        parse_warnings: parsed.warnings,
+        extracted_text_preview: finalText.slice(0, 4_000),
+        extracted_text_full: finalText,
+        parse_warnings: warnings,
+        ocr_applied: ocrApplied,
+        ocr_confidence: ocrConfidence,
+        ocr_low_confidence: ocrLowConf,
       },
-      quality_scores: { completeness, needs_ocr: parsed.needs_ocr },
+      quality_scores: {
+        completeness,
+        needs_ocr: parsed.needs_ocr,
+        ocr_applied: ocrApplied,
+        ocr_confidence: ocrConfidence,
+        ocr_low_confidence: ocrLowConf,
+      },
     })
     .eq("id", doc.id);
 
-  // Chain: extract. When OCR is needed, an image/scanned-PDF branch handles
-  // it in a later slice — for now we still enqueue extract so structured
-  // extraction runs against whatever text we did recover.
   await supabaseAdmin.rpc("enqueue_ingestion_job", {
     _document_id: doc.id,
     _stage: "extract",
@@ -112,13 +150,16 @@ async function stageParse(
     _payload: {},
   });
   return {
-    text_length: parsed.text.length,
+    text_length: finalText.length,
     format: parsed.format,
     page_count: parsed.page_count,
     needs_ocr: parsed.needs_ocr,
-    warnings: parsed.warnings,
+    ocr_applied: ocrApplied,
+    ocr_confidence: ocrConfidence,
+    warnings,
   };
 }
+
 
 // ---------- Stage: extract -------------------------------------------------
 // Structures the raw text into chapters/topics/questions/definitions via the
