@@ -989,9 +989,19 @@ function PdfTeacher() {
         ) : (
           <div className="space-y-4">
             {messages.map((m) => (
-              <MessageBubble key={m.id} role={m.role} content={m.content} id={m.id} onAction={(p) => void sendMessage(p)} />
+              <div key={m.id} className="space-y-2">
+                <MessageBubble role={m.role} content={m.content} id={m.id} onAction={(p) => void sendMessage(p)} />
+                {m.role === "assistant" && m.citations && m.citations.length > 0 ? (
+                  <CitationsPanel citations={m.citations} />
+                ) : null}
+              </div>
             ))}
-            {streaming && <MessageBubble role="assistant" content={streaming} streaming id="__stream" />}
+            {streaming && (
+              <div className="space-y-2">
+                <MessageBubble role="assistant" content={streaming} streaming id="__stream" />
+                {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+              </div>
+            )}
             {sending && !streaming && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Raman is thinking…
