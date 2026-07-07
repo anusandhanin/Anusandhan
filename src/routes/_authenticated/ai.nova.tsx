@@ -402,9 +402,17 @@ function NovaTutor() {
     },
   });
 
+  // Only auto-scroll when the user is already near the bottom, so we never
+  // steal scroll from someone reading an earlier reply mid-stream.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    const el = scrollRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 160) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, streamingText]);
+
 
   useEffect(() => {
     const ta = textareaRef.current;
@@ -718,7 +726,8 @@ function NovaTutor() {
   const copyMsg = async (m: Msg) => {
     await navigator.clipboard.writeText(m.content);
     setCopiedId(m.id);
-    setTimeout(() => setCopiedId(null), 1500);
+    setTimeout(() => setCopiedId(null), 1000);
+
   };
 
   const submit = () => {
@@ -1752,10 +1761,17 @@ function MessageRow({
       <div className="mt-3 flex flex-wrap items-center gap-1 text-muted-foreground">
         <MessageActionBtn
           onClick={onCopy}
-          icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          icon={copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+          highlight={copied}
         >
-          {copied ? "Copied" : "Copy"}
+          <span
+            key={copied ? "copied" : "copy"}
+            className="animate-in fade-in duration-200"
+          >
+            {copied ? "Copied" : "Copy"}
+          </span>
         </MessageActionBtn>
+
         <MessageActionBtn onClick={onRegenerate} icon={<RefreshCw className="size-3.5" />}>
           Regenerate
         </MessageActionBtn>
@@ -1780,21 +1796,29 @@ function MessageActionBtn({
   children,
   onClick,
   icon,
+  highlight = false,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   icon: React.ReactNode;
+  highlight?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs hover:bg-muted hover:text-foreground transition-colors"
+      className={
+        "press inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+        (highlight
+          ? "bg-success/10 text-success"
+          : "hover:bg-muted hover:text-foreground")
+      }
     >
       {icon}
       {children}
     </button>
   );
 }
+
 
 function StreamingMessage({ text }: { text: string }) {
   return (
