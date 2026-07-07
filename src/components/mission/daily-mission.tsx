@@ -35,7 +35,7 @@ export function DailyMissionHero() {
   const sess = useMissionSession();
   const name = firstNameFrom(user);
 
-  if (m.loading) return <Skeleton className="h-80 rounded-3xl" />;
+  if (m.loading) return <MissionSkeleton />;
 
   const firstTask = m.tasks[0];
 
