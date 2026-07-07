@@ -53,8 +53,7 @@ export function PyqPlanPanel() {
   const examUuidQuery = useQuery({
     queryKey: ["pyq-planner-exam-uuid"],
     queryFn: async () => {
-      const { data } = await supabase.from("user_exam_selection").select("exam_id,exam_date").maybeSingle();
-      if (data?.exam_date && !examDate) setExamDate(String(data.exam_date));
+      const { data } = await supabase.from("user_exam_selection").select("exam_id").maybeSingle();
       return data?.exam_id ?? null;
     },
     staleTime: 60_000,
