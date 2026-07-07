@@ -88,6 +88,7 @@ type Msg = {
   content: string;
   created_at: string;
   attachments?: Attachment[] | null;
+  metadata?: { citations?: import("@/lib/ai-client").ChatCitation[] } | null;
 };
 type Session = { id: string; title: string; updated_at: string; created_at: string };
 
