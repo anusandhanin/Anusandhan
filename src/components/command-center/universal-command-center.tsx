@@ -227,11 +227,38 @@ export function UniversalCommandCenter() {
     }));
   }, [assetsQuery.data]);
 
+  // Concept-page shortcuts derived from the topics of matched assets.
+  // A search for "quadratic equations" surfaces the concept page FIRST,
+  // then the individual notes/quizzes/flashcards under it.
+  const conceptEntries: CommandEntry[] = useMemo(() => {
+    const items: UnifiedAsset[] = assetsQuery.data?.items ?? [];
+    const seen = new Set<string>();
+    const out: CommandEntry[] = [];
+    for (const a of items) {
+      const topic = (a.topic ?? "").trim();
+      if (!topic) continue;
+      const key = topic.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        id: `concept:${key}`,
+        label: `Open concept: ${topic}`,
+        hint: a.subject ? `${a.subject} · all resources` : "all resources",
+        group: "concept",
+        icon: "Compass",
+        to: `/concept/${encodeURIComponent(topic.toLowerCase())}${a.subject ? `?subject=${encodeURIComponent(a.subject)}` : ""}`,
+        keywords: ["concept", "topic", a.subject ?? "", topic],
+      });
+      if (out.length >= 5) break;
+    }
+    return out;
+  }, [assetsQuery.data]);
+
   const byId = useMemo(() => {
     const map = new Map<string, CommandEntry>();
-    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries]) map.set(e.id, e);
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries, ...conceptEntries]) map.set(e.id, e);
     return map;
-  }, [dynamicEntries, contextEntries, assetEntries]);
+  }, [dynamicEntries, contextEntries, assetEntries, conceptEntries]);
 
   const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
   const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
@@ -290,6 +317,15 @@ export function UniversalCommandCenter() {
         <CommandGroup heading="Quick actions">
           {ACTION_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
         </CommandGroup>
+
+        {conceptEntries.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Concept pages">
+              {conceptEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+          </>
+        )}
 
         {assetEntries.length > 0 && (
           <>
