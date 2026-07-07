@@ -12,7 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { LoadingState } from "@/components/ui/state";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { supabase } from "@/integrations/supabase/client";
-import { streamChat } from "@/lib/ai-client";
+import { streamChat, type ChatCitation } from "@/lib/ai-client";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { toast } from "sonner";
 import type { StudyHub } from "@/lib/study-hubs";
 
