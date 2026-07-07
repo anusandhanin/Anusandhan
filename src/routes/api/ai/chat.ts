@@ -156,6 +156,23 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
               }
             }
           } catch { /* best-effort; never block chat on graph lookup */ }
+          // Slice 6 — Academic Knowledge Base retrieval (RAG grounding).
+          // Bounded 2.5s so a slow embed/RPC never blocks the first token.
+          let kbCitations: KbCitation[] = [];
+          try {
+            const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+            if (lastUser.trim().length > 5) {
+              const kb = await Promise.race([
+                buildKbContext(supabase, lastUser, { subject: body.subject ?? null }),
+                new Promise<{ systemBlock: string; citations: KbCitation[] }>((resolve) =>
+                  setTimeout(() => resolve({ systemBlock: "", citations: [] }), 2500),
+                ),
+              ]);
+              if (kb.systemBlock) systemWithMap = `${systemWithMap}\n\n${kb.systemBlock}`;
+              kbCitations = kb.citations;
+            }
+          } catch { /* best-effort */ }
+
 
 
 
