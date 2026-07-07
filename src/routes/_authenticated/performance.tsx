@@ -81,7 +81,6 @@ function PerformancePage() {
         </div>
 
         <NextActionsPanel />
-        <SmartRecommendations weak={weak.data ?? []} snapshot={snap.data} />
 
         <div className="grid gap-6 md:grid-cols-2">
           <SubjectPerformance snapshot={snap.data} loading={snap.isLoading} />
