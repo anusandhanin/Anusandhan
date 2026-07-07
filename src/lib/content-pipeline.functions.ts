@@ -65,29 +65,42 @@ export const getPipelineStats = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const supabase = context.supabase;
-    const [docs, jobsQueued, jobsRunning, jobsFailed, items] = await Promise.all([
-      supabase.from("content_documents").select("id", { count: "exact", head: true }),
-      supabase
-        .from("content_ingestion_jobs")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["queued", "leased"]),
-      supabase
-        .from("content_ingestion_jobs")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "running"),
-      supabase
-        .from("content_ingestion_jobs")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "failed"),
-      supabase.from("content_extracted_items").select("id", { count: "exact", head: true }),
-    ]);
+    const [docs, jobsQueued, jobsRunning, jobsFailed, items, pendingReview, published] =
+      await Promise.all([
+        supabase.from("content_documents").select("id", { count: "exact", head: true }),
+        supabase
+          .from("content_ingestion_jobs")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["queued", "leased"]),
+        supabase
+          .from("content_ingestion_jobs")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "running"),
+        supabase
+          .from("content_ingestion_jobs")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "failed"),
+        supabase.from("content_extracted_items").select("id", { count: "exact", head: true }),
+        supabase
+          .from("content_documents")
+          .select("id", { count: "exact", head: true })
+          .eq("review_status", "pending_review")
+          .eq("status", "ready"),
+        supabase
+          .from("content_documents")
+          .select("id", { count: "exact", head: true })
+          .eq("review_status", "published"),
+      ]);
     return {
       documents: docs.count ?? 0,
       jobs_pending: (jobsQueued.count ?? 0) + (jobsRunning.count ?? 0),
       jobs_failed: jobsFailed.count ?? 0,
       extracted_items: items.count ?? 0,
+      pending_review: pendingReview.count ?? 0,
+      published: published.count ?? 0,
     };
   });
+
 
 // ---------- Writes ---------------------------------------------------------
 
