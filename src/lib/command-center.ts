@@ -7,6 +7,7 @@ export type CommandGroupKey =
   | "context"
   | "actions"
   | "learning"
+  | "concept"
   | "exam"
   | "student"
   | "raman"
