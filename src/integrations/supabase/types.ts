@@ -4600,7 +4600,27 @@ export type Database = {
         }
         Returns: string
       }
+      pyq_search_similar: {
+        Args: { _exam_id?: string; _limit?: number; _query_embedding: string }
+        Returns: {
+          question_id: string
+          similarity: number
+        }[]
+      }
+      pyq_unembedded_batch: {
+        Args: { _limit?: number }
+        Returns: {
+          id: string
+          options: Json
+          stem: string
+        }[]
+      }
       recompute_user_mastery: { Args: { _user_id?: string }; Returns: number }
+      refresh_pyq_concept_weights: {
+        Args: { _exam_id?: string }
+        Returns: number
+      }
+      refresh_pyq_yearly_stats: { Args: { _exam_id?: string }; Returns: number }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
         Returns: Json
