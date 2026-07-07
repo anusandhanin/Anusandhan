@@ -28,7 +28,7 @@ import {
   type AdminOverview,
 } from "@/lib/admin-studio.functions";
 
-export const Route = createFileRoute("/_authenticated/admin.studio")({
+export const Route = createFileRoute("/_authenticated/admin/studio")({
   head: () => ({
     meta: [
       { title: "Admin Studio — Anusandhan" },
