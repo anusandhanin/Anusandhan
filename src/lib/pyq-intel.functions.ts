@@ -29,7 +29,7 @@ const FilterSchema = z.object({
   year_to: z.number().int().optional(),
   session: z.string().optional(),
   language: z.string().optional(),
-  difficulty: z.enum(["easy", "medium", "hard", "expert"]).optional(),
+  difficulty: z.enum(["easy", "medium", "hard"]).optional(),
   marks_min: z.number().optional(),
   marks_max: z.number().optional(),
   question_type: z.string().optional(),
