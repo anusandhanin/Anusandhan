@@ -27,21 +27,30 @@ export type CoverageStats = {
   topics: number;
 };
 
+async function countOf(builder: any): Promise<number> {
+  const { count } = await builder;
+  return count ?? 0;
+}
+
 export async function coverageStats(supabase: SupabaseClient, examId: string | null): Promise<CoverageStats> {
-  const q = <T extends { count: number | null }>(p: PromiseLike<T>) => p.then((r) => (r.count ?? 0));
-  const scope = <B extends { eq: (col: string, v: string) => B }>(b: B) => (examId ? b.eq("exam_id", examId) : b);
+  const scoped = (col = "id") => {
+    const b = supabase.from("pyq_questions").select(col, { count: "exact", head: true });
+    return examId ? b.eq("exam_id", examId) : b;
+  };
 
   const [total, embedded, clustered, weighted, reviewed, published, exams, subjects, chapters, topics] = await Promise.all([
-    q(scope(supabase.from("pyq_questions").select("id", { count: "exact", head: true })) as any),
-    q(supabase.from("pyq_embeddings").select("question_id", { count: "exact", head: true }) as any),
-    q(supabase.from("pyq_question_clusters").select("question_id", { count: "exact", head: true }) as any),
-    q(scope(supabase.from("pyq_concept_weights").select("concept_id", { count: "exact", head: true })) as any),
-    q(scope(supabase.from("pyq_questions").select("id", { count: "exact", head: true }).not("explanation", "is", null)) as any),
-    q(scope(supabase.from("pyq_questions").select("id", { count: "exact", head: true }).eq("is_ai_generated", false)) as any),
-    q(supabase.from("pyq_papers").select("exam_id", { count: "exact", head: true }) as any),
-    q(supabase.from("exam_subjects").select("id", { count: "exact", head: true }) as any),
-    q(supabase.from("exam_chapters").select("id", { count: "exact", head: true }) as any),
-    q(supabase.from("exam_topics").select("id", { count: "exact", head: true }) as any),
+    countOf(scoped()),
+    countOf(supabase.from("pyq_embeddings").select("question_id", { count: "exact", head: true })),
+    countOf(supabase.from("pyq_question_clusters").select("question_id", { count: "exact", head: true })),
+    countOf(examId
+      ? supabase.from("pyq_concept_weights").select("concept_id", { count: "exact", head: true }).eq("exam_id", examId)
+      : supabase.from("pyq_concept_weights").select("concept_id", { count: "exact", head: true })),
+    countOf(scoped().not("explanation", "is", null)),
+    countOf(scoped().eq("is_ai_generated", false)),
+    countOf(supabase.from("pyq_papers").select("exam_id", { count: "exact", head: true })),
+    countOf(supabase.from("exam_subjects").select("id", { count: "exact", head: true })),
+    countOf(supabase.from("exam_chapters").select("id", { count: "exact", head: true })),
+    countOf(supabase.from("exam_topics").select("id", { count: "exact", head: true })),
   ]);
 
   const pct = (a: number, b: number) => (b > 0 ? Number(((a / b) * 100).toFixed(1)) : 0);
