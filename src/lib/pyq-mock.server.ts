@@ -337,9 +337,9 @@ export async function buildPyqPaperCore(
     const since = new Date(Date.now() - opts.exclude_recent_days * 86_400_000).toISOString();
     const { data: attempts } = await supabase
       .from("pyq_session_attempts")
-      .select("question_id,attempted_at")
+      .select("question_id,answered_at")
       .eq("user_id", userId)
-      .gte("attempted_at", since)
+      .gte("answered_at", since)
       .limit(2000);
     for (const a of (attempts ?? []) as Array<{ question_id: string }>) {
       excludeIds.add(a.question_id);
