@@ -1,59 +1,93 @@
-# Exam Intelligence System — Proposed Approach
+# PYQ Intelligence Engine
 
-The full spec (categories, notifications, syllabus trees, PYQs, cut-offs, vacancies, current affairs, planner, tutor, notes, quiz, flashcards, mind maps, mocks, analytics, daily challenge, recommendations, search, knowledge graph) is a multi-month program. Building it in one pass would break the "production-ready before moving on" rule we just applied to the dashboard.
+Stop citation rollout. Build a production-grade PYQ Intelligence layer that treats every past-year question as a first-class knowledge asset — ingested, structured, embedded, clustered, weighted, and exposed to Raman, Mock Tests, Quiz Studio, Revision, and Study Planner via a single retrieval API.
 
-Recommendation: ship it in vertical slices, and start with the piece every later slice depends on — **the Exam context itself and its propagation through Raman + generators**. Everything else (PYQs, cut-offs, vacancies) plugs in once that spine exists.
+## Goals
 
-## Slice 1 — Exam Studio spine (this task)
+1. Single source of truth for PYQs across exams, years, subjects, chapters, topics, concepts.
+2. Reuse existing ingestion (`content_ingestion_jobs`, `content_documents`, `content_extracted_items`, `content-ocr.server.ts`), review workflow (`content_review_events`, `admin.content`, `admin.pipeline`), embeddings, and retrieval infra — no parallel pipelines.
+3. Expose intelligence (frequency, trend, difficulty drift, concept weight, similarity, predicted importance) as reusable server functions consumed by 5 product surfaces.
 
-Ship a real, navigable Exam Studio that already influences the rest of the app:
+## Architecture
 
-1. **Schema (Lovable Cloud)**
-   - `exam_categories` (slug, name, icon, sort)
-   - `exams` (slug, category_id, name, short_name, authority, mode, official_url, overview jsonb, eligibility jsonb, pattern jsonb, tags text[])
-   - `exam_subjects` → `exam_chapters` → `exam_topics` (tree, nullable weightage/importance)
-   - `user_exam_selection` (user_id, exam_id, selected_at) — one row per user, upsert
-   - RLS: exams/categories/tree readable by `anon` + `authenticated`; selection scoped to `auth.uid()`. GRANTs per house rules.
-   - Seed a handful of exams across categories (JEE Main, NEET UG, UPSC CSE, SSC CGL, RPSC RAS, CUET) with realistic overview + pattern + a small syllabus tree, so the UI has something to render.
+```text
+Uploads / URLs / OCR ──▶ content_ingestion_jobs ──▶ content_extracted_items
+                                                        │
+                                    (extractor: kind='pyq')
+                                                        ▼
+                                     pyq_questions  ◀── review workflow (existing)
+                                          │
+                              ┌───────────┼────────────┐
+                              ▼           ▼            ▼
+                        pyq_embeddings  pyq_clusters  pyq_concept_weights
+                              │           │            │
+                              └───────────┴────────────┘
+                                          ▼
+                            src/lib/pyq-intel.functions.ts  (retrieval API)
+                                          ▼
+        Raman · Mock Tests · Quiz Studio · Revision · Study Planner
+```
 
-2. **Routes**
-   - `/_authenticated/exam-studio` — category grid + featured exams, search box
-   - `/_authenticated/exam-studio/$exam` — exam detail with tabs: Overview · Syllabus · Pattern · Strategy · Resources (Notifications, PYQs, Cut-offs, Vacancies, Current Affairs render as "Coming soon" cards so the IA is stable)
-   - "Set as my exam" button → upserts `user_exam_selection`
+## Slices
 
-3. **Shared `useSelectedExam()` hook** in `src/lib/exam-context.ts`
-   - Reads current selection + returns the exam row, syllabus tree, and a compact `examPromptContext` string (name, pattern summary, current chapter).
-   - Cached via TanStack Query.
+**S1 — Schema & ingestion binding (migration)**
+- Add `pyq_embeddings(question_id, embedding vector(1536), model_version, updated_at)` with HNSW cosine index.
+- Add `pyq_clusters(id, exam_id, subject_id, chapter_id, topic_id, centroid vector(1536), size, canonical_question_id, label)` + `pyq_question_clusters(question_id, cluster_id, similarity)`.
+- Add `pyq_concept_weights(exam_id, concept_id, subject_id, chapter_id, topic_id, frequency, weighted_frequency, trend_slope, last_seen_year, difficulty_mean, predicted_importance, updated_at)`.
+- Add `pyq_yearly_stats(exam_id, year, subject_id, chapter_id, topic_id, count, avg_difficulty, avg_marks)`.
+- Extend `content_extracted_items.kind` to accept `'pyq'`; add promotion function `promote_extracted_pyq(item_id)` → inserts into `pyq_questions` with paper linkage.
+- GRANTs + RLS: authenticated SELECT on weights/stats/clusters (read-only aggregates), service_role ALL; embeddings service_role only.
 
-4. **Raman + generators pick it up automatically**
-   - Extend `missionCoach` / notes / quiz / flashcard prompt builders in `src/server/ai/prompts.server.ts` to accept an optional `exam` block and prepend it to the system prompt (syllabus, pattern, marking scheme, language).
-   - Pass `examPromptContext` from client callers when a selection exists. No breakage when it's null.
+**S2 — Extraction & promotion**
+- `src/lib/pyq-ingest.server.ts`: LLM extractor prompt producing structured pyq items (stem, options, answer, explanation, year, marks, subject/chapter/topic hints, difficulty).
+- Wire into existing ingestion worker for documents flagged `source_type='pyq_paper'`.
+- Admin promote UI: extend `admin.content.tsx` review row to "Promote to PYQ bank" → calls `promoteExtractedPyq` server fn.
 
-5. **Dashboard surface**
-   - Small "Preparing for {exam}" chip on the dashboard header, linking to Exam Studio. Changing exam updates every subsequent AI call.
+**S3 — Embeddings & clustering job**
+- `src/lib/pyq-embed.server.ts`: embed unembedded questions with `google/gemini-embedding-001` (dim 1536 via OpenAI variant if needed; align column dim to model). Batched, idempotent, resumable.
+- Nightly `pg_cron` → `/api/public/hooks/pyq-reindex` (apikey-verified): (a) embed new, (b) recompute clusters per (exam, topic) via server-side k-nearest grouping, (c) refresh `pyq_yearly_stats` and `pyq_concept_weights` (frequency, exponential trend, difficulty mean, predicted_importance = weighted_freq * recency * (1 + trend_slope)).
 
-6. **Design**
-   - Reuse existing tokens/primitives (`PageShell`, `Section`, `PrimaryActionLink`, card + rounded-3xl styles from Study Hub). No new visual language.
+**S4 — Retrieval API (`src/lib/pyq-intel.functions.ts`)**
+Server functions, all `.middleware([requireSupabaseAuth])`:
+- `findSimilarPyqs({ questionId | text, examId, limit })` — vector search.
+- `topWeightedConcepts({ examId, subjectId?, limit })` — from `pyq_concept_weights`.
+- `predictedHotTopics({ examId, horizonYears })` — trend + recency.
+- `pyqFrequencyMatrix({ examId, groupBy: 'chapter'|'topic'|'concept' })` — for heatmaps.
+- `pyqDrilldown({ examId, conceptId })` — yearly counts, difficulty drift, sample questions.
+- `buildPyqBackedQuizSet({ examId, conceptIds, count, mode })` — weighted sampler.
 
-## What's explicitly out of scope for Slice 1
+**S5 — Raman integration**
+- Priority scorer reads `pyq_concept_weights.predicted_importance` (not just user mistakes).
+- New Raman card: "High-yield PYQ concepts this week" with drilldown.
 
-Deferred to later slices, in this rough order:
-- Slice 2: PYQ library + AI explanation/notes/quiz generation from a paper
-- Slice 3: Topic weightage analytics + cut-off & vacancy charts (needs data pipeline)
-- Slice 4: Current affairs adapter + Daily Challenge exam-awareness
-- Slice 5: AI Study Planner integration (30/60/90/180/365 day generators)
-- Slice 6: Natural-language search over the exam knowledge graph
-- Notifications/API ingestion, mind maps generator, mock test studio, voice tutor, offline, regional languages
+**S6 — Mock Tests integration**
+- Mock generator uses `buildPyqBackedQuizSet` with real-blueprint weights (per-exam yearly distribution from `pyq_yearly_stats`).
+- Show "PYQ-weighted" badge and per-concept coverage summary.
 
-## Two decisions I need from you before writing code
+**S7 — Quiz Studio integration**
+- New tab "From PYQ Intelligence" → pick concepts (weighted list), difficulty, count → generates quiz using retrieved PYQs + LLM variants seeded by similar PYQs.
 
-1. **Seed data source for Slice 1.** Two options:
-   - **(A) Curated static seed** — I write the initial ~6 exams' overview/pattern/syllabus by hand in a migration. Fast, deterministic, no external calls.
-   - **(B) AI-generated seed at runtime** — first visit to an exam triggers `google/gemini-3-flash-preview` to draft the overview/pattern/syllabus, cached to DB. More coverage, but every new exam costs credits and needs human review.
+**S8 — Revision integration**
+- Revision queue augmented by `topWeightedConcepts` × user mistake overlap.
+- Cluster-based revision: one canonical question per cluster to avoid duplicate practice.
 
-   I recommend **A for Slice 1** and layer B in behind an admin/curator flow later.
+**S9 — Study Planner integration**
+- Plan generator allocates time per concept proportional to `predicted_importance` × (1 − user_mastery).
+- Weekly PYQ practice blocks auto-inserted, sourced via `buildPyqBackedQuizSet`.
 
-2. **Selection scope.** One exam per user vs. multiple pinned exams?
-   I recommend **one active exam** (single `user_exam_selection` row, upsert) — this is what makes Raman feel like "your JEE mentor" instead of a switcher.
+**S10 — Admin intelligence dashboard**
+- `admin.pyq-intel.tsx`: coverage per exam (questions embedded / clustered / weighted), top predicted concepts, cluster explorer, reindex trigger, job health.
 
-Confirm those two and I'll implement Slice 1 end-to-end. If you'd rather I just pick sensible defaults (A + single exam) and start building, say "go".
+## Technical notes
+
+- Embedding model: `openai/text-embedding-3-small` (1536 dim, cost-efficient, HNSW-indexable directly).
+- All server fns use `requireSupabaseAuth`; admin fns additionally check `has_role(uid,'admin')`.
+- Cron endpoint uses `apikey` header pattern (anon key), not custom secret.
+- No new tables in `auth`/`storage`; every new public table gets GRANT + RLS + `service_role ALL` in the same migration.
+- Types regenerate after each migration; code slices land after their migration is approved.
+
+## Delivery order
+
+S1 → S2 → S3 → S4 (foundation) → S5–S9 in parallel (independent surfaces) → S10 (ops).
+
+Reply **continue** to start with **Slice 1 (migration)**, or name a slice to jump to.
