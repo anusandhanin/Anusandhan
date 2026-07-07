@@ -62,6 +62,7 @@ type Msg = {
   content: string;
   created_at: string;
   attachments?: Attachment[] | null;
+  metadata?: { citations?: import("@/lib/ai-client").ChatCitation[] } | null;
 };
 
 type PersonalizationContext = {
@@ -677,11 +678,15 @@ function AITutor() {
       const streamId = `stream-${crypto.randomUUID()}`;
       setStreamingReply({ id: streamId, content: "" });
       setStreamingCitations([]);
+      let capturedCites: import("@/lib/ai-client").ChatCitation[] = [];
       const reply = await runAIStream(
         history,
         modeOverride,
         (text) => setStreamingReply({ id: streamId, content: text }),
-        (cites) => setStreamingCitations(cites),
+        (cites) => {
+          capturedCites = cites;
+          setStreamingCitations(cites);
+        },
       );
       if (reply) {
         const { error } = await supabase.from("ai_tutor_messages").insert({
@@ -689,6 +694,7 @@ function AITutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCites.length > 0 ? { citations: capturedCites } : {}) as never,
         });
         if (error) throw error;
         updateLearningMemory(user?.id, content, reply);
@@ -724,11 +730,15 @@ function AITutor() {
       const streamId = `regen-${msg.id}`;
       setStreamingReply({ id: streamId, content: "" });
       setStreamingCitations([]);
+      let capturedCites: import("@/lib/ai-client").ChatCitation[] = [];
       const reply = await runAIStream(
         history,
         modeOverride,
         (text) => setStreamingReply({ id: streamId, content: text }),
-        (cites) => setStreamingCitations(cites),
+        (cites) => {
+          capturedCites = cites;
+          setStreamingCitations(cites);
+        },
       );
       if (!reply) return activeId;
       const { error: deleteError } = await supabase.from("ai_tutor_messages").delete().eq("id", msg.id);
@@ -739,6 +749,7 @@ function AITutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCites.length > 0 ? { citations: capturedCites } : {}) as never,
         });
         if (error) throw error;
         const priorUser = [...messages.slice(0, messages.findIndex((m) => m.id === msg.id))].reverse().find((m) => m.role === "user")?.content ?? "";
@@ -1201,6 +1212,9 @@ function AITutor() {
                       savingToNotebook={saveToNotebook.isPending}
                       actionDisabled={send.isPending || regenerate.isPending}
                     />
+                    {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
+                      <CitationsPanel citations={m.metadata!.citations!} />
+                    ) : null}
                     {pauseAfterIds.has(m.id) && m.id !== lastAssistant?.id && (
                       <PauseCard
                         onContinue={() => submit({ prompt: "Continue teaching from your previous answer. Add the next logical concept naturally." })}
