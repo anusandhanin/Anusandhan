@@ -383,8 +383,8 @@ async function hydratePool(
     .map((r) => ({
       id: r.id as string,
       stem: (r.stem as string) ?? "",
-      options: r.options ?? null,
-      correct_answer: r.correct_answer ?? null,
+      options: (r.options as JsonValue) ?? null,
+      correct_answer: (r.correct_answer as JsonValue) ?? null,
       explanation: (r.explanation as string | null) ?? null,
       year: (r.year as number | null) ?? null,
       marks: (r.marks as number | null) ?? null,
