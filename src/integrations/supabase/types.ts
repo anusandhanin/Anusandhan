@@ -2803,6 +2803,207 @@ export type Database = {
           },
         ]
       }
+      pyq_clusters: {
+        Row: {
+          canonical_question_id: string | null
+          centroid: string | null
+          chapter_id: string | null
+          concept_id: string | null
+          created_at: string
+          exam_id: string
+          id: string
+          label: string | null
+          size: number
+          subject_id: string | null
+          topic_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          canonical_question_id?: string | null
+          centroid?: string | null
+          chapter_id?: string | null
+          concept_id?: string | null
+          created_at?: string
+          exam_id: string
+          id?: string
+          label?: string | null
+          size?: number
+          subject_id?: string | null
+          topic_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          canonical_question_id?: string | null
+          centroid?: string | null
+          chapter_id?: string | null
+          concept_id?: string | null
+          created_at?: string
+          exam_id?: string
+          id?: string
+          label?: string | null
+          size?: number
+          subject_id?: string | null
+          topic_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_clusters_canonical_question_id_fkey"
+            columns: ["canonical_question_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_clusters_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_clusters_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_clusters_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_clusters_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_clusters_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "exam_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_concept_weights: {
+        Row: {
+          chapter_id: string | null
+          concept_id: string | null
+          difficulty_mean: number | null
+          exam_id: string
+          frequency: number
+          id: string
+          last_seen_year: number | null
+          predicted_importance: number
+          subject_id: string | null
+          topic_id: string | null
+          trend_slope: number
+          updated_at: string
+          weighted_frequency: number
+        }
+        Insert: {
+          chapter_id?: string | null
+          concept_id?: string | null
+          difficulty_mean?: number | null
+          exam_id: string
+          frequency?: number
+          id?: string
+          last_seen_year?: number | null
+          predicted_importance?: number
+          subject_id?: string | null
+          topic_id?: string | null
+          trend_slope?: number
+          updated_at?: string
+          weighted_frequency?: number
+        }
+        Update: {
+          chapter_id?: string | null
+          concept_id?: string | null
+          difficulty_mean?: number | null
+          exam_id?: string
+          frequency?: number
+          id?: string
+          last_seen_year?: number | null
+          predicted_importance?: number
+          subject_id?: string | null
+          topic_id?: string | null
+          trend_slope?: number
+          updated_at?: string
+          weighted_frequency?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_concept_weights_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_concept_weights_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "concepts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_concept_weights_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_concept_weights_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_concept_weights_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "exam_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_embeddings: {
+        Row: {
+          embedding: string
+          model_version: string
+          question_id: string
+          updated_at: string
+        }
+        Insert: {
+          embedding: string
+          model_version?: string
+          question_id: string
+          updated_at?: string
+        }
+        Update: {
+          embedding?: string
+          model_version?: string
+          question_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_embeddings_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: true
+            referencedRelation: "pyq_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pyq_flags: {
         Row: {
           created_at: string
@@ -3009,6 +3210,39 @@ export type Database = {
             columns: ["exam_id"]
             isOneToOne: false
             referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_question_clusters: {
+        Row: {
+          cluster_id: string
+          question_id: string
+          similarity: number
+        }
+        Insert: {
+          cluster_id: string
+          question_id: string
+          similarity?: number
+        }
+        Update: {
+          cluster_id?: string
+          question_id?: string
+          similarity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_question_clusters_cluster_id_fkey"
+            columns: ["cluster_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_clusters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_question_clusters_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "pyq_questions"
             referencedColumns: ["id"]
           },
         ]
@@ -3232,6 +3466,74 @@ export type Database = {
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "pyq_practice_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pyq_yearly_stats: {
+        Row: {
+          avg_difficulty: number | null
+          avg_marks: number | null
+          chapter_id: string | null
+          count: number
+          exam_id: string
+          id: string
+          subject_id: string | null
+          topic_id: string | null
+          updated_at: string
+          year: number
+        }
+        Insert: {
+          avg_difficulty?: number | null
+          avg_marks?: number | null
+          chapter_id?: string | null
+          count?: number
+          exam_id: string
+          id?: string
+          subject_id?: string | null
+          topic_id?: string | null
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          avg_difficulty?: number | null
+          avg_marks?: number | null
+          chapter_id?: string | null
+          count?: number
+          exam_id?: string
+          id?: string
+          subject_id?: string | null
+          topic_id?: string | null
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pyq_yearly_stats_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_yearly_stats_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_yearly_stats_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pyq_yearly_stats_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "exam_topics"
             referencedColumns: ["id"]
           },
         ]
@@ -4273,6 +4575,7 @@ export type Database = {
           text: string
         }[]
       }
+      promote_extracted_pyq: { Args: { _item_id: string }; Returns: string }
       recompute_user_mastery: { Args: { _user_id?: string }; Returns: number }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
