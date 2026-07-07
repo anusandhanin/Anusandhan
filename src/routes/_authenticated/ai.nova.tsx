@@ -481,6 +481,8 @@ function NovaTutor() {
       history: { role: "user" | "assistant"; content: string; attachments?: Attachment[] }[],
     ) => {
       setStreamingText("");
+      setStreamingCitations([]);
+      capturedCitesRef.current = [];
       setRetryAttempt(0);
       const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
       setIsReading(hasAttachments);
@@ -512,6 +514,10 @@ function NovaTutor() {
               acc += t;
               if (acc) setIsReading(false);
               setStreamingText(acc);
+            },
+            onCitations: (cites) => {
+              capturedCitesRef.current = cites;
+              setStreamingCitations(cites);
             },
             onError: (e) => {
               errBox.current = e;
