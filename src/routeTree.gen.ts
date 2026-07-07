@@ -77,6 +77,7 @@ import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_a
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
+import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenticated/admin.pyq-ops'
 import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin.pipeline'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
@@ -450,6 +451,12 @@ const AuthenticatedAdminPyqReviewRoute =
     path: '/pyq-review',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPyqOpsRoute =
+  AuthenticatedAdminPyqOpsRouteImport.update({
+    id: '/pyq-ops',
+    path: '/pyq-ops',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPipelineRoute =
   AuthenticatedAdminPipelineRouteImport.update({
     id: '/pipeline',
@@ -545,6 +552,7 @@ export interface FileRoutesByFullPath {
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
+  '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -622,6 +630,7 @@ export interface FileRoutesByTo {
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
+  '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -701,6 +710,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
+  '/_authenticated/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -780,6 +790,7 @@ export interface FileRouteTypes {
     | '/admin/feedback'
     | '/admin/notifications'
     | '/admin/pipeline'
+    | '/admin/pyq-ops'
     | '/admin/pyq-review'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -857,6 +868,7 @@ export interface FileRouteTypes {
     | '/admin/feedback'
     | '/admin/notifications'
     | '/admin/pipeline'
+    | '/admin/pyq-ops'
     | '/admin/pyq-review'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -935,6 +947,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/feedback'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/pipeline'
+    | '/_authenticated/admin/pyq-ops'
     | '/_authenticated/admin/pyq-review'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
@@ -1463,6 +1476,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPyqReviewRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/pyq-ops': {
+      id: '/_authenticated/admin/pyq-ops'
+      path: '/pyq-ops'
+      fullPath: '/admin/pyq-ops'
+      preLoaderRoute: typeof AuthenticatedAdminPyqOpsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/pipeline': {
       id: '/_authenticated/admin/pipeline'
       path: '/pipeline'
@@ -1528,6 +1548,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
+  AuthenticatedAdminPyqOpsRoute: typeof AuthenticatedAdminPyqOpsRoute
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
@@ -1538,6 +1559,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
+  AuthenticatedAdminPyqOpsRoute: AuthenticatedAdminPyqOpsRoute,
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
