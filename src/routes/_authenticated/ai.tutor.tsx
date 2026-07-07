@@ -675,7 +675,13 @@ function AITutor() {
       ];
       const streamId = `stream-${crypto.randomUUID()}`;
       setStreamingReply({ id: streamId, content: "" });
-      const reply = await runAIStream(history, modeOverride, (text) => setStreamingReply({ id: streamId, content: text }));
+      setStreamingCitations([]);
+      const reply = await runAIStream(
+        history,
+        modeOverride,
+        (text) => setStreamingReply({ id: streamId, content: text }),
+        (cites) => setStreamingCitations(cites),
+      );
       if (reply) {
         const { error } = await supabase.from("ai_tutor_messages").insert({
           session_id: sid!,
