@@ -261,6 +261,8 @@ function NovaTutor() {
   const [streamingText, setStreamingText] = useState<string>("");
   const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
   const capturedCitesRef = useRef<import("@/lib/ai-client").ChatCitation[]>([]);
+  const [streamingPyq, setStreamingPyq] = useState<import("@/lib/ai-client").PyqInsight | null>(null);
+  const capturedPyqRef = useRef<import("@/lib/ai-client").PyqInsight | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
