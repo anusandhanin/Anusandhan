@@ -174,7 +174,7 @@ export function NovaLauncher() {
           </div>
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-indigo-50/40 to-white">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gradient-to-b from-indigo-50/40 to-card">
             {!user && (
               <div className="rounded-2xl border border-indigo-100 bg-card p-4 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2 font-semibold text-foreground mb-1">
