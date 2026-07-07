@@ -550,7 +550,7 @@ export const buildPyqBackedQuizSet = createServerFn({ method: "POST" })
       .in("concept_id", conceptIds)
       .eq("exam_id", data.exam_id);
     q = applyPyqFilters(q, data.filter);
-    if (data.mode === "hardest") q = q.in("difficulty", ["hard", "expert"]);
+    if (data.mode === "hardest") q = q.eq("difficulty", "hard");
     if (data.mode === "recent") q = q.order("year", { ascending: false });
     else q = q.order("year", { ascending: false });
     const { data: pool, error } = await q.limit(data.count * 6);
