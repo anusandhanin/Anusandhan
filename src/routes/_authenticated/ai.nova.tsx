@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
+import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanContinueCard, pickRecommended, deriveTopic } from "@/components/ai/shared/raman-continue-card";
 import { useAuth } from "@/lib/auth";
