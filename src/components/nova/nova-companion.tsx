@@ -62,7 +62,7 @@ export function NovaCompanion() {
   const goalPct = goal ? Math.min(100, Math.round(((goal.progress ?? 0) / Math.max(1, goal.target ?? 1)) * 100)) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-6">
+    <div className="relative overflow-hidden rounded-3xl border border-indigo-100 dark:border-indigo-900/40 bg-gradient-to-br from-indigo-50 via-card to-violet-50 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6">
       <div aria-hidden className="absolute -top-16 -right-16 size-56 rounded-full bg-gradient-to-br from-indigo-400/30 to-violet-400/30 blur-3xl" />
       <div aria-hidden className="absolute -bottom-20 -left-10 size-48 rounded-full bg-gradient-to-br from-blue-300/20 to-indigo-300/20 blur-3xl" />
 
@@ -72,10 +72,10 @@ export function NovaCompanion() {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="font-heading text-xl font-bold text-slate-900">Hi {firstName} 👋</h2>
+            <h2 className="font-heading text-xl font-bold text-foreground">Hi {firstName} 👋</h2>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white">Raman</span>
           </div>
-          <p className="mt-1 text-sm text-slate-600">{tip}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{tip}</p>
         </div>
       </div>
 
