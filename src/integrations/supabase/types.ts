@@ -4227,6 +4227,31 @@ export type Database = {
         }
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
+      match_content_items: {
+        Args: {
+          filter_exam?: string
+          filter_kinds?: string[]
+          filter_subject?: string
+          match_count?: number
+          query_embedding: string
+        }
+        Returns: {
+          body: string
+          data: Json
+          document_chapter: string
+          document_exam: string
+          document_id: string
+          document_subject: string
+          document_title: string
+          id: string
+          kind: string
+          language: string
+          page_end: number
+          page_start: number
+          similarity: number
+          title: string
+        }[]
+      }
       match_pdf_chunks: {
         Args: {
           _document_id: string
