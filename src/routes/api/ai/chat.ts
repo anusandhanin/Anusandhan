@@ -21,6 +21,7 @@ import { buildRamanContext } from "@/server/ai/raman-context.server";
 import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
 import { buildSelfReview } from "@/server/ai/raman-self-review.server";
 import { buildKbContext, type KbCitation } from "@/server/ai/raman-kb.server";
+import { buildPyqInsight, type PyqInsight } from "@/server/ai/raman-pyq.server";
 import { makeProvider, newTraceId, shouldFailover, type ProviderSpec } from "@/server/ai/resilience.server";
 import { chainFor } from "@/server/ai/routing.server";
 
