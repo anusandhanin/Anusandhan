@@ -196,7 +196,10 @@ function PipelinePage() {
         loading={docs.isLoading}
         onDelete={(id) => del.mutate(id)}
         deleting={del.isPending}
+        onReview={(v) => review.mutate(v)}
+        reviewing={review.isPending}
       />
+
 
       <JobsTable
         jobs={jobs.data ?? []}
