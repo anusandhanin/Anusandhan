@@ -387,7 +387,7 @@ function ReplayView() {
   const r = useMemo(() => buildExamReplay(), []);
   const colorFor = (s: string) => ({
     answered: "bg-green-100 text-green-700 border-green-200",
-    skipped: "bg-gray-100 text-gray-700 border-gray-200",
+    skipped: "bg-muted text-muted-foreground border-border",
     changed: "bg-amber-100 text-amber-700 border-amber-200",
     guessed: "bg-pink-100 text-pink-700 border-pink-200",
     tooFast: "bg-blue-100 text-blue-700 border-blue-200",

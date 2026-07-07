@@ -141,3 +141,61 @@ export function SkeletonList({
     </div>
   );
 }
+
+/**
+ * Layout-stable card skeleton. Matches the standard rounded-2xl border card
+ * with a title / description / footer skeleton so the shell doesn't jump when
+ * data lands. Use as a Suspense fallback for card-based routes.
+ */
+export function SkeletonCard({
+  lines = 3,
+  className = "",
+}: {
+  lines?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      aria-busy="true"
+      className={`rounded-2xl border border-border bg-card p-4 space-y-3 ${className}`}
+    >
+      <div className="h-4 w-1/3 rounded-md bg-muted/70 animate-pulse motion-reduce:animate-none" />
+      {Array.from({ length: Math.max(1, lines) }).map((_, i) => (
+        <div
+          key={i}
+          className="h-3 rounded-md bg-muted/60 animate-pulse motion-reduce:animate-none"
+          style={{ width: `${90 - i * 12}%` }}
+        />
+      ))}
+      <div className="pt-2 flex gap-2">
+        <div className="h-8 w-20 rounded-full bg-muted/60 animate-pulse motion-reduce:animate-none" />
+        <div className="h-8 w-14 rounded-full bg-muted/50 animate-pulse motion-reduce:animate-none" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Grid of card skeletons for dashboard-style pages. Bounded so it never
+ * over-renders. Cols default matches the app's standard responsive grid.
+ */
+export function SkeletonGrid({
+  count = 6,
+  className = "",
+}: {
+  count?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 ${className}`}
+    >
+      {Array.from({ length: Math.min(count, 12) }).map((_, i) => (
+        <SkeletonCard key={i} />
+      ))}
+    </div>
+  );
+}
+
