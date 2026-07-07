@@ -1203,6 +1203,83 @@ export type Database = {
           },
         ]
       }
+      exam_notifications: {
+        Row: {
+          ai_summary: string | null
+          body: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          eligibility: string | null
+          event_date: string | null
+          exam_id: string | null
+          featured: boolean
+          id: string
+          important_dates: Json
+          official_url: string | null
+          published_at: string | null
+          source: string
+          source_ref: string | null
+          status: string
+          summary: string | null
+          title: string
+          updated_at: string
+          vacancies_total: number | null
+        }
+        Insert: {
+          ai_summary?: string | null
+          body?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          eligibility?: string | null
+          event_date?: string | null
+          exam_id?: string | null
+          featured?: boolean
+          id?: string
+          important_dates?: Json
+          official_url?: string | null
+          published_at?: string | null
+          source?: string
+          source_ref?: string | null
+          status?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+          vacancies_total?: number | null
+        }
+        Update: {
+          ai_summary?: string | null
+          body?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          eligibility?: string | null
+          event_date?: string | null
+          exam_id?: string | null
+          featured?: boolean
+          id?: string
+          important_dates?: Json
+          official_url?: string | null
+          published_at?: string | null
+          source?: string
+          source_ref?: string | null
+          status?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          vacancies_total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_notifications_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_subjects: {
         Row: {
           exam_id: string

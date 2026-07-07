@@ -42,6 +42,7 @@ import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
+import { Route as AuthenticatedCareerRouteImport } from './routes/_authenticated/career'
 import { Route as AuthenticatedBookmarksRouteImport } from './routes/_authenticated/bookmarks'
 import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
@@ -71,6 +72,7 @@ import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authe
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
+import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
@@ -245,6 +247,11 @@ const AuthenticatedCertificatesRoute =
     path: '/certificates',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCareerRoute = AuthenticatedCareerRouteImport.update({
+  id: '/career',
+  path: '/career',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBookmarksRoute = AuthenticatedBookmarksRouteImport.update({
   id: '/bookmarks',
   path: '/bookmarks',
@@ -406,6 +413,12 @@ const AuthenticatedAdminStudioRoute =
     path: '/studio',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminNotificationsRoute =
+  AuthenticatedAdminNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminContentRoute =
   AuthenticatedAdminContentRouteImport.update({
     id: '/content',
@@ -440,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/comparator': typeof AuthenticatedComparatorRoute
@@ -465,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -506,6 +521,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/comparator': typeof AuthenticatedComparatorRoute
@@ -531,6 +547,7 @@ export interface FileRoutesByTo {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -574,6 +591,7 @@ export interface FileRoutesById {
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
+  '/_authenticated/career': typeof AuthenticatedCareerRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
@@ -599,6 +617,7 @@ export interface FileRoutesById {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
+  '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -642,6 +661,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/badges'
     | '/bookmarks'
+    | '/career'
     | '/certificates'
     | '/challenges'
     | '/comparator'
@@ -667,6 +687,7 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/admin/ai-health'
     | '/admin/content'
+    | '/admin/notifications'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -708,6 +729,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/badges'
     | '/bookmarks'
+    | '/career'
     | '/certificates'
     | '/challenges'
     | '/comparator'
@@ -733,6 +755,7 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/admin/ai-health'
     | '/admin/content'
+    | '/admin/notifications'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -775,6 +798,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analytics'
     | '/_authenticated/badges'
     | '/_authenticated/bookmarks'
+    | '/_authenticated/career'
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
     | '/_authenticated/comparator'
@@ -800,6 +824,7 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/content'
+    | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
@@ -1076,6 +1101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCertificatesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/career': {
+      id: '/_authenticated/career'
+      path: '/career'
+      fullPath: '/career'
+      preLoaderRoute: typeof AuthenticatedCareerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/bookmarks': {
       id: '/_authenticated/bookmarks'
       path: '/bookmarks'
@@ -1279,6 +1311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudioRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/notifications': {
+      id: '/_authenticated/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/content': {
       id: '/_authenticated/admin/content'
       path: '/content'
@@ -1306,12 +1345,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
+  AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
+  AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
 
@@ -1349,6 +1390,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
+  AuthenticatedCareerRoute: typeof AuthenticatedCareerRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
@@ -1398,6 +1440,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
+  AuthenticatedCareerRoute: AuthenticatedCareerRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
