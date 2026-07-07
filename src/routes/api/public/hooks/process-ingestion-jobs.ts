@@ -162,12 +162,92 @@ async function stageParse(
 
 
 // ---------- Stage: extract -------------------------------------------------
-// Structures the raw text into chapters/topics/questions/definitions via the
-// AI Gateway, then writes rows into content_extracted_items.
+// Rich academic extraction. Produces per-kind typed payloads in `data`:
+//   question  → { question, options?, correct_option?, correct_answer?, solution?, marks?, question_type }
+//   formula   → { expression, symbols, latex? }
+//   definition→ { term, definition, aliases? }
+//   example   → { statement, solution?, answer? }
+//   topic/chapter/learning_objective → { summary? }
+// Also emits: language, tags, page_start/end, importance_score.
+
+const EXTRACT_KINDS = [
+  "chapter",
+  "topic",
+  "learning_objective",
+  "definition",
+  "formula",
+  "example",
+  "question",
+  "answer",
+  "summary",
+] as const;
+type ExtractKind = (typeof EXTRACT_KINDS)[number];
+const KIND_SET = new Set<string>(EXTRACT_KINDS as unknown as string[]);
+
+function clampNum(x: unknown, lo: number, hi: number, fallback: number): number {
+  return typeof x === "number" && isFinite(x) ? Math.max(lo, Math.min(hi, x)) : fallback;
+}
+function toStr(x: unknown, max: number): string | null {
+  if (typeof x !== "string") return null;
+  const t = x.trim();
+  return t ? t.slice(0, max) : null;
+}
+function toStrArr(x: unknown, maxItems: number, maxLen: number): string[] {
+  if (!Array.isArray(x)) return [];
+  return x
+    .map((v) => (typeof v === "string" ? v.trim().slice(0, maxLen) : ""))
+    .filter(Boolean)
+    .slice(0, maxItems);
+}
+
+function buildDataPayload(kind: ExtractKind, raw: any): Record<string, unknown> {
+  const src = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  switch (kind) {
+    case "question":
+    case "answer": {
+      const options = toStrArr(src.options, 8, 1_000);
+      const qtype =
+        options.length >= 2
+          ? "mcq"
+          : toStr(src.question_type, 40) ?? "short";
+      return {
+        question: toStr(src.question, 4_000),
+        question_type: qtype,
+        options,
+        correct_option: clampNum(src.correct_option, 0, 7, -1) === -1 ? null : src.correct_option,
+        correct_answer: toStr(src.correct_answer, 2_000),
+        solution: toStr(src.solution, 8_000),
+        marks: typeof src.marks === "number" ? src.marks : null,
+        year: typeof src.year === "number" ? src.year : null,
+      };
+    }
+    case "formula":
+      return {
+        expression: toStr(src.expression, 1_000),
+        latex: toStr(src.latex, 1_000),
+        symbols: toStrArr(src.symbols, 20, 200),
+      };
+    case "definition":
+      return {
+        term: toStr(src.term, 300),
+        definition: toStr(src.definition, 4_000),
+        aliases: toStrArr(src.aliases, 10, 200),
+      };
+    case "example":
+      return {
+        statement: toStr(src.statement, 4_000),
+        solution: toStr(src.solution, 8_000),
+        answer: toStr(src.answer, 2_000),
+      };
+    default:
+      return { summary: toStr(src.summary, 2_000) };
+  }
+}
+
 async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: number }> {
   const { data: doc, error } = await supabaseAdmin
     .from("content_documents")
-    .select("id,title,exam,subject,metadata,extracted_text_length")
+    .select("id,title,exam,subject,metadata,extracted_text_length,language")
     .eq("id", job.document_id)
     .single();
   if (error || !doc) throw new Error(`document not found: ${error?.message ?? ""}`);
@@ -179,9 +259,9 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
 
   const text: string =
     doc.metadata?.extracted_text_full ?? doc.metadata?.extracted_text_preview ?? "";
+  const defaultLang = (doc.language as string) || "en";
+
   if (!text || text.length < 20) {
-    // Nothing structured to extract yet; still chain embed on the title so
-    // downstream search sees the doc, and mark modest confidence.
     await supabaseAdmin.from("content_extracted_items").insert({
       document_id: doc.id,
       kind: "chapter",
@@ -189,17 +269,44 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
       title: doc.title,
       body: text,
       confidence: 0.2,
+      language: defaultLang,
+      data: { summary: null },
+      tags: [],
     });
   } else {
     const prompt = [
-      "You are Anusandhan's content extractor for Indian educational material.",
-      "Return STRICT JSON with this shape:",
-      `{ "items": [ { "kind": "chapter"|"topic"|"question"|"answer"|"definition"|"formula"|"example"|"learning_objective", "title": string|null, "body": string, "ordinal": number, "confidence": number, "difficulty": "easy"|"medium"|"hard"|null, "bloom_level": "remember"|"understand"|"apply"|"analyze"|"evaluate"|"create"|null } ] }`,
-      "Rules: max 40 items, no commentary, JSON only.",
+      "You are Anusandhan's academic content extractor for Indian education.",
+      "Segment the source into a structured outline. Return STRICT JSON of the form:",
+      '{ "items": [ {',
+      '  "kind": "chapter"|"topic"|"learning_objective"|"definition"|"formula"|"example"|"question"|"answer"|"summary",',
+      '  "ordinal": number,',
+      '  "parent_ordinal": number | null,',
+      '  "title": string | null,',
+      '  "body": string,',
+      '  "language": "en"|"hi"|"bn"|"ta"|"te"|"mr"|"gu"|"kn"|"ml"|"pa"|"or"|"as"|"ur"|"other",',
+      '  "confidence": number (0..1),',
+      '  "importance": number (0..1),',
+      '  "difficulty": "easy"|"medium"|"hard"|null,',
+      '  "bloom_level": "remember"|"understand"|"apply"|"analyze"|"evaluate"|"create"|null,',
+      '  "tags": string[],',
+      '  "page_start": number|null,',
+      '  "page_end": number|null,',
+      '  "data": {',
+      '     // question/answer: { question, question_type: "mcq"|"short"|"long"|"assertion_reason"|"numerical", options?: string[], correct_option?: number, correct_answer?: string, solution?: string, marks?: number, year?: number }',
+      '     // formula: { expression, latex?, symbols?: string[] }',
+      '     // definition: { term, definition, aliases?: string[] }',
+      '     // example: { statement, solution?, answer? }',
+      '     // chapter/topic/learning_objective/summary: { summary? }',
+      "  }",
+      "} ] }",
+      "Rules: up to 60 items, no commentary, JSON only. Use ordinal to define order (0-based).",
+      "parent_ordinal links a topic/subtopic to its chapter's ordinal, or null at top level.",
+      "For MCQs put choices in options[] and 0-based index in correct_option.",
+      "Preserve original language; tag mixed-language items with the dominant one.",
       "Source title: " + doc.title,
       "Exam/Subject: " + [doc.exam, doc.subject].filter(Boolean).join(" / "),
       "Content:",
-      text.slice(0, 12_000),
+      text.slice(0, 24_000),
     ].join("\n");
 
     const chat = await callGateway(CHAT_URL, {
@@ -214,23 +321,78 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
     } catch {
       parsed = { items: [] };
     }
-    const items = Array.isArray(parsed.items) ? parsed.items.slice(0, 40) : [];
+    const items = Array.isArray(parsed.items) ? parsed.items.slice(0, 60) : [];
     if (items.length > 0) {
-      const rows = items.map((it: any, i: number) => ({
-        document_id: doc.id,
-        kind: typeof it.kind === "string" ? it.kind : "topic",
-        ordinal: typeof it.ordinal === "number" ? it.ordinal : i,
-        title: typeof it.title === "string" ? it.title.slice(0, 300) : null,
-        body: typeof it.body === "string" ? it.body.slice(0, 8_000) : "",
-        confidence:
-          typeof it.confidence === "number" ? Math.max(0, Math.min(1, it.confidence)) : 0.6,
-        difficulty: typeof it.difficulty === "string" ? it.difficulty : null,
-        bloom_level: typeof it.bloom_level === "string" ? it.bloom_level : null,
-      }));
-      const { error: insErr } = await supabaseAdmin
+      // Two-pass insert so we can wire parent_id via parent_ordinal → row id.
+      type Row = {
+        document_id: string;
+        kind: string;
+        ordinal: number;
+        title: string | null;
+        body: string;
+        confidence: number;
+        difficulty: string | null;
+        bloom_level: string | null;
+        language: string;
+        tags: string[];
+        page_start: number | null;
+        page_end: number | null;
+        importance_score: number;
+        data: Record<string, unknown>;
+        _parent_ordinal: number | null;
+      };
+      const rows: Row[] = items.map((it: any, i: number): Row => {
+        const kind: ExtractKind =
+          typeof it.kind === "string" && KIND_SET.has(it.kind) ? (it.kind as ExtractKind) : "topic";
+        return {
+          document_id: doc.id,
+          kind,
+          ordinal: typeof it.ordinal === "number" ? it.ordinal : i,
+          title: toStr(it.title, 300),
+          body: toStr(it.body, 8_000) ?? "",
+          confidence: clampNum(it.confidence, 0, 1, 0.6),
+          difficulty: typeof it.difficulty === "string" ? it.difficulty : null,
+          bloom_level: typeof it.bloom_level === "string" ? it.bloom_level : null,
+          language: (toStr(it.language, 8) ?? defaultLang).toLowerCase(),
+          tags: toStrArr(it.tags, 12, 60),
+          page_start: typeof it.page_start === "number" ? it.page_start : null,
+          page_end: typeof it.page_end === "number" ? it.page_end : null,
+          importance_score: clampNum(it.importance, 0, 1, 0.5),
+          data: buildDataPayload(kind, it.data),
+          _parent_ordinal:
+            typeof it.parent_ordinal === "number" ? it.parent_ordinal : null,
+        };
+      });
+
+      const insertRows = rows.map(({ _parent_ordinal, ...r }) => {
+        void _parent_ordinal;
+        return r;
+      });
+      const { data: inserted, error: insErr } = await supabaseAdmin
         .from("content_extracted_items")
-        .insert(rows);
+        .insert(insertRows)
+        .select("id,ordinal");
       if (insErr) throw new Error("insert extracted: " + insErr.message);
+
+      // Wire parent_id by matching parent_ordinal → inserted ordinal.
+      const idByOrdinal = new Map<number, string>();
+      for (const r of inserted ?? []) idByOrdinal.set(r.ordinal, r.id);
+      const updates = rows
+        .map((r, idx) => {
+          const parent = r._parent_ordinal;
+          const rowId = inserted?.[idx]?.id;
+          if (parent === null || rowId == null) return null;
+          const parentId = idByOrdinal.get(parent);
+          if (!parentId || parentId === rowId) return null;
+          return { id: rowId, parent_id: parentId };
+        })
+        .filter((u): u is { id: string; parent_id: string } => u !== null);
+      for (const u of updates) {
+        await supabaseAdmin
+          .from("content_extracted_items")
+          .update({ parent_id: u.parent_id })
+          .eq("id", u.id);
+      }
     }
   }
 
@@ -246,6 +408,7 @@ async function stageExtract(supabaseAdmin: any, job: Job): Promise<{ inserted: n
     .eq("document_id", doc.id);
   return { inserted: count ?? 0 };
 }
+
 
 // ---------- Stage: embed ---------------------------------------------------
 async function stageEmbed(supabaseAdmin: any, job: Job): Promise<{ embedded: number }> {
