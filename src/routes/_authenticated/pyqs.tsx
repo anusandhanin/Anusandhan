@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/state";
 
 import { listPyqs, startPyqSession, toggleBookmark, listMySessions, savePyqAiQuestions } from "@/lib/pyq.functions";
 import { useSelectedExam } from "@/lib/exam-context";
