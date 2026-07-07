@@ -93,6 +93,8 @@ function PipelinePage() {
   const createDoc = useServerFn(createContentDocument);
   const retryJob = useServerFn(retryIngestionJob);
   const deleteDoc = useServerFn(deleteContentDocument);
+  const reviewDoc = useServerFn(setDocumentReviewStatus);
+
 
   const stats = useQuery({
     queryKey: ["pipeline-stats"],
