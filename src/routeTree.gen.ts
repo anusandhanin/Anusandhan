@@ -75,10 +75,12 @@ import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authe
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
+import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin.pipeline'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
 const TermsRoute = TermsRouteImport.update({
@@ -433,6 +435,12 @@ const AuthenticatedAdminStudioRoute =
     path: '/studio',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPipelineRoute =
+  AuthenticatedAdminPipelineRouteImport.update({
+    id: '/pipeline',
+    path: '/pipeline',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminNotificationsRoute =
   AuthenticatedAdminNotificationsRouteImport.update({
     id: '/notifications',
@@ -456,6 +464,12 @@ const AuthenticatedAdminAiHealthRoute =
     id: '/ai-health',
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const ApiPublicHooksProcessIngestionJobsRoute =
+  ApiPublicHooksProcessIngestionJobsRouteImport.update({
+    id: '/api/public/hooks/process-ingestion-jobs',
+    path: '/api/public/hooks/process-ingestion-jobs',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedPyqsSessionIdRoute =
   AuthenticatedPyqsSessionIdRouteImport.update({
@@ -509,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -535,6 +550,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -581,6 +597,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -607,6 +624,7 @@ export interface FileRoutesByTo {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -655,6 +673,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -681,6 +700,7 @@ export interface FileRoutesById {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -729,6 +749,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/feedback'
     | '/admin/notifications'
+    | '/admin/pipeline'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -755,6 +776,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/study-hub/'
     | '/pyqs/session/$id'
+    | '/api/public/hooks/process-ingestion-jobs'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -801,6 +823,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/feedback'
     | '/admin/notifications'
+    | '/admin/pipeline'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -827,6 +850,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/study-hub'
     | '/pyqs/session/$id'
+    | '/api/public/hooks/process-ingestion-jobs'
   id:
     | '__root__'
     | '/'
@@ -874,6 +898,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/feedback'
     | '/_authenticated/admin/notifications'
+    | '/_authenticated/admin/pipeline'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
@@ -900,6 +925,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
+    | '/api/public/hooks/process-ingestion-jobs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -916,6 +942,7 @@ export interface RootRouteChildren {
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1382,6 +1409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudioRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/pipeline': {
+      id: '/_authenticated/admin/pipeline'
+      path: '/pipeline'
+      fullPath: '/admin/pipeline'
+      preLoaderRoute: typeof AuthenticatedAdminPipelineRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/notifications': {
       id: '/_authenticated/admin/notifications'
       path: '/notifications'
@@ -1410,6 +1444,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/process-ingestion-jobs': {
+      id: '/api/public/hooks/process-ingestion-jobs'
+      path: '/api/public/hooks/process-ingestion-jobs'
+      fullPath: '/api/public/hooks/process-ingestion-jobs'
+      preLoaderRoute: typeof ApiPublicHooksProcessIngestionJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/pyqs/session/$id': {
       id: '/_authenticated/pyqs/session/$id'
       path: '/session/$id'
@@ -1425,6 +1466,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
+  AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
 
@@ -1433,6 +1475,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
+  AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
 
@@ -1600,6 +1643,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiPublicHooksProcessIngestionJobsRoute:
+    ApiPublicHooksProcessIngestionJobsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

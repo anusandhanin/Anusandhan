@@ -1057,6 +1057,320 @@ export type Database = {
         }
         Relationships: []
       }
+      content_documents: {
+        Row: {
+          archived_at: string | null
+          chapter: string | null
+          checksum: string | null
+          created_at: string
+          description: string | null
+          document_type: string
+          exam: string | null
+          extracted_text_length: number | null
+          id: string
+          language: string
+          last_error: string | null
+          metadata: Json
+          mime_type: string | null
+          ocr_used: boolean
+          page_count: number | null
+          parent_document_id: string | null
+          processed_at: string | null
+          processing_stage: string | null
+          published_at: string | null
+          quality_scores: Json
+          size_bytes: number | null
+          source_id: string | null
+          status: string
+          storage_path: string
+          subject: string | null
+          tags: string[]
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+          version: number
+          year: number | null
+        }
+        Insert: {
+          archived_at?: string | null
+          chapter?: string | null
+          checksum?: string | null
+          created_at?: string
+          description?: string | null
+          document_type?: string
+          exam?: string | null
+          extracted_text_length?: number | null
+          id?: string
+          language?: string
+          last_error?: string | null
+          metadata?: Json
+          mime_type?: string | null
+          ocr_used?: boolean
+          page_count?: number | null
+          parent_document_id?: string | null
+          processed_at?: string | null
+          processing_stage?: string | null
+          published_at?: string | null
+          quality_scores?: Json
+          size_bytes?: number | null
+          source_id?: string | null
+          status?: string
+          storage_path: string
+          subject?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+          year?: number | null
+        }
+        Update: {
+          archived_at?: string | null
+          chapter?: string | null
+          checksum?: string | null
+          created_at?: string
+          description?: string | null
+          document_type?: string
+          exam?: string | null
+          extracted_text_length?: number | null
+          id?: string
+          language?: string
+          last_error?: string | null
+          metadata?: Json
+          mime_type?: string | null
+          ocr_used?: boolean
+          page_count?: number | null
+          parent_document_id?: string | null
+          processed_at?: string | null
+          processing_stage?: string | null
+          published_at?: string | null
+          quality_scores?: Json
+          size_bytes?: number | null
+          source_id?: string | null
+          status?: string
+          storage_path?: string
+          subject?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_documents_parent_document_id_fkey"
+            columns: ["parent_document_id"]
+            isOneToOne: false
+            referencedRelation: "content_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_documents_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "content_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_extracted_items: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          approved_by: string | null
+          bloom_level: string | null
+          body: string | null
+          confidence: number | null
+          created_at: string
+          data: Json
+          difficulty: string | null
+          document_id: string
+          embedding: string | null
+          id: string
+          importance_score: number | null
+          kind: string
+          language: string
+          ordinal: number
+          page_end: number | null
+          page_start: number | null
+          parent_id: string | null
+          tags: string[]
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          bloom_level?: string | null
+          body?: string | null
+          confidence?: number | null
+          created_at?: string
+          data?: Json
+          difficulty?: string | null
+          document_id: string
+          embedding?: string | null
+          id?: string
+          importance_score?: number | null
+          kind: string
+          language?: string
+          ordinal?: number
+          page_end?: number | null
+          page_start?: number | null
+          parent_id?: string | null
+          tags?: string[]
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          bloom_level?: string | null
+          body?: string | null
+          confidence?: number | null
+          created_at?: string
+          data?: Json
+          difficulty?: string | null
+          document_id?: string
+          embedding?: string | null
+          id?: string
+          importance_score?: number | null
+          kind?: string
+          language?: string
+          ordinal?: number
+          page_end?: number | null
+          page_start?: number | null
+          parent_id?: string | null
+          tags?: string[]
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_extracted_items_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "content_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_extracted_items_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "content_extracted_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_ingestion_jobs: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          document_id: string
+          id: string
+          last_error: string | null
+          lease_token: string | null
+          leased_at: string | null
+          max_attempts: number
+          payload: Json
+          priority: number
+          result: Json | null
+          scheduled_at: string
+          stage: string
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          document_id: string
+          id?: string
+          last_error?: string | null
+          lease_token?: string | null
+          leased_at?: string | null
+          max_attempts?: number
+          payload?: Json
+          priority?: number
+          result?: Json | null
+          scheduled_at?: string
+          stage: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          document_id?: string
+          id?: string
+          last_error?: string | null
+          lease_token?: string | null
+          leased_at?: string | null
+          max_attempts?: number
+          payload?: Json
+          priority?: number
+          result?: Json | null
+          scheduled_at?: string
+          stage?: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_ingestion_jobs_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "content_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_sources: {
+        Row: {
+          authority: string | null
+          category: string | null
+          created_at: string
+          homepage_url: string | null
+          id: string
+          is_active: boolean
+          metadata: Json
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          authority?: string | null
+          category?: string | null
+          created_at?: string
+          homepage_url?: string | null
+          id?: string
+          is_active?: boolean
+          metadata?: Json
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          authority?: string | null
+          category?: string | null
+          created_at?: string
+          homepage_url?: string | null
+          id?: string
+          is_active?: boolean
+          metadata?: Json
+          name?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       daily_challenges: {
         Row: {
           challenge_date: string
@@ -3745,6 +4059,15 @@ export type Database = {
             }
             Returns: string
           }
+      enqueue_ingestion_job: {
+        Args: {
+          _document_id: string
+          _payload?: Json
+          _priority?: number
+          _stage: string
+        }
+        Returns: string
+      }
       find_root_blockers: {
         Args: { _limit?: number; _user_id?: string }
         Returns: {
@@ -3821,6 +4144,34 @@ export type Database = {
       ingest_pyq_session_mastery: {
         Args: { _session_id: string }
         Returns: number
+      }
+      lease_ingestion_jobs: {
+        Args: { _lease_seconds?: number; _limit?: number }
+        Returns: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          document_id: string
+          id: string
+          last_error: string | null
+          lease_token: string | null
+          leased_at: string | null
+          max_attempts: number
+          payload: Json
+          priority: number
+          result: Json | null
+          scheduled_at: string
+          stage: string
+          started_at: string | null
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "content_ingestion_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       level_for_xp: { Args: { _xp: number }; Returns: number }
       match_pdf_chunks: {
