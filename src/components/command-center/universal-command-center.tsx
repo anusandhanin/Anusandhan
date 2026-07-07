@@ -282,10 +282,17 @@ export function UniversalCommandCenter() {
       />
       <CommandList>
         <CommandEmpty>
-          <div className="py-6 text-center text-sm text-muted-foreground">
-            No matches. Press Enter to ask Raman.
+          <div className="py-8 px-4 text-center animate-fade-up motion-reduce:animate-none">
+            <div aria-hidden className="mx-auto mb-3 size-10 rounded-2xl bg-brand-soft text-brand grid place-items-center">
+              <Icons.Sparkles className="size-5" />
+            </div>
+            <div className="text-sm font-heading font-bold">Nothing matches yet</div>
+            <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto leading-relaxed">
+              Try a topic, chapter, or a natural question — or press <kbd className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-semibold">Enter</kbd> to ask Raman directly.
+            </p>
           </div>
         </CommandEmpty>
+
 
         {contextEntries.length > 0 && (
           <>
