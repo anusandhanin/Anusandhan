@@ -44,9 +44,6 @@ import { useQuery } from "@tanstack/react-query";
 function iconFor(name?: string) {
   if (!name) return Icons.ChevronRight;
   const I = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
-function iconFor(name?: string) {
-  if (!name) return Icons.ChevronRight;
-  const I = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
   return I ?? Icons.ChevronRight;
 }
 
