@@ -71,8 +71,8 @@ export type CoverageReport = {
 export type PickedQuestion = {
   id: string;
   stem: string;
-  options: unknown;
-  correct_answer: unknown;
+  options: unknown[] | Record<string, unknown> | null;
+  correct_answer: unknown[] | Record<string, unknown> | string | number | boolean | null;
   explanation: string | null;
   year: number | null;
   marks: number | null;
