@@ -678,11 +678,15 @@ function AITutor() {
       const streamId = `stream-${crypto.randomUUID()}`;
       setStreamingReply({ id: streamId, content: "" });
       setStreamingCitations([]);
+      let capturedCites: import("@/lib/ai-client").ChatCitation[] = [];
       const reply = await runAIStream(
         history,
         modeOverride,
         (text) => setStreamingReply({ id: streamId, content: text }),
-        (cites) => setStreamingCitations(cites),
+        (cites) => {
+          capturedCites = cites;
+          setStreamingCitations(cites);
+        },
       );
       if (reply) {
         const { error } = await supabase.from("ai_tutor_messages").insert({
@@ -690,6 +694,7 @@ function AITutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
+          metadata: (capturedCites.length > 0 ? { citations: capturedCites } : {}) as never,
         });
         if (error) throw error;
         updateLearningMemory(user?.id, content, reply);
