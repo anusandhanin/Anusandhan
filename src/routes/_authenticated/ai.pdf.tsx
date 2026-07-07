@@ -79,7 +79,7 @@ type UploadedPdf = {
   blobUrl: string; // for local rendering — bytes never re-downloaded
 };
 
-type ChatMsg = { id: string; role: "user" | "assistant"; content: string };
+type ChatMsg = { id: string; role: "user" | "assistant"; content: string; citations?: import("@/lib/ai-client").ChatCitation[] };
 
 // Full pdfjs proxy — react-pdf hands the real object to onLoadSuccess.
 type PdfDocProxy = {
