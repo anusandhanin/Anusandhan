@@ -27,6 +27,7 @@ import {
 } from "@/components/mock-tests/teacher-views";
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import { PyqBlueprintPanel } from "@/components/mock-tests/pyq-blueprint-panel";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -918,8 +919,22 @@ function Creator({
       )}
 
       {step === 3 && (
+        <>
+          <PyqBlueprintPanel
+            exam={exam}
+            totalQuestions={count}
+            durationMinutes={duration}
+            marksPerQuestion={marks}
+            negativeMarking={negative}
+            language={language}
+            difficulty={difficulty}
+            testMode={mode}
+            titleHint={title}
+            onGenerated={onCreated}
+          />
+
         <div className="p-6 rounded-3xl bg-card border border-border space-y-5">
-          <h2 className="font-heading font-semibold">Customize test</h2>
+          <h2 className="font-heading font-semibold">Or customize an AI mock test</h2>
 
           <Field label="Title">
             <input value={title} onChange={(e) => setTitle(e.target.value)}
@@ -1003,6 +1018,7 @@ function Creator({
             </button>
           </div>
         </div>
+        </>
       )}
 
       <style>{`.input{width:100%;padding:.5rem .75rem;border-radius:.75rem;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:.875rem} .input:focus{outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.25);border-color:rgb(99 102 241)}`}</style>

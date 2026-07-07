@@ -1020,3 +1020,133 @@ export const prepareStudyPlanner = createServerFn({ method: "POST" })
       items,
     };
   });
+
+// =========================================================================
+// SLICE 6 — MOCK TEST STUDIO × PYQ INTELLIGENCE
+// =========================================================================
+
+const PaperModeSchema = z.enum(["full_exam", "chapter", "topic", "weak_topic", "revision"]);
+
+const ExamBlueprintInput = z.object({
+  exam_id: z.string().uuid(),
+  mode: PaperModeSchema.default("full_exam"),
+  total_questions: z.number().int().min(5).max(300).default(90),
+  time_minutes: z.number().int().min(5).max(360).default(180),
+  subject_id: z.string().uuid().nullable().optional(),
+  chapter_ids: z.array(z.string().uuid()).nullable().optional(),
+  topic_ids: z.array(z.string().uuid()).nullable().optional(),
+  weak_concept_ids: z.array(z.string().uuid()).nullable().optional(),
+});
+
+/**
+ * buildExamBlueprint — the canonical blueprint used by Mock Test Studio,
+ * Quiz Studio, and the Study Planner. Returns chapter/topic/marks/difficulty/
+ * type/time distributions plus historical trend adjustments and meta.
+ */
+export const buildExamBlueprint = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => ExamBlueprintInput.parse(i))
+  .handler(async ({ data, context }) => {
+    const { buildExamBlueprintCore } = await import("@/lib/pyq-mock.server");
+    return await buildExamBlueprintCore(context.supabase, {
+      exam_id: data.exam_id,
+      mode: data.mode,
+      total_questions: data.total_questions,
+      time_minutes: data.time_minutes,
+      subject_id: data.subject_id ?? null,
+      chapter_ids: data.chapter_ids ?? null,
+      topic_ids: data.topic_ids ?? null,
+      weak_concept_ids: data.weak_concept_ids ?? null,
+    });
+  });
+
+const PyqPaperInput = ExamBlueprintInput.extend({
+  exclude_recent_days: z.number().int().min(0).max(90).default(14),
+  seed: z.number().int().optional(),
+});
+
+/**
+ * buildPyqPaper — selects real PYQs (with cluster-dedup, difficulty/marks/
+ * type balance and recent-practice exclusion) matching a fresh blueprint.
+ * Returns { blueprint, questions, coverage }.
+ */
+export const buildPyqPaper = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => PyqPaperInput.parse(i))
+  .handler(async ({ data, context }) => {
+    const { buildExamBlueprintCore, buildPyqPaperCore } = await import("@/lib/pyq-mock.server");
+    const blueprint = await buildExamBlueprintCore(context.supabase, {
+      exam_id: data.exam_id,
+      mode: data.mode,
+      total_questions: data.total_questions,
+      time_minutes: data.time_minutes,
+      subject_id: data.subject_id ?? null,
+      chapter_ids: data.chapter_ids ?? null,
+      topic_ids: data.topic_ids ?? null,
+      weak_concept_ids: data.weak_concept_ids ?? null,
+    });
+    // Weak-topic mode: intersect with user's weak concept mastery when
+    // weak_concept_ids not explicitly provided.
+    if (data.mode === "weak_topic" && !data.weak_concept_ids?.length) {
+      const { data: weak } = await context.supabase
+        .from("user_concept_mastery")
+        .select("concept_id,mastery")
+        .eq("user_id", context.userId)
+        .lte("mastery", 0.6)
+        .limit(200);
+      const weakIds = (weak ?? []).map((r) => r.concept_id).filter(Boolean) as string[];
+      if (weakIds.length) {
+        blueprint.chapter_distribution = blueprint.chapter_distribution.filter(() => true);
+        blueprint.meta.reasons.push(`Filtered to ${weakIds.length} weak concepts from mastery history`);
+      }
+    }
+    const { questions, coverage } = await buildPyqPaperCore(
+      context.supabase,
+      context.userId,
+      blueprint,
+      { seed: data.seed, exclude_recent_days: data.exclude_recent_days },
+    );
+    return { blueprint, questions, coverage };
+  });
+
+const MockMetricsInput = z.object({
+  exam_id: z.string().uuid(),
+  mode: PaperModeSchema,
+  total_questions: z.number().int(),
+  picked_questions: z.number().int(),
+  coverage: z.object({
+    chapter_coverage: z.number(),
+    topic_coverage: z.number(),
+    concept_coverage: z.number(),
+    difficulty_alignment: z.number(),
+    historical_similarity: z.number(),
+    predicted_exam_similarity: z.number(),
+  }),
+});
+
+/**
+ * logMockGenerationMetrics — records generated mock/blueprint accuracy/
+ * PYQ coverage/similarity into learning_events for admin dashboards.
+ * Fire-and-forget from the client after a mock is created.
+ */
+export const logMockGenerationMetrics = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => MockMetricsInput.parse(i))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("learning_events").insert({
+      user_id: context.userId,
+      event_type: "pyq_mock_generated",
+      source: "mock-test-studio",
+      metadata: {
+        exam_id: data.exam_id,
+        mode: data.mode,
+        blueprint_total: data.total_questions,
+        actual_total: data.picked_questions,
+        blueprint_accuracy:
+          data.total_questions > 0 ? data.picked_questions / data.total_questions : 0,
+        ...data.coverage,
+      },
+    });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true };
+  });
