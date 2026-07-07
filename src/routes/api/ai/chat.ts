@@ -21,6 +21,7 @@ import { buildRamanContext } from "@/server/ai/raman-context.server";
 import { buildWorkingMemory } from "@/server/ai/raman-working-memory.server";
 import { buildSelfReview } from "@/server/ai/raman-self-review.server";
 import { buildKbContext, type KbCitation } from "@/server/ai/raman-kb.server";
+import { buildPyqInsight, type PyqInsight } from "@/server/ai/raman-pyq.server";
 import { makeProvider, newTraceId, shouldFailover, type ProviderSpec } from "@/server/ai/resilience.server";
 import { chainFor } from "@/server/ai/routing.server";
 
@@ -157,19 +158,29 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
             }
           } catch { /* best-effort; never block chat on graph lookup */ }
           // Slice 6 — Academic Knowledge Base retrieval (RAG grounding).
-          // Bounded 2.5s so a slow embed/RPC never blocks the first token.
+          // Slice 5 — PYQ Intelligence retrieval (parallel; shared 2.5s budget).
+          // Both are best-effort and never block the first token.
           let kbCitations: KbCitation[] = [];
+          let pyqInsight: PyqInsight | null = null;
           try {
             const lastUser = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
             if (lastUser.trim().length > 5) {
-              const kb = await Promise.race([
-                buildKbContext(supabase, lastUser, { subject: body.subject ?? null }),
-                new Promise<{ systemBlock: string; citations: KbCitation[] }>((resolve) =>
-                  setTimeout(() => resolve({ systemBlock: "", citations: [] }), 2500),
-                ),
+              const timeout = <T,>(fallback: T) =>
+                new Promise<T>((resolve) => setTimeout(() => resolve(fallback), 2500));
+              const [kb, pyq] = await Promise.all([
+                Promise.race([
+                  buildKbContext(supabase, lastUser, { subject: body.subject ?? null }),
+                  timeout({ systemBlock: "", citations: [] as KbCitation[] }),
+                ]),
+                Promise.race([
+                  buildPyqInsight(supabase, userId, lastUser, { subject: body.subject ?? null }),
+                  timeout({ systemBlock: "", insight: null as PyqInsight | null }),
+                ]),
               ]);
               if (kb.systemBlock) systemWithMap = `${systemWithMap}\n\n${kb.systemBlock}`;
               kbCitations = kb.citations;
+              if (pyq.systemBlock) systemWithMap = `${systemWithMap}\n\n${pyq.systemBlock}`;
+              pyqInsight = pyq.insight;
             }
           } catch { /* best-effort */ }
 
@@ -206,6 +217,9 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       if (kbCitations.length > 0) {
                         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ citations: kbCitations })}\n\n`));
                       }
+                      if (pyqInsight) {
+                        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ pyq_insight: pyqInsight })}\n\n`));
+                      }
                     }
                     fullResponse += chunk;
                     controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: chunk })}\n\n`));
@@ -225,7 +239,17 @@ If offering a detour, be transparent about WHY (cite one specific piece of evide
                       concept: body.concept ?? null,
                       quality_score,
                       self_review: review,
-                      signals,
+                      signals: {
+                        ...(signals as unknown as Record<string, unknown>),
+                        pyq: pyqInsight ? {
+                          hit: pyqInsight.found ? 1 : 0,
+                          asked_count: pyqInsight.asked_count,
+                          similar_returned: pyqInsight.similar.length,
+                          latency_ms: pyqInsight.analytics.latency_ms,
+                          importance: pyqInsight.importance.score,
+                          low_confidence: pyqInsight.low_confidence,
+                        } : { hit: 0 },
+                      },
                     }).then(({ error }) => { if (error) safeLog("analytics", { error: error.message }); });
                   } catch (e) { safeLog("analytics", { error: String(e) }); }
                   controller.close();

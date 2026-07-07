@@ -46,6 +46,7 @@ import {
 import { AppShell } from "@/components/site/app-shell";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { CitationsPanel } from "@/components/ai/citations-panel";
+import { PyqInsightPanel } from "@/components/ai/pyq-insight-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import { RamanContinueCard, pickRecommended, deriveTopic } from "@/components/ai/shared/raman-continue-card";
 import { useAuth } from "@/lib/auth";
@@ -89,7 +90,10 @@ type Msg = {
   content: string;
   created_at: string;
   attachments?: Attachment[] | null;
-  metadata?: { citations?: import("@/lib/ai-client").ChatCitation[] } | null;
+  metadata?: {
+    citations?: import("@/lib/ai-client").ChatCitation[];
+    pyq_insight?: import("@/lib/ai-client").PyqInsight;
+  } | null;
 };
 type Session = { id: string; title: string; updated_at: string; created_at: string };
 
@@ -257,6 +261,8 @@ function NovaTutor() {
   const [streamingText, setStreamingText] = useState<string>("");
   const [streamingCitations, setStreamingCitations] = useState<import("@/lib/ai-client").ChatCitation[]>([]);
   const capturedCitesRef = useRef<import("@/lib/ai-client").ChatCitation[]>([]);
+  const [streamingPyq, setStreamingPyq] = useState<import("@/lib/ai-client").PyqInsight | null>(null);
+  const capturedPyqRef = useRef<import("@/lib/ai-client").PyqInsight | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; pct: number } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -484,6 +490,8 @@ function NovaTutor() {
       setStreamingText("");
       setStreamingCitations([]);
       capturedCitesRef.current = [];
+      setStreamingPyq(null);
+      capturedPyqRef.current = null;
       setRetryAttempt(0);
       const hasAttachments = history.some((h) => (h.attachments?.length ?? 0) > 0);
       setIsReading(hasAttachments);
@@ -519,6 +527,10 @@ function NovaTutor() {
             onCitations: (cites) => {
               capturedCitesRef.current = cites;
               setStreamingCitations(cites);
+            },
+            onPyqInsight: (insight) => {
+              capturedPyqRef.current = insight;
+              setStreamingPyq(insight);
             },
             onError: (e) => {
               errBox.current = e;
@@ -599,7 +611,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
-          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
+          metadata: ({ ...(capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}), ...(capturedPyqRef.current ? { pyq_insight: capturedPyqRef.current } : {}) }) as never,
         });
       }
       // Auto-title from first user prompt if the session still has a default name
@@ -661,7 +673,7 @@ function NovaTutor() {
           user_id: user!.id,
           role: "assistant",
           content: reply,
-          metadata: (capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}) as never,
+          metadata: ({ ...(capturedCitesRef.current.length > 0 ? { citations: capturedCitesRef.current } : {}), ...(capturedPyqRef.current ? { pyq_insight: capturedPyqRef.current } : {}) }) as never,
         });
       }
       setStreamingText("");
@@ -1402,6 +1414,9 @@ function NovaTutor() {
                       {m.role === "assistant" && (m.metadata?.citations?.length ?? 0) > 0 ? (
                         <CitationsPanel citations={m.metadata!.citations!} />
                       ) : null}
+                      {m.role === "assistant" && m.metadata?.pyq_insight ? (
+                        <PyqInsightPanel insight={m.metadata.pyq_insight} />
+                      ) : null}
                     </div>
                   );
                 })}
@@ -1410,6 +1425,7 @@ function NovaTutor() {
                     <>
                       <StreamingMessage text={streamingText} />
                       {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} /> : null}
+                      {streamingPyq ? <PyqInsightPanel insight={streamingPyq} /> : null}
                     </>
                   ) : (
                     <TypingIndicator retryAttempt={retryAttempt} reading={isReading} />
