@@ -291,6 +291,15 @@ export function UniversalCommandCenter() {
           {ACTION_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
         </CommandGroup>
 
+        {assetEntries.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Your content">
+              {assetEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+          </>
+        )}
+
         {dynamicEntries.length > 0 && (
           <>
             <CommandSeparator />
