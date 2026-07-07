@@ -41,6 +41,7 @@ import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
+import { Route as AuthenticatedChangelogRouteImport } from './routes/_authenticated/changelog'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
 import { Route as AuthenticatedCareerRouteImport } from './routes/_authenticated/career'
@@ -55,6 +56,7 @@ import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
 import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenticated/study-hub.new'
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
+import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
@@ -74,6 +76,7 @@ import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_a
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
+import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
@@ -242,6 +245,11 @@ const AuthenticatedComparatorRoute = AuthenticatedComparatorRouteImport.update({
   path: '/comparator',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChangelogRoute = AuthenticatedChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedChallengesRoute = AuthenticatedChallengesRouteImport.update({
   id: '/challenges',
   path: '/challenges',
@@ -315,6 +323,12 @@ const AuthenticatedStudyHubTopicRoute =
   AuthenticatedStudyHubTopicRouteImport.update({
     id: '/study-hub/$topic',
     path: '/study-hub/$topic',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsNotificationsRoute =
+  AuthenticatedSettingsNotificationsRouteImport.update({
+    id: '/settings/notifications',
+    path: '/settings/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedRevisionPackIdRoute =
@@ -425,6 +439,12 @@ const AuthenticatedAdminNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminFeedbackRoute =
+  AuthenticatedAdminFeedbackRouteImport.update({
+    id: '/feedback',
+    path: '/feedback',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminContentRoute =
   AuthenticatedAdminContentRouteImport.update({
     id: '/content',
@@ -462,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
+  '/changelog': typeof AuthenticatedChangelogRoute
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -486,6 +507,7 @@ export interface FileRoutesByFullPath {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -505,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -531,6 +554,7 @@ export interface FileRoutesByTo {
   '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
+  '/changelog': typeof AuthenticatedChangelogRoute
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -555,6 +579,7 @@ export interface FileRoutesByTo {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -574,6 +599,7 @@ export interface FileRoutesByTo {
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -602,6 +628,7 @@ export interface FileRoutesById {
   '/_authenticated/career': typeof AuthenticatedCareerRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
+  '/_authenticated/changelog': typeof AuthenticatedChangelogRoute
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
   '/_authenticated/compete': typeof AuthenticatedCompeteRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -626,6 +653,7 @@ export interface FileRoutesById {
   '/categories/$slug': typeof CategoriesSlugRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
+  '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -645,6 +673,7 @@ export interface FileRoutesById {
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/_authenticated/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/api/ai/chat': typeof ApiAiChatRoute
@@ -673,6 +702,7 @@ export interface FileRouteTypes {
     | '/career'
     | '/certificates'
     | '/challenges'
+    | '/changelog'
     | '/comparator'
     | '/compete'
     | '/dashboard'
@@ -697,6 +727,7 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/admin/ai-health'
     | '/admin/content'
+    | '/admin/feedback'
     | '/admin/notifications'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -716,6 +747,7 @@ export interface FileRouteTypes {
     | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/revision-pack/$id'
+    | '/settings/notifications'
     | '/study-hub/$topic'
     | '/study-hub/new'
     | '/api/ai/chat'
@@ -742,6 +774,7 @@ export interface FileRouteTypes {
     | '/career'
     | '/certificates'
     | '/challenges'
+    | '/changelog'
     | '/comparator'
     | '/compete'
     | '/dashboard'
@@ -766,6 +799,7 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/admin/ai-health'
     | '/admin/content'
+    | '/admin/feedback'
     | '/admin/notifications'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -785,6 +819,7 @@ export interface FileRouteTypes {
     | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/revision-pack/$id'
+    | '/settings/notifications'
     | '/study-hub/$topic'
     | '/study-hub/new'
     | '/api/ai/chat'
@@ -812,6 +847,7 @@ export interface FileRouteTypes {
     | '/_authenticated/career'
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
+    | '/_authenticated/changelog'
     | '/_authenticated/comparator'
     | '/_authenticated/compete'
     | '/_authenticated/dashboard'
@@ -836,6 +872,7 @@ export interface FileRouteTypes {
     | '/categories/$slug'
     | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/content'
+    | '/_authenticated/admin/feedback'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
@@ -855,6 +892,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/revision-pack/$id'
+    | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
     | '/_authenticated/study-hub/new'
     | '/api/ai/chat'
@@ -1106,6 +1144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedComparatorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/changelog': {
+      id: '/_authenticated/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof AuthenticatedChangelogRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/challenges': {
       id: '/_authenticated/challenges'
       path: '/challenges'
@@ -1202,6 +1247,13 @@ declare module '@tanstack/react-router' {
       path: '/study-hub/$topic'
       fullPath: '/study-hub/$topic'
       preLoaderRoute: typeof AuthenticatedStudyHubTopicRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/notifications': {
+      id: '/_authenticated/settings/notifications'
+      path: '/settings/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revision-pack/$id': {
@@ -1337,6 +1389,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/feedback': {
+      id: '/_authenticated/admin/feedback'
+      path: '/feedback'
+      fullPath: '/admin/feedback'
+      preLoaderRoute: typeof AuthenticatedAdminFeedbackRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/content': {
       id: '/_authenticated/admin/content'
       path: '/content'
@@ -1364,6 +1423,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
+  AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
@@ -1371,6 +1431,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
+  AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
@@ -1412,6 +1473,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCareerRoute: typeof AuthenticatedCareerRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
+  AuthenticatedChangelogRoute: typeof AuthenticatedChangelogRoute
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
   AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1449,6 +1511,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConceptTopicRoute: typeof AuthenticatedConceptTopicRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
+  AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
   AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
   AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
@@ -1463,6 +1526,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCareerRoute: AuthenticatedCareerRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
+  AuthenticatedChangelogRoute: AuthenticatedChangelogRoute,
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
   AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
@@ -1500,6 +1564,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConceptTopicRoute: AuthenticatedConceptTopicRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
+  AuthenticatedSettingsNotificationsRoute:
+    AuthenticatedSettingsNotificationsRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
   AuthenticatedStudyHubNewRoute: AuthenticatedStudyHubNewRoute,
   AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
@@ -1538,13 +1604,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

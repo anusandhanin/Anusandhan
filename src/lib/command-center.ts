@@ -57,6 +57,9 @@ export const NAV_ENTRIES: CommandEntry[] = [
   { id: "nav.raman", label: "Ask Raman", group: "raman", to: "/ai/nova", icon: "Bot", keywords: ["chat", "ai", "tutor", "help"] },
   { id: "nav.doubtSolver", label: "Doubt Solver", group: "raman", to: "/ai/doubt-solver", icon: "MessageCircleQuestion" },
   { id: "nav.profile", label: "Profile", group: "navigation", to: "/profile", icon: "User" },
+  { id: "nav.notifPrefs", label: "Notification Preferences", group: "navigation", to: "/settings/notifications", icon: "Bell", keywords: ["settings", "reminders", "email", "push", "quiet"] },
+  { id: "nav.changelog", label: "What's new", group: "navigation", to: "/changelog", icon: "Sparkles", keywords: ["release", "updates", "changelog"] },
+  { id: "nav.adminFeedback", label: "Feedback Inbox (Admin)", group: "student", to: "/admin/feedback", icon: "MessageSquare", keywords: ["admin", "bugs", "reports", "feature", "requests"] },
 ];
 
 // Quick actions — execute immediately.

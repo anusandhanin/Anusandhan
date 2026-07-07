@@ -1821,6 +1821,48 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          channel_email: boolean
+          channel_push: boolean
+          daily_mission: boolean
+          exam_deadlines: boolean
+          quiet_hours_end: number
+          quiet_hours_start: number
+          revision_reminders: boolean
+          streak_reminders: boolean
+          updated_at: string
+          user_id: string
+          weekly_review: boolean
+        }
+        Insert: {
+          channel_email?: boolean
+          channel_push?: boolean
+          daily_mission?: boolean
+          exam_deadlines?: boolean
+          quiet_hours_end?: number
+          quiet_hours_start?: number
+          revision_reminders?: boolean
+          streak_reminders?: boolean
+          updated_at?: string
+          user_id: string
+          weekly_review?: boolean
+        }
+        Update: {
+          channel_email?: boolean
+          channel_push?: boolean
+          daily_mission?: boolean
+          exam_deadlines?: boolean
+          quiet_hours_end?: number
+          quiet_hours_start?: number
+          revision_reminders?: boolean
+          streak_reminders?: boolean
+          updated_at?: string
+          user_id?: string
+          weekly_review?: boolean
+        }
+        Relationships: []
+      }
       nova_goals: {
         Row: {
           completed: boolean
