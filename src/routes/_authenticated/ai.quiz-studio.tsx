@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { AttemptRunner } from "@/components/quiz/attempt-runner";
 import { ResultsView } from "@/components/quiz/results-view";
+import { PyqQuizPanel } from "@/components/quiz/pyq-quiz-panel";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
 import {
@@ -181,6 +182,8 @@ function QuizStudioPage() {
             </PrimaryActionLink>
           }
         />
+
+        <PyqQuizPanel />
 
         <LibraryView
           quizzes={quizzes}
