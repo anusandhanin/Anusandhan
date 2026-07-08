@@ -12,6 +12,9 @@ import {
 } from "@/components/exam-hub/workspace-shell";
 import { EmbeddedProvider } from "@/lib/embedded-context";
 import { useExams, useSelectedExam, useSetSelectedExam } from "@/lib/exam-context";
+import { ExamReadinessDashboard } from "@/components/exam-hub/readiness-dashboard";
+import { SyllabusIntelligenceView } from "@/components/exam-hub/syllabus-view";
+
 
 
 // Embedded section components — reused verbatim from their canonical routes
@@ -134,12 +137,8 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
         </div>
       </section>
 
-      <section className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Fact icon={Users} label="Eligibility" value={exam.eligibility} />
-        <Fact icon={ShieldCheck} label="Age Limit" value={exam.ageLimit} />
-        <Fact icon={Calendar} label="Frequency" value={exam.frequency} />
-        <Fact icon={IndianRupee} label="Fee" value={exam.applicationFee} />
-      </section>
+      {/* Readiness + next best action + metrics + weak/strong */}
+      <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
 
       <section className="grid md:grid-cols-3 gap-3">
         {(["pyqs","mocks","current-affairs"] as ExamSection[]).map((id) => {
@@ -158,6 +157,7 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
     </div>
   );
 }
+
 
 function OverviewSection({ exam }: { exam: ExamInfo }) {
   return (
@@ -191,24 +191,9 @@ function EligibilitySection({ exam }: { exam: ExamInfo }) {
 }
 
 function SyllabusSection({ exam }: { exam: ExamInfo }) {
-  return (
-    <Card icon={ListChecks} title="Syllabus Outline">
-      <ul className="space-y-3 text-sm">
-        {exam.syllabusOutline.map((s) => (
-          <li key={s} className="flex items-start justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
-            <div className="flex gap-2 min-w-0">
-              <span className="mt-2 size-1.5 rounded-full bg-primary shrink-0" />
-              <span className="leading-relaxed">{s}</span>
-            </div>
-            <Link to="/classroom" className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-              Open in Classroom <ArrowRight className="size-3" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
+  return <SyllabusIntelligenceView items={exam.syllabusOutline} />;
 }
+
 
 function EmbeddedSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
