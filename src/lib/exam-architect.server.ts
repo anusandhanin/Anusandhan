@@ -356,16 +356,17 @@ export async function stageRoadmaps(ctx: PipelineContext): Promise<StageResult> 
   }
   try {
     const [out, ms] = await time(async () => {
-      const gateway = createLovableAiGatewayProvider(apiKey);
-      const { output } = await generateText({
-        model: gateway(SOURCE_MODEL),
-        output: Output.object({ schema: RoadmapSchema }),
-        prompt: `Build 30, 60, 90, 180, and 365-day preparation roadmaps for "${ctx.exam.name}".
+      const prompt = `Build 30, 60, 90, 180, and 365-day preparation roadmaps for "${ctx.exam.name}".
 Subjects: ${ctx.subjects.map((s) => s.name).join(", ")}.
-Each plan must have phases with daily targets and a revision cadence.`,
-      });
-      return output;
+Each plan must have phases with daily targets and a revision cadence.`;
+      const { json } = await callGateway(
+        apiKey,
+        prompt,
+        `{ plans:[{duration_days:number, phases:[{name,days,focus:string[],daily_targets:string[]}], revision_cadence:string, mock_schedule:string}], confidence:number }`,
+      );
+      return RoadmapSchema.parse(json);
     });
+
     return {
       stage: "roadmaps",
       status: "ok",
