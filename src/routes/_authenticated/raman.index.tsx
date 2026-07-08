@@ -33,10 +33,28 @@ function Chip({ children, tone = "default" }: { children: React.ReactNode; tone?
 }
 
 function RamanDashboard() {
+  const { user } = useAuth();
   const { exam, chapter, si, loading } = useRamanContext();
   const weakest = si?.mastery?.weak?.[0]?.title ?? null;
   const streak = si?.performance?.streak?.current ?? 0;
   const recommendation = si?.recommendations?.[0] ?? null;
+
+  const lastSessionQ = useQuery({
+    queryKey: ["raman-last-session", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("nova_sessions")
+        .select("id, title, updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const lastSession = lastSessionQ.data;
+
 
   return (
     <div className="space-y-6">
