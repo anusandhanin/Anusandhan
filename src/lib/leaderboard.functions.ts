@@ -7,11 +7,10 @@ import { createServerFn } from "@tanstack/react-start";
 
 export type WeeklyLeaderboardRow = {
   user_id: string;
-  display_name: string | null;
+  full_name: string | null;
   avatar_url: string | null;
-  xp: number;
-  streak: number;
-  rank: number;
+  weekly_xp: number;
+  events: number;
 };
 
 export const getWeeklyLeaderboard = createServerFn({ method: "GET" }).handler(
@@ -19,6 +18,7 @@ export const getWeeklyLeaderboard = createServerFn({ method: "GET" }).handler(
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin.rpc("weekly_leaderboard");
     if (error) throw new Error(error.message);
-    return ((data ?? []) as WeeklyLeaderboardRow[]).slice(0, 50);
+    return ((data ?? []) as unknown as WeeklyLeaderboardRow[]).slice(0, 50);
   },
 );
+
