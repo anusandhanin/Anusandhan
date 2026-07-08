@@ -137,12 +137,8 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
         </div>
       </section>
 
-      <section className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Fact icon={Users} label="Eligibility" value={exam.eligibility} />
-        <Fact icon={ShieldCheck} label="Age Limit" value={exam.ageLimit} />
-        <Fact icon={Calendar} label="Frequency" value={exam.frequency} />
-        <Fact icon={IndianRupee} label="Fee" value={exam.applicationFee} />
-      </section>
+      {/* Readiness + next best action + metrics + weak/strong */}
+      <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
 
       <section className="grid md:grid-cols-3 gap-3">
         {(["pyqs","mocks","current-affairs"] as ExamSection[]).map((id) => {
@@ -161,6 +157,7 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
     </div>
   );
 }
+
 
 function OverviewSection({ exam }: { exam: ExamInfo }) {
   return (
