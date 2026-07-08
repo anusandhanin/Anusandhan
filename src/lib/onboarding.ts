@@ -111,7 +111,7 @@ export const PRIMARY_GOALS: { id: PrimaryGoal; label: string; desc: string; emoj
 
 export const PERSONALIZATION_UNLOCKS = [
   { emoji: "🎯", label: "Daily Study Mission" },
-  { emoji: "🧭", label: "AI Mentor" },
+  { emoji: "🧭", label: "Mentor" },
   { emoji: "🔥", label: "Daily Challenges" },
   { emoji: "📊", label: "Quiz Difficulty" },
   { emoji: "🔁", label: "Revision Schedule" },
