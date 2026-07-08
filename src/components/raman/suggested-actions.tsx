@@ -1,7 +1,6 @@
 // Contextual quick actions that appear near Raman conversations —
 // every action wires directly into an existing workspace surface so
 // students never have to leave Raman to act on a suggestion.
-import { Link } from "@tanstack/react-router";
 import { useRamanContext } from "@/lib/raman-context";
 import {
   FileText, Sparkles, BookOpen, Brain, Network, GraduationCap,
