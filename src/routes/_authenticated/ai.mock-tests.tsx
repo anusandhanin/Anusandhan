@@ -2189,3 +2189,127 @@ function group(qs: MockTest["questions"], by: (q: MockTest["questions"][number])
 function normalizeEq(a: string, b: string) {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
+
+type ReviewFilter = "all" | "wrong" | "skipped" | "correct" | "bookmarked";
+
+function FullReview({ test, attempt }: { test: MockTest; attempt: MockAttempt }) {
+  const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<ReviewFilter>("all");
+
+  const rows = test.questions.map((q, i) => {
+    const a = attempt.answers[q.id] || {};
+    const ans = Array.isArray(q.answer) ? q.answer.join(", ") : String(q.answer);
+    const stu = a.selected !== undefined
+      ? (Array.isArray(a.selected) ? a.selected.join(", ") : String(a.selected))
+      : a.text || "—";
+    const skipped = stu === "—";
+    const correct = !skipped && normalizeEq(stu, ans);
+    const tone: "ok" | "err" | "muted" = skipped ? "muted" : correct ? "ok" : "err";
+    return { q, i, a, ans, stu, tone, bookmarked: !!a.bookmarked };
+  });
+
+  const totals = {
+    all: rows.length,
+    correct: rows.filter((r) => r.tone === "ok").length,
+    wrong: rows.filter((r) => r.tone === "err").length,
+    skipped: rows.filter((r) => r.tone === "muted").length,
+    bookmarked: rows.filter((r) => r.bookmarked).length,
+  };
+
+  const visible = rows.filter((r) => {
+    if (filter === "all") return true;
+    if (filter === "correct") return r.tone === "ok";
+    if (filter === "wrong") return r.tone === "err";
+    if (filter === "skipped") return r.tone === "muted";
+    if (filter === "bookmarked") return r.bookmarked;
+    return true;
+  });
+
+  const chips: { id: ReviewFilter; label: string; count: number }[] = [
+    { id: "all", label: "All", count: totals.all },
+    { id: "wrong", label: "Wrong", count: totals.wrong },
+    { id: "skipped", label: "Skipped", count: totals.skipped },
+    { id: "correct", label: "Correct", count: totals.correct },
+    { id: "bookmarked", label: "Bookmarked", count: totals.bookmarked },
+  ];
+
+  return (
+    <section className="rounded-3xl bg-card border border-border overflow-hidden">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="w-full p-5 md:p-6 flex items-center justify-between gap-3 hover:bg-muted/30 transition text-left"
+        aria-expanded={open}
+      >
+        <div className="flex items-center gap-2 font-heading font-semibold">
+          <ListChecks className="size-4 text-indigo-500" /> Full answer review
+          <span className="text-xs font-normal text-muted-foreground tabular-nums">({test.questions.length})</span>
+        </div>
+        <ChevronRight className={`size-4 text-muted-foreground transition ${open ? "rotate-90" : ""}`} />
+      </button>
+      {open && (
+        <div>
+          <div className="sticky top-0 z-10 px-5 md:px-6 py-3 bg-card/95 supports-[backdrop-filter]:bg-card/80 backdrop-blur border-y border-border">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide -mx-1 px-1">
+              {chips.map((c) => {
+                const on = filter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setFilter(c.id)}
+                    className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                      on
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "bg-muted text-muted-foreground hover:bg-muted/70"
+                    }`}
+                  >
+                    {c.label}
+                    <span className={`tabular-nums text-[10px] px-1.5 rounded-full ${on ? "bg-white/20" : "bg-background/60"}`}>{c.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="p-5 md:p-6 space-y-2">
+            {visible.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-6 text-center">Nothing matches this filter.</p>
+            ) : visible.map(({ q, i, ans, stu, tone }) => (
+              <details key={q.id} className="rounded-2xl border border-border overflow-hidden bg-card">
+                <summary className="cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-muted/40 transition">
+                  <div className="min-w-0 flex items-start gap-3">
+                    <span className={`mt-0.5 size-6 rounded-full grid place-items-center text-[10px] font-bold tabular-nums shrink-0 ${
+                      tone === "ok" ? "bg-emerald-500 text-white" :
+                      tone === "err" ? "bg-rose-500 text-white" :
+                      "bg-muted text-muted-foreground"
+                    }`}>{i + 1}</span>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {QTYPE_META[q.type].short} · {q.difficulty} · {q.topic}
+                      </div>
+                      <div className="font-medium truncate">{q.prompt}</div>
+                    </div>
+                  </div>
+                  <span className={`text-xs font-semibold px-2 py-1 rounded-full shrink-0 ${
+                    tone === "muted" ? "bg-muted text-muted-foreground" :
+                    tone === "ok" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" :
+                    "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                  }`}>
+                    {tone === "muted" ? "Skipped" : tone === "ok" ? "Correct" : "Wrong"}
+                  </span>
+                </summary>
+                <div className="p-4 border-t border-border bg-muted/20 space-y-2 text-sm">
+                  <div><span className="text-muted-foreground">Your answer:</span> <span className="font-medium">{stu}</span></div>
+                  <div><span className="text-muted-foreground">Correct answer:</span> <span className="font-medium text-emerald-700 dark:text-emerald-400">{ans}</span></div>
+                  <div className="tabular-nums"><span className="text-muted-foreground">Estimated time:</span> {q.estimatedSeconds}s</div>
+                  {q.explanation && (
+                    <div className="text-xs text-muted-foreground italic border-l-2 border-indigo-400 pl-3 mt-2">{q.explanation}</div>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
