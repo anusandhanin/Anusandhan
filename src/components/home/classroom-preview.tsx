@@ -89,9 +89,14 @@ export function ClassroomPreview() {
               </div>
               <div className="mt-4 flex items-end gap-1.5 h-16">
                 {[40, 65, 32, 78, 55, 88, 70].map((h, i) => (
-                  <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-[oklch(0.55_0.19_240)] to-[oklch(0.55_0.22_300)] opacity-90" style={{ height: `${h}%` }} />
+                  <div
+                    key={i}
+                    className="flex-1 rounded-t-md bg-gradient-to-t from-[oklch(0.55_0.19_240)] to-[oklch(0.55_0.22_300)] opacity-90 bar-grow"
+                    style={{ height: `${h}%`, animationDelay: `${i * 80}ms` }}
+                  />
                 ))}
               </div>
+
               <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
                 {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i}>{d}</span>)}
               </div>
