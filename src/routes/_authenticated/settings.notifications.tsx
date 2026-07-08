@@ -52,7 +52,7 @@ const REMINDER_ROWS: { key: keyof Prefs; label: string; hint: string }[] = [
   { key: "streak_reminders", label: "Streak reminders", hint: "A quiet ping if you're about to lose your streak." },
 ];
 
-function NotificationSettings() {
+export function NotificationSettings() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);

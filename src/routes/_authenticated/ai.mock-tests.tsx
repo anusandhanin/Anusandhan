@@ -61,7 +61,7 @@ const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }
 
 /* ============================== SHELL ============================== */
 
-function MockTestStudio() {
+export function MockTestStudio() {
   const [view, setView] = useState<View>("dashboard");
   const [tests, setTests] = useState<MockTest[]>([]);
   const [folders, setFolders] = useState<MockFolder[]>([]);

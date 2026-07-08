@@ -40,7 +40,7 @@ const MODES: { id: Mode; label: string; count: number; desc: string }[] = [
   { id: "paper", label: "Full PYQ Paper", count: 100, desc: "Official pattern, timed" },
 ];
 
-function PyqIndex() {
+export function PyqIndex() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { exam } = useSelectedExam();
