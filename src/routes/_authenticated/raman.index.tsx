@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Sparkles, MessageSquare, Brain, Target, Compass, CalendarRange,
+  Sparkles, MessageSquare, Brain, Compass, CalendarRange,
   UploadCloud, Lightbulb, ArrowRight, Flame, BookOpen, GraduationCap,
   History,
 } from "lucide-react";
