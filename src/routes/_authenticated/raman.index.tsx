@@ -50,7 +50,7 @@ function RamanDashboard() {
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-3">
               {exam && <Chip tone="primary"><GraduationCap className="size-3" /> {exam.short_name ?? exam.name}</Chip>}
-              {chapter?.label && <Chip><BookOpen className="size-3" /> {chapter.title}</Chip>}
+              {chapter?.label && <Chip><BookOpen className="size-3" /> {chapter.label}</Chip>}
               {streak > 0 && <Chip tone="warn"><Flame className="size-3" /> {streak}-day streak</Chip>}
               {!exam && !chapter && !loading && <Chip>No context yet — pick an exam to get started</Chip>}
             </div>
@@ -133,7 +133,7 @@ function RamanDashboard() {
         <div className="flex flex-wrap gap-2">
           {[
             weakest ? `Explain ${weakest} in simple terms` : "What should I study next?",
-            chapter?.label ? `Quiz me on ${chapter.title}` : "Give me a diagnostic quiz",
+            chapter?.label ? `Quiz me on ${chapter.label}` : "Give me a diagnostic quiz",
             exam ? `Summarize ${exam.short_name ?? exam.name} pattern` : "Help me pick an exam",
             "Build a revision plan for this week",
           ].map((q) => (
