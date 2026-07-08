@@ -76,6 +76,7 @@ import { ErrorBoundary } from "./error-boundary";
 import { Suspense, useEffect } from "react";
 import { LoadingState } from "@/components/ui/state";
 import { FeedbackLauncher } from "./feedback-launcher";
+import { useIsEmbedded } from "@/lib/embedded-context";
 
 export function AppShell({
   children,
@@ -88,11 +89,13 @@ export function AppShell({
   /** Optional title for the desktop context panel header. */
   desktopContextTitle?: string;
 }) {
+  const embedded = useIsEmbedded();
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
 
   const { user } = useAuth();
   useOnboardingGate();
+
 
   useEffect(() => {
     console.info("[P0][AppShell] mount", {
