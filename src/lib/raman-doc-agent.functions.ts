@@ -7,12 +7,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  RAMAN_DOC_AGENT_VERSION,
-  processDocumentBytes,
-  type CanonicalKnowledge,
-} from "@/lib/raman-doc-agent.server";
+import type { CanonicalKnowledge } from "@/lib/raman-doc-agent.server";
 
+// Duplicated to avoid pulling raman-doc-agent.server into the client bundle.
+const RAMAN_DOC_AGENT_VERSION = "raman-doc-reader/v2";
 const BUCKET = "tutor-uploads";
 
 // -----------------------------------------------------------------
