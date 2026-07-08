@@ -279,7 +279,7 @@ export function NotebookMarkdown({ text, className }: { text: string; className?
     <div className={className}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeRaw, rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
+        rehypePlugins={[rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
         components={{
           h1: makeHeading("h1"),
           h2: makeHeading("h2"),
