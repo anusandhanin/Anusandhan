@@ -52,7 +52,7 @@ export function RecoveryView({
       <div className="flex flex-wrap gap-2 sticky top-16 z-10 bg-background/80 backdrop-blur rounded-2xl p-2 border border-border">
         {[
           { id: "recovery", label: "Recovery", icon: Zap },
-          { id: "mentor",   label: "AI Mentor", icon: Brain },
+          { id: "mentor",   label: "Mentor", icon: Brain },
           { id: "revision", label: "Revision Plans", icon: Calendar },
           { id: "weak",     label: "Weak Topics", icon: AlertCircle },
           { id: "predict",  label: "AI Prediction", icon: TrendingUp },
