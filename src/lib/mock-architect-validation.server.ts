@@ -5,9 +5,13 @@
 // no I/O. Additive layer — nothing here mutates existing outputs.
 
 import { createHash } from "node:crypto";
-import type {
-  MockBlueprint, MockBundle, MockQuestion, QualityScore,
-} from "@/lib/schema/mock";
+import type { QualityScore } from "@/lib/schema/mock";
+
+// Structural typings — permissive to accept both the schema-inferred
+// types and legacy interfaces from mock-architect.server.
+type MockBlueprint = any;
+type MockBundle = any;
+type MockQuestion = any;
 
 // ---- Deterministic hashing ----------------------------------------------
 
