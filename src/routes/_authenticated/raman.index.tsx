@@ -109,16 +109,28 @@ function RamanDashboard() {
 
         <Card>
           <div className="flex items-center gap-2 mb-3">
-            <Target className="size-4 text-primary" />
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next best action</h2>
+            <History className="size-4 text-primary" />
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Continue last conversation</h2>
           </div>
-          <Link
-            to="/raman/tutor"
-            className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            Ask Raman <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-          </Link>
+          {lastSession ? (
+            <Link
+              to="/raman/tutor"
+              search={{ session: lastSession.id } as any}
+              className="group block"
+            >
+              <div className="text-sm font-semibold truncate">{lastSession.title}</div>
+              <div className="text-[11px] text-muted-foreground">{new Date(lastSession.updated_at).toLocaleString()}</div>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs text-primary group-hover:underline">
+                Resume <ArrowRight className="size-3 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ) : (
+            <Link to="/raman/tutor" className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+              Start your first chat <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+            </Link>
+          )}
         </Card>
+
       </div>
 
       {/* Quick access rail */}
