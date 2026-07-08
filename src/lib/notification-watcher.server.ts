@@ -269,8 +269,8 @@ export async function runNotificationWatcher(
     version: NOTIFICATION_AGENT_VERSION,
     generated_at: evidence.now,
     notifications: (parsed.notifications ?? []).map((n) => ({
-      channels: ["in_app"],
       ...n,
+      channels: n.channels?.length ? n.channels : ["in_app"],
     })),
     digest: parsed.digest ?? undefined,
     suppressed: parsed.suppressed ?? [],
