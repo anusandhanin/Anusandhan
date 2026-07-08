@@ -24,17 +24,74 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+    let disposed = false;
+
     console.info("[P0][AuthProvider] mount", {
       href: window.location.href,
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+    async function clearInvalidLocalSession(reason: string) {
+      console.warn("[P0][AuthProvider] clearing invalid local session", {
+        reason,
+        href: window.location.href,
+      });
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch (error) {
+        console.warn("[P0][AuthProvider] local signOut failed", {
+          message: error instanceof Error ? error.message : String(error),
+          href: window.location.href,
+        });
+      }
+    }
+
+    async function applySession(event: string, s: Session | null) {
       console.info("[P0][AuthProvider] onAuthStateChange", {
         event,
         href: window.location.href,
         hasSession: !!s,
         userId: s?.user?.id ?? null,
       });
+
+      if (!s?.user) {
+        if (!disposed) {
+          setSession(null);
+          setIsAdmin(false);
+          setLoading(false);
+        }
+        return;
+      }
+
+      console.info("[P0][AuthProvider] getUser:validate:start", {
+        event,
+        href: window.location.href,
+      });
+
+      const { data, error } = await supabase.auth.getUser();
+
+      if (error || !data.user) {
+        console.error("[P0][AuthProvider] getUser:validate:error", {
+          event,
+          message: error?.message ?? "No validated user returned",
+          stack: error?.stack,
+          href: window.location.href,
+        });
+        if (!disposed) {
+          setSession(null);
+          setIsAdmin(false);
+          setLoading(false);
+        }
+        await clearInvalidLocalSession(error?.message ?? "No validated user returned");
+        return;
+      }
+
+      console.info("[P0][AuthProvider] getUser:validate:success", {
+        event,
+        href: window.location.href,
+        userId: data.user.id,
+      });
+
+      if (disposed) return;
       setSession(s);
       setLoading(false);
       if (s?.user) {
@@ -51,6 +108,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setIsAdmin(false);
       }
+    }
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      void applySession(event, s);
     });
 
     console.info("[P0][AuthProvider] getSession:start", {
@@ -64,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           hasSession: !!data.session,
           userId: data.session?.user?.id ?? null,
         });
-        setSession(data.session);
+        return applySession("GET_SESSION_VALIDATION", data.session);
       })
       .catch((error) => {
         console.error("[P0][AuthProvider] getSession:error", {
@@ -75,10 +136,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(null);
       })
       .finally(() => {
-        setLoading(false);
+        if (!disposed) setLoading(false);
       });
 
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      disposed = true;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {
