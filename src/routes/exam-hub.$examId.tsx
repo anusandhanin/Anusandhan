@@ -84,7 +84,7 @@ function ExamDetail() {
           </Card>
           <Card icon={ListChecks} title="Syllabus Outline">
             <ul className="space-y-2 text-sm text-foreground">
-              {exam.syllabusOutline.map((s) => (
+              {exam.syllabusOutline.map((s: string) => (
                 <li key={s} className="flex gap-2"><span className="mt-2 size-1.5 rounded-full bg-[oklch(0.48_0.20_268)] shrink-0" /><span>{s}</span></li>
               ))}
             </ul>
@@ -94,7 +94,7 @@ function ExamDetail() {
           </Card>
           <Card icon={Target} title="Preparation Strategy" className="lg:col-span-2">
             <ol className="grid md:grid-cols-2 gap-3 text-sm text-foreground">
-              {exam.strategy.map((s, i) => (
+              {exam.strategy.map((s: string, i: number) => (
                 <li key={s} className="flex gap-3 rounded-2xl border border-border p-4 bg-muted/30">
                   <span className="size-7 rounded-full bg-[oklch(0.48_0.20_268)] text-white text-xs font-bold grid place-items-center shrink-0">{i + 1}</span>
                   <span className="leading-relaxed">{s}</span>

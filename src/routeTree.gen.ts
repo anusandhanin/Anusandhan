@@ -11,14 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RamanRouteImport } from './routes/raman'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as ExamHubRouteImport } from './routes/exam-hub'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ExamHubIndexRouteImport } from './routes/exam-hub.index'
+import { Route as ExamHubExamIdRouteImport } from './routes/exam-hub.$examId'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authenticated/weekly-report'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
@@ -97,9 +103,19 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RamanRoute = RamanRouteImport.update({
+  id: '/raman',
+  path: '/raman',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
@@ -107,9 +123,19 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
   path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExamHubRoute = ExamHubRouteImport.update({
+  id: '/exam-hub',
+  path: '/exam-hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassroomRoute = ClassroomRouteImport.update({
+  id: '/classroom',
+  path: '/classroom',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -135,6 +161,16 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ExamHubIndexRoute = ExamHubIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExamHubRoute,
+} as any)
+const ExamHubExamIdRoute = ExamHubExamIdRouteImport.update({
+  id: '/$examId',
+  path: '/$examId',
+  getParentRoute: () => ExamHubRoute,
 } as any)
 const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
   id: '/$slug',
@@ -511,9 +547,13 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
+  '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/raman': typeof RamanRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -547,6 +587,8 @@ export interface FileRoutesByFullPath {
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/exam-hub/$examId': typeof ExamHubExamIdRoute
+  '/exam-hub/': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
@@ -589,9 +631,12 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/raman': typeof RamanRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -625,6 +670,8 @@ export interface FileRoutesByTo {
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/exam-hub/$examId': typeof ExamHubExamIdRoute
+  '/exam-hub': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
@@ -669,9 +716,13 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/categories': typeof CategoriesRouteWithChildren
+  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
+  '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/raman': typeof RamanRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
@@ -705,6 +756,8 @@ export interface FileRoutesById {
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/exam-hub/$examId': typeof ExamHubExamIdRoute
+  '/exam-hub/': typeof ExamHubIndexRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
@@ -749,9 +802,13 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/categories'
+    | '/classroom'
     | '/contact'
+    | '/exam-hub'
     | '/leaderboard'
+    | '/pricing'
     | '/privacy'
+    | '/raman'
     | '/sitemap.xml'
     | '/terms'
     | '/achievements'
@@ -785,6 +842,8 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/weekly-report'
     | '/categories/$slug'
+    | '/exam-hub/$examId'
+    | '/exam-hub/'
     | '/admin/ai-health'
     | '/admin/content'
     | '/admin/feedback'
@@ -827,9 +886,12 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/categories'
+    | '/classroom'
     | '/contact'
     | '/leaderboard'
+    | '/pricing'
     | '/privacy'
+    | '/raman'
     | '/sitemap.xml'
     | '/terms'
     | '/achievements'
@@ -863,6 +925,8 @@ export interface FileRouteTypes {
     | '/timeline'
     | '/weekly-report'
     | '/categories/$slug'
+    | '/exam-hub/$examId'
+    | '/exam-hub'
     | '/admin/ai-health'
     | '/admin/content'
     | '/admin/feedback'
@@ -906,9 +970,13 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/categories'
+    | '/classroom'
     | '/contact'
+    | '/exam-hub'
     | '/leaderboard'
+    | '/pricing'
     | '/privacy'
+    | '/raman'
     | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/achievements'
@@ -942,6 +1010,8 @@ export interface FileRouteTypes {
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
     | '/categories/$slug'
+    | '/exam-hub/$examId'
+    | '/exam-hub/'
     | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/feedback'
@@ -986,9 +1056,13 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   CategoriesRoute: typeof CategoriesRouteWithChildren
+  ClassroomRoute: typeof ClassroomRoute
   ContactRoute: typeof ContactRoute
+  ExamHubRoute: typeof ExamHubRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  RamanRoute: typeof RamanRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
@@ -1014,11 +1088,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/raman': {
+      id: '/raman'
+      path: '/raman'
+      fullPath: '/raman'
+      preLoaderRoute: typeof RamanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboard': {
@@ -1028,11 +1116,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/exam-hub': {
+      id: '/exam-hub'
+      path: '/exam-hub'
+      fullPath: '/exam-hub'
+      preLoaderRoute: typeof ExamHubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classroom': {
+      id: '/classroom'
+      path: '/classroom'
+      fullPath: '/classroom'
+      preLoaderRoute: typeof ClassroomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -1069,6 +1171,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/exam-hub/': {
+      id: '/exam-hub/'
+      path: '/'
+      fullPath: '/exam-hub/'
+      preLoaderRoute: typeof ExamHubIndexRouteImport
+      parentRoute: typeof ExamHubRoute
+    }
+    '/exam-hub/$examId': {
+      id: '/exam-hub/$examId'
+      path: '/$examId'
+      fullPath: '/exam-hub/$examId'
+      preLoaderRoute: typeof ExamHubExamIdRouteImport
+      parentRoute: typeof ExamHubRoute
     }
     '/categories/$slug': {
       id: '/categories/$slug'
@@ -1716,15 +1832,32 @@ const CategoriesRouteWithChildren = CategoriesRoute._addFileChildren(
   CategoriesRouteChildren,
 )
 
+interface ExamHubRouteChildren {
+  ExamHubExamIdRoute: typeof ExamHubExamIdRoute
+  ExamHubIndexRoute: typeof ExamHubIndexRoute
+}
+
+const ExamHubRouteChildren: ExamHubRouteChildren = {
+  ExamHubExamIdRoute: ExamHubExamIdRoute,
+  ExamHubIndexRoute: ExamHubIndexRoute,
+}
+
+const ExamHubRouteWithChildren =
+  ExamHubRoute._addFileChildren(ExamHubRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   CategoriesRoute: CategoriesRouteWithChildren,
+  ClassroomRoute: ClassroomRoute,
   ContactRoute: ContactRoute,
+  ExamHubRoute: ExamHubRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  RamanRoute: RamanRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiAiChatRoute: ApiAiChatRoute,

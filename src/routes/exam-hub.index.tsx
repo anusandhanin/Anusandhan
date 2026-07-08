@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
+import { SiteFooter as Footer } from "@/components/site/footer";
 import { EXAM_CATEGORIES, EXAMS, type ExamCategory } from "@/lib/exam-catalog";
 import { Calendar, ArrowRight, Target, Compass } from "lucide-react";
 

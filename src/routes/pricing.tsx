@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
+import { SiteFooter as Footer } from "@/components/site/footer";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/pricing")({

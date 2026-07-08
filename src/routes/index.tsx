@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
+import { SiteFooter as Footer } from "@/components/site/footer";
 import { Hero } from "@/components/home/hero";
 import { ProductDemo } from "@/components/home/product-demo";
 import { JourneyTimeline } from "@/components/home/journey-timeline";

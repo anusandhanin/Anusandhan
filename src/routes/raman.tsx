@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
+import { SiteFooter as Footer } from "@/components/site/footer";
 import { Crown, ArrowRight, Sparkles, CalendarRange, Target, BarChart3, TrendingUp, Compass, Heart, GraduationCap, Trophy } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
