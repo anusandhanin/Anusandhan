@@ -2,13 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Sparkles, MessageSquare, Brain, Target, Compass, CalendarRange,
   UploadCloud, Lightbulb, ArrowRight, Flame, BookOpen, GraduationCap,
+  History,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
 
 export const Route = createFileRoute("/_authenticated/raman/")({
   head: () => ({ meta: [{ title: "Raman Dashboard — Anusandhan" }] }),
   component: RamanDashboard,
 });
+
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
