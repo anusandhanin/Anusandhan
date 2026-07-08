@@ -37,14 +37,14 @@ export function RamanSuggestedActions() {
         {actions.map((a) => {
           const Icon = a.icon;
           return (
-            <Link
+            <a
               key={a.to + a.label}
-              to={a.to}
+              href={a.to}
               className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 backdrop-blur px-3 py-1 text-xs font-medium text-foreground/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition"
             >
               <Icon className="size-3" /> {a.label}
               <ArrowRight className="size-3 opacity-50" />
-            </Link>
+            </a>
           );
         })}
       </div>
