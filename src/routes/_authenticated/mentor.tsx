@@ -21,7 +21,7 @@ import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
 export const Route = createFileRoute("/_authenticated/mentor")({
   head: () => ({
     meta: [
-      { title: "Raman AI Mentor — Anusandhan" },
+      { title: "Raman Mentor — Anusandhan" },
       { name: "description", content: "Your personal AI mentor: weekly summary, recovery pack, exam replay, readiness scores, learning journey, and study DNA." },
     ],
   }),
@@ -33,7 +33,7 @@ type Tab =
   | "journey" | "dna" | "motivation" | "career" | "parent" | "teacher";
 
 const TABS: { key: Tab; label: string; icon: any; badge?: string }[] = [
-  { key: "mentor", label: "AI Mentor", icon: Sparkles, badge: "Flagship" },
+  { key: "mentor", label: "Mentor ⭐", icon: Sparkles, badge: "Premium" },
   { key: "recovery", label: "Recovery 2.0", icon: Activity },
   { key: "revision", label: "1-Click Pack", icon: Zap },
   { key: "replay", label: "Exam Replay", icon: PlayCircle },
@@ -145,7 +145,7 @@ function MentorView() {
                   <Sparkles className="size-5 text-white" />
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground">Your AI Mentor</div>
+                  <div className="text-xs text-muted-foreground">Your Mentor</div>
                   <h2 className="text-2xl font-bold">Hello, I'm Raman</h2>
                 </div>
                 <PlaceholderBadge />

@@ -16,7 +16,8 @@ const LABELS: Record<string, string> = {
   compete: "Compete",
   challenges: "Challenges",
   gamification: "Rewards",
-  mentor: "AI Mentor",
+  mentor: "Mentor",
+
   admin: "Admin",
   ai: "AI",
   nova: "Raman Tutor",
