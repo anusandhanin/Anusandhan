@@ -20,7 +20,7 @@ function stripDevSourceAttributes() {
           .replace(/\sdata-tsd-source=(?:"[^"]*"|'[^']*'|\{[^}]*\})/g, "")
           .replace(
             /([,{])\s*["']data-tsd-source["']:\s*(?:"[^"]*"|'[^']*'|`[^`]*`)\s*,?\s*/g,
-            (_match, prefix: string) => (prefix === "{" ? "{ " : ""),
+            (_match, prefix: string) => (prefix === "{" ? "{ " : ", "),
           ),
         map: null,
       };
