@@ -191,24 +191,9 @@ function EligibilitySection({ exam }: { exam: ExamInfo }) {
 }
 
 function SyllabusSection({ exam }: { exam: ExamInfo }) {
-  return (
-    <Card icon={ListChecks} title="Syllabus Outline">
-      <ul className="space-y-3 text-sm">
-        {exam.syllabusOutline.map((s) => (
-          <li key={s} className="flex items-start justify-between gap-3 rounded-xl border border-border/70 bg-card p-3">
-            <div className="flex gap-2 min-w-0">
-              <span className="mt-2 size-1.5 rounded-full bg-primary shrink-0" />
-              <span className="leading-relaxed">{s}</span>
-            </div>
-            <Link to="/classroom" className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-              Open in Classroom <ArrowRight className="size-3" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
+  return <SyllabusIntelligenceView items={exam.syllabusOutline} />;
 }
+
 
 function EmbeddedSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
