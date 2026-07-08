@@ -1796,6 +1796,102 @@ export type Database = {
           },
         ]
       }
+      exam_architect_runs: {
+        Row: {
+          cache_hits: number
+          cache_misses: number
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          estimated_cost_usd: number | null
+          exam_id: string
+          generated_version: number | null
+          id: string
+          intelligence_id: string | null
+          model: string | null
+          output_summary: Json
+          prompt_version: string | null
+          retry_count: number
+          rollback_target_version: number | null
+          stages: Json
+          started_at: string
+          status: string
+          total_runtime_ms: number | null
+          total_tokens: number | null
+          trigger_reason: string | null
+          triggered_by: string | null
+          updated_at: string
+          validation_errors: Json
+        }
+        Insert: {
+          cache_hits?: number
+          cache_misses?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          estimated_cost_usd?: number | null
+          exam_id: string
+          generated_version?: number | null
+          id?: string
+          intelligence_id?: string | null
+          model?: string | null
+          output_summary?: Json
+          prompt_version?: string | null
+          retry_count?: number
+          rollback_target_version?: number | null
+          stages?: Json
+          started_at?: string
+          status?: string
+          total_runtime_ms?: number | null
+          total_tokens?: number | null
+          trigger_reason?: string | null
+          triggered_by?: string | null
+          updated_at?: string
+          validation_errors?: Json
+        }
+        Update: {
+          cache_hits?: number
+          cache_misses?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          estimated_cost_usd?: number | null
+          exam_id?: string
+          generated_version?: number | null
+          id?: string
+          intelligence_id?: string | null
+          model?: string | null
+          output_summary?: Json
+          prompt_version?: string | null
+          retry_count?: number
+          rollback_target_version?: number | null
+          stages?: Json
+          started_at?: string
+          status?: string
+          total_runtime_ms?: number | null
+          total_tokens?: number | null
+          trigger_reason?: string | null
+          triggered_by?: string | null
+          updated_at?: string
+          validation_errors?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_architect_runs_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_architect_runs_intelligence_id_fkey"
+            columns: ["intelligence_id"]
+            isOneToOne: false
+            referencedRelation: "exam_intelligence"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_categories: {
         Row: {
           created_at: string
@@ -1857,6 +1953,233 @@ export type Database = {
             columns: ["subject_id"]
             isOneToOne: false
             referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_embeddings: {
+        Row: {
+          content: string
+          created_at: string
+          embedding: string | null
+          exam_id: string
+          id: string
+          intelligence_id: string | null
+          metadata: Json
+          node_key: string
+          node_label: string | null
+          node_type: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          embedding?: string | null
+          exam_id: string
+          id?: string
+          intelligence_id?: string | null
+          metadata?: Json
+          node_key: string
+          node_label?: string | null
+          node_type: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          embedding?: string | null
+          exam_id?: string
+          id?: string
+          intelligence_id?: string | null
+          metadata?: Json
+          node_key?: string
+          node_label?: string | null
+          node_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_embeddings_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_embeddings_intelligence_id_fkey"
+            columns: ["intelligence_id"]
+            isOneToOne: false
+            referencedRelation: "exam_intelligence"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_intelligence: {
+        Row: {
+          ai_recommendations: Json
+          analytics: Json
+          basic_details: Json
+          books: Json
+          confidence_score: number | null
+          created_at: string
+          created_by: string | null
+          current_affairs: Json
+          eligibility: Json
+          exam_id: string
+          exam_pattern: Json
+          generated_at: string
+          id: string
+          is_latest: boolean
+          knowledge_graph: Json
+          metadata: Json
+          pattern_version: string | null
+          prompt_version: string
+          published_at: string | null
+          pyq_intelligence: Json
+          resources: Json
+          roadmaps: Json
+          selection_process: Json
+          source_model: string | null
+          status: string
+          syllabus_graph: Json
+          syllabus_version: string | null
+          topic_metadata: Json
+          updated_at: string
+          validation_report: Json
+          version: number
+        }
+        Insert: {
+          ai_recommendations?: Json
+          analytics?: Json
+          basic_details?: Json
+          books?: Json
+          confidence_score?: number | null
+          created_at?: string
+          created_by?: string | null
+          current_affairs?: Json
+          eligibility?: Json
+          exam_id: string
+          exam_pattern?: Json
+          generated_at?: string
+          id?: string
+          is_latest?: boolean
+          knowledge_graph?: Json
+          metadata?: Json
+          pattern_version?: string | null
+          prompt_version?: string
+          published_at?: string | null
+          pyq_intelligence?: Json
+          resources?: Json
+          roadmaps?: Json
+          selection_process?: Json
+          source_model?: string | null
+          status?: string
+          syllabus_graph?: Json
+          syllabus_version?: string | null
+          topic_metadata?: Json
+          updated_at?: string
+          validation_report?: Json
+          version: number
+        }
+        Update: {
+          ai_recommendations?: Json
+          analytics?: Json
+          basic_details?: Json
+          books?: Json
+          confidence_score?: number | null
+          created_at?: string
+          created_by?: string | null
+          current_affairs?: Json
+          eligibility?: Json
+          exam_id?: string
+          exam_pattern?: Json
+          generated_at?: string
+          id?: string
+          is_latest?: boolean
+          knowledge_graph?: Json
+          metadata?: Json
+          pattern_version?: string | null
+          prompt_version?: string
+          published_at?: string | null
+          pyq_intelligence?: Json
+          resources?: Json
+          roadmaps?: Json
+          selection_process?: Json
+          source_model?: string | null
+          status?: string
+          syllabus_graph?: Json
+          syllabus_version?: string | null
+          topic_metadata?: Json
+          updated_at?: string
+          validation_report?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_intelligence_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_knowledge_graph: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          exam_id: string
+          from_node_key: string
+          from_node_type: string
+          id: string
+          intelligence_id: string
+          metadata: Json
+          relation_type: string
+          source: string | null
+          to_node_key: string
+          to_node_type: string
+          weight: number | null
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          exam_id: string
+          from_node_key: string
+          from_node_type: string
+          id?: string
+          intelligence_id: string
+          metadata?: Json
+          relation_type: string
+          source?: string | null
+          to_node_key: string
+          to_node_type: string
+          weight?: number | null
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          exam_id?: string
+          from_node_key?: string
+          from_node_type?: string
+          id?: string
+          intelligence_id?: string
+          metadata?: Json
+          relation_type?: string
+          source?: string | null
+          to_node_key?: string
+          to_node_type?: string
+          weight?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_knowledge_graph_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_knowledge_graph_intelligence_id_fkey"
+            columns: ["intelligence_id"]
+            isOneToOne: false
+            referencedRelation: "exam_intelligence"
             referencedColumns: ["id"]
           },
         ]
@@ -5268,6 +5591,10 @@ export type Database = {
           text: string
         }[]
       }
+      promote_exam_intelligence: {
+        Args: { _intelligence_id: string }
+        Returns: string
+      }
       promote_extracted_pyq: {
         Args: {
           _exam_id_override?: string
@@ -5297,6 +5624,10 @@ export type Database = {
         Returns: number
       }
       refresh_pyq_yearly_stats: { Args: { _exam_id?: string }; Returns: number }
+      rollback_exam_intelligence: {
+        Args: { _exam_id: string; _target_version: number }
+        Returns: string
+      }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
         Returns: Json
