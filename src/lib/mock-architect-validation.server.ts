@@ -79,7 +79,7 @@ export interface ValidationOutcome {
 export function validateBlueprintIntegrity(bp: MockBlueprint): ValidationOutcome {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const sectionTotal = (bp.sections ?? []).reduce((s, x) => s + x.question_count, 0);
+  const sectionTotal = (bp.sections ?? []).reduce((s: any, x: any) => s + x.question_count, 0);
   if (sectionTotal !== bp.total_questions) {
     errors.push(`blueprint sections sum ${sectionTotal} !== total_questions ${bp.total_questions}`);
   }
@@ -270,10 +270,10 @@ export function runHardeningPipeline(
   const answerKeyValidation = validateAnswerKey(questions);
 
   const explanationCoverage = questions.length
-    ? questions.filter((q) => !!q.explanation).length / questions.length
+    ? questions.filter((q: any) => !!q.explanation).length / questions.length
     : 0;
   const distractorCoverage = questions.length
-    ? questions.filter((q) => !!q.distractor_reasons && Object.keys(q.distractor_reasons).length > 0).length /
+    ? questions.filter((q: any) => !!q.distractor_reasons && Object.keys(q.distractor_reasons).length > 0).length /
       questions.length
     : 0;
   const originality = estimateOriginality(questions, opts?.knownStems ?? []);
@@ -291,11 +291,11 @@ export function runHardeningPipeline(
   const diffDist = difficultyDistribution(questions);
   const avgDiff = questions.length
     ? +(
-        questions.reduce((s, q) => s + (DIFF_SCORE[q.difficulty as string] ?? 2), 0) /
+        questions.reduce((s: any, q: any) => s + (DIFF_SCORE[q.difficulty as string] ?? 2), 0) /
         questions.length
       ).toFixed(2)
     : 0;
-  const totalTime = questions.reduce((s, q) => s + (q.expected_time_sec ?? 60), 0);
+  const totalTime = questions.reduce((s: any, q: any) => s + (q.expected_time_sec ?? 60), 0);
   const analytics = {
     difficulty_distribution: diffDist,
     topic_distribution: topicDistribution(questions),
