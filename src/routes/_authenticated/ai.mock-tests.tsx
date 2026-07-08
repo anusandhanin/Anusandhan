@@ -28,6 +28,7 @@ import {
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import { PyqBlueprintPanel } from "@/components/mock-tests/pyq-blueprint-panel";
+import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   component: MockTestStudio,
 });
 
-type View = "dashboard" | "library" | "create" | "preflight" | "runner" | "results" | "recovery";
+type View = "dashboard" | "library" | "create" | "pyq" | "preflight" | "runner" | "results" | "recovery";
 
 const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }[] = [
   { id: "topic",          label: "Manual Topic",        icon: Sparkles,     desc: "Type any topic" },
@@ -99,6 +100,7 @@ function MockTestStudio() {
               tests={tests}
               attempts={attempts}
               onCreate={() => setView("create")}
+              onPyq={() => setView("pyq")}
               onLibrary={() => setView("library")}
               onContinue={() => {
                 const id = loadContinue();
@@ -113,6 +115,17 @@ function MockTestStudio() {
                 setActiveTestId(a.testId);
                 setActiveAttemptId(a.id);
                 setView("results");
+              }}
+            />
+          )}
+          {view === "pyq" && (
+            <PyqPaperStudio
+              onCancel={() => setView("dashboard")}
+              onCreated={(t) => {
+                persistTests([t, ...tests]);
+                setActiveTestId(t.id);
+                toast.success("Mock test ready");
+                setView("library");
               }}
             />
           )}
@@ -244,10 +257,10 @@ function MockTestStudio() {
 /* ============================== DASHBOARD ============================== */
 
 function Dashboard({
-  tests, attempts, onCreate, onLibrary, onContinue, onOpen, onReview,
+  tests, attempts, onCreate, onPyq, onLibrary, onContinue, onOpen, onReview,
 }: {
   tests: MockTest[]; attempts: MockAttempt[];
-  onCreate: () => void; onLibrary: () => void; onContinue: () => void;
+  onCreate: () => void; onPyq: () => void; onLibrary: () => void; onContinue: () => void;
   onOpen: (t: MockTest) => void; onReview: (a: MockAttempt) => void;
 }) {
   const submitted = attempts.filter((a) => a.status === "submitted");
@@ -304,7 +317,13 @@ function Dashboard({
               Generate exam-grade papers for any board or competitive test — a real palette, a real timer, and calm analytics after.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={onPyq}
+              className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 px-5 py-3 rounded-xl font-semibold shadow-lg shadow-white/10 transition"
+            >
+              <Sparkles className="size-4 text-indigo-600" /> Upload PYQ paper
+            </button>
             <button
               onClick={onCreate}
               className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition"

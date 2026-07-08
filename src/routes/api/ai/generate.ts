@@ -101,6 +101,21 @@ const BodySchema = z.discriminatedUnion("kind", [
     subject: z.string().max(120).optional(),
     language: z.string().max(40).optional(),
   }),
+  z.object({
+    kind: z.literal("pyq_analyze"),
+    ...Base,
+    pastedText: z.string().max(60_000).optional(),
+  }),
+  z.object({
+    kind: z.literal("pyq_mock"),
+    ...Base,
+    dna: z.record(z.unknown()),
+    totalQuestions: z.number().int().min(5).max(150).default(30),
+    durationMinutes: z.number().int().min(5).max(360).default(60),
+    similarity: z.number().int().min(0).max(100).default(80),
+    difficultyShift: z.enum(["easier", "same", "harder"]).default("same"),
+    language: z.string().max(40).optional(),
+  }),
 ]);
 
 const QuizSchema = {
@@ -223,6 +238,94 @@ const MindSchema = {
     },
   },
   required: ["root", "children"],
+} as const;
+
+const PyqDnaSchema = {
+  type: "object",
+  properties: {
+    examName: { type: "string" },
+    organization: { type: "string" },
+    subject: { type: "string" },
+    branch: { type: "string" },
+    year: { type: "string" },
+    session: { type: "string" },
+    totalQuestions: { type: "integer" },
+    totalMarks: { type: "number" },
+    durationMinutes: { type: "integer" },
+    negativeMarking: { type: "string" },
+    passingMarks: { type: "number" },
+    instructions: { type: "array", items: { type: "string" } },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          questionCount: { type: "integer" },
+          marks: { type: "number" },
+        },
+        required: ["name"],
+      },
+    },
+    questionTypeDistribution: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { type: { type: "string" }, percent: { type: "number" } },
+        required: ["type", "percent"],
+      },
+    },
+    difficultyDistribution: {
+      type: "object",
+      properties: {
+        easy: { type: "number" },
+        medium: { type: "number" },
+        hard: { type: "number" },
+      },
+    },
+    topicDistribution: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          topic: { type: "string" },
+          count: { type: "integer" },
+          weightage: { type: "number" },
+        },
+        required: ["topic"],
+      },
+    },
+    frequentConcepts: { type: "array", items: { type: "string" } },
+    bloomLevels: {
+      type: "object",
+      properties: {
+        remember: { type: "number" },
+        understand: { type: "number" },
+        apply: { type: "number" },
+        analyze: { type: "number" },
+        evaluate: { type: "number" },
+        create: { type: "number" },
+      },
+    },
+    numericalVsTheoryRatio: {
+      type: "object",
+      properties: {
+        numerical: { type: "number" },
+        theory: { type: "number" },
+      },
+    },
+    languageComplexity: {
+      type: "object",
+      properties: {
+        level: { type: "string" },
+        averageWordsPerQuestion: { type: "integer" },
+      },
+    },
+    examinerStyle: { type: "string" },
+    confidenceScore: { type: "number" },
+    notes: { type: "array", items: { type: "string" } },
+  },
+  required: ["examName", "subject", "questionTypeDistribution", "difficultyDistribution", "topicDistribution", "examinerStyle", "confidenceScore"],
 } as const;
 
 const InfoSchema = {
@@ -430,10 +533,36 @@ async function dispatch(
       const content = await continueIfTruncated(ctx, PROMPTS.ramanCard, prompt, first);
       return { action: body.action, content };
     }
+    case "pyq_analyze": {
+      const promptText =
+        (body.pastedText ? `PASTED PAPER TEXT (verbatim OCR / copy):\n${body.pastedText}\n\n` : "") +
+        (body.topic ? `Hint about the exam: ${body.topic}\n` : "") +
+        (body.prompt ?? "") +
+        `\nAnalyze the paper and return the Exam DNA JSON.`;
+      const raw = await runJson(PROMPTS.pyqAnalyze, promptText, PyqDnaSchema);
+      return { dna: raw };
+    }
+    case "pyq_mock": {
+      const promptText =
+        `EXAM DNA (authoritative reference — mimic this fingerprint):\n${JSON.stringify(body.dna, null, 2)}\n\n` +
+        `Generate ${body.totalQuestions} completely ORIGINAL questions.\n` +
+        `Similarity to reference pattern: ${body.similarity}%.\n` +
+        `Difficulty shift vs reference: ${body.difficultyShift}.\n` +
+        `Duration: ${body.durationMinutes} min.\n` +
+        `Language: ${body.language ?? "English"}.\n` +
+        (body.prompt ? `Extra guidance: ${body.prompt}\n` : "") +
+        `Return the standard mock JSON (title + questions[]).`;
+      const raw = await runJson(PROMPTS.pyqMock, promptText, MockSchema);
+      const repaired = await repairQuestions(ctx, raw as never, { system: PROMPTS.pyqMock, schema: MockSchema as never, contextPrompt: promptText });
+      const t = getTrace(ctx.traceId); if (t) t.qualityScore = scoreQuiz(repaired as never);
+      return repaired;
+    }
     default: {
       // Plain text prompts keyed by name.
-      const system = PROMPTS[body.kind] as string;
-      return { content: await runText(system, body.context) };
+      const kind = (body as { kind: string }).kind;
+      const context = (body as { context?: string }).context ?? "";
+      const system = (PROMPTS as unknown as Record<string, string>)[kind];
+      return { content: await runText(system, context) };
     }
   }
 }
