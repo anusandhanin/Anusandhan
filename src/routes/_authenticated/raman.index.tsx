@@ -29,8 +29,8 @@ function Chip({ children, tone = "default" }: { children: React.ReactNode; tone?
 
 function RamanDashboard() {
   const { exam, chapter, si, loading } = useRamanContext();
-  const weakest = si?.weakConcepts?.[0]?.concept ?? null;
-  const streak = si?.streak ?? 0;
+  const weakest = si?.mastery?.weak?.[0]?.title ?? null;
+  const streak = si?.performance?.streak?.current ?? 0;
   const recommendation = si?.recommendations?.[0] ?? null;
 
   return (
