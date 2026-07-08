@@ -136,7 +136,7 @@ export function Hero() {
           </div>
 
           {/* Overlay: Raman chat (top-left) */}
-          <div className="hidden lg:block absolute -left-4 xl:-left-16 top-10 w-64 rounded-2xl glass-panel p-4 float-slow" style={{ animationDelay: "-3s" }}>
+          <div className="hidden lg:block absolute -left-4 xl:-left-20 top-40 w-60 rounded-2xl glass-panel p-4 float-slow" style={{ animationDelay: "-3s" }}>
             <div className="flex items-center gap-2.5 mb-3">
               <div className="size-8 rounded-full bg-gradient-to-tr from-[#60a5fa] to-[#a78bfa] grid place-items-center text-white text-xs font-bold">R</div>
               <div className="text-sm font-bold text-white">Ask Raman</div>
