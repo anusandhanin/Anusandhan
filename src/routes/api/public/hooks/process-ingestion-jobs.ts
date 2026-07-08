@@ -600,6 +600,7 @@ export const Route = createFileRoute("/api/public/hooks/process-ingestion-jobs")
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { runJob } = await import("@/lib/worker-framework.server");
         const { data: leased, error: leaseErr } = await supabaseAdmin.rpc(
           "lease_ingestion_jobs",
           { _limit: LEASE_LIMIT, _lease_seconds: 300 },
@@ -607,40 +608,77 @@ export const Route = createFileRoute("/api/public/hooks/process-ingestion-jobs")
         if (leaseErr) {
           return Response.json({ ok: false, error: leaseErr.message }, { status: 500 });
         }
-        const jobs = (leased ?? []) as Job[];
-        const results: Array<{ id: string; stage: string; ok: boolean; error?: string }> = [];
+        const jobs = (leased ?? []) as (Job & {
+          lease_token?: string;
+          scheduled_at?: string;
+          created_at?: string;
+        })[];
+        const results: Array<{ id: string; stage: string; ok: boolean; error?: string; category?: string }> = [];
 
         for (const job of jobs) {
           await supabaseAdmin
             .from("content_ingestion_jobs")
-            .update({ status: "running", started_at: new Date().toISOString() })
+            .update({ status: "running", started_at: new Date().toISOString(), current_stage_label: job.stage })
             .eq("id", job.id);
-          try {
-            let result: unknown = null;
-            if (job.stage === "parse") result = await stageParse(supabaseAdmin, job);
-            else if (job.stage === "extract") result = await stageExtract(supabaseAdmin, job);
-            else if (job.stage === "embed") result = await stageEmbed(supabaseAdmin, job);
-            else throw new Error(`unknown stage: ${job.stage}`);
 
+          const outcome = await runJob({
+            supabaseAdmin,
+            workerName: `ingestion:${job.stage}`,
+            jobId: job.id,
+            leaseToken: job.lease_token ?? null,
+            attempts: job.attempts,
+            maxAttempts: job.max_attempts,
+            scheduledAt: job.scheduled_at ?? job.created_at ?? null,
+            heartbeatMs: 30_000,
+            handler: async (handle) => {
+              await handle.heartbeat({ percentage: 5, stageLabel: job.stage });
+              let out: unknown = null;
+              if (job.stage === "parse") out = await stageParse(supabaseAdmin, job);
+              else if (job.stage === "extract") out = await stageExtract(supabaseAdmin, job);
+              else if (job.stage === "embed") out = await stageEmbed(supabaseAdmin, job);
+              else throw new Error(`unknown stage: ${job.stage}`);
+              await handle.heartbeat({ percentage: 100, stageLabel: job.stage });
+              return out;
+            },
+          });
+
+          if (outcome.outcome === "succeeded") {
             await supabaseAdmin
               .from("content_ingestion_jobs")
               .update({
                 status: "succeeded",
                 completed_at: new Date().toISOString(),
-                result: result as any,
+                result: outcome.result as any,
                 last_error: null,
+                failure_category: null,
+                failure_meta: null,
+                progress_percentage: 100,
+                execution_ms: outcome.executionMs,
               })
               .eq("id", job.id);
             results.push({ id: job.id, stage: job.stage, ok: true });
-          } catch (err: any) {
-            const message = err?.message ?? String(err);
-            const failedForever = job.attempts >= job.max_attempts;
+          } else if (outcome.outcome === "cancelled") {
             await supabaseAdmin
               .from("content_ingestion_jobs")
               .update({
-                status: failedForever ? "failed" : "queued",
+                status: "cancelled",
+                cancelled_at: new Date().toISOString(),
+                execution_ms: outcome.executionMs,
+              })
+              .eq("id", job.id);
+            results.push({ id: job.id, stage: job.stage, ok: false, error: "cancelled" });
+          } else {
+            const message = outcome.error;
+            const failedForever = !outcome.retryable;
+            await supabaseAdmin
+              .from("content_ingestion_jobs")
+              .update({
+                status: failedForever ? "failed" : "retrying",
                 last_error: message.slice(0, 2_000),
-                scheduled_at: new Date(Date.now() + 30_000).toISOString(),
+                failure_category: outcome.category,
+                failure_meta: { message: message.slice(0, 500), attempts: job.attempts },
+                scheduled_at: new Date(Date.now() + (outcome.nextRetryDelayMs || 30_000)).toISOString(),
+                execution_ms: outcome.executionMs,
               })
               .eq("id", job.id);
             if (failedForever) {
@@ -649,7 +687,7 @@ export const Route = createFileRoute("/api/public/hooks/process-ingestion-jobs")
                 .update({ status: "failed", last_error: message.slice(0, 2_000) })
                 .eq("id", job.document_id);
             }
-            results.push({ id: job.id, stage: job.stage, ok: false, error: message });
+            results.push({ id: job.id, stage: job.stage, ok: false, error: message, category: outcome.category });
           }
         }
 
