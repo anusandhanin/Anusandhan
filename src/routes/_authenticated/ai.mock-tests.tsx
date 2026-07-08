@@ -1186,10 +1186,8 @@ function Runner({
   };
 
 
-  const submit = () => {
-    if (!confirm("Submit this mock test?")) return;
-    doSubmit();
-  };
+  const submit = () => setShowSubmitDialog(true);
+  const confirmSubmit = () => { setShowSubmitDialog(false); doSubmit(); };
 
   useEffect(() => {
     if (remaining === 0 && submitStage === null) {
