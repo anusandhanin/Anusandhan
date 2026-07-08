@@ -218,11 +218,46 @@ function EmbeddedSection({ title, children }: { title: string; children: React.R
         <span className="text-[10px] text-muted-foreground/70">· embedded workspace</span>
       </div>
       <div className="p-2 sm:p-4">
-        <Suspense fallback={<EmbeddedFallback />}>{children}</Suspense>
+        <EmbeddedProvider>
+          <Suspense fallback={<EmbeddedFallback />}>{children}</Suspense>
+        </EmbeddedProvider>
       </div>
     </div>
   );
 }
+
+/**
+ * Sync the workspace's catalog exam into the global user_exam_selection
+ * so Home, Classroom, Raman, PYQs, Mocks, etc. all pivot to this exam.
+ * Best-effort: maps the static catalog id → a DB `exams` row by slug /
+ * short_name / name match. No-op when no match exists (older catalog
+ * entries without a DB twin).
+ */
+function useSyncGlobalExam(catalogExam: ExamInfo) {
+  const { data: dbExams } = useExams();
+  const { exam: current } = useSelectedExam();
+  const { set } = useSetSelectedExam();
+
+  useEffect(() => {
+    if (!dbExams?.length) return;
+    const cid = catalogExam.id.toLowerCase();
+    const cname = catalogExam.name.toLowerCase();
+    const cfull = catalogExam.fullName.toLowerCase();
+    const match = dbExams.find((e) => {
+      const slug = (e.slug ?? "").toLowerCase();
+      const shortName = (e.short_name ?? "").toLowerCase();
+      const name = (e.name ?? "").toLowerCase();
+      return slug === cid || shortName === cname || name === cname || name === cfull;
+    });
+    if (!match) return;
+    if (current?.id === match.id) return;
+    if (set.isPending) return;
+    set.mutate(match.id);
+    // Only re-run when the workspace exam or the catalog changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalogExam.id, dbExams, current?.id]);
+}
+
 
 /* ────────── primitives ────────── */
 
