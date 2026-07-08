@@ -182,3 +182,20 @@ export const ramanCardAction = wrap<{
   subject?: string;
   language?: string;
 }>("ramanCard");
+
+export type PyqAttachment = { bucket: string; path: string; name: string; mimeType: string };
+export const analyzePyqPaper = wrap<{
+  attachments?: PyqAttachment[];
+  pastedText?: string;
+  topic?: string;
+  prompt?: string;
+}>("pyq_analyze");
+export const generatePyqMock = wrap<{
+  dna: Record<string, unknown>;
+  totalQuestions: number;
+  durationMinutes: number;
+  similarity: number;
+  difficultyShift: "easier" | "same" | "harder";
+  language?: string;
+  prompt?: string;
+}>("pyq_mock");
