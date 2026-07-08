@@ -240,6 +240,94 @@ const MindSchema = {
   required: ["root", "children"],
 } as const;
 
+const PyqDnaSchema = {
+  type: "object",
+  properties: {
+    examName: { type: "string" },
+    organization: { type: "string" },
+    subject: { type: "string" },
+    branch: { type: "string" },
+    year: { type: "string" },
+    session: { type: "string" },
+    totalQuestions: { type: "integer" },
+    totalMarks: { type: "number" },
+    durationMinutes: { type: "integer" },
+    negativeMarking: { type: "string" },
+    passingMarks: { type: "number" },
+    instructions: { type: "array", items: { type: "string" } },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          questionCount: { type: "integer" },
+          marks: { type: "number" },
+        },
+        required: ["name"],
+      },
+    },
+    questionTypeDistribution: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { type: { type: "string" }, percent: { type: "number" } },
+        required: ["type", "percent"],
+      },
+    },
+    difficultyDistribution: {
+      type: "object",
+      properties: {
+        easy: { type: "number" },
+        medium: { type: "number" },
+        hard: { type: "number" },
+      },
+    },
+    topicDistribution: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          topic: { type: "string" },
+          count: { type: "integer" },
+          weightage: { type: "number" },
+        },
+        required: ["topic"],
+      },
+    },
+    frequentConcepts: { type: "array", items: { type: "string" } },
+    bloomLevels: {
+      type: "object",
+      properties: {
+        remember: { type: "number" },
+        understand: { type: "number" },
+        apply: { type: "number" },
+        analyze: { type: "number" },
+        evaluate: { type: "number" },
+        create: { type: "number" },
+      },
+    },
+    numericalVsTheoryRatio: {
+      type: "object",
+      properties: {
+        numerical: { type: "number" },
+        theory: { type: "number" },
+      },
+    },
+    languageComplexity: {
+      type: "object",
+      properties: {
+        level: { type: "string" },
+        averageWordsPerQuestion: { type: "integer" },
+      },
+    },
+    examinerStyle: { type: "string" },
+    confidenceScore: { type: "number" },
+    notes: { type: "array", items: { type: "string" } },
+  },
+  required: ["examName", "subject", "questionTypeDistribution", "difficultyDistribution", "topicDistribution", "examinerStyle", "confidenceScore"],
+} as const;
+
 const InfoSchema = {
   type: "object",
   properties: {
