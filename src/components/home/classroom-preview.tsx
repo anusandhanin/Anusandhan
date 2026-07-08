@@ -43,9 +43,10 @@ export function ClassroomPreview() {
                   <Play className="size-4 translate-x-[1px]" />
                 </button>
               </div>
-              <div className="mt-5 h-2 rounded-full bg-muted overflow-hidden">
+              <div className="progress-live mt-5 h-2 rounded-full bg-muted">
                 <div className="h-full w-[62%] rounded-full bg-gradient-to-r from-[oklch(0.55_0.19_240)] to-[oklch(0.55_0.22_300)]" />
               </div>
+
               <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                 <span>62% read</span>
                 <span className="inline-flex items-center gap-1"><Clock className="size-3" /> 12 min to finish</span>
