@@ -3,19 +3,21 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter as Footer } from "@/components/site/footer";
 import { Hero } from "@/components/home/hero";
 import { ProductDemo } from "@/components/home/product-demo";
+import { TrustedBy } from "@/components/home/trusted-by";
 import { JourneyTimeline } from "@/components/home/journey-timeline";
-import { StagesGroup } from "@/components/home/stages";
-import { StatsStrip } from "@/components/home/stats-strip";
+import { ClassroomPreview } from "@/components/home/classroom-preview";
+import { ExamHubPreview } from "@/components/home/exam-hub-preview";
+import { MeetRaman } from "@/components/home/meet-raman";
 import { Testimonials } from "@/components/home/testimonials";
 import { FinalCTA } from "@/components/home/final-cta";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Anusandhan — Learn Better. Score Higher." },
-      { name: "description", content: "Everything you need to study — from understanding concepts to mastering exams — in one beautiful learning platform. Notes, mind maps, quizzes, mock tests, flashcards and Raman, your personal study companion." },
-      { property: "og:title", content: "Anusandhan — Learn Better. Score Higher." },
-      { property: "og:description", content: "A premium learning platform for ambitious students. Upload a chapter and see it become notes, mind maps, quizzes and mock tests." },
+      { title: "Anusandhan — A Learning Operating System for Students" },
+      { name: "description", content: "One calm workspace to learn, understand, practice, master and revise every chapter — with Raman, your always-there study companion." },
+      { property: "og:title", content: "Anusandhan — A Learning Operating System" },
+      { property: "og:description", content: "The premium learning ecosystem for ambitious students." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,9 +32,11 @@ function LandingPage() {
       <main>
         <Hero />
         <ProductDemo />
+        <TrustedBy />
         <JourneyTimeline />
-        <StagesGroup />
-        <StatsStrip />
+        <ClassroomPreview />
+        <ExamHubPreview />
+        <MeetRaman />
         <Testimonials />
         <FinalCTA />
       </main>
