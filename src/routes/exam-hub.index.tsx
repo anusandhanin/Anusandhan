@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter as Footer } from "@/components/site/footer";
-import { EXAM_CATEGORIES, EXAMS, type Exam, type ExamCategory } from "@/lib/exam-catalog";
+import { EXAM_CATEGORIES, EXAMS, type ExamInfo, type ExamCategory } from "@/lib/exam-catalog";
 import { Calendar, ArrowRight, Target, Compass } from "lucide-react";
 
 export const Route = createFileRoute("/exam-hub/")({
@@ -80,7 +80,7 @@ function ExamHubLanding() {
   );
 }
 
-function ExamRow({ title, subtitle, items, emptyLabel }: { title: string; subtitle: string; items: Exam[]; emptyLabel?: string }) {
+function ExamRow({ title, subtitle, items, emptyLabel }: { title: string; subtitle: string; items: ExamInfo[]; emptyLabel?: string }) {
   return (
     <section className="max-w-7xl mx-auto px-6 lg:px-10 py-6">
       <div className="mb-4 flex items-end justify-between gap-4">
@@ -102,7 +102,7 @@ function ExamRow({ title, subtitle, items, emptyLabel }: { title: string; subtit
   );
 }
 
-function ExamCard({ exam: e }: { exam: Exam }) {
+function ExamCard({ exam: e }: { exam: ExamInfo }) {
   return (
     <Link
       to="/exam-hub/$examId"
