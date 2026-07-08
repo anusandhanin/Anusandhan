@@ -28,6 +28,7 @@ import { Route as ExamHubExamIdRouteImport } from './routes/exam-hub.$examId'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authenticated/weekly-report'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
+import { Route as AuthenticatedRamanRouteImport } from './routes/_authenticated/raman'
 import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticated/quizzes'
 import { Route as AuthenticatedPyqsRouteImport } from './routes/_authenticated/pyqs'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
@@ -58,6 +59,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
+import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
@@ -66,6 +68,13 @@ import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
+import { Route as AuthenticatedRamanUploadsRouteImport } from './routes/_authenticated/raman.uploads'
+import { Route as AuthenticatedRamanTutorRouteImport } from './routes/_authenticated/raman.tutor'
+import { Route as AuthenticatedRamanPlannerRouteImport } from './routes/_authenticated/raman.planner'
+import { Route as AuthenticatedRamanMentorRouteImport } from './routes/_authenticated/raman.mentor'
+import { Route as AuthenticatedRamanMemoryRouteImport } from './routes/_authenticated/raman.memory'
+import { Route as AuthenticatedRamanInsightsRouteImport } from './routes/_authenticated/raman.insights'
+import { Route as AuthenticatedRamanHistoryRouteImport } from './routes/_authenticated/raman.history'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
@@ -190,6 +199,11 @@ const AuthenticatedWeeklyReportRoute =
 const AuthenticatedTimelineRoute = AuthenticatedTimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRamanRoute = AuthenticatedRamanRouteImport.update({
+  id: '/raman',
+  path: '/raman',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedQuizzesRoute = AuthenticatedQuizzesRouteImport.update({
@@ -349,6 +363,11 @@ const AuthenticatedStudyHubIndexRoute =
     path: '/study-hub/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRamanIndexRoute = AuthenticatedRamanIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRamanRoute,
+} as any)
 const AuthenticatedClassroomIndexRoute =
   AuthenticatedClassroomIndexRouteImport.update({
     id: '/',
@@ -393,6 +412,47 @@ const AuthenticatedRevisionPackIdRoute =
     id: '/revision-pack/$id',
     path: '/revision-pack/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRamanUploadsRoute =
+  AuthenticatedRamanUploadsRouteImport.update({
+    id: '/uploads',
+    path: '/uploads',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
+const AuthenticatedRamanTutorRoute = AuthenticatedRamanTutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => AuthenticatedRamanRoute,
+} as any)
+const AuthenticatedRamanPlannerRoute =
+  AuthenticatedRamanPlannerRouteImport.update({
+    id: '/planner',
+    path: '/planner',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
+const AuthenticatedRamanMentorRoute =
+  AuthenticatedRamanMentorRouteImport.update({
+    id: '/mentor',
+    path: '/mentor',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
+const AuthenticatedRamanMemoryRoute =
+  AuthenticatedRamanMemoryRouteImport.update({
+    id: '/memory',
+    path: '/memory',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
+const AuthenticatedRamanInsightsRoute =
+  AuthenticatedRamanInsightsRouteImport.update({
+    id: '/insights',
+    path: '/insights',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
+const AuthenticatedRamanHistoryRoute =
+  AuthenticatedRamanHistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => AuthenticatedRamanRoute,
   } as any)
 const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   id: '/quiz/$id',
@@ -579,7 +639,7 @@ export interface FileRoutesByFullPath {
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/raman': typeof RamanRoute
+  '/raman': typeof AuthenticatedRamanRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -643,6 +703,13 @@ export interface FileRoutesByFullPath {
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/raman/history': typeof AuthenticatedRamanHistoryRoute
+  '/raman/insights': typeof AuthenticatedRamanInsightsRoute
+  '/raman/memory': typeof AuthenticatedRamanMemoryRoute
+  '/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/raman/planner': typeof AuthenticatedRamanPlannerRoute
+  '/raman/tutor': typeof AuthenticatedRamanTutorRoute
+  '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -651,6 +718,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/raman/': typeof AuthenticatedRamanIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -666,7 +734,7 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/raman': typeof RamanRoute
+  '/raman': typeof AuthenticatedRamanIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -729,6 +797,13 @@ export interface FileRoutesByTo {
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/raman/history': typeof AuthenticatedRamanHistoryRoute
+  '/raman/insights': typeof AuthenticatedRamanInsightsRoute
+  '/raman/memory': typeof AuthenticatedRamanMemoryRoute
+  '/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/raman/planner': typeof AuthenticatedRamanPlannerRoute
+  '/raman/tutor': typeof AuthenticatedRamanTutorRoute
+  '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -787,6 +862,7 @@ export interface FileRoutesById {
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
+  '/_authenticated/raman': typeof AuthenticatedRamanRouteWithChildren
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -819,6 +895,13 @@ export interface FileRoutesById {
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/_authenticated/raman/history': typeof AuthenticatedRamanHistoryRoute
+  '/_authenticated/raman/insights': typeof AuthenticatedRamanInsightsRoute
+  '/_authenticated/raman/memory': typeof AuthenticatedRamanMemoryRoute
+  '/_authenticated/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/_authenticated/raman/planner': typeof AuthenticatedRamanPlannerRoute
+  '/_authenticated/raman/tutor': typeof AuthenticatedRamanTutorRoute
+  '/_authenticated/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -827,6 +910,7 @@ export interface FileRoutesById {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -909,6 +993,13 @@ export interface FileRouteTypes {
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
+    | '/raman/history'
+    | '/raman/insights'
+    | '/raman/memory'
+    | '/raman/mentor'
+    | '/raman/planner'
+    | '/raman/tutor'
+    | '/raman/uploads'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -917,6 +1008,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/classroom/'
+    | '/raman/'
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -995,6 +1087,13 @@ export interface FileRouteTypes {
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
+    | '/raman/history'
+    | '/raman/insights'
+    | '/raman/memory'
+    | '/raman/mentor'
+    | '/raman/planner'
+    | '/raman/tutor'
+    | '/raman/uploads'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1052,6 +1151,7 @@ export interface FileRouteTypes {
     | '/_authenticated/progress'
     | '/_authenticated/pyqs'
     | '/_authenticated/quizzes'
+    | '/_authenticated/raman'
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
     | '/categories/$slug'
@@ -1084,6 +1184,13 @@ export interface FileRouteTypes {
     | '/_authenticated/concept/$topic'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
+    | '/_authenticated/raman/history'
+    | '/_authenticated/raman/insights'
+    | '/_authenticated/raman/memory'
+    | '/_authenticated/raman/mentor'
+    | '/_authenticated/raman/planner'
+    | '/_authenticated/raman/tutor'
+    | '/_authenticated/raman/uploads'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
@@ -1092,6 +1199,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/_authenticated/classroom/'
+    | '/_authenticated/raman/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1253,6 +1361,13 @@ declare module '@tanstack/react-router' {
       path: '/timeline'
       fullPath: '/timeline'
       preLoaderRoute: typeof AuthenticatedTimelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/raman': {
+      id: '/_authenticated/raman'
+      path: '/raman'
+      fullPath: '/raman'
+      preLoaderRoute: typeof AuthenticatedRamanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/quizzes': {
@@ -1465,6 +1580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/raman/': {
+      id: '/_authenticated/raman/'
+      path: '/'
+      fullPath: '/raman/'
+      preLoaderRoute: typeof AuthenticatedRamanIndexRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
     '/_authenticated/classroom/': {
       id: '/_authenticated/classroom/'
       path: '/'
@@ -1520,6 +1642,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/revision-pack/$id'
       preLoaderRoute: typeof AuthenticatedRevisionPackIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/raman/uploads': {
+      id: '/_authenticated/raman/uploads'
+      path: '/uploads'
+      fullPath: '/raman/uploads'
+      preLoaderRoute: typeof AuthenticatedRamanUploadsRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
+    '/_authenticated/raman/tutor': {
+      id: '/_authenticated/raman/tutor'
+      path: '/tutor'
+      fullPath: '/raman/tutor'
+      preLoaderRoute: typeof AuthenticatedRamanTutorRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
+    '/_authenticated/raman/planner': {
+      id: '/_authenticated/raman/planner'
+      path: '/planner'
+      fullPath: '/raman/planner'
+      preLoaderRoute: typeof AuthenticatedRamanPlannerRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
+    '/_authenticated/raman/mentor': {
+      id: '/_authenticated/raman/mentor'
+      path: '/mentor'
+      fullPath: '/raman/mentor'
+      preLoaderRoute: typeof AuthenticatedRamanMentorRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
+    '/_authenticated/raman/memory': {
+      id: '/_authenticated/raman/memory'
+      path: '/memory'
+      fullPath: '/raman/memory'
+      preLoaderRoute: typeof AuthenticatedRamanMemoryRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
+    '/_authenticated/raman/insights': {
+      id: '/_authenticated/raman/insights'
+      path: '/insights'
+      fullPath: '/raman/insights'
+      preLoaderRoute: typeof AuthenticatedRamanInsightsRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
+    '/_authenticated/raman/history': {
+      id: '/_authenticated/raman/history'
+      path: '/history'
+      fullPath: '/raman/history'
+      preLoaderRoute: typeof AuthenticatedRamanHistoryRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
     }
     '/_authenticated/quiz/$id': {
       id: '/_authenticated/quiz/$id'
@@ -1800,6 +1971,31 @@ const AuthenticatedPyqsRouteChildren: AuthenticatedPyqsRouteChildren = {
 const AuthenticatedPyqsRouteWithChildren =
   AuthenticatedPyqsRoute._addFileChildren(AuthenticatedPyqsRouteChildren)
 
+interface AuthenticatedRamanRouteChildren {
+  AuthenticatedRamanHistoryRoute: typeof AuthenticatedRamanHistoryRoute
+  AuthenticatedRamanInsightsRoute: typeof AuthenticatedRamanInsightsRoute
+  AuthenticatedRamanMemoryRoute: typeof AuthenticatedRamanMemoryRoute
+  AuthenticatedRamanMentorRoute: typeof AuthenticatedRamanMentorRoute
+  AuthenticatedRamanPlannerRoute: typeof AuthenticatedRamanPlannerRoute
+  AuthenticatedRamanTutorRoute: typeof AuthenticatedRamanTutorRoute
+  AuthenticatedRamanUploadsRoute: typeof AuthenticatedRamanUploadsRoute
+  AuthenticatedRamanIndexRoute: typeof AuthenticatedRamanIndexRoute
+}
+
+const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
+  AuthenticatedRamanHistoryRoute: AuthenticatedRamanHistoryRoute,
+  AuthenticatedRamanInsightsRoute: AuthenticatedRamanInsightsRoute,
+  AuthenticatedRamanMemoryRoute: AuthenticatedRamanMemoryRoute,
+  AuthenticatedRamanMentorRoute: AuthenticatedRamanMentorRoute,
+  AuthenticatedRamanPlannerRoute: AuthenticatedRamanPlannerRoute,
+  AuthenticatedRamanTutorRoute: AuthenticatedRamanTutorRoute,
+  AuthenticatedRamanUploadsRoute: AuthenticatedRamanUploadsRoute,
+  AuthenticatedRamanIndexRoute: AuthenticatedRamanIndexRoute,
+}
+
+const AuthenticatedRamanRouteWithChildren =
+  AuthenticatedRamanRoute._addFileChildren(AuthenticatedRamanRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
@@ -1830,6 +2026,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
+  AuthenticatedRamanRoute: typeof AuthenticatedRamanRouteWithChildren
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedWeeklyReportRoute: typeof AuthenticatedWeeklyReportRoute
   AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
@@ -1886,6 +2083,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
+  AuthenticatedRamanRoute: AuthenticatedRamanRouteWithChildren,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedWeeklyReportRoute: AuthenticatedWeeklyReportRoute,
   AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,
