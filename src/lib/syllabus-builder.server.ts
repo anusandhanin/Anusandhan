@@ -191,8 +191,13 @@ export async function buildSyllabusTree(
   if (!res.ok) throw new Error(`Syllabus gateway ${res.status}: ${await res.text()}`);
   const data = await res.json();
   const raw = data?.choices?.[0]?.message?.content ?? "{}";
-  const tree = JSON.parse(raw) as SyllabusTree;
-  return { tree, tokens: data?.usage?.total_tokens };
+  const parsed = JSON.parse(raw) as SyllabusTree;
+  const enriched = enrichSyllabusTree(parsed, {
+    examName: input.examName,
+    sourceInput: input,
+    tokens: data?.usage?.total_tokens,
+  });
+  return { tree: enriched, tokens: data?.usage?.total_tokens };
 }
 
 // ---- Deterministic diff (added / removed / modified topics) ----------------
