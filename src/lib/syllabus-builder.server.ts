@@ -9,6 +9,7 @@
 // and topic_metadata (per the Architect schema).
 
 import { createHash } from "node:crypto";
+import { SyllabusSchema, SYLLABUS_SCHEMA_VERSION } from "./schema/syllabus-schema";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
