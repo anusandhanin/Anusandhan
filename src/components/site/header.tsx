@@ -6,14 +6,15 @@ import { useAuth } from "@/lib/auth";
 
 // Anusandhan V3 — public marketing navigation.
 // IA: Home · Classroom · Exam Hub · Raman Mentor · Pricing · About
-const NAV = [
+type NavItem = { to: string; label: string; premium?: boolean };
+const NAV: NavItem[] = [
   { to: "/", label: "Home" },
   { to: "/classroom", label: "Classroom" },
   { to: "/exam-hub", label: "Exam Hub" },
   { to: "/raman", label: "Raman Mentor", premium: true },
   { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
-] as const;
+];
 
 export function SiteHeader() {
   const { theme, toggle } = useTheme();
