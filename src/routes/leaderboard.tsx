@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Trophy, Flame } from "lucide-react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
-import { supabase } from "@/integrations/supabase/client";
+import { getWeeklyLeaderboard } from "@/lib/leaderboard.functions";
 
 export const Route = createFileRoute("/leaderboard")({
   head: () => ({ meta: [{ title: "Weekly Leaderboard — Anusandhan" }, { name: "description", content: "Top learners by XP earned this week on Anusandhan." }] }),
@@ -11,14 +12,10 @@ export const Route = createFileRoute("/leaderboard")({
 });
 
 function Leaderboard() {
+  const fetchLeaderboard = useServerFn(getWeeklyLeaderboard);
   const { data = [] } = useQuery({
     queryKey: ["weekly-leaderboard"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("weekly_leaderboard");
-      if (error) throw error;
-      return (data ?? []).slice(0, 50);
-    },
-
+    queryFn: () => fetchLeaderboard(),
   });
 
   return (
