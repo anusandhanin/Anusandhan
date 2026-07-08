@@ -84,7 +84,7 @@ export function validateBlueprintIntegrity(bp: MockBlueprint): ValidationOutcome
     errors.push(`blueprint sections sum ${sectionTotal} !== total_questions ${bp.total_questions}`);
   }
   const marksTotal = (bp.sections ?? []).reduce(
-    (s, x) => s + x.question_count * x.marks_per_correct, 0,
+    (s: number, x: any) => s + x.question_count * x.marks_per_correct, 0,
   );
   if (Math.abs(marksTotal - bp.marks_total) > 0.5) {
     warnings.push(`blueprint marks_total ${bp.marks_total} != computed ${marksTotal}`);
