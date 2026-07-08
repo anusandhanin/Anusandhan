@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { ErrorState } from "@/components/ui/state";
+import { supabase } from "@/integrations/supabase/client";
 
 type Props = {
   children: ReactNode;
@@ -31,11 +32,19 @@ export class ErrorBoundary extends Component<Props, State> {
       .find(Boolean)
       ?.replace(/^at\s+/, "") ?? "unknown component";
 
-    console.error("React Error Boundary caught an error", {
-      boundary: this.props.boundary || "react_error_boundary",
-      origin,
-      error,
-      componentStack,
+    const timestamp = new Date().toISOString();
+    void supabase.auth.getUser().then(({ data, error: userError }) => {
+      console.error("[P0][ReactErrorBoundary]", {
+        boundary: this.props.boundary || "react_error_boundary",
+        origin,
+        message: error.message,
+        stack: error.stack,
+        componentStack,
+        currentRoute: window.location.href,
+        currentUser: data.user ? { id: data.user.id, email: data.user.email ?? null } : null,
+        userLookupError: userError?.message ?? null,
+        timestamp,
+      });
     });
 
     try {
