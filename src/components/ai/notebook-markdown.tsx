@@ -37,6 +37,17 @@ function sanitizeSvg(raw: string): string {
   });
 }
 
+// Allowlist schema for rehype-sanitize: only permit <mark class="hl-*">
+// on top of the safe defaults. This blocks <script>, <svg onload=...>, etc.
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), "mark"],
+  attributes: {
+    ...defaultSchema.attributes,
+    mark: [["className", /^hl-[a-z]+$/]],
+  },
+};
+
 const CALLOUTS: Record<string, { icon: string; label: string; className: string }> = {
   definition: { icon: "📘", label: "Definition", className: "notebook-callout--definition" },
   important:  { icon: "💡", label: "Important",  className: "notebook-callout--important" },
