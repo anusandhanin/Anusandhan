@@ -5,6 +5,28 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
+// --- Exam Intelligence access guardrails ---------------------------------
+// Only the Architect and the Provider may touch exam_intelligence.
+// AI consumer modules may not directly read the exam hierarchy tables —
+// they must go through getExamContext() / loadExamContext().
+const USE_PROVIDER_MSG =
+  "Direct access to exam_intelligence / exam hierarchy tables is forbidden here. Use getExamContext(examId) or loadExamContext() from '@/lib/exam-context-provider.functions'.";
+
+const restrictExamIntelligence = {
+  selector:
+    "CallExpression[callee.property.name='from'] > Literal[value='exam_intelligence']",
+  message: USE_PROVIDER_MSG,
+};
+
+const restrictExamHierarchy = [
+  "exam_subjects",
+  "exam_chapters",
+  "exam_topics",
+].map((table) => ({
+  selector: `CallExpression[callee.property.name='from'] > Literal[value='${table}']`,
+  message: USE_PROVIDER_MSG,
+}));
+
 export default tseslint.config(
   { ignores: ["dist", ".output", ".vinxi"] },
   {
@@ -34,6 +56,54 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+    },
+  },
+  // Global: nobody may query exam_intelligence directly.
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", restrictExamIntelligence],
+    },
+  },
+  // Allow-list: Architect + Provider are the only writers/readers.
+  {
+    files: [
+      "src/lib/exam-architect.functions.ts",
+      "src/lib/exam-architect.server.ts",
+      "src/lib/exam-context-provider.functions.ts",
+    ],
+    rules: { "no-restricted-syntax": "off" },
+  },
+  // AI consumer modules: also forbid direct exam hierarchy queries.
+  {
+    files: [
+      "src/lib/raman*.ts",
+      "src/lib/raman*.tsx",
+      "src/lib/mock*.ts",
+      "src/lib/quiz*.ts",
+      "src/lib/planner*.ts",
+      "src/lib/study-plan*.ts",
+      "src/lib/daily-challenge*.ts",
+      "src/lib/revision*.ts",
+      "src/lib/flashcard*.ts",
+      "src/lib/mind-map*.ts",
+      "src/lib/analytics*.ts",
+      "src/lib/recommendation*.ts",
+      "src/lib/document-reader*.ts",
+      "src/lib/knowledge-provider.functions.ts",
+      "src/routes/_authenticated/raman*.tsx",
+      "src/routes/_authenticated/ai.*.tsx",
+      "src/routes/_authenticated/planner.tsx",
+      "src/routes/_authenticated/analytics.tsx",
+      "src/routes/_authenticated/challenges.tsx",
+      "src/routes/_authenticated/flashcards.tsx",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        restrictExamIntelligence,
+        ...restrictExamHierarchy,
+      ],
     },
   },
   eslintPluginPrettier,
