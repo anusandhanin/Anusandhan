@@ -61,41 +61,48 @@ export function SiteHeader() {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={toggle}
-            aria-label="Toggle theme"
-            className="size-10 grid place-items-center rounded-full hover:bg-muted transition"
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            className="size-10 grid place-items-center rounded-full hover:bg-muted transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
           >
-            {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+            {theme === "dark" ? <Sun className="size-[18px]" aria-hidden /> : <Moon className="size-[18px]" aria-hidden />}
+
           </button>
           {user ? (
             <>
               <Link
                 to="/dashboard"
-                className="hidden md:inline-flex px-4 h-10 items-center text-sm font-semibold bg-[oklch(0.48_0.20_268)] text-white rounded-full shadow-brand hover:brightness-110 transition"
+                className="hidden md:inline-flex px-4 h-10 items-center text-sm font-semibold bg-[oklch(0.48_0.20_268)] text-white rounded-full shadow-brand hover:brightness-110 hover:-translate-y-0.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
               >
-                Dashboard
+                Open Dashboard
               </Link>
               <button
                 onClick={async () => { await signOut(); navigate({ to: "/" }); }}
-                className="hidden md:grid size-10 place-items-center rounded-full hover:bg-muted"
+                className="hidden md:grid size-10 place-items-center rounded-full hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
                 aria-label="Sign out"
               >
-                <LogOut className="size-[18px]" />
+                <LogOut className="size-[18px]" aria-hidden />
               </button>
             </>
           ) : (
             <>
-              <Link to="/auth" className="hidden sm:inline-flex items-center h-10 px-4 text-sm font-semibold text-muted-foreground hover:text-foreground">Sign in</Link>
+              <Link to="/auth" className="hidden sm:inline-flex items-center h-10 px-4 text-sm font-semibold text-muted-foreground hover:text-foreground rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]">Sign in</Link>
               <Link
                 to="/auth"
-                className="inline-flex items-center h-10 px-4 sm:px-5 text-sm font-semibold text-white rounded-full bg-[oklch(0.48_0.20_268)] shadow-brand hover:brightness-110 transition whitespace-nowrap"
+                className="inline-flex items-center h-10 px-4 sm:px-5 text-sm font-semibold text-white rounded-full bg-[oklch(0.48_0.20_268)] shadow-brand hover:brightness-110 hover:-translate-y-0.5 transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
               >
                 Start free
               </Link>
             </>
           )}
-          <button className="lg:hidden size-10 grid place-items-center rounded-full hover:bg-muted" onClick={() => setOpen((o) => !o)} aria-label="Menu">
-            {open ? <X className="size-[18px]" /> : <Menu className="size-[18px]" />}
+          <button
+            className="lg:hidden size-10 grid place-items-center rounded-full hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            {open ? <X className="size-[18px]" aria-hidden /> : <Menu className="size-[18px]" aria-hidden />}
           </button>
+
         </div>
       </div>
       {open && (
