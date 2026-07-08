@@ -9,10 +9,7 @@ import {
   Shield,
   Search,
   ChevronsLeft,
-  ChevronDown,
-  LayoutGrid,
 } from "lucide-react";
-import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import {
