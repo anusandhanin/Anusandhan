@@ -1891,24 +1891,24 @@ function Results({
 
       <RamanMemory test={test} attempt={attempt} all={allAttempts} />
 
-      {/* Next best move */}
-      <section className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-5 md:p-6">
+      {/* Next best move — AI coaching panel */}
+      <section className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/80 to-fuchsia-50/40 dark:from-indigo-950/40 dark:to-fuchsia-950/20 p-5 md:p-6">
         <div className="flex items-start gap-4">
-          <div className="size-11 rounded-2xl bg-indigo-600 text-white grid place-items-center shrink-0"><Sparkles className="size-5" /></div>
+          <div className="size-11 rounded-2xl bg-indigo-600 text-white grid place-items-center shrink-0 shadow-sm"><Sparkles className="size-5" /></div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-700 dark:text-indigo-300">Your next best move</div>
-            <p className="mt-1 text-base font-medium">{nextMove}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={onRecovery} className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-3.5 py-1.5">
-                <Brain className="size-3.5" /> Open recovery plan
-              </button>
-              <button onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900 border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-200 text-sm font-semibold px-3.5 py-1.5">
-                <Play className="size-3.5" /> Retry wrong questions
-              </button>
+            <p className="mt-1 text-base font-medium leading-relaxed">{nextMove}</p>
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              <NbmAction icon={Brain}     label="Recovery plan"     onClick={onRecovery} primary />
+              <NbmAction icon={Play}      label="Retake weak topics" onClick={onRetry} />
+              <NbmAction icon={BookOpen}  label="Generate notes"     to="/ai/notes" />
+              <NbmAction icon={Layers}    label="Flashcards"         to="/ai/flashcards-studio" />
+              <NbmAction icon={MessageSquare} label="Ask Raman"      to="/ai/nova" />
             </div>
           </div>
         </div>
       </section>
+
 
       {/* Intelligence grid: Pace · Time · Confidence */}
       <div className="grid md:grid-cols-3 gap-4">
