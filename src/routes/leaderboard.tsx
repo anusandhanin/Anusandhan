@@ -34,7 +34,7 @@ function Leaderboard() {
             <div className="p-12 text-center text-muted-foreground text-sm">No XP earned this week. Complete a quiz to claim a spot!</div>
           ) : (
             <ul className="divide-y divide-border">
-              {data.map((row: any, i: number) => (
+              {data.map((row, i) => (
                 <li key={row.user_id} className="flex items-center justify-between px-5 py-4">
                   <div className="flex items-center gap-4">
                     <div className={`size-10 rounded-full grid place-items-center font-bold text-sm ${i === 0 ? "bg-amber-400 text-amber-950" : i === 1 ? "bg-slate-300 text-slate-800" : i === 2 ? "bg-orange-400 text-orange-950" : "bg-muted"}`}>{i + 1}</div>
