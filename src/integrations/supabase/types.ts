@@ -1551,6 +1551,242 @@ export type Database = {
         }
         Relationships: []
       }
+      document_concepts: {
+        Row: {
+          chapter: string | null
+          citations: Json
+          concept_key: string
+          confidence: number | null
+          created_at: string
+          difficulty: string | null
+          document_id: string
+          id: string
+          importance: number | null
+          knowledge_id: string
+          name: string
+          payload: Json
+          subject: string | null
+          topic: string | null
+          user_id: string
+        }
+        Insert: {
+          chapter?: string | null
+          citations?: Json
+          concept_key: string
+          confidence?: number | null
+          created_at?: string
+          difficulty?: string | null
+          document_id: string
+          id?: string
+          importance?: number | null
+          knowledge_id: string
+          name: string
+          payload?: Json
+          subject?: string | null
+          topic?: string | null
+          user_id: string
+        }
+        Update: {
+          chapter?: string | null
+          citations?: Json
+          concept_key?: string
+          confidence?: number | null
+          created_at?: string
+          difficulty?: string | null
+          document_id?: string
+          id?: string
+          importance?: number | null
+          knowledge_id?: string
+          name?: string
+          payload?: Json
+          subject?: string | null
+          topic?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_concepts_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_concepts_knowledge_id_fkey"
+            columns: ["knowledge_id"]
+            isOneToOne: false
+            referencedRelation: "document_knowledge"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_knowledge: {
+        Row: {
+          agent_version: string
+          canonical: Json
+          chunk_plan: Json
+          citations: Json
+          confidence: Json
+          created_at: string
+          document_id: string
+          error: string | null
+          id: string
+          knowledge_graph: Json
+          metadata: Json
+          model_id: string | null
+          overall_confidence: number | null
+          processed_at: string | null
+          processing_metrics: Json
+          quality: Json
+          search_index: Json
+          status: string
+          structure: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          agent_version?: string
+          canonical?: Json
+          chunk_plan?: Json
+          citations?: Json
+          confidence?: Json
+          created_at?: string
+          document_id: string
+          error?: string | null
+          id?: string
+          knowledge_graph?: Json
+          metadata?: Json
+          model_id?: string | null
+          overall_confidence?: number | null
+          processed_at?: string | null
+          processing_metrics?: Json
+          quality?: Json
+          search_index?: Json
+          status?: string
+          structure?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          agent_version?: string
+          canonical?: Json
+          chunk_plan?: Json
+          citations?: Json
+          confidence?: Json
+          created_at?: string
+          document_id?: string
+          error?: string | null
+          id?: string
+          knowledge_graph?: Json
+          metadata?: Json
+          model_id?: string | null
+          overall_confidence?: number | null
+          processed_at?: string | null
+          processing_metrics?: Json
+          quality?: Json
+          search_index?: Json
+          status?: string
+          structure?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_knowledge_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_questions: {
+        Row: {
+          chapter: string | null
+          citations: Json
+          confidence: number | null
+          correct_answer: Json | null
+          created_at: string
+          difficulty: string | null
+          document_id: string
+          exam: string | null
+          explanation: string | null
+          id: string
+          is_pyq: boolean
+          knowledge_id: string
+          marks: number | null
+          negative_marking: number | null
+          options: Json | null
+          question: string
+          question_key: string
+          question_type: string | null
+          topic: string | null
+          user_id: string
+          year: number | null
+        }
+        Insert: {
+          chapter?: string | null
+          citations?: Json
+          confidence?: number | null
+          correct_answer?: Json | null
+          created_at?: string
+          difficulty?: string | null
+          document_id: string
+          exam?: string | null
+          explanation?: string | null
+          id?: string
+          is_pyq?: boolean
+          knowledge_id: string
+          marks?: number | null
+          negative_marking?: number | null
+          options?: Json | null
+          question: string
+          question_key: string
+          question_type?: string | null
+          topic?: string | null
+          user_id: string
+          year?: number | null
+        }
+        Update: {
+          chapter?: string | null
+          citations?: Json
+          confidence?: number | null
+          correct_answer?: Json | null
+          created_at?: string
+          difficulty?: string | null
+          document_id?: string
+          exam?: string | null
+          explanation?: string | null
+          id?: string
+          is_pyq?: boolean
+          knowledge_id?: string
+          marks?: number | null
+          negative_marking?: number | null
+          options?: Json | null
+          question?: string
+          question_key?: string
+          question_type?: string | null
+          topic?: string | null
+          user_id?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_questions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "pdf_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_questions_knowledge_id_fkey"
+            columns: ["knowledge_id"]
+            isOneToOne: false
+            referencedRelation: "document_knowledge"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_categories: {
         Row: {
           created_at: string
