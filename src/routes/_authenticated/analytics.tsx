@@ -95,7 +95,7 @@ function narrativeFor(entry: ActivityEntry): string {
 
 /* ────────────────────────────── page ────────────────────────────── */
 
-function ProgressReport() {
+export function ProgressReport() {
   const { user } = useAuth();
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]

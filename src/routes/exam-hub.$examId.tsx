@@ -1,15 +1,28 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter as Footer } from "@/components/site/footer";
 import { findExam, type ExamInfo } from "@/lib/exam-catalog";
 import {
   ArrowRight, Calendar, ClipboardList, GraduationCap, IndianRupee, ListChecks,
-  ShieldCheck, Target, Users, Wand2, Newspaper, FileText, BarChart3, Bell,
-  FolderOpen, Sparkles,
+  ShieldCheck, Target, Users,
 } from "lucide-react";
 import {
   ExamHubShell, EXAM_SECTIONS, isExamSection, type ExamSection,
 } from "@/components/exam-hub/workspace-shell";
+
+// Embedded section components — reused verbatim from their canonical routes
+// so we don't duplicate any feature code. Rendered inside the Exam Hub
+// workspace shell so the student never leaves the exam context.
+const PyqIndex             = lazy(() => import("@/routes/_authenticated/pyqs").then((m) => ({ default: m.PyqIndex })));
+const MockTestStudio       = lazy(() => import("@/routes/_authenticated/ai.mock-tests").then((m) => ({ default: m.MockTestStudio })));
+const LibraryPage          = lazy(() => import("@/routes/_authenticated/library").then((m) => ({ default: m.LibraryPage })));
+const ProgressReport       = lazy(() => import("@/routes/_authenticated/analytics").then((m) => ({ default: m.ProgressReport })));
+const NotificationSettings = lazy(() => import("@/routes/_authenticated/settings.notifications").then((m) => ({ default: m.NotificationSettings })));
+
+function EmbeddedFallback() {
+  return <div className="rounded-2xl border border-border/60 bg-muted/30 p-8 text-center text-sm text-muted-foreground">Loading workspace…</div>;
+}
 
 export const Route = createFileRoute("/exam-hub/$examId")({
   validateSearch: (raw: Record<string, unknown>): { section: ExamSection } => ({
@@ -83,12 +96,12 @@ function ExamWorkspace() {
           {section === "overview"        && <OverviewSection exam={exam} />}
           {section === "eligibility"     && <EligibilitySection exam={exam} />}
           {section === "syllabus"        && <SyllabusSection exam={exam} />}
-          {section === "pyqs"            && <ExternalSection title="PYQ Intelligence" desc="Topic-wise, year-wise and trend analysis lives in your PYQ workspace." to="/pyqs" cta="Open PYQs" icon={FileText} />}
-          {section === "mocks"           && <ExternalSection title="Mock Tests"       desc="Resume, AI-generated, PYQ, sectional, full & adaptive mocks — all in the Mock Studio." to="/ai/mock-tests" cta="Open Mock Tests" icon={Wand2} />}
-          {section === "current-affairs" && <ExternalSection title="Current Affairs"  desc="Daily, weekly and monthly updates filtered to this exam." to="/library" cta="Open Current Affairs" icon={Newspaper} />}
-          {section === "resources"       && <ExternalSection title="Resources"        desc="PDFs, official notifications, reference books and study material." to="/library" cta="Open Resources" icon={FolderOpen} />}
-          {section === "analytics"       && <ExternalSection title="Analytics"        desc="Readiness, accuracy, time management and weak-area trends." to="/analytics" cta="Open Analytics" icon={BarChart3} />}
-          {section === "notifications"   && <ExternalSection title="Notifications"    desc="Deadline reminders, admit card, answer key, results, counselling." to="/settings/notifications" cta="Open Notifications" icon={Bell} />}
+          {section === "pyqs"            && <EmbeddedSection title="PYQ Intelligence"><PyqIndex /></EmbeddedSection>}
+          {section === "mocks"           && <EmbeddedSection title="Mock Tests"><MockTestStudio /></EmbeddedSection>}
+          {section === "current-affairs" && <EmbeddedSection title="Current Affairs"><LibraryPage /></EmbeddedSection>}
+          {section === "resources"       && <EmbeddedSection title="Resources"><LibraryPage /></EmbeddedSection>}
+          {section === "analytics"       && <EmbeddedSection title="Analytics"><ProgressReport /></EmbeddedSection>}
+          {section === "notifications"   && <EmbeddedSection title="Notifications"><NotificationSettings /></EmbeddedSection>}
         </ExamHubShell>
       </main>
       <Footer />
@@ -191,17 +204,16 @@ function SyllabusSection({ exam }: { exam: ExamInfo }) {
   );
 }
 
-function ExternalSection({ title, desc, to, cta, icon: Icon }: { title: string; desc: string; to: string; cta: string; icon: any }) {
+function EmbeddedSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-border/70 bg-card p-8 text-center">
-      <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-        <Icon className="w-5 h-5" />
+    <div className="rounded-3xl border border-border/70 bg-card overflow-hidden">
+      <div className="px-5 py-3 border-b border-border/60 flex items-center gap-2">
+        <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">{title}</div>
+        <span className="text-[10px] text-muted-foreground/70">· embedded workspace</span>
       </div>
-      <h2 className="mt-4 font-heading text-xl font-bold">{title}</h2>
-      <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">{desc}</p>
-      <Link to={to} className="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:brightness-110 transition">
-        <Sparkles className="size-4" />{cta}
-      </Link>
+      <div className="p-2 sm:p-4">
+        <Suspense fallback={<EmbeddedFallback />}>{children}</Suspense>
+      </div>
     </div>
   );
 }

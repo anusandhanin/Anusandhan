@@ -73,7 +73,7 @@ async function loadLibrary(userId: string): Promise<LibraryData> {
   };
 }
 
-function LibraryPage() {
+export function LibraryPage() {
   const { user } = useAuth();
   const uid = user?.id ?? "";
   const hubs = useStudyHubs();
