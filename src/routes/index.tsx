@@ -48,22 +48,22 @@ function LandingPage() {
           <ClassroomPreview />
         </Band>
 
-        {/* Exam Hub — dark band */}
-        <Band tone="dark-veil" aurora>
+        {/* Exam Hub — light with glass cards */}
+        <Band tone="light">
           <ExamHubPreview />
         </Band>
 
-        {/* Raman — light warmth */}
-        <Band tone="light">
+        {/* Raman — soft blue tint (warm section) */}
+        <Band tone="tint">
           <MeetRaman />
         </Band>
 
-        {/* Testimonials — tint */}
-        <Band tone="tint">
+        {/* Testimonials — light */}
+        <Band tone="light">
           <Testimonials />
         </Band>
 
-        {/* Final CTA — dark */}
+        {/* Final CTA — dark with aurora */}
         <Band tone="dark-veil" aurora>
           <FinalCTA />
         </Band>
