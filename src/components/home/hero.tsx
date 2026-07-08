@@ -45,7 +45,7 @@ export function Hero() {
               </a>
             </div>
             <div className="mt-10 flex items-center gap-4 text-xs text-muted-foreground">
-              <div className="flex -space-x-2">
+              <div className="flex -space-x-2" aria-hidden>
                 {["#7c3aed", "#38bdf8", "#4f46e5", "#a78bfa"].map((c) => (
                   <div key={c} className="size-7 rounded-full border-2 border-white shadow-sm" style={{ background: c }} />
                 ))}
