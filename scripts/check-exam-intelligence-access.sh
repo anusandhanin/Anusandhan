@@ -52,7 +52,7 @@ GLOB_ARGS=()
 for g in "${CONSUMER_GLOBS[@]}"; do GLOB_ARGS+=(-g "$g"); done
 
 HIER_HITS=$("$RG" -n --no-heading "${GLOB_ARGS[@]}" \
-  "\.from\((['\"])(exam_subjects|exam_chapters|exam_topics|exam_intelligence)\1" src || true)
+  "\.from\(['\"](exam_subjects|exam_chapters|exam_topics|exam_intelligence)['\"]" src || true)
 
 if [ -n "$HIER_HITS" ]; then
   echo "❌ AI consumer modules must not query exam hierarchy tables directly:"
