@@ -1292,16 +1292,27 @@ export type Database = {
       content_ingestion_jobs: {
         Row: {
           attempts: number
+          cancel_requested: boolean
+          cancelled_at: string | null
           completed_at: string | null
           created_at: string
+          current_stage_label: string | null
           document_id: string
+          estimated_remaining_secs: number | null
+          execution_ms: number | null
+          failure_category: string | null
+          failure_meta: Json | null
+          heartbeat_latency_ms: number | null
           id: string
           last_error: string | null
+          last_heartbeat: string | null
           lease_token: string | null
           leased_at: string | null
           max_attempts: number
           payload: Json
           priority: number
+          progress_percentage: number
+          queue_wait_ms: number | null
           result: Json | null
           scheduled_at: string
           stage: string
@@ -1311,16 +1322,27 @@ export type Database = {
         }
         Insert: {
           attempts?: number
+          cancel_requested?: boolean
+          cancelled_at?: string | null
           completed_at?: string | null
           created_at?: string
+          current_stage_label?: string | null
           document_id: string
+          estimated_remaining_secs?: number | null
+          execution_ms?: number | null
+          failure_category?: string | null
+          failure_meta?: Json | null
+          heartbeat_latency_ms?: number | null
           id?: string
           last_error?: string | null
+          last_heartbeat?: string | null
           lease_token?: string | null
           leased_at?: string | null
           max_attempts?: number
           payload?: Json
           priority?: number
+          progress_percentage?: number
+          queue_wait_ms?: number | null
           result?: Json | null
           scheduled_at?: string
           stage: string
@@ -1330,16 +1352,27 @@ export type Database = {
         }
         Update: {
           attempts?: number
+          cancel_requested?: boolean
+          cancelled_at?: string | null
           completed_at?: string | null
           created_at?: string
+          current_stage_label?: string | null
           document_id?: string
+          estimated_remaining_secs?: number | null
+          execution_ms?: number | null
+          failure_category?: string | null
+          failure_meta?: Json | null
+          heartbeat_latency_ms?: number | null
           id?: string
           last_error?: string | null
+          last_heartbeat?: string | null
           lease_token?: string | null
           leased_at?: string | null
           max_attempts?: number
           payload?: Json
           priority?: number
+          progress_percentage?: number
+          queue_wait_ms?: number | null
           result?: Json | null
           scheduled_at?: string
           stage?: string
@@ -4349,6 +4382,48 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_metrics: {
+        Row: {
+          created_at: string
+          execution_ms: number | null
+          failure_category: string | null
+          heartbeat_count: number | null
+          id: string
+          job_id: string | null
+          meta: Json | null
+          outcome: string
+          queue_wait_ms: number | null
+          retry_count: number | null
+          worker_name: string
+        }
+        Insert: {
+          created_at?: string
+          execution_ms?: number | null
+          failure_category?: string | null
+          heartbeat_count?: number | null
+          id?: string
+          job_id?: string | null
+          meta?: Json | null
+          outcome: string
+          queue_wait_ms?: number | null
+          retry_count?: number | null
+          worker_name: string
+        }
+        Update: {
+          created_at?: string
+          execution_ms?: number | null
+          failure_category?: string | null
+          heartbeat_count?: number | null
+          id?: string
+          job_id?: string | null
+          meta?: Json | null
+          outcome?: string
+          queue_wait_ms?: number | null
+          retry_count?: number | null
+          worker_name?: string
+        }
+        Relationships: []
+      }
       xp_events: {
         Row: {
           amount: number
@@ -4406,6 +4481,7 @@ export type Database = {
         Args: { _item_ids: string[] }
         Returns: Json
       }
+      cancel_ingestion_job: { Args: { _job_id: string }; Returns: boolean }
       check_concept_prerequisites: {
         Args: { _concept_slug: string; _user_id?: string }
         Returns: {
@@ -4513,6 +4589,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      heartbeat_ingestion_job: {
+        Args: {
+          _estimated_remaining_secs?: number
+          _job_id: string
+          _lease_token: string
+          _percentage?: number
+          _stage_label?: string
+        }
+        Returns: boolean
+      }
       ingest_pyq_session_mastery: {
         Args: { _session_id: string }
         Returns: number
@@ -4521,16 +4607,27 @@ export type Database = {
         Args: { _lease_seconds?: number; _limit?: number }
         Returns: {
           attempts: number
+          cancel_requested: boolean
+          cancelled_at: string | null
           completed_at: string | null
           created_at: string
+          current_stage_label: string | null
           document_id: string
+          estimated_remaining_secs: number | null
+          execution_ms: number | null
+          failure_category: string | null
+          failure_meta: Json | null
+          heartbeat_latency_ms: number | null
           id: string
           last_error: string | null
+          last_heartbeat: string | null
           lease_token: string | null
           leased_at: string | null
           max_attempts: number
           payload: Json
           priority: number
+          progress_percentage: number
+          queue_wait_ms: number | null
           result: Json | null
           scheduled_at: string
           stage: string
