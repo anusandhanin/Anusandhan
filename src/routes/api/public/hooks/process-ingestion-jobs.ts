@@ -581,12 +581,18 @@ export const Route = createFileRoute("/api/public/hooks/process-ingestion-jobs")
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const anonKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-        const providedKey =
-          request.headers.get("apikey") ??
+        const expected = process.env.CRON_WORKER_SECRET;
+        const provided =
+          request.headers.get("x-cron-secret") ??
           request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ??
           "";
-        if (!anonKey || providedKey !== anonKey) {
+        const ok = (() => {
+          if (!expected || !provided || provided.length !== expected.length) return false;
+          let diff = 0;
+          for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
+          return diff === 0;
+        })();
+        if (!ok) {
           return new Response(JSON.stringify({ error: "unauthorized" }), {
             status: 401,
             headers: { "content-type": "application/json" },

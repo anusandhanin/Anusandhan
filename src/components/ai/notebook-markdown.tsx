@@ -21,9 +21,32 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import DOMPurify from "dompurify";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
 import { slugify, nodeText } from "@/lib/notebook-toc";
+
+function sanitizeSvg(raw: string): string {
+  const trimmed = raw.trim();
+  const wrapped = /^<svg\b/i.test(trimmed) ? trimmed : `<svg xmlns="http://www.w3.org/2000/svg">${trimmed}</svg>`;
+  return DOMPurify.sanitize(wrapped, {
+    USE_PROFILES: { svg: true, svgFilters: true },
+    FORBID_TAGS: ["script", "foreignObject"],
+    FORBID_ATTR: ["onload", "onclick", "onerror", "onmouseover", "onmouseenter"],
+  });
+}
+
+// Allowlist schema for rehype-sanitize: only permit <mark class="hl-*">
+// on top of the safe defaults. This blocks <script>, <svg onload=...>, etc.
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), "mark"],
+  attributes: {
+    ...defaultSchema.attributes,
+    mark: [["className", /^hl-[a-z]+$/]],
+  },
+};
 
 const CALLOUTS: Record<string, { icon: string; label: string; className: string }> = {
   definition: { icon: "📘", label: "Definition", className: "notebook-callout--definition" },
@@ -230,6 +253,7 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
   if (!inline && typeof className === "string" && /language-svg/.test(className)) {
     const svg = String(children ?? "").trim();
     if (!svg || !/^<svg[\s>]/i.test(svg)) return null;
+    const clean = sanitizeSvg(svg);
     return (
       <figure className="notebook-diagram not-prose my-6" aria-label="Diagram">
         <Suspense
@@ -240,7 +264,7 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
             />
           }
         >
-          <SvgDiagram svg={svg} />
+          <SvgDiagram svg={clean} />
         </Suspense>
       </figure>
     );
@@ -268,7 +292,7 @@ export function NotebookMarkdown({ text, className }: { text: string; className?
     <div className={className}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeRaw, rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex, [rehypeHighlight, { ignoreMissing: true }]]}
         components={{
           h1: makeHeading("h1"),
           h2: makeHeading("h2"),
