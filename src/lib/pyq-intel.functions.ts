@@ -77,7 +77,8 @@ export const findSimilarPyqs = createServerFn({ method: "POST" })
       throw new Error("Provide question_id or text");
     }
 
-    const { data: hits, error: hErr } = await (supabase as any).rpc("pyq_search_similar", {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: hits, error: hErr } = await (supabaseAdmin as any).rpc("pyq_search_similar", {
       _query_embedding: `[${vector.join(",")}]`,
       _exam_id: data.filter.exam_id ?? null,
       _limit: data.limit,

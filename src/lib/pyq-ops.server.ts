@@ -382,8 +382,9 @@ export async function retryFailedJobs(supabase: SupabaseClient): Promise<{ retri
   return { retried: (data ?? []).length };
 }
 
-export async function refreshConceptWeightsAction(supabase: SupabaseClient, examId: string | null): Promise<{ rows: number }> {
-  const { data, error } = await supabase.rpc("refresh_pyq_concept_weights", examId ? { _exam_id: examId } : {});
+export async function refreshConceptWeightsAction(_supabase: SupabaseClient, examId: string | null): Promise<{ rows: number }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("refresh_pyq_concept_weights", examId ? { _exam_id: examId } : {});
   if (error) throw new Error(error.message);
   return { rows: Number(data ?? 0) };
 }

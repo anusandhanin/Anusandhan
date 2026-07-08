@@ -163,6 +163,16 @@ export const searchPdf = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    // Verify the caller owns the document under RLS before we use the
+    // service-role client to run the similarity search. This preserves the
+    // per-user access boundary now that match_pdf_chunks is service-only.
+    const { data: doc, error: docErr } = await supabase
+      .from("pdf_documents")
+      .select("id")
+      .eq("id", data.documentId)
+      .maybeSingle();
+    if (docErr) throw new Error(docErr.message);
+    if (!doc) throw new Error("Document not found");
     const [vec] = await embedBatch([data.query.trim().slice(0, 4000)]);
     if (!vec) return { hits: [] as SearchHit[] };
 
@@ -176,7 +186,8 @@ export const searchPdf = createServerFn({ method: "POST" })
     };
     // Types are regenerated after the migration runs; cast here so this file
     // compiles in the current turn.
-    const { data: rows, error } = await (supabase.rpc as unknown as (
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await (supabaseAdmin.rpc as unknown as (
       fn: string, args: Record<string, unknown>,
     ) => Promise<{ data: SearchHit[] | null; error: unknown }>)("match_pdf_chunks", rpcArgs);
     if (error) throw error;
