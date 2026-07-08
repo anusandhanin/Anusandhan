@@ -274,56 +274,6 @@ export function DesktopSidebar({
             })}
           </div>
 
-          {/* All features — compatibility bridge (Phase 1 tech debt) */}
-          {!collapsed && (
-            <div className="mt-4 mx-1">
-              <button
-                type="button"
-                onClick={() => setAllOpen((v) => !v)}
-                className="w-full flex items-center gap-2 px-3 h-9 rounded-lg text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-expanded={allOpen}
-              >
-                <LayoutGrid className="size-3.5" />
-                <span className="flex-1 text-left">All features</span>
-                <ChevronDown
-                  className={cn(
-                    "size-3.5 transition-transform",
-                    allOpen && "rotate-180",
-                  )}
-                />
-              </button>
-              {allOpen && (
-                <div className="mt-1 space-y-3 max-h-[40vh] overflow-y-auto pr-1">
-                  {ALL_FEATURES.map((g) => (
-                    <div key={g.group}>
-                      <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                        {g.group}
-                      </div>
-                      <div className="flex flex-col">
-                        {g.items.map((it) => {
-                          const active = pathname === it.to;
-                          return (
-                            <Link
-                              key={it.to}
-                              to={it.to}
-                              className={cn(
-                                "px-3 h-8 flex items-center rounded-lg text-[13px] transition",
-                                active
-                                  ? "bg-brand-soft text-brand font-semibold"
-                                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                              )}
-                            >
-                              {it.label}
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           {isAdmin && (
             <div className="mt-4">
