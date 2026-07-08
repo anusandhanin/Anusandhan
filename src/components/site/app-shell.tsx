@@ -37,8 +37,8 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
   {
     label: "AI Tools",
     items: [
+      { to: "/raman", label: "🧠 Raman", icon: Sparkles, badge: "Workspace" },
       { to: "/mentor", label: "Mentor ⭐", icon: Compass, badge: "Premium" },
-      { to: "/ai/nova", label: "Tutor", icon: Sparkles, badge: "New" },
       { to: "/ai/notes", label: "AI Notes Generator", icon: FileText, badge: "New" },
       { to: "/ai/quiz-studio", label: "AI Quiz Studio", icon: Wand2, badge: "New" },
       { to: "/ai/mock-tests", label: "AI Mock Test Studio", icon: GraduationCap, badge: "New" },
