@@ -216,7 +216,8 @@ export const bulkPromotePyqCandidates = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => BulkInput.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { data: result, error } = await context.supabase.rpc(
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc(
       "bulk_promote_extracted_pyqs",
       { _item_ids: data.itemIds },
     );
