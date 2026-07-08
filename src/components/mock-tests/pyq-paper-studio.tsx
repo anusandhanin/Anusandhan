@@ -4,11 +4,11 @@
 // The generated MockTest is handed to the existing mock-test shell for
 // preflight/runner/results.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft, Upload, FileText, ImageIcon, Sparkles, Wand2, Loader2, X,
-  Gauge, Layers, Target, Timer, Brain, TrendingUp,
+  Gauge, Layers, Target, Timer, Brain, TrendingUp, Check, Shield, Flame, Scale,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -213,7 +213,7 @@ export function PyqPaperStudio({ onCancel, onCreated }: Props) {
           onAnalyze={runAnalysis}
         />
       )}
-      {stage === "analyzing" && <LoadingPanel label="Reading structure, topics, difficulty, examiner style…" />}
+      {stage === "analyzing" && <AnalyzingStage hint={examHint} />}
       {(stage === "review" || stage === "generating") && dna && (
         <ReviewStage
           dna={dna}
@@ -490,10 +490,45 @@ function ReviewStage({
 
       {/* Generation controls */}
       <div className="p-6 rounded-3xl border border-indigo-200/60 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/60 to-purple-50/40 dark:from-indigo-950/40 dark:to-purple-950/30">
-        <h3 className="font-heading font-semibold">Generate your original mock</h3>
-        <p className="text-sm text-muted-foreground mt-1">
-          Raman will invent brand-new questions that match this paper's DNA — nothing is copied.
-        </p>
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <h3 className="font-heading font-semibold">Generate your original mock</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Raman invents brand-new questions matching this paper's DNA — nothing is copied.
+            </p>
+          </div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1.5">
+            <Shield className="size-3" /> 100% original
+          </div>
+        </div>
+
+        {/* Presets */}
+        <div className="mt-5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Style preset</div>
+          <div className="grid sm:grid-cols-3 gap-2">
+            <PresetChip
+              icon={Scale}
+              label="Faithful"
+              hint="Mirrors the paper closely"
+              active={similarity >= 90 && difficultyShift === "same"}
+              onClick={() => { setSimilarity(95); setDifficultyShift("same"); }}
+            />
+            <PresetChip
+              icon={Sparkles}
+              label="Balanced"
+              hint="Same feel, fresh angles"
+              active={similarity >= 70 && similarity < 90 && difficultyShift === "same"}
+              onClick={() => { setSimilarity(80); setDifficultyShift("same"); }}
+            />
+            <PresetChip
+              icon={Flame}
+              label="Challenge"
+              hint="Harder twist for stretch practice"
+              active={difficultyShift === "harder"}
+              onClick={() => { setSimilarity(70); setDifficultyShift("harder"); }}
+            />
+          </div>
+        </div>
 
         <div className="grid md:grid-cols-2 gap-4 mt-5">
           <Field label="Questions">
@@ -501,7 +536,7 @@ function ReviewStage({
               type="number" min={5} max={150}
               value={count}
               onChange={(e) => setCount(Number(e.target.value) || null)}
-              className="input"
+              className="w-full rounded-xl border border-border bg-background p-2.5 text-sm tabular-nums"
             />
           </Field>
           <Field label="Duration (min)">
@@ -509,7 +544,7 @@ function ReviewStage({
               type="number" min={5} max={360}
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value) || null)}
-              className="input"
+              className="w-full rounded-xl border border-border bg-background p-2.5 text-sm tabular-nums"
             />
           </Field>
           <Field label={`Similarity to reference — ${similarity}%`}>
@@ -519,6 +554,9 @@ function ReviewStage({
               onChange={(e) => setSimilarity(Number(e.target.value))}
               className="w-full accent-indigo-600"
             />
+            <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground mt-1">
+              <span>Fresh angles</span><span>Mirror</span>
+            </div>
           </Field>
           <Field label="Difficulty">
             <div className="grid grid-cols-3 gap-2">
@@ -528,7 +566,7 @@ function ReviewStage({
                   onClick={() => setDifficultyShift(d)}
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition ${
                     difficultyShift === d
-                      ? "border-indigo-500 bg-indigo-500 text-white"
+                      ? "border-indigo-500 bg-indigo-500 text-white shadow-sm"
                       : "border-border hover:border-indigo-400"
                   }`}
                 >
@@ -537,6 +575,28 @@ function ReviewStage({
               ))}
             </div>
           </Field>
+        </div>
+
+        {/* Live "what this changes" preview */}
+        <div className="mt-5 rounded-2xl border border-border/60 bg-background/60 dark:bg-slate-950/40 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+            What Raman will do
+          </div>
+          <ul className="text-sm space-y-1.5">
+            <li className="flex gap-2"><span className="text-indigo-500">→</span>
+              Produce <b className="tabular-nums">{count}</b> original questions across <b className="tabular-nums">{duration} min</b>.
+            </li>
+            <li className="flex gap-2"><span className="text-indigo-500">→</span>
+              {similarity >= 90 ? "Match sectioning, marks, and phrasing closely."
+                : similarity >= 70 ? "Preserve the paper's structure while varying phrasing and framing."
+                : "Keep the exam pattern but explore fresh angles and question framings."}
+            </li>
+            <li className="flex gap-2"><span className="text-indigo-500">→</span>
+              {difficultyShift === "harder" ? "Push difficulty a notch higher for stretch practice."
+                : difficultyShift === "easier" ? "Ease difficulty slightly for confidence building."
+                : "Hold difficulty at the reference paper's level."}
+            </li>
+          </ul>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
@@ -568,12 +628,119 @@ function ReviewStage({
 
 /* ------------------------------ Helpers ------------------------------ */
 
-function LoadingPanel({ label }: { label: string }) {
+function AnalyzingStage({ hint }: { hint?: string }) {
+  const stages = [
+    "Reading document structure",
+    "Detecting exam pattern",
+    "Mapping topics",
+    "Scoring difficulty",
+    "Understanding examiner style",
+    "Building Exam DNA",
+  ];
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setIdx((i) => (i < stages.length - 1 ? i + 1 : i)), 1600);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const pct = Math.round(((idx + 1) / stages.length) * 100);
+
   return (
-    <div className="p-16 rounded-3xl border border-border bg-card text-center">
-      <Loader2 className="size-8 text-indigo-500 animate-spin mx-auto" />
-      <div className="mt-4 font-heading font-semibold">Analyzing paper</div>
-      <div className="text-sm text-muted-foreground mt-1">{label}</div>
+    <div className="space-y-4 animate-fade-in">
+      {/* Narrated progress header */}
+      <section className="rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-6">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-indigo-300" /> Raman is analyzing your paper
+            </div>
+            <h2 className="font-heading text-xl font-semibold mt-2">
+              {hint ? hint : "Building your Exam DNA"}
+            </h2>
+          </div>
+          <div className="text-xs font-semibold tabular-nums text-slate-300 border border-slate-700/60 bg-slate-900/60 rounded-full px-3 py-1.5">
+            {pct}%
+          </div>
+        </div>
+
+        <div className="mt-5 h-1.5 rounded-full bg-slate-800/70 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 transition-all duration-700 ease-out"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+
+        <ul className="mt-5 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          {stages.map((s, i) => {
+            const done = i < idx;
+            const active = i === idx;
+            return (
+              <li key={s} className="flex items-center gap-2.5">
+                <span
+                  className={`shrink-0 size-5 rounded-full grid place-items-center border transition ${
+                    done
+                      ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300"
+                      : active
+                      ? "bg-indigo-500/20 border-indigo-400/60 text-indigo-200"
+                      : "bg-slate-900 border-slate-700 text-slate-500"
+                  }`}
+                >
+                  {done ? <Check className="size-3" /> : active ? <Loader2 className="size-3 animate-spin" /> : <span className="size-1.5 rounded-full bg-slate-600" />}
+                </span>
+                <span className={done ? "text-slate-400 line-through decoration-slate-600" : active ? "text-slate-100 font-medium" : "text-slate-500"}>
+                  {s}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Skeleton preview of the DNA dashboard */}
+      <div className="grid lg:grid-cols-2 gap-4" aria-hidden>
+        <SkeletonCard title="Question types" rows={5} />
+        <SkeletonCard title="Difficulty mix" rows={3} tiles />
+      </div>
+      <SkeletonCard title="Topic weightage" rows={6} />
+
+      <p className="text-xs text-muted-foreground text-center">
+        This usually takes 15–30 seconds. Your dashboard will fill in as each step completes.
+      </p>
+    </div>
+  );
+}
+
+function SkeletonCard({ title, rows, tiles = false }: { title: string; rows: number; tiles?: boolean }) {
+  return (
+    <div className="p-6 rounded-3xl border border-border bg-card">
+      <div className="flex items-center gap-2">
+        <div className="size-4 rounded bg-muted animate-pulse" />
+        <div className="h-4 w-40 rounded bg-muted animate-pulse" />
+      </div>
+      {tiles ? (
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {Array.from({ length: rows }).map((_, i) => (
+            <div key={i} className="rounded-xl h-20 bg-muted/70 animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4 space-y-3">
+          {Array.from({ length: rows }).map((_, i) => (
+            <div key={i}>
+              <div className="flex justify-between mb-1.5">
+                <div className="h-3 w-28 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-8 rounded bg-muted animate-pulse" />
+              </div>
+              <div className="h-2 rounded-full bg-muted/70 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-indigo-500/40 to-purple-500/40 animate-pulse"
+                  style={{ width: `${80 - i * 10}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -623,6 +790,35 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function EmptyLine({ children }: { children: React.ReactNode }) {
   return <div className="text-xs text-muted-foreground italic">{children}</div>;
+}
+
+function PresetChip({
+  icon: Icon, label, hint, active, onClick,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  hint: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`text-left rounded-xl border p-3 transition ${
+        active
+          ? "border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/40"
+          : "border-border bg-background/60 hover:border-indigo-400"
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        <Icon className={`size-4 ${active ? "text-indigo-500" : "text-muted-foreground"}`} />
+        <span className="text-sm font-semibold">{label}</span>
+        {active && <Check className="size-3.5 text-indigo-500 ml-auto" />}
+      </div>
+      <div className="text-xs text-muted-foreground mt-0.5">{hint}</div>
+    </button>
+  );
 }
 
 function formatSize(bytes: number) {
