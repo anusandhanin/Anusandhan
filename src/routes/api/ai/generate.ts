@@ -101,6 +101,21 @@ const BodySchema = z.discriminatedUnion("kind", [
     subject: z.string().max(120).optional(),
     language: z.string().max(40).optional(),
   }),
+  z.object({
+    kind: z.literal("pyq_analyze"),
+    ...Base,
+    pastedText: z.string().max(60_000).optional(),
+  }),
+  z.object({
+    kind: z.literal("pyq_mock"),
+    ...Base,
+    dna: z.record(z.unknown()),
+    totalQuestions: z.number().int().min(5).max(150).default(30),
+    durationMinutes: z.number().int().min(5).max(360).default(60),
+    similarity: z.number().int().min(0).max(100).default(80),
+    difficultyShift: z.enum(["easier", "same", "harder"]).default("same"),
+    language: z.string().max(40).optional(),
+  }),
 ]);
 
 const QuizSchema = {
