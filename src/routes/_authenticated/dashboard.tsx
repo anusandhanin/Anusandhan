@@ -23,6 +23,7 @@ import { TodaysMission } from "@/components/dashboard/todays-mission";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
+import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
 import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
 
@@ -272,7 +273,10 @@ function Dashboard() {
           <TodayFocus focus={focus} />
         ) : null}
 
-        {/* 2. Continue Learning — resume where you stopped */}
+        {/* 2a. Continue in Classroom — canonical V3 workspace resume */}
+        <ContinueInClassroom />
+
+        {/* 2b. Continue Learning — resume where you stopped */}
         <ContinueLearningCard />
 
         {/* 3. AI Recommendations — Raman's next best action + daily briefing */}
@@ -329,7 +333,7 @@ function Dashboard() {
                   <Compass className="size-5" aria-hidden />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Study Hub</div>
+                  <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Classroom</div>
                   <div className="font-semibold mt-0.5">Start a new chapter</div>
                   <div className="text-xs text-muted-foreground mt-0.5">Upload a PDF, name a topic, or pick an exam — Anusandhan builds your workspace.</div>
                 </div>
