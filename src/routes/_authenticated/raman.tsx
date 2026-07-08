@@ -35,7 +35,7 @@ function RamanWorkspace() {
     to === "/raman" ? pathname === "/raman" || pathname === "/raman/" : pathname.startsWith(to);
 
   return (
-    <AppShell title="🧠 Raman">
+    <AppShell>
       <EmbeddedProvider>
         <div className="min-w-0 space-y-6">
           <nav className="flex gap-1 overflow-x-auto border-b border-border/60 pb-1 -mx-1 px-1">
