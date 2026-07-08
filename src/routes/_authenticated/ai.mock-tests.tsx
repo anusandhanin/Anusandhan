@@ -2082,56 +2082,8 @@ function Results({
       <ExamReplay test={test} attempt={attempt} />
 
       {/* Full answer review */}
-      <details className="p-6 rounded-3xl bg-card border border-border">
-        <summary className="cursor-pointer font-heading font-semibold flex items-center gap-2">
-          <ListChecks className="size-4 text-indigo-500" /> Full answer review ({test.questions.length})
-        </summary>
-        <div className="space-y-2 mt-3">
-          {test.questions.map((q, i) => {
-            const a = attempt.answers[q.id] || {};
-            const ans = Array.isArray(q.answer) ? q.answer.join(", ") : String(q.answer);
-            const stu = a.selected !== undefined
-              ? (Array.isArray(a.selected) ? a.selected.join(", ") : String(a.selected))
-              : a.text || "—";
-            const correct = normalizeEq(stu, ans);
-            const tone = stu === "—" ? "muted" : correct ? "ok" : "err";
-            return (
-              <details key={q.id} className="rounded-2xl border border-border overflow-hidden bg-card">
-                <summary className="cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-muted/40 transition">
-                  <div className="min-w-0 flex items-start gap-3">
-                    <span className={`mt-0.5 size-6 rounded-full grid place-items-center text-[10px] font-bold tabular-nums shrink-0 ${
-                      tone === "ok" ? "bg-emerald-500 text-white" :
-                      tone === "err" ? "bg-rose-500 text-white" :
-                      "bg-muted text-muted-foreground"
-                    }`}>{i + 1}</span>
-                    <div className="min-w-0">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {QTYPE_META[q.type].short} · {q.difficulty} · {q.topic}
-                      </div>
-                      <div className="font-medium truncate">{q.prompt}</div>
-                    </div>
-                  </div>
-                  <span className={`text-xs font-semibold px-2 py-1 rounded-full shrink-0 ${
-                    tone === "muted" ? "bg-muted text-muted-foreground" :
-                    tone === "ok" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" :
-                    "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                  }`}>
-                    {tone === "muted" ? "Skipped" : tone === "ok" ? "Correct" : "Wrong"}
-                  </span>
-                </summary>
-                <div className="p-4 border-t border-border bg-muted/20 space-y-2 text-sm">
-                  <div><span className="text-muted-foreground">Your answer:</span> <span className="font-medium">{stu}</span></div>
-                  <div><span className="text-muted-foreground">Correct answer:</span> <span className="font-medium text-emerald-700 dark:text-emerald-400">{ans}</span></div>
-                  <div className="tabular-nums"><span className="text-muted-foreground">Estimated time:</span> {q.estimatedSeconds}s</div>
-                  {q.explanation && (
-                    <div className="text-xs text-muted-foreground italic border-l-2 border-indigo-400 pl-3 mt-2">{q.explanation}</div>
-                  )}
-                </div>
-              </details>
-            );
-          })}
-        </div>
-      </details>
+      <FullReview test={test} attempt={attempt} />
+
     </div>
   );
 }
