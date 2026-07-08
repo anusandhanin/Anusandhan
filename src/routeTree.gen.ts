@@ -68,6 +68,7 @@ import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
+import { Route as AuthenticatedRamanTutorRouteImport } from './routes/_authenticated/raman.tutor'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
@@ -406,6 +407,11 @@ const AuthenticatedRevisionPackIdRoute =
     path: '/revision-pack/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRamanTutorRoute = AuthenticatedRamanTutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => AuthenticatedRamanRoute,
+} as any)
 const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   id: '/quiz/$id',
   path: '/quiz/$id',
@@ -655,6 +661,7 @@ export interface FileRoutesByFullPath {
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -742,6 +749,7 @@ export interface FileRoutesByTo {
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -833,6 +841,7 @@ export interface FileRoutesById {
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
+  '/_authenticated/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -924,6 +933,7 @@ export interface FileRouteTypes {
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
+    | '/raman/tutor'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1011,6 +1021,7 @@ export interface FileRouteTypes {
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
+    | '/raman/tutor'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1101,6 +1112,7 @@ export interface FileRouteTypes {
     | '/_authenticated/concept/$topic'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
+    | '/_authenticated/raman/tutor'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
@@ -1553,6 +1565,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRevisionPackIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/raman/tutor': {
+      id: '/_authenticated/raman/tutor'
+      path: '/tutor'
+      fullPath: '/raman/tutor'
+      preLoaderRoute: typeof AuthenticatedRamanTutorRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
     '/_authenticated/quiz/$id': {
       id: '/_authenticated/quiz/$id'
       path: '/quiz/$id'
@@ -1833,10 +1852,12 @@ const AuthenticatedPyqsRouteWithChildren =
   AuthenticatedPyqsRoute._addFileChildren(AuthenticatedPyqsRouteChildren)
 
 interface AuthenticatedRamanRouteChildren {
+  AuthenticatedRamanTutorRoute: typeof AuthenticatedRamanTutorRoute
   AuthenticatedRamanIndexRoute: typeof AuthenticatedRamanIndexRoute
 }
 
 const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
+  AuthenticatedRamanTutorRoute: AuthenticatedRamanTutorRoute,
   AuthenticatedRamanIndexRoute: AuthenticatedRamanIndexRoute,
 }
 
