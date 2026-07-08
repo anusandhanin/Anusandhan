@@ -39,7 +39,7 @@ function buildNarrative(si: ReturnType<typeof useStudentIntelligence>["data"]): 
 
 export function MentorCoachingHeader() {
   const { exam } = useRamanContext();
-  const si = useStudentIntelligence().data ?? null;
+  const si = useStudentIntelligence().data;
   const readiness = Math.round(si?.performance?.exam_readiness ?? 0);
   const band = readinessBand(readiness);
   const streak = si?.performance?.streak?.current ?? 0;
