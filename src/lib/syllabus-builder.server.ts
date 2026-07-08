@@ -8,9 +8,11 @@
 // pipeline. The output shape lives in exam_intelligence.syllabus_graph
 // and topic_metadata (per the Architect schema).
 
+import { createHash } from "node:crypto";
+
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-export const SYLLABUS_PROMPT_VERSION = "syllabus-builder/v1";
+export const SYLLABUS_PROMPT_VERSION = "syllabus-builder/v2";
 export const SYLLABUS_MODEL = "google/gemini-3-flash-preview";
 
 export const SYLLABUS_SYSTEM_PROMPT = `
