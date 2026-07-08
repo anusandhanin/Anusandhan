@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
+import { SiteFooter as Footer } from "@/components/site/footer";
 import { findExam } from "@/lib/exam-catalog";
 import { ArrowRight, Calendar, ClipboardList, GraduationCap, IndianRupee, ListChecks, ShieldCheck, Sparkles, Target, Users } from "lucide-react";
 
