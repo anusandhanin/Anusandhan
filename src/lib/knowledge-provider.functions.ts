@@ -34,7 +34,7 @@ export type ConceptRecord = {
   difficulty: string | null;
   importance: number | null;
   confidence: number | null;
-  payload: Record<string, unknown>;
+  payload: any;
   citations: Citation[];
 };
 
@@ -43,8 +43,8 @@ export type QuestionRecord = {
   questionKey: string;
   question: string;
   type: string | null;
-  options: unknown;
-  correctAnswer: unknown;
+  options: any;
+  correctAnswer: any;
   explanation: string | null;
   topic: string | null;
   chapter: string | null;
@@ -78,7 +78,7 @@ export const getDocumentKnowledge = createServerFn({ method: "GET" })
 export const getConcepts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => DocIdInput.parse(input))
-  .handler(async ({ data, context }): Promise<ConceptRecord[]> => {
+  .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("document_concepts")
       .select("id, concept_key, name, subject, chapter, topic, difficulty, importance, confidence, payload, citations")
@@ -93,7 +93,7 @@ export const getConcept = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
     z.object({ conceptId: z.string() }).parse(input),
   )
-  .handler(async ({ data, context }): Promise<ConceptRecord | null> => {
+  .handler(async ({ data, context }) => {
     // Accept either concept_key or row id.
     const { data: rows, error } = await context.supabase
       .from("document_concepts")
@@ -115,7 +115,7 @@ export const getQuestions = createServerFn({ method: "GET" })
       difficulty: z.string().optional(),
     }).parse(input),
   )
-  .handler(async ({ data, context }): Promise<QuestionRecord[]> => {
+  .handler(async ({ data, context }) => {
     let q = context.supabase
       .from("document_questions")
       .select("id, question_key, question, question_type, options, correct_answer, explanation, topic, chapter, exam, year, difficulty, is_pyq, confidence")
@@ -132,7 +132,7 @@ export const getQuestions = createServerFn({ method: "GET" })
 export const getPYQs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => DocIdInput.parse(input))
-  .handler(async ({ data, context }): Promise<QuestionRecord[]> => {
+  .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("document_questions")
       .select("id, question_key, question, question_type, options, correct_answer, explanation, topic, chapter, exam, year, difficulty, is_pyq, confidence")
@@ -162,7 +162,7 @@ export const getDefinitions = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
     const c: any = row?.canonical ?? {};
-    return (c.definitions ?? []) as Array<Record<string, unknown>>;
+    return (c.definitions ?? []) as Array<any>;
   });
 
 export const getFormulae = createServerFn({ method: "GET" })
@@ -171,7 +171,7 @@ export const getFormulae = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
     const c: any = row?.canonical ?? {};
-    return (c.formulae ?? c.formulas ?? []) as Array<Record<string, unknown>>;
+    return (c.formulae ?? c.formulas ?? []) as Array<any>;
   });
 
 export const getExamples = createServerFn({ method: "GET" })
@@ -180,7 +180,7 @@ export const getExamples = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
     const c: any = row?.canonical ?? {};
-    return (c.examples ?? []) as Array<Record<string, unknown>>;
+    return (c.examples ?? []) as Array<any>;
   });
 
 export const getTables = createServerFn({ method: "GET" })
@@ -189,7 +189,7 @@ export const getTables = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
     const c: any = row?.canonical ?? {};
-    return (c.tables ?? []) as Array<Record<string, unknown>>;
+    return (c.tables ?? []) as Array<any>;
   });
 
 export const getImages = createServerFn({ method: "GET" })
@@ -198,7 +198,7 @@ export const getImages = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
     const c: any = row?.canonical ?? {};
-    return (c.images ?? c.diagrams ?? []) as Array<Record<string, unknown>>;
+    return (c.images ?? c.diagrams ?? []) as Array<any>;
   });
 
 export const getKnowledgeGraph = createServerFn({ method: "GET" })
@@ -206,7 +206,7 @@ export const getKnowledgeGraph = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => DocIdInput.parse(input))
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
-    return (row?.knowledge_graph ?? {}) as Record<string, unknown>;
+    return (row?.knowledge_graph ?? {}) as any;
   });
 
 export const getChunkPlan = createServerFn({ method: "GET" })
@@ -214,7 +214,7 @@ export const getChunkPlan = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => DocIdInput.parse(input))
   .handler(async ({ data, context }) => {
     const row = await loadCanonical(context.supabase, data.documentId);
-    return (row?.chunk_plan ?? []) as Array<Record<string, unknown>>;
+    return (row?.chunk_plan ?? []) as Array<any>;
   });
 
 // ---------- Cross-document search --------------------------------------------
@@ -273,7 +273,7 @@ function mapConcept(r: any): ConceptRecord {
     difficulty: r.difficulty ?? null,
     importance: r.importance ?? null,
     confidence: r.confidence ?? null,
-    payload: (r.payload ?? {}) as Record<string, unknown>,
+    payload: (r.payload ?? {}) as any,
     citations: Array.isArray(r.citations) ? (r.citations as Citation[]) : [],
   };
 }
