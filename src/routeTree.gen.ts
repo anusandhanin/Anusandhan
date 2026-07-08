@@ -19,6 +19,7 @@ import { Route as ExamHubRouteImport } from './routes/exam-hub'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -142,6 +143,11 @@ const ClassroomRoute = ClassroomRouteImport.update({
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth-callback',
+  path: '/auth-callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -552,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
   '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
@@ -637,6 +644,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
   '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
@@ -723,6 +731,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
   '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
@@ -810,6 +819,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/auth-callback'
     | '/categories'
     | '/classroom'
     | '/contact'
@@ -895,6 +905,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/auth-callback'
     | '/categories'
     | '/classroom'
     | '/contact'
@@ -980,6 +991,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/auth'
+    | '/auth-callback'
     | '/categories'
     | '/classroom'
     | '/contact'
@@ -1067,6 +1079,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   CategoriesRoute: typeof CategoriesRouteWithChildren
   ClassroomRoute: typeof ClassroomRoute
   ContactRoute: typeof ContactRoute
@@ -1154,6 +1167,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth-callback': {
+      id: '/auth-callback'
+      path: '/auth-callback'
+      fullPath: '/auth-callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1871,6 +1891,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   CategoriesRoute: CategoriesRouteWithChildren,
   ClassroomRoute: ClassroomRoute,
   ContactRoute: ContactRoute,
