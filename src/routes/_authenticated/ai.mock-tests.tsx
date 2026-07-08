@@ -1231,6 +1231,7 @@ function Runner({
     return () => window.removeEventListener("keydown", h);
   }, [idx, a.marked, q]); // eslint-disable-line
 
+  const timerTone = remaining < 120 ? "danger" : remaining < 600 ? "warn" : "calm";
   const answeredCount = counts.answered + counts["answered-marked"];
   const progressPct = Math.round(((idx + 1) / test.questions.length) * 100);
   const answeredPct = Math.round((answeredCount / test.questions.length) * 100);
