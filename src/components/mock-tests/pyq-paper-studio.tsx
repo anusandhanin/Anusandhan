@@ -4,11 +4,11 @@
 // The generated MockTest is handed to the existing mock-test shell for
 // preflight/runner/results.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft, Upload, FileText, ImageIcon, Sparkles, Wand2, Loader2, X,
-  Gauge, Layers, Target, Timer, Brain, TrendingUp,
+  Gauge, Layers, Target, Timer, Brain, TrendingUp, Check, Shield, Flame, Scale,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
