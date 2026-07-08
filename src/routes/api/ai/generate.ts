@@ -561,7 +561,7 @@ async function dispatch(
       // Plain text prompts keyed by name.
       const kind = (body as { kind: string }).kind;
       const context = (body as { context?: string }).context ?? "";
-      const system = (PROMPTS as Record<string, string>)[kind];
+      const system = (PROMPTS as unknown as Record<string, string>)[kind];
       return { content: await runText(system, context) };
     }
   }
