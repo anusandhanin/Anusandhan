@@ -122,7 +122,8 @@ export async function buildPyqInsight(
   type Hit = { question_id: string; similarity: number };
   let hits: Hit[] = [];
   const runSearch = async (scopeExam: string | null) => {
-    const { data, error } = await (supabase as unknown as {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await (supabaseAdmin as unknown as {
       rpc: (n: string, a: unknown) => Promise<{ data: Hit[] | null; error: unknown }>;
     }).rpc("pyq_search_similar", {
       _query_embedding: `[${vec.join(",")}]`,
