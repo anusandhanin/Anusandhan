@@ -17,7 +17,6 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as ExamHubRouteImport } from './routes/exam-hub'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -136,11 +135,6 @@ const ExamHubRoute = ExamHubRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClassroomRoute = ClassroomRouteImport.update({
-  id: '/classroom',
-  path: '/classroom',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -580,7 +574,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof AuthenticatedClassroomRouteWithChildren
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
@@ -598,6 +591,7 @@ export interface FileRoutesByFullPath {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/changelog': typeof AuthenticatedChangelogRoute
+  '/classroom': typeof AuthenticatedClassroomRouteWithChildren
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -668,7 +662,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/contact': typeof ContactRoute
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
@@ -743,6 +736,7 @@ export interface FileRoutesByTo {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -756,7 +750,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
@@ -847,7 +840,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/categories'
-    | '/classroom'
     | '/contact'
     | '/exam-hub'
     | '/leaderboard'
@@ -865,6 +857,7 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/challenges'
     | '/changelog'
+    | '/classroom'
     | '/comparator'
     | '/compete'
     | '/dashboard'
@@ -935,7 +928,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/categories'
-    | '/classroom'
     | '/contact'
     | '/leaderboard'
     | '/pricing'
@@ -1010,6 +1002,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/classroom'
     | '/study-hub'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1022,7 +1015,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/categories'
-    | '/classroom'
     | '/contact'
     | '/exam-hub'
     | '/leaderboard'
@@ -1113,7 +1105,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CategoriesRoute: typeof CategoriesRouteWithChildren
-  ClassroomRoute: typeof ClassroomRoute
   ContactRoute: typeof ContactRoute
   ExamHubRoute: typeof ExamHubRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
@@ -1185,13 +1176,6 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/classroom': {
-      id: '/classroom'
-      path: '/classroom'
-      fullPath: '/classroom'
-      preLoaderRoute: typeof ClassroomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -1964,7 +1948,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CategoriesRoute: CategoriesRouteWithChildren,
-  ClassroomRoute: ClassroomRoute,
   ContactRoute: ContactRoute,
   ExamHubRoute: ExamHubRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,
