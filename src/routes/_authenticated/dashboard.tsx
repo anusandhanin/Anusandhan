@@ -24,6 +24,8 @@ import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
+import { ExamSurface } from "@/components/home/exam-surface";
+import { RamanSurface } from "@/components/home/raman-surface";
 import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
 
@@ -282,6 +284,12 @@ function Dashboard() {
         {/* 3. AI Recommendations — Raman's next best action + daily briefing */}
         <NextBestAction />
         <DailyBriefing />
+
+        {/* 4. Exam + Raman surfaces — keep both alive without leaving Home */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ExamSurface />
+          <RamanSurface />
+        </div>
 
         {/* 4. Actionable Insights — one line, one action */}
         <ActionableInsights
