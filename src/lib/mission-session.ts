@@ -109,7 +109,11 @@ export function useMissionSession() {
     if (typeof window === "undefined") return;
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORAGE_KEY) return;
-      setState(e.newValue ? (JSON.parse(e.newValue) as MissionSessionState) : null);
+      try {
+        setState(e.newValue ? normalizeState(JSON.parse(e.newValue)) : null);
+      } catch {
+        setState(null);
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
