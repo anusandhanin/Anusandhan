@@ -59,6 +59,11 @@ function AuthPage() {
   const { user } = useAuth();
 
   useEffect(() => {
+    console.info("[P0][AuthPage] mount", {
+      href: window.location.href,
+      redirectTarget: getRedirectTarget(),
+      hasUser: !!user,
+    });
     if (user) navigate({ to: getRedirectTarget() as never });
   }, [user, navigate]);
 
@@ -67,6 +72,12 @@ function AuthPage() {
     setLoading(true);
     try {
       const redirectTarget = getRedirectTarget();
+      console.info("[P0][AuthPage] email auth submit", {
+        mode,
+        href: window.location.href,
+        redirectTarget,
+        hasEmail: email.trim().length > 0,
+      });
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email,
@@ -79,12 +90,36 @@ function AuthPage() {
         if (error) throw error;
         toast.success("Account created! Check your inbox to confirm.");
       } else {
+        console.info("[P0][AuthPage] signInWithPassword:start", {
+          href: window.location.href,
+          redirectTarget,
+          hasEmail: email.trim().length > 0,
+        });
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          console.error("[P0][AuthPage] signInWithPassword:error", {
+            message: error.message,
+            name: error.name,
+            status: "status" in error ? error.status : undefined,
+            stack: error.stack,
+            href: window.location.href,
+          });
+          throw error;
+        }
+        console.info("[P0][AuthPage] signInWithPassword:success", {
+          href: window.location.href,
+          redirectTarget,
+        });
         toast.success("Welcome back!");
         navigate({ to: redirectTarget as never });
       }
     } catch (err: any) {
+      console.error("[P0][AuthPage] email auth caught", {
+        message: err?.message,
+        name: err?.name,
+        stack: err?.stack,
+        href: window.location.href,
+      });
       toast.error(friendlyAuthError(err?.message));
 
     } finally {

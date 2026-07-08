@@ -24,7 +24,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    console.info("[P0][AuthProvider] mount", {
+      href: window.location.href,
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      console.info("[P0][AuthProvider] onAuthStateChange", {
+        event,
+        href: window.location.href,
+        hasSession: !!s,
+        userId: s?.user?.id ?? null,
+      });
       setSession(s);
       setLoading(false);
       if (s?.user) {
@@ -43,12 +53,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
+    console.info("[P0][AuthProvider] getSession:start", {
+      href: window.location.href,
+    });
+
     supabase.auth.getSession()
       .then(({ data }) => {
+        console.info("[P0][AuthProvider] getSession:success", {
+          href: window.location.href,
+          hasSession: !!data.session,
+          userId: data.session?.user?.id ?? null,
+        });
         setSession(data.session);
       })
       .catch((error) => {
-        console.error("[AuthProvider] initial session lookup failed", error);
+        console.error("[P0][AuthProvider] getSession:error", {
+          message: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+          href: window.location.href,
+        });
         setSession(null);
       })
       .finally(() => {

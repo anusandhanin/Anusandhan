@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Sparkles, Clock, Target, CheckCircle2, Circle, Rocket,
@@ -102,6 +102,20 @@ function isSameDay(a: Date, b: Date) {
 
 function Dashboard() {
   const { user } = useAuth();
+  useEffect(() => {
+    console.info("[P0][Dashboard] mount", {
+      href: window.location.href,
+      userId: user?.id ?? null,
+    });
+
+    return () => {
+      console.info("[P0][Dashboard] unmount", {
+        href: window.location.href,
+        userId: user?.id ?? null,
+      });
+    };
+  }, [user?.id]);
+
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
@@ -113,11 +127,19 @@ function Dashboard() {
     queryKey: ["user-streak", user?.id],
     enabled: !!user,
     queryFn: async () => {
+      console.info("[P0][Dashboard] user-streak query:start", {
+        href: window.location.href,
+        userId: user?.id ?? null,
+      });
       const { data } = await supabase
         .from("user_streaks")
         .select("current_streak, longest_streak")
         .eq("user_id", user!.id)
         .maybeSingle();
+      console.info("[P0][Dashboard] user-streak query:success", {
+        href: window.location.href,
+        hasData: !!data,
+      });
       return data ?? { current_streak: 0, longest_streak: 0 };
     },
   });
@@ -126,6 +148,10 @@ function Dashboard() {
     queryKey: ["week-attempts", user?.id],
     enabled: !!user,
     queryFn: async () => {
+      console.info("[P0][Dashboard] week-attempts query:start", {
+        href: window.location.href,
+        userId: user?.id ?? null,
+      });
       const since = new Date();
       since.setDate(since.getDate() - 6);
       const { data } = await supabase
@@ -133,6 +159,10 @@ function Dashboard() {
         .select("correct_count, total_count, created_at")
         .eq("user_id", user!.id)
         .gte("created_at", since.toISOString());
+      console.info("[P0][Dashboard] week-attempts query:success", {
+        href: window.location.href,
+        count: data?.length ?? 0,
+      });
       return data ?? [];
     },
   });
