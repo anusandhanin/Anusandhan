@@ -61,12 +61,13 @@ function ClassroomDashboard() {
             eyebrow="Classroom"
             title="Your learning workspace"
             subtitle="One chapter, one workspace. Everything connected — notes, doubts, practice, mastery, revision."
-            action={
+            actions={
               <Link to="/study-hub/new">
                 <Button size="lg"><Plus className="w-4 h-4 mr-2" />Start a Chapter</Button>
               </Link>
             }
           />
+
 
           {/* Quick resume */}
           <Section>
