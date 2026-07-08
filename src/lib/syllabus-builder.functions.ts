@@ -52,8 +52,8 @@ export const generateSyllabus = createServerFn({ method: "POST" })
     const started = Date.now();
     const { tree, tokens } = await builder.buildSyllabusTree(apiKey, {
       examName: exam.name,
-      examCode: exam.code ?? undefined,
-      conductingBody: (exam as any).conducting_body ?? undefined,
+      examCode: exam.short_name ?? undefined,
+      conductingBody: exam.authority ?? undefined,
       officialSyllabus: data.officialSyllabus,
       previousSyllabus: prev?.syllabus_graph ?? undefined,
       extraContext: data.extraContext,
