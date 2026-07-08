@@ -145,7 +145,7 @@ function MentorView() {
                   <Sparkles className="size-5 text-white" />
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground">Your AI Mentor</div>
+                  <div className="text-xs text-muted-foreground">Your Mentor</div>
                   <h2 className="text-2xl font-bold">Hello, I'm Raman</h2>
                 </div>
                 <PlaceholderBadge />
