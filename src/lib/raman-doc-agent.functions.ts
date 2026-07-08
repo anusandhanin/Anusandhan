@@ -92,26 +92,26 @@ export const processDocument = createServerFn({ method: "POST" })
             ? "low_confidence"
             : "failed";
 
-      // 6) Persist canonical output.
+      const updatePayload = {
+        status,
+        model_id: modelId,
+        metadata: canonical.metadata ?? {},
+        structure: canonical.documentHierarchy ?? {},
+        knowledge_graph: canonical.knowledgeGraph ?? {},
+        chunk_plan: canonical.chunkPlan ?? [],
+        search_index: canonical.searchIndex ?? {},
+        citations: canonical.citations ?? [],
+        canonical: canonical as unknown,
+        confidence: canonical.confidence ?? {},
+        quality: canonical.quality ?? {},
+        overall_confidence: canonical.overallConfidence ?? null,
+        processing_metrics: { ...canonical.processingMetrics, elapsedMs },
+        processed_at: new Date().toISOString(),
+        error: null,
+      } as never;
       const { error: updErr } = await supabase
         .from("document_knowledge")
-        .update({
-          status,
-          model_id: modelId,
-          metadata: canonical.metadata ?? {},
-          structure: canonical.documentHierarchy ?? {},
-          knowledge_graph: canonical.knowledgeGraph ?? {},
-          chunk_plan: canonical.chunkPlan ?? [],
-          search_index: canonical.searchIndex ?? {},
-          citations: canonical.citations ?? [],
-          canonical: canonical as unknown as Record<string, unknown>,
-          confidence: canonical.confidence ?? {},
-          quality: canonical.quality ?? {},
-          overall_confidence: canonical.overallConfidence ?? null,
-          processing_metrics: { ...canonical.processingMetrics, elapsedMs },
-          processed_at: new Date().toISOString(),
-          error: null,
-        })
+        .update(updatePayload)
         .eq("id", knowledgeId);
       if (updErr) throw new Error(`Persist knowledge failed: ${updErr.message}`);
 
