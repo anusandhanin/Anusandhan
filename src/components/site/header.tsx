@@ -23,34 +23,40 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/75 backdrop-blur-xl border-b border-white/60">
+    <nav aria-label="Primary" className="sticky top-0 z-50 bg-white/75 backdrop-blur-xl border-b border-white/60">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 py-3">
-        <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 min-w-0 shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[oklch(0.48_0.20_268)]"
+          aria-label="Anusandhan home"
+        >
           <div className="size-9 rounded-2xl bg-gradient-to-br from-[oklch(0.65_0.14_240)] via-[oklch(0.48_0.20_268)] to-[oklch(0.55_0.22_300)] grid place-items-center text-white shadow-brand">
-            <Sparkles className="size-5" />
+            <Sparkles className="size-5" aria-hidden />
           </div>
           <span className="font-heading text-xl font-bold tracking-tight text-foreground">Anusandhan</span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-1 text-sm">
+        <div className="hidden lg:flex items-center gap-1 text-sm" role="menubar">
           {NAV.slice(1).map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="relative px-3 py-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition"
-              activeProps={{ className: "text-foreground bg-muted" }}
+              role="menuitem"
+              className="relative px-3 py-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
+              activeProps={{ className: "text-foreground bg-muted", "aria-current": "page" }}
             >
               <span className="inline-flex items-center gap-1.5">
                 {n.label}
                 {n.premium && (
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-[oklch(0.75_0.16_75)] to-[oklch(0.68_0.20_45)] px-1.5 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider">
-                    <Crown className="size-2.5" /> Premium
+                    <Crown className="size-2.5" aria-hidden /> Premium
                   </span>
                 )}
               </span>
             </Link>
           ))}
         </div>
+
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
