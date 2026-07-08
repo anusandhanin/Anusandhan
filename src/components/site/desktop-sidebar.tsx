@@ -160,7 +160,7 @@ export function DesktopSidebar({
 }) {
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
-  const [allOpen, setAllOpen] = useState(false);
+  
 
   return (
     <TooltipProvider delayDuration={150}>
