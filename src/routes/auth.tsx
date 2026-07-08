@@ -56,16 +56,17 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   useEffect(() => {
     console.info("[P0][AuthPage] mount", {
       href: window.location.href,
       redirectTarget: getRedirectTarget(),
       hasUser: !!user,
+      authLoading,
     });
-    if (user) navigate({ to: getRedirectTarget() as never });
-  }, [user, navigate]);
+    if (!authLoading && user) navigate({ to: getRedirectTarget() as never });
+  }, [authLoading, user, navigate]);
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +110,25 @@ function AuthPage() {
         console.info("[P0][AuthPage] signInWithPassword:success", {
           href: window.location.href,
           redirectTarget,
+        });
+        console.info("[P0][AuthPage] getUser:post-signin:start", {
+          href: window.location.href,
+          redirectTarget,
+        });
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError || !userData.user) {
+          console.error("[P0][AuthPage] getUser:post-signin:error", {
+            message: userError?.message ?? "No validated user returned",
+            name: userError?.name,
+            stack: userError?.stack,
+            href: window.location.href,
+          });
+          throw userError ?? new Error("Sign-in session could not be validated.");
+        }
+        console.info("[P0][AuthPage] getUser:post-signin:success", {
+          href: window.location.href,
+          redirectTarget,
+          userId: userData.user.id,
         });
         toast.success("Welcome back!");
         navigate({ to: redirectTarget as never });
