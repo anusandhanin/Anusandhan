@@ -4579,6 +4579,7 @@ export type Database = {
           _max_page?: number
           _min_page?: number
           _query_embedding: string
+          _user_id: string
         }
         Returns: {
           chapter_title: string
