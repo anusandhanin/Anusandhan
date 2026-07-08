@@ -7,13 +7,12 @@
 //      nearest-centroid grouping.
 //   3. Refresh yearly stats and concept weights via SECURITY DEFINER RPCs.
 //
-// Auth: /api/public/* bypasses site auth. We require the Supabase anon
-// apikey header to keep casual pings out; the actual privileged work uses
+// Auth: /api/public/* bypasses site auth. We require a dedicated
+// server-only secret (CRON_WORKER_SECRET) sent as `x-cron-secret` — the
+// public anon key is NOT a credential. The actual privileged work uses
 // the service-role client loaded inside the handler.
 
 import { createFileRoute } from "@tanstack/react-router";
-
-const ANON_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 async function runReindex(examId?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -38,11 +37,20 @@ async function runReindex(examId?: string) {
   };
 }
 
+function authorize(request: Request): boolean {
+  const expected = process.env.CRON_WORKER_SECRET;
+  const provided =
+    request.headers.get("x-cron-secret") ??
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    "";
+  if (!expected || !provided || provided.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);
+  return diff === 0;
+}
+
 async function handle(request: Request) {
-  const apikey =
-    request.headers.get("apikey") ??
-    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!ANON_KEY || apikey !== ANON_KEY) {
+  if (!authorize(request)) {
     return new Response("Unauthorized", { status: 401 });
   }
 
