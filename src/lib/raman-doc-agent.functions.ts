@@ -118,6 +118,9 @@ export const processDocument = createServerFn({ method: "POST" })
         quality: canonical.quality ?? {},
         overall_confidence: canonical.overallConfidence ?? null,
         processing_metrics: { ...canonical.processingMetrics, elapsedMs },
+        processing_stage: status === "ready" ? "ready" : status === "low_confidence" ? "needs_review" : "failed",
+        stage_progress: 1,
+        stage_message: status === "ready" ? "Ready" : status === "low_confidence" ? "Needs review" : "Failed",
         processed_at: new Date().toISOString(),
         error: null,
       } as never;
