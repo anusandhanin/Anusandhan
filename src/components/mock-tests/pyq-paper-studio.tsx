@@ -213,7 +213,7 @@ export function PyqPaperStudio({ onCancel, onCreated }: Props) {
           onAnalyze={runAnalysis}
         />
       )}
-      {stage === "analyzing" && <LoadingPanel label="Reading structure, topics, difficulty, examiner style…" />}
+      {stage === "analyzing" && <AnalyzingStage hint={examHint} />}
       {(stage === "review" || stage === "generating") && dna && (
         <ReviewStage
           dna={dna}
