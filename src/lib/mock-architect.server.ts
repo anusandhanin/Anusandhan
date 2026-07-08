@@ -138,8 +138,20 @@ export interface MockBundle {
     per_question: string[];
     per_section: string[];
     overall: string[];
+    average_difficulty?: number;
+    expected_completion_time?: number;
+    average_question_time?: number;
+    topic_distribution?: Record<string, number>;
+    difficulty_distribution?: Record<string, number>;
+    section_distribution?: Record<string, number>;
+    estimated_accuracy_target?: number;
   };
   ai_recommendations: string[];
+  // Additive hardening fields (all optional — legacy consumers ignore them).
+  meta?: Record<string, unknown>;
+  answer_key?: Array<Record<string, unknown>>;
+  quality_score?: Record<string, unknown>;
+  diagnostics?: Record<string, unknown>;
 }
 
 // ---- Blueprint generation (deterministic pre-pass) -----------------------
