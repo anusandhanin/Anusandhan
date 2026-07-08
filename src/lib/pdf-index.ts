@@ -122,6 +122,18 @@ export async function ensureDocRow(input: {
     .select("id")
     .single();
   if (error) throw error;
+
+  // Fire-and-forget: hand the document to the Raman Document Reader agent.
+  // Runs asynchronously on the server; failures surface via document_knowledge.status.
+  void (async () => {
+    try {
+      const { processDocument } = await import("@/lib/raman-doc-agent.functions");
+      await processDocument({ data: { documentId: data.id } });
+    } catch (err) {
+      console.warn("[raman-doc-agent] processDocument failed", err);
+    }
+  })();
+
   return { documentId: data.id, existing: null };
 }
 
