@@ -445,10 +445,36 @@ async function dispatch(
       const content = await continueIfTruncated(ctx, PROMPTS.ramanCard, prompt, first);
       return { action: body.action, content };
     }
+    case "pyq_analyze": {
+      const promptText =
+        (body.pastedText ? `PASTED PAPER TEXT (verbatim OCR / copy):\n${body.pastedText}\n\n` : "") +
+        (body.topic ? `Hint about the exam: ${body.topic}\n` : "") +
+        (body.prompt ?? "") +
+        `\nAnalyze the paper and return the Exam DNA JSON.`;
+      const raw = await runJson(PROMPTS.pyqAnalyze, promptText, PyqDnaSchema);
+      return { dna: raw };
+    }
+    case "pyq_mock": {
+      const promptText =
+        `EXAM DNA (authoritative reference — mimic this fingerprint):\n${JSON.stringify(body.dna, null, 2)}\n\n` +
+        `Generate ${body.totalQuestions} completely ORIGINAL questions.\n` +
+        `Similarity to reference pattern: ${body.similarity}%.\n` +
+        `Difficulty shift vs reference: ${body.difficultyShift}.\n` +
+        `Duration: ${body.durationMinutes} min.\n` +
+        `Language: ${body.language ?? "English"}.\n` +
+        (body.prompt ? `Extra guidance: ${body.prompt}\n` : "") +
+        `Return the standard mock JSON (title + questions[]).`;
+      const raw = await runJson(PROMPTS.pyqMock, promptText, MockSchema);
+      const repaired = await repairQuestions(ctx, raw as never, { system: PROMPTS.pyqMock, schema: MockSchema as never, contextPrompt: promptText });
+      const t = getTrace(ctx.traceId); if (t) t.qualityScore = scoreQuiz(repaired as never);
+      return repaired;
+    }
     default: {
       // Plain text prompts keyed by name.
-      const system = PROMPTS[body.kind] as string;
-      return { content: await runText(system, body.context) };
+      const kind = (body as { kind: string }).kind;
+      const context = (body as { context?: string }).context ?? "";
+      const system = (PROMPTS as Record<string, string>)[kind];
+      return { content: await runText(system, context) };
     }
   }
 }
