@@ -1,10 +1,12 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/components/site/app-shell";
 import { EmbeddedProvider } from "@/lib/embedded-context";
+import { useRamanContext } from "@/lib/raman-context";
 import {
   LayoutDashboard, Sparkles, Compass, History, Brain, UploadCloud,
-  CalendarRange, Lightbulb,
+  CalendarRange, Lightbulb, GraduationCap, BookOpen, Flame,
 } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/raman")({
   head: () => ({
