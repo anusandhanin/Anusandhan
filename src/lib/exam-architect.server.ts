@@ -280,15 +280,11 @@ export async function stageRecommendations(ctx: PipelineContext): Promise<StageR
 
   try {
     const [out, ms] = await time(async () => {
-      const gateway = createLovableAiGatewayProvider(apiKey);
       const chapterList = ctx.chapters
         .slice(0, 60)
         .map((c) => `${c.name} (importance:${c.importance ?? "?"}, weightage:${c.weightage ?? "?"})`)
         .join("\n");
-      const { output } = await generateText({
-        model: gateway(SOURCE_MODEL),
-        output: Output.object({ schema: RecommendationsSchema }),
-        prompt: `You are Exam Architect for "${ctx.exam.name}" (${ctx.exam.authority ?? "unknown authority"}).
+      const prompt = `You are Exam Architect for "${ctx.exam.name}" (${ctx.exam.authority ?? "unknown authority"}).
 
 Generate deterministic study recommendations from this chapter list:
 ${chapterList}
@@ -296,9 +292,13 @@ ${chapterList}
 Rules:
 - Never invent facts. If uncertain, keep confidence low.
 - Return exact chapter names from the list; do not paraphrase.
-- study_order must be logically dependent (foundations first).`,
-      });
-      return output;
+- study_order must be logically dependent (foundations first).`;
+      const { json } = await callGateway(
+        apiKey,
+        prompt,
+        `{ must_do_chapters:string[], neglected_chapters:string[], study_order:string[], low_effort_high_return:string[], weak_area_alerts:string[], suggested_daily_hours:number, expected_score_range:{min?:number,max?:number}, confidence:number }`,
+      );
+      return RecommendationsSchema.parse(json);
     });
 
     const stamped = stamp(out, "ai-derived", out.confidence ?? 0.7, ctx.version);
@@ -319,6 +319,7 @@ Rules:
     };
   }
 }
+
 
 const RoadmapSchema = z.object({
   plans: z.array(
