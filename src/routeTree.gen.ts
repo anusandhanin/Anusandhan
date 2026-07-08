@@ -68,6 +68,7 @@ import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
+import { Route as AuthenticatedRamanUploadsRouteImport } from './routes/_authenticated/raman.uploads'
 import { Route as AuthenticatedRamanTutorRouteImport } from './routes/_authenticated/raman.tutor'
 import { Route as AuthenticatedRamanPlannerRouteImport } from './routes/_authenticated/raman.planner'
 import { Route as AuthenticatedRamanMentorRouteImport } from './routes/_authenticated/raman.mentor'
@@ -411,6 +412,12 @@ const AuthenticatedRevisionPackIdRoute =
     path: '/revision-pack/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRamanUploadsRoute =
+  AuthenticatedRamanUploadsRouteImport.update({
+    id: '/uploads',
+    path: '/uploads',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
 const AuthenticatedRamanTutorRoute = AuthenticatedRamanTutorRouteImport.update({
   id: '/tutor',
   path: '/tutor',
@@ -694,6 +701,7 @@ export interface FileRoutesByFullPath {
   '/raman/mentor': typeof AuthenticatedRamanMentorRoute
   '/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/raman/tutor': typeof AuthenticatedRamanTutorRoute
+  '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -786,6 +794,7 @@ export interface FileRoutesByTo {
   '/raman/mentor': typeof AuthenticatedRamanMentorRoute
   '/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/raman/tutor': typeof AuthenticatedRamanTutorRoute
+  '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -882,6 +891,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/mentor': typeof AuthenticatedRamanMentorRoute
   '/_authenticated/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/_authenticated/raman/tutor': typeof AuthenticatedRamanTutorRoute
+  '/_authenticated/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -978,6 +988,7 @@ export interface FileRouteTypes {
     | '/raman/mentor'
     | '/raman/planner'
     | '/raman/tutor'
+    | '/raman/uploads'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1070,6 +1081,7 @@ export interface FileRouteTypes {
     | '/raman/mentor'
     | '/raman/planner'
     | '/raman/tutor'
+    | '/raman/uploads'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1165,6 +1177,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/mentor'
     | '/_authenticated/raman/planner'
     | '/_authenticated/raman/tutor'
+    | '/_authenticated/raman/uploads'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
@@ -1617,6 +1630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRevisionPackIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/raman/uploads': {
+      id: '/_authenticated/raman/uploads'
+      path: '/uploads'
+      fullPath: '/raman/uploads'
+      preLoaderRoute: typeof AuthenticatedRamanUploadsRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
     '/_authenticated/raman/tutor': {
       id: '/_authenticated/raman/tutor'
       path: '/tutor'
@@ -1937,6 +1957,7 @@ interface AuthenticatedRamanRouteChildren {
   AuthenticatedRamanMentorRoute: typeof AuthenticatedRamanMentorRoute
   AuthenticatedRamanPlannerRoute: typeof AuthenticatedRamanPlannerRoute
   AuthenticatedRamanTutorRoute: typeof AuthenticatedRamanTutorRoute
+  AuthenticatedRamanUploadsRoute: typeof AuthenticatedRamanUploadsRoute
   AuthenticatedRamanIndexRoute: typeof AuthenticatedRamanIndexRoute
 }
 
@@ -1946,6 +1967,7 @@ const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
   AuthenticatedRamanMentorRoute: AuthenticatedRamanMentorRoute,
   AuthenticatedRamanPlannerRoute: AuthenticatedRamanPlannerRoute,
   AuthenticatedRamanTutorRoute: AuthenticatedRamanTutorRoute,
+  AuthenticatedRamanUploadsRoute: AuthenticatedRamanUploadsRoute,
   AuthenticatedRamanIndexRoute: AuthenticatedRamanIndexRoute,
 }
 
