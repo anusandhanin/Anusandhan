@@ -12,15 +12,15 @@ type Action = { label: string; icon: React.ComponentType<{ className?: string }>
 
 export function RamanSuggestedActions() {
   const { chapter, exam } = useRamanContext();
-  const chapterId = chapter?.chapterId;
+  const slug = chapter?.slug;
 
   const actions: Action[] = [];
-  if (chapterId) {
-    actions.push({ label: "Continue Classroom", icon: BookOpen, to: `/classroom/chapter/${chapterId}` });
-    actions.push({ label: "Generate Quiz", icon: Sparkles, to: `/ai/quiz-generator?chapter=${chapterId}` });
-    actions.push({ label: "Create Notes", icon: FileText, to: `/ai/notes?chapter=${chapterId}` });
-    actions.push({ label: "Flashcards", icon: Brain, to: `/ai/flashcards?chapter=${chapterId}` });
-    actions.push({ label: "Mind Map", icon: Network, to: `/ai/mind-map?chapter=${chapterId}` });
+  if (slug) {
+    actions.push({ label: "Continue Classroom", icon: BookOpen, to: `/classroom/${slug}` });
+    actions.push({ label: "Generate Quiz", icon: Sparkles, to: `/ai/quiz-generator?chapter=${slug}` });
+    actions.push({ label: "Create Notes", icon: FileText, to: `/ai/notes?chapter=${slug}` });
+    actions.push({ label: "Flashcards", icon: Brain, to: `/ai/flashcards?chapter=${slug}` });
+    actions.push({ label: "Mind Map", icon: Network, to: `/ai/mind-map?chapter=${slug}` });
   } else if (exam) {
     actions.push({ label: "Open Classroom", icon: BookOpen, to: `/classroom` });
     actions.push({ label: "Exam Hub", icon: GraduationCap, to: `/exam-hub/${exam.id}` });
