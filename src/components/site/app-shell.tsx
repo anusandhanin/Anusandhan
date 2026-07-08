@@ -73,7 +73,7 @@ import { MobileTopBar } from "./mobile-top-bar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 import { ErrorBoundary } from "./error-boundary";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { LoadingState } from "@/components/ui/state";
 import { FeedbackLauncher } from "./feedback-launcher";
 
@@ -93,6 +93,22 @@ export function AppShell({
 
   const { user } = useAuth();
   useOnboardingGate();
+
+  useEffect(() => {
+    console.info("[P0][AppShell] mount", {
+      href: window.location.href,
+      pathname,
+      userId: user?.id ?? null,
+    });
+
+    return () => {
+      console.info("[P0][AppShell] unmount", {
+        href: window.location.href,
+        pathname,
+        userId: user?.id ?? null,
+      });
+    };
+  }, [pathname, user?.id]);
 
   const wrapped = (node: ReactNode) => (
     <ErrorBoundary boundary="app_shell_children">
