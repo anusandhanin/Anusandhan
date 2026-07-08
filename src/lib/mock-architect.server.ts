@@ -148,10 +148,10 @@ export interface MockBundle {
   };
   ai_recommendations: string[];
   // Additive hardening fields (all optional — legacy consumers ignore them).
-  meta?: Record<string, unknown>;
-  answer_key?: Array<Record<string, unknown>>;
-  quality_score?: Record<string, unknown>;
-  diagnostics?: Record<string, unknown>;
+  meta?: any;
+  answer_key?: any[];
+  quality_score?: any;
+  diagnostics?: any;
 }
 
 // ---- Blueprint generation (deterministic pre-pass) -----------------------
