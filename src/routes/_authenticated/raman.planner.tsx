@@ -1,5 +1,7 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { StudyPlannerStudio } from "./ai.study-planner";
 
 export const Route = createFileRoute("/_authenticated/raman/planner")({
-  component: () => <Navigate to="/ai/study-planner" replace />,
+  head: () => ({ meta: [{ title: "Raman Study Planner — Anusandhan" }] }),
+  component: StudyPlannerStudio,
 });

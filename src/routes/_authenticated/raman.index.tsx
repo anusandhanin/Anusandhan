@@ -1,14 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Sparkles, MessageSquare, Brain, Target, Compass, CalendarRange,
+  Sparkles, MessageSquare, Brain, Compass, CalendarRange,
   UploadCloud, Lightbulb, ArrowRight, Flame, BookOpen, GraduationCap,
+  History,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
 
 export const Route = createFileRoute("/_authenticated/raman/")({
   head: () => ({ meta: [{ title: "Raman Dashboard — Anusandhan" }] }),
   component: RamanDashboard,
 });
+
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -28,10 +33,28 @@ function Chip({ children, tone = "default" }: { children: React.ReactNode; tone?
 }
 
 function RamanDashboard() {
+  const { user } = useAuth();
   const { exam, chapter, si, loading } = useRamanContext();
   const weakest = si?.mastery?.weak?.[0]?.title ?? null;
   const streak = si?.performance?.streak?.current ?? 0;
   const recommendation = si?.recommendations?.[0] ?? null;
+
+  const lastSessionQ = useQuery({
+    queryKey: ["raman-last-session", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("nova_sessions")
+        .select("id, title, updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const lastSession = lastSessionQ.data;
+
 
   return (
     <div className="space-y-6">
@@ -86,16 +109,28 @@ function RamanDashboard() {
 
         <Card>
           <div className="flex items-center gap-2 mb-3">
-            <Target className="size-4 text-primary" />
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next best action</h2>
+            <History className="size-4 text-primary" />
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Continue last conversation</h2>
           </div>
-          <Link
-            to="/raman/tutor"
-            className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            Ask Raman <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
-          </Link>
+          {lastSession ? (
+            <Link
+              to="/raman/tutor"
+              search={{ session: lastSession.id } as any}
+              className="group block"
+            >
+              <div className="text-sm font-semibold truncate">{lastSession.title}</div>
+              <div className="text-[11px] text-muted-foreground">{new Date(lastSession.updated_at).toLocaleString()}</div>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs text-primary group-hover:underline">
+                Resume <ArrowRight className="size-3 transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ) : (
+            <Link to="/raman/tutor" className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+              Start your first chat <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+            </Link>
+          )}
         </Card>
+
       </div>
 
       {/* Quick access rail */}

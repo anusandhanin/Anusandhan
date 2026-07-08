@@ -1,5 +1,7 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { NovaTutor } from "./ai.nova";
 
 export const Route = createFileRoute("/_authenticated/raman/tutor")({
-  component: () => <Navigate to="/ai/nova" replace />,
+  head: () => ({ meta: [{ title: "Raman Tutor — Anusandhan" }] }),
+  component: NovaTutor,
 });

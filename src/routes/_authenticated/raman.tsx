@@ -1,10 +1,12 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { AppShell } from "@/components/site/app-shell";
 import { EmbeddedProvider } from "@/lib/embedded-context";
+import { useRamanContext } from "@/lib/raman-context";
 import {
   LayoutDashboard, Sparkles, Compass, History, Brain, UploadCloud,
-  CalendarRange, Lightbulb,
+  CalendarRange, Lightbulb, GraduationCap, BookOpen, Flame,
 } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/raman")({
   head: () => ({
@@ -33,11 +35,36 @@ function RamanWorkspace() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string) =>
     to === "/raman" ? pathname === "/raman" || pathname === "/raman/" : pathname.startsWith(to);
+  const { exam, chapter, si } = useRamanContext();
+  const streak = si?.performance?.streak?.current ?? 0;
+  const hasContext = !!exam || !!chapter || streak > 0;
 
   return (
     <AppShell>
       <EmbeddedProvider>
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4">
+          {/* Context strip — visible on every Raman page so students see what Raman already knows */}
+          {hasContext && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-gradient-to-r from-primary/5 to-transparent px-3 py-2 text-xs">
+              <span className="font-semibold text-muted-foreground uppercase tracking-wide">Raman knows</span>
+              {exam && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5">
+                  <GraduationCap className="size-3" /> {exam.short_name ?? exam.name}
+                </span>
+              )}
+              {chapter?.label && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+                  <BookOpen className="size-3" /> {chapter.label}
+                </span>
+              )}
+              {streak > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5">
+                  <Flame className="size-3" /> {streak}-day streak
+                </span>
+              )}
+            </div>
+          )}
+
           <nav className="flex gap-1 overflow-x-auto border-b border-border/60 pb-1 -mx-1 px-1">
             {TABS.map((t) => {
               const Icon = t.icon;
@@ -69,3 +96,4 @@ function RamanWorkspace() {
     </AppShell>
   );
 }
+

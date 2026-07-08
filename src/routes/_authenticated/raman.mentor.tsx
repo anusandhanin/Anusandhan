@@ -1,5 +1,7 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { MentorPage } from "./mentor";
 
 export const Route = createFileRoute("/_authenticated/raman/mentor")({
-  component: () => <Navigate to="/mentor" replace />,
+  head: () => ({ meta: [{ title: "Raman Mentor — Anusandhan" }] }),
+  component: MentorPage,
 });

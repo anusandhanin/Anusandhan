@@ -248,7 +248,7 @@ function saveMeta(m: ChatMeta) {
   }
 }
 
-function NovaTutor() {
+export function NovaTutor() {
   const { user } = useAuth();
   const { theme, toggle: toggleTheme } = useTheme();
   const qc = useQueryClient();
