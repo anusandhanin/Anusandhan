@@ -6,6 +6,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/lib/auth";
 
+function safeRedirectPath(value: string | null | undefined): string {
+  if (!value) return "/dashboard";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin) return "/dashboard";
+    if (url.pathname === "/auth" || url.pathname === "/auth-callback") return "/dashboard";
+    return `${url.pathname}${url.search}${url.hash}` || "/dashboard";
+  } catch {
+    return value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+  }
+}
+
+function getRedirectTarget(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const params = new URLSearchParams(window.location.search);
+  return safeRedirectPath(params.get("redirect") ?? params.get("next"));
+}
+
 function friendlyAuthError(raw: string | undefined): string {
   const m = (raw ?? "").toLowerCase();
   if (!m) return "Something went wrong. Please try again.";
@@ -41,19 +59,20 @@ function AuthPage() {
   const { user } = useAuth();
 
   useEffect(() => {
-    if (user) navigate({ to: "/dashboard" });
+    if (user) navigate({ to: getRedirectTarget() as never });
   }, [user, navigate]);
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
+      const redirectTarget = getRedirectTarget();
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/dashboard`,
+            emailRedirectTo: `${window.location.origin}/auth-callback?next=${encodeURIComponent(redirectTarget)}`,
             data: { full_name: name },
           },
         });
@@ -63,7 +82,7 @@ function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Welcome back!");
-        navigate({ to: "/dashboard" });
+        navigate({ to: redirectTarget as never });
       }
     } catch (err: any) {
       toast.error(friendlyAuthError(err?.message));
@@ -75,7 +94,10 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const redirectTarget = getRedirectTarget();
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: `${window.location.origin}/auth-callback?next=${encodeURIComponent(redirectTarget)}`,
+    });
     if (result.error) {
       toast.error(friendlyAuthError(result.error.message));
       setLoading(false);
@@ -83,7 +105,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/dashboard" });
+    navigate({ to: redirectTarget as never });
   };
 
   return (
