@@ -17,7 +17,6 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as ExamHubRouteImport } from './routes/exam-hub'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as ClassroomRouteImport } from './routes/classroom'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -48,6 +47,7 @@ import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
+import { Route as AuthenticatedClassroomRouteImport } from './routes/_authenticated/classroom'
 import { Route as AuthenticatedChangelogRouteImport } from './routes/_authenticated/changelog'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
@@ -58,6 +58,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
+import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -68,6 +69,7 @@ import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
+import { Route as AuthenticatedClassroomChapterRouteImport } from './routes/_authenticated/classroom.$chapter'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
 import { Route as AuthenticatedAiSmartFlashcardsRouteImport } from './routes/_authenticated/ai.smart-flashcards'
@@ -133,11 +135,6 @@ const ExamHubRoute = ExamHubRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClassroomRoute = ClassroomRouteImport.update({
-  id: '/classroom',
-  path: '/classroom',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -294,6 +291,11 @@ const AuthenticatedComparatorRoute = AuthenticatedComparatorRouteImport.update({
   path: '/comparator',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedClassroomRoute = AuthenticatedClassroomRouteImport.update({
+  id: '/classroom',
+  path: '/classroom',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedChangelogRoute = AuthenticatedChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
@@ -346,6 +348,12 @@ const AuthenticatedStudyHubIndexRoute =
     id: '/study-hub/',
     path: '/study-hub/',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClassroomIndexRoute =
+  AuthenticatedClassroomIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedClassroomRoute,
   } as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
   id: '/api/ai/health',
@@ -402,6 +410,12 @@ const AuthenticatedConceptTopicRoute =
     id: '/concept/$topic',
     path: '/concept/$topic',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClassroomChapterRoute =
+  AuthenticatedClassroomChapterRouteImport.update({
+    id: '/$chapter',
+    path: '/$chapter',
+    getParentRoute: () => AuthenticatedClassroomRoute,
   } as any)
 const AuthenticatedAiTutorRoute = AuthenticatedAiTutorRouteImport.update({
   id: '/ai/tutor',
@@ -560,7 +574,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
@@ -578,6 +591,7 @@ export interface FileRoutesByFullPath {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/changelog': typeof AuthenticatedChangelogRoute
+  '/classroom': typeof AuthenticatedClassroomRouteWithChildren
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -625,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
@@ -635,6 +650,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -646,7 +662,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
@@ -710,6 +725,7 @@ export interface FileRoutesByTo {
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
@@ -720,6 +736,7 @@ export interface FileRoutesByTo {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -733,7 +750,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof ClassroomRoute
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
@@ -751,6 +767,7 @@ export interface FileRoutesById {
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
   '/_authenticated/changelog': typeof AuthenticatedChangelogRoute
+  '/_authenticated/classroom': typeof AuthenticatedClassroomRouteWithChildren
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
   '/_authenticated/compete': typeof AuthenticatedCompeteRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -798,6 +815,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/_authenticated/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
@@ -808,6 +826,7 @@ export interface FileRoutesById {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -821,7 +840,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/categories'
-    | '/classroom'
     | '/contact'
     | '/exam-hub'
     | '/leaderboard'
@@ -839,6 +857,7 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/challenges'
     | '/changelog'
+    | '/classroom'
     | '/comparator'
     | '/compete'
     | '/dashboard'
@@ -886,6 +905,7 @@ export interface FileRouteTypes {
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
+    | '/classroom/$chapter'
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
@@ -896,6 +916,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/classroom/'
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -907,7 +928,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/categories'
-    | '/classroom'
     | '/contact'
     | '/leaderboard'
     | '/pricing'
@@ -971,6 +991,7 @@ export interface FileRouteTypes {
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
+    | '/classroom/$chapter'
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
@@ -981,6 +1002,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/classroom'
     | '/study-hub'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -993,7 +1015,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/auth-callback'
     | '/categories'
-    | '/classroom'
     | '/contact'
     | '/exam-hub'
     | '/leaderboard'
@@ -1011,6 +1032,7 @@ export interface FileRouteTypes {
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
     | '/_authenticated/changelog'
+    | '/_authenticated/classroom'
     | '/_authenticated/comparator'
     | '/_authenticated/compete'
     | '/_authenticated/dashboard'
@@ -1058,6 +1080,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/smart-flashcards'
     | '/_authenticated/ai/study-planner'
     | '/_authenticated/ai/tutor'
+    | '/_authenticated/classroom/$chapter'
     | '/_authenticated/concept/$topic'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
@@ -1068,6 +1091,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/_authenticated/classroom/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1081,7 +1105,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   CategoriesRoute: typeof CategoriesRouteWithChildren
-  ClassroomRoute: typeof ClassroomRoute
   ContactRoute: typeof ContactRoute
   ExamHubRoute: typeof ExamHubRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
@@ -1153,13 +1176,6 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/classroom': {
-      id: '/classroom'
-      path: '/classroom'
-      fullPath: '/classroom'
-      preLoaderRoute: typeof ClassroomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -1372,6 +1388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedComparatorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/classroom': {
+      id: '/_authenticated/classroom'
+      path: '/classroom'
+      fullPath: '/classroom'
+      preLoaderRoute: typeof AuthenticatedClassroomRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/changelog': {
       id: '/_authenticated/changelog'
       path: '/changelog'
@@ -1442,6 +1465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/classroom/': {
+      id: '/_authenticated/classroom/'
+      path: '/'
+      fullPath: '/classroom/'
+      preLoaderRoute: typeof AuthenticatedClassroomIndexRouteImport
+      parentRoute: typeof AuthenticatedClassroomRoute
+    }
     '/api/ai/health': {
       id: '/api/ai/health'
       path: '/api/ai/health'
@@ -1511,6 +1541,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/concept/$topic'
       preLoaderRoute: typeof AuthenticatedConceptTopicRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/classroom/$chapter': {
+      id: '/_authenticated/classroom/$chapter'
+      path: '/$chapter'
+      fullPath: '/classroom/$chapter'
+      preLoaderRoute: typeof AuthenticatedClassroomChapterRouteImport
+      parentRoute: typeof AuthenticatedClassroomRoute
     }
     '/_authenticated/ai/tutor': {
       id: '/_authenticated/ai/tutor'
@@ -1722,6 +1759,22 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedClassroomRouteChildren {
+  AuthenticatedClassroomChapterRoute: typeof AuthenticatedClassroomChapterRoute
+  AuthenticatedClassroomIndexRoute: typeof AuthenticatedClassroomIndexRoute
+}
+
+const AuthenticatedClassroomRouteChildren: AuthenticatedClassroomRouteChildren =
+  {
+    AuthenticatedClassroomChapterRoute: AuthenticatedClassroomChapterRoute,
+    AuthenticatedClassroomIndexRoute: AuthenticatedClassroomIndexRoute,
+  }
+
+const AuthenticatedClassroomRouteWithChildren =
+  AuthenticatedClassroomRoute._addFileChildren(
+    AuthenticatedClassroomRouteChildren,
+  )
+
 interface AuthenticatedExamStudioRouteChildren {
   AuthenticatedExamStudioExamRoute: typeof AuthenticatedExamStudioExamRoute
 }
@@ -1757,6 +1810,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
   AuthenticatedChangelogRoute: typeof AuthenticatedChangelogRoute
+  AuthenticatedClassroomRoute: typeof AuthenticatedClassroomRouteWithChildren
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
   AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1812,6 +1866,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
   AuthenticatedChangelogRoute: AuthenticatedChangelogRoute,
+  AuthenticatedClassroomRoute: AuthenticatedClassroomRouteWithChildren,
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
   AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
@@ -1893,7 +1948,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   CategoriesRoute: CategoriesRouteWithChildren,
-  ClassroomRoute: ClassroomRoute,
   ContactRoute: ContactRoute,
   ExamHubRoute: ExamHubRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,

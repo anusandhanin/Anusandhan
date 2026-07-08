@@ -33,7 +33,7 @@ const PRIMARY: NavItem[] = [
     match: ["/dashboard", "/analytics", "/weekly-report", "/progress", "/timeline", "/journey", "/onboarding"],
   },
   {
-    to: "/study-hub",
+    to: "/classroom",
     label: "Classroom",
     icon: BookOpen,
     match: [
