@@ -34,7 +34,7 @@ export const generateSyllabus = createServerFn({ method: "POST" })
     const [{ data: exam }, { data: prev }] = await Promise.all([
       supabaseAdmin
         .from("exams")
-        .select("id, name, code, category_id, conducting_body")
+        .select("id, name, short_name, authority")
         .eq("id", data.examId)
         .maybeSingle(),
       data.usePreviousAsBasis
