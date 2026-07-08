@@ -70,6 +70,7 @@ import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
+import { Route as AuthenticatedClassroomChapterRouteImport } from './routes/_authenticated/classroom.$chapter'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
 import { Route as AuthenticatedAiSmartFlashcardsRouteImport } from './routes/_authenticated/ai.smart-flashcards'
@@ -416,6 +417,12 @@ const AuthenticatedConceptTopicRoute =
     path: '/concept/$topic',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedClassroomChapterRoute =
+  AuthenticatedClassroomChapterRouteImport.update({
+    id: '/$chapter',
+    path: '/$chapter',
+    getParentRoute: () => AuthenticatedClassroomRoute,
+  } as any)
 const AuthenticatedAiTutorRoute = AuthenticatedAiTutorRouteImport.update({
   id: '/ai/tutor',
   path: '/ai/tutor',
@@ -638,6 +645,7 @@ export interface FileRoutesByFullPath {
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
@@ -724,6 +732,7 @@ export interface FileRoutesByTo {
   '/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
@@ -813,6 +822,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/smart-flashcards': typeof AuthenticatedAiSmartFlashcardsRoute
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
+  '/_authenticated/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
@@ -902,6 +912,7 @@ export interface FileRouteTypes {
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
+    | '/classroom/$chapter'
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
@@ -988,6 +999,7 @@ export interface FileRouteTypes {
     | '/ai/smart-flashcards'
     | '/ai/study-planner'
     | '/ai/tutor'
+    | '/classroom/$chapter'
     | '/concept/$topic'
     | '/exam-studio/$exam'
     | '/quiz/$id'
@@ -1076,6 +1088,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/smart-flashcards'
     | '/_authenticated/ai/study-planner'
     | '/_authenticated/ai/tutor'
+    | '/_authenticated/classroom/$chapter'
     | '/_authenticated/concept/$topic'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
@@ -1545,6 +1558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConceptTopicRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/classroom/$chapter': {
+      id: '/_authenticated/classroom/$chapter'
+      path: '/$chapter'
+      fullPath: '/classroom/$chapter'
+      preLoaderRoute: typeof AuthenticatedClassroomChapterRouteImport
+      parentRoute: typeof AuthenticatedClassroomRoute
+    }
     '/_authenticated/ai/tutor': {
       id: '/_authenticated/ai/tutor'
       path: '/ai/tutor'
@@ -1756,11 +1776,13 @@ const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
 interface AuthenticatedClassroomRouteChildren {
+  AuthenticatedClassroomChapterRoute: typeof AuthenticatedClassroomChapterRoute
   AuthenticatedClassroomIndexRoute: typeof AuthenticatedClassroomIndexRoute
 }
 
 const AuthenticatedClassroomRouteChildren: AuthenticatedClassroomRouteChildren =
   {
+    AuthenticatedClassroomChapterRoute: AuthenticatedClassroomChapterRoute,
     AuthenticatedClassroomIndexRoute: AuthenticatedClassroomIndexRoute,
   }
 

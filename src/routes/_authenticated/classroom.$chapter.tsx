@@ -92,7 +92,7 @@ function ChapterWorkspacePage() {
     if (!existing) {
       createStudyHub({ title: label, sourceType: "topic" });
     } else {
-      touchStudyHub(slug, V3_TO_INTERNAL[stage]);
+      touchStudyHub(slug, V3_TO_INTERNAL[stage as V3Stage]);
     }
     if (!getLearningContext(contextId)) {
       createLearningContext({ id: contextId, source: "raman", topic: label, status: "active" });
