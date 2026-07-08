@@ -76,6 +76,7 @@ import { ErrorBoundary } from "./error-boundary";
 import { Suspense, useEffect } from "react";
 import { LoadingState } from "@/components/ui/state";
 import { FeedbackLauncher } from "./feedback-launcher";
+import { useIsEmbedded } from "@/lib/embedded-context";
 
 export function AppShell({
   children,
@@ -88,11 +89,13 @@ export function AppShell({
   /** Optional title for the desktop context panel header. */
   desktopContextTitle?: string;
 }) {
+  const embedded = useIsEmbedded();
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
 
   const { user } = useAuth();
   useOnboardingGate();
+
 
   useEffect(() => {
     console.info("[P0][AppShell] mount", {
@@ -116,8 +119,16 @@ export function AppShell({
     </ErrorBoundary>
   );
 
+  if (embedded) {
+    // Embedded mode — parent workspace owns the chrome. Render only the
+    // feature content wrapped in the same error/suspense boundary so
+    // failures inside the embedded surface don't blow up the parent.
+    return <div className="min-w-0">{wrapped(children)}</div>;
+  }
+
   return (
     <div className="min-h-dvh bg-surface overflow-x-hidden">
+
       {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
       <div className="hidden lg:block print:hidden">
         {user ? <DesktopAuthHeader /> : <SiteHeader />}
