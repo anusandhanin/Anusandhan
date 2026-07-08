@@ -1634,6 +1634,31 @@ function SubmitStat({ label, value, total, tone }: { label: string; value: numbe
   );
 }
 
+function NbmAction({ icon: Icon, label, onClick, to, primary }: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  onClick?: () => void;
+  to?: string;
+  primary?: boolean;
+}) {
+  const cls = `group h-auto min-h-[76px] w-full rounded-2xl border p-3 flex flex-col items-start gap-1.5 text-left transition-all hover:-translate-y-[1px] hover:shadow-sm ${
+    primary
+      ? "bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-600"
+      : "bg-card/70 hover:bg-card border-border"
+  }`;
+  const inner = (
+    <>
+      <span className={`size-8 rounded-xl grid place-items-center ${primary ? "bg-white/15" : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"}`}>
+        <Icon className="size-4" />
+      </span>
+      <span className="text-[13px] font-semibold leading-tight">{label}</span>
+    </>
+  );
+  if (to) return <Link to={to} className={cls}>{inner}</Link>;
+  return <button type="button" onClick={onClick} className={cls}>{inner}</button>;
+}
+
+
 
 
 function PaletteRail({
