@@ -297,69 +297,10 @@ export function ListRow({
 /* ------------------------------------------------------------------ */
 /* EmptyState / LoadingState / ErrorState                              */
 /* ------------------------------------------------------------------ */
-export function EmptyState({
-  icon,
-  title,
-  description,
-  action,
-}: {
-  icon?: ReactNode;
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="text-center py-14 px-6">
-      {icon && (
-        <div className="mx-auto mb-4 size-11 rounded-2xl bg-muted/60 grid place-items-center text-muted-foreground">
-          {icon}
-        </div>
-      )}
-      <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
-      {description && (
-        <p className="mt-1.5 text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-          {description}
-        </p>
-      )}
-      {action && <div className="mt-5 flex justify-center">{action}</div>}
-    </div>
-  );
-}
+/**
+ * Single source of truth lives in `@/components/ui/state`. Re-exported
+ * here so existing imports from `page-primitives` keep working without
+ * maintaining a divergent second implementation.
+ */
+export { EmptyState, LoadingState, ErrorState } from "./state";
 
-export function LoadingState({ label = "Loading" }: { label?: string }) {
-  return (
-    <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin motion-reduce:hidden" />
-      <span>{label}…</span>
-    </div>
-  );
-}
-
-export function ErrorState({
-  title = "Something went wrong",
-  description,
-  onRetry,
-}: {
-  title?: ReactNode;
-  description?: ReactNode;
-  onRetry?: () => void;
-}) {
-  return (
-    <div className="text-center py-14 px-6">
-      <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
-      {description && (
-        <p className="mt-1.5 text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-          {description}
-        </p>
-      )}
-      {onRetry && (
-        <button
-          onClick={onRetry}
-          className="mt-5 inline-flex items-center gap-2 h-10 px-4 rounded-full border border-border text-sm font-medium hover:bg-muted/40 transition-colors"
-        >
-          Try again
-        </button>
-      )}
-    </div>
-  );
-}
