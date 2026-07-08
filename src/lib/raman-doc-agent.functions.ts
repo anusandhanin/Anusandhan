@@ -75,7 +75,8 @@ export const processDocument = createServerFn({ method: "POST" })
       const bytes = new Uint8Array(await blob.arrayBuffer());
       const mime = blob.type || "application/pdf";
 
-      // 5) Run the agent.
+      // 5) Run the agent (dynamic import keeps server code out of the client bundle).
+      const { processDocumentBytes } = await import("@/lib/raman-doc-agent.server");
       const { canonical, elapsedMs, modelId } = await processDocumentBytes({
         bytes,
         mime,
