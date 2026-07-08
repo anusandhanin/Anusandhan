@@ -42,14 +42,24 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const currentRoute = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
     const timestamp = new Date().toISOString();
-    void supabase.auth.getUser().then(({ data, error: userError }) => {
+    void supabase.auth.getSession().then(({ data, error: sessionError }) => {
       console.error("[P0][TanStackRootErrorBoundary]", {
         message: error.message,
         stack: error.stack,
         componentStack: "TanStack root route error boundary — no React componentStack available here",
         currentRoute,
-        currentUser: data.user ? { id: data.user.id, email: data.user.email ?? null } : null,
-        userLookupError: userError?.message ?? null,
+        currentUser: data.session?.user ? { id: data.session.user.id, email: data.session.user.email ?? null } : null,
+        sessionLookupError: sessionError?.message ?? null,
+        timestamp,
+      });
+    }).catch((sessionError) => {
+      console.error("[P0][TanStackRootErrorBoundary]", {
+        message: error.message,
+        stack: error.stack,
+        componentStack: "TanStack root route error boundary — no React componentStack available here",
+        currentRoute,
+        currentUser: null,
+        sessionLookupError: sessionError instanceof Error ? sessionError.message : String(sessionError),
         timestamp,
       });
     });
@@ -126,15 +136,26 @@ function RootComponent() {
       reason?: unknown;
     }) => {
       const timestamp = new Date().toISOString();
-      void supabase.auth.getUser().then(({ data, error: userError }) => {
+      void supabase.auth.getSession().then(({ data, error: sessionError }) => {
         const thrown = payload.error ?? payload.reason;
         console.error("[P0][GlobalError]", {
           ...payload,
           errorMessage: thrown instanceof Error ? thrown.message : payload.message,
           errorStack: thrown instanceof Error ? thrown.stack : undefined,
           currentRoute: window.location.href,
-          currentUser: data.user ? { id: data.user.id, email: data.user.email ?? null } : null,
-          userLookupError: userError?.message ?? null,
+          currentUser: data.session?.user ? { id: data.session.user.id, email: data.session.user.email ?? null } : null,
+          sessionLookupError: sessionError?.message ?? null,
+          timestamp,
+        });
+      }).catch((sessionError) => {
+        const thrown = payload.error ?? payload.reason;
+        console.error("[P0][GlobalError]", {
+          ...payload,
+          errorMessage: thrown instanceof Error ? thrown.message : payload.message,
+          errorStack: thrown instanceof Error ? thrown.stack : undefined,
+          currentRoute: window.location.href,
+          currentUser: null,
+          sessionLookupError: sessionError instanceof Error ? sessionError.message : String(sessionError),
           timestamp,
         });
       });
