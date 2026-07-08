@@ -4,15 +4,38 @@
 // receives a `PipelineContext` and returns a partial intelligence patch
 // plus stage telemetry (duration, cached, tokens, provenance).
 //
-// Stages are pure functions where possible; AI stages call the Lovable
-// AI gateway with `google/gemini-3-flash-preview`.
+// AI stages call the Lovable AI Gateway directly via fetch and expect
+// JSON-mode responses from `google/gemini-3-flash-preview`.
 
-import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
-import { generateText, Output } from "ai";
 import { z } from "zod";
+
+const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
 export const PROMPT_VERSION = "architect/v1.1";
 export const SOURCE_MODEL = "google/gemini-3-flash-preview";
+
+async function callGateway(apiKey: string, prompt: string, schemaHint: string): Promise<{ json: any; tokens?: number }> {
+  const res = await fetch(GATEWAY_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+    },
+    body: JSON.stringify({
+      model: SOURCE_MODEL,
+      messages: [
+        { role: "system", content: `You return ONLY a valid JSON object matching this shape: ${schemaHint}. No prose, no markdown fences.` },
+        { role: "user", content: prompt },
+      ],
+      response_format: { type: "json_object" },
+    }),
+  });
+  if (!res.ok) throw new Error(`Gateway ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  const raw = data?.choices?.[0]?.message?.content ?? "{}";
+  return { json: JSON.parse(raw), tokens: data?.usage?.total_tokens };
+}
+
 
 export type Provenance = {
   source: "official" | "ai-derived" | "pyq-analysis" | "manual" | "inferred" | "architect";
