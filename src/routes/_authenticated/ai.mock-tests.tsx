@@ -1520,6 +1520,122 @@ function savedLabelFor(savedAt: number, _tick: number): { state: "saved" | "savi
   return { state: "saved", text: `Saved ${mins}m ago`, aria: `Saved ${mins} minutes ago` };
 }
 
+function ShortcutsDialog({ onClose }: { onClose: () => void }) {
+  const rows: { keys: string[]; label: string; disabled?: boolean }[] = [
+    { keys: ["→", "n"], label: "Next question" },
+    { keys: ["←", "p"], label: "Previous question" },
+    { keys: ["1", "9"], label: "Pick option (1–9)" },
+    { keys: ["m"], label: "Mark for review" },
+    { keys: ["?"], label: "Open this help" },
+    { keys: ["f"], label: "Toggle fullscreen", disabled: true },
+    { keys: ["b"], label: "Bookmark question", disabled: true },
+  ];
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" onClick={onClose}>
+      <div className="bg-card border border-border rounded-2xl p-5 max-w-md w-full shadow-2xl animate-scale-in" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="font-heading font-semibold text-base">Keyboard shortcuts</h3>
+            <p className="text-[11px] text-muted-foreground">Move faster without your mouse.</p>
+          </div>
+          <button aria-label="Close" onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="size-4" /></button>
+        </div>
+        <ul className="grid grid-cols-1 gap-2">
+          {rows.map((r) => (
+            <li key={r.label} className={`flex items-center justify-between gap-3 rounded-xl border border-border p-2.5 ${r.disabled ? "opacity-55" : "bg-muted/30"}`}>
+              <span className="text-sm font-medium flex items-center gap-2">
+                {r.label}
+                {r.disabled && <span className="text-[9px] uppercase tracking-widest text-muted-foreground bg-muted rounded px-1.5 py-0.5">Soon</span>}
+              </span>
+              <span className="flex items-center gap-1 shrink-0">
+                {r.keys.map((k, i) => (
+                  <span key={i} className="flex items-center gap-1">
+                    {i > 0 && <span className="text-[10px] text-muted-foreground">/</span>}
+                    <kbd className="min-w-[28px] px-2 py-1 text-center rounded-md border border-border bg-background text-[11px] font-mono font-semibold shadow-sm">{k}</kbd>
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function SubmitDialog({
+  test, counts, answeredCount, remaining, elapsed, onCancel, onConfirm,
+}: {
+  test: MockTest;
+  counts: Record<string, number>;
+  answeredCount: number;
+  remaining: number;
+  elapsed: number;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const skipped = counts["not-visited"] + counts["visited"];
+  const marked = counts["marked"] + counts["answered-marked"];
+  const total = test.questions.length;
+  return (
+    <div className="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in" onClick={onCancel}>
+      <div className="bg-card border border-border rounded-3xl max-w-lg w-full shadow-2xl animate-scale-in overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 border-b border-border">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Submit exam</div>
+          <h3 className="font-heading text-xl font-semibold mt-1 tracking-tight">{test.title}</h3>
+          <p className="text-sm text-muted-foreground mt-1">Once you submit, your answers are final and cannot be changed.</p>
+        </div>
+        <div className="p-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <SubmitStat label="Answered" value={answeredCount} total={total} tone="ok" />
+          <SubmitStat label="Skipped" value={skipped} total={total} tone="warn" />
+          <SubmitStat label="Marked" value={marked} total={total} tone="info" />
+          <SubmitStat label="Total" value={total} total={total} />
+        </div>
+        <div className="px-6 pb-2 grid grid-cols-2 gap-2.5 text-sm">
+          <div className="rounded-xl border border-border p-3">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Time used</div>
+            <div className="font-mono font-semibold tabular-nums mt-0.5">{fmtTime(elapsed)}</div>
+          </div>
+          <div className="rounded-xl border border-border p-3">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Time remaining</div>
+            <div className="font-mono font-semibold tabular-nums mt-0.5">{fmtTime(remaining)}</div>
+          </div>
+        </div>
+        {skipped > 0 && (
+          <div className="mx-6 my-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 px-3 py-2 text-xs flex items-start gap-2">
+            <AlertCircle className="size-4 mt-0.5 shrink-0" />
+            <span>You still have <b>{skipped}</b> unanswered {skipped === 1 ? "question" : "questions"}. You can review before finishing.</span>
+          </div>
+        )}
+        <div className="p-4 border-t border-border bg-muted/30 flex flex-col-reverse sm:flex-row gap-2 justify-end">
+          <button onClick={onCancel} className="h-11 px-4 rounded-xl border border-border font-semibold text-sm hover:bg-muted transition">
+            Continue reviewing
+          </button>
+          <button onClick={onConfirm} className="h-11 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold text-sm inline-flex items-center justify-center gap-1.5 transition shadow-sm">
+            <Check className="size-4" /> Finish exam
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SubmitStat({ label, value, total, tone }: { label: string; value: number; total: number; tone?: "ok" | "warn" | "info" }) {
+  const cls =
+    tone === "ok" ? "text-emerald-600 dark:text-emerald-400" :
+    tone === "warn" ? "text-amber-600 dark:text-amber-400" :
+    tone === "info" ? "text-indigo-600 dark:text-indigo-400" :
+    "text-foreground";
+  return (
+    <div className="rounded-xl border border-border p-3 bg-background">
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className={`font-heading text-lg font-semibold tabular-nums mt-0.5 ${cls}`}>{value}<span className="text-muted-foreground text-xs font-normal">/{total}</span></div>
+    </div>
+  );
+}
+
+
+
 function PaletteRail({
   questions, idx, status, counts, onGoto, onJumpFirstUnanswered,
 }: {
