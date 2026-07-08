@@ -176,7 +176,8 @@ export const searchPdf = createServerFn({ method: "POST" })
     };
     // Types are regenerated after the migration runs; cast here so this file
     // compiles in the current turn.
-    const { data: rows, error } = await (supabase.rpc as unknown as (
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await (supabaseAdmin.rpc as unknown as (
       fn: string, args: Record<string, unknown>,
     ) => Promise<{ data: SearchHit[] | null; error: unknown }>)("match_pdf_chunks", rpcArgs);
     if (error) throw error;
