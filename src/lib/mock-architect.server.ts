@@ -55,6 +55,8 @@ export interface MockRequest {
   };
   uploaded_paper_blueprint?: unknown;  // from PDF parser
   extra_instructions?: string;
+  seed?: string;                       // optional deterministic seed
+  known_pyq_stems?: string[];          // optional originality guard input
 }
 
 export interface MockBlueprintSection {
