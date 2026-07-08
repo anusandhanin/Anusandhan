@@ -195,7 +195,8 @@ export const promotePyqCandidate = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => PromoteInput.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { data: qid, error } = await context.supabase.rpc("promote_extracted_pyq", {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: qid, error } = await supabaseAdmin.rpc("promote_extracted_pyq", {
       _item_id: data.itemId,
       _exam_id_override: data.examId ?? undefined,
       _paper_id_override: data.paperId ?? undefined,
