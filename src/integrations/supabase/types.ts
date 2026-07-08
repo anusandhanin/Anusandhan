@@ -2032,19 +2032,122 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_classification_queue: {
+        Row: {
+          attempt_id: string | null
+          attempts: number
+          event_id: string
+          id: string
+          last_error: string | null
+          processed_at: string | null
+          queued_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          attempt_id?: string | null
+          attempts?: number
+          event_id: string
+          id?: string
+          last_error?: string | null
+          processed_at?: string | null
+          queued_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string | null
+          attempts?: number
+          event_id?: string
+          id?: string
+          last_error?: string | null
+          processed_at?: string | null
+          queued_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_classification_queue_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "learning_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_classifications: {
+        Row: {
+          ai_explanation: string | null
+          classified_at: string
+          confidence_score: number | null
+          created_at: string
+          event_id: string
+          id: string
+          model: string | null
+          primary_reason: string
+          secondary_reasons: string[] | null
+          user_id: string
+        }
+        Insert: {
+          ai_explanation?: string | null
+          classified_at?: string
+          confidence_score?: number | null
+          created_at?: string
+          event_id: string
+          id?: string
+          model?: string | null
+          primary_reason: string
+          secondary_reasons?: string[] | null
+          user_id: string
+        }
+        Update: {
+          ai_explanation?: string | null
+          classified_at?: string
+          confidence_score?: number | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          model?: string | null
+          primary_reason?: string
+          secondary_reasons?: string[] | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_classifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "learning_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learning_events: {
         Row: {
           accuracy: number | null
+          attempt_id: string | null
+          chapter: string | null
           completion_percentage: number | null
+          concept_id: string | null
+          concept_name: string | null
           confidence: number | null
           created_at: string
+          dedupe_key: string | null
           device_type: string | null
           difficulty: string | null
           duration_seconds: number | null
           event_type: string
+          exam: string | null
+          exam_year: number | null
           id: string
           metadata: Json
+          mock_name: string | null
           occurred_at: string
+          outcome: string | null
+          question_id: string | null
+          question_source: string | null
+          question_type: string | null
           score: number | null
           session_id: string | null
           source: string | null
@@ -2055,16 +2158,28 @@ export type Database = {
         }
         Insert: {
           accuracy?: number | null
+          attempt_id?: string | null
+          chapter?: string | null
           completion_percentage?: number | null
+          concept_id?: string | null
+          concept_name?: string | null
           confidence?: number | null
           created_at?: string
+          dedupe_key?: string | null
           device_type?: string | null
           difficulty?: string | null
           duration_seconds?: number | null
           event_type: string
+          exam?: string | null
+          exam_year?: number | null
           id?: string
           metadata?: Json
+          mock_name?: string | null
           occurred_at?: string
+          outcome?: string | null
+          question_id?: string | null
+          question_source?: string | null
+          question_type?: string | null
           score?: number | null
           session_id?: string | null
           source?: string | null
@@ -2075,16 +2190,28 @@ export type Database = {
         }
         Update: {
           accuracy?: number | null
+          attempt_id?: string | null
+          chapter?: string | null
           completion_percentage?: number | null
+          concept_id?: string | null
+          concept_name?: string | null
           confidence?: number | null
           created_at?: string
+          dedupe_key?: string | null
           device_type?: string | null
           difficulty?: string | null
           duration_seconds?: number | null
           event_type?: string
+          exam?: string | null
+          exam_year?: number | null
           id?: string
           metadata?: Json
+          mock_name?: string | null
           occurred_at?: string
+          outcome?: string | null
+          question_id?: string | null
+          question_source?: string | null
+          question_type?: string | null
           score?: number | null
           session_id?: string | null
           source?: string | null
@@ -2099,6 +2226,50 @@ export type Database = {
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "learning_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_insights: {
+        Row: {
+          body: string | null
+          created_at: string
+          dismissed_at: string | null
+          id: string
+          kind: string
+          metric: Json
+          source_event_id: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          dismissed_at?: string | null
+          id?: string
+          kind: string
+          metric?: Json
+          source_event_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          dismissed_at?: string | null
+          id?: string
+          kind?: string
+          metric?: Json
+          source_event_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_insights_source_event_id_fkey"
+            columns: ["source_event_id"]
+            isOneToOne: false
+            referencedRelation: "learning_events"
             referencedColumns: ["id"]
           },
         ]
@@ -3817,6 +3988,57 @@ export type Database = {
           },
         ]
       }
+      recovery_tasks: {
+        Row: {
+          bucket: string
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_at: string | null
+          estimated_minutes: number | null
+          id: string
+          kind: string
+          payload: Json
+          source_profile_version: number | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bucket: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_at?: string | null
+          estimated_minutes?: number | null
+          id?: string
+          kind: string
+          payload?: Json
+          source_profile_version?: number | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bucket?: string
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_at?: string | null
+          estimated_minutes?: number | null
+          id?: string
+          kind?: string
+          payload?: Json
+          source_profile_version?: number | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       smart_flashcard_reviews: {
         Row: {
           due_at: string
@@ -3860,6 +4082,87 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      student_profile: {
+        Row: {
+          confidence_trends: Json
+          created_at: string
+          events_processed: number
+          exam_readiness: number | null
+          last_event_at: string | null
+          last_updated: string
+          learning_style: string | null
+          learning_velocity: number | null
+          mastered_concepts: Json
+          pacing_profile: Json
+          preferred_difficulty: string | null
+          profile_version: number
+          readiness: Json
+          retention_score: number | null
+          revision_health: number | null
+          speed_trends: Json
+          strong_concepts: Json
+          strong_topics: Json
+          study_streak_days: number
+          user_id: string
+          weak_chapters: Json
+          weak_concepts: Json
+          weak_subjects: Json
+          weak_topics: Json
+        }
+        Insert: {
+          confidence_trends?: Json
+          created_at?: string
+          events_processed?: number
+          exam_readiness?: number | null
+          last_event_at?: string | null
+          last_updated?: string
+          learning_style?: string | null
+          learning_velocity?: number | null
+          mastered_concepts?: Json
+          pacing_profile?: Json
+          preferred_difficulty?: string | null
+          profile_version?: number
+          readiness?: Json
+          retention_score?: number | null
+          revision_health?: number | null
+          speed_trends?: Json
+          strong_concepts?: Json
+          strong_topics?: Json
+          study_streak_days?: number
+          user_id: string
+          weak_chapters?: Json
+          weak_concepts?: Json
+          weak_subjects?: Json
+          weak_topics?: Json
+        }
+        Update: {
+          confidence_trends?: Json
+          created_at?: string
+          events_processed?: number
+          exam_readiness?: number | null
+          last_event_at?: string | null
+          last_updated?: string
+          learning_style?: string | null
+          learning_velocity?: number | null
+          mastered_concepts?: Json
+          pacing_profile?: Json
+          preferred_difficulty?: string | null
+          profile_version?: number
+          readiness?: Json
+          retention_score?: number | null
+          revision_health?: number | null
+          speed_trends?: Json
+          strong_concepts?: Json
+          strong_topics?: Json
+          study_streak_days?: number
+          user_id?: string
+          weak_chapters?: Json
+          weak_concepts?: Json
+          weak_subjects?: Json
+          weak_topics?: Json
+        }
+        Relationships: []
       }
       study_notes: {
         Row: {
