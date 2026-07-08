@@ -240,6 +240,7 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
   if (!inline && typeof className === "string" && /language-svg/.test(className)) {
     const svg = String(children ?? "").trim();
     if (!svg || !/^<svg[\s>]/i.test(svg)) return null;
+    const clean = sanitizeSvg(svg);
     return (
       <figure className="notebook-diagram not-prose my-6" aria-label="Diagram">
         <Suspense
@@ -250,7 +251,7 @@ function CodeBlock(props: ComponentPropsWithoutRef<"code"> & { inline?: boolean 
             />
           }
         >
-          <SvgDiagram svg={svg} />
+          <SvgDiagram svg={clean} />
         </Suspense>
       </figure>
     );
