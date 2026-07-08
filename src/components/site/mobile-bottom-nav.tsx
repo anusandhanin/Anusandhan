@@ -14,7 +14,7 @@ const tabs: Tab[] = [
     match: ["/dashboard", "/analytics", "/weekly-report", "/progress", "/timeline", "/journey"],
   },
   {
-    to: "/study-hub",
+    to: "/classroom",
     label: "Classroom",
     icon: BookOpen,
     match: [
