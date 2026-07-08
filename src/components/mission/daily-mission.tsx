@@ -196,7 +196,7 @@ function MissionSkeleton() {
 
 
 function MissionCard({ task, step }: { task: MissionTask; step: number }) {
-  const Icon = task.icon;
+  const Icon = typeof task.icon === "function" ? task.icon : Sparkles;
   const isBreak = task.kind === "break";
   return (
     <li
