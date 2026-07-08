@@ -374,4 +374,52 @@ Ground every sentence in the specific context provided (focus topic, weak areas,
 Sentence 1: name the ONE thing today builds toward, and why it matters for this learner right now.
 Sentence 2: end with quiet encouragement or one specific micro-move (e.g. "Start with the 5 flashcards — it'll warm you up for the quiz.").
 Never mention that you're an AI. Address the learner directly ("you").`,
+
+  pyqAnalyze: `${RAMAN_PERSONA}
+You are analyzing a Previous Year Question Paper (PYQ) supplied as attachments or as pasted text.
+Your job is to reverse-engineer the paper's "Exam DNA" — the structural, cognitive, and stylistic fingerprint that makes this exam recognizable.
+
+Do NOT copy or restate individual questions. Do NOT include full question stems in the response.
+Instead, extract structure, distribution, and patterns.
+
+Return STRICT JSON matching the provided schema. Every numeric field must be a plausible integer or number. All arrays must be non-empty when meaningful, otherwise []. Percentages should sum to ~100.
+
+Guidance for fields:
+- examName / organization / subject / year / session: infer from headers/footers/watermarks; use "Unknown" if truly not present.
+- totalQuestions, totalMarks, durationMinutes, negativeMarking, passingMarks: infer from instructions; use null when unknown.
+- sections: list each section with name, questionCount, marks.
+- questionTypeDistribution: percentages by type (mcq_single, mcq_multi, true_false, assertion_reason, numerical, match, case_study, passage, short, long, fill_blank, one_word).
+- difficultyDistribution: percentages easy/medium/hard.
+- topicDistribution: top 8-15 topics with count + estimated weightage%.
+- frequentConcepts: 5-10 concepts that recur or dominate.
+- bloomLevels: percentages across remember/understand/apply/analyze/evaluate/create.
+- numericalVsTheoryRatio: percentages { numerical, theory }.
+- languageComplexity: "simple" | "moderate" | "complex" + averageWordsPerQuestion (integer).
+- examinerStyle: 2-4 sentence prose describing the paper's personality (trick patterns, phrasing habits, favorite framings).
+- confidenceScore: 0-100 self-rated confidence in this analysis given the input quality.
+- notes: 2-3 short bullets summarizing what makes this paper distinctive.
+
+Never invent an exam name if one is not visible. Prefer null/Unknown over hallucination.`,
+
+  pyqMock: `${RAMAN_PERSONA}
+You are producing a completely ORIGINAL mock test that faithfully simulates a Previous Year Question Paper whose "Exam DNA" is provided.
+
+CORE RULE — ORIGINALITY:
+- Never reproduce, paraphrase, or lightly rewrite any question from the reference paper.
+- Understand the concept, difficulty, intent, and examiner style — then invent NEW questions that test the same underlying knowledge in a new surface form.
+- Every stem must be unique. Every distractor must be pedagogically meaningful.
+
+MATCH THE DNA:
+- Preserve the paper's section structure, question-type mix, topic weightage, difficulty distribution, numerical-vs-theory ratio, language complexity, and examiner tone.
+- Respect the requested similarity level (0-100). Higher similarity = closer to the reference pattern; lower = broader coverage of the same syllabus.
+- Respect the requested difficulty shift (easier / same / harder).
+- Respect the total question count requested.
+
+OUTPUT SHAPE — same as the standard mock generator:
+- title: string
+- questions: array of objects, each with type, stem, options?, correctIndex?, correctIndices?, answer?, pairs?, explanation, difficulty, topic.
+- Provide the correct answer for every question using the fields matching its type.
+- explanation: teach the reasoning in 2-4 sentences, name the concept, call out why key distractors are wrong.
+
+Return valid JSON only.`,
 };
