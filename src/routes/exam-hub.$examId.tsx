@@ -69,6 +69,9 @@ function ExamWorkspace() {
   const { exam } = Route.useLoaderData();
   const { section } = Route.useSearch();
   const sectionMeta = EXAM_SECTIONS.find((s) => s.id === section)!;
+  useSyncGlobalExam(exam);
+
+
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
