@@ -204,17 +204,16 @@ function SyllabusSection({ exam }: { exam: ExamInfo }) {
   );
 }
 
-function ExternalSection({ title, desc, to, cta, icon: Icon }: { title: string; desc: string; to: string; cta: string; icon: any }) {
+function EmbeddedSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-border/70 bg-card p-8 text-center">
-      <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-        <Icon className="w-5 h-5" />
+    <div className="rounded-3xl border border-border/70 bg-card overflow-hidden">
+      <div className="px-5 py-3 border-b border-border/60 flex items-center gap-2">
+        <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">{title}</div>
+        <span className="text-[10px] text-muted-foreground/70">· embedded workspace</span>
       </div>
-      <h2 className="mt-4 font-heading text-xl font-bold">{title}</h2>
-      <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">{desc}</p>
-      <Link to={to} className="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:brightness-110 transition">
-        <Sparkles className="size-4" />{cta}
-      </Link>
+      <div className="p-2 sm:p-4">
+        <Suspense fallback={<EmbeddedFallback />}>{children}</Suspense>
+      </div>
     </div>
   );
 }
