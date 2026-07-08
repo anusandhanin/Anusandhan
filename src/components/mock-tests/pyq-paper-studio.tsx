@@ -490,10 +490,45 @@ function ReviewStage({
 
       {/* Generation controls */}
       <div className="p-6 rounded-3xl border border-indigo-200/60 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/60 to-purple-50/40 dark:from-indigo-950/40 dark:to-purple-950/30">
-        <h3 className="font-heading font-semibold">Generate your original mock</h3>
-        <p className="text-sm text-muted-foreground mt-1">
-          Raman will invent brand-new questions that match this paper's DNA — nothing is copied.
-        </p>
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <h3 className="font-heading font-semibold">Generate your original mock</h3>
+            <p className="text-sm text-muted-foreground mt-1">
+              Raman invents brand-new questions matching this paper's DNA — nothing is copied.
+            </p>
+          </div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1.5">
+            <Shield className="size-3" /> 100% original
+          </div>
+        </div>
+
+        {/* Presets */}
+        <div className="mt-5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Style preset</div>
+          <div className="grid sm:grid-cols-3 gap-2">
+            <PresetChip
+              icon={Scale}
+              label="Faithful"
+              hint="Mirrors the paper closely"
+              active={similarity >= 90 && difficultyShift === "same"}
+              onClick={() => { setSimilarity(95); setDifficultyShift("same"); }}
+            />
+            <PresetChip
+              icon={Sparkles}
+              label="Balanced"
+              hint="Same feel, fresh angles"
+              active={similarity >= 70 && similarity < 90 && difficultyShift === "same"}
+              onClick={() => { setSimilarity(80); setDifficultyShift("same"); }}
+            />
+            <PresetChip
+              icon={Flame}
+              label="Challenge"
+              hint="Harder twist for stretch practice"
+              active={difficultyShift === "harder"}
+              onClick={() => { setSimilarity(70); setDifficultyShift("harder"); }}
+            />
+          </div>
+        </div>
 
         <div className="grid md:grid-cols-2 gap-4 mt-5">
           <Field label="Questions">
@@ -501,7 +536,7 @@ function ReviewStage({
               type="number" min={5} max={150}
               value={count}
               onChange={(e) => setCount(Number(e.target.value) || null)}
-              className="input"
+              className="w-full rounded-xl border border-border bg-background p-2.5 text-sm tabular-nums"
             />
           </Field>
           <Field label="Duration (min)">
@@ -509,7 +544,7 @@ function ReviewStage({
               type="number" min={5} max={360}
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value) || null)}
-              className="input"
+              className="w-full rounded-xl border border-border bg-background p-2.5 text-sm tabular-nums"
             />
           </Field>
           <Field label={`Similarity to reference — ${similarity}%`}>
@@ -519,6 +554,9 @@ function ReviewStage({
               onChange={(e) => setSimilarity(Number(e.target.value))}
               className="w-full accent-indigo-600"
             />
+            <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground mt-1">
+              <span>Fresh angles</span><span>Mirror</span>
+            </div>
           </Field>
           <Field label="Difficulty">
             <div className="grid grid-cols-3 gap-2">
@@ -528,7 +566,7 @@ function ReviewStage({
                   onClick={() => setDifficultyShift(d)}
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition ${
                     difficultyShift === d
-                      ? "border-indigo-500 bg-indigo-500 text-white"
+                      ? "border-indigo-500 bg-indigo-500 text-white shadow-sm"
                       : "border-border hover:border-indigo-400"
                   }`}
                 >
@@ -537,6 +575,28 @@ function ReviewStage({
               ))}
             </div>
           </Field>
+        </div>
+
+        {/* Live "what this changes" preview */}
+        <div className="mt-5 rounded-2xl border border-border/60 bg-background/60 dark:bg-slate-950/40 p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+            What Raman will do
+          </div>
+          <ul className="text-sm space-y-1.5">
+            <li className="flex gap-2"><span className="text-indigo-500">→</span>
+              Produce <b className="tabular-nums">{count}</b> original questions across <b className="tabular-nums">{duration} min</b>.
+            </li>
+            <li className="flex gap-2"><span className="text-indigo-500">→</span>
+              {similarity >= 90 ? "Match sectioning, marks, and phrasing closely."
+                : similarity >= 70 ? "Preserve the paper's structure while varying phrasing and framing."
+                : "Keep the exam pattern but explore fresh angles and question framings."}
+            </li>
+            <li className="flex gap-2"><span className="text-indigo-500">→</span>
+              {difficultyShift === "harder" ? "Push difficulty a notch higher for stretch practice."
+                : difficultyShift === "easier" ? "Ease difficulty slightly for confidence building."
+                : "Hold difficulty at the reference paper's level."}
+            </li>
+          </ul>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-6">
