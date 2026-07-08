@@ -33,7 +33,7 @@ type Tab =
   | "journey" | "dna" | "motivation" | "career" | "parent" | "teacher";
 
 const TABS: { key: Tab; label: string; icon: any; badge?: string }[] = [
-  { key: "mentor", label: "AI Mentor", icon: Sparkles, badge: "Flagship" },
+  { key: "mentor", label: "Mentor ⭐", icon: Sparkles, badge: "Premium" },
   { key: "recovery", label: "Recovery 2.0", icon: Activity },
   { key: "revision", label: "1-Click Pack", icon: Zap },
   { key: "replay", label: "Exam Replay", icon: PlayCircle },
