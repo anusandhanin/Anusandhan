@@ -279,7 +279,11 @@ export async function generateMockBundle(
   apiKey: string,
   req: MockRequest,
 ): Promise<{ bundle: MockBundle; tokens?: number }> {
+  const startedAt = Date.now();
   const blueprint = buildBaselineBlueprint(req);
+  const { hashBlueprint, runHardeningPipeline } =
+    await import("@/lib/mock-architect-validation.server");
+  const blueprint_hash = hashBlueprint(blueprint, req.seed);
 
   const userPrompt = [
     `Blueprint (respect exactly):`,
