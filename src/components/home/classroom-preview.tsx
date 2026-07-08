@@ -25,6 +25,9 @@ export function ClassroomPreview() {
               <div className="text-sm font-semibold text-foreground">6-day streak</div>
               <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-[oklch(0.96_0.06_45)] px-1.5 py-0.5 text-[10px] font-bold text-[oklch(0.55_0.19_45)]">+2 today</span>
             </div>
+          </div>
+
+
 
 
           <div className="mt-6 grid lg:grid-cols-3 gap-5">
