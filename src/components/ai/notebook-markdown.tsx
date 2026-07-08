@@ -20,10 +20,20 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeHighlight from "rehype-highlight";
-import rehypeRaw from "rehype-raw";
+import DOMPurify from "dompurify";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github-dark.css";
 import { slugify, nodeText } from "@/lib/notebook-toc";
+
+function sanitizeSvg(raw: string): string {
+  const trimmed = raw.trim();
+  const wrapped = /^<svg\b/i.test(trimmed) ? trimmed : `<svg xmlns="http://www.w3.org/2000/svg">${trimmed}</svg>`;
+  return DOMPurify.sanitize(wrapped, {
+    USE_PROFILES: { svg: true, svgFilters: true },
+    FORBID_TAGS: ["script", "foreignObject"],
+    FORBID_ATTR: ["onload", "onclick", "onerror", "onmouseover", "onmouseenter"],
+  });
+}
 
 const CALLOUTS: Record<string, { icon: string; label: string; className: string }> = {
   definition: { icon: "📘", label: "Definition", className: "notebook-callout--definition" },
