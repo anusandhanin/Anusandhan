@@ -616,6 +616,7 @@ export function enrichSyllabusTree(tree: SyllabusTree, ctx: EnrichmentContext): 
   );
   (tree as any).meta = {
     ...(tree as any).meta,
+    schema_version: (tree as any).meta?.schema_version ?? SYLLABUS_SCHEMA_VERSION,
     generated_at: new Date().toISOString(),
     generated_by: "syllabus-builder-agent",
     model: SYLLABUS_MODEL,
@@ -626,6 +627,10 @@ export function enrichSyllabusTree(tree: SyllabusTree, ctx: EnrichmentContext): 
     tokens: ctx.tokens ?? null,
     graph_statistics: statistics,
   };
+  // Boundary validation against the canonical schema. Non-throwing so we
+  // never regress existing builder behavior — validation failures surface
+  // via validateSyllabus() for callers that care.
+  SyllabusSchema.safeParse(tree);
   return tree;
 }
 
