@@ -12,6 +12,9 @@ import {
 } from "@/components/exam-hub/workspace-shell";
 import { EmbeddedProvider } from "@/lib/embedded-context";
 import { useExams, useSelectedExam, useSetSelectedExam } from "@/lib/exam-context";
+import { ExamReadinessDashboard } from "@/components/exam-hub/readiness-dashboard";
+import { SyllabusIntelligenceView } from "@/components/exam-hub/syllabus-view";
+
 
 
 // Embedded section components — reused verbatim from their canonical routes
