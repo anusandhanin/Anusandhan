@@ -141,7 +141,7 @@ export const processDocument = createServerFn({ method: "POST" })
       const message = err instanceof Error ? err.message : String(err);
       await supabase
         .from("document_knowledge")
-        .update({ status: "failed", error: message.slice(0, 500) })
+        .update({ status: "failed", processing_stage: "failed", stage_progress: 1, stage_message: message.slice(0, 200), error: message.slice(0, 500) } as never)
         .eq("id", knowledgeId);
       throw err;
     }
