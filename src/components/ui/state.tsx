@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ComponentType, type ReactNode } from "react";
 import { AlertTriangle, Inbox, Loader2, RefreshCcw } from "lucide-react";
+
 
 /**
  * Shared state primitives — every module renders empty / loading / error
