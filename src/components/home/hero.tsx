@@ -117,7 +117,7 @@ export function Hero() {
           </div>
 
           {/* Overlay: Percentile trend (bottom-right) */}
-          <div className="hidden md:block absolute right-2 lg:-right-6 bottom-6 w-64 rounded-2xl glass-panel p-5 float-slow">
+          <div className="hidden lg:block absolute -right-4 xl:-right-16 bottom-6 w-64 rounded-2xl glass-panel p-5 float-slow">
             <div className="flex items-center justify-between mb-3">
               <div className="p-1.5 rounded-lg bg-[#60a5fa]/20">
                 <BarChart3 className="size-4 text-[#60a5fa]" />
@@ -136,7 +136,7 @@ export function Hero() {
           </div>
 
           {/* Overlay: Raman chat (top-left) */}
-          <div className="hidden md:block absolute left-2 lg:-left-8 top-10 w-64 rounded-2xl glass-panel p-4 float-slow" style={{ animationDelay: "-3s" }}>
+          <div className="hidden lg:block absolute -left-4 xl:-left-16 top-10 w-64 rounded-2xl glass-panel p-4 float-slow" style={{ animationDelay: "-3s" }}>
             <div className="flex items-center gap-2.5 mb-3">
               <div className="size-8 rounded-full bg-gradient-to-tr from-[#60a5fa] to-[#a78bfa] grid place-items-center text-white text-xs font-bold">R</div>
               <div className="text-sm font-bold text-white">Ask Raman</div>
@@ -151,7 +151,7 @@ export function Hero() {
           </div>
 
           {/* Overlay: Flashcard (bottom-left, tilted) */}
-          <div className="hidden lg:flex absolute -bottom-6 left-10 w-44 h-56 rounded-2xl bg-white text-slate-900 shadow-2xl p-5 flex-col justify-between float-slow-alt">
+          <div className="hidden xl:flex absolute -bottom-10 left-0 w-44 h-56 rounded-2xl bg-white text-slate-900 shadow-2xl p-5 flex-col justify-between float-slow-alt">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
               <Zap className="size-3 text-[#a78bfa]" /> Flashcard
             </div>
