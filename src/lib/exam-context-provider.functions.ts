@@ -35,29 +35,29 @@ export interface NormalizedExamContext {
   version: number | null;
   status: string | null;
   confidence: number | null;
-  basic: Record<string, unknown>;
-  eligibility: Record<string, unknown>;
-  selectionProcess: Record<string, unknown>;
-  pattern: Record<string, unknown>;
-  syllabus: Record<string, unknown>;
-  topicMetadata: Record<string, unknown>;
-  pyq: Record<string, unknown>;
+  basic: Record<string, any>;
+  eligibility: Record<string, any>;
+  selectionProcess: Record<string, any>;
+  pattern: Record<string, any>;
+  syllabus: Record<string, any>;
+  topicMetadata: Record<string, any>;
+  pyq: Record<string, any>;
   analytics: {
     mustDo: string[];
     lowEffortHighReturn: string[];
     highRiskTopics: string[];
     coverage?: number;
-    [k: string]: unknown;
+    [k: string]: any;
   };
   recommendations: {
     studyOrder: string[];
-    [k: string]: unknown;
+    [k: string]: any;
   };
-  roadmaps: Record<string, unknown>;
+  roadmaps: Record<string, any>;
   // Heavy sections — populated only when requested.
-  books?: Record<string, unknown>;
-  resources?: Record<string, unknown>;
-  currentAffairs?: Record<string, unknown>;
+  books?: Record<string, any>;
+  resources?: Record<string, any>;
+  currentAffairs?: Record<string, any>;
   knowledgeGraph?: KGEdge[];
 }
 
@@ -68,7 +68,7 @@ export interface KGEdge {
   target_node_id: string;
   relation_type: string;
   confidence: number | null;
-  metadata: Record<string, unknown> | null;
+  metadata: Record<string, any> | null;
 }
 
 function normalize(row: any, examId: string): NormalizedExamContext {
@@ -120,7 +120,7 @@ async function loadContext(examId: string): Promise<NormalizedExamContext> {
 async function loadHeavy(
   examId: string,
   fields: Array<"books" | "resources" | "current_affairs">,
-): Promise<Record<string, unknown>> {
+): Promise<Record<string, any>> {
   if (!fields.length) return {};
   const sb = publicClient();
   const { data, error } = await sb
@@ -130,7 +130,7 @@ async function loadHeavy(
     .eq("is_latest", true)
     .maybeSingle();
   if (error) throw error;
-  return (data ?? {}) as Record<string, unknown>;
+  return (data ?? {}) as Record<string, any>;
 }
 
 async function loadKnowledgeGraph(
@@ -145,7 +145,7 @@ async function loadKnowledgeGraph(
     if (relations?.length) q = q.in("relation_type", relations);
     const { data, error } = await q;
     if (error) throw error;
-    return (data ?? []) as unknown as KGEdge[];
+    return (data ?? []) as any as KGEdge[];
   })();
   KG_CACHE.set(key, p);
   return p;
@@ -167,7 +167,7 @@ const CtxInput = z.object({
  * Always call this instead of touching exam_intelligence directly.
  */
 export const getExamContext = createServerFn({ method: "GET" })
-  .inputValidator((i: unknown) => CtxInput.parse(i))
+  .inputValidator((i: any) => CtxInput.parse(i))
   .handler(async ({ data }): Promise<NormalizedExamContext> => {
     if (!CTX_CACHE.has(data.examId)) {
       CTX_CACHE.set(data.examId, loadContext(data.examId));
@@ -195,7 +195,7 @@ export const getExamContext = createServerFn({ method: "GET" })
 
 /** Lazy KG fetch for consumers that need only the graph. */
 export const getExamKnowledgeGraph = createServerFn({ method: "GET" })
-  .inputValidator((i: unknown) =>
+  .inputValidator((i: any) =>
     z
       .object({ examId: z.string().uuid(), relations: z.array(z.string()).optional() })
       .parse(i),
@@ -239,7 +239,7 @@ export async function loadExamContext(
 export function pickRoadmap(
   ctx: NormalizedExamContext,
   targetDays: number,
-): { days: number; plan: unknown } | null {
+): { days: number; plan: any } | null {
   const buckets = [30, 60, 90, 180, 365];
   const available = buckets.filter((d) => (ctx.roadmaps as any)?.[`${d}_day`]);
   if (!available.length) return null;
