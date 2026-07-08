@@ -117,7 +117,7 @@ export function Hero() {
           </div>
 
           {/* Overlay: Percentile trend (bottom-right) */}
-          <div className="hidden lg:block absolute -right-4 xl:-right-16 bottom-6 w-64 rounded-2xl glass-panel p-5 float-slow">
+          <div className="hidden lg:block absolute right-[-70px] bottom-4 w-60 rounded-2xl glass-panel p-5 float-slow">
             <div className="flex items-center justify-between mb-3">
               <div className="p-1.5 rounded-lg bg-[#60a5fa]/20">
                 <BarChart3 className="size-4 text-[#60a5fa]" />
@@ -136,7 +136,7 @@ export function Hero() {
           </div>
 
           {/* Overlay: Raman chat (top-left) */}
-          <div className="hidden lg:block absolute -left-4 xl:-left-20 top-40 w-60 rounded-2xl glass-panel p-4 float-slow" style={{ animationDelay: "-3s" }}>
+          <div className="hidden lg:block absolute left-[-90px] top-40 w-56 rounded-2xl glass-panel p-4 float-slow" style={{ animationDelay: "-3s" }}>
             <div className="flex items-center gap-2.5 mb-3">
               <div className="size-8 rounded-full bg-gradient-to-tr from-[#60a5fa] to-[#a78bfa] grid place-items-center text-white text-xs font-bold">R</div>
               <div className="text-sm font-bold text-white">Ask Raman</div>
