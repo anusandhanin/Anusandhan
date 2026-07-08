@@ -28,6 +28,7 @@ import { Route as ExamHubExamIdRouteImport } from './routes/exam-hub.$examId'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authenticated/weekly-report'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
+import { Route as AuthenticatedRamanRouteImport } from './routes/_authenticated/raman'
 import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticated/quizzes'
 import { Route as AuthenticatedPyqsRouteImport } from './routes/_authenticated/pyqs'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
@@ -58,6 +59,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
+import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
@@ -190,6 +192,11 @@ const AuthenticatedWeeklyReportRoute =
 const AuthenticatedTimelineRoute = AuthenticatedTimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRamanRoute = AuthenticatedRamanRouteImport.update({
+  id: '/raman',
+  path: '/raman',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedQuizzesRoute = AuthenticatedQuizzesRouteImport.update({
@@ -349,6 +356,11 @@ const AuthenticatedStudyHubIndexRoute =
     path: '/study-hub/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRamanIndexRoute = AuthenticatedRamanIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRamanRoute,
+} as any)
 const AuthenticatedClassroomIndexRoute =
   AuthenticatedClassroomIndexRouteImport.update({
     id: '/',
@@ -579,7 +591,7 @@ export interface FileRoutesByFullPath {
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/raman': typeof RamanRoute
+  '/raman': typeof AuthenticatedRamanRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -651,6 +663,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/raman/': typeof AuthenticatedRamanIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -666,7 +679,7 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
-  '/raman': typeof RamanRoute
+  '/raman': typeof AuthenticatedRamanIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -787,6 +800,7 @@ export interface FileRoutesById {
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
+  '/_authenticated/raman': typeof AuthenticatedRamanRouteWithChildren
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -827,6 +841,7 @@ export interface FileRoutesById {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -917,6 +932,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/classroom/'
+    | '/raman/'
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1052,6 +1068,7 @@ export interface FileRouteTypes {
     | '/_authenticated/progress'
     | '/_authenticated/pyqs'
     | '/_authenticated/quizzes'
+    | '/_authenticated/raman'
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
     | '/categories/$slug'
@@ -1092,6 +1109,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/_authenticated/classroom/'
+    | '/_authenticated/raman/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1253,6 +1271,13 @@ declare module '@tanstack/react-router' {
       path: '/timeline'
       fullPath: '/timeline'
       preLoaderRoute: typeof AuthenticatedTimelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/raman': {
+      id: '/_authenticated/raman'
+      path: '/raman'
+      fullPath: '/raman'
+      preLoaderRoute: typeof AuthenticatedRamanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/quizzes': {
@@ -1464,6 +1489,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/study-hub/'
       preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/raman/': {
+      id: '/_authenticated/raman/'
+      path: '/'
+      fullPath: '/raman/'
+      preLoaderRoute: typeof AuthenticatedRamanIndexRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
     }
     '/_authenticated/classroom/': {
       id: '/_authenticated/classroom/'
@@ -1800,6 +1832,17 @@ const AuthenticatedPyqsRouteChildren: AuthenticatedPyqsRouteChildren = {
 const AuthenticatedPyqsRouteWithChildren =
   AuthenticatedPyqsRoute._addFileChildren(AuthenticatedPyqsRouteChildren)
 
+interface AuthenticatedRamanRouteChildren {
+  AuthenticatedRamanIndexRoute: typeof AuthenticatedRamanIndexRoute
+}
+
+const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
+  AuthenticatedRamanIndexRoute: AuthenticatedRamanIndexRoute,
+}
+
+const AuthenticatedRamanRouteWithChildren =
+  AuthenticatedRamanRoute._addFileChildren(AuthenticatedRamanRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
@@ -1830,6 +1873,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
+  AuthenticatedRamanRoute: typeof AuthenticatedRamanRouteWithChildren
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedWeeklyReportRoute: typeof AuthenticatedWeeklyReportRoute
   AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
@@ -1886,6 +1930,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
+  AuthenticatedRamanRoute: AuthenticatedRamanRouteWithChildren,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedWeeklyReportRoute: AuthenticatedWeeklyReportRoute,
   AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,
