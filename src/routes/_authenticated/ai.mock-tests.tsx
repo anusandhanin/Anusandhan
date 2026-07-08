@@ -1738,13 +1738,17 @@ function QuestionInput({
   if (q.type === "mcq_multi") {
     const sel = Array.isArray(a.selected) ? (a.selected as string[]) : [];
     return (
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {q.options?.map((o, i) => {
           const on = sel.includes(o);
+          const letter = String.fromCharCode(65 + i);
           return (
-            <label key={o} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${on ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}>
-              <input type="checkbox" className="mt-0.5" checked={on} onChange={() => setA({ selected: on ? sel.filter((x) => x !== o) : [...sel, o] })} />
-              <span className="text-sm"><span className="font-mono text-xs text-muted-foreground mr-2">{String.fromCharCode(65 + i)}.</span>{o}</span>
+            <label key={o} className={`group flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all duration-150 hover:-translate-y-[1px] hover:shadow-sm ${on ? "border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40 ring-2 ring-indigo-500/25" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700 bg-card"}`}>
+              <input type="checkbox" className="sr-only" checked={on} onChange={() => setA({ selected: on ? sel.filter((x) => x !== o) : [...sel, o] })} />
+              <span className={`grid place-items-center size-8 rounded-lg text-xs font-bold shrink-0 transition ${on ? "bg-indigo-600 text-white shadow-sm" : "bg-muted text-muted-foreground group-hover:bg-indigo-50 group-hover:text-indigo-700 dark:group-hover:bg-indigo-950/60 dark:group-hover:text-indigo-300"}`}>
+                {on ? <Check className="size-4" /> : letter}
+              </span>
+              <span className="text-[15px] leading-relaxed pt-0.5">{o}</span>
             </label>
           );
         })}
@@ -1753,13 +1757,17 @@ function QuestionInput({
   }
   if (q.options) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {q.options.map((o, i) => {
           const on = a.selected === o;
+          const letter = String.fromCharCode(65 + i);
           return (
-            <label key={o} className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${on ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}>
-              <input type="radio" className="mt-0.5" name={q.id} checked={on} onChange={() => setA({ selected: o })} />
-              <span className="text-sm"><span className="font-mono text-xs text-muted-foreground mr-2">{String.fromCharCode(65 + i)}.</span>{o}</span>
+            <label key={o} className={`group flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all duration-150 hover:-translate-y-[1px] hover:shadow-sm ${on ? "border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40 ring-2 ring-indigo-500/25" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700 bg-card"}`}>
+              <input type="radio" className="sr-only" name={q.id} checked={on} onChange={() => setA({ selected: o })} />
+              <span className={`grid place-items-center size-8 rounded-lg text-xs font-bold shrink-0 transition ${on ? "bg-indigo-600 text-white shadow-sm" : "bg-muted text-muted-foreground group-hover:bg-indigo-50 group-hover:text-indigo-700 dark:group-hover:bg-indigo-950/60 dark:group-hover:text-indigo-300"}`}>
+                {on ? <Check className="size-4" /> : letter}
+              </span>
+              <span className="text-[15px] leading-relaxed pt-0.5">{o}</span>
             </label>
           );
         })}
