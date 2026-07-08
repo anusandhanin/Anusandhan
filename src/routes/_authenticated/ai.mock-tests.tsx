@@ -1092,8 +1092,12 @@ function Runner({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [submitStage, setSubmitStage] = useState<null | 0 | 1 | 2>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showSubmitDialog, setShowSubmitDialog] = useState(false);
+  const [savedAt, setSavedAt] = useState<number>(Date.now());
+  const [savedTick, setSavedTick] = useState(0);
   const lastSaveRef = useRef(Date.now());
   const visitStartRef = useRef(Date.now());
+  const runnerRootRef = useRef<HTMLDivElement | null>(null);
 
   const totalSec = test.durationMinutes * 60;
   const remaining = Math.max(0, totalSec - elapsed);
