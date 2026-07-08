@@ -196,6 +196,51 @@ function MockTestStudio() {
                 persistAttempts(next);
                 saveContinue(null);
                 setView("results");
+                // Fire-and-forget: feed Raman's learning engine. Never blocks the UI.
+                void (async () => {
+                  try {
+                    const { ingestAttemptEvents } = await import("@/lib/learning-engine.functions");
+                    const questions = activeTest.questions.map((q) => {
+                      const ans = scored.answers[q.id] || {};
+                      const student = ans.selected ?? ans.text ?? null;
+                      const hasAnswer = student !== null && student !== undefined && student !== "" &&
+                        !(Array.isArray(student) && student.length === 0);
+                      const norm = (v: unknown) => Array.isArray(v) ? [...v].sort().join("|") : String(v ?? "");
+                      const isCorrect = hasAnswer && norm(student) === norm(q.answer);
+                      const outcome: "CORRECT" | "WRONG" | "SKIPPED" = !hasAnswer ? "SKIPPED" : isCorrect ? "CORRECT" : "WRONG";
+                      return {
+                        question_id: q.id,
+                        subject: q.subject ?? null,
+                        chapter: q.chapter ?? null,
+                        topic: q.topic ?? null,
+                        difficulty: q.difficulty,
+                        question_type: q.type,
+                        question_source: activeTest.source,
+                        outcome,
+                        is_bookmarked: !!ans.bookmarked,
+                        confidence: ans.confidence ?? null,
+                        time_spent_ms: ans.timeSpentMs ?? null,
+                        student_answer: student,
+                        correct_answer: q.answer,
+                        prompt: q.prompt,
+                        explanation: q.explanation,
+                      };
+                    });
+                    await ingestAttemptEvents({
+                      data: {
+                        attempt_id: scored.id,
+                        source: "mock",
+                        exam: activeTest.exam,
+                        mock_name: activeTest.title,
+                        submitted_at: new Date().toISOString(),
+                        questions,
+                      },
+                    });
+                  } catch (err) {
+                    // Silent — learning ingestion must never break the results view.
+                    console.warn("[learning-engine] ingest failed", err);
+                  }
+                })();
               }}
               onExit={() => setView("dashboard")}
             />
