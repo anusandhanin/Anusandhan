@@ -18,7 +18,10 @@ function stripDevSourceAttributes() {
       return {
         code: code
           .replace(/\sdata-tsd-source=(?:"[^"]*"|'[^']*'|\{[^}]*\})/g, "")
-          .replace(/,\s*["']data-tsd-source["']:\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/g, ""),
+          .replace(
+            /([,{])\s*["']data-tsd-source["']:\s*(?:"[^"]*"|'[^']*'|`[^`]*`)\s*,?\s*/g,
+            (_match, prefix: string) => (prefix === "{" ? "{ " : ""),
+          ),
         map: null,
       };
     },
