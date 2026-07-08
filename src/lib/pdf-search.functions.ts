@@ -1,15 +1,16 @@
 // Server functions for Phase 4.4 semantic search.
 //
-// Owns the embedding provider (Lovable AI Gateway → google/gemini-embedding-001)
-// and the pgvector-backed retrieval. Client code never touches the API key or
-// the embedding model name — swap providers here without touching the UI.
+// Standardized on openai/text-embedding-3-small (1536 dims) via Lovable AI
+// Gateway. Every retrieval pipeline in the project uses the same model and
+// dimensionality so vectors are directly comparable across tables.
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const EMBEDDING_MODEL = "google/gemini-embedding-001";
+const EMBEDDING_MODEL = "openai/text-embedding-3-small"; // 1536 dims
+const EMBEDDING_DIMENSIONS = 1536;
 const EMBEDDING_URL = "https://ai.gateway.lovable.dev/v1/embeddings";
-const BATCH_LIMIT = 100; // gemini-embedding-001 cap per request.
+const BATCH_LIMIT = 96; // stay well below OpenAI's per-request token budget.
 
 // ---------- Embedding helpers ------------------------------------------------
 
@@ -23,7 +24,11 @@ async function embedBatch(inputs: string[]): Promise<number[][]> {
       "content-type": "application/json",
       authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({ model: EMBEDDING_MODEL, input: inputs }),
+    body: JSON.stringify({
+      model: EMBEDDING_MODEL,
+      input: inputs,
+      dimensions: EMBEDDING_DIMENSIONS,
+    }),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
@@ -179,6 +184,7 @@ export const searchPdf = createServerFn({ method: "POST" })
     const rpcArgs: Record<string, unknown> = {
       _query_embedding: toVectorLiteral(vec),
       _document_id: data.documentId,
+      _user_id: userId,
       _match_count: Math.min(Math.max(data.limit ?? 8, 1), 40),
       _kinds: data.kinds && data.kinds.length > 0 ? data.kinds : null,
       _min_page: data.pageRange?.[0] ?? null,
