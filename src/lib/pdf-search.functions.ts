@@ -163,6 +163,16 @@ export const searchPdf = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    // Verify the caller owns the document under RLS before we use the
+    // service-role client to run the similarity search. This preserves the
+    // per-user access boundary now that match_pdf_chunks is service-only.
+    const { data: doc, error: docErr } = await supabase
+      .from("pdf_documents")
+      .select("id")
+      .eq("id", data.documentId)
+      .maybeSingle();
+    if (docErr) throw new Error(docErr.message);
+    if (!doc) throw new Error("Document not found");
     const [vec] = await embedBatch([data.query.trim().slice(0, 4000)]);
     if (!vec) return { hits: [] as SearchHit[] };
 
