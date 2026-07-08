@@ -11,7 +11,7 @@ const NAV: NavItem[] = [
   { to: "/", label: "Home" },
   { to: "/classroom", label: "Classroom" },
   { to: "/exam-hub", label: "Exam Hub" },
-  { to: "/raman", label: "Raman Mentor", premium: true },
+  { to: "/raman", label: "Raman" },
   { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
 ];
