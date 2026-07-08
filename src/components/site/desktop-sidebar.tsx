@@ -9,10 +9,7 @@ import {
   Shield,
   Search,
   ChevronsLeft,
-  ChevronDown,
-  LayoutGrid,
 } from "lucide-react";
-import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import {
@@ -74,80 +71,8 @@ const PRIMARY: NavItem[] = [
   },
 ];
 
-// Compatibility bridge — every legacy tool remains one click away
-// until Phase 2 mounts them inside Classroom stage tabs.
-const ALL_FEATURES: { group: string; items: NavItem[] }[] = [
-  {
-    group: "Learn & Understand",
-    items: [
-      { to: "/ai/notes", label: "AI Notes", icon: Sparkles },
-      { to: "/ai/pdf", label: "PDF Reader", icon: Sparkles },
-      { to: "/ai/infographics", label: "Infographics", icon: Sparkles },
-      { to: "/ai/mind-maps", label: "Mind Maps", icon: Sparkles },
-      { to: "/ai/tutor", label: "AI Tutor", icon: Sparkles },
-      { to: "/ai/doubt-solver", label: "Doubt Solver", icon: Sparkles },
-      { to: "/ai/learning", label: "Learning Engine", icon: Sparkles },
-    ],
-  },
-  {
-    group: "Practice & Master",
-    items: [
-      { to: "/ai/quiz-generator", label: "Quiz Generator", icon: Sparkles },
-      { to: "/ai/quiz-studio", label: "Quiz Studio", icon: Sparkles },
-      { to: "/quizzes", label: "Quizzes", icon: Sparkles },
-      { to: "/ai/mock-tests", label: "Mock Tests", icon: Sparkles },
-      { to: "/pyqs", label: "PYQs", icon: Sparkles },
-      { to: "/mistake-book", label: "Mistake Book", icon: Sparkles },
-      { to: "/learning-map", label: "Learning Map", icon: Sparkles },
-      { to: "/performance", label: "Performance", icon: Sparkles },
-    ],
-  },
-  {
-    group: "Revise & Resources",
-    items: [
-      { to: "/ai/smart-flashcards", label: "Smart Flashcards", icon: Sparkles },
-      { to: "/ai/flashcards-studio", label: "Flashcards Studio", icon: Sparkles },
-      { to: "/flashcards", label: "Flashcards", icon: Sparkles },
-      { to: "/ai/revision-studio", label: "Revision Studio", icon: Sparkles },
-      { to: "/library", label: "Library", icon: Sparkles },
-      { to: "/notes", label: "Notes", icon: Sparkles },
-      { to: "/bookmarks", label: "Bookmarks", icon: Sparkles },
-    ],
-  },
-  {
-    group: "Planning & Progress",
-    items: [
-      { to: "/ai/study-planner", label: "Study Planner", icon: Sparkles },
-      { to: "/planner", label: "Planner", icon: Sparkles },
-      { to: "/analytics", label: "Analytics", icon: Sparkles },
-      { to: "/weekly-report", label: "Weekly Report", icon: Sparkles },
-      { to: "/journey", label: "Journey", icon: Sparkles },
-      { to: "/timeline", label: "Timeline", icon: Sparkles },
-      { to: "/challenges", label: "Challenges", icon: Sparkles },
-      { to: "/gamification", label: "Gamification", icon: Sparkles },
-      { to: "/achievements", label: "Achievements", icon: Sparkles },
-      { to: "/badges", label: "Badges", icon: Sparkles },
-      { to: "/certificates", label: "Certificates", icon: Sparkles },
-    ],
-  },
-  {
-    group: "Exam",
-    items: [
-      { to: "/exam-studio", label: "Exam Studio", icon: Sparkles },
-      { to: "/comparator", label: "Compare Exams", icon: Sparkles },
-      { to: "/compete", label: "Compete", icon: Sparkles },
-      { to: "/career", label: "Career", icon: Sparkles },
-      { to: "/leaderboard", label: "Leaderboard", icon: Sparkles },
-    ],
-  },
-  {
-    group: "Raman",
-    items: [
-      { to: "/ai/nova", label: "Nova Chat", icon: Sparkles },
-      { to: "/raman", label: "About Raman", icon: Sparkles },
-    ],
-  },
-];
+// Phase 4 removed the temporary "All features" bridge — every legacy
+// tool is now reachable via Classroom, Exam Hub, Raman, or Profile.
 
 function matches(pathname: string, item: NavItem): boolean {
   const patterns = item.match ?? [item.to];
@@ -163,7 +88,7 @@ export function DesktopSidebar({
 }) {
   const { isAdmin } = useAuth();
   const { pathname } = useLocation();
-  const [allOpen, setAllOpen] = useState(false);
+  
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -277,56 +202,6 @@ export function DesktopSidebar({
             })}
           </div>
 
-          {/* All features — compatibility bridge (Phase 1 tech debt) */}
-          {!collapsed && (
-            <div className="mt-4 mx-1">
-              <button
-                type="button"
-                onClick={() => setAllOpen((v) => !v)}
-                className="w-full flex items-center gap-2 px-3 h-9 rounded-lg text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-muted transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-expanded={allOpen}
-              >
-                <LayoutGrid className="size-3.5" />
-                <span className="flex-1 text-left">All features</span>
-                <ChevronDown
-                  className={cn(
-                    "size-3.5 transition-transform",
-                    allOpen && "rotate-180",
-                  )}
-                />
-              </button>
-              {allOpen && (
-                <div className="mt-1 space-y-3 max-h-[40vh] overflow-y-auto pr-1">
-                  {ALL_FEATURES.map((g) => (
-                    <div key={g.group}>
-                      <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                        {g.group}
-                      </div>
-                      <div className="flex flex-col">
-                        {g.items.map((it) => {
-                          const active = pathname === it.to;
-                          return (
-                            <Link
-                              key={it.to}
-                              to={it.to}
-                              className={cn(
-                                "px-3 h-8 flex items-center rounded-lg text-[13px] transition",
-                                active
-                                  ? "bg-brand-soft text-brand font-semibold"
-                                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                              )}
-                            >
-                              {it.label}
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
           {isAdmin && (
             <div className="mt-4">
