@@ -15,7 +15,7 @@ const STEPS = [
 
 export function ProductDemo() {
   return (
-    <section id="product-demo" className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
+    <section id="product-demo" className="scroll-mt-24 max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
       <div className="text-center max-w-2xl mx-auto">
         <div className="inline-block text-xs font-bold uppercase tracking-widest text-muted-foreground">See it in motion</div>
         <h2 className="mt-3 font-heading text-4xl sm:text-5xl font-bold tracking-tight text-foreground">

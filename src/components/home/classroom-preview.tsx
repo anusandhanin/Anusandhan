@@ -11,7 +11,7 @@ export function ClassroomPreview() {
       </div>
 
       {/* Dashboard mock */}
-      <div className="mt-14 relative">
+      <div className="mt-14 relative" aria-hidden>
         <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-[oklch(0.96_0.04_235)] via-white to-[oklch(0.96_0.05_300)] blur-xl opacity-70" />
         <div className="rounded-[2rem] bg-white/90 backdrop-blur border border-white/80 shadow-[0_30px_80px_-40px_oklch(0.48_0.20_268/0.35)] p-6 lg:p-8">
           {/* Header row */}
