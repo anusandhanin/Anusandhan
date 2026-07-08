@@ -568,12 +568,119 @@ function ReviewStage({
 
 /* ------------------------------ Helpers ------------------------------ */
 
-function LoadingPanel({ label }: { label: string }) {
+function AnalyzingStage({ hint }: { hint?: string }) {
+  const stages = [
+    "Reading document structure",
+    "Detecting exam pattern",
+    "Mapping topics",
+    "Scoring difficulty",
+    "Understanding examiner style",
+    "Building Exam DNA",
+  ];
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setIdx((i) => (i < stages.length - 1 ? i + 1 : i)), 1600);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const pct = Math.round(((idx + 1) / stages.length) * 100);
+
   return (
-    <div className="p-16 rounded-3xl border border-border bg-card text-center">
-      <Loader2 className="size-8 text-indigo-500 animate-spin mx-auto" />
-      <div className="mt-4 font-heading font-semibold">Analyzing paper</div>
-      <div className="text-sm text-muted-foreground mt-1">{label}</div>
+    <div className="space-y-4 animate-fade-in">
+      {/* Narrated progress header */}
+      <section className="rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-6">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="min-w-0">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-indigo-300" /> Raman is analyzing your paper
+            </div>
+            <h2 className="font-heading text-xl font-semibold mt-2">
+              {hint ? hint : "Building your Exam DNA"}
+            </h2>
+          </div>
+          <div className="text-xs font-semibold tabular-nums text-slate-300 border border-slate-700/60 bg-slate-900/60 rounded-full px-3 py-1.5">
+            {pct}%
+          </div>
+        </div>
+
+        <div className="mt-5 h-1.5 rounded-full bg-slate-800/70 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 transition-all duration-700 ease-out"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+
+        <ul className="mt-5 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          {stages.map((s, i) => {
+            const done = i < idx;
+            const active = i === idx;
+            return (
+              <li key={s} className="flex items-center gap-2.5">
+                <span
+                  className={`shrink-0 size-5 rounded-full grid place-items-center border transition ${
+                    done
+                      ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300"
+                      : active
+                      ? "bg-indigo-500/20 border-indigo-400/60 text-indigo-200"
+                      : "bg-slate-900 border-slate-700 text-slate-500"
+                  }`}
+                >
+                  {done ? <Check className="size-3" /> : active ? <Loader2 className="size-3 animate-spin" /> : <span className="size-1.5 rounded-full bg-slate-600" />}
+                </span>
+                <span className={done ? "text-slate-400 line-through decoration-slate-600" : active ? "text-slate-100 font-medium" : "text-slate-500"}>
+                  {s}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Skeleton preview of the DNA dashboard */}
+      <div className="grid lg:grid-cols-2 gap-4" aria-hidden>
+        <SkeletonCard title="Question types" rows={5} />
+        <SkeletonCard title="Difficulty mix" rows={3} tiles />
+      </div>
+      <SkeletonCard title="Topic weightage" rows={6} />
+
+      <p className="text-xs text-muted-foreground text-center">
+        This usually takes 15–30 seconds. Your dashboard will fill in as each step completes.
+      </p>
+    </div>
+  );
+}
+
+function SkeletonCard({ title, rows, tiles = false }: { title: string; rows: number; tiles?: boolean }) {
+  return (
+    <div className="p-6 rounded-3xl border border-border bg-card">
+      <div className="flex items-center gap-2">
+        <div className="size-4 rounded bg-muted animate-pulse" />
+        <div className="h-4 w-40 rounded bg-muted animate-pulse" />
+      </div>
+      {tiles ? (
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {Array.from({ length: rows }).map((_, i) => (
+            <div key={i} className="rounded-xl h-20 bg-muted/70 animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4 space-y-3">
+          {Array.from({ length: rows }).map((_, i) => (
+            <div key={i}>
+              <div className="flex justify-between mb-1.5">
+                <div className="h-3 w-28 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-8 rounded bg-muted animate-pulse" />
+              </div>
+              <div className="h-2 rounded-full bg-muted/70 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-indigo-500/40 to-purple-500/40 animate-pulse"
+                  style={{ width: `${80 - i * 10}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
