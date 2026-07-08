@@ -114,7 +114,7 @@ export function ClassroomPreview() {
                   { title: "Organic named reactions", meta: "20 cards · Flashcards", color: "oklch(0.48 0.20 268)" },
                   { title: "Mock: JEE Physics", meta: "30 Qs · 45 min", color: "oklch(0.55 0.22 290)" },
                 ].map((r) => (
-                  <div key={r.title} className="rounded-xl border border-border p-4 hover:shadow-soft hover:-translate-y-0.5 transition">
+                  <div key={r.title} className="rounded-xl border border-border p-4 hover-lift bg-white">
                     <div className="size-8 rounded-lg grid place-items-center text-white text-xs font-bold" style={{ background: r.color }}>
                       <Target className="size-4" />
                     </div>
