@@ -317,7 +317,13 @@ function Dashboard({
               Generate exam-grade papers for any board or competitive test — a real palette, a real timer, and calm analytics after.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={onPyq}
+              className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 px-5 py-3 rounded-xl font-semibold shadow-lg shadow-white/10 transition"
+            >
+              <Sparkles className="size-4 text-indigo-600" /> Upload PYQ paper
+            </button>
             <button
               onClick={onCreate}
               className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition"
