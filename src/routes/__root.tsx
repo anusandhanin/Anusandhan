@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "../lib/theme";
 import { AuthProvider } from "../lib/auth";
 import { NovaLauncher } from "../components/nova/nova-launcher";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -36,11 +38,23 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
   const router = useRouter();
+  const currentRoute = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
+    const timestamp = new Date().toISOString();
+    void supabase.auth.getUser().then(({ data, error: userError }) => {
+      console.error("[P0][TanStackRootErrorBoundary]", {
+        message: error.message,
+        stack: error.stack,
+        componentStack: "TanStack root route error boundary — no React componentStack available here",
+        currentRoute,
+        currentUser: data.user ? { id: data.user.id, email: data.user.email ?? null } : null,
+        userLookupError: userError?.message ?? null,
+        timestamp,
+      });
+    });
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [currentRoute, error]);
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -101,6 +115,46 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    const logGlobalError = (payload: {
+      kind: "window.onerror" | "window.onunhandledrejection";
+      message?: unknown;
+      source?: unknown;
+      lineno?: unknown;
+      colno?: unknown;
+      error?: unknown;
+      reason?: unknown;
+    }) => {
+      const timestamp = new Date().toISOString();
+      void supabase.auth.getUser().then(({ data, error: userError }) => {
+        const thrown = payload.error ?? payload.reason;
+        console.error("[P0][GlobalError]", {
+          ...payload,
+          errorMessage: thrown instanceof Error ? thrown.message : payload.message,
+          errorStack: thrown instanceof Error ? thrown.stack : undefined,
+          currentRoute: window.location.href,
+          currentUser: data.user ? { id: data.user.id, email: data.user.email ?? null } : null,
+          userLookupError: userError?.message ?? null,
+          timestamp,
+        });
+      });
+    };
+
+    window.onerror = (message, source, lineno, colno, error) => {
+      logGlobalError({ kind: "window.onerror", message, source, lineno, colno, error });
+      return false;
+    };
+
+    window.onunhandledrejection = (event) => {
+      logGlobalError({ kind: "window.onunhandledrejection", reason: event.reason });
+    };
+
+    return () => {
+      window.onerror = null;
+      window.onunhandledrejection = null;
+    };
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
