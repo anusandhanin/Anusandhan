@@ -257,10 +257,10 @@ function MockTestStudio() {
 /* ============================== DASHBOARD ============================== */
 
 function Dashboard({
-  tests, attempts, onCreate, onLibrary, onContinue, onOpen, onReview,
+  tests, attempts, onCreate, onPyq, onLibrary, onContinue, onOpen, onReview,
 }: {
   tests: MockTest[]; attempts: MockAttempt[];
-  onCreate: () => void; onLibrary: () => void; onContinue: () => void;
+  onCreate: () => void; onPyq: () => void; onLibrary: () => void; onContinue: () => void;
   onOpen: (t: MockTest) => void; onReview: (a: MockAttempt) => void;
 }) {
   const submitted = attempts.filter((a) => a.status === "submitted");
