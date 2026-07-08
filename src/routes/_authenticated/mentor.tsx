@@ -21,7 +21,7 @@ import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
 export const Route = createFileRoute("/_authenticated/mentor")({
   head: () => ({
     meta: [
-      { title: "Raman AI Mentor — Anusandhan" },
+      { title: "Raman Mentor — Anusandhan" },
       { name: "description", content: "Your personal AI mentor: weekly summary, recovery pack, exam replay, readiness scores, learning journey, and study DNA." },
     ],
   }),
