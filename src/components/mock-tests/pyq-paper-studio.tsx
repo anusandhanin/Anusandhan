@@ -792,6 +792,35 @@ function EmptyLine({ children }: { children: React.ReactNode }) {
   return <div className="text-xs text-muted-foreground italic">{children}</div>;
 }
 
+function PresetChip({
+  icon: Icon, label, hint, active, onClick,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  hint: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`text-left rounded-xl border p-3 transition ${
+        active
+          ? "border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/40"
+          : "border-border bg-background/60 hover:border-indigo-400"
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        <Icon className={`size-4 ${active ? "text-indigo-500" : "text-muted-foreground"}`} />
+        <span className="text-sm font-semibold">{label}</span>
+        {active && <Check className="size-3.5 text-indigo-500 ml-auto" />}
+      </div>
+      <div className="text-xs text-muted-foreground mt-0.5">{hint}</div>
+    </button>
+  );
+}
+
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
