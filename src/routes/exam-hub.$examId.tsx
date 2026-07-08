@@ -96,12 +96,12 @@ function ExamWorkspace() {
           {section === "overview"        && <OverviewSection exam={exam} />}
           {section === "eligibility"     && <EligibilitySection exam={exam} />}
           {section === "syllabus"        && <SyllabusSection exam={exam} />}
-          {section === "pyqs"            && <ExternalSection title="PYQ Intelligence" desc="Topic-wise, year-wise and trend analysis lives in your PYQ workspace." to="/pyqs" cta="Open PYQs" icon={FileText} />}
-          {section === "mocks"           && <ExternalSection title="Mock Tests"       desc="Resume, AI-generated, PYQ, sectional, full & adaptive mocks — all in the Mock Studio." to="/ai/mock-tests" cta="Open Mock Tests" icon={Wand2} />}
-          {section === "current-affairs" && <ExternalSection title="Current Affairs"  desc="Daily, weekly and monthly updates filtered to this exam." to="/library" cta="Open Current Affairs" icon={Newspaper} />}
-          {section === "resources"       && <ExternalSection title="Resources"        desc="PDFs, official notifications, reference books and study material." to="/library" cta="Open Resources" icon={FolderOpen} />}
-          {section === "analytics"       && <ExternalSection title="Analytics"        desc="Readiness, accuracy, time management and weak-area trends." to="/analytics" cta="Open Analytics" icon={BarChart3} />}
-          {section === "notifications"   && <ExternalSection title="Notifications"    desc="Deadline reminders, admit card, answer key, results, counselling." to="/settings/notifications" cta="Open Notifications" icon={Bell} />}
+          {section === "pyqs"            && <EmbeddedSection title="PYQ Intelligence"><PyqIndex /></EmbeddedSection>}
+          {section === "mocks"           && <EmbeddedSection title="Mock Tests"><MockTestStudio /></EmbeddedSection>}
+          {section === "current-affairs" && <EmbeddedSection title="Current Affairs"><LibraryPage /></EmbeddedSection>}
+          {section === "resources"       && <EmbeddedSection title="Resources"><LibraryPage /></EmbeddedSection>}
+          {section === "analytics"       && <EmbeddedSection title="Analytics"><ProgressReport /></EmbeddedSection>}
+          {section === "notifications"   && <EmbeddedSection title="Notifications"><NotificationSettings /></EmbeddedSection>}
         </ExamHubShell>
       </main>
       <Footer />
