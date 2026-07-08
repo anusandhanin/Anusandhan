@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ComponentType, type ReactNode } from "react";
 import { AlertTriangle, Inbox, Loader2, RefreshCcw } from "lucide-react";
+
 
 /**
  * Shared state primitives — every module renders empty / loading / error
@@ -22,25 +23,38 @@ function frame(compact?: boolean, className = "") {
 }
 
 export function EmptyState({
-  icon: Icon = Inbox,
+  icon = Inbox,
   title,
   description,
   action,
   compact,
   className,
 }: BaseProps & {
-  icon?: any;
-  title: string;
-  description?: string;
+  /**
+   * Accepts either a component reference (e.g. `Inbox`) OR a rendered
+   * JSX element (e.g. `<Inbox className="size-5" />`). Both patterns
+   * exist in the codebase — supporting both prevents "Element type is
+   * invalid: got <Foo />" render crashes that bubble up as
+   * "This page didn't load".
+   */
+  icon?: ComponentType<{ className?: string }> | ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
   action?: ReactNode;
 }) {
+  const IconNode = isValidElement(icon)
+    ? icon
+    : (() => {
+        const Icon = icon as ComponentType<{ className?: string }>;
+        return <Icon className="size-5" />;
+      })();
   return (
     <div role="status" aria-live="polite" className={frame(compact, className)}>
       <div
         aria-hidden
         className="size-12 rounded-2xl bg-muted grid place-items-center text-muted-foreground"
       >
-        <Icon className="size-5" />
+        {IconNode}
       </div>
       <div className="space-y-1 max-w-sm">
         <div className="text-sm font-heading font-bold">{title}</div>
@@ -54,6 +68,7 @@ export function EmptyState({
     </div>
   );
 }
+
 
 export function LoadingState({
   label = "Loading…",
