@@ -1129,9 +1129,35 @@ function Runner({
     const now = Date.now();
     if (now - lastSaveRef.current > 2000) {
       lastSaveRef.current = now;
+      setSavedAt(now);
       onUpdate({ ...attempt, answers, currentIndex: idx, durationUsedSec: elapsed });
     }
   }, [answers, idx, elapsed]); // eslint-disable-line
+
+  // Tick the "saved 3s ago" label without touching the save cadence.
+  useEffect(() => {
+    const i = setInterval(() => setSavedTick((n) => n + 1), 5000);
+    return () => clearInterval(i);
+  }, []);
+
+  // Sync UI fs state with browser fullscreen; fall back silently on failure.
+  useEffect(() => {
+    const el = runnerRootRef.current;
+    if (!el) return;
+    const target = fs ? el : null;
+    if (fs && !document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => { /* silent fallback to UI-only fs */ });
+    } else if (!fs && document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => { /* ignore */ });
+    }
+    void target;
+    const onChange = () => {
+      const active = !!document.fullscreenElement;
+      if (active !== fs) setFs(active);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [fs]);
 
   const q = test.questions[idx];
   const a = answers[q.id] || {};
