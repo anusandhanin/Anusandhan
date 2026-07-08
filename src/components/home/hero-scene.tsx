@@ -1,7 +1,19 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Float, RoundedBox, Text } from "@react-three/drei";
 import { useRef } from "react";
 import type { Group } from "three";
+
+function CameraDrift() {
+  const { camera } = useThree();
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    camera.position.x = Math.sin(t * 0.12) * 0.35;
+    camera.position.y = 0.4 + Math.sin(t * 0.08) * 0.15;
+    camera.lookAt(0, 0, 0);
+  });
+  return null;
+}
+
 
 function FloatingBook({ position, color, tilt = 0 }: { position: [number, number, number]; color: string; tilt?: number }) {
   return (
@@ -103,6 +115,8 @@ export function HeroScene() {
       <ambientLight intensity={0.6} />
       <directionalLight position={[3, 4, 5]} intensity={1.1} color="#f0f9ff" />
       <directionalLight position={[-4, -2, 2]} intensity={0.4} color="#c7d2fe" />
+      <CameraDrift />
+
 
       <Laptop position={[0, -0.4, 0]} />
       <FloatingBook position={[-2.1, 0.9, -0.6]} color="#38bdf8" tilt={0.4} />
