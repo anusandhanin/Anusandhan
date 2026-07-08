@@ -20,11 +20,15 @@ export function ClassroomPreview() {
               <div className="text-xs text-muted-foreground">Wednesday, July 8</div>
               <div className="mt-0.5 font-heading text-2xl font-bold">Good evening, Ananya</div>
             </div>
-            <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 shadow-soft">
-              <Flame className="size-4 text-[oklch(0.68_0.20_45)]" />
+            <div className="hidden sm:flex items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2 shadow-soft hover-lift">
+              <Flame className="size-4 text-[oklch(0.68_0.20_45)] animate-bounce-subtle" />
               <div className="text-sm font-semibold text-foreground">6-day streak</div>
+              <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-[oklch(0.96_0.06_45)] px-1.5 py-0.5 text-[10px] font-bold text-[oklch(0.55_0.19_45)]">+2 today</span>
             </div>
           </div>
+
+
+
 
           <div className="mt-6 grid lg:grid-cols-3 gap-5">
             {/* Continue Learning — large card */}
@@ -39,9 +43,10 @@ export function ClassroomPreview() {
                   <Play className="size-4 translate-x-[1px]" />
                 </button>
               </div>
-              <div className="mt-5 h-2 rounded-full bg-muted overflow-hidden">
+              <div className="progress-live mt-5 h-2 rounded-full bg-muted">
                 <div className="h-full w-[62%] rounded-full bg-gradient-to-r from-[oklch(0.55_0.19_240)] to-[oklch(0.55_0.22_300)]" />
               </div>
+
               <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                 <span>62% read</span>
                 <span className="inline-flex items-center gap-1"><Clock className="size-3" /> 12 min to finish</span>
@@ -84,9 +89,14 @@ export function ClassroomPreview() {
               </div>
               <div className="mt-4 flex items-end gap-1.5 h-16">
                 {[40, 65, 32, 78, 55, 88, 70].map((h, i) => (
-                  <div key={i} className="flex-1 rounded-t-md bg-gradient-to-t from-[oklch(0.55_0.19_240)] to-[oklch(0.55_0.22_300)] opacity-90" style={{ height: `${h}%` }} />
+                  <div
+                    key={i}
+                    className="flex-1 rounded-t-md bg-gradient-to-t from-[oklch(0.55_0.19_240)] to-[oklch(0.55_0.22_300)] opacity-90 bar-grow"
+                    style={{ height: `${h}%`, animationDelay: `${i * 80}ms` }}
+                  />
                 ))}
               </div>
+
               <div className="mt-1.5 flex justify-between text-[10px] text-muted-foreground">
                 {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i}>{d}</span>)}
               </div>
@@ -104,7 +114,7 @@ export function ClassroomPreview() {
                   { title: "Organic named reactions", meta: "20 cards · Flashcards", color: "oklch(0.48 0.20 268)" },
                   { title: "Mock: JEE Physics", meta: "30 Qs · 45 min", color: "oklch(0.55 0.22 290)" },
                 ].map((r) => (
-                  <div key={r.title} className="rounded-xl border border-border p-4 hover:shadow-soft hover:-translate-y-0.5 transition">
+                  <div key={r.title} className="rounded-xl border border-border p-4 hover-lift bg-white">
                     <div className="size-8 rounded-lg grid place-items-center text-white text-xs font-bold" style={{ background: r.color }}>
                       <Target className="size-4" />
                     </div>
