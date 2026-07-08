@@ -178,7 +178,7 @@ function ActiveTask({
   task: MissionTask; coach: string; elapsedSec: number; targetSec: number; paused: boolean;
   onTogglePause: () => void; onComplete: () => void; onSkip: () => void; onReplace: () => void;
 }) {
-  const Icon = task.icon;
+  const Icon = task.icon ?? Sparkles;
   const timerPct = Math.min(100, Math.round((elapsedSec / targetSec) * 100));
 
   return (
