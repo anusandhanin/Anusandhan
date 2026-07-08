@@ -16,6 +16,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 async function runReindex(examId?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { runStandalone } = await import("@/lib/worker-framework.server");
   const {
     embedUnembedded,
     recomputeClusters,
@@ -23,17 +24,27 @@ async function runReindex(examId?: string) {
   } = await import("@/lib/pyq-embed.server");
 
   const started = Date.now();
-  const embed = await embedUnembedded(supabaseAdmin, { maxQuestions: 500, batchSize: 32 });
-  const clusters = await recomputeClusters(supabaseAdmin, { examId });
-  const aggregates = await refreshAggregates(supabaseAdmin, { examId });
+  const outcome = await runStandalone(supabaseAdmin, "pyq-reindex", async () => {
+    const embed = await embedUnembedded(supabaseAdmin, { maxQuestions: 500, batchSize: 32 });
+    const clusters = await recomputeClusters(supabaseAdmin, { examId });
+    const aggregates = await refreshAggregates(supabaseAdmin, { examId });
+    return { embed, clusters, aggregates };
+  });
 
+  if (!outcome.ok) {
+    return {
+      ok: false,
+      exam_id: examId ?? null,
+      duration_ms: Date.now() - started,
+      error: outcome.error,
+      category: outcome.category,
+    };
+  }
   return {
     ok: true,
     exam_id: examId ?? null,
     duration_ms: Date.now() - started,
-    embed,
-    clusters,
-    aggregates,
+    ...outcome.result,
   };
 }
 
