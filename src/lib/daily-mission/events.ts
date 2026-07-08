@@ -17,9 +17,13 @@ export function subscribeMission(type: MissionEventType, h: Handler) {
   return () => subs.get(type)?.delete(h);
 }
 
-export async function emitMission(
-  e: Omit<MissionEvent, "at"> & { type: MissionEventType; at?: string },
-) {
+export async function emitMission(e: {
+  type: MissionEventType;
+  mission_id?: string;
+  student_id?: string;
+  at?: string;
+  payload?: Record<string, unknown>;
+}) {
   const evt: MissionEvent = {
     at: e.at ?? new Date().toISOString(),
     mission_id: e.mission_id,
