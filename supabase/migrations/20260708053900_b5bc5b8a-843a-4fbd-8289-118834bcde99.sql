@@ -1,0 +1,34 @@
+
+REVOKE EXECUTE ON FUNCTION public.bulk_promote_extracted_pyqs(uuid[]) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.check_concept_prerequisites(text, uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.enqueue_ingestion_job(uuid, text, integer, jsonb) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.find_root_blockers(uuid, integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_concept_explanation(text, uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_learning_insights(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_performance_snapshot(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_strong_topics(uuid, integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_weak_topics(uuid, integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.ingest_pyq_session_mastery(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.lease_ingestion_jobs(integer, integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.match_content_items(vector, integer, text, text, text[]) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.match_pdf_chunks(vector, uuid, integer, text[], integer, integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.on_quiz_attempt_capture_mistakes() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.promote_extracted_pyq(uuid, uuid, uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.recompute_user_mastery(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.tg_pyq_session_intelligence() FROM PUBLIC;
+
+GRANT EXECUTE ON FUNCTION public.bulk_promote_extracted_pyqs(uuid[]) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.check_concept_prerequisites(text, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.enqueue_ingestion_job(uuid, text, integer, jsonb) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.find_root_blockers(uuid, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_concept_explanation(text, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_learning_insights(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_performance_snapshot(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_strong_topics(uuid, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_weak_topics(uuid, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ingest_pyq_session_mastery(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.lease_ingestion_jobs(integer, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.match_content_items(vector, integer, text, text, text[]) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.match_pdf_chunks(vector, uuid, integer, text[], integer, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.promote_extracted_pyq(uuid, uuid, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.recompute_user_mastery(uuid) TO authenticated, service_role;
