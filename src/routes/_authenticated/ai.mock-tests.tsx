@@ -100,6 +100,7 @@ function MockTestStudio() {
               tests={tests}
               attempts={attempts}
               onCreate={() => setView("create")}
+              onPyq={() => setView("pyq")}
               onLibrary={() => setView("library")}
               onContinue={() => {
                 const id = loadContinue();
@@ -114,6 +115,17 @@ function MockTestStudio() {
                 setActiveTestId(a.testId);
                 setActiveAttemptId(a.id);
                 setView("results");
+              }}
+            />
+          )}
+          {view === "pyq" && (
+            <PyqPaperStudio
+              onCancel={() => setView("dashboard")}
+              onCreated={(t) => {
+                persistTests([t, ...tests]);
+                setActiveTestId(t.id);
+                toast.success("Mock test ready");
+                setView("library");
               }}
             />
           )}
