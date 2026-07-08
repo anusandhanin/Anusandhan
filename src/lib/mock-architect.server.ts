@@ -55,6 +55,8 @@ export interface MockRequest {
   };
   uploaded_paper_blueprint?: unknown;  // from PDF parser
   extra_instructions?: string;
+  seed?: string;                       // optional deterministic seed
+  known_pyq_stems?: string[];          // optional originality guard input
 }
 
 export interface MockBlueprintSection {
@@ -136,8 +138,20 @@ export interface MockBundle {
     per_question: string[];
     per_section: string[];
     overall: string[];
+    average_difficulty?: number;
+    expected_completion_time?: number;
+    average_question_time?: number;
+    topic_distribution?: Record<string, number>;
+    difficulty_distribution?: Record<string, number>;
+    section_distribution?: Record<string, number>;
+    estimated_accuracy_target?: number;
   };
   ai_recommendations: string[];
+  // Additive hardening fields (all optional — legacy consumers ignore them).
+  meta?: any;
+  answer_key?: any[];
+  quality_score?: any;
+  diagnostics?: any;
 }
 
 // ---- Blueprint generation (deterministic pre-pass) -----------------------
@@ -265,7 +279,11 @@ export async function generateMockBundle(
   apiKey: string,
   req: MockRequest,
 ): Promise<{ bundle: MockBundle; tokens?: number }> {
+  const startedAt = Date.now();
   const blueprint = buildBaselineBlueprint(req);
+  const { hashBlueprint, runHardeningPipeline } =
+    await import("@/lib/mock-architect-validation.server");
+  const blueprint_hash = hashBlueprint(blueprint, req.seed);
 
   const userPrompt = [
     `Blueprint (respect exactly):`,
@@ -364,5 +382,56 @@ export async function generateMockBundle(
     },
     ai_recommendations: parsed.ai_recommendations ?? [],
   };
+
+  // ---- Additive hardening: meta, quality, analytics enrichment, diagnostics
+  try {
+    const report = runHardeningPipeline(bundle, { knownStems: req.known_pyq_stems });
+    bundle.meta = {
+      schema_version: "1.0",
+      blueprint_version: "1.0",
+      generated_at: bundle.overview.generated_at,
+      exam_name: req.exam,
+      subject: req.subject,
+      topic: req.topic,
+      mode: req.mode,
+      blueprint_hash,
+      seed: req.seed,
+    };
+    bundle.answer_key = questions.map((q) => ({
+      question_id: q.id,
+      correct: q.correct,
+      marks: q.marks,
+      negative_marks: q.negative_marks,
+      explanation: {
+        correct_reason: q.explanation,
+        distractor_reasons: q.distractor_reasons,
+        shortcut: q.shortcut,
+        memory_trick: q.memory_trick,
+        concept_tested: q.concept_tested,
+        reference_topic: q.reference_topic,
+      },
+    }));
+    bundle.quality_score = report.quality;
+    bundle.analytics_schema = { ...bundle.analytics_schema, ...report.analytics };
+    bundle.diagnostics = {
+      generation_time_ms: Date.now() - startedAt,
+      tokens_used: data?.usage?.total_tokens,
+      model_name: MODEL,
+      generation_seed: req.seed,
+      validation_warnings: [
+        ...report.blueprintValidation.warnings,
+        ...report.difficultyValidation.warnings,
+        ...report.topicValidation.warnings,
+        ...report.answerKeyValidation.warnings,
+      ],
+      validation_errors: [
+        ...report.blueprintValidation.errors,
+        ...report.answerKeyValidation.errors,
+      ],
+    };
+  } catch {
+    // Hardening is best-effort; never break the existing bundle contract.
+  }
+
   return { bundle, tokens: data?.usage?.total_tokens };
 }
