@@ -7,10 +7,28 @@
 // which already invalidates SIL / recommendations / revision-plan.
 
 import { useCallback, useEffect, useState } from "react";
-import type { MissionTask } from "@/lib/mission";
+import {
+  BookOpen, Brain, Coffee, GraduationCap, Layers, MessageSquare,
+  NotebookPen, RefreshCw, Rocket, Sparkles, Target, Zap,
+} from "lucide-react";
+import type { MissionTask, MissionTaskKind } from "@/lib/mission";
 import { useEmitLearningEvent } from "@/lib/student-intelligence";
 
 const STORAGE_KEY = "anusandhan.mission-session.v1";
+
+const ICON_BY_KIND: Record<MissionTaskKind, MissionTask["icon"]> = {
+  learn: BookOpen,
+  revise: RefreshCw,
+  practice: Zap,
+  quiz: Target,
+  mindmap: Brain,
+  raman: MessageSquare,
+  challenge: Rocket,
+  break: Coffee,
+  notes: NotebookPen,
+  flashcards: Layers,
+  pyq: GraduationCap,
+};
 
 export type MissionSessionState = {
   startedAt: number;
@@ -37,14 +55,38 @@ function initial(tasks: MissionTask[]): MissionSessionState {
   };
 }
 
+function normalizeTask(task: MissionTask): MissionTask {
+  const kind = task.kind in ICON_BY_KIND ? task.kind : "learn";
+  return {
+    ...task,
+    kind,
+    icon: typeof task.icon === "function" ? task.icon : ICON_BY_KIND[kind],
+    cta: task.cta ?? { label: "Continue", to: "/dashboard" },
+  };
+}
+
+function normalizeState(value: unknown): MissionSessionState | null {
+  if (!value || typeof value !== "object") return null;
+  const state = value as Partial<MissionSessionState>;
+  if (!Array.isArray(state.tasks) || state.tasks.length === 0) return null;
+  return {
+    startedAt: typeof state.startedAt === "number" ? state.startedAt : Date.now(),
+    tasks: state.tasks.map((task) => normalizeTask(task as MissionTask)),
+    completedIds: Array.isArray(state.completedIds) ? state.completedIds : [],
+    skippedIds: Array.isArray(state.skippedIds) ? state.skippedIds : [],
+    currentIndex: typeof state.currentIndex === "number" ? state.currentIndex : 0,
+    taskStartedAt: typeof state.taskStartedAt === "number" ? state.taskStartedAt : Date.now(),
+    onBreak: !!state.onBreak,
+    finishedAt: typeof state.finishedAt === "number" ? state.finishedAt : null,
+  };
+}
+
 function load(): MissionSessionState | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const s = JSON.parse(raw) as MissionSessionState;
-    if (!s?.tasks?.length) return null;
-    return s;
+    return normalizeState(JSON.parse(raw));
   } catch {
     return null;
   }
