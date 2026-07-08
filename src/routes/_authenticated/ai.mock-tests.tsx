@@ -28,6 +28,7 @@ import {
 import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from "@/lib/learning-engine";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import { PyqBlueprintPanel } from "@/components/mock-tests/pyq-blueprint-panel";
+import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
