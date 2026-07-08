@@ -7,12 +7,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  RAMAN_DOC_AGENT_VERSION,
-  processDocumentBytes,
-  type CanonicalKnowledge,
-} from "@/lib/raman-doc-agent.server";
+import type { CanonicalKnowledge } from "@/lib/raman-doc-agent.server";
 
+// Duplicated to avoid pulling raman-doc-agent.server into the client bundle.
+const RAMAN_DOC_AGENT_VERSION = "raman-doc-reader/v2";
 const BUCKET = "tutor-uploads";
 
 // -----------------------------------------------------------------
@@ -59,8 +57,11 @@ export const processDocument = createServerFn({ method: "POST" })
           document_id: doc.id,
           agent_version: RAMAN_DOC_AGENT_VERSION,
           status: "processing",
+          processing_stage: "queued",
+          stage_progress: 0.05,
+          stage_message: "Queued for processing",
           error: null,
-        },
+        } as never,
         { onConflict: "document_id,agent_version" },
       )
       .select("id")
@@ -68,8 +69,16 @@ export const processDocument = createServerFn({ method: "POST" })
     if (procErr) throw new Error(`Init knowledge row failed: ${procErr.message}`);
     const knowledgeId = processingRow.id as string;
 
+    const stage = async (name: string, progress: number, message: string) => {
+      await supabase
+        .from("document_knowledge")
+        .update({ processing_stage: name, stage_progress: progress, stage_message: message } as never)
+        .eq("id", knowledgeId);
+    };
+
     try {
       // 4) Download the source bytes from private storage.
+      await stage("reading_document", 0.15, "Reading document from storage");
       const { data: blob, error: dlErr } = await supabase.storage
         .from(BUCKET)
         .download(doc.storage_path);
@@ -77,13 +86,16 @@ export const processDocument = createServerFn({ method: "POST" })
       const bytes = new Uint8Array(await blob.arrayBuffer());
       const mime = blob.type || "application/pdf";
 
-      // 5) Run the agent.
+      // 5) Run the agent (dynamic import keeps server code out of the client bundle).
+      await stage("understanding_content", 0.4, "Understanding content with Raman");
+      const { processDocumentBytes } = await import("@/lib/raman-doc-agent.server");
       const { canonical, elapsedMs, modelId } = await processDocumentBytes({
         bytes,
         mime,
         name: doc.file_name ?? "document",
         hint: { subject: doc.subject ?? undefined },
       });
+      await stage("building_knowledge", 0.75, "Building knowledge graph");
 
       const status =
         canonical.status === "READY"
@@ -106,6 +118,9 @@ export const processDocument = createServerFn({ method: "POST" })
         quality: canonical.quality ?? {},
         overall_confidence: canonical.overallConfidence ?? null,
         processing_metrics: { ...canonical.processingMetrics, elapsedMs },
+        processing_stage: status === "ready" ? "ready" : status === "low_confidence" ? "needs_review" : "failed",
+        stage_progress: 1,
+        stage_message: status === "ready" ? "Ready" : status === "low_confidence" ? "Needs review" : "Failed",
         processed_at: new Date().toISOString(),
         error: null,
       } as never;
@@ -126,7 +141,7 @@ export const processDocument = createServerFn({ method: "POST" })
       const message = err instanceof Error ? err.message : String(err);
       await supabase
         .from("document_knowledge")
-        .update({ status: "failed", error: message.slice(0, 500) })
+        .update({ status: "failed", processing_stage: "failed", stage_progress: 1, stage_message: message.slice(0, 200), error: message.slice(0, 500) } as never)
         .eq("id", knowledgeId);
       throw err;
     }

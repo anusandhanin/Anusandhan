@@ -1637,8 +1637,11 @@ export type Database = {
           overall_confidence: number | null
           processed_at: string | null
           processing_metrics: Json
+          processing_stage: string | null
           quality: Json
           search_index: Json
+          stage_message: string | null
+          stage_progress: number | null
           status: string
           structure: Json
           updated_at: string
@@ -1660,8 +1663,11 @@ export type Database = {
           overall_confidence?: number | null
           processed_at?: string | null
           processing_metrics?: Json
+          processing_stage?: string | null
           quality?: Json
           search_index?: Json
+          stage_message?: string | null
+          stage_progress?: number | null
           status?: string
           structure?: Json
           updated_at?: string
@@ -1683,8 +1689,11 @@ export type Database = {
           overall_confidence?: number | null
           processed_at?: string | null
           processing_metrics?: Json
+          processing_stage?: string | null
           quality?: Json
           search_index?: Json
+          stage_message?: string | null
+          stage_progress?: number | null
           status?: string
           structure?: Json
           updated_at?: string
