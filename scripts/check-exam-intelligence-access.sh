@@ -15,7 +15,7 @@ RG="${RG:-rg}"
 # --- Rule 1: exam_intelligence -----------------------------------------------
 ALLOW_INTEL_RE='src/lib/exam-architect\.(functions|server)\.ts|src/lib/exam-context-provider\.functions\.ts'
 INTEL_HITS=$("$RG" -n --no-heading -g 'src/**/*.{ts,tsx}' \
-  "\.from\((['\"])exam_intelligence\1" src \
+  "\.from\(['\"]exam_intelligence['\"]" src \
   | grep -Ev "^($ALLOW_INTEL_RE):" || true)
 
 if [ -n "$INTEL_HITS" ]; then
