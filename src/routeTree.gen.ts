@@ -69,6 +69,7 @@ import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authen
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedRamanTutorRouteImport } from './routes/_authenticated/raman.tutor'
+import { Route as AuthenticatedRamanPlannerRouteImport } from './routes/_authenticated/raman.planner'
 import { Route as AuthenticatedRamanMentorRouteImport } from './routes/_authenticated/raman.mentor'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
@@ -413,6 +414,12 @@ const AuthenticatedRamanTutorRoute = AuthenticatedRamanTutorRouteImport.update({
   path: '/tutor',
   getParentRoute: () => AuthenticatedRamanRoute,
 } as any)
+const AuthenticatedRamanPlannerRoute =
+  AuthenticatedRamanPlannerRouteImport.update({
+    id: '/planner',
+    path: '/planner',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
 const AuthenticatedRamanMentorRoute =
   AuthenticatedRamanMentorRouteImport.update({
     id: '/mentor',
@@ -669,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
@@ -758,6 +766,7 @@ export interface FileRoutesByTo {
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
@@ -851,6 +860,7 @@ export interface FileRoutesById {
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/_authenticated/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/_authenticated/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
@@ -944,6 +954,7 @@ export interface FileRouteTypes {
     | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/raman/mentor'
+    | '/raman/planner'
     | '/raman/tutor'
     | '/revision-pack/$id'
     | '/settings/notifications'
@@ -1033,6 +1044,7 @@ export interface FileRouteTypes {
     | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/raman/mentor'
+    | '/raman/planner'
     | '/raman/tutor'
     | '/revision-pack/$id'
     | '/settings/notifications'
@@ -1125,6 +1137,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/raman/mentor'
+    | '/_authenticated/raman/planner'
     | '/_authenticated/raman/tutor'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/settings/notifications'
@@ -1585,6 +1598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRamanTutorRouteImport
       parentRoute: typeof AuthenticatedRamanRoute
     }
+    '/_authenticated/raman/planner': {
+      id: '/_authenticated/raman/planner'
+      path: '/planner'
+      fullPath: '/raman/planner'
+      preLoaderRoute: typeof AuthenticatedRamanPlannerRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
     '/_authenticated/raman/mentor': {
       id: '/_authenticated/raman/mentor'
       path: '/mentor'
@@ -1873,12 +1893,14 @@ const AuthenticatedPyqsRouteWithChildren =
 
 interface AuthenticatedRamanRouteChildren {
   AuthenticatedRamanMentorRoute: typeof AuthenticatedRamanMentorRoute
+  AuthenticatedRamanPlannerRoute: typeof AuthenticatedRamanPlannerRoute
   AuthenticatedRamanTutorRoute: typeof AuthenticatedRamanTutorRoute
   AuthenticatedRamanIndexRoute: typeof AuthenticatedRamanIndexRoute
 }
 
 const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
   AuthenticatedRamanMentorRoute: AuthenticatedRamanMentorRoute,
+  AuthenticatedRamanPlannerRoute: AuthenticatedRamanPlannerRoute,
   AuthenticatedRamanTutorRoute: AuthenticatedRamanTutorRoute,
   AuthenticatedRamanIndexRoute: AuthenticatedRamanIndexRoute,
 }
