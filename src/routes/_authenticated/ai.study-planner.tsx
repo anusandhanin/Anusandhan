@@ -177,7 +177,7 @@ function generateScheduleItems(opts: {
 }
 
 // ---------------- Main ----------------
-function StudyPlannerStudio() {
+export function StudyPlannerStudio() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [view, setView] = useState<View>("dashboard");

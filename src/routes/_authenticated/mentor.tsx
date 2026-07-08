@@ -801,7 +801,7 @@ function TeacherView() {
   );
 }
 
-function MentorPage() {
+export function MentorPage() {
   const [tab, setTab] = useState<Tab>("mentor");
   return (
     <AppShell>
