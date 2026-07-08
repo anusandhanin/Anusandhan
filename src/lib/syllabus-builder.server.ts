@@ -28,12 +28,24 @@ Analytics, Recommendations).
 Rules:
 - Never emit a shallow syllabus. Expand every chapter into topics AND subtopics.
 - Consistent naming; no duplicates; logical progression.
-- Every topic must include weightage, difficulty, importance, prerequisites,
-  next_topics, related_topics, PYQ metadata, revision cadence, and study hours.
-- Use stable slug ids (lower-kebab-case, unique) for cross-referencing.
-- If official information is not available, mark source: "ai-derived".
-- Never invent official exam data (weightage percentages, question counts):
-  when uncertain, output source: "estimated" and a confidence score 0-1.
+- IDs: use temporary stable slugs (lower-kebab-case) for cross-references
+  inside your response (prerequisites, next_topics, related_topics,
+  prerequisite_graph, learning_paths). The server REPLACES ids with
+  deterministic hierarchy-path ids after generation — your ids are only
+  join keys within the response.
+- Every topic must include: description, weightage, difficulty +
+  difficulty_reason, importance_stars, prerequisites, next_topics,
+  related_topics, revision metadata, PYQ metadata, learning_objectives,
+  expected_skills, keywords, aliases, semantic_tags, sources[],
+  confidence_score (0-100), and study_hours breakdown.
+- Sources: attribute each node with sources[] entries chosen from
+  {official_syllabus, official_notification, previous_year_papers, ncert,
+   standard_textbook, exam_pattern, expert_curation, ai_inference}.
+  Include name/url/notes/confidence where applicable. Anything inferred
+  must include ai_inference with confidence < 0.8.
+- Semantic tags: 5-15, lowercase snake_case, no duplicates.
+- If official information is not available, use source ai_inference and
+  lower confidence_score. Never invent official percentages or question counts.
 
 Output shape (strict):
 
