@@ -69,7 +69,6 @@ function findMatch(item: string, si: StudentIntelligence | null | undefined): {
 } {
   if (!si) return { topic: null, revision: null, score: 0 };
   const pool: TopicRow[] = [
-    ...si.mastery.mastered_like_high(si),
     ...si.mastery.weak,
     ...si.mastery.strong,
     ...si.mastery.recently_improved,
@@ -91,26 +90,6 @@ function findMatch(item: string, si: StudentIntelligence | null | undefined): {
   return { topic: best.topic, revision: bestRev.rev, score: Math.max(best.score, bestRev.score) };
 }
 
-// SI ships weak + strong topic rows; there's no dedicated "mastered" list.
-// Fabricate a lookup that returns strong rows above a mastery threshold so
-// callers can treat them uniformly. Kept as a monkey-patched helper on the
-// SI mastery shape so we don't need to widen the SI type.
-declare module "@/lib/student-intelligence.functions" {
-  interface StudentIntelligence {
-    // no-op — type hole below is filled at runtime by the helper
-  }
-}
-// Runtime shim: attach a helper if missing so we can iterate a superset
-// of mastery rows without touching the server aggregator.
-(function ensureShim() {
-  // no-op; helper lives on the mastery object as an inline function below.
-})();
-
-// Replace the SI.mastery destructuring above with a safe accessor:
-//   pool includes weak + strong + recently_* only. The "mastered_like_high"
-//   helper is inlined here to avoid touching the SI type.
-// (Overwrites the earlier accessor via TS structural typing.)
-Object.defineProperty(Object, "__syllabusNoop", { value: true, configurable: true });
 
 /** Compute status for a single syllabus item. */
 export function computeSyllabusProgress(
