@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.cancel_ingestion_job(uuid) FROM authenticated;
