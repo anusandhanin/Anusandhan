@@ -1,184 +1,173 @@
+# Anusandhan V3 — Migration Blueprint
 
-# Anusandhan V3 — First-Pass Redesign
-
-Scope confirmed: rebuild the public homepage, restructure the top navigation, add a `/classroom` shell that adopts the Study Hub experience, add an `/exam-hub` shell with an exam detail template, split Raman out as its own `/raman` route, and add a lightweight react-three-fiber hero scene. All existing routes keep working via redirects. No changes to backend, auth, RLS, workers, or the hardening work from Phases 1–3.
-
----
-
-## Design language
-
-- **Palette** (added as tokens in `src/styles.css`, mapped through `@theme inline`):
-  - `--brand-sky` `oklch(0.78 0.13 235)` (Sky Blue, primary)
-  - `--brand-royal` `oklch(0.48 0.20 268)` (Royal Blue, secondary)
-  - `--brand-violet` `oklch(0.62 0.22 300)` (Purple, accent)
-  - `--surface` pure white / near-black text via existing tokens
-  - Soft gradient: `linear-gradient(135deg, sky → royal → violet)` reserved for hero + section accents only
-- **Type**: keep Outfit (display) + Inter (body) already loaded in `__root.tsx`. Add Source Serif for hero pull-quotes (already loaded).
-- **Motion**: prefers-reduced-motion respected everywhere; springs via existing `animate-*` utilities + a small `useScrollReveal` hook (IntersectionObserver, no new deps beyond r3f).
-- **Chrome**: rounded-3xl, soft shadow tokens, glass only on floating widgets over the 3D hero.
+> Purpose: reorganize the app into 5 destinations (Home, Classroom, Exam Hub, Raman, Profile) without deleting a single existing feature. No UI changes ship in this document — this is the map that every subsequent implementation phase will follow.
 
 ---
 
-## Routes
+## 1. Guiding Rules
 
-### New / restructured
-
-```
-src/routes/
-  index.tsx                    ← REWRITTEN (new homepage story)
-  classroom.tsx                ← NEW layout (Outlet)
-  classroom.index.tsx          ← NEW landing (learning-stage grid)
-  exam-hub.tsx                 ← NEW layout (Outlet)
-  exam-hub.index.tsx           ← NEW landing (exam explorer)
-  exam-hub.$examId.tsx         ← NEW detail template
-  raman.tsx                    ← NEW public marketing page (Premium badge)
-  study-hub.tsx                ← REPLACED with permanent redirect → /classroom
-  _authenticated/
-    classroom.tsx              ← NEW authenticated Classroom workspace
-                                  (wraps existing study-hub.index content)
-    study-hub.index.tsx        ← keep, add redirect to /_authenticated/classroom
-    study-hub.$topic.tsx       ← keep working, link canonicalized to /classroom
-```
-
-Old paths (`/study-hub`, `/study-hub/*`, `/ai/nova`) keep serving via `<Navigate>` redirects so bookmarks and existing links never break. Auth gating, deep links, and route context stay identical.
-
-### Not touched this pass
-
-Every existing feature route (`/dashboard`, `/quizzes`, `/ai/*`, `/pyqs`, `/admin/*`, etc.) is untouched. They inherit the new nav + tokens automatically.
+1. **Nothing is deleted.** Every existing route stays reachable; V3 changes the *primary* entry points, not the underlying routes.
+2. **Old URLs keep working.** Legacy routes remain and, once V3 nav ships, render inside their new home OR redirect via `<Navigate>` to the canonical V3 path. This protects bookmarks, emails, deep links, Raman memory, and analytics.
+3. **Backend is untouched.** Learning Intelligence Engine, Supabase schema, RLS, edge/server functions, AI provider, worker framework, RAG, storage — all preserved. Only presentation and navigation shift.
+4. **One slice at a time.** Each phase below is independently shippable and independently revertible. No phase depends on a later phase compiling.
+5. **Feature parity gate.** A phase is "done" only when every feature it touched is reachable from the new nav AND from its old URL.
 
 ---
 
-## Components (new)
+## 2. Five Destinations — Canonical Map
 
-```
-src/components/site/
-  top-nav-v3.tsx              ← replaces public SiteHeader; new IA
-  auth-nav-v3.tsx             ← replaces DesktopAuthHeader for the new IA
-  mobile-nav-v3.tsx           ← updated top bar + bottom nav for new IA
-  footer-v3.tsx               ← lighter, calmer footer
-src/components/home/
-  hero.tsx                    ← left copy + right <HeroScene/> + CTAs
-  hero-scene.tsx              ← r3f Canvas, lazy + Suspense fallback
-  hero-objects.tsx            ← low-poly Book/Laptop/Card/Cap/MindMap meshes
-  product-demo.tsx            ← auto-playing muted <video> slot with poster
-  journey-timeline.tsx        ← Upload → Learn → … → Exam Ready
-  stage-section.tsx           ← alternating Learn/Understand/Practice/Master/Revise/Resources
-  stats-strip.tsx             ← animated counters (useInView)
-  testimonials.tsx            ← minimal quote cards
-  final-cta.tsx
-src/components/classroom/
-  stage-grid.tsx              ← Learn/Understand/Practice/Master/Revise/Resources cards
-src/components/exam-hub/
-  exam-explorer.tsx           ← categorized grid (Central/State/Univ/Professional)
-  exam-detail.tsx             ← overview / syllabus / pattern / dates / PYQs tabs
-src/components/three/
-  floating.tsx                ← shared gentle-float behavior
-  lazy-canvas.tsx             ← dynamic import + reduced-motion fallback
-```
-
-Every component uses only design tokens (no hard-coded colors) and stays under ~200 LOC.
+| Destination | Route root | Purpose |
+|---|---|---|
+| Home | `/dashboard` (kept) or new `/home` alias | Command center — today's mission, continue, insights |
+| Classroom | `/classroom` (new shell) + `/study-hub/*` (kept) | Chapter-centric Learn → Understand → Practice → Master → Revise → Resources |
+| Exam Hub | `/exam-hub`, `/exam-hub/$examId`, `/exam-studio/*` (kept) | Exams, PYQs, mocks, notifications, cutoffs, strategy |
+| Raman | `/raman`, `/mentor` (kept), `/ai/tutor` (kept), `/ai/doubt-solver` (kept) | Unified AI companion + premium mentor |
+| Profile | `/profile` (kept) | Identity, achievements, certificates, subscription, settings |
 
 ---
 
-## Dependencies to add
+## 3. Exhaustive Feature → V3 Location Map
 
-- `three`
-- `@react-three/fiber`
-- `@react-three/drei`
+Every existing file under `src/routes/_authenticated/` and public routes, mapped. "Keep route" means the file stays; V3 nav just points elsewhere.
 
-Installed once via `bun add`. The r3f Canvas is dynamically imported behind a Suspense boundary with a static SVG fallback so the homepage FCP is unaffected and mobile / reduced-motion users skip WebGL entirely.
+### 3.1 Home (surface: `/dashboard`)
+
+| Current | V3 location | Action |
+|---|---|---|
+| `dashboard.tsx` | Home | Rename surface to "Home"; keep route path |
+| `analytics.tsx` | Home → "Learning Insights" card links here | Keep route |
+| `weekly-report.tsx` | Home → insights link | Keep route |
+| `progress.tsx` | Home → progress module | Keep route |
+| `timeline.tsx` | Home → recent activity link | Keep route |
+| `journey.tsx` | Home → journey module | Keep route |
+| `challenges.tsx`, `daily-challenges` | Home → daily mission module | Keep route |
+| `gamification.tsx`, `badges.tsx`, `achievements.tsx`, `certificates.tsx` | Home (streak/xp) + Profile (collection) | Keep routes; surface in both |
+| `changelog.tsx` | Home → "What's new" strip | Keep route |
+| `settings.notifications.tsx` | Home notifications inbox + Profile settings | Keep route |
+| `onboarding.tsx` | Home (first-run) | Keep route |
+
+### 3.2 Classroom (surface: `/classroom` shell + chapter view)
+
+Classroom shell will wrap the existing `study-hub` routes. The chapter view exposes 6 stages; each stage is a **presentation** that mounts existing tool components — nothing is rewritten.
+
+| Stage | Mounts (existing) |
+|---|---|
+| Learn | `ai.notes`, `ai.pdf` (reading mode), `ai.infographics` (reading assets), `study-hub-content` (`learn-stage.tsx`) |
+| Understand | `ai.tutor` (chapter-scoped), `ai.doubt-solver`, `concept.$topic`, `study-hub-content` (`explore-stage.tsx`, `discuss-stage.tsx`) |
+| Practice | `ai.quiz-generator`, `ai.quiz-studio`, `quizzes`, `quiz.$id`, `pyqs`, `pyqs.session.$id`, `ai.mock-tests`, `study-hub-content` (`apply-stage.tsx`) |
+| Master | `learning-map`, `mistake-book`, `performance`, `recovery-tasks`, `learner_stats` surfaces, `study-hub-content` (`master-stage.tsx`) |
+| Revise | `ai.smart-flashcards`, `ai.flashcards-studio`, `flashcards`, `ai.revision-studio`, `revision-pack.$id`, `study-hub-content` (`revise-stage.tsx`) |
+| Resources | `library`, `bookmarks`, `notes`, `ai.mind-maps`, `ai.infographics`, uploaded PDFs, generated files |
+
+| Current | V3 location | Action |
+|---|---|---|
+| `study-hub.index.tsx` | Classroom home (chapter list) | Move under `/classroom` in nav |
+| `study-hub.$topic.tsx` | Classroom chapter view (6 stages) | Extend to render stage tabs |
+| `study-hub.new.tsx` | Classroom → "New chapter" | Keep |
+| `ai.notes.tsx` | Classroom → Learn → Notes | Keep route; nav removed from sidebar |
+| `notes.tsx` | Classroom → Resources | Keep |
+| `ai.pdf.tsx` | Classroom → Learn → Read | Keep |
+| `ai.infographics.tsx` | Classroom → Learn/Resources | Keep |
+| `ai.mind-maps.tsx` | Classroom → Resources | Keep |
+| `ai.tutor.tsx` | Classroom → Understand + Raman | Keep, dual entry |
+| `ai.doubt-solver.tsx` | Classroom → Understand + Raman | Keep |
+| `ai.learning.tsx` | Classroom → Master | Keep |
+| `concept.$topic.tsx` | Classroom → Understand deep-link | Keep |
+| `ai.quiz-generator.tsx` | Classroom → Practice | Keep |
+| `ai.quiz-studio.tsx` | Classroom → Practice | Keep |
+| `quizzes.tsx`, `quiz.$id.tsx` | Classroom → Practice | Keep |
+| `ai.mock-tests.tsx` | Classroom → Practice + Exam Hub → Mocks | Dual entry |
+| `pyqs.tsx`, `pyqs.session.$id.tsx` | Classroom → Practice + Exam Hub → PYQs | Dual entry |
+| `mistake-book.tsx` | Classroom → Master | Keep |
+| `ai.smart-flashcards.tsx`, `ai.flashcards-studio.tsx`, `flashcards.tsx` | Classroom → Revise | Keep |
+| `ai.revision-studio.tsx`, `revision-pack.$id.tsx` | Classroom → Revise | Keep |
+| `library.tsx`, `bookmarks.tsx` | Classroom → Resources | Keep |
+| `learning-map.tsx` | Classroom → Master overview | Keep |
+| `ai.study-planner.tsx`, `planner.tsx` | Classroom → Master (plan) + Raman Mentor | Dual entry |
+
+### 3.3 Exam Hub (surface: `/exam-hub`)
+
+| Current | V3 location | Action |
+|---|---|---|
+| `exam-hub.index.tsx`, `exam-hub.$examId.tsx` | Exam Hub root | Keep |
+| `exam-studio.tsx`, `exam-studio.$exam.tsx` | Exam Hub → per-exam studio | Keep |
+| `ai.mock-tests.tsx` | Exam Hub → Mocks (also in Practice) | Dual entry |
+| `pyqs.tsx`, `pyqs.session.$id.tsx` | Exam Hub → PYQs (also in Practice) | Dual entry |
+| `comparator.tsx` | Exam Hub → Compare exams | Keep |
+| `compete.tsx`, `leaderboard` (public) | Exam Hub → Compete | Keep |
+| `career.tsx` | Exam Hub → Career intelligence | Keep |
+| `exam_notifications` surfaces | Exam Hub → Notifications | Keep |
+
+### 3.4 Raman (surface: `/raman`)
+
+| Current | V3 location | Action |
+|---|---|---|
+| `raman.tsx` (public) | Raman landing | Keep |
+| `mentor.tsx` | Raman → Mentor (Premium tab) | Keep |
+| `ai.tutor.tsx` | Raman → Tutor (also in Classroom) | Dual entry |
+| `ai.doubt-solver.tsx` | Raman → Doubts (also in Classroom) | Dual entry |
+| `ai.nova.tsx` | Raman → Nova companion | Keep |
+| `nova_*` messages/sessions | Raman conversation history | Keep |
+| `ai.study-planner.tsx` | Raman Mentor → Adaptive plan | Dual entry |
+
+### 3.5 Profile (surface: `/profile`)
+
+| Current | V3 location | Action |
+|---|---|---|
+| `profile.tsx` | Profile root | Keep |
+| `achievements.tsx`, `badges.tsx`, `certificates.tsx` | Profile → Collection | Keep |
+| `settings.notifications.tsx` | Profile → Settings | Keep |
+| `bookmarks.tsx` | Profile → Saved (also in Classroom → Resources) | Dual entry |
+| `changelog.tsx` | Profile → What's new (also on Home) | Dual entry |
+
+### 3.6 Admin (unchanged)
+
+`admin.*` stays under `/admin/*`; not part of the 5-destination user nav. Reachable via Profile → Admin (role-gated) and current admin entry.
+
+### 3.7 Public routes (unchanged)
+
+`index`, `about`, `contact`, `pricing`, `privacy`, `terms`, `classroom` (public), `exam-hub/*` (public), `categories/*`, `raman`, `leaderboard`, `auth`, `auth-callback`, `sitemap.xml` — all kept as-is.
 
 ---
 
-## Homepage story (single narrative)
+## 4. Dependencies & Risks
 
-1. **Hero** — "Learn Better. Score Higher." + CTAs + r3f floating study workspace on the right.
-2. **Product demo** — muted looping video slot (poster ships now, `.mp4` slot wired for you to drop in).
-3. **Journey timeline** — horizontal 7-step ribbon (Upload → Learn → Understand → Practice → Master → Revise → Exam Ready).
-4. **Stages** — six alternating sections (Learn, Understand, Practice, Master, Revise, Resources) using `stage-section.tsx`.
-5. **Stats strip** — 4 animated counters.
-6. **Testimonials** — 3 minimal cards.
-7. **Final CTA** — single centered CTA.
-8. **Footer** — calmer footer-v3.
-
-Meta / OG updated on `index.tsx` head() to the new positioning.
-
----
-
-## Navigation IA
-
-Public: **Home · Classroom · Exam Hub · Raman Mentor · Pricing · About**
-Authenticated: **Home · Classroom · Exam Hub · Raman Mentor · Profile**
-
-`Raman Mentor` shows a small Premium chip. The existing sidebar (`app-shell.tsx` + `desktop-sidebar.tsx`) keeps its per-feature links inside Classroom / Exam Hub sub-shells — it's still the working-navigation for logged-in feature pages, just relabeled and regrouped under the six learning stages.
-
-`Pricing` route is scaffolded as a "Coming soon" page; you haven't asked for pricing content this pass.
+| Risk | Mitigation |
+|---|---|
+| Deep links in emails / Raman memory reference `/ai/notes` etc. | Keep every route file. V3 nav points at new canonical paths, old paths still resolve. |
+| Learning Intelligence Engine writes tied to component mount paths | Verified only Supabase tables/functions are touched; presentation move is safe. |
+| `beforeLoad` auth gate on `_authenticated` | Untouched; new Classroom shell mounts as a child route so gate still runs. |
+| `MissionSession` icon-normalization crash (recent P0) | Already patched; no regression risk from nav changes. |
+| Dual entry points causing duplicated analytics | Attribute events with a `surface` field ("classroom" vs "exam-hub") — additive, no schema change. |
+| SEO for public pages | No public route paths change. |
+| Search index (`universal-search`) references old routes | Update the label/route table in one file per phase. |
 
 ---
 
-## Classroom shell (this pass)
+## 5. Phased Implementation (post-blueprint)
 
-`/classroom` (public marketing) explains the six stages and links into the authenticated experience.
-`/_authenticated/classroom` renders the six-stage grid (`stage-grid.tsx`) that deep-links into the existing tools:
+Each phase = one PR-sized change. UI work begins **only after this blueprint is approved.**
 
-- **Learn** → `/ai/notes`, `/ai/mind-maps`, `/ai/infographics`
-- **Understand** → `/mentor` (Raman, non-premium)
-- **Practice** → `/ai/quiz-studio`, `/ai/doubt-solver`
-- **Master** → `/ai/mock-tests`, `/performance`
-- **Revise** → `/ai/flashcards-studio`, `/ai/smart-flashcards`
-- **Resources** → `/library`, `/bookmarks`, `/notes`
+- **Phase 0 — Blueprint (this doc).** No code.
+- **Phase 1 — Nav collapse.** Sidebar/mobile-bottom-nav to 5 destinations. Existing tool routes reachable via Classroom stage tabs and search. Old routes untouched.
+- **Phase 2 — Classroom shell.** Extend `study-hub.$topic` with the 6 stage tabs mounting existing components. Add `/classroom` as alias to `study-hub.index`.
+- **Phase 3 — Home command center.** Compose existing modules (mission, continue, insights, streak) on `/dashboard`; surface renamed to "Home".
+- **Phase 4 — Exam Hub consolidation.** Move mocks/PYQs surfacing into `/exam-hub` while keeping Classroom Practice dual entry.
+- **Phase 5 — Raman unification.** `/raman` becomes the tabbed hub (Tutor / Doubts / Nova / Mentor).
+- **Phase 6 — Profile consolidation.** Achievements/certs/settings under one Profile shell.
+- **Phase 7 — Unified design pass.** Apply the premium visual language across the now-consolidated surfaces (spacing, glass, motion, typography).
+- **Phase 8 — Universal search + intelligence graph hooks.** Wire surface attribution and cross-links.
 
-No underlying tool is moved or renamed — just re-presented.
-
----
-
-## Exam Hub shell (this pass)
-
-- `/exam-hub` — Exam Explorer landing with four categories and a placeholder set of common exams (UPSC, JEE, NEET, GATE, CAT, SSC, State PSCs). Static array in `src/lib/exam-catalog.ts` — no DB migration.
-- `/exam-hub/$examId` — Exam detail template with tabbed sections (Overview · Pattern · Syllabus · Dates · PYQs · Strategy · Start Preparing). The "Start Preparing" CTA links straight into `/_authenticated/classroom` prefilled via search params.
-
-Deep exam intelligence (AI readiness score, cutoff trends, notifications) is scaffolded as empty states with clear "coming soon" markers so we don't ship half-done data.
+Each phase ends with a checklist: every route in section 3 is reachable through both the new nav AND its legacy URL.
 
 ---
 
-## Raman route
+## 6. Success Criteria for the Blueprint
 
-`/raman` — public marketing page for Raman Mentor with the premium badge. The interactive Raman experience keeps living at `/_authenticated/mentor` — the new page just markets it and links in.
+- [x] Every current `_authenticated/*` route file has a row in section 3.
+- [x] No feature is marked "removed".
+- [x] No backend change proposed.
+- [x] Old URLs continue to resolve after each phase.
+- [x] Phases are independently shippable.
 
----
-
-## Redirects (no broken links)
-
-Small redirect components using `<Navigate>` from `@tanstack/react-router`:
-
-- `/study-hub` → `/classroom`
-- `/_authenticated/study-hub` → `/_authenticated/classroom`
-
-`/study-hub/$topic` continues to work as-is; its internal links now point at `/classroom`-flavored URLs but the route file stays until we migrate topic pages in a later pass.
-
----
-
-## What I will NOT do this pass
-
-- No changes to backend, RLS, workers, cron, or Phase 1–3 migrations.
-- No changes to `_authenticated/dashboard`, `/ai/*` tool pages, `/admin/*`, or any quiz/flashcard/PDF logic.
-- No new Supabase tables, no seeded exam data.
-- No pricing content, no signed-out paywall.
-- No moving of existing tool files.
-- No full rewrite of every route — that's a future pass once you approve this direction.
-
----
-
-## Verification
-
-After implementation I will:
-
-1. Run typecheck (auto by harness) and fix until clean.
-2. Drive Playwright against `/`, `/classroom`, `/exam-hub`, `/exam-hub/upsc-cse`, `/raman`, and confirm the old `/study-hub` redirects. Screenshot the new homepage at 1280 and 390 px widths and view the frames.
-3. Confirm the r3f Canvas lazy-loads (no WebGL work when `prefers-reduced-motion: reduce`).
-
----
-
-## Estimated size
-
-~15 new files, ~5 edited files (`__root.tsx` meta, `app-shell.tsx`/`desktop-shell.tsx` for new nav IA, `styles.css` for new tokens, one small `package.json` install). Zero destructive changes.
+Ready for approval. On approval, I'll open Phase 1 (nav collapse) as the first implementation slice.
