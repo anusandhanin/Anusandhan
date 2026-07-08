@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter as Footer } from "@/components/site/footer";
 import { findExam, type ExamInfo } from "@/lib/exam-catalog";
@@ -10,6 +10,9 @@ import {
 import {
   ExamHubShell, EXAM_SECTIONS, isExamSection, type ExamSection,
 } from "@/components/exam-hub/workspace-shell";
+import { EmbeddedProvider } from "@/lib/embedded-context";
+import { useExams, useSelectedExam, useSetSelectedExam } from "@/lib/exam-context";
+
 
 // Embedded section components — reused verbatim from their canonical routes
 // so we don't duplicate any feature code. Rendered inside the Exam Hub
