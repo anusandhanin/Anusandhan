@@ -75,21 +75,23 @@ export function Hero() {
             <div className="p-6 lg:p-8 grid grid-cols-12 gap-5">
               {/* Left: continue learning + stats */}
               <div className="col-span-12 lg:col-span-8 space-y-5">
-                <div className="relative h-40 lg:h-52 w-full rounded-xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 hairline overflow-hidden">
-                  <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_30%_40%,rgba(96,165,250,0.15),transparent_70%)]" />
-                  <div className="absolute inset-0 grid place-items-center">
-                    <button className="size-14 rounded-full bg-white/10 backdrop-blur hairline grid place-items-center hover:bg-white/20 transition">
-                      <svg className="size-5 fill-white ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                    </button>
-                  </div>
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center gap-3">
-                    <div className="h-1 flex-1 bg-white/10 rounded-full overflow-hidden">
-                      <div className="w-1/3 h-full bg-[#60a5fa]" />
+                <div>
+                  <div className="text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-1">Continue Learning</div>
+                  <div className="text-sm font-bold text-white mb-3">Second Law of Thermodynamics · Physics</div>
+                  <div className="relative h-40 lg:h-48 w-full rounded-xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 hairline overflow-hidden">
+                    <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_30%_40%,rgba(96,165,250,0.15),transparent_70%)]" />
+                    <div className="absolute inset-0 grid place-items-center">
+                      <button className="size-14 rounded-full bg-white/10 backdrop-blur hairline grid place-items-center hover:bg-white/20 transition">
+                        <svg className="size-5 fill-white ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                      </button>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-mono tabular-nums">12:45 / 45:00</span>
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center gap-3">
+                      <div className="h-1 flex-1 bg-white/10 rounded-full overflow-hidden">
+                        <div className="w-1/3 h-full bg-[#60a5fa]" />
+                      </div>
+                      <span className="text-[10px] text-slate-500 font-mono tabular-nums">12:45 / 45:00</span>
+                    </div>
                   </div>
-                  <div className="absolute top-3 left-3 text-[10px] uppercase tracking-widest text-slate-500 font-semibold">Continue Learning</div>
-                  <div className="absolute top-8 left-3 text-sm font-bold text-white">Second Law of Thermodynamics</div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
