@@ -48,6 +48,7 @@ import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
+import { Route as AuthenticatedClassroomRouteImport } from './routes/_authenticated/classroom'
 import { Route as AuthenticatedChangelogRouteImport } from './routes/_authenticated/changelog'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
@@ -58,6 +59,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
+import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -294,6 +296,11 @@ const AuthenticatedComparatorRoute = AuthenticatedComparatorRouteImport.update({
   path: '/comparator',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedClassroomRoute = AuthenticatedClassroomRouteImport.update({
+  id: '/classroom',
+  path: '/classroom',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedChangelogRoute = AuthenticatedChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
@@ -346,6 +353,12 @@ const AuthenticatedStudyHubIndexRoute =
     id: '/study-hub/',
     path: '/study-hub/',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClassroomIndexRoute =
+  AuthenticatedClassroomIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedClassroomRoute,
   } as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
   id: '/api/ai/health',
@@ -560,7 +573,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof ClassroomRoute
+  '/classroom': typeof AuthenticatedClassroomRouteWithChildren
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
@@ -635,6 +648,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -646,7 +660,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/auth-callback': typeof AuthCallbackRoute
   '/categories': typeof CategoriesRouteWithChildren
-  '/classroom': typeof ClassroomRoute
+  '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/contact': typeof ContactRoute
   '/leaderboard': typeof LeaderboardRoute
   '/pricing': typeof PricingRoute
@@ -751,6 +765,7 @@ export interface FileRoutesById {
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
   '/_authenticated/changelog': typeof AuthenticatedChangelogRoute
+  '/_authenticated/classroom': typeof AuthenticatedClassroomRouteWithChildren
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
   '/_authenticated/compete': typeof AuthenticatedCompeteRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -808,6 +823,7 @@ export interface FileRoutesById {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
@@ -896,6 +912,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/classroom/'
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1011,6 +1028,7 @@ export interface FileRouteTypes {
     | '/_authenticated/certificates'
     | '/_authenticated/challenges'
     | '/_authenticated/changelog'
+    | '/_authenticated/classroom'
     | '/_authenticated/comparator'
     | '/_authenticated/compete'
     | '/_authenticated/dashboard'
@@ -1068,6 +1086,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/_authenticated/classroom/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/process-ingestion-jobs'
@@ -1372,6 +1391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedComparatorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/classroom': {
+      id: '/_authenticated/classroom'
+      path: '/classroom'
+      fullPath: '/classroom'
+      preLoaderRoute: typeof AuthenticatedClassroomRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/changelog': {
       id: '/_authenticated/changelog'
       path: '/changelog'
@@ -1441,6 +1467,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/study-hub/'
       preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/classroom/': {
+      id: '/_authenticated/classroom/'
+      path: '/'
+      fullPath: '/classroom/'
+      preLoaderRoute: typeof AuthenticatedClassroomIndexRouteImport
+      parentRoute: typeof AuthenticatedClassroomRoute
     }
     '/api/ai/health': {
       id: '/api/ai/health'
@@ -1722,6 +1755,20 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedClassroomRouteChildren {
+  AuthenticatedClassroomIndexRoute: typeof AuthenticatedClassroomIndexRoute
+}
+
+const AuthenticatedClassroomRouteChildren: AuthenticatedClassroomRouteChildren =
+  {
+    AuthenticatedClassroomIndexRoute: AuthenticatedClassroomIndexRoute,
+  }
+
+const AuthenticatedClassroomRouteWithChildren =
+  AuthenticatedClassroomRoute._addFileChildren(
+    AuthenticatedClassroomRouteChildren,
+  )
+
 interface AuthenticatedExamStudioRouteChildren {
   AuthenticatedExamStudioExamRoute: typeof AuthenticatedExamStudioExamRoute
 }
@@ -1757,6 +1804,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
   AuthenticatedChangelogRoute: typeof AuthenticatedChangelogRoute
+  AuthenticatedClassroomRoute: typeof AuthenticatedClassroomRouteWithChildren
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
   AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1812,6 +1860,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
   AuthenticatedChangelogRoute: AuthenticatedChangelogRoute,
+  AuthenticatedClassroomRoute: AuthenticatedClassroomRouteWithChildren,
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
   AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,

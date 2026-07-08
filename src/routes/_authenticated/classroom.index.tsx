@@ -61,7 +61,7 @@ function ClassroomDashboard() {
             eyebrow="Classroom"
             title="Your learning workspace"
             subtitle="One chapter, one workspace. Everything connected — notes, doubts, practice, mastery, revision."
-            actions={
+            action={
               <Link to="/study-hub/new">
                 <Button size="lg"><Plus className="w-4 h-4 mr-2" />Start a Chapter</Button>
               </Link>
@@ -92,7 +92,7 @@ function ClassroomDashboard() {
           {/* Continue / recent chapters */}
           <Section
             title="Continue where you left off"
-            description="Recently opened chapter workspaces"
+            
           >
             {recentHubs.length === 0 ? (
               <Card className="p-8 text-center text-sm text-muted-foreground">
@@ -111,7 +111,7 @@ function ClassroomDashboard() {
           {weakTopics.length > 0 && (
             <Section
               title="Needs attention"
-              description="Chapters where mastery is under 60%"
+              
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 {weakTopics.map((t) => (
@@ -141,8 +141,8 @@ function ClassroomDashboard() {
           {/* Subjects */}
           <Section
             title="Subjects"
-            description="Every chapter you've worked on, grouped by subject"
-            actions={
+            
+            action={
               <Link to="/study-hub">
                 <Button variant="ghost" size="sm">All subjects <ArrowRight className="w-3 h-3 ml-1" /></Button>
               </Link>
