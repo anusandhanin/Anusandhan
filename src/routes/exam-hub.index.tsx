@@ -35,9 +35,30 @@ function ExamHubLanding() {
           </p>
         </section>
 
-        {EXAM_CATEGORIES.map((cat) => {
-          const items = byCategory(cat.id);
-          return (
+        <ExamRow title="My Exams" subtitle="Exams you're preparing for" empty="Sign in to save exams you care about." items={[]} />
+        <ExamRow title="Upcoming Exams" subtitle="Dates around the corner" items={EXAMS.slice(0, 3)} />
+        <ExamRow title="Trending Exams" subtitle="What students are exploring right now" items={EXAMS.slice(0, 3)} />
+
+        <section className="max-w-7xl mx-auto px-6 lg:px-10 py-6">
+          <div className="mb-4">
+            <h2 className="font-heading text-2xl font-bold">Latest Notifications</h2>
+            <p className="text-sm text-muted-foreground">Official updates as they drop</p>
+          </div>
+          <div className="rounded-3xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
+            Notification feed rolling out soon.
+          </div>
+        </section>
+
+        <ExamRow title="Featured Exams" subtitle="Deep guides curated for serious aspirants" items={EXAMS.slice(0, 6)} />
+
+        <section className="max-w-7xl mx-auto px-6 lg:px-10 py-6">
+          <div className="mb-4">
+            <h2 className="font-heading text-2xl font-bold">Browse by Category</h2>
+            <p className="text-sm text-muted-foreground">Central · State · University · Professional</p>
+          </div>
+        </section>
+
+
             <section key={cat.id} className="max-w-7xl mx-auto px-6 lg:px-10 py-8">
               <div className="mb-5 flex items-end justify-between gap-4">
                 <div>
