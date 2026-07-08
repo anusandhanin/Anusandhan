@@ -66,7 +66,8 @@ export async function buildKbContext(
   const vec = await embed(q).catch(() => null);
   if (!vec) return empty;
 
-  const { data, error } = await supabase.rpc("match_content_items" as never, {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("match_content_items" as never, {
     query_embedding: toVectorLiteral(vec),
     match_count: Math.min(Math.max(opts?.matchCount ?? 6, 1), 10),
     filter_exam: opts?.exam ?? null,
