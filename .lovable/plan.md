@@ -171,3 +171,89 @@ Each phase ends with a checklist: every route in section 3 is reachable through 
 - [x] Phases are independently shippable.
 
 Ready for approval. On approval, I'll open Phase 1 (nav collapse) as the first implementation slice.
+
+---
+
+## 7. Audit Amendments (post-review)
+
+Re-walked every file under `src/routes/` against sections 3.1–3.7. The following items were under-specified in the first pass; they are now explicitly mapped so no capability is downgraded.
+
+### 7.1 Previously unmapped or under-specified routes
+
+| Route | V3 location | Notes |
+|---|---|---|
+| `classroom.tsx` (public) | Public marketing → links to `/study-hub` when signed in | Kept as public entry; not the auth Classroom shell |
+| `categories.tsx`, `categories.$slug.tsx` | Public discovery → link into Classroom (auth) and Exam Hub | Kept, unchanged URLs |
+| `leaderboard.tsx` (public) | Exam Hub → Compete (auth) mirrors it | Kept, unchanged |
+| `about`, `contact`, `pricing`, `privacy`, `terms` | Public — untouched | Footer nav only |
+| `sitemap[.]xml.ts` | Regenerate to include new canonical paths | SEO task in Phase 8 |
+| `exam-hub.tsx` (layout) | Exam Hub shell | Confirmed as Outlet parent |
+| `_authenticated/route.tsx` | Auth gate — untouched | No V3 change |
+| `_authenticated/onboarding.tsx` | First-run flow → routes into Home after completion | Keep |
+| `_authenticated/comparator.tsx` | Exam Hub → Compare exams | Confirmed |
+| `_authenticated/compete.tsx` | Exam Hub → Compete | Confirmed |
+| `_authenticated/career.tsx` | Exam Hub → Career intelligence | Confirmed |
+| `_authenticated/planner.tsx` + `ai.study-planner.tsx` | Classroom → Master (Plan tab) AND Raman Mentor → Adaptive Plan | Dual entry documented |
+| `_authenticated/journey.tsx` | Home → Journey card + Profile → Learning DNA | Dual entry |
+| `_authenticated/timeline.tsx` | Home → Recent activity + Profile → History | Dual entry |
+| `_authenticated/gamification.tsx` | Home → Streak/XP module + Profile → Collection | Dual entry |
+
+### 7.2 API / server routes (non-navigable, must survive intact)
+
+| Path | Status |
+|---|---|
+| `routes/api/ai/chat.ts`, `generate.ts`, `health.ts` | Untouched — client callers keep same URLs |
+| `routes/api/public/hooks/process-ingestion-jobs.ts` | Untouched — pg_cron caller |
+| `routes/api/public/hooks/pyq-reindex.ts` | Untouched — external caller |
+| All `*.functions.ts` (server functions) | Untouched — imported by same components after they move under new nav |
+| All `*.server.ts` (Node-side helpers) | Untouched |
+
+### 7.3 Cross-cutting capabilities (explicit destinations)
+
+| Capability | Primary surface | Secondary surface(s) |
+|---|---|---|
+| Learning Intelligence Engine | Home insights + Classroom Master | Raman Mentor (reads only) |
+| RAG / Knowledge retrieval | Classroom Understand + Raman | Doubt Solver |
+| Content Pipeline (admin ingestion) | `/admin/pipeline`, `/admin/content` | Reachable from Profile → Admin (role-gated) |
+| PYQ Intelligence | Exam Hub → PYQs + Classroom → Practice | Admin: `/admin/pyq-ops`, `/admin/pyq-review` |
+| AI Health monitor | `/admin/ai-health` | Admin only |
+| Feedback | `/admin/feedback` + `beta_feedback` inbox | Global `feedback-launcher` in shell (kept) |
+| Notifications inbox | Home (bell) + Profile → Settings | `settings.notifications` route kept |
+| Current Affairs | Exam Hub → per-exam page (exam_notifications feed) | Home → briefing |
+| Bookmarks | Classroom → Resources + Profile → Saved | `bookmarks.tsx` route kept |
+| Uploads / Library | Classroom → Resources | `library.tsx` route kept |
+| Reading Mode / PDF Chat / Image Chat | Classroom → Learn (`ai.pdf`) + Raman (attachments) | Dual entry |
+| Mock Test Studio | Exam Hub → Mocks + Classroom → Practice | Dual entry |
+| Nova companion | Raman → Nova | `nova-launcher` global widget kept |
+| Voice (future), Mobile app (future), Collaboration (future) | Reserved slots inside Raman + Classroom stage tabs | No route change today |
+| Future AI Agents | Extension points inside Raman tab bar and Classroom stage components | Additive |
+
+### 7.4 Premium capability preservation (Raman Mentor)
+
+Every Mentor-specific surface in the current codebase is preserved and rooted at `/mentor` (kept) with a new entry from `/raman` tabs:
+
+- Learning DNA, Journey timeline (`journey.tsx`) — dual entry
+- Weekly review (`weekly-report.tsx`) — Mentor + Home
+- Recovery tasks (`recovery_tasks` table surfaces) — Mentor + Classroom Master
+- Adaptive plan (`ai.study-planner`, `planner`) — Mentor + Classroom Master
+- Priority scores (`raman_priority_scores`) — Mentor internal
+- Working memory (`raman-working-memory.server.ts`), Journal (`raman-journal.ts`), Bus (`raman-bus.ts`), Brain (`raman-brain.ts`), Memory (`raman-memory.ts`), Interactive (`raman-interactive.ts`), Self-review (`raman-self-review.server.ts`) — all backend, untouched
+
+### 7.5 Global shell components (kept, re-skinned in Phase 7)
+
+`app-shell`, `desktop-shell`, `desktop-sidebar`, `desktop-breadcrumbs`, `desktop-context-panel`, `desktop-auth-header`, `mobile-top-bar`, `mobile-bottom-nav`, `header`, `footer`, `study-sheet`, `continue-learning-card`, `daily-briefing`, `feedback-launcher`, `notifications-inbox`, `universal-search`, `nova-launcher`, `next-best-action`, `error-boundary`, `ai-thumbs`, `command-center/universal-command-center`.
+
+Phase 1 edits only `desktop-sidebar` + `mobile-bottom-nav` primary nav lists. Everything else stays.
+
+### 7.6 Final consistency check
+
+- [x] Every file listed by `ls src/routes` and `ls src/routes/_authenticated` appears somewhere in section 3 or 7.
+- [x] Every `admin.*` route retained under `/admin/*` (role-gated), reachable via Profile → Admin.
+- [x] Every public marketing route kept at current URL.
+- [x] All API routes, server functions, and `.server.ts` helpers untouched.
+- [x] Every premium (Mentor) capability preserved with an explicit surface.
+- [x] Every "future" capability (voice, collab, mobile, new agents) has a reserved extension point — no re-architecture needed later.
+- [x] No feature marked "removed" or "deprecated".
+
+Blueprint is internally consistent and complete. Awaiting go-ahead to start Phase 1.
+
