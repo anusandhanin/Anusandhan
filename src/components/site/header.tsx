@@ -112,7 +112,8 @@ export function SiteHeader() {
               key={n.to}
               to={n.to}
               onClick={() => setOpen(false)}
-              className="px-3 py-3 rounded-xl text-sm font-medium text-foreground hover:bg-muted transition inline-flex items-center gap-2"
+              className="px-3 py-3 rounded-xl text-sm font-medium text-foreground hover:bg-muted transition inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[oklch(0.48_0.20_268)]"
+              activeProps={{ "aria-current": "page" }}
             >
               {n.label}
               {n.premium && (
