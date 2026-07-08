@@ -1,15 +1,28 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter as Footer } from "@/components/site/footer";
 import { findExam, type ExamInfo } from "@/lib/exam-catalog";
 import {
   ArrowRight, Calendar, ClipboardList, GraduationCap, IndianRupee, ListChecks,
-  ShieldCheck, Target, Users, Wand2, Newspaper, FileText, BarChart3, Bell,
-  FolderOpen, Sparkles,
+  ShieldCheck, Target, Users,
 } from "lucide-react";
 import {
   ExamHubShell, EXAM_SECTIONS, isExamSection, type ExamSection,
 } from "@/components/exam-hub/workspace-shell";
+
+// Embedded section components — reused verbatim from their canonical routes
+// so we don't duplicate any feature code. Rendered inside the Exam Hub
+// workspace shell so the student never leaves the exam context.
+const PyqIndex             = lazy(() => import("@/routes/_authenticated/pyqs").then((m) => ({ default: m.PyqIndex })));
+const MockTestStudio       = lazy(() => import("@/routes/_authenticated/ai.mock-tests").then((m) => ({ default: m.MockTestStudio })));
+const LibraryPage          = lazy(() => import("@/routes/_authenticated/library").then((m) => ({ default: m.LibraryPage })));
+const ProgressReport       = lazy(() => import("@/routes/_authenticated/analytics").then((m) => ({ default: m.ProgressReport })));
+const NotificationSettings = lazy(() => import("@/routes/_authenticated/settings.notifications").then((m) => ({ default: m.NotificationSettings })));
+
+function EmbeddedFallback() {
+  return <div className="rounded-2xl border border-border/60 bg-muted/30 p-8 text-center text-sm text-muted-foreground">Loading workspace…</div>;
+}
 
 export const Route = createFileRoute("/exam-hub/$examId")({
   validateSearch: (raw: Record<string, unknown>): { section: ExamSection } => ({
