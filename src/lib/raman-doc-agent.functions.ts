@@ -57,8 +57,11 @@ export const processDocument = createServerFn({ method: "POST" })
           document_id: doc.id,
           agent_version: RAMAN_DOC_AGENT_VERSION,
           status: "processing",
+          processing_stage: "queued",
+          stage_progress: 0.05,
+          stage_message: "Queued for processing",
           error: null,
-        },
+        } as never,
         { onConflict: "document_id,agent_version" },
       )
       .select("id")
@@ -66,8 +69,16 @@ export const processDocument = createServerFn({ method: "POST" })
     if (procErr) throw new Error(`Init knowledge row failed: ${procErr.message}`);
     const knowledgeId = processingRow.id as string;
 
+    const stage = async (name: string, progress: number, message: string) => {
+      await supabase
+        .from("document_knowledge")
+        .update({ processing_stage: name, stage_progress: progress, stage_message: message } as never)
+        .eq("id", knowledgeId);
+    };
+
     try {
       // 4) Download the source bytes from private storage.
+      await stage("reading_document", 0.15, "Reading document from storage");
       const { data: blob, error: dlErr } = await supabase.storage
         .from(BUCKET)
         .download(doc.storage_path);
@@ -76,6 +87,7 @@ export const processDocument = createServerFn({ method: "POST" })
       const mime = blob.type || "application/pdf";
 
       // 5) Run the agent (dynamic import keeps server code out of the client bundle).
+      await stage("understanding_content", 0.4, "Understanding content with Raman");
       const { processDocumentBytes } = await import("@/lib/raman-doc-agent.server");
       const { canonical, elapsedMs, modelId } = await processDocumentBytes({
         bytes,
@@ -83,6 +95,7 @@ export const processDocument = createServerFn({ method: "POST" })
         name: doc.file_name ?? "document",
         hint: { subject: doc.subject ?? undefined },
       });
+      await stage("building_knowledge", 0.75, "Building knowledge graph");
 
       const status =
         canonical.status === "READY"
