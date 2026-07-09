@@ -6,8 +6,9 @@
  * dispatch layout commands without prop drilling. Additive — does not
  * replace any existing store.
  */
-import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { getWorkspaceState, type WorkspaceState } from "./workspace-state";
+import { initializeSignalWiring } from "@/lib/signal-wiring";
 import type { WorkspaceSnapshot } from "./workspace-persistence";
 
 export interface WorkspaceContextValue {
@@ -20,6 +21,7 @@ const Ctx = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const state = useMemo(() => getWorkspaceState(userId), [userId]);
+  useEffect(() => { initializeSignalWiring(); }, []);
   const snapshot = useSyncExternalStore(
     state.subscribe,
     state.getSnapshot,
