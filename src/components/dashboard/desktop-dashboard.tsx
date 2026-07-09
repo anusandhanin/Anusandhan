@@ -188,24 +188,47 @@ export type DesktopDashboardProps = {
 export const DesktopDashboard = memo(function DesktopDashboard({
   firstName, greeting, streak, weeklyQ, weeklyAcc, sessions, minutesToday, weakTopics, readiness,
 }: DesktopDashboardProps) {
+  const { exam } = useSelectedExam();
+  const insightImprovement =
+    readiness > 0 ? `+${Math.max(1, Math.round((100 - readiness) * 0.03))}% readiness` : undefined;
+
   return (
     <div className="animate-fade-in">
       <HeroBar firstName={firstName} greeting={greeting} />
 
       {/* 12-col grid — cards resize by span at 12 columns on xl, 6 on lg */}
       <div className="grid grid-cols-12 gap-4">
-        {/* Row 1 — Hero mission (full width) */}
-        <div className="col-span-12">
-          <WorkspaceCard padded={false} className="overflow-hidden">
-            <div className="p-4">
+        {/* Row 1 — Hero mission (8) + AI Insight (4) */}
+        <div className="col-span-12 xl:col-span-8">
+          <HeroCard
+            eyebrow={exam ? `Preparing for ${exam.short_name ?? exam.name}` : "Today's mission"}
+            title={`${firstName}, here's today's plan`}
+            description="A focused mission tailored to your recent activity, weak topics and revision debt."
+            tone="brand"
+            icon={Sparkles}
+            progress={readiness}
+            progressLabel="Exam readiness"
+          >
+            <div className="mt-4">
               <DailyMissionHero />
             </div>
-          </WorkspaceCard>
+          </HeroCard>
+        </div>
+        <div className="col-span-12 xl:col-span-4 grid gap-3 content-start">
+          <AIInsightCard
+            title={weakTopics[0] ? `Practise ${weakTopics[0]} next` : "Warm up with a 5-min quiz"}
+            reason={weakTopics[0]
+              ? "This topic showed up in your recent mistakes and drags accuracy down."
+              : "A short quiz calibrates today's mission and lifts your streak."}
+            confidence={weakTopics[0] ? 82 : 68}
+            improvement={insightImprovement}
+            cta={{ label: weakTopics[0] ? "Start practice" : "Start quiz", to: "/quizzes" }}
+          />
+          <KpiCard label="Readiness" value={readiness} suffix="%" icon={BarChart3} tint="brand" trend={readiness ? +2 : undefined} tooltip="Estimated exam readiness" />
         </div>
 
-        {/* Row 2 — KPI strip (4 across) */}
-        <div className="col-span-12 grid grid-cols-2 md:grid-cols-4 gap-3">
-          <KpiCard label="Readiness" value={readiness} suffix="%" icon={BarChart3} tint="brand" trend={readiness ? +2 : undefined} tooltip="Estimated exam readiness" />
+        {/* Row 2 — KPI strip (3 across; readiness lives above) */}
+        <div className="col-span-12 grid grid-cols-2 md:grid-cols-3 gap-3">
           <KpiCard label="Streak" value={streak} suffix="days" icon={Flame} tint="flame" tooltip="Current daily streak" />
           <KpiCard label="Weekly Study" value={sessions} suffix="sessions" icon={Clock} tint="violet" tooltip="Sessions this week" />
           <KpiCard label="Accuracy" value={weeklyAcc} suffix="%" icon={Target} tint="green" trend={weeklyQ ? +5 : undefined} tooltip="Accuracy on quizzes this week" />
