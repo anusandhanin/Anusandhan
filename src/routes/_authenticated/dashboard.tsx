@@ -387,7 +387,7 @@ function Dashboard() {
 
 /* ────────────────────────────── sub-components ────────────────────────────── */
 
-function TodayFocus({
+const TodayFocus = memo(function TodayFocus({
   focus,
 }: {
   focus: { topic: string; minutes: number; reason: string; progress: number; to: string; cta: string };
@@ -435,9 +435,9 @@ function TodayFocus({
       </div>
     </section>
   );
-}
+});
 
-function WelcomeMission({ firstName }: { firstName: string }) {
+const WelcomeMission = memo(function WelcomeMission({ firstName }: { firstName: string }) {
   return (
     <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6 shadow-sm">
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
@@ -463,9 +463,9 @@ function WelcomeMission({ firstName }: { firstName: string }) {
       </div>
     </section>
   );
-}
+});
 
-function Snapshot({
+const Snapshot = memo(function Snapshot({
   streak, subject, lesson, weeklyAcc, weeklyQ, revisionDue, minutesToday,
 }: {
   streak: number; subject: string; lesson: string;
@@ -493,9 +493,9 @@ function Snapshot({
       ))}
     </section>
   );
-}
+});
 
-function MissionPanel({
+const MissionPanel = memo(function MissionPanel({
   title, tasks, progress, completedCount, minutes,
 }: {
   title: string; tasks: MissionTask[]; progress: number; completedCount: number; minutes: number | null;
@@ -544,9 +544,9 @@ function MissionPanel({
       </ul>
     </Section>
   );
-}
+});
 
-function RamanNote({ text }: { text: string }) {
+const RamanNote = memo(function RamanNote({ text }: { text: string }) {
   return (
     <section
       aria-label="Raman's recommendation"
@@ -561,9 +561,9 @@ function RamanNote({ text }: { text: string }) {
       </div>
     </section>
   );
-}
+});
 
-function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry[] }) {
+const TimelineDay = memo(function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry[] }) {
   return (
     <div>
       <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground mb-1.5">{label}</div>
@@ -584,9 +584,9 @@ function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry
       </ul>
     </div>
   );
-}
+});
 
-function Stat({
+const Stat = memo(function Stat({
   label, value, sub, icon,
 }: {
   label: string; value: string; sub?: string; icon: React.ReactNode;
@@ -600,9 +600,9 @@ function Stat({
       {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
     </div>
   );
-}
+});
 
-function SelectedExamChip() {
+const SelectedExamChip = memo(function SelectedExamChip() {
   const { exam } = useSelectedExam();
   if (!exam) {
     return (
@@ -623,7 +623,7 @@ function SelectedExamChip() {
       <ExamIcon className="size-3" aria-hidden /> Preparing for {exam.short_name ?? exam.name}
     </Link>
   );
-}
+});
 
 // EmptyState import kept so the module continues to compile if future
 // variants need it without pulling a new dependency.
