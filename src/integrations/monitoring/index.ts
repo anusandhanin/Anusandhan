@@ -23,6 +23,7 @@ export {
   recordRequestLatency,
   recordError,
   getMetricsSnapshot,
+  __resetMetricsForTesting,
 } from "./metrics";
 export {
   startTrace,
