@@ -90,7 +90,7 @@ export const TaskSchema = z.object({
   required_data: z.array(z.string()).default([]),
   required_worker_version: z.string().optional(),
   retry_policy: RetryPolicySchema.optional(),
-  input: z.record(z.string(), z.unknown()).optional(),
+  input: z.record(z.string(), z.any()).optional(),
 });
 export type OrchestratorTask = z.infer<typeof TaskSchema>;
 
@@ -138,7 +138,7 @@ export const OrchestratorMetadataSchema = z.object({
 
 export const OrchestratorEventSchema = z.object({
   type: OrchestratorEventTypeSchema,
-  payload: z.record(z.string(), z.unknown()).default({}),
+  payload: z.record(z.string(), z.any()).default({}),
   student_id: z.string().optional(),
   exam_id: z.string().optional(),
   correlation_id: z.string().optional(),
