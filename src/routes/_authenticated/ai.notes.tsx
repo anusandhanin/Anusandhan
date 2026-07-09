@@ -23,7 +23,14 @@ import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning"
 import {
   PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, EmptyState as PrimEmptyState,
 } from "@/components/ui/page-primitives";
-import { buildNotesPDF, saveBlob } from "@/lib/pdf-export";
+// PDF export pipeline (jspdf + html2canvas + MarkdownView) is loaded lazily
+// on first use so typing/loading Notes never pays for it.
+type PdfExportMod = typeof import("@/lib/pdf-export");
+let pdfExportModPromise: Promise<PdfExportMod> | null = null;
+function loadPdfExport(): Promise<PdfExportMod> {
+  if (!pdfExportModPromise) pdfExportModPromise = import("@/lib/pdf-export");
+  return pdfExportModPromise;
+}
 import {
   NOTES_MESSAGES,
   PDF_MESSAGES,
