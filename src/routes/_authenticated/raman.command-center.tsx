@@ -187,11 +187,13 @@ function RamanCommandCenter() {
 
 
 // ── Home ─────────────────────────────────────────────────────────────────
-function HomePanel({ onOpen }: { onOpen: (tab: string) => void }) {
+const HomePanel = memo(function HomePanel({ onOpen }: { onOpen: (tab: string) => void }) {
   const sli = useStudentLearningIntelligence();
   const { data: jobs = [] } = useAgentTasks();
-  const running = jobs.filter((j) => j.status === "running" || j.status === "queued");
-  const done = jobs.filter((j) => j.status === "completed").slice(0, 3);
+  const { running, done } = useMemo(() => ({
+    running: jobs.filter((j) => j.status === "running" || j.status === "queued"),
+    done: jobs.filter((j) => j.status === "completed").slice(0, 3),
+  }), [jobs]);
   const readiness = sli.data?.readiness;
 
   return (
