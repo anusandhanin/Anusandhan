@@ -456,7 +456,7 @@ export function generateAnalyticsReadinessReport(
     charts,
     download_report: {
       available: dataSufficiency !== "insufficient",
-      formats: ["daily", "weekly", "monthly", "pre_exam"] as const,
+      formats: ["daily", "weekly", "monthly", "pre_exam"] as ("daily" | "weekly" | "monthly" | "pre_exam")[],
     },
     meta: {
       schema_version: ANALYTICS_SCHEMA_VERSION,

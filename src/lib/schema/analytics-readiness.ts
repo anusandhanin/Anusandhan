@@ -170,16 +170,14 @@ export const ReportDownloadSchema = z
   })
   .passthrough();
 
-export const AnalyticsMetadataSchema = z
-  .object({
-    schema_version: z.literal("1.0"),
-    generated_at: z.string(),
-    student_snapshot_version: z.string().optional(),
-    analytics_version: z.string(),
-    confidence: z.number().min(0).max(1),
-    data_window: z.string(),
-  })
-  .passthrough();
+export const AnalyticsMetadataSchema = z.object({
+  schema_version: z.literal("1.0"),
+  generated_at: z.string(),
+  student_snapshot_version: z.string().optional(),
+  analytics_version: z.string(),
+  confidence: z.number().min(0).max(1),
+  data_window: z.string(),
+});
 
 export const AnalyticsReadinessSchema = z
   .object({
