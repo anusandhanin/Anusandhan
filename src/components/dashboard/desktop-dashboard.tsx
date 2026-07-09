@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Flame, Target, TrendingUp, Clock, Sparkles, RefreshCw, PlayCircle,
@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { WorkspaceCard, KpiCard, SmartEmpty } from "@/components/workspace/card";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
 import { ExamSurface } from "@/components/home/exam-surface";
