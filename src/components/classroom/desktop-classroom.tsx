@@ -246,7 +246,7 @@ const ClassroomHeroCard = memo(function ClassroomHeroCard({
   );
 });
 
-function HeroStat({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: string; label: string; value: string }) {
+const HeroStat = memo(function HeroStat({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: string; label: string; value: string }) {
   return (
     <div className="flex items-center gap-2">
       <Icon className={cn("size-4", tint)} aria-hidden />
@@ -256,23 +256,23 @@ function HeroStat({ icon: Icon, tint, label, value }: { icon: LucideIcon; tint: 
       </div>
     </div>
   );
-}
+})
 
-function QuickChip({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) {
+const QuickChip = memo(function QuickChip({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) {
   return (
     <Link to={to} className="inline-flex items-center gap-1.5 rounded-xl border border-border/60 bg-background/60 px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:border-border transition">
       <Icon className="size-3.5" aria-hidden /> {label}
     </Link>
   );
-}
+})
 
-function HeaderLink({ to, label }: { to: string; label: string }) {
+const HeaderLink = memo(function HeaderLink({ to, label }: { to: string; label: string }) {
   return (
     <Link to={to} className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground">
       {label} <ArrowRight className="size-3" aria-hidden />
     </Link>
   );
-}
+})
 
 /* ────────── Continue Learning ────────── */
 
@@ -333,7 +333,7 @@ const SubjectCard = memo(function SubjectCard({ group }: { group: SubjectGroup }
 
 /* ────────── AI Learning Coach ────────── */
 
-function AILearningCoachCard({ weakTopics, last, streak }: { weakTopics: TopicSummary[]; last: LastChapter | null; streak: number }) {
+const AILearningCoachCard = memo(function AILearningCoachCard({ weakTopics, last, streak }: { weakTopics: TopicSummary[]; last: LastChapter | null; streak: number }) {
   const recs: Array<{ title: string; hint: string; to: string; icon: LucideIcon; params?: any; search?: any }> = [];
   if (weakTopics[0]) {
     recs.push({
@@ -379,11 +379,11 @@ function AILearningCoachCard({ weakTopics, last, streak }: { weakTopics: TopicSu
       </ul>
     </WorkspaceCard>
   );
-}
+})
 
 /* ────────── Revision card ────────── */
 
-function RevisionCard({ topic, priority }: { topic: TopicSummary; priority: "high" | "med" | "low" }) {
+const RevisionCard = memo(function RevisionCard({ topic, priority }: { topic: TopicSummary; priority: "high" | "med" | "low" }) {
   const tint = priority === "high" ? "text-rose-600 bg-rose-500/10" : priority === "med" ? "text-amber-600 bg-amber-500/10" : "text-sky-600 bg-sky-500/10";
   const days = topic.lastActivityAt ? Math.max(0, Math.floor((Date.now() - new Date(topic.lastActivityAt).getTime()) / 86_400_000)) : 7;
   return (
@@ -401,11 +401,11 @@ function RevisionCard({ topic, priority }: { topic: TopicSummary; priority: "hig
       </Link>
     </li>
   );
-}
+})
 
 /* ────────── Flashcards ────────── */
 
-function FlashcardStrip({ hubs }: { hubs: StudyHub[] }) {
+const FlashcardStrip = memo(function FlashcardStrip({ hubs }: { hubs: StudyHub[] }) {
   if (hubs.length === 0) {
     return <SmartEmpty title="No decks yet" hint="Generate flashcards from any chapter to start reviewing." to="/ai/flashcards" cta="Create a deck" />;
   }
@@ -429,11 +429,11 @@ function FlashcardStrip({ hubs }: { hubs: StudyHub[] }) {
       })}
     </div>
   );
-}
+})
 
 /* ────────── Quiz ────────── */
 
-function QuizStrip({ topics }: { topics: TopicSummary[] }) {
+const QuizStrip = memo(function QuizStrip({ topics }: { topics: TopicSummary[] }) {
   if (topics.length === 0) {
     return <SmartEmpty title="No quizzes yet" hint="Generate a quiz from any topic — Raman picks difficulty for you." to="/ai/quiz" cta="Generate quiz" />;
   }
@@ -457,11 +457,11 @@ function QuizStrip({ topics }: { topics: TopicSummary[] }) {
       })}
     </div>
   );
-}
+})
 
 /* ────────── Note ────────── */
 
-function NoteCard({ hub }: { hub: StudyHub }) {
+const NoteCard = memo(function NoteCard({ hub }: { hub: StudyHub }) {
   return (
     <li>
       <Link to="/classroom/$chapter" params={{ chapter: hub.id }} search={{ stage: "learn" }}
@@ -479,11 +479,11 @@ function NoteCard({ hub }: { hub: StudyHub }) {
       </Link>
     </li>
   );
-}
+})
 
 /* ────────── Resources ────────── */
 
-function ResourceGrid() {
+const ResourceGrid = memo(function ResourceGrid() {
   const items: Array<{ label: string; to: string; icon: LucideIcon; hint: string }> = [
     { label: "Library", to: "/library", icon: Library, hint: "Books & PDFs" },
     { label: "PYQs", to: "/pyqs", icon: FileText, hint: "Prev year Qs" },
@@ -506,11 +506,11 @@ function ResourceGrid() {
       ))}
     </div>
   );
-}
+})
 
 /* ────────── Analytics ────────── */
 
-function LearningAnalyticsCard({ subjects, avgMastery }: { subjects: SubjectGroup[]; avgMastery: number }) {
+const LearningAnalyticsCard = memo(function LearningAnalyticsCard({ subjects, avgMastery }: { subjects: SubjectGroup[]; avgMastery: number }) {
   const bars = subjects.slice(0, 6).map((g) => ({ label: g.subject, value: Math.round((g.mastery ?? 0) * 100) }));
   return (
     <div className="grid gap-4 md:grid-cols-2">
@@ -539,11 +539,11 @@ function LearningAnalyticsCard({ subjects, avgMastery }: { subjects: SubjectGrou
       </div>
     </div>
   );
-}
+})
 
 /* ────────── Achievements ────────── */
 
-function AchievementList({ streak, chapters, topics }: { streak: number; chapters: number; topics: number }) {
+const AchievementList = memo(function AchievementList({ streak, chapters, topics }: { streak: number; chapters: number; topics: number }) {
   const items: Array<{ label: string; hit: boolean; icon: LucideIcon; tint: string }> = [
     { label: `${streak}-day streak`, hit: streak >= 3, icon: Flame, tint: "text-amber-500 bg-amber-500/10" },
     { label: `${chapters} chapters opened`, hit: chapters >= 1, icon: Compass, tint: "text-primary bg-primary/10" },
@@ -563,11 +563,11 @@ function AchievementList({ streak, chapters, topics }: { streak: number; chapter
       ))}
     </ul>
   );
-}
+})
 
 /* ────────── Quick Actions ────────── */
 
-function QuickActionsGrid() {
+const QuickActionsGrid = memo(function QuickActionsGrid() {
   const actions: Array<{ label: string; to: string; icon: LucideIcon; tint: string }> = [
     { label: "Start Study Session", to: "/study-hub/new", icon: Rocket, tint: "text-primary bg-primary/10" },
     { label: "Generate Notes", to: "/ai/notes", icon: NotebookPen, tint: "text-violet-500 bg-violet-500/10" },
@@ -593,7 +593,7 @@ function QuickActionsGrid() {
       ))}
     </div>
   );
-}
+})
 
 /* ────────── Helpers ────────── */
 
