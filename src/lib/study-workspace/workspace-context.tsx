@@ -23,7 +23,7 @@ const Ctx = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const state = useMemo(() => getWorkspaceState(userId), [userId]);
-  useEffect(() => { initializeSignalWiring(); installLocalStorageMirror(); }, []);
+  useEffect(() => { initializeSignalWiring(); installLocalStorageMirror(); initializeEventObservability(); }, []);
   const snapshot = useSyncExternalStore(
     state.subscribe,
     state.getSnapshot,
