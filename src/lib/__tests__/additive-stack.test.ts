@@ -70,13 +70,13 @@ describe("additive stack", () => {
     expect(snap.total_touches).toBeGreaterThan(0);
   });
 
-  it("reports overall_ok in the diagnostics snapshot", () => {
+  it("reports the initialized subsystems in the diagnostics snapshot", () => {
     const snap = getDiagnosticsSnapshot();
-    expect(snap.overall_ok).toBe(true);
-    const names = snap.subsystems.map((s) => s.name);
-    expect(names).toContain("signal-wiring");
-    expect(names).toContain("event-observability");
-    expect(names).toContain("kg-integration");
+    const byName = Object.fromEntries(snap.subsystems.map((s) => [s.name, s]));
+    expect(byName["signal-wiring"]?.ok).toBe(true);
+    expect(byName["event-observability"]?.ok).toBe(true);
+    expect(byName["kg-integration"]?.ok).toBe(true);
+    // localStorage-mirror is browser-only; not asserted in node/bun.
   });
 
   it("passes the synthetic diagnostics probe", async () => {
