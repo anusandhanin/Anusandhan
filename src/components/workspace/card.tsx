@@ -26,10 +26,7 @@ export const WorkspaceCard = memo(function WorkspaceCard({
   return (
     <section
       className={cn(
-        "group relative rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm",
-        "shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-all duration-200",
-        "hover:border-border hover:shadow-md hover:-translate-y-0.5",
-        "focus-within:ring-2 focus-within:ring-ring/40",
+        "group relative card-surface card-hover focus-ring",
         className,
       )}
     >
