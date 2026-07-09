@@ -916,11 +916,12 @@ function EmptyPanel({
 
 function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolean }) {
   const tags = examTags(e);
+  const { open } = useExamDrawer();
   return (
-    <Link
-      to="/exam-hub/$examId"
-      params={{ examId: e.id }}
-      className={`group relative flex flex-col gap-4 overflow-hidden rounded-3xl border p-5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-brand ${
+    <button
+      type="button"
+      onClick={() => open(e.id)}
+      className={`group relative flex flex-col gap-4 overflow-hidden rounded-3xl border p-5 text-left shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:shadow-brand ${
         accent
           ? "border-primary/30 bg-gradient-to-br from-card/80 via-card/60 to-accent/50 hover:border-primary/50"
           : "border-border/60 bg-card/70 hover:border-primary/40"
@@ -929,7 +930,7 @@ function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolea
       {accent && (
         <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-primary/10 blur-2xl" />
       )}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <div className="truncate font-heading text-lg font-bold tracking-tight">{e.name}</div>
           <div className="mt-0.5 truncate text-xs text-muted-foreground">{e.fullName}</div>
@@ -955,7 +956,7 @@ function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolea
         </div>
       )}
 
-      <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-3 text-xs">
+      <div className="mt-auto flex w-full items-center justify-between border-t border-border/60 pt-3 text-xs">
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <Calendar className="size-3.5" />
           {e.frequency.split("(")[0].trim()}
@@ -964,16 +965,17 @@ function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolea
           Open <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
         </span>
       </div>
-    </Link>
+    </button>
   );
 }
 
 function TrendingCard({ exam: e }: { exam: ExamInfo }) {
+  const { open } = useExamDrawer();
   return (
-    <Link
-      to="/exam-hub/$examId"
-      params={{ examId: e.id }}
-      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand"
+    <button
+      type="button"
+      onClick={() => open(e.id)}
+      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-4 text-left shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand"
     >
       <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-primary">
         <Flame className="size-3" /> Trending
@@ -985,7 +987,7 @@ function TrendingCard({ exam: e }: { exam: ExamInfo }) {
       <div className="mt-auto inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-80 group-hover:opacity-100">
         Explore <ArrowRight className="size-3" />
       </div>
-    </Link>
+    </button>
   );
 }
 
