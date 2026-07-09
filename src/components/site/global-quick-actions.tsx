@@ -89,7 +89,7 @@ export function GlobalQuickActions() {
         {open ? <X className="size-5" /> : <Sparkles className="size-5" />}
         <span className="sr-only">Quick actions</span>
         {!open ? (
-          <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-white text-[9px] font-bold text-violet-600 shadow">
+          <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-background text-[9px] font-bold text-brand shadow badge-pop">
             <Plus className="size-2.5" />
           </span>
         ) : null}
