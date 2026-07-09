@@ -212,11 +212,15 @@ function OverviewSection({ exam }: { exam: ExamInfo }) {
 
 function EligibilitySection({ exam }: { exam: ExamInfo }) {
   return (
-    <div className="grid md:grid-cols-2 gap-4">
-      <Fact icon={Users} label="Qualifications" value={exam.eligibility} />
-      <Fact icon={ShieldCheck} label="Age Criteria" value={exam.ageLimit} />
-      <Fact icon={Calendar} label="Frequency" value={exam.frequency} />
-      <Fact icon={IndianRupee} label="Application Fee" value={exam.applicationFee} />
+    <div className="space-y-6">
+      <div className="grid md:grid-cols-2 gap-4">
+        <Fact icon={Users} label="Qualifications" value={exam.eligibility} />
+        <Fact icon={ShieldCheck} label="Age Criteria" value={exam.ageLimit} />
+        <Fact icon={Calendar} label="Frequency" value={exam.frequency} />
+        <Fact icon={IndianRupee} label="Application Fee" value={exam.applicationFee} />
+      </div>
+      <EligibilityChecker exam={exam} />
+      <AlternativeExamsPanel exam={exam} />
     </div>
   );
 }
