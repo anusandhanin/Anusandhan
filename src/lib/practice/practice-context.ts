@@ -52,7 +52,9 @@ export function buildPracticeContext(input: {
     selection: r?.selection
       ? { quote: r.selection.quote, paragraph_index: r.position.paragraph_index }
       : undefined,
-    concept_ids: (r?.knowledge_graph.concepts ?? []).map((c) => c.id),
+    concept_ids: (r?.knowledge_graph.concepts ?? [])
+      .map((c) => c.id)
+      .filter((id): id is string => typeof id === "string"),
     weak_topics: r?.mastery.weak_topics ?? [],
     recent_mistakes: r?.mastery.recent_mistakes ?? [],
     sources,
