@@ -21,7 +21,8 @@ import { buildAINoteContext, type BuildAINoteContextInput, type AINoteContext } 
 import { buildAINotePrompt } from "./ai-notes-prompts";
 import { AI_NOTE_EVENTS, publishAINoteEvent } from "./ai-notes-events";
 import { streamAINoteResult, type StreamHandlers, type StreamHandle, type StreamOptions } from "./ai-notes-stream";
-import { recordAINoteTurn, recordEdit, type AINoteTurn } from "./ai-notes-history";
+import { recordAINoteTurn, type AINoteTurn } from "./ai-notes-history";
+import { recordEdit } from "./ai-notes-memory";
 import { recordRegeneration, writeAINoteMemory } from "./ai-notes-memory";
 import type { AINoteAction, AINoteInsertMode } from "./ai-notes-tools";
 import { getAINoteTool } from "./ai-notes-tools";
