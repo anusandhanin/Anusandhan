@@ -349,17 +349,25 @@ function RecommendationsPanel() {
 }
 
 // ── Launcher ─────────────────────────────────────────────────────────────
-function WorkflowLauncher() {
+const WorkflowLauncher = memo(function WorkflowLauncher() {
   const create = useServerFn(createAgentJob);
+  const listWorkflows = useServerFn(listAgentWorkflows);
   const qc = useQueryClient();
   const { data: workflows } = useQuery({
     queryKey: ["agent-workflows"],
-    queryFn: () => useServerFnRaw(listAgentWorkflows),
+    queryFn: () => listWorkflows(),
     staleTime: 5 * 60_000,
   });
-  const registered = new Set((workflows ?? []).map((w) => w.id));
+  const registered = useMemo(
+    () => new Set((workflows ?? []).map((w) => w.id)),
+    [workflows],
+  );
+  const presets = useMemo(
+    () => LAUNCH_PRESETS.filter((p) => registered.size === 0 || registered.has(p.workflow)),
+    [registered],
+  );
 
-  const launch = async (workflow: string, label: string) => {
+  const launch = useCallback(async (workflow: string, label: string) => {
     try {
       await create({ data: { workflow, title: label } });
       toast.success(`Started: ${label}`);
@@ -367,24 +375,24 @@ function WorkflowLauncher() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to start workflow");
     }
-  };
+  }, [create, qc]);
 
   return (
     <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {LAUNCH_PRESETS.filter((p) => registered.size === 0 || registered.has(p.workflow)).map((p) => {
+      {presets.map((p) => {
         const Icon = p.icon;
         return (
           <Card key={p.workflow}>
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                <Icon className="size-5 text-primary" />
+                <Icon className="size-5 text-primary" aria-hidden="true" />
                 <CardTitle className="text-base">{p.label}</CardTitle>
               </div>
               {p.hint && <CardDescription>{p.hint}</CardDescription>}
             </CardHeader>
             <CardContent>
               <Button size="sm" onClick={() => launch(p.workflow, p.label)}>
-                <Play className="size-3.5 mr-1" /> Launch
+                <Play className="size-3.5 mr-1" aria-hidden="true" /> Launch
               </Button>
             </CardContent>
           </Card>
@@ -392,12 +400,8 @@ function WorkflowLauncher() {
       })}
     </div>
   );
-}
+});
 
-// Small helper so useQuery can call a serverFn without another hook.
-function useServerFnRaw<T extends (...args: never[]) => Promise<unknown>>(fn: T): ReturnType<T> {
-  return (fn as unknown as () => ReturnType<T>)();
-}
 
 // ── Memory / Knowledge / Timeline / Search (progressive stubs) ───────────
 function MemoryPanel() {
