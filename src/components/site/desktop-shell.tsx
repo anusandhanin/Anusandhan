@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { DesktopSidebar } from "./desktop-sidebar";
 import { DesktopContextPanel } from "./desktop-context-panel";
 import { DesktopBreadcrumbs } from "./desktop-breadcrumbs";
+import { GlobalQuickActions } from "./global-quick-actions";
 import { useDesktopPanels } from "@/hooks/use-desktop-panels";
 
 /**
@@ -68,6 +69,8 @@ export function DesktopShell({
           {contextPanel}
         </DesktopContextPanel>
       ) : null}
+
+      <GlobalQuickActions />
     </div>
   );
 }
