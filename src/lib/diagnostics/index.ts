@@ -130,12 +130,12 @@ export async function runDiagnosticsProbe(
       steps: [],
       observed_event_categories: [],
       recommendations_count: 0,
-      total_duration_ms: Date.now() - started,
+      duration_ms: Date.now() - started,
     };
   }
 
   for (const step of flow.steps ?? []) {
-    if (!step.ok) errors.push(`${step.name}: ${step.error ?? "failed"}`);
+    if (!step.ok) errors.push(`${step.step}: ${typeof step.detail === "string" ? step.detail : "failed"}`);
   }
 
   return {
