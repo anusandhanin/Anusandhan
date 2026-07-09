@@ -207,6 +207,31 @@ export function AppShell({
         <MobileBottomNav />
       </div>
 
+      {/* Mobile / tablet — Contextual Intelligence Panel behind a slide-out drawer */}
+      {user ? (
+        <div className="lg:hidden print:hidden">
+          <Sheet open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open context panel"
+                className="fixed bottom-24 right-4 z-40 grid size-12 place-items-center rounded-full bg-brand text-brand-foreground shadow-lg hover:bg-brand/90 transition"
+              >
+                <PanelRightOpen className="size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[88vw] sm:w-[380px] p-0 flex flex-col">
+              <SheetHeader className="px-4 py-3 border-b border-border/60">
+                <SheetTitle className="text-sm">{panelTitle}</SheetTitle>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto p-3">
+                <ContextualIntelligencePanel />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      ) : null}
+
       {/* Print layout — full content, no chrome */}
       <div className="hidden print:block">
         <main>{children}</main>
