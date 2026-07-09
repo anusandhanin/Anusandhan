@@ -20,17 +20,23 @@ import { publishMentorEvent } from "./mentor-events";
 export interface MentorCycleInput {
   user_id: string;
   signals: LearningSignals;
+  previous_signals?: LearningSignals;
   preferences: LearningPreferences;
   coaching?: Partial<CoachingPreferences>;
   mission_args: GenerateMissionArgs;
   weightage?: Record<string, number>;
   dependencies?: Record<string, number>;
-  burnout_input?: Omit<BurnoutInput, "user_id" | "signals">;
+  burnout_input?: Omit<BurnoutInput, "user_id" | "current" | "previous">;
   goals?: GoalRecord[];
   mock_history?: number[];
   syllabus_size?: number;
   intervention_limit?: number;
   date?: Date;
+  streak_days?: number;
+  chapters_completed?: number;
+  mocks_attempted?: number;
+  flashcards_reviewed?: number;
+  syllabus_completed?: boolean;
 }
 
 export interface MentorCycleResult {
