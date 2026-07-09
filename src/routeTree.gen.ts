@@ -45,6 +45,7 @@ import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authenticated/exam-studio'
+import { Route as AuthenticatedDeveloperRouteImport } from './routes/_authenticated/developer'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
@@ -288,6 +289,11 @@ const AuthenticatedFlashcardsRoute = AuthenticatedFlashcardsRouteImport.update({
 const AuthenticatedExamStudioRoute = AuthenticatedExamStudioRouteImport.update({
   id: '/exam-studio',
   path: '/exam-studio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDeveloperRoute = AuthenticatedDeveloperRouteImport.update({
+  id: '/developer',
+  path: '/developer',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -655,6 +661,7 @@ export interface FileRoutesByFullPath {
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/developer': typeof AuthenticatedDeveloperRoute
   '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
@@ -749,6 +756,7 @@ export interface FileRoutesByTo {
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/developer': typeof AuthenticatedDeveloperRoute
   '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
@@ -846,6 +854,7 @@ export interface FileRoutesById {
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
   '/_authenticated/compete': typeof AuthenticatedCompeteRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/developer': typeof AuthenticatedDeveloperRoute
   '/_authenticated/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
@@ -945,6 +954,7 @@ export interface FileRouteTypes {
     | '/comparator'
     | '/compete'
     | '/dashboard'
+    | '/developer'
     | '/exam-studio'
     | '/flashcards'
     | '/gamification'
@@ -1039,6 +1049,7 @@ export interface FileRouteTypes {
     | '/comparator'
     | '/compete'
     | '/dashboard'
+    | '/developer'
     | '/exam-studio'
     | '/flashcards'
     | '/gamification'
@@ -1135,6 +1146,7 @@ export interface FileRouteTypes {
     | '/_authenticated/comparator'
     | '/_authenticated/compete'
     | '/_authenticated/dashboard'
+    | '/_authenticated/developer'
     | '/_authenticated/exam-studio'
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
@@ -1480,6 +1492,13 @@ declare module '@tanstack/react-router' {
       path: '/exam-studio'
       fullPath: '/exam-studio'
       preLoaderRoute: typeof AuthenticatedExamStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/developer': {
+      id: '/_authenticated/developer'
+      path: '/developer'
+      fullPath: '/developer'
+      preLoaderRoute: typeof AuthenticatedDeveloperRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -2010,6 +2029,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
   AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDeveloperRoute: typeof AuthenticatedDeveloperRoute
   AuthenticatedExamStudioRoute: typeof AuthenticatedExamStudioRouteWithChildren
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
@@ -2067,6 +2087,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
   AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDeveloperRoute: AuthenticatedDeveloperRoute,
   AuthenticatedExamStudioRoute: AuthenticatedExamStudioRouteWithChildren,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
