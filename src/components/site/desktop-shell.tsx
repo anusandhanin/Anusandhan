@@ -69,6 +69,8 @@ export function DesktopShell({
           {contextPanel}
         </DesktopContextPanel>
       ) : null}
+
+      <GlobalQuickActions />
     </div>
   );
 }
