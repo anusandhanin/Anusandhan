@@ -11,8 +11,21 @@
  *  - kg-integration touches concepts/chapters/edges
  *  - diagnostics reports overall health = ok and probe succeeds
  */
-/// <reference types="bun" />
-// @ts-expect-error bun test runner types resolved at runtime; tsgo uses vite/client only.
+// bun's built-in test runner supplies these at runtime; declare a minimal
+// module shim so tsgo (with `types: ["vite/client"]`) can still typecheck.
+declare module "bun:test" {
+  export const describe: (name: string, fn: () => void) => void;
+  export const it: (name: string, fn: () => void | Promise<void>) => void;
+  export const beforeAll: (fn: () => void | Promise<void>) => void;
+  export const expect: (value: unknown) => {
+    toBe(v: unknown): void;
+    toEqual(v: unknown): void;
+    toContain(v: unknown): void;
+    toBeDefined(): void;
+    toBeTruthy(): void;
+    toBeGreaterThan(v: number): void;
+  };
+}
 import { describe, expect, it, beforeAll } from "bun:test";
 
 import { initializeSignalWiring } from "@/lib/signal-wiring";
