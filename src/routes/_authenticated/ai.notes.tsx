@@ -688,7 +688,7 @@ function AINotesPage() {
           </div>
           <div className="relative mb-2">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search notes…"
+            <NotesSearchInput initialValue={search} onChange={setSearch} placeholder="Search notes…"
               className="w-full pl-8 pr-2 py-2 text-sm bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
           <div className="space-y-0.5 mb-2">
@@ -842,9 +842,9 @@ function AINotesPage() {
               >
                 <div className="relative mb-3">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                  <NotesSearchInput
+                    initialValue={search}
+                    onChange={setSearch}
                     placeholder="Search notes…"
                     className="w-full pl-9 pr-3 py-2 text-sm bg-transparent border border-border/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
                   />
