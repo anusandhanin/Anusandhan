@@ -29,6 +29,7 @@ import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from 
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import { PyqBlueprintPanel } from "@/components/mock-tests/pyq-blueprint-panel";
 import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
+import { BlueprintPreview, GOAL_META, type BuilderGoal } from "@/components/mock-tests/blueprint-preview";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -979,6 +980,8 @@ function Creator({
   const [types, setTypes] = useState<QType[]>(["mcq_single"]);
   const [scheduledAt, setScheduledAt] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [goal, setGoal] = useState<BuilderGoal>("practice");
+  const [showBlueprint, setShowBlueprint] = useState(false);
 
   const toggleType = (t: QType) =>
     setTypes((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
@@ -1066,7 +1069,25 @@ function Creator({
 
       {step === 1 && (
         <div className="p-6 rounded-3xl bg-card border border-border space-y-4">
-          <h2 className="font-heading font-semibold">Choose source</h2>
+          <div>
+            <h2 className="font-heading font-semibold">What's your goal today?</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Raman uses this to tune difficulty, pacing, and topic mix.</p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {(Object.keys(GOAL_META) as BuilderGoal[]).map((g) => {
+                const active = goal === g;
+                return (
+                  <button key={g} onClick={() => setGoal(g)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}
+                    title={GOAL_META[g].hint}>
+                    {GOAL_META[g].label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-2 italic">{GOAL_META[goal].hint}</p>
+          </div>
+
+          <h2 className="font-heading font-semibold pt-2 border-t border-border">Choose source</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {SOURCE_OPTIONS.map((s) => {
               const Icon = s.icon;
@@ -1232,13 +1253,31 @@ function Creator({
 
           <div className="flex justify-between">
             <button onClick={() => setStep(2)} className="px-4 py-2 rounded-xl border border-border hover:bg-muted transition">← Back</button>
-            <button onClick={generate} disabled={loading}
+            <button onClick={() => {
+              if (!types.length) return toast.error("Pick at least one question type.");
+              setShowBlueprint(true);
+            }} disabled={loading}
               className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-indigo-500/20 transition">
               {loading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-              Generate mock test
+              Review AI blueprint →
             </button>
           </div>
         </div>
+
+        {showBlueprint && (
+          <BlueprintPreview
+            input={{
+              exam,
+              examLabel: EXAM_TEMPLATES.find((e) => e.id === exam)?.label ?? exam,
+              title, subject, chapters, language, goal,
+              difficulty, count, durationMinutes: duration, marks, negative, types,
+            }}
+            loading={loading}
+            onCancel={() => setShowBlueprint(false)}
+            onEdit={() => setShowBlueprint(false)}
+            onConfirm={generate}
+          />
+        )}
         </>
       )}
 
