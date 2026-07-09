@@ -26,10 +26,7 @@ export const WorkspaceCard = memo(function WorkspaceCard({
   return (
     <section
       className={cn(
-        "group relative rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm",
-        "shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-all duration-200",
-        "hover:border-border hover:shadow-md hover:-translate-y-0.5",
-        "focus-within:ring-2 focus-within:ring-ring/40",
+        "group relative card-surface card-hover focus-ring",
         className,
       )}
     >
@@ -92,7 +89,7 @@ export const KpiCard = memo(function KpiCard({
   return (
     <div
       title={tooltip}
-      className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-3.5 transition-all duration-200 hover:border-border hover:shadow-md hover:-translate-y-0.5"
+      className="group relative overflow-hidden card-surface card-hover focus-ring p-3.5"
     >
       <div className="flex items-center gap-2">
         <div className={cn("grid size-8 place-items-center rounded-xl", TINT[tint])}>

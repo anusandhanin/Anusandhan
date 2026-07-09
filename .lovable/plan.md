@@ -1,51 +1,38 @@
-## Complete Exam Hub — Phased Plan
+## Slice 8 — Sequenced Polish Plan
 
-The spec covers ~20 subsystems (dashboard, notifications ingestion, eligibility engine, syllabus intelligence, PYQ intelligence, cutoff analytics, vacancy forecasting, roadmap, AI insights, gamification, offline, admin, etc.). Landing all of it in one turn would produce thousands of lines of speculative code against tables that don't exist. Split into 5 phases; ship phase 1 immediately.
+I'll deliver Slice 8 across **5 focused turns**. Each turn is self-contained, typechecked, and visibly improves the desktop experience without touching mobile layouts or business logic.
 
-Existing foundation to build on (do NOT rewrite): `src/components/exam-hub/workspace-shell.tsx` (10-section left nav), `readiness-dashboard.tsx`, `syllabus-view.tsx`, `src/routes/exam-hub.$examId.tsx`, `src/lib/exam-catalog.ts`, and existing tables `exams`, `exam_notifications`, `exam_intelligence`, `pyq_*`, `learner_stats`.
+### Turn 1 — Design Tokens + Motion Foundation
+Establish the shared vocabulary every later turn depends on.
+- Audit `src/styles.css`: add missing semantic tokens (elevation shadows `--shadow-card/-hover/-pop`, `--radius-card`, `--gradient-surface`, `--motion-fast/base/slow`, `--ease-standard/emphasized`, `--ring-focus`).
+- Add reusable utilities via `@utility`: `.card-elevated`, `.card-hover`, `.focus-ring`, `.motion-safe-fade`.
+- Grep for hardcoded hex/rgb/`text-white`/`bg-black`/`shadow-[…]` in workspace components and replace with tokens.
+- Standardize animation durations to 150–250ms with one easing curve.
 
-### Phase 1 — Navigation + Dashboard depth (this turn)
+### Turn 2 — WorkspaceCard Unification
+Make every card look like it came from one team.
+- Refactor `src/components/workspace/card.tsx` to enforce: identical header spacing, padding, hover elevation, border, context-menu slot, action alignment, typography scale.
+- Add first-class `loading` (skeleton) and `empty` (illustration + CTA) props so every consumer gets consistent states for free.
+- Sweep Dashboard / Exam Hub / Classroom / Raman / Studio card usages to drop bespoke padding/shadow overrides.
 
-Extend the left-nav sections and enrich the Dashboard with the spec's blocks, all on data already available (catalog + existing tables + derived mock where DB is empty). No new tables.
+### Turn 3 — Microinteractions + Loading/Empty/Error States
+Add polish without distraction.
+- Count-up KPI numbers, progress-ring draw-in, FAB expand easing, badge pop-in, hover-reveal secondary actions.
+- Shared `<WorkspaceSkeleton />`, `<WorkspaceEmpty />`, `<WorkspaceError />` primitives with retry + AI-troubleshoot slots.
+- Replace ad-hoc "Loading…" / blank containers across workspaces.
 
-1. `workspace-shell.tsx` — add sections: `upcoming`, `calendar`, `timeline`, `cutoffs`, `vacancies`, `roadmap`, `insights`, `bookmarks`. Keep existing 10. Group nav under "Overview / Prepare / Intelligence / Manage" headings.
-2. New presentational components under `src/components/exam-hub/`:
-   - `dashboard-hero.tsx` — exam header + countdown + readiness ring + key stats
-   - `todays-mission.tsx` — pulls from existing `daily_missions` hook, fallback derived
-   - `weak-areas.tsx`, `recent-activity.tsx`, `recommendations.tsx`, `study-streak.tsx` — read `learner_stats` where present, empty-state otherwise
-   - `upcoming-exams-list.tsx`, `exam-calendar.tsx` (month grid), `exam-timeline.tsx` (vertical roadmap)
-   - `pyq-intelligence-panel.tsx` — heatmap + frequency chart from `pyq_yearly_stats`/`pyq_concept_weights`
-   - `cutoff-panel.tsx`, `vacancy-panel.tsx` — chart shells with "data coming soon" empty state when tables are absent
-   - `roadmap-view.tsx` — 17-stage lifecycle (Notification → Joining) with status pills
-   - `ai-insights-panel.tsx` — bullet insights derived from readiness + weak areas
-   - `bookmarks-panel.tsx` — reads existing `bookmarks` table
-3. Wire sections in `exam-hub.$examId.tsx` route (add cases to the section switch, update `validateSearch`).
-4. Countdown util `src/lib/exam-hub/countdown.ts`.
-5. All copy responsive, semantic tokens only, aria labels on interactive elements.
+### Turn 4 — Dark Mode + Responsive Audit
+- Sweep dialogs, popovers, dropdowns, tooltips, tables, scrollbars, PDF viewer, markdown, charts, split panes for light-theme artifacts (hardcoded `bg-white`, `border-gray-*`, `text-black`).
+- Tune breakpoints: ≥1440 wider card density, 1024–1439 collapsible context panel, tablet/mobile parity check via Playwright screenshots.
 
-Deliverable: fully navigable Exam Hub covering every spec section visually, with real data where tables exist and clean empty states where they don't.
+### Turn 5 — A11y, Performance, Visual QA
+- Keyboard order, focus rings, ARIA labels on icon buttons, `prefers-reduced-motion` gate on new animations.
+- `React.lazy` for heavy workspace panels, `memo` on card grids, virtualize long lists in Studio library rail.
+- Final Playwright sweep: Dashboard, Exam Hub, Classroom, Raman, Studio in light+dark at 1440/1280/1024 — screenshot diff for alignment, overflow, sticky/z-index issues.
 
-### Phase 2 — Data model + ingestion (next turn)
+### Technical Notes
+- No changes to APIs, routes, loaders, mobile layouts, or `src/routeTree.gen.ts`.
+- All new tokens live in `src/styles.css` under `@theme` / `@utility` (Tailwind v4).
+- Verification each turn: `tsgo` typecheck + targeted Playwright screenshot of the affected workspace.
 
-Migrations: `exam_cutoffs`, `exam_vacancies`, `exam_eligibility_rules`, `exam_roadmap_milestones`, `exam_bookmarks`, extend `exam_notifications` with `ai_summary`, `impact`, `priority`, `deadline`. GRANTs + RLS + seed for 3 flagship exams. Server fns to read/aggregate.
-
-### Phase 3 — Eligibility engine + PYQ AI
-
-Rule-based eligibility evaluator (server fn), explanations, alternative-exam suggestions. Expand PYQ panel with concept heatmap, difficulty evolution, and prediction using existing `pyq_concept_weights`.
-
-### Phase 4 — Predictions + Roadmap generator
-
-Readiness → expected score / percentile / cutoff-clearance probability (server fn using `learner_stats` + `exam_cutoffs`). Auto-generate personalised roadmap milestones per user.
-
-### Phase 5 — Ingestion, notifications, gamification, admin, offline
-
-Corpus-sync sources for official portals (reuse `src/lib/corpus-sync`), notification fan-out (push/email/in-app), gamification hooks, admin CRUD under `_authenticated/admin.exam-hub.tsx`, offline PWA cache for syllabus/PYQs/roadmaps.
-
-### Technical notes
-
-- All new files pure frontend in phase 1; zero migrations.
-- Server-fn calls only through existing `_authenticated` gating.
-- Charts: reuse whatever chart lib is already installed (recharts if present) — inspect before adding.
-- Left-nav grouping done inside existing shell to avoid breaking deep links.
-
-Say "go" to execute Phase 1.
+Approve to start with **Turn 1 (Design Tokens + Motion Foundation)**.
