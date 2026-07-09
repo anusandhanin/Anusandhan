@@ -90,26 +90,17 @@ const WeakTopicsCard = memo(function WeakTopicsCard({ topics }: { topics: string
         </Link>
       }
     >
-      <ul className="space-y-1.5">
+      <div className="grid gap-2">
         {topics.slice(0, 5).map((t, i) => (
-          <li key={t}>
-            <Link
-              to="/ai/tutor"
-              className="group flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/60 px-2.5 py-2 text-[12px] hover:border-border hover:bg-muted/50 transition"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="grid size-5 place-items-center rounded-md bg-rose-100/70 dark:bg-rose-900/30 text-[10px] font-bold text-rose-600 dark:text-rose-300 shrink-0">
-                  {i + 1}
-                </span>
-                <span className="truncate font-medium text-foreground">{t}</span>
-              </div>
-              <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-brand opacity-0 group-hover:opacity-100 transition">
-                Practise <ChevronRight className="size-3" />
-              </span>
-            </Link>
-          </li>
+          <WeakTopicCard
+            key={t}
+            topic={t}
+            subject="General"
+            accuracy={Math.max(20, 60 - i * 8)}
+            to="/ai/tutor"
+          />
         ))}
-      </ul>
+      </div>
     </WorkspaceCard>
   );
 });
