@@ -180,6 +180,23 @@ export class ValidationEngine {
   }
 }
 
+function detectDuplicates(entities: KGEntity[]): { canonical: KGEntity; duplicates: KGEntity[] }[] {
+  const byKey = new Map<string, KGEntity[]>();
+  for (const e of entities) {
+    const key = `${e.type}::${e.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`;
+    (byKey.get(key) ?? byKey.set(key, []).get(key)!).push(e);
+  }
+  const out: { canonical: KGEntity; duplicates: KGEntity[] }[] = [];
+  for (const group of byKey.values()) {
+    if (group.length < 2) continue;
+    const sorted = [...group].sort(
+      (a, b) => b.qualityScore + b.confidenceScore - (a.qualityScore + a.confidenceScore),
+    );
+    out.push({ canonical: sorted[0], duplicates: sorted.slice(1) });
+  }
+  return out;
+}
+
 function detectConflicts(entities: KGEntity[]): { entityIds: string[]; reason: string }[] {
   const conflicts: { entityIds: string[]; reason: string }[] = [];
   const byTitle = new Map<string, KGEntity[]>();
