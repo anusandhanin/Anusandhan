@@ -10,46 +10,91 @@ import { cn } from "@/lib/utils";
    composition (eyebrow + title + action) and optional padding.
    ─────────────────────────────────────────────────────────────── */
 
+type EmptyProps = {
+  title: string;
+  hint?: string;
+  to?: string;
+  cta?: string;
+};
+
 type CardProps = {
   title?: string;
+  subtitle?: string;
   eyebrow?: string;
   icon?: LucideIcon;
   action?: ReactNode;
+  footer?: ReactNode;
   className?: string;
   padded?: boolean;
-  children: ReactNode;
+  /** Show a shimmering skeleton in the body when true. */
+  loading?: boolean;
+  /** Render a shared empty state in the body when provided. */
+  empty?: EmptyProps | null;
+  children?: ReactNode;
 };
 
 export const WorkspaceCard = memo(function WorkspaceCard({
-  title, eyebrow, icon: Icon, action, className, padded = true, children,
+  title, subtitle, eyebrow, icon: Icon, action, footer,
+  className, padded = true, loading, empty, children,
 }: CardProps) {
+  const body = loading
+    ? <CardSkeleton />
+    : empty
+      ? <SmartEmpty {...empty} />
+      : children;
+
   return (
     <section
       className={cn(
-        "group relative card-surface card-hover focus-ring",
+        "group relative card-surface card-hover focus-ring flex flex-col",
         className,
       )}
     >
-      {(title || eyebrow || action) && (
-        <header className="flex items-center gap-2 px-4 pt-3.5 pb-2">
+      {(title || eyebrow || action || subtitle) && (
+        <header className="flex items-start gap-2 px-4 pt-3.5 pb-2">
           <div className="min-w-0 flex-1">
             {eyebrow ? (
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 {Icon ? <Icon className="size-3" aria-hidden /> : null}
-                {eyebrow}
+                <span className="truncate">{eyebrow}</span>
               </div>
             ) : null}
             {title ? (
               <h3 className="mt-0.5 text-[13px] font-semibold text-foreground truncate">{title}</h3>
             ) : null}
+            {subtitle ? (
+              <p className="mt-0.5 text-[11px] text-muted-foreground truncate">{subtitle}</p>
+            ) : null}
           </div>
-          {action}
+          {action ? <div className="shrink-0 flex items-center gap-1">{action}</div> : null}
         </header>
       )}
-      <div className={cn(padded ? "px-4 pb-4" : "")}>{children}</div>
+      <div className={cn("flex-1 min-w-0", padded ? "px-4 pb-4" : "")}>{body}</div>
+      {footer ? (
+        <div className="border-t border-border/60 px-4 py-2.5 text-[11px] text-muted-foreground">{footer}</div>
+      ) : null}
     </section>
   );
 });
+
+function CardSkeleton() {
+  return (
+    <div className="space-y-2" aria-hidden>
+      <div className="h-3 w-2/3 rounded bg-muted animate-pulse" />
+      <div className="h-3 w-full rounded bg-muted animate-pulse" />
+      <div className="h-3 w-4/5 rounded bg-muted animate-pulse" />
+    </div>
+  );
+}
+
+/** Consistent 12-col-friendly grid wrapper for cards. */
+export function WorkspaceCardGrid({
+  className, children,
+}: { className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("grid gap-4 md:gap-5", className)}>{children}</div>
+  );
+}
 
 /* ─────────────── Animated counter + KPI card ─────────────── */
 
