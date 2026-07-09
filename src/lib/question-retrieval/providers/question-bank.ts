@@ -40,6 +40,7 @@ export class QuestionBankProvider extends BaseQuestionProvider {
     const c = input.request.constraints;
     const approved = all.filter((q) => {
       if (!q.approval_status || q.approval_status === "approved") return true;
+      if (q.approval_status === "retired") return false;
       return c?.approval_status?.includes(q.approval_status) ?? false;
     });
     return input.limit ? approved.slice(0, input.limit) : approved;

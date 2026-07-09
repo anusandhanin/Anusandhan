@@ -89,10 +89,10 @@ export class KnowledgeGraphProvider extends BaseQuestionProvider {
 function collectSeedConcepts(req: RetrievalRequest): string[] {
   const s = new Set<string>();
   req.learner?.weak_concepts?.forEach((c) => s.add(c));
-  const topics = req.blueprint.topics as
-    | Array<{ concept_ids?: string[] }>
-    | undefined;
-  topics?.forEach((t) => t.concept_ids?.forEach((c) => s.add(c)));
+  const bp = req.blueprint as unknown as {
+    topics?: Array<{ concept_ids?: string[] }>;
+  };
+  bp.topics?.forEach((t) => t.concept_ids?.forEach((c) => s.add(c)));
   return Array.from(s);
 }
 
