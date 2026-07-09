@@ -199,7 +199,7 @@ function ClassroomDashboard() {
   );
 }
 
-function ResumeCard({ slug, label, stage, openedAt }: { slug: string; label: string; stage: string; openedAt: number }) {
+const ResumeCard = memo(function ResumeCard({ slug, label, stage, openedAt }: { slug: string; label: string; stage: string; openedAt: number }) {
   return (
     <Card className="p-5 bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-transparent border-indigo-500/20">
       <div className="text-[10px] uppercase tracking-widest font-bold text-indigo-600">Continue learning</div>
@@ -214,9 +214,9 @@ function ResumeCard({ slug, label, stage, openedAt }: { slug: string; label: str
       </div>
     </Card>
   );
-}
+});
 
-function EmptyResumeCard() {
+const EmptyResumeCard = memo(function EmptyResumeCard() {
   return (
     <Card className="p-5 border-dashed">
       <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">Continue learning</div>
@@ -227,9 +227,9 @@ function EmptyResumeCard() {
       </div>
     </Card>
   );
-}
+});
 
-function StatsCard({ totalChapters, totalTopics, weakCount }: { totalChapters: number; totalTopics: number; weakCount: number }) {
+const StatsCard = memo(function StatsCard({ totalChapters, totalTopics, weakCount }: { totalChapters: number; totalTopics: number; weakCount: number }) {
   return (
     <Card className="p-5">
       <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">Workspace stats</div>
@@ -240,18 +240,18 @@ function StatsCard({ totalChapters, totalTopics, weakCount }: { totalChapters: n
       </div>
     </Card>
   );
-}
+});
 
-function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: number }) {
+const Stat = memo(function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
   return (
     <div>
       <div className="flex items-center gap-1 text-xs text-muted-foreground"><Icon className="w-3 h-3" />{label}</div>
       <div className="text-2xl font-bold tabular-nums">{value}</div>
     </div>
   );
-}
+});
 
-function ChapterCard({ slug, title, subject, lastOpened, progress }: { slug: string; title: string; subject?: string; lastOpened: number; progress: number }) {
+const ChapterCard = memo(function ChapterCard({ slug, title, subject, lastOpened, progress }: { slug: string; title: string; subject?: string; lastOpened: number; progress: number }) {
   const pct = Math.round((progress || 0) * 100);
   return (
     <Link to="/classroom/$chapter" params={{ chapter: slug }} search={{ stage: "learn" }}>
@@ -270,4 +270,4 @@ function ChapterCard({ slug, title, subject, lastOpened, progress }: { slug: str
       </Card>
     </Link>
   );
-}
+});
