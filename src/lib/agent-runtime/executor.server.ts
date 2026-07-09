@@ -49,11 +49,11 @@ async function executeOneStep(job: {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const wf = getWorkflow(job.workflow);
   if (!wf) {
-    await supabaseAdmin.from("agent_jobs").update({
+    await supabaseAdmin.from("agent_jobs").update(({
       status: "failed",
       error: { message: `Unknown workflow: ${job.workflow}` },
       completed_at: new Date().toISOString(),
-    }).eq("id", job.id);
+    }) as never).eq("id", job.id);
     return { id: job.id, status: "failed", error: "unknown_workflow" };
   }
 
@@ -70,22 +70,22 @@ async function executeOneStep(job: {
   const stepIndex = job.current_step_index;
   const step = wf.steps[stepIndex];
   if (!step) {
-    await supabaseAdmin.from("agent_jobs").update({
+    await supabaseAdmin.from("agent_jobs").update(({
       status: "completed",
       progress: 100,
       completed_at: new Date().toISOString(),
       duration_ms: job.started_at
         ? Date.now() - new Date(job.started_at).getTime()
         : null,
-    }).eq("id", job.id);
+    }) as never).eq("id", job.id);
     await logEvent(job.id, job.user_id, "completed", null, "Workflow completed");
     return { id: job.id, status: "completed" };
   }
 
-  await supabaseAdmin.from("agent_jobs").update({
+  await supabaseAdmin.from("agent_jobs").update(({
     current_step: step.title,
     total_steps: wf.steps.length,
-  }).eq("id", job.id);
+  }) as never).eq("id", job.id);
   await logEvent(job.id, job.user_id, "step_start", step.id, step.title);
 
   const stepStart = Date.now();
@@ -112,18 +112,18 @@ async function executeOneStep(job: {
     };
 
     if (result.awaitUser) {
-      await supabaseAdmin.from("agent_jobs").update({
+      await supabaseAdmin.from("agent_jobs").update(({
         status: "awaiting_user",
         state: mergedState,
         metrics,
         lease_owner: null,
         lease_expires_at: null,
-      }).eq("id", job.id);
+      }) as never).eq("id", job.id);
       await logEvent(job.id, job.user_id, "awaiting_user", step.id, result.awaitUser.reason);
       return { id: job.id, status: "awaiting_user", step: step.id };
     }
 
-    await supabaseAdmin.from("agent_jobs").update({
+    await supabaseAdmin.from("agent_jobs").update(({
       current_step_index: nextIndex,
       progress,
       state: mergedState,
@@ -140,7 +140,7 @@ async function executeOneStep(job: {
       lease_owner: null,
       lease_expires_at: null,
       scheduled_for: new Date().toISOString(),
-    }).eq("id", job.id);
+    }) as never).eq("id", job.id);
 
     await logEvent(job.id, job.user_id, "step_complete", step.id,
       `Completed in ${stepDuration}ms`, { duration_ms: stepDuration });
@@ -152,7 +152,7 @@ async function executeOneStep(job: {
     const shouldRetry = nextRetry <= job.max_retries;
     const backoffMs = Math.min(60_000, 2 ** nextRetry * 1000);
 
-    await supabaseAdmin.from("agent_jobs").update({
+    await supabaseAdmin.from("agent_jobs").update(({
       status: shouldRetry ? "queued" : "failed",
       retry_count: nextRetry,
       error: { step: step.id, message },
@@ -162,7 +162,7 @@ async function executeOneStep(job: {
         ? new Date(Date.now() + backoffMs).toISOString()
         : new Date().toISOString(),
       completed_at: shouldRetry ? null : new Date().toISOString(),
-    }).eq("id", job.id);
+    }) as never).eq("id", job.id);
 
     await logEvent(job.id, job.user_id,
       shouldRetry ? "step_retry" : "failed",
@@ -187,6 +187,6 @@ async function logEvent(
     kind,
     step,
     message,
-    payload: payload ?? null,
+    payload: (payload ?? null) as never,
   });
 }
