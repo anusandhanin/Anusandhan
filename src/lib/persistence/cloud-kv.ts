@@ -138,3 +138,26 @@ export function kvSetDebounced(o: KVOptions, value: unknown, delayMs = 400): voi
     }, delayMs),
   );
 }
+
+/**
+ * Auto-user variants — resolve the current signed-in user asynchronously.
+ * Anonymous users fall back to a local-only "anon" bucket. Useful for
+ * legacy stores whose sync signatures do not thread a userId.
+ */
+export function kvGetAuto<T = unknown>(namespace: string, key: string): Promise<T | null> {
+  return currentAuthUserId().then((uid) =>
+    kvGet<T>({ userId: uid ?? "anon", namespace, key }),
+  );
+}
+
+export function kvSetAuto(namespace: string, key: string, value: unknown): void {
+  void currentAuthUserId().then((uid) =>
+    kvSet({ userId: uid ?? "anon", namespace, key }, value),
+  );
+}
+
+export function kvDeleteAuto(namespace: string, key: string): void {
+  void currentAuthUserId().then((uid) =>
+    kvDelete({ userId: uid ?? "anon", namespace, key }),
+  );
+}
