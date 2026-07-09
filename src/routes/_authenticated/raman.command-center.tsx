@@ -263,8 +263,8 @@ function InsightsPanel() {
         reason={sli.readiness.drivers?.[0]?.label ?? "Based on mastery, retention, and consistency."} />
       <InsightCard title="Most Likely To Forget" value={forgetting?.label ?? "—"}
         reason={forgetting ? `${Math.round((forgetting.forgetting_probability ?? 0) * 100)}% forgetting risk` : "—"} />
-      <InsightCard title="Daily Consistency" value={`${Math.round(sli.daily.consistency * 100)}%`}
-        reason={`Streak ${sli.daily.streak_days}d · momentum ${sli.daily.momentum}`} />
+      <InsightCard title="Daily Consistency" value={`${Math.round(sli.daily.consistency_score * 100)}%`}
+        reason={`Streak ${sli.daily.streak_current}d · momentum ${sli.daily.learning_momentum}`} />
     </div>
   );
 }
@@ -422,9 +422,9 @@ function KnowledgePanel() {
               {nodes.slice(0, 60).map((n) => (
                 <div key={n.concept_id} className="rounded-md border p-3">
                   <div className="flex items-center justify-between">
-                    <div className="font-medium text-sm">{n.label}</div>
-                    <Badge variant={n.mastery_band === "mastered" ? "secondary" : n.mastery_band === "weak" ? "destructive" : "outline"}>
-                      {n.mastery_band}
+                    <div className="font-medium text-sm">{n.title}</div>
+                    <Badge variant={n.band === "mastered" ? "secondary" : n.band === "weak" ? "destructive" : "outline"}>
+                      {n.band}
                     </Badge>
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
