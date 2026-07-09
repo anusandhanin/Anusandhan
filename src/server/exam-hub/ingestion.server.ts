@@ -172,8 +172,11 @@ export async function ingestSource(sourceSlug: string, signal: AbortSignal): Pro
       source_ref: sourceRef,
       ai_summary: summary?.ai_summary ?? null,
       impact: summary?.impact ?? null,
-      priority: summary?.priority ?? null,
+      ai_summary: summary?.ai_summary ?? null,
+      impact: summary?.impact ?? null,
+      priority: summary?.priority ?? undefined,
       deadline: summary?.deadline ?? null,
+
       published_at: item.pubDate && !Number.isNaN(Date.parse(item.pubDate)) ? new Date(item.pubDate).toISOString() : new Date().toISOString(),
     };
     const { error: insErr } = await supabaseAdmin.from("exam_notifications").insert(insert);
