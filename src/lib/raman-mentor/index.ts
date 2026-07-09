@@ -90,3 +90,11 @@ export {
   type AccountabilityReport,
   type GoalRecord,
 } from "./accountability";
+
+export {
+  predictReadiness,
+  type ReadinessProjection,
+  type ReadinessFactor,
+  type ReadinessBand,
+  type ReadinessInput,
+} from "./readiness-predictor";
