@@ -208,6 +208,7 @@ function ClassroomDashboard() {
           </Section>
         </ClassroomShell>
       </PageShell>
+      </div>
     </AppShell>
   );
 }
