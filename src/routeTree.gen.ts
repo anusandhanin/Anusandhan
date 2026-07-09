@@ -62,6 +62,7 @@ import { Route as AuthenticatedAdminConsoleRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
+import { Route as AuthenticatedReadIndexRouteImport } from './routes/_authenticated/read.index'
 import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
@@ -71,6 +72,7 @@ import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
+import { Route as AuthenticatedReadNoteIdRouteImport } from './routes/_authenticated/read.$noteId'
 import { Route as AuthenticatedRamanUploadsRouteImport } from './routes/_authenticated/raman.uploads'
 import { Route as AuthenticatedRamanTutorRouteImport } from './routes/_authenticated/raman.tutor'
 import { Route as AuthenticatedRamanPlannerRouteImport } from './routes/_authenticated/raman.planner'
@@ -385,6 +387,11 @@ const AuthenticatedStudyHubIndexRoute =
     path: '/study-hub/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReadIndexRoute = AuthenticatedReadIndexRouteImport.update({
+  id: '/read/',
+  path: '/read/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRamanIndexRoute = AuthenticatedRamanIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -435,6 +442,11 @@ const AuthenticatedRevisionPackIdRoute =
     path: '/revision-pack/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReadNoteIdRoute = AuthenticatedReadNoteIdRouteImport.update({
+  id: '/read/$noteId',
+  path: '/read/$noteId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRamanUploadsRoute =
   AuthenticatedRamanUploadsRouteImport.update({
     id: '/uploads',
@@ -754,6 +766,7 @@ export interface FileRoutesByFullPath {
   '/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
+  '/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -763,6 +776,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/raman/': typeof AuthenticatedRamanIndexRoute
+  '/read/': typeof AuthenticatedReadIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
@@ -854,6 +868,7 @@ export interface FileRoutesByTo {
   '/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
+  '/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -862,6 +877,7 @@ export interface FileRoutesByTo {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/classroom': typeof AuthenticatedClassroomIndexRoute
+  '/read': typeof AuthenticatedReadIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
@@ -958,6 +974,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/planner': typeof AuthenticatedRamanPlannerRoute
   '/_authenticated/raman/tutor': typeof AuthenticatedRamanTutorRoute
   '/_authenticated/raman/uploads': typeof AuthenticatedRamanUploadsRoute
+  '/_authenticated/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
@@ -967,6 +984,7 @@ export interface FileRoutesById {
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
+  '/_authenticated/read/': typeof AuthenticatedReadIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
@@ -1062,6 +1080,7 @@ export interface FileRouteTypes {
     | '/raman/planner'
     | '/raman/tutor'
     | '/raman/uploads'
+    | '/read/$noteId'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1071,6 +1090,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/classroom/'
     | '/raman/'
+    | '/read/'
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
@@ -1162,6 +1182,7 @@ export interface FileRouteTypes {
     | '/raman/planner'
     | '/raman/tutor'
     | '/raman/uploads'
+    | '/read/$noteId'
     | '/revision-pack/$id'
     | '/settings/notifications'
     | '/study-hub/$topic'
@@ -1170,6 +1191,7 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/classroom'
+    | '/read'
     | '/study-hub'
     | '/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
@@ -1265,6 +1287,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/planner'
     | '/_authenticated/raman/tutor'
     | '/_authenticated/raman/uploads'
+    | '/_authenticated/read/$noteId'
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
@@ -1274,6 +1297,7 @@ export interface FileRouteTypes {
     | '/api/ai/health'
     | '/_authenticated/classroom/'
     | '/_authenticated/raman/'
+    | '/_authenticated/read/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
@@ -1679,6 +1703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudyHubIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/read/': {
+      id: '/_authenticated/read/'
+      path: '/read'
+      fullPath: '/read/'
+      preLoaderRoute: typeof AuthenticatedReadIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/raman/': {
       id: '/_authenticated/raman/'
       path: '/'
@@ -1740,6 +1771,13 @@ declare module '@tanstack/react-router' {
       path: '/revision-pack/$id'
       fullPath: '/revision-pack/$id'
       preLoaderRoute: typeof AuthenticatedRevisionPackIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/read/$noteId': {
+      id: '/_authenticated/read/$noteId'
+      path: '/read/$noteId'
+      fullPath: '/read/$noteId'
+      preLoaderRoute: typeof AuthenticatedReadNoteIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/raman/uploads': {
@@ -2171,10 +2209,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedConceptTopicRoute: typeof AuthenticatedConceptTopicRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
+  AuthenticatedReadNoteIdRoute: typeof AuthenticatedReadNoteIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
   AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
+  AuthenticatedReadIndexRoute: typeof AuthenticatedReadIndexRoute
   AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
 }
 
@@ -2231,11 +2271,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedConceptTopicRoute: AuthenticatedConceptTopicRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
+  AuthenticatedReadNoteIdRoute: AuthenticatedReadNoteIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
   AuthenticatedSettingsNotificationsRoute:
     AuthenticatedSettingsNotificationsRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
   AuthenticatedStudyHubNewRoute: AuthenticatedStudyHubNewRoute,
+  AuthenticatedReadIndexRoute: AuthenticatedReadIndexRoute,
   AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
 }
 
