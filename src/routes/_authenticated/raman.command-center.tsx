@@ -82,20 +82,21 @@ const LAUNCH_PRESETS: Array<{ workflow: string; label: string; icon: typeof Rock
 function RamanCommandCenter() {
   const [active, setActive] = useState("home");
   const [search, setSearch] = useState("");
+  const openTab = useCallback((tab: string) => setActive(tab), []);
 
   return (
     <div className="min-h-[calc(100dvh-3rem)] flex bg-background text-foreground">
       {/* Sidebar */}
       <aside className="w-64 shrink-0 border-r bg-muted/30 hidden md:flex flex-col">
         <div className="p-4 border-b flex items-center gap-2">
-          <Bot className="size-5 text-primary" />
+          <Bot className="size-5 text-primary" aria-hidden="true" />
           <div>
             <div className="font-semibold">Raman</div>
             <div className="text-xs text-muted-foreground">Command Center</div>
           </div>
         </div>
         <ScrollArea className="flex-1">
-          <nav className="p-3 space-y-6">
+          <nav className="p-3 space-y-6" aria-label="Command center navigation">
             {SIDEBAR.map((section) => (
               <div key={section.heading} className="space-y-1">
                 <div className="text-[10px] font-semibold uppercase text-muted-foreground px-2 mb-1">
@@ -107,13 +108,19 @@ function RamanCommandCenter() {
                   if (item.to) {
                     return (
                       <Link key={item.id} to={item.to} className={cls}>
-                        <Icon className="size-4" /> {item.label}
+                        <Icon className="size-4" aria-hidden="true" /> {item.label}
                       </Link>
                     );
                   }
                   return (
-                    <button key={item.id} className={cls} onClick={() => setActive(item.id)}>
-                      <Icon className="size-4" /> {item.label}
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={cls}
+                      onClick={() => openTab(item.id)}
+                      aria-current={active === item.id ? "page" : undefined}
+                    >
+                      <Icon className="size-4" aria-hidden="true" /> {item.label}
                     </button>
                   );
                 })}
@@ -126,8 +133,10 @@ function RamanCommandCenter() {
       {/* Main */}
       <main className="flex-1 min-w-0">
         <header className="h-14 border-b flex items-center gap-3 px-4">
-          <SearchIcon className="size-4 text-muted-foreground" />
+          <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <label htmlFor="cc-search" className="sr-only">Search Raman workspace</label>
           <Input
+            id="cc-search"
             placeholder="Search conversations, notes, flashcards, knowledge, memory…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -135,7 +144,7 @@ function RamanCommandCenter() {
           />
           <div className="ml-auto flex items-center gap-2">
             <Link to="/mentor" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-              Open chat <ArrowRight className="size-3.5" />
+              Open chat <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         </header>
@@ -154,21 +163,28 @@ function RamanCommandCenter() {
               <TabsTrigger value="search">Search</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="home"><HomePanel onOpen={setActive} /></TabsContent>
-            <TabsContent value="tasks"><AgentTasksPanel /></TabsContent>
-            <TabsContent value="insights"><InsightsPanel /></TabsContent>
-            <TabsContent value="recommendations"><RecommendationsPanel /></TabsContent>
-            <TabsContent value="launcher"><WorkflowLauncher /></TabsContent>
-            <TabsContent value="memory"><MemoryPanel /></TabsContent>
-            <TabsContent value="knowledge"><KnowledgePanel /></TabsContent>
-            <TabsContent value="timeline"><TimelinePanel /></TabsContent>
-            <TabsContent value="search"><SearchPanel query={search} /></TabsContent>
+            {/* Only mount the active panel so cross-panel queries don't all
+                fire on first render. Radix TabsContent otherwise mounts all
+                children (just hides inactive ones), which was firing every
+                data hook in parallel on entry. */}
+            <TabsContent value={active} forceMount>
+              {active === "home" && <HomePanel onOpen={openTab} />}
+              {active === "tasks" && <AgentTasksPanel />}
+              {active === "insights" && <InsightsPanel />}
+              {active === "recommendations" && <RecommendationsPanel />}
+              {active === "launcher" && <WorkflowLauncher />}
+              {active === "memory" && <MemoryPanel />}
+              {active === "knowledge" && <KnowledgePanel />}
+              {active === "timeline" && <TimelinePanel />}
+              {active === "search" && <SearchPanel query={search} />}
+            </TabsContent>
           </Tabs>
         </div>
       </main>
     </div>
   );
 }
+
 
 // ── Home ─────────────────────────────────────────────────────────────────
 function HomePanel({ onOpen }: { onOpen: (tab: string) => void }) {
