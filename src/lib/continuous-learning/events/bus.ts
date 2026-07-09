@@ -1,4 +1,4 @@
-import type { LearningEvent, LearningEventName } from "./types";
+import type { LearningEvent, LearningEventName } from "../shared/types";
 
 type Handler = (event: LearningEvent) => void;
 
