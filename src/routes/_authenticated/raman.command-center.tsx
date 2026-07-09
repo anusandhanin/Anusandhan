@@ -257,7 +257,7 @@ const HomePanel = memo(function HomePanel({ onOpen }: { onOpen: (tab: string) =>
       </Card>
     </div>
   );
-}
+});
 
 // ── Insights ─────────────────────────────────────────────────────────────
 function InsightsPanel() {
