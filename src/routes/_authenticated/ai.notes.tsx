@@ -587,6 +587,7 @@ function AINotesPage() {
     const key = `${activeNoteId}:${hashString(title)}:${hashString(content)}`;
     const cached = pdfCache.current.get(key);
     if (cached) {
+      const { saveBlob } = await loadPdfExport();
       saveBlob(cached.blob, cached.filename);
       toast.success("✅ PDF downloaded");
       return;
@@ -595,6 +596,7 @@ function AINotesPage() {
     const t = toast.loading(PDF_MESSAGES[0]);
     const stop = rotateToast(t, PDF_MESSAGES, 1600);
     try {
+      const { buildNotesPDF, saveBlob } = await loadPdfExport();
       const built = await buildNotesPDF({
         title: title || "Anusandhan Notes",
         subject: topic || FORMATS.find((f) => f.id === format)?.label,
@@ -613,6 +615,7 @@ function AINotesPage() {
       setExportingPDF(false);
     }
   }
+
 
   async function printNotes() {
     if (!content.trim()) { toast.error("Nothing to print yet"); return; }
