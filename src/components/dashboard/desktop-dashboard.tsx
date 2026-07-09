@@ -17,7 +17,50 @@ import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 import { useSelectedExam } from "@/lib/exam-context";
 
-/* ─────────────── SmartEmpty (page-scoped variant not needed) ─────────────── */
+/* ─────────────── Hero bar ─────────────── */
+
+const HeroBar = memo(function HeroBar({
+  firstName, greeting,
+}: { firstName: string; greeting: string }) {
+  const { exam } = useSelectedExam();
+  return (
+    <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{greeting}</p>
+        <h1 className="mt-1 font-heading text-2xl xl:text-3xl font-bold text-foreground">
+          {firstName}, here's your workspace
+        </h1>
+      </div>
+      <div className="flex items-center gap-2">
+        {exam ? (
+          <Link
+            to="/exam-studio/$exam"
+            params={{ exam: exam.slug }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/30 px-3 py-1.5 text-[11px] font-semibold text-primary hover:bg-primary/15 transition"
+          >
+            <GraduationCap className="size-3.5" aria-hidden />
+            Preparing for {exam.short_name ?? exam.name}
+          </Link>
+        ) : (
+          <Link
+            to="/exam-studio"
+            className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:border-foreground/40 transition"
+          >
+            <GraduationCap className="size-3.5" aria-hidden /> Choose your exam
+          </Link>
+        )}
+        <Link
+          to="/raman"
+          className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[11px] font-semibold text-brand-foreground hover:bg-brand/90 transition"
+        >
+          <MessageCircle className="size-3.5" aria-hidden /> Ask Raman
+        </Link>
+      </div>
+    </div>
+  );
+});
+
+
 
 
 /* ─────────────── Composed cards ─────────────── */
