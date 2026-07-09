@@ -89,7 +89,7 @@ export const KpiCard = memo(function KpiCard({
   return (
     <div
       title={tooltip}
-      className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-3.5 transition-all duration-200 hover:border-border hover:shadow-md hover:-translate-y-0.5"
+      className="group relative overflow-hidden card-surface card-hover focus-ring p-3.5"
     >
       <div className="flex items-center gap-2">
         <div className={cn("grid size-8 place-items-center rounded-xl", TINT[tint])}>
