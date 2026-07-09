@@ -42,8 +42,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   NotificationCard as NotificationPrimitive,
+  MetricCard,
+  ProgressRing,
+  ContinueLearningCard,
+  AIInsightCard,
+  HeroCard,
+  CategoryChip,
   type Tone,
 } from "@/components/cards";
+import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Mock intelligence data (presentation-only)
