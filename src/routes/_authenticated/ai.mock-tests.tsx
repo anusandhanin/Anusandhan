@@ -737,7 +737,39 @@ function Library({
               <option value="recent">Most recent</option>
               <option value="name">Name</option>
               <option value="questions">Question count</option>
+              <option value="attempted">Most attempted</option>
+              <option value="rated">Highest accuracy</option>
             </select>
+            <select value={difficultyFilter} onChange={(e) => setDifficultyFilter(e.target.value as any)}
+              className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+              <option value="all">All difficulty</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="mixed">Mixed</option>
+            </select>
+            <select value={durationFilter} onChange={(e) => setDurationFilter(e.target.value as any)}
+              className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+              <option value="all">Any duration</option>
+              <option value="short">≤ 30 min</option>
+              <option value="medium">30–60 min</option>
+              <option value="long">60–120 min</option>
+              <option value="full">120+ min</option>
+            </select>
+            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)}
+              className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+              <option value="all">Any type</option>
+              {Object.entries(QTYPE_META).map(([id, meta]: any) => (
+                <option key={id} value={id}>{meta?.label ?? id}</option>
+              ))}
+            </select>
+            {languages.length > 1 && (
+              <select value={languageFilter} onChange={(e) => setLanguageFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+                <option value="all">Any language</option>
+                {languages.map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+            )}
           </div>
 
           {filtered.length === 0 ? (
