@@ -301,47 +301,50 @@ function ReaderPage() {
                 </>
               )}
             </article>
+
+            {/* Highlight overlay: re-applies stored marks after every render. */}
+            <HighlightOverlay
+              containerId="reader-article"
+              highlights={highlights}
+              onClickHighlight={onScrollToHighlight}
+            />
+
+            {/* Floating selection toolbar */}
+            {selection && uid && noteId && (
+              <SelectionToolbar
+                selection={selection}
+                onHighlight={(c) => { createHighlight(selection, c); clearSelection(); }}
+                onNote={() => { createHighlight(selection, "yellow"); clearSelection(); }}
+                onAI={(action) => { void ai.run(action, selection.text); clearSelection(); }}
+              />
+            )}
           </main>
 
-          {/* ============ RIGHT: outline · quick actions ============ */}
+          {/* ============ RIGHT: annotations workspace ============ */}
           <aside
             data-reader-aside
             className="border-l border-border/60 bg-card/40 overflow-hidden"
           >
-            {rightOpen && (
-              <div className="h-[calc(100dvh-3.5rem)] overflow-y-auto p-3 space-y-4">
-                <SidePanelSection title="On this page">
-                  {/* NotebookToc subscribes to notesContentBus internally. */}
-                  <div className="relative">
-                    <NotebookToc containerId="reader-article" />
-                    {(!note?.content || note.content.length === 0) && (
-                      <p className="text-xs text-muted-foreground">
-                        Outline appears once headings are detected.
-                      </p>
-                    )}
-                  </div>
-                </SidePanelSection>
-
-                <SidePanelSection title="Quick actions">
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <QuickAction icon={Sparkles} label="Ask AI" hint="Coming soon" disabled />
-                    <QuickAction icon={Highlighter} label="Highlight" hint="Next slice" disabled />
-                    <QuickAction icon={StickyNote} label="Annotate" hint="Next slice" disabled />
-                    <QuickAction icon={Bookmark} label="Bookmark" hint="Next slice" disabled />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-2">
-                    Highlights, annotations, and the AI assistant land in the next Classroom slice.
-                  </p>
-                </SidePanelSection>
-
-                <SidePanelSection title="Reading modes">
-                  <ul className="text-[11px] text-muted-foreground space-y-1">
-                    <li><kbd className="kbd">F</kbd> Focus</li>
-                    <li><kbd className="kbd">Shift</kbd> + <kbd className="kbd">F</kbd> Distraction-free</li>
-                    <li><kbd className="kbd">P</kbd> Page mode</li>
-                    <li><kbd className="kbd">Esc</kbd> Exit focus</li>
-                  </ul>
-                </SidePanelSection>
+            {rightOpen && uid && noteId && (
+              <div className="h-[calc(100dvh-3.5rem)]">
+                <ReaderAnnotationsPanel
+                  userId={uid}
+                  noteId={noteId}
+                  aiResults={ai.results}
+                  onDismissAI={ai.dismiss}
+                  onScrollToHighlight={onScrollToHighlight}
+                  onScrollToParagraph={onScrollToParagraph}
+                  outlineSlot={
+                    <div className="relative">
+                      <NotebookToc containerId="reader-article" />
+                      {(!note?.content || note.content.length === 0) && (
+                        <p className="text-xs text-muted-foreground">
+                          Outline appears once headings are detected.
+                        </p>
+                      )}
+                    </div>
+                  }
+                />
               </div>
             )}
           </aside>
