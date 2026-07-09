@@ -13,3 +13,4 @@ export * from "./workers/queue";
 export * from "./observability/metrics";
 export * from "./engine";
 export * from "./population";
+export * from "./corpus";
