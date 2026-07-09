@@ -365,9 +365,11 @@ export async function orchestrateArtifact(
       return hooks.knowledgeGraphValidate(artifact, input.context);
     });
     if (!kg.ok || kg.value.ok === false) {
+      const issues =
+        kg.ok && "issues" in kg.value ? kg.value.issues : undefined;
       await emit("ValidationFailed", {
         stage: "knowledge_graph_validation",
-        issues: kg.ok ? kg.value.issues : undefined,
+        issues,
       });
       return reject("knowledge_graph_invalid");
     }
