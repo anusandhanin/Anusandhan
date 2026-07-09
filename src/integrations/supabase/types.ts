@@ -3223,6 +3223,127 @@ export type Database = {
           },
         ]
       }
+      mock_blueprint_versions: {
+        Row: {
+          ai_confidence: number | null
+          blueprint_id: string
+          change_summary: string | null
+          created_at: string
+          id: string
+          metadata: Json
+          raman_insights: Json
+          schema: Json
+          status: Database["public"]["Enums"]["mock_blueprint_status"]
+          user_id: string
+          validation_score: number | null
+          version: number
+        }
+        Insert: {
+          ai_confidence?: number | null
+          blueprint_id: string
+          change_summary?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          raman_insights?: Json
+          schema: Json
+          status: Database["public"]["Enums"]["mock_blueprint_status"]
+          user_id: string
+          validation_score?: number | null
+          version: number
+        }
+        Update: {
+          ai_confidence?: number | null
+          blueprint_id?: string
+          change_summary?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json
+          raman_insights?: Json
+          schema?: Json
+          status?: Database["public"]["Enums"]["mock_blueprint_status"]
+          user_id?: string
+          validation_score?: number | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mock_blueprint_versions_blueprint_id_fkey"
+            columns: ["blueprint_id"]
+            isOneToOne: false
+            referencedRelation: "mock_blueprints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mock_blueprints: {
+        Row: {
+          ai_confidence: number | null
+          created_at: string
+          exam_id: string
+          generated_mock_id: string | null
+          generation_seed: number | null
+          goal: string | null
+          id: string
+          metadata: Json
+          name: string
+          parent_blueprint_id: string | null
+          raman_insights: Json
+          schema: Json
+          status: Database["public"]["Enums"]["mock_blueprint_status"]
+          updated_at: string
+          user_id: string
+          validation_score: number | null
+          version: number
+        }
+        Insert: {
+          ai_confidence?: number | null
+          created_at?: string
+          exam_id: string
+          generated_mock_id?: string | null
+          generation_seed?: number | null
+          goal?: string | null
+          id?: string
+          metadata?: Json
+          name?: string
+          parent_blueprint_id?: string | null
+          raman_insights?: Json
+          schema?: Json
+          status?: Database["public"]["Enums"]["mock_blueprint_status"]
+          updated_at?: string
+          user_id: string
+          validation_score?: number | null
+          version?: number
+        }
+        Update: {
+          ai_confidence?: number | null
+          created_at?: string
+          exam_id?: string
+          generated_mock_id?: string | null
+          generation_seed?: number | null
+          goal?: string | null
+          id?: string
+          metadata?: Json
+          name?: string
+          parent_blueprint_id?: string | null
+          raman_insights?: Json
+          schema?: Json
+          status?: Database["public"]["Enums"]["mock_blueprint_status"]
+          updated_at?: string
+          user_id?: string
+          validation_score?: number | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mock_blueprints_parent_blueprint_id_fkey"
+            columns: ["parent_blueprint_id"]
+            isOneToOne: false
+            referencedRelation: "mock_blueprints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           channel_email: boolean
@@ -5896,6 +6017,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "student"
+      mock_blueprint_status: "draft" | "validated" | "generated" | "archived"
       pyq_difficulty: "easy" | "medium" | "hard"
       pyq_question_type:
         | "mcq_single"
@@ -6035,6 +6157,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "student"],
+      mock_blueprint_status: ["draft", "validated", "generated", "archived"],
       pyq_difficulty: ["easy", "medium", "hard"],
       pyq_question_type: [
         "mcq_single",
