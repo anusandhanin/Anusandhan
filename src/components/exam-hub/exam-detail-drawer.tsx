@@ -430,7 +430,7 @@ function VacancyPanel({ exam }: { exam: ExamInfo }) {
         <MetricCard label="Total vacancies" value={total} icon={Users} tint="brand" />
         <MetricCard label="Last cycle" value={Math.round(total * 0.85)} icon={TrendingUp} tint="green" />
         <MetricCard label="Reserved" value={Math.round(total * 0.5)} icon={ShieldCheck} tint="violet" />
-        <MetricCard label="Regions" value={0} suffix="All India" icon={Building2} tint="sky" />
+        <MetricCard label="Categories" value={5} icon={Building2} tint="sky" />
       </div>
       <p className="text-xs text-muted-foreground">
         Category-wise breakup and post-wise distribution will appear here once the official notification is parsed.
