@@ -73,10 +73,13 @@ import { MobileTopBar } from "./mobile-top-bar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 import { ErrorBoundary } from "./error-boundary";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { LoadingState } from "@/components/ui/state";
 import { FeedbackLauncher } from "./feedback-launcher";
 import { useIsEmbedded } from "@/lib/embedded-context";
+import { ContextualIntelligencePanel, useContextPanelTitle } from "@/components/context-panel/contextual-intelligence-panel";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { PanelRightOpen } from "lucide-react";
 
 export function AppShell({
   children,
