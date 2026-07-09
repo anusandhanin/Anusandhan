@@ -27,7 +27,7 @@ async function runOne(name: string, check: HealthCheck): Promise<HealthCheckResu
   try {
     const result = await check();
     const latencyMs = Date.now() - start;
-    const out: HealthCheckResult = { name, ...result, latencyMs };
+    const out: HealthCheckResult = { ...result, name, latencyMs };
     logHealthCheck(name, out.status, out.detail);
     return out;
   } catch (err) {
