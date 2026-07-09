@@ -1,94 +1,125 @@
-# Canonical Syllabus Schema
+# Canonical Schemas
 
-`src/lib/schema/` defines the **single official data contract** for the Anusandhan
-syllabus knowledge graph. Every AI agent — Raman Tutor, Knowledge Provider,
-Mock Architect, Quiz Generator, Flashcards, Mind Maps, Notes Generator,
-Revision Engine, Analytics, Daily Challenge, PYQ Intelligence, Recommendation
-Engine — must consume this schema instead of redeclaring its own interfaces.
+`src/lib/schema/` defines the **single official data contracts** for
+Anusandhan's platform agents. Every consumer (Dashboard, Raman Tutor/Mentor,
+Classroom, Exam Hub, Reports, Mobile App, Parent Mode, Admin, Public APIs)
+depends on these schemas — never on the implementation details of the
+producing modules.
 
-## Why this exists
-
-Before this module every consumer defined its own `Topic` / `Chapter` /
-`Subject` interfaces, which drifted out of sync with the Syllabus Builder
-output. The canonical schema solves that with:
-
-- One Zod schema (`syllabus-schema.ts`) mirroring the builder's output exactly.
-- One set of types (`syllabus-types.ts`) inferred via `z.infer<>` — never
-  manually duplicated.
-- One set of pure structural helpers (`syllabus-utils.ts`) — no business logic.
-
-## Files
+## Modules
 
 | File | Purpose |
 | --- | --- |
-| `syllabus-schema.ts` | Zod schemas + `SYLLABUS_SCHEMA_VERSION` constant. |
-| `syllabus-types.ts` | Types inferred from the Zod schema. |
-| `syllabus-utils.ts` | Validation, traversal, stats, integrity, migrations. |
+| `syllabus-schema.ts` / `-types.ts` / `-utils.ts` | Syllabus knowledge graph (v2.0). |
+| `mock.ts` | Mock Architect output. |
+| `daily-challenge.ts` | Daily Challenge Engine. |
+| `daily-mission.ts` | Daily Mission Engine. |
+| `analytics-readiness.ts` | **Analytics & Readiness Agent (v1.0, frozen).** |
 
-## Using the types
+---
 
-```ts
-import type { SyllabusGraph, TopicNode, ChapterNode } from "@/lib/schema/syllabus-types";
+## Analytics & Readiness Schema (v1.0)
 
-function summarizeTopic(topic: TopicNode) { /* ... */ }
-```
+**Frozen public contract.** Producer: `src/lib/analytics-readiness.server.ts`
+via `runAnalyticsReadiness()`. Every report is validated against
+`AnalyticsReadinessSchema` before being returned.
 
-Never redeclare `Topic`, `Chapter`, `Subject`, or `SyllabusGraph` locally.
-If a field is missing, add it to the canonical schema.
-
-## Validating at boundaries
-
-Validate every time raw data enters or leaves the system:
+### Root shape
 
 ```
-AI Output → validateSyllabus → Enrichment → Storage
-Database Read → validateSyllabus → Knowledge Provider → Consumers
+AnalyticsReadiness {
+  overall_readiness      OverallReadiness
+  subject_scores         SubjectReadiness[]
+  topic_status           TopicReadiness[]
+  exam_prediction        ExamPrediction
+  revision_priority      RevisionPriorityItem[]
+  performance_trends     PerformanceTrend
+  error_analysis         ErrorAnalysis
+  confidence_analysis    ConfidenceAnalysis
+  focus_score            FocusScore
+  burnout_risk           BurnoutRisk
+  next_best_action       NextBestAction
+  recommendations        Recommendation[]
+  achievements           Achievement[]
+  charts                 Chart[]
+  download_report        ReportDownload
+  meta                   AnalyticsMetadata
+}
 ```
 
-```ts
-import { validateSyllabus, assertValidSyllabus, safeParseSyllabus }
-  from "@/lib/schema/syllabus-utils";
+### Metadata
 
-const result = validateSyllabus(raw);           // z.SafeParseReturnType
-const graph  = safeParseSyllabus(raw);          // SyllabusGraph | null
-const strict = assertValidSyllabus(raw);        // throws on invalid
+Every report carries:
+
+```
+meta: {
+  schema_version: "1.0"          // frozen; consumers pin to this
+  generated_at: ISODate
+  student_snapshot_version?: string
+  analytics_version: string      // engine build, safe to change
+  confidence: 0..1               // data-driven confidence in the report
+  data_window: string            // human-readable window ("30 daily challenges, 5 mocks")
+}
 ```
 
-The schema is **permissive by design** — every object uses `.passthrough()`
-and most fields are optional, so raw builder output validates as-is while
-still being fully typed.
+### Compatibility guarantees
 
-## Adding a new field
+- **Additive only.** New fields must be added as `.optional()`.
+- Every object uses `.passthrough()` — unknown fields survive round-trips,
+  so producers can enrich outputs without breaking consumers.
+- Field removals or type changes require bumping `schema_version` (`"1.0"` →
+  `"2.0"`) and a migration note in this file.
+- Server function signatures, route paths, and DB shapes are outside the
+  schema's contract and are governed by their own release notes.
 
-1. Add the field to the correct sub-schema in `syllabus-schema.ts` as
-   **optional** (`z.string().optional()`, etc.).
-2. Do not touch existing fields — additive only.
-3. Types in `syllabus-types.ts` update automatically via `z.infer<>`.
-4. If the addition is structurally significant, bump
-   `SYLLABUS_SCHEMA_VERSION` and register a migration in
-   `syllabus-utils.ts`.
+### Validation rules
 
-## Schema versioning
+Producers MUST call `AnalyticsReadinessSchema.parse(report)` (or the
+`validateAnalyticsReadiness` helper) before returning. Consumers MAY revalidate
+with `safeParseAnalyticsReadiness` when reading from cache/storage.
 
-`meta.schema_version` identifies the contract version. The current baseline
-is `"2.0"`. Rules:
+### Structural utilities
 
-- Never remove a field. Only add optional ones.
-- Increment `SYLLABUS_SCHEMA_VERSION` on every structural change.
-- Register migrations in `MIGRATIONS` and expose them as `migrateV<N>ToV<N+1>`
-  helpers. `migrateSyllabus(data, target)` is the entry point.
+Exported from `analytics-readiness.ts`, all deterministic and side-effect free:
 
-## Backward compatibility rules
+- `validateAnalyticsReadiness(input)` — strict parse, throws on invalid.
+- `safeParseAnalyticsReadiness(input)` — Zod `SafeParseReturnType`.
+- `createEmptyAnalyticsReport()` — zeroed baseline for cold-start UIs.
+- `mergeAnalyticsReports(base, incoming)` — union arrays by stable key,
+  prefer newer scalars. Useful for offline-cache + fresh-fetch composition.
+- `isTopicReady(topic)`, `isRevisionCritical(item)` — pure predicates.
+- `calculateCoverage(topics)` — normalized coverage percentage.
 
-- Public APIs of `syllabus-builder.functions.ts` never change signature.
-- Consumers still receive the same shape they used before this schema landed.
-- Every schema is `.passthrough()`, so unknown fields are preserved end-to-end.
-- Validation failures **never** silently drop data — either the tree is
-  accepted (`safeParse`) or an explicit error is thrown (`assertValidSyllabus`).
+### Extension guidelines
 
-## Migration philosophy
+1. Add the new field as `optional()` on the correct sub-schema.
+2. Leave existing fields untouched.
+3. If the addition changes semantics of an existing field, bump the schema
+   version and note the migration below.
+4. Update this README's root-shape section.
 
-- Migrations are pure functions `(data) => data`.
-- They MUST be idempotent and MUST preserve unknown fields.
-- A migration never removes data — at most it renames, defaults, or copies.
-- After migration, re-validate with `assertValidSyllabus`.
+### Downstream consumers
+
+Dashboard, Raman Tutor, Raman Mentor, Classroom, Exam Hub, Reports export,
+Mobile App, Parent Mode, Admin Analytics, and Public APIs all read
+`AnalyticsReadiness` through this schema. Do not import from
+`analytics-readiness.server.ts` type-only paths in new consumers — import
+types from `@/lib/schema/analytics-readiness` instead.
+
+### Migrations
+
+_None yet._ v1.0 is the initial frozen baseline.
+
+---
+
+## Syllabus Schema (v2.0)
+
+See original guidance below; unchanged.
+
+- Additive-only field policy.
+- Every schema is `.passthrough()`.
+- `SYLLABUS_SCHEMA_VERSION` gates structural change; migrations live in
+  `syllabus-utils.ts` and must be idempotent and preserve unknown fields.
+- `validateSyllabus` / `safeParseSyllabus` / `assertValidSyllabus` are the
+  boundary entrypoints; never redeclare `Topic`, `Chapter`, `Subject`, or
+  `SyllabusGraph` locally.

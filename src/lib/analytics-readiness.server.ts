@@ -3,6 +3,12 @@
 // Emits the structured JSON contract described in the agent spec.
 
 import type { StudentIntelligence } from "@/lib/student-intelligence.functions";
+import {
+  AnalyticsReadinessSchema,
+  ANALYTICS_SCHEMA_VERSION,
+  ANALYTICS_ENGINE_VERSION,
+  type AnalyticsMetadata,
+} from "@/lib/schema/analytics-readiness";
 
 export type ReadinessBand = "critical" | "weak" | "needs_revision" | "ready";
 export type ProbabilityBand = "low" | "moderate" | "high";
@@ -116,6 +122,7 @@ export type AnalyticsReadinessReport = {
   recommendations: AnalyticsRecommendation[];
   achievements: { id: string; title: string; earned: boolean }[];
   charts: { id: string; title: string; kind: string; data: (number | { label: string; value: number })[] }[];
+  meta: AnalyticsMetadata;
   download_report: {
     available: boolean;
     formats: ("daily" | "weekly" | "monthly" | "pre_exam")[];
@@ -376,9 +383,18 @@ export function generateAnalyticsReadinessReport(
     },
   ];
 
-  return {
-    version: 1,
-    generated_at: new Date().toISOString(),
+  const generatedAt = new Date().toISOString();
+  const dataWindowParts = [
+    mockScores.length ? `${mockScores.length} mocks` : null,
+    dcScores.length ? `${dcScores.length} daily challenges` : null,
+    inputs.pyq_sessions?.length ? `${inputs.pyq_sessions.length} pyq sessions` : null,
+  ].filter(Boolean);
+  const confidenceScore =
+    dataSufficiency === "sufficient" ? 0.9 : dataSufficiency === "partial" ? 0.6 : 0.2;
+
+  const report = {
+    version: 1 as const,
+    generated_at: generatedAt,
     overall_readiness: {
       score_pct: overallScore,
       band: band(overallScore),
@@ -440,7 +456,18 @@ export function generateAnalyticsReadinessReport(
     charts,
     download_report: {
       available: dataSufficiency !== "insufficient",
-      formats: ["daily", "weekly", "monthly", "pre_exam"],
+      formats: ["daily", "weekly", "monthly", "pre_exam"] as const,
     },
+    meta: {
+      schema_version: ANALYTICS_SCHEMA_VERSION,
+      generated_at: generatedAt,
+      analytics_version: ANALYTICS_ENGINE_VERSION,
+      confidence: confidenceScore,
+      data_window: dataWindowParts.length ? dataWindowParts.join(", ") : "baseline",
+    } satisfies AnalyticsMetadata,
   };
+
+  // Validate against the frozen canonical contract before returning.
+  AnalyticsReadinessSchema.parse(report);
+  return report as AnalyticsReadinessReport;
 }
