@@ -168,7 +168,7 @@ export function ApplicationsClosingWidget() {
   return <ContextWidget id="exam.apps" title="Applications Closing Soon" icon={CalendarClock} isEmpty emptyHint="No forms closing this week.">{null}</ContextWidget>;
 }
 export function CountdownTimerWidget() {
-  const exam = useSelectedExam();
+  const { exam } = useSelectedExam();
   return (
     <ContextWidget id="exam.countdown" title="Countdown Timer" icon={Timer}>
       <p className="text-foreground/80">{exam ? `Preparing for ${exam.name}. Set your target date to see a live countdown.` : "Select an exam to start a countdown."}</p>
@@ -190,7 +190,7 @@ export function ConversationMemoryWidget() {
   return <ContextWidget id="raman.mem" title="Conversation Memory" icon={History} defaultOpen={false} isEmpty emptyHint="Raman remembers your recent context. Start chatting to build it.">{null}</ContextWidget>;
 }
 export function LearningContextWidget() {
-  const exam = useSelectedExam();
+  const { exam } = useSelectedExam();
   return (
     <ContextWidget id="raman.ctx" title="Learning Context" icon={BookOpen}>
       <p className="text-foreground/80">{exam ? `Exam: ${exam.name}` : "No exam selected"}</p>
