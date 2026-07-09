@@ -21,7 +21,7 @@ export type StudyFlowInput = {
   user_id: string;
   chapter_id: string;
   concept_id?: string;
-  surface?: "classroom" | "home" | "exam-hub" | "workspace";
+  surface?: "classroom" | "home" | "exam-hub" | "reader";
   minutes?: number;
 };
 
