@@ -26,6 +26,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExamHubIndexRouteImport } from './routes/exam-hub.index'
 import { Route as ExamHubExamIdRouteImport } from './routes/exam-hub.$examId'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
+import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
 import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authenticated/weekly-report'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
@@ -200,6 +201,11 @@ const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => CategoriesRoute,
+} as any)
+const AuthenticatedWorkspaceRoute = AuthenticatedWorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedWeeklyReportRoute =
   AuthenticatedWeeklyReportRouteImport.update({
@@ -749,6 +755,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof AuthenticatedStudioRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/exam-hub/': typeof ExamHubIndexRoute
@@ -854,6 +861,7 @@ export interface FileRoutesByTo {
   '/studio': typeof AuthenticatedStudioRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
+  '/workspace': typeof AuthenticatedWorkspaceRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/exam-hub': typeof ExamHubIndexRoute
@@ -963,6 +971,7 @@ export interface FileRoutesById {
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
+  '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/exam-hub/': typeof ExamHubIndexRoute
@@ -1072,6 +1081,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/timeline'
     | '/weekly-report'
+    | '/workspace'
     | '/categories/$slug'
     | '/exam-hub/$examId'
     | '/exam-hub/'
@@ -1177,6 +1187,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/timeline'
     | '/weekly-report'
+    | '/workspace'
     | '/categories/$slug'
     | '/exam-hub/$examId'
     | '/exam-hub'
@@ -1285,6 +1296,7 @@ export interface FileRouteTypes {
     | '/_authenticated/studio'
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
+    | '/_authenticated/workspace'
     | '/categories/$slug'
     | '/exam-hub/$examId'
     | '/exam-hub/'
@@ -1489,6 +1501,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/categories/$slug'
       preLoaderRoute: typeof CategoriesSlugRouteImport
       parentRoute: typeof CategoriesRoute
+    }
+    '/_authenticated/workspace': {
+      id: '/_authenticated/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/weekly-report': {
       id: '/_authenticated/weekly-report'
@@ -2259,6 +2278,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedWeeklyReportRoute: typeof AuthenticatedWeeklyReportRoute
+  AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
   AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
   AuthenticatedAiFlashcardsStudioRoute: typeof AuthenticatedAiFlashcardsStudioRoute
   AuthenticatedAiInfographicsRoute: typeof AuthenticatedAiInfographicsRoute
@@ -2321,6 +2341,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedWeeklyReportRoute: AuthenticatedWeeklyReportRoute,
+  AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
   AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,
   AuthenticatedAiFlashcardsStudioRoute: AuthenticatedAiFlashcardsStudioRoute,
   AuthenticatedAiInfographicsRoute: AuthenticatedAiInfographicsRoute,
