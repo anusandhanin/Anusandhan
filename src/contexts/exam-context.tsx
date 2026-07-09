@@ -109,7 +109,7 @@ export function ExamContextProvider({ children }: { children: ReactNode }) {
           name: prefs.primary.name,
           shortName: prefs.primary.short_name,
           slug: primaryRow?.slug ?? null,
-          source: prefs.primary.source,
+          source: (prefs.primary.source === "custom" ? "custom" : "official") as "custom" | "official",
         }
       : null;
 
