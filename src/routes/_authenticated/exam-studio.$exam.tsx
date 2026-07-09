@@ -218,6 +218,7 @@ function ExamDetail() {
 
         {tab === "resources" && <ResourcesPlaceholder />}
       </PageShell>
+      </div>
     </AppShell>
   );
 }
