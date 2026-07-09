@@ -16,6 +16,7 @@ import {
   type ExamRow, type SyllabusSubject,
 } from "@/lib/exam-context";
 import { PreparationCard } from "@/components/exam/preparation-card";
+import { DesktopExamWorkspace } from "@/components/exam-hub/desktop-exam-workspace";
 
 export const Route = createFileRoute("/_authenticated/exam-studio/$exam")({
   head: ({ params }) => ({
