@@ -816,11 +816,12 @@ function NotificationRow({ n }: { n: Notification }) {
   const exam = EXAMS.find((e) => e.id === n.examId);
   const priority = scoreNotification(n);
   const tone = PRIORITY_TONE[priority];
+  const { open } = useExamDrawer();
   return (
-    <Link
-      to="/exam-hub/$examId"
-      params={{ examId: n.examId }}
-      className="block focus:outline-none"
+    <button
+      type="button"
+      onClick={() => open(n.examId)}
+      className="block w-full text-left focus:outline-none"
     >
       <NotificationPrimitive
         title={n.title}
@@ -832,7 +833,7 @@ function NotificationRow({ n }: { n: Notification }) {
         countdown={n.timestamp}
         read={!n.unread}
       />
-    </Link>
+    </button>
   );
 }
 
