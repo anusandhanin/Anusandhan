@@ -131,11 +131,9 @@ function Dashboard() {
   const { data: weekAttempts = [] } = useQuery({
     queryKey: ["week-attempts", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
     queryFn: async () => {
-      console.info("[P0][Dashboard] week-attempts query:start", {
-        href: window.location.href,
-        userId: user?.id ?? null,
-      });
       const since = new Date();
       since.setDate(since.getDate() - 6);
       const { data } = await supabase
@@ -143,21 +141,24 @@ function Dashboard() {
         .select("correct_count, total_count, created_at")
         .eq("user_id", user!.id)
         .gte("created_at", since.toISOString());
-      console.info("[P0][Dashboard] week-attempts query:success", {
-        href: window.location.href,
-        count: data?.length ?? 0,
-      });
       return data ?? [];
     },
   });
 
   /* Today's Focus — one dominant recommendation. */
-  const missionTasks: MissionTask[] = (mission?.tasks as unknown as MissionTask[]) ?? [];
-  const completedCount = missionTasks.filter((t) => t.done).length;
-  const missionProgress = missionTasks.length
-    ? Math.round((completedCount / missionTasks.length) * 100)
-    : 0;
-  const firstOpen = missionTasks.find((t) => !t.done);
+  const missionTasks: MissionTask[] = useMemo(
+    () => (mission?.tasks as unknown as MissionTask[]) ?? [],
+    [mission?.tasks],
+  );
+  const { completedCount, missionProgress, firstOpen } = useMemo(() => {
+    const done = missionTasks.filter((t) => t.done).length;
+    return {
+      completedCount: done,
+      missionProgress: missionTasks.length ? Math.round((done / missionTasks.length) * 100) : 0,
+      firstOpen: missionTasks.find((t) => !t.done),
+    };
+  }, [missionTasks]);
+
 
   const focus = useMemo(() => {
     // Prefer an in-progress mission task (why: continuity of teaching flow).
