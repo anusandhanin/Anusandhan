@@ -180,11 +180,11 @@ function MiniSpark({ seed }: { seed: number }) {
 
 export function SmartEmpty({
   title, hint, to, cta,
-}: { title: string; hint: string; to?: string; cta?: string }) {
+}: { title: string; hint?: string; to?: string; cta?: string }) {
   return (
     <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-3 py-4 text-center">
       <div className="text-[12px] font-semibold text-foreground">{title}</div>
-      <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p>
+      {hint ? <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p> : null}
       {to && cta ? (
         <Link
           to={to}
