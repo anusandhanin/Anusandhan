@@ -81,11 +81,29 @@ export function ExamContextProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (prevPrimaryRef.current !== null && prevPrimaryRef.current !== primaryId) {
+      const from = prevPrimaryRef.current;
+      const to = primaryId;
+      const startedAt = performance.now();
       setRecentlySwitched(true);
       const t = setTimeout(() => setRecentlySwitched(false), RECENTLY_SWITCHED_MS);
-      // Invalidate downstream caches so dependent surfaces refetch.
-      qc.invalidateQueries({ queryKey: ["exam-profile"] });
-      qc.invalidateQueries({ queryKey: ["student-intelligence"] });
+
+      // Reactive personalization layer: invalidate every exam-scoped cache
+      // namespace so dashboards, hub, mocks, classroom, raman, notifications
+      // and search all refetch with the new primary exam. Consumers must
+      // include the exam id in their queryKey (see `useExamScopedKey`) or
+      // subscribe to one of the namespaces below.
+      EXAM_SCOPED_QUERY_NAMESPACES.forEach((ns) => {
+        qc.invalidateQueries({ queryKey: [ns] });
+      });
+
+      // Lightweight analytics — surfaced via console for now so the
+      // ingestion pipeline can pick them up without a new dependency.
+      const durationMs = Math.round(performance.now() - startedAt);
+      try {
+        // eslint-disable-next-line no-console
+        console.info("[exam-context] exam_switch", { from, to, durationMs });
+      } catch {}
+
       return () => clearTimeout(t);
     }
     prevPrimaryRef.current = primaryId;
