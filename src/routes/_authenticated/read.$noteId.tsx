@@ -11,11 +11,10 @@
 
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, BookOpen, Clock, Focus, Maximize2, Minimize2, PanelLeftClose,
   PanelLeftOpen, PanelRightClose, PanelRightOpen, ScrollText, Layers,
-  Sparkles, StickyNote, Highlighter, Bookmark,
 } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
@@ -29,6 +28,12 @@ import { notesContentBus } from "@/lib/notes-content-bus";
 import { useReaderModes } from "@/lib/reader-modes";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  HighlightOverlay, SelectionToolbar, ReaderAnnotationsPanel,
+  useReaderSelection, useAIActions, useCreateHighlightFromSelection,
+  BookmarkQuickButton,
+} from "@/components/reader/reader-annotations";
+import { useHighlights } from "@/lib/reader-data";
 
 type NoteRow = {
   id: string;
@@ -82,6 +87,28 @@ function ReaderPage() {
   // Left / right panel visibility (independent of focus modes).
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+
+  /* -------- Slice 2: annotations wiring -------- */
+  const READER_ID = "reader-article";
+  const { selection, clear: clearSelection } = useReaderSelection(READER_ID);
+  const { data: highlights = [] } = useHighlights(uid, noteId);
+  const createHighlight = useCreateHighlightFromSelection(uid, noteId);
+  const ai = useAIActions(uid, noteId);
+
+  const onScrollToHighlight = useCallback((id: string) => {
+    const el = document.querySelector<HTMLElement>(`mark[data-hid="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("reader-hl-flash");
+    window.setTimeout(() => el.classList.remove("reader-hl-flash"), 1200);
+  }, []);
+  const onScrollToParagraph = useCallback((idx: number) => {
+    const root = document.getElementById(READER_ID);
+    if (!root) return;
+    const paragraphs = root.querySelectorAll<HTMLElement>("p, li, h1, h2, h3, h4, blockquote, pre, td");
+    const el = paragraphs[idx];
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
 
   const { data: note, isLoading: noteLoading } = useQuery({
     queryKey: ["reader-note", uid, noteId],
@@ -233,6 +260,7 @@ function ReaderPage() {
                 onChange={readingPrefs.update}
                 onReset={readingPrefs.reset}
               />
+              {uid && noteId && <BookmarkQuickButton userId={uid} noteId={noteId} />}
               <ToolbarToggle
                 label={rightOpen ? "Hide side panel" : "Show side panel"}
                 onClick={() => setRightOpen((v) => !v)}
@@ -273,47 +301,50 @@ function ReaderPage() {
                 </>
               )}
             </article>
+
+            {/* Highlight overlay: re-applies stored marks after every render. */}
+            <HighlightOverlay
+              containerId="reader-article"
+              highlights={highlights}
+              onClickHighlight={onScrollToHighlight}
+            />
+
+            {/* Floating selection toolbar */}
+            {selection && uid && noteId && (
+              <SelectionToolbar
+                selection={selection}
+                onHighlight={(c) => { createHighlight(selection, c); clearSelection(); }}
+                onNote={() => { createHighlight(selection, "yellow"); clearSelection(); }}
+                onAI={(action) => { void ai.run(action, selection.text); clearSelection(); }}
+              />
+            )}
           </main>
 
-          {/* ============ RIGHT: outline · quick actions ============ */}
+          {/* ============ RIGHT: annotations workspace ============ */}
           <aside
             data-reader-aside
             className="border-l border-border/60 bg-card/40 overflow-hidden"
           >
-            {rightOpen && (
-              <div className="h-[calc(100dvh-3.5rem)] overflow-y-auto p-3 space-y-4">
-                <SidePanelSection title="On this page">
-                  {/* NotebookToc subscribes to notesContentBus internally. */}
-                  <div className="relative">
-                    <NotebookToc containerId="reader-article" />
-                    {(!note?.content || note.content.length === 0) && (
-                      <p className="text-xs text-muted-foreground">
-                        Outline appears once headings are detected.
-                      </p>
-                    )}
-                  </div>
-                </SidePanelSection>
-
-                <SidePanelSection title="Quick actions">
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <QuickAction icon={Sparkles} label="Ask AI" hint="Coming soon" disabled />
-                    <QuickAction icon={Highlighter} label="Highlight" hint="Next slice" disabled />
-                    <QuickAction icon={StickyNote} label="Annotate" hint="Next slice" disabled />
-                    <QuickAction icon={Bookmark} label="Bookmark" hint="Next slice" disabled />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-2">
-                    Highlights, annotations, and the AI assistant land in the next Classroom slice.
-                  </p>
-                </SidePanelSection>
-
-                <SidePanelSection title="Reading modes">
-                  <ul className="text-[11px] text-muted-foreground space-y-1">
-                    <li><kbd className="kbd">F</kbd> Focus</li>
-                    <li><kbd className="kbd">Shift</kbd> + <kbd className="kbd">F</kbd> Distraction-free</li>
-                    <li><kbd className="kbd">P</kbd> Page mode</li>
-                    <li><kbd className="kbd">Esc</kbd> Exit focus</li>
-                  </ul>
-                </SidePanelSection>
+            {rightOpen && uid && noteId && (
+              <div className="h-[calc(100dvh-3.5rem)]">
+                <ReaderAnnotationsPanel
+                  userId={uid}
+                  noteId={noteId}
+                  aiResults={ai.results}
+                  onDismissAI={ai.dismiss}
+                  onScrollToHighlight={onScrollToHighlight}
+                  onScrollToParagraph={onScrollToParagraph}
+                  outlineSlot={
+                    <div className="relative">
+                      <NotebookToc containerId="reader-article" />
+                      {(!note?.content || note.content.length === 0) && (
+                        <p className="text-xs text-muted-foreground">
+                          Outline appears once headings are detected.
+                        </p>
+                      )}
+                    </div>
+                  }
+                />
               </div>
             )}
           </aside>
@@ -380,28 +411,3 @@ function NavItem({ note, active }: { note: NoteRow; active: boolean }) {
   );
 }
 
-function SidePanelSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-2">{title}</div>
-      {children}
-    </section>
-  );
-}
-
-function QuickAction({
-  icon: Icon, label, hint, disabled,
-}: { icon: React.ComponentType<{ className?: string }>; label: string; hint?: string; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      title={hint}
-      className="flex flex-col items-start gap-0.5 px-2.5 py-2 rounded-lg border border-border/60 bg-card text-xs font-medium text-left transition-colors hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed"
-    >
-      <Icon className="size-3.5 text-muted-foreground" />
-      <span>{label}</span>
-      {hint && <span className="text-[10px] text-muted-foreground font-normal">{hint}</span>}
-    </button>
-  );
-}
