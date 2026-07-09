@@ -611,55 +611,197 @@ const GROUP_ORDER: { key: string; label: string }[] = [
   { key: "Analytics", label: "Analytics & Insights" },
 ];
 
+/* ─────────────── AI Priority scoring ─────────────── */
+
+type Priority = "Critical" | "High" | "Medium" | "Low";
+const PRIORITY_RANK: Record<Priority, number> = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+const PRIORITY_TONE: Record<Priority, Tone> = {
+  Critical: "rose", High: "amber", Medium: "sky", Low: "green",
+};
+const PRIORITY_DOT: Record<Priority, string> = {
+  Critical: "🔴", High: "🟠", Medium: "🟡", Low: "🟢",
+};
+
+function scoreNotification(n: Notification): Priority {
+  let s = 0;
+  if (n.unread) s += 2;
+  const ts = n.timestamp.toLowerCase();
+  if (ts.includes("h ago") || ts.includes("min")) s += 2;
+  else if (ts.includes("yesterday")) s += 1;
+  if (n.category === "Registration") s += 2;
+  else if (n.category === "Notification") s += 1;
+  if (s >= 4) return "Critical";
+  if (s === 3) return "High";
+  if (s === 2) return "Medium";
+  return "Low";
+}
+
+function isToday(ts: string) {
+  const t = ts.toLowerCase();
+  return t.includes("h ago") || t.includes("min");
+}
+function isThisWeek(ts: string) {
+  const t = ts.toLowerCase();
+  return isToday(t) || t.includes("yesterday") || /^[1-6]d ago$/.test(t);
+}
+
+/* ─────────────── Filter chip bar ─────────────── */
+
+const FILTER_KEYS = [
+  "unread", "highPriority", "today", "week",
+  "openNow", "closingSoon", "results", "answerKeys",
+  "bookmarked", "myExams",
+] as const;
+type FilterKey = typeof FILTER_KEYS[number];
+
+const FILTER_LABELS: Record<FilterKey, string> = {
+  unread: "Unread",
+  highPriority: "High priority",
+  today: "Today",
+  week: "This week",
+  openNow: "Open now",
+  closingSoon: "Closing soon",
+  results: "Results",
+  answerKeys: "Answer keys",
+  bookmarked: "Bookmarked",
+  myExams: "My exams",
+};
+
+function FilterBar({
+  active, onToggle, onClear,
+}: { active: Set<FilterKey>; onToggle: (k: FilterKey) => void; onClear: () => void }) {
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-1.5">
+      {FILTER_KEYS.map((k) => {
+        const on = active.has(k);
+        return (
+          <button
+            key={k}
+            type="button"
+            onClick={() => onToggle(k)}
+            aria-pressed={on}
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition focus-ring",
+              on
+                ? "border-brand bg-brand text-brand-foreground"
+                : "border-border/60 bg-card text-muted-foreground hover:text-foreground hover:border-border",
+            )}
+          >
+            {FILTER_LABELS[k]}
+          </button>
+        );
+      })}
+      {active.size > 0 ? (
+        <button
+          type="button"
+          onClick={onClear}
+          className="ml-1 rounded-full px-2 py-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+        >
+          Clear
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function applyFilters(items: Notification[], active: Set<FilterKey>): Notification[] {
+  if (active.size === 0) return items;
+  return items.filter((n) => {
+    if (active.has("unread") && !n.unread) return false;
+    if (active.has("highPriority") && PRIORITY_RANK[scoreNotification(n)] < 3) return false;
+    if (active.has("today") && !isToday(n.timestamp)) return false;
+    if (active.has("week") && !isThisWeek(n.timestamp)) return false;
+    if (active.has("openNow") && n.category !== "Registration") return false;
+    if (active.has("closingSoon") && !(n.category === "Registration" && isToday(n.timestamp))) return false;
+    if (active.has("results") && n.category !== "Analytics") return false;
+    if (active.has("answerKeys") && n.category !== "Syllabus") return false;
+    if (active.has("bookmarked")) return false;   // no bookmark state yet
+    if (active.has("myExams")) return false;      // no saved exams yet
+    return true;
+  });
+}
+
 function NotificationGroups({ items }: { items: Notification[] }) {
+  const [active, setActive] = useState<Set<FilterKey>>(() => new Set());
+  const toggle = (k: FilterKey) => {
+    setActive((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k); else next.add(k);
+      return next;
+    });
+  };
+  const clear = () => setActive(new Set());
+
+  const filtered = useMemo(() => applyFilters(items, active), [items, active]);
+
   const grouped = useMemo(() => {
     const map = new Map<string, Notification[]>();
-    items.forEach((n) => {
+    filtered.forEach((n) => {
       const list = map.get(n.category) ?? [];
       list.push(n);
       map.set(n.category, list);
     });
+    // Sort each group by AI priority desc, then unread first.
+    for (const list of map.values()) {
+      list.sort((a, b) => {
+        const pa = PRIORITY_RANK[scoreNotification(a)];
+        const pb = PRIORITY_RANK[scoreNotification(b)];
+        if (pa !== pb) return pb - pa;
+        return Number(b.unread) - Number(a.unread);
+      });
+    }
     return map;
-  }, [items]);
+  }, [filtered]);
+
+  const anyResults = filtered.length > 0;
 
   return (
-    <div className="space-y-6">
-      {GROUP_ORDER.map(({ key, label }) => {
-        const rows = grouped.get(key);
-        if (!rows?.length) return null;
-        const unread = rows.filter((r) => r.unread).length;
-        return (
-          <div key={key}>
-            <div className="mb-2 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {label}
-                </h3>
-                <span className="inline-flex items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
-                  {rows.length}
-                </span>
-                {unread > 0 ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand">
-                    <span className="size-1.5 rounded-full bg-brand" /> {unread} new
+    <div>
+      <FilterBar active={active} onToggle={toggle} onClear={clear} />
+      {!anyResults ? (
+        <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-4 py-6 text-center text-[12px] text-muted-foreground">
+          No notifications match these filters.
+        </div>
+      ) : null}
+      <div className="space-y-6">
+        {GROUP_ORDER.map(({ key, label }) => {
+          const rows = grouped.get(key);
+          if (!rows?.length) return null;
+          const unread = rows.filter((r) => r.unread).length;
+          return (
+            <div key={key}>
+              <div className="mb-2 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                    {label}
+                  </h3>
+                  <span className="inline-flex items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+                    {rows.length}
                   </span>
-                ) : null}
+                  {unread > 0 ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand">
+                      <span className="size-1.5 rounded-full bg-brand" /> {unread} new
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {rows.map((n) => (
+                  <NotificationRow key={n.id} n={n} />
+                ))}
               </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {rows.map((n) => (
-                <NotificationRow key={n.id} n={n} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 function NotificationRow({ n }: { n: Notification }) {
   const exam = EXAMS.find((e) => e.id === n.examId);
-  const tone = CATEGORY_TONE[n.category] ?? "brand";
+  const priority = scoreNotification(n);
+  const tone = PRIORITY_TONE[priority];
   return (
     <Link
       to="/exam-hub/$examId"
@@ -669,7 +811,7 @@ function NotificationRow({ n }: { n: Notification }) {
       <NotificationPrimitive
         title={n.title}
         summary={exam ? `${exam.fullName} · ${exam.authority}` : undefined}
-        category={n.category}
+        category={`${PRIORITY_DOT[priority]} ${priority} · ${n.category}`}
         tone={tone}
         icon={Bell}
         examBadge={exam?.name}
@@ -677,6 +819,45 @@ function NotificationRow({ n }: { n: Notification }) {
         read={!n.unread}
       />
     </Link>
+  );
+}
+
+/* ─────────────── AI Daily Brief ─────────────── */
+
+function AIDailyBriefCard() {
+  const [open, setOpen] = useState(false);
+  const points: { icon: React.ComponentType<{ className?: string }>; label: string }[] = [
+    { icon: Bell, label: "2 new notifications since yesterday, 1 critical." },
+    { icon: Timer, label: "RRB NTPC closes in 24h — you're eligible and 71% prepared." },
+    { icon: Sparkles, label: "Focus block today: Quant · Time & Work (12 min to finish)." },
+    { icon: Newspaper, label: "Current affairs: RBI monetary policy — save for revision." },
+    { icon: Zap, label: "Missed: IBPS Clerk notification (2 days ago). Bookmark now." },
+    { icon: TrendingUp, label: "Suggested next: full mock this weekend to lock ranking." },
+  ];
+  const visible = open ? points : points.slice(0, 3);
+  return (
+    <div className="card-surface p-4">
+      <div className="flex items-center gap-2">
+        <CategoryChip tone="violet" icon={Sparkles}>Today's Brief</CategoryChip>
+        <span className="text-[10px] font-semibold text-muted-foreground">Refreshed just now</span>
+      </div>
+      <ul className="mt-3 space-y-2">
+        {visible.map((p, i) => (
+          <li key={i} className="flex items-start gap-2 text-[12px] text-foreground">
+            <p.icon className="mt-0.5 size-3.5 shrink-0 text-brand" />
+            <span>{p.label}</span>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline focus-ring"
+      >
+        {open ? "Show less" : `Show ${points.length - 3} more`}
+        <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} aria-hidden />
+      </button>
+    </div>
   );
 }
 
