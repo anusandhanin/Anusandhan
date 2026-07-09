@@ -187,6 +187,7 @@ function RamanDashboard() {
           ))}
         </div>
       </Card>
-    </div>
+      </div>
+    </>
   );
 }
