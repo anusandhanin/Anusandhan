@@ -1,4 +1,5 @@
-import type { RetrievalResult, RetrievalPlan, ConfidenceScore, Citation } from "./types";
+import type { RetrievalResult, RetrievalPlan, ConfidenceScore } from "./types";
+import type { Citation } from "@/lib/kg/types";
 
 function normalize(rs: RetrievalResult[]): RetrievalResult[] {
   const max = Math.max(1e-9, ...rs.map((r) => r.rawScore));
