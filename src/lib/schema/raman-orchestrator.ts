@@ -66,7 +66,7 @@ export const WorkerCapabilitySchema = z.object({
   success_rate: z.number().min(0).max(1).optional(),
   cost_per_call: z.number().nonnegative().optional(),
   load: z.number().min(0).max(1).optional(),
-}).passthrough();
+});
 export type WorkerCapability = z.infer<typeof WorkerCapabilitySchema>;
 
 export const RetryPolicySchema = z.object({
@@ -74,7 +74,7 @@ export const RetryPolicySchema = z.object({
   backoff: z.enum(["none", "linear", "exponential"]).default("exponential"),
   initial_delay_ms: z.number().nonnegative().default(500),
   switch_provider_on_fail: z.boolean().default(true),
-}).passthrough();
+});
 
 export const TaskSchema = z.object({
   id: z.string(),
@@ -91,7 +91,7 @@ export const TaskSchema = z.object({
   required_worker_version: z.string().optional(),
   retry_policy: RetryPolicySchema.optional(),
   input: z.record(z.string(), z.unknown()).optional(),
-}).passthrough();
+});
 export type OrchestratorTask = z.infer<typeof TaskSchema>;
 
 export const QualityCheckSchema = z.object({
@@ -107,26 +107,26 @@ export const QualityCheckSchema = z.object({
     "hallucination",
   ]),
   required: z.boolean().default(true),
-}).passthrough();
+});
 
 export const FallbackPlanSchema = z.object({
   strategy: z.enum(["retry", "switch_provider", "switch_model", "degrade", "escalate", "abort"]),
   target: z.string().optional(),
   notes: z.string().optional(),
-}).passthrough();
+});
 
 export const AlertSchema = z.object({
   level: z.enum(["info", "warning", "error", "critical"]),
   code: z.string(),
   message: z.string(),
   worker: z.string().optional(),
-}).passthrough();
+});
 
 export const RecommendationSchema = z.object({
   action: z.string(),
   reason: z.string(),
   priority: z.enum(["low", "normal", "high"]).default("normal"),
-}).passthrough();
+});
 
 export const OrchestratorMetadataSchema = z.object({
   schema_version: z.literal(RAMAN_ORCHESTRATOR_SCHEMA_VERSION),
@@ -143,7 +143,7 @@ export const OrchestratorEventSchema = z.object({
   exam_id: z.string().optional(),
   correlation_id: z.string().optional(),
   occurred_at: z.string().optional(),
-}).passthrough();
+});
 export type OrchestratorEvent = z.infer<typeof OrchestratorEventSchema>;
 
 export const OrchestratorPlanSchema = z.object({
@@ -153,7 +153,7 @@ export const OrchestratorPlanSchema = z.object({
     type: WorkflowTypeSchema,
     trigger_event: OrchestratorEventTypeSchema,
     version: z.string().default("1.0"),
-  }).passthrough(),
+  }),
   execution_plan: z.array(TaskSchema),
   dependencies: z.array(z.object({ from: z.string(), to: z.string() })).default([]),
   parallel_steps: z.array(z.array(z.string())).default([]),
@@ -170,7 +170,7 @@ export const OrchestratorPlanSchema = z.object({
   recommendations: z.array(RecommendationSchema).default([]),
   status: z.enum(["planned", "running", "paused", "completed", "failed", "cancelled"]).default("planned"),
   metadata: OrchestratorMetadataSchema,
-}).passthrough();
+});
 
 export type OrchestratorPlan = z.infer<typeof OrchestratorPlanSchema>;
 
