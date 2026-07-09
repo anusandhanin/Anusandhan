@@ -416,6 +416,9 @@ function Dashboard({
         <StatTile icon={Gauge}   label="Attempts"      value={submitted.length} />
       </div>
 
+      {/* Momentum row — streak, countdown, improvement, motivation */}
+      <MomentumRow tests={tests} submitted={submitted} readiness={readiness} />
+
       {/* Focus panels */}
       <div className="grid lg:grid-cols-3 gap-4">
         <FocusList title="Needs attention" icon={AlertCircle} tone="warn" empty="Attempt a few tests to identify weak areas."
