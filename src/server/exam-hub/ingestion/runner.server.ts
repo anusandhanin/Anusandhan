@@ -103,9 +103,11 @@ export async function runIngestionForSource(source: SourceRow): Promise<RunResul
         published_at: item.published_at ?? now,
       };
 
-      const { error: insErr } = await supabaseAdmin
+      const { data: inserted, error: insErr } = await supabaseAdmin
         .from("exam_notifications")
-        .insert(insertRow);
+        .insert(insertRow)
+        .select("id")
+        .single();
       if (insErr) {
         // Duplicate hash race — count as updated.
         if (insErr.code === "23505") {
@@ -116,6 +118,14 @@ export async function runIngestionForSource(source: SourceRow): Promise<RunResul
       }
       if (prior) result.updated += 1;
       else result.inserted += 1;
+
+      // Slice 6: AI document intelligence — best-effort, non-blocking.
+      // Writes ai_summary, impact, and raw_payload.intelligence so
+      // downstream retrieval/notification engines pick it up automatically.
+      if (inserted?.id) {
+        try { await enrichNotification({ notificationId: inserted.id, item }); }
+        catch (e) { console.error("[ingestion] enrichment threw", e); }
+      }
     }
 
     await supabaseAdmin
