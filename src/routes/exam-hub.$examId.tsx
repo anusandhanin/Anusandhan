@@ -27,6 +27,7 @@ import { AiInsightsPanel } from "@/components/exam-hub/ai-insights-panel";
 import { BookmarksPanel } from "@/components/exam-hub/bookmarks-panel";
 import { EligibilityChecker } from "@/components/exam-hub/eligibility-checker";
 import { AlternativeExamsPanel } from "@/components/exam-hub/alternative-exams-panel";
+import { ReadinessProjectionPanel } from "@/components/exam-hub/readiness-projection";
 
 
 
@@ -147,6 +148,7 @@ function ExamWorkspace() {
 /* ────────── section renderers ────────── */
 
 function DashboardSection({ exam }: { exam: ExamInfo }) {
+  const { exam: dbExam } = useSelectedExam();
   return (
     <div className="space-y-6">
       <ExamDashboardHero exam={exam} />
@@ -168,7 +170,10 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
         <TodaysMission exam={exam} />
       </div>
 
+      <ReadinessProjectionPanel examDbId={dbExam?.id ?? null} />
+
       <AiInsightsPanel exam={exam} />
+
 
 
       <section className="grid md:grid-cols-3 gap-3">
