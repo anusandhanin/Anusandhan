@@ -596,7 +596,7 @@ function QuickActionsFooter({ exam, onClose }: { exam: ExamInfo; onClose: () => 
     focus({
       examId: exam.id,
       examName: exam.name,
-      subject: exam.syllabusOutline[0]?.split(":")[0] ?? null ?? undefined,
+      subject: exam.syllabusOutline[0]?.split(":")[0] ?? undefined,
     });
     onClose();
   };
