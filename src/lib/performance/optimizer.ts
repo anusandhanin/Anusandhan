@@ -1,5 +1,5 @@
-import type { OptimizationAction, OptimizationContext, OptimizationResult } from "../types";
-import { simulate } from "../simulation/simulator";
+import type { OptimizationAction, OptimizationContext, OptimizationResult } from "./types";
+import { simulate } from "./simulation/simulator";
 
 export type Applier = (action: OptimizationAction, ctx: OptimizationContext) => Promise<Partial<OptimizationResult>>;
 
