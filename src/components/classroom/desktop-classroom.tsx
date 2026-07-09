@@ -153,7 +153,9 @@ export function DesktopClassroom({
         {/* Resources */}
         <div className="col-span-12 lg:col-span-6">
           <WorkspaceCard eyebrow="Resources" icon={Library} title="Library">
-            <ResourceGrid />
+            <Suspense fallback={<PanelSkeleton h="h-24" />}>
+              <ResourcesPanel />
+            </Suspense>
           </WorkspaceCard>
         </div>
 
@@ -161,23 +163,30 @@ export function DesktopClassroom({
         <div className="col-span-12 lg:col-span-8">
           <WorkspaceCard eyebrow="Analytics" icon={TrendingUp} title="Learning analytics"
             action={<HeaderLink to="/analytics" label="Full report" />}>
-            <LearningAnalyticsCard subjects={subjects ?? []} avgMastery={avgMastery} />
+            <Suspense fallback={<PanelSkeleton h="h-40" />}>
+              <AnalyticsPanel subjects={subjects ?? []} avgMastery={avgMastery} />
+            </Suspense>
           </WorkspaceCard>
         </div>
 
         {/* Achievements */}
         <div className="col-span-12 lg:col-span-4">
           <WorkspaceCard eyebrow="Achievements" icon={Trophy} title="Milestones">
-            <AchievementList streak={streak} chapters={hubs.length} topics={totalTopics} />
+            <Suspense fallback={<PanelSkeleton h="h-40" />}>
+              <AchievementsPanel streak={streak} chapters={hubs.length} topics={totalTopics} />
+            </Suspense>
           </WorkspaceCard>
         </div>
 
         {/* Quick Actions */}
         <div className="col-span-12">
           <WorkspaceCard eyebrow="Quick actions" icon={Zap} title="Jump in">
-            <QuickActionsGrid />
+            <Suspense fallback={<PanelSkeleton h="h-20" />}>
+              <QuickActionsPanel />
+            </Suspense>
           </WorkspaceCard>
         </div>
+
       </div>
     </div>
   );
