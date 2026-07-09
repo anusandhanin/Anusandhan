@@ -64,7 +64,8 @@ export class HttpFileConnector implements ResourceConnector {
         : { sourceId: source.id, mime: MIME[source.kind] ?? res.contentType ?? "application/octet-stream", bytes: res.bytes, uri };
     }
     const hint = `${uri} ${raw.text?.slice(0, 512) ?? ""}`;
-    return { source, raw, etag, lastModified, bytes, classification: classifyDocument(hint).kind === "Unknown" ? undefined : classifyDocument(hint) as unknown as FetchedResource["classification"] };
+    const cls = classifyDocument(hint);
+    return { source, raw, etag, lastModified, bytes, classification: cls.kind === "Unknown" ? undefined : cls.kind };
   }
 
   async health(): Promise<ConnectorHealth> { return typeof fetch === "function" ? "healthy" : "degraded"; }
