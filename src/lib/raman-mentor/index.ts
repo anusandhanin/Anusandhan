@@ -38,6 +38,21 @@ export {
   ingestMentorSignals,
   setMentorPlan,
   getMentorProfile,
+  getMentorSignals,
   getMentorDashboard,
   _resetMentorStateForTests,
 } from "./mentor-state";
+
+export {
+  rankWeakTopics,
+  type WeakTopicScore,
+  type WeakTopicInput,
+} from "./weak-topic-engine";
+
+export {
+  buildIntervention,
+  buildInterventions,
+  type InterventionPlaybook,
+  type InterventionAction,
+  type InterventionKind,
+} from "./intervention-engine";
