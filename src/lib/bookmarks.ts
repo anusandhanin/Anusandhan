@@ -1,5 +1,6 @@
-// Client-side bookmarks store (localStorage). Overlays existing DB bookmarks
-// without altering the backend schema.
+// Client-side bookmarks store (localStorage + Cloud KV mirror).
+// Overlays existing DB bookmarks without altering the backend schema.
+import { kvSetAuto } from "@/lib/persistence/cloud-kv";
 
 export type BookmarkKind =
   | "chat" | "note" | "flashcard" | "quiz" | "mindmap"
