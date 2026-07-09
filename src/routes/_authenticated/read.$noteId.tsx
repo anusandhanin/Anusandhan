@@ -11,11 +11,10 @@
 
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, BookOpen, Clock, Focus, Maximize2, Minimize2, PanelLeftClose,
   PanelLeftOpen, PanelRightClose, PanelRightOpen, ScrollText, Layers,
-  Sparkles, StickyNote, Highlighter, Bookmark,
 } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
@@ -29,6 +28,12 @@ import { notesContentBus } from "@/lib/notes-content-bus";
 import { useReaderModes } from "@/lib/reader-modes";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  HighlightOverlay, SelectionToolbar, ReaderAnnotationsPanel,
+  useReaderSelection, useAIActions, useCreateHighlightFromSelection,
+  BookmarkQuickButton,
+} from "@/components/reader/reader-annotations";
+import { useHighlights } from "@/lib/reader-data";
 
 type NoteRow = {
   id: string;
@@ -82,6 +87,28 @@ function ReaderPage() {
   // Left / right panel visibility (independent of focus modes).
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+
+  /* -------- Slice 2: annotations wiring -------- */
+  const READER_ID = "reader-article";
+  const { selection, clear: clearSelection } = useReaderSelection(READER_ID);
+  const { data: highlights = [] } = useHighlights(uid, noteId);
+  const createHighlight = useCreateHighlightFromSelection(uid, noteId);
+  const ai = useAIActions(uid, noteId);
+
+  const onScrollToHighlight = useCallback((id: string) => {
+    const el = document.querySelector<HTMLElement>(`mark[data-hid="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("reader-hl-flash");
+    window.setTimeout(() => el.classList.remove("reader-hl-flash"), 1200);
+  }, []);
+  const onScrollToParagraph = useCallback((idx: number) => {
+    const root = document.getElementById(READER_ID);
+    if (!root) return;
+    const paragraphs = root.querySelectorAll<HTMLElement>("p, li, h1, h2, h3, h4, blockquote, pre, td");
+    const el = paragraphs[idx];
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
 
   const { data: note, isLoading: noteLoading } = useQuery({
     queryKey: ["reader-note", uid, noteId],
@@ -233,6 +260,7 @@ function ReaderPage() {
                 onChange={readingPrefs.update}
                 onReset={readingPrefs.reset}
               />
+              {uid && noteId && <BookmarkQuickButton userId={uid} noteId={noteId} />}
               <ToolbarToggle
                 label={rightOpen ? "Hide side panel" : "Show side panel"}
                 onClick={() => setRightOpen((v) => !v)}

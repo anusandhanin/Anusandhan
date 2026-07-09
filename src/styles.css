@@ -1707,3 +1707,13 @@
   .reader-focus [data-reader-nav],
   .reader-focus [data-reader-aside] { transition: none; }
 }
+
+/* -------- Reader Workspace highlight marks (Slice 2) -------- */
+.reader-hl { padding: 0.05em 0; border-radius: 2px; cursor: pointer; transition: filter 120ms; }
+.reader-hl:hover { filter: brightness(0.95); }
+.reader-hl-yellow { background-color: rgba(253, 224, 71, 0.55); }
+.reader-hl-green  { background-color: rgba(110, 231, 183, 0.55); }
+.reader-hl-blue   { background-color: rgba(125, 211, 252, 0.55); }
+.reader-hl-pink   { background-color: rgba(249, 168, 212, 0.55); }
+.reader-hl-purple { background-color: rgba(196, 181, 253, 0.55); }
+.reader-hl-flash  { outline: 2px solid var(--brand, #6366f1); outline-offset: 2px; }

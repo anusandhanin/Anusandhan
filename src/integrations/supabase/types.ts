@@ -5228,6 +5228,201 @@ export type Database = {
         }
         Relationships: []
       }
+      reader_annotations: {
+        Row: {
+          archived: boolean
+          body: string
+          created_at: string
+          highlight_id: string | null
+          id: string
+          note_id: string
+          paragraph_index: number | null
+          pinned: boolean
+          tags: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean
+          body?: string
+          created_at?: string
+          highlight_id?: string | null
+          id?: string
+          note_id: string
+          paragraph_index?: number | null
+          pinned?: boolean
+          tags?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived?: boolean
+          body?: string
+          created_at?: string
+          highlight_id?: string | null
+          id?: string
+          note_id?: string
+          paragraph_index?: number | null
+          pinned?: boolean
+          tags?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reader_annotations_highlight_id_fkey"
+            columns: ["highlight_id"]
+            isOneToOne: false
+            referencedRelation: "reader_highlights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reader_annotations_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "ai_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reader_bookmarks: {
+        Row: {
+          anchor: string | null
+          created_at: string
+          id: string
+          kind: string
+          name: string | null
+          note_id: string
+          paragraph_index: number | null
+          pinned: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          anchor?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string | null
+          note_id: string
+          paragraph_index?: number | null
+          pinned?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          anchor?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string | null
+          note_id?: string
+          paragraph_index?: number | null
+          pinned?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reader_bookmarks_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "ai_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reader_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          note_id: string | null
+          payload: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          note_id?: string | null
+          payload?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          note_id?: string | null
+          payload?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reader_events_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "ai_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reader_highlights: {
+        Row: {
+          color: string
+          concept: string | null
+          created_at: string
+          id: string
+          label: string | null
+          note_id: string
+          paragraph_index: number | null
+          prefix: string | null
+          quote: string
+          suffix: string | null
+          tags: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string
+          concept?: string | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          note_id: string
+          paragraph_index?: number | null
+          prefix?: string | null
+          quote: string
+          suffix?: string | null
+          tags?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          concept?: string | null
+          created_at?: string
+          id?: string
+          label?: string | null
+          note_id?: string
+          paragraph_index?: number | null
+          prefix?: string | null
+          quote?: string
+          suffix?: string | null
+          tags?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reader_highlights_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "ai_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recovery_tasks: {
         Row: {
           bucket: string
