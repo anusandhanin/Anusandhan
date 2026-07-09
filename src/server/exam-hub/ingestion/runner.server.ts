@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import { getAdapter } from "./registry";
 import type { RawNotification, RunResult } from "./types";
+import { enrichNotification } from "./enrichment.server";
 
 function hashItem(sourceSlug: string, item: RawNotification): string {
   const canonical = JSON.stringify({
