@@ -347,19 +347,17 @@ function ExamHubLanding() {
         </Section>
 
 
-        {/* --- 1. Latest Notifications --------------------------------- */}
+        {/* --- 1. Latest Notifications (grouped) ----------------------- */}
         <Section
           title="Latest Notifications"
-          subtitle="What changed today across your exams"
+          subtitle="Grouped by type — new updates rise to the top"
           action={<TextLink to="/exam-hub">View all</TextLink>}
           icon={Bell}
         >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {NOTIFICATIONS.slice(0, 4).map((n) => (
-              <NotificationCard key={n.id} n={n} />
-            ))}
-          </div>
+          <NotificationGroups items={NOTIFICATIONS} />
         </Section>
+
+
 
         {/* --- 2. Continue Learning ------------------------------------ */}
         <Section
