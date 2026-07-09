@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
+import { DesktopRamanWorkspace } from "@/components/raman/desktop-raman-workspace";
 
 export const Route = createFileRoute("/_authenticated/raman/")({
   head: () => ({ meta: [{ title: "Raman Dashboard — Anusandhan" }] }),
