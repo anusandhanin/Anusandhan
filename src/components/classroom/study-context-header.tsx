@@ -1,23 +1,25 @@
 // Sticky learning-context header used across Classroom tools.
 // Reads the shared study context and shows exam / subject / chapter /
-// completion / quick-switch so users never lose their bearings when
-// moving between Notes, Flashcards, Quiz, Practice, Revision or Raman.
+// mastery / quick-switch so users never lose their bearings when moving
+// between Notes, Flashcards, Quiz, Practice, Mind Map, Revision or Raman.
 
 import { Link } from "@tanstack/react-router";
 import {
-  BookOpen, Clock, GraduationCap, Layers, MessageSquare, NotebookPen,
-  Rocket, Sparkles, Target,
+  BookOpen, Brain, Clock, GraduationCap, Layers, MessageSquare,
+  NotebookPen, RefreshCw, Rocket, Sparkles, Target,
 } from "lucide-react";
-import { useOptionalStudyContext } from "@/lib/study-context";
+import { useOptionalStudyContext, type StudyTool } from "@/lib/study-context";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const TOOLS: { to: string; label: string; icon: typeof BookOpen }[] = [
-  { to: "/notes",                label: "Notes",       icon: NotebookPen },
-  { to: "/ai/smart-flashcards",  label: "Flashcards",  icon: Sparkles },
-  { to: "/ai/quiz-generator",    label: "Quiz",        icon: Target },
-  { to: "/pyqs",                 label: "Practice",    icon: Layers },
-  { to: "/raman",                label: "Ask Raman",   icon: MessageSquare },
+const TOOLS: { tool: StudyTool; to: string; label: string; icon: typeof BookOpen }[] = [
+  { tool: "notes",      to: "/notes",               label: "Notes",      icon: NotebookPen },
+  { tool: "flashcards", to: "/ai/smart-flashcards", label: "Flashcards", icon: Sparkles },
+  { tool: "quiz",       to: "/ai/quiz-generator",   label: "Quiz",       icon: Target },
+  { tool: "practice",   to: "/pyqs",                label: "Practice",   icon: Layers },
+  { tool: "mindmap",    to: "/ai/mind-maps",        label: "Mind Map",   icon: Brain },
+  { tool: "revision",   to: "/revision",            label: "Revision",   icon: RefreshCw },
+  { tool: "raman",      to: "/raman",               label: "Ask Raman",  icon: MessageSquare },
 ];
 
 export function StudyContextHeader({ className }: { className?: string }) {
@@ -57,24 +59,40 @@ export function StudyContextHeader({ className }: { className?: string }) {
               </>
             )}
           </div>
-          <div className="mt-0.5 flex items-center gap-3 text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><BookOpen className="size-3" /> {ctx.chapterMastery}% mastery</span>
-            <span className="inline-flex items-center gap-1"><Clock className="size-3" /> last active {lastLabel}</span>
+          <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <BookOpen className="size-3" /> {ctx.chapterMastery}% chapter
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Target className="size-3" /> {ctx.subjectProgress}% subject
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Rocket className="size-3" /> {ctx.examReadiness}% exam-ready
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="size-3" /> last active {lastLabel}
+            </span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1">
-          {TOOLS.map((t) => (
-            <Link key={t.to} to={t.to}>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8 rounded-full px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
-              >
-                <t.icon className="mr-1 size-3.5" /> {t.label}
-              </Button>
-            </Link>
-          ))}
+          {TOOLS.map((t) => {
+            const active = ctx.activeTool === t.tool;
+            return (
+              <Link key={t.tool} to={t.to} onClick={() => ctx.setActiveTool(t.tool)}>
+                <Button
+                  size="sm"
+                  variant={active ? "secondary" : "ghost"}
+                  className={cn(
+                    "h-8 rounded-full px-2.5 text-[11px] font-semibold",
+                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <t.icon className="mr-1 size-3.5" /> {t.label}
+                </Button>
+              </Link>
+            );
+          })}
           <Link to="/exam-hub">
             <Button size="sm" className="ml-1 h-8 rounded-full text-[11px]">
               <Rocket className="mr-1 size-3.5" /> Switch exam
