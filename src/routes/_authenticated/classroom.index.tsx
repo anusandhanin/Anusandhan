@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen, Sparkles, ArrowRight, Compass, Plus, TrendingUp, Layers,
-  AlertTriangle, Trophy, Clock,
+  BookOpen, ArrowRight, Compass, Plus, TrendingUp, Layers,
+  AlertTriangle, Clock,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
