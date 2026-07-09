@@ -1,13 +1,14 @@
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Flame, Target, TrendingUp, Clock, Sparkles, RefreshCw, PlayCircle,
-  MessageCircle, ArrowRight, Bot, BookOpen, Layers, GraduationCap,
-  Bell, StickyNote, Newspaper, BarChart3, ChevronRight,
+  MessageCircle, Bot, BookOpen, Layers, GraduationCap,
+  Bell, StickyNote, Newspaper, BarChart3,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { WorkspaceCard, KpiCard, SmartEmpty } from "@/components/workspace/card";
+import {
+  QuickActionCard, WeakTopicCard, AIInsightCard, HeroCard,
+} from "@/components/cards";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
 import { ExamSurface } from "@/components/home/exam-surface";
@@ -89,26 +90,17 @@ const WeakTopicsCard = memo(function WeakTopicsCard({ topics }: { topics: string
         </Link>
       }
     >
-      <ul className="space-y-1.5">
+      <div className="grid gap-2">
         {topics.slice(0, 5).map((t, i) => (
-          <li key={t}>
-            <Link
-              to="/ai/tutor"
-              className="group flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-background/60 px-2.5 py-2 text-[12px] hover:border-border hover:bg-muted/50 transition"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="grid size-5 place-items-center rounded-md bg-rose-100/70 dark:bg-rose-900/30 text-[10px] font-bold text-rose-600 dark:text-rose-300 shrink-0">
-                  {i + 1}
-                </span>
-                <span className="truncate font-medium text-foreground">{t}</span>
-              </div>
-              <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-semibold text-brand opacity-0 group-hover:opacity-100 transition">
-                Practise <ChevronRight className="size-3" />
-              </span>
-            </Link>
-          </li>
+          <WeakTopicCard
+            key={t}
+            topic={t}
+            subject="General"
+            accuracy={Math.max(20, 60 - i * 8)}
+            to="/ai/tutor"
+          />
         ))}
-      </ul>
+      </div>
     </WorkspaceCard>
   );
 });
@@ -154,25 +146,25 @@ const RecentNotesCard = memo(function RecentNotesCard() {
 
 const QuickToolsCard = memo(function QuickToolsCard() {
   const items = [
-    { to: "/ai/tutor", icon: Bot, label: "Tutor" },
-    { to: "/ai/notes", icon: BookOpen, label: "Notes" },
-    { to: "/ai/quiz-studio", icon: Target, label: "Quiz" },
-    { to: "/ai/flashcards-studio", icon: Layers, label: "Cards" },
-    { to: "/ai/mock-tests", icon: GraduationCap, label: "Mock" },
-    { to: "/planner", icon: Clock, label: "Planner" },
+    { to: "/ai/tutor", icon: Bot, label: "Tutor", tone: "brand" as const, hint: "Ask Raman anything" },
+    { to: "/ai/notes", icon: BookOpen, label: "Notes", tone: "sky" as const, hint: "Summaries & highlights" },
+    { to: "/ai/quiz-studio", icon: Target, label: "Quiz", tone: "green" as const, hint: "Practise a topic" },
+    { to: "/ai/flashcards-studio", icon: Layers, label: "Cards", tone: "violet" as const, hint: "Spaced revision" },
+    { to: "/ai/mock-tests", icon: GraduationCap, label: "Mock", tone: "rose" as const, hint: "Full-length test" },
+    { to: "/planner", icon: Clock, label: "Planner", tone: "amber" as const, hint: "Plan your week" },
   ];
   return (
     <WorkspaceCard title="Quick Tools" eyebrow="Launch" icon={Sparkles}>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid gap-2">
         {items.map((a) => (
-          <Link
+          <QuickActionCard
             key={a.to}
             to={a.to}
-            className="flex flex-col items-center gap-1 rounded-lg border border-border/60 bg-background/60 px-2 py-2.5 text-[11px] font-semibold text-foreground/90 hover:border-border hover:bg-muted transition"
-          >
-            <a.icon className="size-4 text-muted-foreground" aria-hidden />
-            {a.label}
-          </Link>
+            icon={a.icon}
+            label={a.label}
+            tone={a.tone}
+            hint={a.hint}
+          />
         ))}
       </div>
     </WorkspaceCard>
@@ -196,24 +188,47 @@ export type DesktopDashboardProps = {
 export const DesktopDashboard = memo(function DesktopDashboard({
   firstName, greeting, streak, weeklyQ, weeklyAcc, sessions, minutesToday, weakTopics, readiness,
 }: DesktopDashboardProps) {
+  const { exam } = useSelectedExam();
+  const insightImprovement =
+    readiness > 0 ? `+${Math.max(1, Math.round((100 - readiness) * 0.03))}% readiness` : undefined;
+
   return (
     <div className="animate-fade-in">
       <HeroBar firstName={firstName} greeting={greeting} />
 
       {/* 12-col grid — cards resize by span at 12 columns on xl, 6 on lg */}
       <div className="grid grid-cols-12 gap-4">
-        {/* Row 1 — Hero mission (full width) */}
-        <div className="col-span-12">
-          <WorkspaceCard padded={false} className="overflow-hidden">
-            <div className="p-4">
+        {/* Row 1 — Hero mission (8) + AI Insight (4) */}
+        <div className="col-span-12 xl:col-span-8">
+          <HeroCard
+            eyebrow={exam ? `Preparing for ${exam.short_name ?? exam.name}` : "Today's mission"}
+            title={`${firstName}, here's today's plan`}
+            description="A focused mission tailored to your recent activity, weak topics and revision debt."
+            tone="brand"
+            icon={Sparkles}
+            progress={readiness}
+            progressLabel="Exam readiness"
+          >
+            <div className="mt-4">
               <DailyMissionHero />
             </div>
-          </WorkspaceCard>
+          </HeroCard>
+        </div>
+        <div className="col-span-12 xl:col-span-4 grid gap-3 content-start">
+          <AIInsightCard
+            title={weakTopics[0] ? `Practise ${weakTopics[0]} next` : "Warm up with a 5-min quiz"}
+            reason={weakTopics[0]
+              ? "This topic showed up in your recent mistakes and drags accuracy down."
+              : "A short quiz calibrates today's mission and lifts your streak."}
+            confidence={weakTopics[0] ? 82 : 68}
+            improvement={insightImprovement}
+            cta={{ label: weakTopics[0] ? "Start practice" : "Start quiz", to: "/quizzes" }}
+          />
+          <KpiCard label="Readiness" value={readiness} suffix="%" icon={BarChart3} tint="brand" trend={readiness ? +2 : undefined} tooltip="Estimated exam readiness" />
         </div>
 
-        {/* Row 2 — KPI strip (4 across) */}
-        <div className="col-span-12 grid grid-cols-2 md:grid-cols-4 gap-3">
-          <KpiCard label="Readiness" value={readiness} suffix="%" icon={BarChart3} tint="brand" trend={readiness ? +2 : undefined} tooltip="Estimated exam readiness" />
+        {/* Row 2 — KPI strip (3 across; readiness lives above) */}
+        <div className="col-span-12 grid grid-cols-2 md:grid-cols-3 gap-3">
           <KpiCard label="Streak" value={streak} suffix="days" icon={Flame} tint="flame" tooltip="Current daily streak" />
           <KpiCard label="Weekly Study" value={sessions} suffix="sessions" icon={Clock} tint="violet" tooltip="Sessions this week" />
           <KpiCard label="Accuracy" value={weeklyAcc} suffix="%" icon={Target} tint="green" trend={weeklyQ ? +5 : undefined} tooltip="Accuracy on quizzes this week" />

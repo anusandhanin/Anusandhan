@@ -111,12 +111,13 @@ export type HeroCardProps = {
   primaryCta?: { label: string; to?: string; onClick?: () => void };
   secondaryCta?: { label: string; to?: string; onClick?: () => void };
   media?: ReactNode;                  // illustration/right column
+  children?: ReactNode;               // rendered below CTAs
   className?: string;
 };
 
 export const HeroCard = memo(function HeroCard({
   eyebrow, title, description, tone = "brand", icon: Icon,
-  progress, progressLabel, primaryCta, secondaryCta, media, className,
+  progress, progressLabel, primaryCta, secondaryCta, media, children, className,
 }: HeroCardProps) {
   return (
     <section className={cn(
@@ -164,6 +165,8 @@ export const HeroCard = memo(function HeroCard({
               ) : null}
             </div>
           ) : null}
+
+          {children ? <div className="mt-4">{children}</div> : null}
         </div>
 
         {media ? (
