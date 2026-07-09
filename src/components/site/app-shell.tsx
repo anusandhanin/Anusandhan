@@ -129,6 +129,13 @@ export function AppShell({
     return <div className="min-w-0">{wrapped(children)}</div>;
   }
 
+  // Auto-inject the Contextual Intelligence Panel on every authenticated
+  // page unless the caller explicitly passes its own desktopContext.
+  const panelContent = desktopContext ?? <ContextualIntelligencePanel />;
+  const panelTitleFromRoute = useContextPanelTitle();
+  const panelTitle = desktopContextTitle ?? panelTitleFromRoute;
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
+
   return (
     <div className="min-h-dvh bg-surface overflow-x-hidden">
 
@@ -138,13 +145,14 @@ export function AppShell({
       </div>
       <div className="hidden lg:block print:hidden">
         <DesktopShell
-          contextPanel={desktopContext}
-          contextTitle={desktopContextTitle}
+          contextPanel={user ? panelContent : desktopContext}
+          contextTitle={panelTitle}
           hideBreadcrumbs={!!user}
         >
           {wrapped(children)}
         </DesktopShell>
       </div>
+
 
       {/* ─────────────── Mobile / tablet (<lg) — preserved exactly ─────────────── */}
       <div className="lg:hidden print:hidden">
