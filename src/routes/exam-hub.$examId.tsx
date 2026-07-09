@@ -14,6 +14,17 @@ import { EmbeddedProvider } from "@/lib/embedded-context";
 import { useExams, useSelectedExam, useSetSelectedExam } from "@/lib/exam-context";
 import { ExamReadinessDashboard } from "@/components/exam-hub/readiness-dashboard";
 import { SyllabusIntelligenceView } from "@/components/exam-hub/syllabus-view";
+import { ExamDashboardHero } from "@/components/exam-hub/dashboard-hero";
+import { TodaysMission } from "@/components/exam-hub/todays-mission";
+import { UpcomingExamsList } from "@/components/exam-hub/upcoming-exams-list";
+import { ExamCalendar } from "@/components/exam-hub/exam-calendar";
+import { ExamTimeline } from "@/components/exam-hub/exam-timeline";
+import { PyqIntelligencePanel } from "@/components/exam-hub/pyq-intelligence-panel";
+import { CutoffPanel } from "@/components/exam-hub/cutoff-panel";
+import { VacancyPanel } from "@/components/exam-hub/vacancy-panel";
+import { RoadmapView } from "@/components/exam-hub/roadmap-view";
+import { AiInsightsPanel } from "@/components/exam-hub/ai-insights-panel";
+import { BookmarksPanel } from "@/components/exam-hub/bookmarks-panel";
 
 
 
@@ -105,12 +116,25 @@ function ExamWorkspace() {
           {section === "overview"        && <OverviewSection exam={exam} />}
           {section === "eligibility"     && <EligibilitySection exam={exam} />}
           {section === "syllabus"        && <SyllabusSection exam={exam} />}
-          {section === "pyqs"            && <EmbeddedSection title="PYQ Intelligence"><PyqIndex /></EmbeddedSection>}
+          {section === "pyqs"            && (
+            <div className="space-y-6">
+              <PyqIntelligencePanel exam={exam} />
+              <EmbeddedSection title="PYQ Practice"><PyqIndex /></EmbeddedSection>
+            </div>
+          )}
           {section === "mocks"           && <EmbeddedSection title="Mock Tests"><MockTestStudio /></EmbeddedSection>}
           {section === "current-affairs" && <EmbeddedSection title="Current Affairs"><LibraryPage /></EmbeddedSection>}
           {section === "resources"       && <EmbeddedSection title="Resources"><LibraryPage /></EmbeddedSection>}
           {section === "analytics"       && <EmbeddedSection title="Analytics"><ProgressReport /></EmbeddedSection>}
           {section === "notifications"   && <EmbeddedSection title="Notifications"><NotificationSettings /></EmbeddedSection>}
+          {section === "upcoming"        && <UpcomingExamsList exam={exam} />}
+          {section === "calendar"        && <ExamCalendar exam={exam} />}
+          {section === "timeline"        && <ExamTimeline exam={exam} />}
+          {section === "cutoffs"         && <CutoffPanel exam={exam} />}
+          {section === "vacancies"       && <VacancyPanel exam={exam} />}
+          {section === "roadmap"         && <RoadmapView exam={exam} />}
+          {section === "insights"        && <AiInsightsPanel exam={exam} />}
+          {section === "bookmarks"       && <BookmarksPanel exam={exam} />}
         </ExamHubShell>
       </main>
       <Footer />
