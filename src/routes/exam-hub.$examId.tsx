@@ -25,6 +25,8 @@ import { VacancyPanel } from "@/components/exam-hub/vacancy-panel";
 import { RoadmapView } from "@/components/exam-hub/roadmap-view";
 import { AiInsightsPanel } from "@/components/exam-hub/ai-insights-panel";
 import { BookmarksPanel } from "@/components/exam-hub/bookmarks-panel";
+import { EligibilityChecker } from "@/components/exam-hub/eligibility-checker";
+import { AlternativeExamsPanel } from "@/components/exam-hub/alternative-exams-panel";
 
 
 
