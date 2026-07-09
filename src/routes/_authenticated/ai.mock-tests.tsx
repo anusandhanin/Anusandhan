@@ -980,6 +980,8 @@ function Creator({
   const [types, setTypes] = useState<QType[]>(["mcq_single"]);
   const [scheduledAt, setScheduledAt] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [goal, setGoal] = useState<BuilderGoal>("practice");
+  const [showBlueprint, setShowBlueprint] = useState(false);
 
   const toggleType = (t: QType) =>
     setTypes((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
