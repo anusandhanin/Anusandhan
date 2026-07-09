@@ -1,7 +1,6 @@
 import type { KGEntity } from "../types";
 import type { KnowledgeGraph } from "../graph/knowledge-graph";
 import { nowIso, stableId } from "../util";
-import { findDuplicates } from "../corpus/dedup";
 import { defaultRulePacks, graphRules } from "./rules";
 import type {
   QualityScores, RulePack, ValidationContext, ValidationIssue,
@@ -95,7 +94,7 @@ export class ValidationEngine {
       }
     }
 
-    const duplicates = findDuplicates(entities).map((d) => ({
+    const duplicates = detectDuplicates(entities).map((d) => ({
       canonicalId: d.canonical.id,
       duplicateIds: d.duplicates.map((x) => x.id),
     }));
