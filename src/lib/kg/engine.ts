@@ -28,7 +28,7 @@ export class KnowledgeGraphEngine {
   private extraction: ExtractionEngine;
   private embeddings: EmbeddingStore;
   private evaluation: EvaluationEngine;
-  private search: HybridSearch;
+  private searchEngine: HybridSearch;
   private minPublishScore: number;
 
   constructor(cfg: KGEngineConfig) {
@@ -36,7 +36,7 @@ export class KnowledgeGraphEngine {
     this.extraction = new ExtractionEngine(cfg.extraction);
     this.embeddings = new EmbeddingStore(cfg.embeddings);
     this.evaluation = new EvaluationEngine(this.graph);
-    this.search = new HybridSearch(this.graph, this.embeddings, cfg.embeddings);
+    this.searchEngine = new HybridSearch(this.graph, this.embeddings, cfg.embeddings);
     this.minPublishScore = cfg.minPublishScore ?? 0.6;
   }
 
@@ -90,7 +90,7 @@ export class KnowledgeGraphEngine {
 
   async search(query: string, opts: { filters?: SearchFilters; limit?: number; expandDepth?: number } = {}) {
     const t0 = Date.now();
-    const hits = await this.search.search(query, opts);
+    const hits = await this.searchEngine.search(query, opts);
     this.metrics.recordSearchMs(Date.now() - t0);
     return hits;
   }
