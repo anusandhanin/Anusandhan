@@ -14,6 +14,17 @@ import { EmbeddedProvider } from "@/lib/embedded-context";
 import { useExams, useSelectedExam, useSetSelectedExam } from "@/lib/exam-context";
 import { ExamReadinessDashboard } from "@/components/exam-hub/readiness-dashboard";
 import { SyllabusIntelligenceView } from "@/components/exam-hub/syllabus-view";
+import { ExamDashboardHero } from "@/components/exam-hub/dashboard-hero";
+import { TodaysMission } from "@/components/exam-hub/todays-mission";
+import { UpcomingExamsList } from "@/components/exam-hub/upcoming-exams-list";
+import { ExamCalendar } from "@/components/exam-hub/exam-calendar";
+import { ExamTimeline } from "@/components/exam-hub/exam-timeline";
+import { PyqIntelligencePanel } from "@/components/exam-hub/pyq-intelligence-panel";
+import { CutoffPanel } from "@/components/exam-hub/cutoff-panel";
+import { VacancyPanel } from "@/components/exam-hub/vacancy-panel";
+import { RoadmapView } from "@/components/exam-hub/roadmap-view";
+import { AiInsightsPanel } from "@/components/exam-hub/ai-insights-panel";
+import { BookmarksPanel } from "@/components/exam-hub/bookmarks-panel";
 
 
 
@@ -105,12 +116,25 @@ function ExamWorkspace() {
           {section === "overview"        && <OverviewSection exam={exam} />}
           {section === "eligibility"     && <EligibilitySection exam={exam} />}
           {section === "syllabus"        && <SyllabusSection exam={exam} />}
-          {section === "pyqs"            && <EmbeddedSection title="PYQ Intelligence"><PyqIndex /></EmbeddedSection>}
+          {section === "pyqs"            && (
+            <div className="space-y-6">
+              <PyqIntelligencePanel exam={exam} />
+              <EmbeddedSection title="PYQ Practice"><PyqIndex /></EmbeddedSection>
+            </div>
+          )}
           {section === "mocks"           && <EmbeddedSection title="Mock Tests"><MockTestStudio /></EmbeddedSection>}
           {section === "current-affairs" && <EmbeddedSection title="Current Affairs"><LibraryPage /></EmbeddedSection>}
           {section === "resources"       && <EmbeddedSection title="Resources"><LibraryPage /></EmbeddedSection>}
           {section === "analytics"       && <EmbeddedSection title="Analytics"><ProgressReport /></EmbeddedSection>}
           {section === "notifications"   && <EmbeddedSection title="Notifications"><NotificationSettings /></EmbeddedSection>}
+          {section === "upcoming"        && <UpcomingExamsList exam={exam} />}
+          {section === "calendar"        && <ExamCalendar exam={exam} />}
+          {section === "timeline"        && <ExamTimeline exam={exam} />}
+          {section === "cutoffs"         && <CutoffPanel exam={exam} />}
+          {section === "vacancies"       && <VacancyPanel exam={exam} />}
+          {section === "roadmap"         && <RoadmapView exam={exam} />}
+          {section === "insights"        && <AiInsightsPanel exam={exam} />}
+          {section === "bookmarks"       && <BookmarksPanel exam={exam} />}
         </ExamHubShell>
       </main>
       <Footer />
@@ -123,22 +147,27 @@ function ExamWorkspace() {
 function DashboardSection({ exam }: { exam: ExamInfo }) {
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6">
-        <div className="text-[11px] uppercase tracking-widest font-bold text-primary">Preparing for</div>
-        <h2 className="mt-1 font-heading text-2xl sm:text-3xl font-extrabold">{exam.fullName}</h2>
-        <p className="mt-2 text-sm text-muted-foreground max-w-2xl">{exam.tagline}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link to="/classroom" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:brightness-110 transition">
-            Start preparing <ArrowRight className="size-4" />
-          </Link>
-          <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "syllabus" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
-            View syllabus
-          </Link>
-        </div>
-      </section>
+      <ExamDashboardHero exam={exam} />
 
-      {/* Readiness + next best action + metrics + weak/strong */}
-      <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
+      <div className="flex flex-wrap gap-2">
+        <Link to="/classroom" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:brightness-110 transition">
+          Start preparing <ArrowRight className="size-4" />
+        </Link>
+        <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "syllabus" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
+          View syllabus
+        </Link>
+        <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "roadmap" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
+          See roadmap
+        </Link>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
+        <TodaysMission exam={exam} />
+      </div>
+
+      <AiInsightsPanel exam={exam} />
+
 
       <section className="grid md:grid-cols-3 gap-3">
         {(["pyqs","mocks","current-affairs"] as ExamSection[]).map((id) => {
