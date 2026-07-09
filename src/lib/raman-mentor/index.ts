@@ -98,3 +98,12 @@ export {
   type ReadinessBand,
   type ReadinessInput,
 } from "./readiness-predictor";
+
+export {
+  buildUnifiedCalendar,
+  type UnifiedCalendar,
+  type CalendarBlock,
+  type CalendarKind,
+  type CalendarSource,
+  type CalendarInput,
+} from "./unified-calendar";
