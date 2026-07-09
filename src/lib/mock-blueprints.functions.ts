@@ -160,7 +160,7 @@ export const duplicateBlueprint = createServerFn({ method: "POST" })
         goal: src.goal,
         status: "draft",
         schema: src.schema,
-        metadata: { ...(src.metadata ?? {}), duplicated_from: src.id, change_summary: "Duplicated" },
+        metadata: { ...((src.metadata ?? {}) as Record<string, any>), duplicated_from: src.id, change_summary: "Duplicated" },
         raman_insights: src.raman_insights,
         parent_blueprint_id: src.id,
       })
