@@ -391,18 +391,23 @@ function ExamHubLanding() {
           </div>
         </Section>
 
-        {/* --- AI Insights -------------------------------------------- */}
+        {/* --- AI Insights + Today's Brief ---------------------------- */}
         <Section
           title="AI Insights"
           subtitle="Signals surfaced from live recruitment data"
           icon={Sparkles}
         >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {AI_INSIGHTS.map((i) => (
-              <InsightPill key={i.id} insight={i} />
-            ))}
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {AI_INSIGHTS.map((i) => (
+                <InsightPill key={i.id} insight={i} />
+              ))}
+            </div>
+            <AIDailyBriefCard />
           </div>
         </Section>
+
+
 
 
         {/* --- 1. Latest Notifications (grouped) ----------------------- */}
