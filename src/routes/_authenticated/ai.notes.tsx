@@ -14,6 +14,7 @@ import { MarkdownView } from "@/components/ai/markdown-view";
 import { NotebookPage } from "@/components/ai/notebook-page";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
 import { NotebookToc } from "@/components/ai/notebook-toc";
+import { notesContentBus } from "@/lib/notes-content-bus";
 import { ReadingProgress, useScrollProgress } from "@/components/ai/reading-progress";
 import { StudyLayer } from "@/components/ai/study-layer";
 import { ReadingPreferencesButton, useReadingPrefs } from "@/components/ai/reading-preferences";
@@ -856,7 +857,7 @@ function AINotesPage() {
           ) : (
             <>
             <ReadingProgress />
-            <NotebookToc markdown={content} containerId="printable-note" />
+            <NotebookToc containerId="printable-note" />
             <article className="bg-card border border-border/60 rounded-2xl overflow-hidden" data-print-document>
               <div className="hidden print:block mb-8 border-b border-slate-200 pb-4">
                 <div className="flex items-center justify-between gap-6">
