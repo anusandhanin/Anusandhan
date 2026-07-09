@@ -106,7 +106,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <div className="lg:hidden border-t border-border px-4 py-3 flex flex-col gap-1 bg-white">
+        <div className="lg:hidden border-t border-border px-4 py-3 flex flex-col gap-1 bg-background">
           {NAV.map((n) => (
             <Link
               key={n.to}
