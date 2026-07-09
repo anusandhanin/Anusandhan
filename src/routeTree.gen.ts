@@ -28,6 +28,7 @@ import { Route as ExamHubExamIdRouteImport } from './routes/exam-hub.$examId'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authenticated/weekly-report'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
+import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as AuthenticatedRamanRouteImport } from './routes/_authenticated/raman'
 import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticated/quizzes'
 import { Route as AuthenticatedPyqsRouteImport } from './routes/_authenticated/pyqs'
@@ -204,6 +205,11 @@ const AuthenticatedWeeklyReportRoute =
 const AuthenticatedTimelineRoute = AuthenticatedTimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRamanRoute = AuthenticatedRamanRouteImport.update({
@@ -707,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof AuthenticatedProgressRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
+  '/studio': typeof AuthenticatedStudioRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -806,6 +813,7 @@ export interface FileRoutesByTo {
   '/progress': typeof AuthenticatedProgressRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
+  '/studio': typeof AuthenticatedStudioRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -909,6 +917,7 @@ export interface FileRoutesById {
   '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/_authenticated/raman': typeof AuthenticatedRamanRouteWithChildren
+  '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -1012,6 +1021,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/pyqs'
     | '/quizzes'
+    | '/studio'
     | '/timeline'
     | '/weekly-report'
     | '/categories/$slug'
@@ -1111,6 +1121,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/pyqs'
     | '/quizzes'
+    | '/studio'
     | '/timeline'
     | '/weekly-report'
     | '/categories/$slug'
@@ -1213,6 +1224,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pyqs'
     | '/_authenticated/quizzes'
     | '/_authenticated/raman'
+    | '/_authenticated/studio'
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
     | '/categories/$slug'
@@ -1427,6 +1439,13 @@ declare module '@tanstack/react-router' {
       path: '/timeline'
       fullPath: '/timeline'
       preLoaderRoute: typeof AuthenticatedTimelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/studio': {
+      id: '/_authenticated/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof AuthenticatedStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/raman': {
@@ -2132,6 +2151,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
   AuthenticatedRamanRoute: typeof AuthenticatedRamanRouteWithChildren
+  AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedWeeklyReportRoute: typeof AuthenticatedWeeklyReportRoute
   AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
@@ -2191,6 +2211,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
   AuthenticatedRamanRoute: AuthenticatedRamanRouteWithChildren,
+  AuthenticatedStudioRoute: AuthenticatedStudioRoute,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedWeeklyReportRoute: AuthenticatedWeeklyReportRoute,
   AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,
