@@ -16,6 +16,7 @@ import {
   type ExamRow, type SyllabusSubject,
 } from "@/lib/exam-context";
 import { PreparationCard } from "@/components/exam/preparation-card";
+import { DesktopExamWorkspace } from "@/components/exam-hub/desktop-exam-workspace";
 
 export const Route = createFileRoute("/_authenticated/exam-studio/$exam")({
   head: ({ params }) => ({
@@ -85,6 +86,19 @@ function ExamDetail() {
 
   return (
     <AppShell>
+      {/* ── Desktop (lg+) — modular exam workspace ── */}
+      <div className="hidden lg:block">
+        <DesktopExamWorkspace
+          exam={exam}
+          syllabus={syllabus}
+          isSelected={isSelected}
+          onSelect={() => set.mutate(exam.id)}
+          isPending={set.isPending}
+        />
+      </div>
+
+      {/* ── Mobile / tablet (<lg) — original tabbed layout, preserved ── */}
+      <div className="lg:hidden">
       <PageShell className="max-w-5xl">
         {/* Back link */}
         <Link
@@ -204,6 +218,7 @@ function ExamDetail() {
 
         {tab === "resources" && <ResourcesPlaceholder />}
       </PageShell>
+      </div>
     </AppShell>
   );
 }
