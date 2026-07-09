@@ -463,10 +463,11 @@ function KnowledgeGraphCard() {
 
 function AnalyticsCard() {
   const { si } = useRamanContext();
-  const hours = Math.round((si?.performance?.study_hours_week ?? 0) as number);
-  const accuracy = Math.round((si?.performance?.accuracy ?? 0) as number);
+  const perf = (si?.performance ?? {}) as Record<string, any>;
+  const hours = Math.round((perf.study_hours_week ?? perf.study_hours ?? 0) as number);
+  const accuracy = Math.round((perf.accuracy ?? perf.avg_accuracy ?? 0) as number);
   const streak = si?.performance?.streak?.current ?? 0;
-  const topics = si?.mastery?.total_topics ?? (si?.mastery?.weak?.length ?? 0) + (si?.mastery?.strong?.length ?? 0);
+  const topics = (si?.mastery?.weak?.length ?? 0) + (si?.mastery?.strong?.length ?? 0);
   return (
     <WorkspaceCard eyebrow="Learning Analytics" title="This week" icon={BarChart3}>
       <div className="grid grid-cols-2 gap-2">
