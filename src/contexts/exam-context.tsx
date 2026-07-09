@@ -61,6 +61,60 @@ const ExamContext = createContext<ExamContextValue | null>(null);
 
 const RECENTLY_SWITCHED_MS = 5_000;
 
+/**
+ * Query-key namespaces that depend on the selected primary exam.
+ * When the primary exam changes, every query whose key starts with one
+ * of these tokens is invalidated so the corresponding surface refetches.
+ *
+ * New exam-scoped surfaces should either (a) include their key prefix here,
+ * or (b) key their query with `useExamScopedKey(...)` which embeds the
+ * current exam id so React Query treats it as a distinct entry per exam.
+ */
+const EXAM_SCOPED_QUERY_NAMESPACES: readonly string[] = [
+  "exam-profile",
+  "student-intelligence",
+  // Dashboard surfaces
+  "dashboard",
+  "daily-mission",
+  "continue-learning",
+  "recommendations",
+  "readiness",
+  "syllabus-progress",
+  "exam-countdown",
+  "current-affairs",
+  "notifications",
+  // Exam Hub tabs
+  "exam-hub",
+  "exam-overview",
+  "exam-eligibility",
+  "exam-vacancy",
+  "exam-syllabus",
+  "exam-pyqs",
+  "exam-resources",
+  "exam-mock-tests",
+  "exam-analytics",
+  "exam-ai-insights",
+  "exam-timeline",
+  // Mock platform
+  "mocks",
+  "mock-recommendations",
+  "section-tests",
+  "previous-papers",
+  // Classroom
+  "classroom",
+  "suggested-lessons",
+  "revision-queue",
+  "flashcards",
+  "practice-sets",
+  "weak-topics",
+  // Raman workspace
+  "raman",
+  "raman-recommendations",
+  "raman-planner",
+  // Search ranking (default ordering depends on primary exam)
+  "search",
+];
+
 export function ExamContextProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const fetchPrefs = useServerFn(getMyExamPreferences);
