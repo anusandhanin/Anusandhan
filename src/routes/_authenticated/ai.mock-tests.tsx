@@ -416,6 +416,9 @@ function Dashboard({
         <StatTile icon={Gauge}   label="Attempts"      value={submitted.length} />
       </div>
 
+      {/* Momentum row — streak, countdown, improvement, motivation */}
+      <MomentumRow tests={tests} submitted={submitted} readiness={readiness} />
+
       {/* Focus panels */}
       <div className="grid lg:grid-cols-3 gap-4">
         <FocusList title="Needs attention" icon={AlertCircle} tone="warn" empty="Attempt a few tests to identify weak areas."
@@ -564,6 +567,98 @@ function StatTile({ icon: Icon, label, value, accent }: { icon: any; label: stri
   );
 }
 
+function MomentumRow({ tests, submitted, readiness }: { tests: MockTest[]; submitted: MockAttempt[]; readiness: number }) {
+  // Study streak — count consecutive days with a submitted attempt (going back from today).
+  const dayKeys = new Set(
+    submitted.map((a) => new Date(a.submittedAt || a.startedAt).toDateString()),
+  );
+  let streak = 0;
+  const cursor = new Date();
+  while (dayKeys.has(cursor.toDateString())) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  // Improvement trend — last 3 vs previous 3 attempts.
+  const last = submitted.slice(0, 3);
+  const prev = submitted.slice(3, 6);
+  const avg = (xs: MockAttempt[]) =>
+    xs.length ? xs.reduce((s, a) => s + (a.accuracy || 0), 0) / xs.length : 0;
+  const delta = Math.round(avg(last) - avg(prev));
+
+  // Closest scheduled exam / mock.
+  const nextExam = tests
+    .filter((t) => t.scheduledAt && t.scheduledAt > Date.now())
+    .sort((a, b) => (a.scheduledAt || 0) - (b.scheduledAt || 0))[0];
+  const daysTo = nextExam
+    ? Math.max(0, Math.ceil(((nextExam.scheduledAt || 0) - Date.now()) / 86_400_000))
+    : null;
+
+  // Simple percentile proxy from readiness (until real ranks land).
+  const percentile = Math.min(99, Math.max(1, Math.round(readiness * 0.95 + 5)));
+
+  const motivations = [
+    "Small daily reps compound. Ship one more mock.",
+    "Progress is quiet — trust the process.",
+    "Every mistake reviewed is a mark earned.",
+    "Consistency beats intensity. Show up today.",
+  ];
+  const motivation = motivations[submitted.length % motivations.length];
+
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="p-5 rounded-2xl border border-border bg-card">
+        <div className="flex items-center justify-between">
+          <Flag className="size-4 text-amber-500" />
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Streak</span>
+        </div>
+        <div className="text-2xl font-semibold mt-3 tabular-nums">{streak}d</div>
+        <div className="text-xs text-muted-foreground mt-0.5">
+          {streak >= 3 ? "Keep it alive" : "Attempt today to start"}
+        </div>
+      </div>
+
+      <div className="p-5 rounded-2xl border border-border bg-card">
+        <div className="flex items-center justify-between">
+          <TrendingUp className={`size-4 ${delta >= 0 ? "text-emerald-500" : "text-rose-500 rotate-180"}`} />
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Trend</span>
+        </div>
+        <div className={`text-2xl font-semibold mt-3 tabular-nums ${delta >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+          {delta >= 0 ? "+" : ""}{delta}%
+        </div>
+        <div className="text-xs text-muted-foreground mt-0.5">Last 3 vs previous 3</div>
+      </div>
+
+      <div className="p-5 rounded-2xl border border-border bg-card">
+        <div className="flex items-center justify-between">
+          <BarChart3 className="size-4 text-indigo-500" />
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Percentile</span>
+        </div>
+        <div className="text-2xl font-semibold mt-3 tabular-nums">{percentile}</div>
+        <div className="text-xs text-muted-foreground mt-0.5">Estimated from readiness</div>
+      </div>
+
+      <div className="p-5 rounded-2xl border border-border bg-card">
+        <div className="flex items-center justify-between">
+          <Calendar className="size-4 text-indigo-500" />
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Next exam</span>
+        </div>
+        <div className="text-2xl font-semibold mt-3 tabular-nums">
+          {daysTo !== null ? `${daysTo}d` : "—"}
+        </div>
+        <div className="text-xs text-muted-foreground mt-0.5 truncate">
+          {nextExam?.title || "Schedule a mock to see countdown"}
+        </div>
+      </div>
+
+      <div className="col-span-2 lg:col-span-4 p-4 rounded-2xl border border-dashed border-border bg-muted/20 flex items-center gap-3">
+        <Sparkles className="size-4 text-indigo-500 shrink-0" />
+        <p className="text-sm text-muted-foreground italic">{motivation}</p>
+      </div>
+    </div>
+  );
+}
+
 function FocusList({
   title, icon: Icon, tone, items, empty, ctaLabel,
 }: {
@@ -625,7 +720,16 @@ function Library({
   const [q, setQ] = useState("");
   const [folderId, setFolderId] = useState<string | "all" | "archived" | null>("all");
   const [examFilter, setExamFilter] = useState<ExamType | "all">("all");
-  const [sort, setSort] = useState<"recent" | "name" | "questions">("recent");
+  const [difficultyFilter, setDifficultyFilter] = useState<Difficulty | "all">("all");
+  const [durationFilter, setDurationFilter] = useState<"all" | "short" | "medium" | "long" | "full">("all");
+  const [typeFilter, setTypeFilter] = useState<QType | "all">("all");
+  const [languageFilter, setLanguageFilter] = useState<string>("all");
+  const [sort, setSort] = useState<"recent" | "name" | "questions" | "attempted" | "rated">("recent");
+
+  const languages = useMemo(
+    () => Array.from(new Set(tests.map((t) => t.language).filter(Boolean))),
+    [tests],
+  );
 
   const filtered = useMemo(() => {
     let list = tests.slice();
@@ -635,15 +739,36 @@ function Library({
       if (folderId && folderId !== "all") list = list.filter((t) => t.folderId === folderId);
     }
     if (examFilter !== "all") list = list.filter((t) => t.exam === examFilter);
+    if (difficultyFilter !== "all") list = list.filter((t) => t.difficulty === difficultyFilter);
+    if (languageFilter !== "all") list = list.filter((t) => t.language === languageFilter);
+    if (typeFilter !== "all") list = list.filter((t) => t.questions.some((qq) => qq.type === typeFilter));
+    if (durationFilter !== "all") {
+      list = list.filter((t) => {
+        const d = t.durationMinutes;
+        if (durationFilter === "short") return d <= 30;
+        if (durationFilter === "medium") return d > 30 && d <= 60;
+        if (durationFilter === "long") return d > 60 && d <= 120;
+        return d > 120;
+      });
+    }
     if (q) {
       const s = q.toLowerCase();
       list = list.filter((t) => t.title.toLowerCase().includes(s) || t.subject?.toLowerCase().includes(s));
     }
+    const attemptCount = (id: string) => attempts.filter((a) => a.testId === id).length;
     if (sort === "recent") list.sort((a, b) => b.updatedAt - a.updatedAt);
     if (sort === "name") list.sort((a, b) => a.title.localeCompare(b.title));
     if (sort === "questions") list.sort((a, b) => b.questions.length - a.questions.length);
+    if (sort === "attempted") list.sort((a, b) => attemptCount(b.id) - attemptCount(a.id));
+    if (sort === "rated") list.sort((a, b) => {
+      const acc = (id: string) => {
+        const subs = attempts.filter((x) => x.testId === id && x.status === "submitted");
+        return subs.length ? subs.reduce((s, x) => s + (x.accuracy || 0), 0) / subs.length : 0;
+      };
+      return acc(b.id) - acc(a.id);
+    });
     return list.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
-  }, [tests, folderId, examFilter, q, sort]);
+  }, [tests, attempts, folderId, examFilter, difficultyFilter, durationFilter, typeFilter, languageFilter, q, sort]);
 
   const update = (id: string, patch: Partial<MockTest>) =>
     setTests(tests.map((t) => (t.id === id ? { ...t, ...patch, updatedAt: Date.now() } : t)));
@@ -707,7 +832,39 @@ function Library({
               <option value="recent">Most recent</option>
               <option value="name">Name</option>
               <option value="questions">Question count</option>
+              <option value="attempted">Most attempted</option>
+              <option value="rated">Highest accuracy</option>
             </select>
+            <select value={difficultyFilter} onChange={(e) => setDifficultyFilter(e.target.value as any)}
+              className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+              <option value="all">All difficulty</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="mixed">Mixed</option>
+            </select>
+            <select value={durationFilter} onChange={(e) => setDurationFilter(e.target.value as any)}
+              className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+              <option value="all">Any duration</option>
+              <option value="short">≤ 30 min</option>
+              <option value="medium">30–60 min</option>
+              <option value="long">60–120 min</option>
+              <option value="full">120+ min</option>
+            </select>
+            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)}
+              className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+              <option value="all">Any type</option>
+              {Object.entries(QTYPE_META).map(([id, meta]: any) => (
+                <option key={id} value={id}>{meta?.label ?? id}</option>
+              ))}
+            </select>
+            {languages.length > 1 && (
+              <select value={languageFilter} onChange={(e) => setLanguageFilter(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-border bg-card text-sm">
+                <option value="all">Any language</option>
+                {languages.map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+            )}
           </div>
 
           {filtered.length === 0 ? (
