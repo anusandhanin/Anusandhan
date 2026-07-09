@@ -94,3 +94,9 @@ export {
   type RamanAskInput,
   type RamanAskResult,
 } from "./experience-layer";
+
+export {
+  ramanDo,
+  type RamanDoInput,
+  type RamanDoResult,
+} from "./experience-do";
