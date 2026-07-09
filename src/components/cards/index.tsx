@@ -111,6 +111,7 @@ export type HeroCardProps = {
   primaryCta?: { label: string; to?: string; onClick?: () => void };
   secondaryCta?: { label: string; to?: string; onClick?: () => void };
   media?: ReactNode;                  // illustration/right column
+  children?: ReactNode;               // rendered below CTAs
   className?: string;
 };
 
