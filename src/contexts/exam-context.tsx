@@ -250,3 +250,19 @@ export function useExamContext(): ExamContextValue {
 export function useOptionalExamContext(): ExamContextValue | null {
   return useContext(ExamContext);
 }
+
+/**
+ * Build a query key that is automatically scoped to the current primary exam.
+ * React Query will treat each exam as a separate cache entry, and the
+ * exam-switch effect above will also invalidate matching namespaces.
+ *
+ *   const key = useExamScopedKey(["dashboard", "recommended-chapters"]);
+ *   useQuery({ queryKey: key, queryFn: ... });
+ */
+export function useExamScopedKey(
+  base: readonly (string | number | null | undefined)[],
+): readonly unknown[] {
+  const ctx = useContext(ExamContext);
+  const examId = ctx?.currentPrimaryExam?.id ?? "none";
+  return useMemo(() => [...base, { examId }], [base, examId]);
+}
