@@ -142,3 +142,25 @@ export const searchKnowledgeGraph = createServerFn({ method: "POST" })
     bundles.sort((a, b) => b.total - a.total);
     return { bundles };
   });
+
+// ============================================================
+// Raman Knowledge Graph Engine v1.0 — canonical schema surface
+// Additive; existing readers above are untouched.
+// ============================================================
+
+import { KnowledgeGraphRequestSchema } from "@/lib/schema/knowledge-graph";
+
+export const runKnowledgeGraph = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => KnowledgeGraphRequestSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { applyKnowledgeGraphRequest } = await import("./knowledge-graph.server");
+    return applyKnowledgeGraphRequest(data);
+  });
+
+export const getKnowledgeGraphStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { getGraphStatistics } = await import("./knowledge-graph.server");
+    return getGraphStatistics();
+  });
