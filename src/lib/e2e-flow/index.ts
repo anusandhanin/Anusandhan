@@ -110,7 +110,7 @@ export async function runStudyFlow(input: StudyFlowInput): Promise<StudyFlowResu
   // 3. Raman proactive recommendations for the current surface.
   const recs = await time("raman.recommend", "raman.recommendation.generated", () =>
     ramanRecommend({
-      context: { user_id: input.user_id, surface: input.surface ?? "workspace", chapter_id: input.chapter_id },
+      context: { user_id: input.user_id, surface: input.surface ?? "home", chapter_id: input.chapter_id },
       limit: 3,
     }),
   );
