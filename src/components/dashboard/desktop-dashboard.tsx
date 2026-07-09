@@ -146,25 +146,25 @@ const RecentNotesCard = memo(function RecentNotesCard() {
 
 const QuickToolsCard = memo(function QuickToolsCard() {
   const items = [
-    { to: "/ai/tutor", icon: Bot, label: "Tutor" },
-    { to: "/ai/notes", icon: BookOpen, label: "Notes" },
-    { to: "/ai/quiz-studio", icon: Target, label: "Quiz" },
-    { to: "/ai/flashcards-studio", icon: Layers, label: "Cards" },
-    { to: "/ai/mock-tests", icon: GraduationCap, label: "Mock" },
-    { to: "/planner", icon: Clock, label: "Planner" },
+    { to: "/ai/tutor", icon: Bot, label: "Tutor", tone: "brand" as const, hint: "Ask Raman anything" },
+    { to: "/ai/notes", icon: BookOpen, label: "Notes", tone: "sky" as const, hint: "Summaries & highlights" },
+    { to: "/ai/quiz-studio", icon: Target, label: "Quiz", tone: "green" as const, hint: "Practise a topic" },
+    { to: "/ai/flashcards-studio", icon: Layers, label: "Cards", tone: "violet" as const, hint: "Spaced revision" },
+    { to: "/ai/mock-tests", icon: GraduationCap, label: "Mock", tone: "rose" as const, hint: "Full-length test" },
+    { to: "/planner", icon: Clock, label: "Planner", tone: "amber" as const, hint: "Plan your week" },
   ];
   return (
     <WorkspaceCard title="Quick Tools" eyebrow="Launch" icon={Sparkles}>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid gap-2">
         {items.map((a) => (
-          <Link
+          <QuickActionCard
             key={a.to}
             to={a.to}
-            className="flex flex-col items-center gap-1 rounded-lg border border-border/60 bg-background/60 px-2 py-2.5 text-[11px] font-semibold text-foreground/90 hover:border-border hover:bg-muted transition"
-          >
-            <a.icon className="size-4 text-muted-foreground" aria-hidden />
-            {a.label}
-          </Link>
+            icon={a.icon}
+            label={a.label}
+            tone={a.tone}
+            hint={a.hint}
+          />
         ))}
       </div>
     </WorkspaceCard>
