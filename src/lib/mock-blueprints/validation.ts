@@ -117,11 +117,11 @@ const pass = (r: Omit<ValidationResult, "status" | "severity">): ValidationResul
   severity: "low",
 });
 const warn = (
-  r: Omit<ValidationResult, "status">,
+  r: Omit<ValidationResult, "status" | "severity">,
   severity: Severity = "medium",
 ): ValidationResult => ({ ...r, status: "warning", severity });
 const fail = (
-  r: Omit<ValidationResult, "status">,
+  r: Omit<ValidationResult, "status" | "severity">,
   severity: Severity = "high",
 ): ValidationResult => ({ ...r, status: "fail", severity });
 
