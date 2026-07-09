@@ -2328,8 +2328,12 @@ export type Database = {
       exam_notifications: {
         Row: {
           ai_summary: string | null
+          application_end: string | null
+          application_start: string | null
+          apply_url: string | null
           body: string | null
           category: string
+          content_hash: string | null
           created_at: string
           created_by: string | null
           deadline: string | null
@@ -2340,21 +2344,31 @@ export type Database = {
           id: string
           impact: string | null
           important_dates: Json
+          last_seen_at: string | null
+          notification_type: string | null
           official_url: string | null
           priority: number
           published_at: string | null
+          raw_payload: Json | null
           source: string
+          source_provider: string | null
           source_ref: string | null
+          source_url: string | null
           status: string
           summary: string | null
           title: string
           updated_at: string
           vacancies_total: number | null
+          version: number
         }
         Insert: {
           ai_summary?: string | null
+          application_end?: string | null
+          application_start?: string | null
+          apply_url?: string | null
           body?: string | null
           category: string
+          content_hash?: string | null
           created_at?: string
           created_by?: string | null
           deadline?: string | null
@@ -2365,21 +2379,31 @@ export type Database = {
           id?: string
           impact?: string | null
           important_dates?: Json
+          last_seen_at?: string | null
+          notification_type?: string | null
           official_url?: string | null
           priority?: number
           published_at?: string | null
+          raw_payload?: Json | null
           source?: string
+          source_provider?: string | null
           source_ref?: string | null
+          source_url?: string | null
           status?: string
           summary?: string | null
           title: string
           updated_at?: string
           vacancies_total?: number | null
+          version?: number
         }
         Update: {
           ai_summary?: string | null
+          application_end?: string | null
+          application_start?: string | null
+          apply_url?: string | null
           body?: string | null
           category?: string
+          content_hash?: string | null
           created_at?: string
           created_by?: string | null
           deadline?: string | null
@@ -2390,16 +2414,22 @@ export type Database = {
           id?: string
           impact?: string | null
           important_dates?: Json
+          last_seen_at?: string | null
+          notification_type?: string | null
           official_url?: string | null
           priority?: number
           published_at?: string | null
+          raw_payload?: Json | null
           source?: string
+          source_provider?: string | null
           source_ref?: string | null
+          source_url?: string | null
           status?: string
           summary?: string | null
           title?: string
           updated_at?: string
           vacancies_total?: number | null
+          version?: number
         }
         Relationships: [
           {
@@ -3349,6 +3379,107 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notification_ingestion_runs: {
+        Row: {
+          created_at: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          items_new: number
+          items_seen: number
+          items_updated: number
+          source_id: string | null
+          source_slug: string
+          started_at: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          items_new?: number
+          items_seen?: number
+          items_updated?: number
+          source_id?: string | null
+          source_slug: string
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          items_new?: number
+          items_seen?: number
+          items_updated?: number
+          source_id?: string | null
+          source_slug?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_ingestion_runs_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "notification_ingestion_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_ingestion_sources: {
+        Row: {
+          adapter: string
+          base_url: string | null
+          category: string | null
+          config: Json
+          created_at: string
+          display_name: string
+          enabled: boolean
+          id: string
+          last_error: string | null
+          last_run_at: string | null
+          last_success_at: string | null
+          schedule_cron: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          adapter: string
+          base_url?: string | null
+          category?: string | null
+          config?: Json
+          created_at?: string
+          display_name: string
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          schedule_cron?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          adapter?: string
+          base_url?: string | null
+          category?: string | null
+          config?: Json
+          created_at?: string
+          display_name?: string
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          schedule_cron?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       notification_preferences: {
         Row: {
