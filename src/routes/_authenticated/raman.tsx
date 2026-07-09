@@ -1,4 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { memo } from "react";
+import type { LucideIcon } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { EmbeddedProvider } from "@/lib/embedded-context";
 import { useRamanContext } from "@/lib/raman-context";
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/raman")({
   component: RamanWorkspace,
 });
 
-type Tab = { to: string; label: string; icon: any; badge?: string; external?: boolean };
+type Tab = { to: string; label: string; icon: LucideIcon; badge?: string; external?: boolean };
 
 const TABS: Tab[] = [
   { to: "/raman", label: "Dashboard", icon: LayoutDashboard },
@@ -31,69 +33,83 @@ const TABS: Tab[] = [
   { to: "/raman/insights", label: "AI Insights", icon: Lightbulb },
 ];
 
-function RamanWorkspace() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (to: string) =>
-    to === "/raman" ? pathname === "/raman" || pathname === "/raman/" : pathname.startsWith(to);
+/**
+ * Context strip is isolated so route changes (which rerender the tab bar)
+ * don't rerender it, and vice versa — RamanContext updates don't rerender
+ * every Tab link.
+ */
+const ContextStrip = memo(function ContextStrip() {
   const { exam, chapter, si } = useRamanContext();
   const streak = si?.performance?.streak?.current ?? 0;
   const hasContext = !!exam || !!chapter || streak > 0;
+  if (!hasContext) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-gradient-to-r from-primary/5 to-transparent px-3 py-2 text-xs">
+      <span className="font-semibold text-muted-foreground uppercase tracking-wide">Raman knows</span>
+      {exam && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5">
+          <GraduationCap className="size-3" aria-hidden="true" /> {exam.short_name ?? exam.name}
+        </span>
+      )}
+      {chapter?.label && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+          <BookOpen className="size-3" aria-hidden="true" /> {chapter.label}
+        </span>
+      )}
+      {streak > 0 && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5">
+          <Flame className="size-3" aria-hidden="true" /> {streak}-day streak
+        </span>
+      )}
+    </div>
+  );
+});
+
+const TabBar = memo(function TabBar({ pathname }: { pathname: string }) {
+  const isActive = (to: string) =>
+    to === "/raman" ? pathname === "/raman" || pathname === "/raman/" : pathname.startsWith(to);
+  return (
+    <nav aria-label="Raman sections" className="flex gap-1 overflow-x-auto border-b border-border/60 pb-1 -mx-1 px-1">
+      {TABS.map((t) => {
+        const Icon = t.icon;
+        const active = isActive(t.to);
+        return (
+          <Link
+            key={t.to}
+            to={t.to}
+            aria-current={active ? "page" : undefined}
+            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg px-3 py-2 text-sm font-medium transition ${
+              active
+                ? "bg-primary/10 text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border-b-2 border-transparent"
+            }`}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            {t.label}
+            {t.badge && (
+              <span className="ml-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                {t.badge}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+});
+
+function RamanWorkspace() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <AppShell>
       <EmbeddedProvider>
         <div className="min-w-0 space-y-4">
-          {/* Context strip — visible on every Raman page so students see what Raman already knows */}
-          {hasContext && (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-gradient-to-r from-primary/5 to-transparent px-3 py-2 text-xs">
-              <span className="font-semibold text-muted-foreground uppercase tracking-wide">Raman knows</span>
-              {exam && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5">
-                  <GraduationCap className="size-3" /> {exam.short_name ?? exam.name}
-                </span>
-              )}
-              {chapter?.label && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
-                  <BookOpen className="size-3" /> {chapter.label}
-                </span>
-              )}
-              {streak > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5">
-                  <Flame className="size-3" /> {streak}-day streak
-                </span>
-              )}
-            </div>
-          )}
-
-          <nav className="flex gap-1 overflow-x-auto border-b border-border/60 pb-1 -mx-1 px-1">
-            {TABS.map((t) => {
-              const Icon = t.icon;
-              const active = isActive(t.to);
-              return (
-                <Link
-                  key={t.to}
-                  to={t.to}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg px-3 py-2 text-sm font-medium transition ${
-                    active
-                      ? "bg-primary/10 text-primary border-b-2 border-primary"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border-b-2 border-transparent"
-                  }`}
-                >
-                  <Icon className="size-4" />
-                  {t.label}
-                  {t.badge && (
-                    <span className="ml-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                      {t.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+          <ContextStrip />
+          <TabBar pathname={pathname} />
           <Outlet />
         </div>
       </EmbeddedProvider>
     </AppShell>
   );
 }
-
