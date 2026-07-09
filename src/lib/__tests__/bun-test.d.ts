@@ -2,12 +2,18 @@ declare module "bun:test" {
   export const describe: (name: string, fn: () => void) => void;
   export const it: (name: string, fn: () => void | Promise<void>) => void;
   export const beforeAll: (fn: () => void | Promise<void>) => void;
+  export const beforeEach: (fn: () => void | Promise<void>) => void;
+  export const afterAll: (fn: () => void | Promise<void>) => void;
+  export const afterEach: (fn: () => void | Promise<void>) => void;
   export const expect: (value: unknown) => {
     toBe(v: unknown): void;
     toEqual(v: unknown): void;
     toContain(v: unknown): void;
+    toMatch(v: RegExp | string): void;
     toBeDefined(): void;
     toBeTruthy(): void;
     toBeGreaterThan(v: number): void;
+    toBeGreaterThanOrEqual(v: number): void;
+    toHaveLength(v: number): void;
   };
 }
