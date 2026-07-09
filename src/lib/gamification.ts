@@ -1,5 +1,6 @@
-// Client-side gamification engine (placeholder, localStorage-backed).
+// Client-side gamification engine (localStorage + Cloud KV mirror).
 // Does NOT touch existing DB-driven XP — overlays additional activity tracking.
+import { kvSetAuto } from "@/lib/persistence/cloud-kv";
 
 export type ActivityKind =
   | "quiz_complete" | "note_create" | "flashcard_study" | "mindmap_create"
@@ -103,6 +104,7 @@ export function loadGame(): GameState {
 export function saveGame(s: GameState) {
   if (typeof window === "undefined") return;
   localStorage.setItem(LS, JSON.stringify(s));
+  kvSetAuto("gamification", "state", s);
 }
 
 const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);

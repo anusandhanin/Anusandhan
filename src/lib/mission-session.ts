@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { MissionTask, MissionTaskKind } from "@/lib/mission";
 import { useEmitLearningEvent } from "@/lib/student-intelligence";
+import { kvSetAuto, kvDeleteAuto } from "@/lib/persistence/cloud-kv";
 
 const STORAGE_KEY = "anusandhan.mission-session.v1";
 
@@ -95,8 +96,13 @@ function load(): MissionSessionState | null {
 function save(state: MissionSessionState | null) {
   if (typeof window === "undefined") return;
   try {
-    if (!state) window.localStorage.removeItem(STORAGE_KEY);
-    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!state) {
+      window.localStorage.removeItem(STORAGE_KEY);
+      kvDeleteAuto("mission-session", "state");
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      kvSetAuto("mission-session", "state", state);
+    }
   } catch { /* ignore quota */ }
 }
 

@@ -1,5 +1,6 @@
-// Client-side bookmarks store (localStorage). Overlays existing DB bookmarks
-// without altering the backend schema.
+// Client-side bookmarks store (localStorage + Cloud KV mirror).
+// Overlays existing DB bookmarks without altering the backend schema.
+import { kvSetAuto } from "@/lib/persistence/cloud-kv";
 
 export type BookmarkKind =
   | "chat" | "note" | "flashcard" | "quiz" | "mindmap"
@@ -47,6 +48,7 @@ export function loadBookmarks(): Bookmark[] {
 export function saveBookmarks(b: Bookmark[]) {
   if (typeof window === "undefined") return;
   localStorage.setItem(LS_BM, JSON.stringify(b));
+  kvSetAuto("bookmarks", "items", b);
 }
 export function loadFolders(): BookmarkFolder[] {
   if (typeof window === "undefined") return [];
@@ -55,6 +57,7 @@ export function loadFolders(): BookmarkFolder[] {
 export function saveFolders(f: BookmarkFolder[]) {
   if (typeof window === "undefined") return;
   localStorage.setItem(LS_FOL, JSON.stringify(f));
+  kvSetAuto("bookmarks", "folders", f);
 }
 
 export function addBookmark(b: Omit<Bookmark, "id" | "createdAt" | "tags" | "folderId"> & Partial<Bookmark>): Bookmark {
