@@ -411,28 +411,3 @@ function NavItem({ note, active }: { note: NoteRow; active: boolean }) {
   );
 }
 
-function SidePanelSection({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-2">{title}</div>
-      {children}
-    </section>
-  );
-}
-
-function QuickAction({
-  icon: Icon, label, hint, disabled,
-}: { icon: React.ComponentType<{ className?: string }>; label: string; hint?: string; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      title={hint}
-      className="flex flex-col items-start gap-0.5 px-2.5 py-2 rounded-lg border border-border/60 bg-card text-xs font-medium text-left transition-colors hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed"
-    >
-      <Icon className="size-3.5 text-muted-foreground" />
-      <span>{label}</span>
-      {hint && <span className="text-[10px] text-muted-foreground font-normal">{hint}</span>}
-    </button>
-  );
-}
