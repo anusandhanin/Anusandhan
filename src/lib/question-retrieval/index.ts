@@ -7,3 +7,4 @@ export * from "./scoring";
 export * from "./dedup";
 export * from "./selection";
 export * from "./engine";
+export * from "./providers";
