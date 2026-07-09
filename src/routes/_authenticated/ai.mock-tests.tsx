@@ -1069,7 +1069,25 @@ function Creator({
 
       {step === 1 && (
         <div className="p-6 rounded-3xl bg-card border border-border space-y-4">
-          <h2 className="font-heading font-semibold">Choose source</h2>
+          <div>
+            <h2 className="font-heading font-semibold">What's your goal today?</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Raman uses this to tune difficulty, pacing, and topic mix.</p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {(Object.keys(GOAL_META) as BuilderGoal[]).map((g) => {
+                const active = goal === g;
+                return (
+                  <button key={g} onClick={() => setGoal(g)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "border-border hover:border-indigo-300 dark:hover:border-indigo-700"}`}
+                    title={GOAL_META[g].hint}>
+                    {GOAL_META[g].label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-2 italic">{GOAL_META[goal].hint}</p>
+          </div>
+
+          <h2 className="font-heading font-semibold pt-2 border-t border-border">Choose source</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {SOURCE_OPTIONS.map((s) => {
               const Icon = s.icon;
