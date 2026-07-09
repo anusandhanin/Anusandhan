@@ -90,7 +90,7 @@ export interface AdaptiveRecommendation {
   priority: 1 | 2 | 3 | 4 | 5;
   expected_impact: number; // 0..1
   concept_id?: string;
-  meta?: Record<string, unknown>;
+  meta?: Record<string, string | number | boolean | null>;
 }
 
 export interface StudentLearningIntelligence {
