@@ -84,15 +84,20 @@ export async function runMentorCycle(input: MentorCycleInput): Promise<MentorCyc
 
   const burnout = detectBurnout({
     user_id: input.user_id,
-    signals: input.signals,
+    current: input.signals,
+    previous: input.previous_signals,
     ...(input.burnout_input ?? {}),
   });
 
   const motivation = buildMotivation({
     user_id: input.user_id,
-    profile,
-    signals: input.signals,
-    readiness_score: readiness.score,
+    tone: profile.coaching.motivation_tone,
+    streak_days: input.streak_days ?? 0,
+    readiness: readiness.score,
+    chapters_completed: input.chapters_completed,
+    mocks_attempted: input.mocks_attempted,
+    flashcards_reviewed: input.flashcards_reviewed,
+    syllabus_completed: input.syllabus_completed,
   });
 
   const accountability = input.goals && input.goals.length
