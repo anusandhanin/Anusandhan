@@ -96,8 +96,13 @@ function load(): MissionSessionState | null {
 function save(state: MissionSessionState | null) {
   if (typeof window === "undefined") return;
   try {
-    if (!state) window.localStorage.removeItem(STORAGE_KEY);
-    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!state) {
+      window.localStorage.removeItem(STORAGE_KEY);
+      kvDeleteAuto("mission-session", "state");
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      kvSetAuto("mission-session", "state", state);
+    }
   } catch { /* ignore quota */ }
 }
 
