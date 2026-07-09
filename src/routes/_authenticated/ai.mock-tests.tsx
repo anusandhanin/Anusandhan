@@ -625,7 +625,16 @@ function Library({
   const [q, setQ] = useState("");
   const [folderId, setFolderId] = useState<string | "all" | "archived" | null>("all");
   const [examFilter, setExamFilter] = useState<ExamType | "all">("all");
-  const [sort, setSort] = useState<"recent" | "name" | "questions">("recent");
+  const [difficultyFilter, setDifficultyFilter] = useState<Difficulty | "all">("all");
+  const [durationFilter, setDurationFilter] = useState<"all" | "short" | "medium" | "long" | "full">("all");
+  const [typeFilter, setTypeFilter] = useState<QType | "all">("all");
+  const [languageFilter, setLanguageFilter] = useState<string>("all");
+  const [sort, setSort] = useState<"recent" | "name" | "questions" | "attempted" | "rated">("recent");
+
+  const languages = useMemo(
+    () => Array.from(new Set(tests.map((t) => t.language).filter(Boolean))),
+    [tests],
+  );
 
   const filtered = useMemo(() => {
     let list = tests.slice();
@@ -635,15 +644,36 @@ function Library({
       if (folderId && folderId !== "all") list = list.filter((t) => t.folderId === folderId);
     }
     if (examFilter !== "all") list = list.filter((t) => t.exam === examFilter);
+    if (difficultyFilter !== "all") list = list.filter((t) => t.difficulty === difficultyFilter);
+    if (languageFilter !== "all") list = list.filter((t) => t.language === languageFilter);
+    if (typeFilter !== "all") list = list.filter((t) => t.questions.some((qq) => qq.type === typeFilter));
+    if (durationFilter !== "all") {
+      list = list.filter((t) => {
+        const d = t.durationMinutes;
+        if (durationFilter === "short") return d <= 30;
+        if (durationFilter === "medium") return d > 30 && d <= 60;
+        if (durationFilter === "long") return d > 60 && d <= 120;
+        return d > 120;
+      });
+    }
     if (q) {
       const s = q.toLowerCase();
       list = list.filter((t) => t.title.toLowerCase().includes(s) || t.subject?.toLowerCase().includes(s));
     }
+    const attemptCount = (id: string) => attempts.filter((a) => a.testId === id).length;
     if (sort === "recent") list.sort((a, b) => b.updatedAt - a.updatedAt);
     if (sort === "name") list.sort((a, b) => a.title.localeCompare(b.title));
     if (sort === "questions") list.sort((a, b) => b.questions.length - a.questions.length);
+    if (sort === "attempted") list.sort((a, b) => attemptCount(b.id) - attemptCount(a.id));
+    if (sort === "rated") list.sort((a, b) => {
+      const acc = (id: string) => {
+        const subs = attempts.filter((x) => x.testId === id && x.status === "submitted");
+        return subs.length ? subs.reduce((s, x) => s + (x.accuracy || 0), 0) / subs.length : 0;
+      };
+      return acc(b.id) - acc(a.id);
+    });
     return list.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
-  }, [tests, folderId, examFilter, q, sort]);
+  }, [tests, attempts, folderId, examFilter, difficultyFilter, durationFilter, typeFilter, languageFilter, q, sort]);
 
   const update = (id: string, patch: Partial<MockTest>) =>
     setTests(tests.map((t) => (t.id === id ? { ...t, ...patch, updatedAt: Date.now() } : t)));
