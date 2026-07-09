@@ -227,8 +227,29 @@ function Dashboard() {
 
   const isEmpty = !focus && missionTasks.length === 0 && timeline.length === 0;
 
+  const weakTopics = (stats?.weak_topics as string[] | null) ?? [];
+  const readiness = Math.round(Number(stats?.exam_readiness ?? 0) * 100);
+  const sessions = weekAttempts.length;
+
   return (
     <AppShell>
+      {/* ── Desktop (lg+) — 12-col modular workspace ── */}
+      <div className="hidden lg:block">
+        <DesktopDashboard
+          firstName={firstName}
+          greeting={greetingFor()}
+          streak={streak?.current_streak ?? 0}
+          weeklyQ={weeklyQ}
+          weeklyAcc={weeklyAcc}
+          sessions={sessions}
+          minutesToday={todaysStudyMin}
+          weakTopics={weakTopics}
+          readiness={readiness}
+        />
+      </div>
+
+      {/* ── Mobile / tablet (<lg) — original layout, preserved exactly ── */}
+      <div className="lg:hidden">
       <PageShell>
         {/* Phase 3.1 — AI Daily Mission is the primary answer to
             "What should I do today?". Composes SIL + Revision + Recommendations. */}
