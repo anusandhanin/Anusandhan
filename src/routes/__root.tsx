@@ -181,9 +181,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <Outlet />
-          <NovaLauncher />
-          <Toaster position="top-right" richColors />
+          <StudyContextProvider>
+            <Outlet />
+            <NovaLauncher />
+            <Toaster position="top-right" richColors />
+          </StudyContextProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
