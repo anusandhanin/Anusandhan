@@ -26,8 +26,7 @@ export function ReadinessProjectionPanel({ examDbId }: { examDbId: string | null
   });
 
   const readiness = si?.performance?.exam_readiness ?? 0;
-  const retention = si?.performance?.retention_score ?? 0.7;
-  const projection = projectReadiness(readiness, cutoffs, { retentionScore: retention });
+  const projection = projectReadiness(readiness, cutoffs, { retentionScore: 0.7 });
 
   const probPct = Math.round(projection.cutoffClearanceProb * 100);
   const probTone =
