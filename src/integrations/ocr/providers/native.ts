@@ -7,8 +7,8 @@
  * pdf.js worker), it is quality-checked here before deciding whether to
  * fall back to vision OCR.
  */
-import type { OCRResult } from "./types";
-import { normalizeOcrText, scoreExtractedText, type QualityScore } from "./quality";
+import type { OCRResult } from "../types";
+import { normalizeOcrText, scoreExtractedText, type QualityScore } from "../quality";
 
 export interface NativeCandidate {
   text: string;

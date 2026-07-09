@@ -5,8 +5,8 @@
  * from images or full PDFs. Never called from application code directly —
  * routed through `extractText()` in this package.
  */
-import type { OCRProviderAdapter, OCRRequest, OCRResult } from "./types";
-import { normalizeOcrText } from "./quality";
+import type { OCRProviderAdapter, OCRRequest, OCRResult } from "../types";
+import { normalizeOcrText } from "../quality";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const DEFAULT_MODEL = "google/gemini-2.5-flash";
@@ -59,7 +59,7 @@ function buildContent(req: OCRRequest) {
 
 export const visionOcrProvider: OCRProviderAdapter = {
   id: "lovable-gemini-vision",
-  supports(mimeType) {
+  supports(mimeType: string) {
     return (
       mimeType.startsWith("image/") ||
       mimeType === "application/pdf"
