@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Flame, Sparkles, Clock, Target, CheckCircle2, Circle, Rocket,
@@ -105,19 +105,6 @@ function isSameDay(a: Date, b: Date) {
 
 function Dashboard() {
   const { user } = useAuth();
-  useEffect(() => {
-    console.info("[P0][Dashboard] mount", {
-      href: window.location.href,
-      userId: user?.id ?? null,
-    });
-
-    return () => {
-      console.info("[P0][Dashboard] unmount", {
-        href: window.location.href,
-        userId: user?.id ?? null,
-      });
-    };
-  }, [user?.id]);
 
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]
@@ -129,20 +116,14 @@ function Dashboard() {
   const { data: streak } = useQuery({
     queryKey: ["user-streak", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
     queryFn: async () => {
-      console.info("[P0][Dashboard] user-streak query:start", {
-        href: window.location.href,
-        userId: user?.id ?? null,
-      });
       const { data } = await supabase
         .from("user_streaks")
         .select("current_streak, longest_streak")
         .eq("user_id", user!.id)
         .maybeSingle();
-      console.info("[P0][Dashboard] user-streak query:success", {
-        href: window.location.href,
-        hasData: !!data,
-      });
       return data ?? { current_streak: 0, longest_streak: 0 };
     },
   });
@@ -150,11 +131,9 @@ function Dashboard() {
   const { data: weekAttempts = [] } = useQuery({
     queryKey: ["week-attempts", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
     queryFn: async () => {
-      console.info("[P0][Dashboard] week-attempts query:start", {
-        href: window.location.href,
-        userId: user?.id ?? null,
-      });
       const since = new Date();
       since.setDate(since.getDate() - 6);
       const { data } = await supabase
@@ -162,21 +141,24 @@ function Dashboard() {
         .select("correct_count, total_count, created_at")
         .eq("user_id", user!.id)
         .gte("created_at", since.toISOString());
-      console.info("[P0][Dashboard] week-attempts query:success", {
-        href: window.location.href,
-        count: data?.length ?? 0,
-      });
       return data ?? [];
     },
   });
 
   /* Today's Focus — one dominant recommendation. */
-  const missionTasks: MissionTask[] = (mission?.tasks as unknown as MissionTask[]) ?? [];
-  const completedCount = missionTasks.filter((t) => t.done).length;
-  const missionProgress = missionTasks.length
-    ? Math.round((completedCount / missionTasks.length) * 100)
-    : 0;
-  const firstOpen = missionTasks.find((t) => !t.done);
+  const missionTasks: MissionTask[] = useMemo(
+    () => (mission?.tasks as unknown as MissionTask[]) ?? [],
+    [mission?.tasks],
+  );
+  const { completedCount, missionProgress, firstOpen } = useMemo(() => {
+    const done = missionTasks.filter((t) => t.done).length;
+    return {
+      completedCount: done,
+      missionProgress: missionTasks.length ? Math.round((done / missionTasks.length) * 100) : 0,
+      firstOpen: missionTasks.find((t) => !t.done),
+    };
+  }, [missionTasks]);
+
 
   const focus = useMemo(() => {
     // Prefer an in-progress mission task (why: continuity of teaching flow).
@@ -216,15 +198,23 @@ function Dashboard() {
   const currentSubject = stats?.recommended_next_topic ?? (missionTasks[0]?.label?.split(" ")?.slice(-1)[0] ?? "General");
   const revisionDue = recommendations?.recommended_flashcards?.due ?? 0;
   const revisionMinutes = recommendations?.recommended_revision?.minutes ?? recommendations?.recommended_flashcards?.count ?? 0;
-  const weeklyQ = weekAttempts.reduce((n, a) => n + (a.total_count ?? 0), 0);
-  const weeklyCorrect = weekAttempts.reduce((n, a) => n + (a.correct_count ?? 0), 0);
-  const weeklyAcc = weeklyQ ? Math.round((weeklyCorrect / weeklyQ) * 100) : 0;
+
+  const { weeklyQ, weeklyAcc } = useMemo(() => {
+    const q = weekAttempts.reduce((n, a) => n + (a.total_count ?? 0), 0);
+    const c = weekAttempts.reduce((n, a) => n + (a.correct_count ?? 0), 0);
+    return { weeklyQ: q, weeklyAcc: q ? Math.round((c / q) * 100) : 0 };
+  }, [weekAttempts]);
 
   /* Recent learning — split into Yesterday / Today. */
-  const now = new Date();
-  const yesterday = new Date(); yesterday.setDate(now.getDate() - 1);
-  const today = timeline.filter((e) => isSameDay(new Date(e.at), now)).slice(0, 4);
-  const yest = timeline.filter((e) => isSameDay(new Date(e.at), yesterday)).slice(0, 4);
+  const { today, yest } = useMemo(() => {
+    const now = new Date();
+    const yesterday = new Date(); yesterday.setDate(now.getDate() - 1);
+    return {
+      today: timeline.filter((e) => isSameDay(new Date(e.at), now)).slice(0, 4),
+      yest: timeline.filter((e) => isSameDay(new Date(e.at), yesterday)).slice(0, 4),
+    };
+  }, [timeline]);
+
 
   /* Ready for revision. */
   const revision = recommendations?.recommended_revision;
@@ -397,7 +387,7 @@ function Dashboard() {
 
 /* ────────────────────────────── sub-components ────────────────────────────── */
 
-function TodayFocus({
+const TodayFocus = memo(function TodayFocus({
   focus,
 }: {
   focus: { topic: string; minutes: number; reason: string; progress: number; to: string; cta: string };
@@ -445,9 +435,9 @@ function TodayFocus({
       </div>
     </section>
   );
-}
+});
 
-function WelcomeMission({ firstName }: { firstName: string }) {
+const WelcomeMission = memo(function WelcomeMission({ firstName }: { firstName: string }) {
   return (
     <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6 shadow-sm">
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
@@ -473,9 +463,9 @@ function WelcomeMission({ firstName }: { firstName: string }) {
       </div>
     </section>
   );
-}
+});
 
-function Snapshot({
+const Snapshot = memo(function Snapshot({
   streak, subject, lesson, weeklyAcc, weeklyQ, revisionDue, minutesToday,
 }: {
   streak: number; subject: string; lesson: string;
@@ -503,9 +493,9 @@ function Snapshot({
       ))}
     </section>
   );
-}
+});
 
-function MissionPanel({
+const MissionPanel = memo(function MissionPanel({
   title, tasks, progress, completedCount, minutes,
 }: {
   title: string; tasks: MissionTask[]; progress: number; completedCount: number; minutes: number | null;
@@ -554,9 +544,9 @@ function MissionPanel({
       </ul>
     </Section>
   );
-}
+});
 
-function RamanNote({ text }: { text: string }) {
+const RamanNote = memo(function RamanNote({ text }: { text: string }) {
   return (
     <section
       aria-label="Raman's recommendation"
@@ -571,9 +561,9 @@ function RamanNote({ text }: { text: string }) {
       </div>
     </section>
   );
-}
+});
 
-function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry[] }) {
+const TimelineDay = memo(function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry[] }) {
   return (
     <div>
       <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground mb-1.5">{label}</div>
@@ -594,9 +584,9 @@ function TimelineDay({ label, entries }: { label: string; entries: ActivityEntry
       </ul>
     </div>
   );
-}
+});
 
-function Stat({
+const Stat = memo(function Stat({
   label, value, sub, icon,
 }: {
   label: string; value: string; sub?: string; icon: React.ReactNode;
@@ -610,9 +600,9 @@ function Stat({
       {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
     </div>
   );
-}
+});
 
-function SelectedExamChip() {
+const SelectedExamChip = memo(function SelectedExamChip() {
   const { exam } = useSelectedExam();
   if (!exam) {
     return (
@@ -633,7 +623,7 @@ function SelectedExamChip() {
       <ExamIcon className="size-3" aria-hidden /> Preparing for {exam.short_name ?? exam.name}
     </Link>
   );
-}
+});
 
 // EmptyState import kept so the module continues to compile if future
 // variants need it without pulling a new dependency.
