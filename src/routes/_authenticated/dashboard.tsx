@@ -104,21 +104,6 @@ function isSameDay(a: Date, b: Date) {
 /* ────────────────────────────── page ────────────────────────────── */
 
 function Dashboard() {
-  const { user } = useAuth();
-  useEffect(() => {
-    console.info("[P0][Dashboard] mount", {
-      href: window.location.href,
-      userId: user?.id ?? null,
-    });
-
-    return () => {
-      console.info("[P0][Dashboard] unmount", {
-        href: window.location.href,
-        userId: user?.id ?? null,
-      });
-    };
-  }, [user?.id]);
-
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
@@ -129,20 +114,14 @@ function Dashboard() {
   const { data: streak } = useQuery({
     queryKey: ["user-streak", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
     queryFn: async () => {
-      console.info("[P0][Dashboard] user-streak query:start", {
-        href: window.location.href,
-        userId: user?.id ?? null,
-      });
       const { data } = await supabase
         .from("user_streaks")
         .select("current_streak, longest_streak")
         .eq("user_id", user!.id)
         .maybeSingle();
-      console.info("[P0][Dashboard] user-streak query:success", {
-        href: window.location.href,
-        hasData: !!data,
-      });
       return data ?? { current_streak: 0, longest_streak: 0 };
     },
   });
