@@ -9,6 +9,28 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  bootstrapReaderPlatform,
+  publishReaderPlatformEvent,
+  READER_EVENTS,
+  type ReaderEventName,
+} from "@/lib/reader-platform";
+
+// Map the legacy `reader_events.event_type` strings to platform event names.
+const READER_EVENT_MAP: Record<string, ReaderEventName> = {
+  "highlight.created": READER_EVENTS.HighlightCreated,
+  "highlight.updated": READER_EVENTS.HighlightUpdated,
+  "highlight.deleted": READER_EVENTS.HighlightDeleted,
+  "bookmark.created": READER_EVENTS.BookmarkCreated,
+  "bookmark.deleted": READER_EVENTS.BookmarkDeleted,
+  "annotation.created": READER_EVENTS.AnnotationCreated,
+  "annotation.updated": READER_EVENTS.AnnotationUpdated,
+  "annotation.deleted": READER_EVENTS.AnnotationDeleted,
+  "note.created": READER_EVENTS.NoteCreated,
+  "note.updated": READER_EVENTS.NoteUpdated,
+  "ai.explanation.generated": READER_EVENTS.AiActionCompleted,
+  "concept.tagged": READER_EVENTS.HighlightUpdated,
+};
 
 export type HighlightColor = "yellow" | "green" | "blue" | "pink" | "purple";
 
@@ -82,6 +104,17 @@ export async function publishReaderEvent(
   event_type: ReaderEventType,
   payload: Record<string, unknown> = {},
 ): Promise<void> {
+  // Mirror onto the platform event bus (Slice 2.5). Fire-and-forget so the
+  // Reader is never blocked by downstream consumers.
+  bootstrapReaderPlatform();
+  const platformName = READER_EVENT_MAP[event_type];
+  if (platformName) {
+    void publishReaderPlatformEvent({
+      user_id: userId,
+      name: platformName,
+      payload: { note_id: noteId, ...payload },
+    });
+  }
   // Fire-and-forget — never block the UI on telemetry.
   try {
     await supabase.from("reader_events").insert({
