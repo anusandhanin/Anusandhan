@@ -198,15 +198,23 @@ function Dashboard() {
   const currentSubject = stats?.recommended_next_topic ?? (missionTasks[0]?.label?.split(" ")?.slice(-1)[0] ?? "General");
   const revisionDue = recommendations?.recommended_flashcards?.due ?? 0;
   const revisionMinutes = recommendations?.recommended_revision?.minutes ?? recommendations?.recommended_flashcards?.count ?? 0;
-  const weeklyQ = weekAttempts.reduce((n, a) => n + (a.total_count ?? 0), 0);
-  const weeklyCorrect = weekAttempts.reduce((n, a) => n + (a.correct_count ?? 0), 0);
-  const weeklyAcc = weeklyQ ? Math.round((weeklyCorrect / weeklyQ) * 100) : 0;
+
+  const { weeklyQ, weeklyAcc } = useMemo(() => {
+    const q = weekAttempts.reduce((n, a) => n + (a.total_count ?? 0), 0);
+    const c = weekAttempts.reduce((n, a) => n + (a.correct_count ?? 0), 0);
+    return { weeklyQ: q, weeklyAcc: q ? Math.round((c / q) * 100) : 0 };
+  }, [weekAttempts]);
 
   /* Recent learning — split into Yesterday / Today. */
-  const now = new Date();
-  const yesterday = new Date(); yesterday.setDate(now.getDate() - 1);
-  const today = timeline.filter((e) => isSameDay(new Date(e.at), now)).slice(0, 4);
-  const yest = timeline.filter((e) => isSameDay(new Date(e.at), yesterday)).slice(0, 4);
+  const { today, yest } = useMemo(() => {
+    const now = new Date();
+    const yesterday = new Date(); yesterday.setDate(now.getDate() - 1);
+    return {
+      today: timeline.filter((e) => isSameDay(new Date(e.at), now)).slice(0, 4),
+      yest: timeline.filter((e) => isSameDay(new Date(e.at), yesterday)).slice(0, 4),
+    };
+  }, [timeline]);
+
 
   /* Ready for revision. */
   const revision = recommendations?.recommended_revision;
