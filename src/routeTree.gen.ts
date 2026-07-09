@@ -57,6 +57,7 @@ import { Route as AuthenticatedChallengesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedCertificatesRouteImport } from './routes/_authenticated/certificates'
 import { Route as AuthenticatedCareerRouteImport } from './routes/_authenticated/career'
 import { Route as AuthenticatedBookmarksRouteImport } from './routes/_authenticated/bookmarks'
+import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAdminConsoleRouteImport } from './routes/_authenticated/admin-console'
@@ -365,6 +366,11 @@ const AuthenticatedCareerRoute = AuthenticatedCareerRouteImport.update({
 const AuthenticatedBookmarksRoute = AuthenticatedBookmarksRouteImport.update({
   id: '/bookmarks',
   path: '/bookmarks',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBadgesRoute = AuthenticatedBadgesRouteImport.update({
@@ -753,6 +759,7 @@ export interface FileRoutesByFullPath {
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
+  '/billing': typeof AuthenticatedBillingRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
   '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
@@ -864,6 +871,7 @@ export interface FileRoutesByTo {
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
+  '/billing': typeof AuthenticatedBillingRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
   '/career': typeof AuthenticatedCareerRoute
   '/certificates': typeof AuthenticatedCertificatesRoute
@@ -976,6 +984,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
+  '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
   '/_authenticated/career': typeof AuthenticatedCareerRoute
   '/_authenticated/certificates': typeof AuthenticatedCertificatesRoute
@@ -1091,6 +1100,7 @@ export interface FileRouteTypes {
     | '/admin-console'
     | '/analytics'
     | '/badges'
+    | '/billing'
     | '/bookmarks'
     | '/career'
     | '/certificates'
@@ -1202,6 +1212,7 @@ export interface FileRouteTypes {
     | '/admin-console'
     | '/analytics'
     | '/badges'
+    | '/billing'
     | '/bookmarks'
     | '/career'
     | '/certificates'
@@ -1313,6 +1324,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-console'
     | '/_authenticated/analytics'
     | '/_authenticated/badges'
+    | '/_authenticated/billing'
     | '/_authenticated/bookmarks'
     | '/_authenticated/career'
     | '/_authenticated/certificates'
@@ -1768,6 +1780,13 @@ declare module '@tanstack/react-router' {
       path: '/bookmarks'
       fullPath: '/bookmarks'
       preLoaderRoute: typeof AuthenticatedBookmarksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/billing': {
+      id: '/_authenticated/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof AuthenticatedBillingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/badges': {
@@ -2335,6 +2354,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminConsoleRoute: typeof AuthenticatedAdminConsoleRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
+  AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
   AuthenticatedCareerRoute: typeof AuthenticatedCareerRoute
   AuthenticatedCertificatesRoute: typeof AuthenticatedCertificatesRoute
@@ -2398,6 +2418,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminConsoleRoute: AuthenticatedAdminConsoleRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
+  AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
   AuthenticatedCareerRoute: AuthenticatedCareerRoute,
   AuthenticatedCertificatesRoute: AuthenticatedCertificatesRoute,
