@@ -57,7 +57,7 @@ function MentorConsolePage() {
           mission_args: {
             student: {
               id: "me",
-              exam: signals.exam.exam_name ?? "General",
+              exam: signals.exam.exam ?? "General",
               weak_topics: profile.learning.weak_concepts,
               strong_topics: profile.learning.mastered_concepts,
             },
