@@ -75,7 +75,7 @@ function WorkspaceShell() {
               variant="ghost"
               onClick={() => state.loadPreset(p.id)}
             >
-              {p.name}
+              {p.label}
             </Button>
           ))}
           <Button size="sm" variant="ghost" onClick={() => state.undo()} disabled={!state.canUndo()}>Undo</Button>
