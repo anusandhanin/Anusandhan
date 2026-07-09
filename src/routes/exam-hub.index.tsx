@@ -139,8 +139,16 @@ export const Route = createFileRoute("/exam-hub/")({
       },
     ],
   }),
-  component: ExamHubLanding,
+  component: ExamHubLandingWithDrawer,
 });
+
+function ExamHubLandingWithDrawer() {
+  return (
+    <ExamDrawerProvider>
+      <ExamHubLanding />
+    </ExamDrawerProvider>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Mock / derived data — replaces DB reads in this presentation-only redesign.
