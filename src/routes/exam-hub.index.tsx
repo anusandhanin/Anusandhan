@@ -680,3 +680,195 @@ function TrendingCard({ exam: e }: { exam: ExamInfo }) {
     </Link>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Intelligence cards
+// ---------------------------------------------------------------------------
+
+function HeroStat({
+  icon: Icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  tone: "success" | "warning" | "info" | "brand";
+}) {
+  const toneCls: Record<typeof tone, string> = {
+    success: "text-emerald-600 bg-emerald-500/10",
+    warning: "text-amber-600 bg-amber-500/10",
+    info: "text-sky-600 bg-sky-500/10",
+    brand: "text-primary bg-primary/10",
+  } as const;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 p-3 shadow-soft backdrop-blur">
+      <div className={`grid size-10 place-items-center rounded-xl ${toneCls[tone]}`}>
+        <Icon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="font-heading text-xl font-bold leading-none">{value}</div>
+        <div className="mt-1 truncate text-[11px] font-medium text-muted-foreground">{label}</div>
+      </div>
+    </div>
+  );
+}
+
+function statusFor(daysLeft: number): { label: string; cls: string } {
+  if (daysLeft <= 2) return { label: "Last 48 hrs", cls: "bg-red-500/15 text-red-600 border-red-500/30" };
+  if (daysLeft <= 7) return { label: "Closing soon", cls: "bg-amber-500/15 text-amber-600 border-amber-500/30" };
+  return { label: "Applications open", cls: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" };
+}
+
+function ApplicationCard({ app }: { app: OpenApplication }) {
+  const exam = EXAMS.find((e) => e.id === app.examId);
+  const name = exam?.name ?? app.examId.toUpperCase();
+  const status = statusFor(app.daysLeft);
+  return (
+    <div className="group relative flex flex-col gap-4 rounded-3xl border border-border/60 bg-card/70 p-5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="truncate font-heading text-lg font-bold tracking-tight">{name}</div>
+          <div className="mt-0.5 truncate text-xs text-muted-foreground">{app.organization}</div>
+        </div>
+        <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${status.cls}`}>
+          {status.label}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 text-xs">
+        <MetaRow icon={CalendarClock} label="Last date" value={app.lastDate} />
+        <MetaRow icon={Clock} label="Days left" value={`${app.daysLeft} days`} />
+        <MetaRow icon={Users} label="Vacancies" value={app.vacancies} />
+        <MetaRow icon={IndianRupee} label="Salary" value={app.salary} />
+        <MetaRow icon={BookOpen} label="Qualification" value={app.qualification} />
+        <MetaRow icon={Target} label="Age" value={app.ageLimit} />
+      </div>
+
+      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+        <Button size="sm" className="rounded-full">Apply Now <ArrowRight className="ml-1 size-3.5" /></Button>
+        <Button size="sm" variant="outline" className="rounded-full">
+          <FileText className="mr-1 size-3.5" /> Notification
+        </Button>
+        <Button size="sm" variant="ghost" className="rounded-full">
+          <Bookmark className="size-3.5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function MetaRow({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <Icon className="size-3" /> {label}
+      </div>
+      <div className="mt-0.5 truncate text-xs font-medium text-foreground">{value}</div>
+    </div>
+  );
+}
+
+function ClosingCard({ app }: { app: OpenApplication }) {
+  const exam = EXAMS.find((e) => e.id === app.examId);
+  const name = exam?.name ?? app.examId.toUpperCase();
+  const urgent = app.daysLeft <= 2;
+  return (
+    <div className={`relative flex flex-col gap-3 rounded-2xl border p-4 shadow-soft backdrop-blur ${urgent ? "border-red-500/40 bg-red-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+      <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+        <Timer className={`size-3.5 ${urgent ? "text-red-600" : "text-amber-600"}`} />
+        <span className={urgent ? "text-red-600" : "text-amber-600"}>
+          {urgent ? "Last 48 hours" : `${app.daysLeft} days left`}
+        </span>
+      </div>
+      <div>
+        <div className="truncate font-heading text-base font-bold tracking-tight">{name}</div>
+        <div className="mt-0.5 truncate text-xs text-muted-foreground">{app.organization}</div>
+      </div>
+      <div className="mt-auto flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">Last: {app.lastDate}</span>
+        <Button size="sm" variant="outline" className="h-7 rounded-full text-xs">Apply</Button>
+      </div>
+    </div>
+  );
+}
+
+function RecentCard({ r }: { r: RecentRelease }) {
+  const importanceCls =
+    r.importance === "Critical"
+      ? "bg-red-500/15 text-red-600 border-red-500/30"
+      : r.importance === "High"
+      ? "bg-amber-500/15 text-amber-600 border-amber-500/30"
+      : "bg-sky-500/15 text-sky-600 border-sky-500/30";
+  return (
+    <div className="flex flex-col gap-3 rounded-3xl border border-border/60 bg-card/70 p-5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-600">
+          <Zap className="size-3" /> {r.releasedDaysAgo}d ago
+        </span>
+        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${importanceCls}`}>
+          {r.importance}
+        </span>
+      </div>
+      <div>
+        <div className="font-heading text-base font-bold tracking-tight">{r.name}</div>
+        <div className="mt-0.5 truncate text-xs text-muted-foreground">{r.organization}</div>
+      </div>
+      <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-[11px]">
+        <div><div className="text-muted-foreground">Vacancies</div><div className="font-semibold">{r.vacancies}</div></div>
+        <div><div className="text-muted-foreground">Qual.</div><div className="font-semibold truncate">{r.qualification}</div></div>
+        <div><div className="text-muted-foreground">Salary</div><div className="font-semibold truncate">{r.salary}</div></div>
+      </div>
+    </div>
+  );
+}
+
+function UpcomingCard({ u }: { u: UpcomingExam }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40">
+      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+        <CalendarClock className="size-3" /> {u.expectedMonth}
+      </div>
+      <div>
+        <div className="truncate font-heading text-sm font-bold tracking-tight">{u.name}</div>
+        <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{u.organization}</div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-2 text-[11px]">
+        <div><div className="text-muted-foreground">Expected</div><div className="font-semibold">{u.expectedVacancy}</div></div>
+        <div><div className="text-muted-foreground">Last year</div><div className="font-semibold">{u.lastYearVacancy}</div></div>
+      </div>
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-1 text-emerald-600">
+          <Star className="size-3" /> {u.probability}% likely
+        </div>
+        <Button size="sm" variant="ghost" className="h-6 rounded-full px-2 text-[11px]">
+          <Bell className="mr-1 size-3" /> Remind
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function InsightPill({ insight }: { insight: AiInsight }) {
+  const Icon = insight.icon;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent/40 p-4 shadow-soft backdrop-blur">
+      <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+        <Icon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{insight.label}</div>
+        <div className="mt-0.5 truncate text-sm font-semibold text-foreground">{insight.value}</div>
+      </div>
+    </div>
+  );
+}
