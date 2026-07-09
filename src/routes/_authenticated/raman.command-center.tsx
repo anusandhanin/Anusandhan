@@ -3,7 +3,7 @@
 // Learning Intelligence, Knowledge Graph, and Notification Engine. All data
 // comes from existing hooks; no business logic is duplicated here.
 
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -82,20 +82,21 @@ const LAUNCH_PRESETS: Array<{ workflow: string; label: string; icon: typeof Rock
 function RamanCommandCenter() {
   const [active, setActive] = useState("home");
   const [search, setSearch] = useState("");
+  const openTab = useCallback((tab: string) => setActive(tab), []);
 
   return (
     <div className="min-h-[calc(100dvh-3rem)] flex bg-background text-foreground">
       {/* Sidebar */}
       <aside className="w-64 shrink-0 border-r bg-muted/30 hidden md:flex flex-col">
         <div className="p-4 border-b flex items-center gap-2">
-          <Bot className="size-5 text-primary" />
+          <Bot className="size-5 text-primary" aria-hidden="true" />
           <div>
             <div className="font-semibold">Raman</div>
             <div className="text-xs text-muted-foreground">Command Center</div>
           </div>
         </div>
         <ScrollArea className="flex-1">
-          <nav className="p-3 space-y-6">
+          <nav className="p-3 space-y-6" aria-label="Command center navigation">
             {SIDEBAR.map((section) => (
               <div key={section.heading} className="space-y-1">
                 <div className="text-[10px] font-semibold uppercase text-muted-foreground px-2 mb-1">
@@ -107,13 +108,19 @@ function RamanCommandCenter() {
                   if (item.to) {
                     return (
                       <Link key={item.id} to={item.to} className={cls}>
-                        <Icon className="size-4" /> {item.label}
+                        <Icon className="size-4" aria-hidden="true" /> {item.label}
                       </Link>
                     );
                   }
                   return (
-                    <button key={item.id} className={cls} onClick={() => setActive(item.id)}>
-                      <Icon className="size-4" /> {item.label}
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={cls}
+                      onClick={() => openTab(item.id)}
+                      aria-current={active === item.id ? "page" : undefined}
+                    >
+                      <Icon className="size-4" aria-hidden="true" /> {item.label}
                     </button>
                   );
                 })}
@@ -126,8 +133,10 @@ function RamanCommandCenter() {
       {/* Main */}
       <main className="flex-1 min-w-0">
         <header className="h-14 border-b flex items-center gap-3 px-4">
-          <SearchIcon className="size-4 text-muted-foreground" />
+          <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <label htmlFor="cc-search" className="sr-only">Search Raman workspace</label>
           <Input
+            id="cc-search"
             placeholder="Search conversations, notes, flashcards, knowledge, memory…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -135,7 +144,7 @@ function RamanCommandCenter() {
           />
           <div className="ml-auto flex items-center gap-2">
             <Link to="/mentor" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-              Open chat <ArrowRight className="size-3.5" />
+              Open chat <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         </header>
@@ -154,15 +163,21 @@ function RamanCommandCenter() {
               <TabsTrigger value="search">Search</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="home"><HomePanel onOpen={setActive} /></TabsContent>
-            <TabsContent value="tasks"><AgentTasksPanel /></TabsContent>
-            <TabsContent value="insights"><InsightsPanel /></TabsContent>
-            <TabsContent value="recommendations"><RecommendationsPanel /></TabsContent>
-            <TabsContent value="launcher"><WorkflowLauncher /></TabsContent>
-            <TabsContent value="memory"><MemoryPanel /></TabsContent>
-            <TabsContent value="knowledge"><KnowledgePanel /></TabsContent>
-            <TabsContent value="timeline"><TimelinePanel /></TabsContent>
-            <TabsContent value="search"><SearchPanel query={search} /></TabsContent>
+            {/* Only mount the active panel so cross-panel queries don't all
+                fire on first render. Radix TabsContent otherwise mounts all
+                children (just hides inactive ones), which was firing every
+                data hook in parallel on entry. */}
+            <TabsContent value={active} forceMount>
+              {active === "home" && <HomePanel onOpen={openTab} />}
+              {active === "tasks" && <AgentTasksPanel />}
+              {active === "insights" && <InsightsPanel />}
+              {active === "recommendations" && <RecommendationsPanel />}
+              {active === "launcher" && <WorkflowLauncher />}
+              {active === "memory" && <MemoryPanel />}
+              {active === "knowledge" && <KnowledgePanel />}
+              {active === "timeline" && <TimelinePanel />}
+              {active === "search" && <SearchPanel query={search} />}
+            </TabsContent>
           </Tabs>
         </div>
       </main>
@@ -170,12 +185,15 @@ function RamanCommandCenter() {
   );
 }
 
+
 // ── Home ─────────────────────────────────────────────────────────────────
-function HomePanel({ onOpen }: { onOpen: (tab: string) => void }) {
+const HomePanel = memo(function HomePanel({ onOpen }: { onOpen: (tab: string) => void }) {
   const sli = useStudentLearningIntelligence();
   const { data: jobs = [] } = useAgentTasks();
-  const running = jobs.filter((j) => j.status === "running" || j.status === "queued");
-  const done = jobs.filter((j) => j.status === "completed").slice(0, 3);
+  const { running, done } = useMemo(() => ({
+    running: jobs.filter((j) => j.status === "running" || j.status === "queued"),
+    done: jobs.filter((j) => j.status === "completed").slice(0, 3),
+  }), [jobs]);
   const readiness = sli.data?.readiness;
 
   return (
@@ -239,10 +257,10 @@ function HomePanel({ onOpen }: { onOpen: (tab: string) => void }) {
       </Card>
     </div>
   );
-}
+});
 
 // ── Insights ─────────────────────────────────────────────────────────────
-function InsightsPanel() {
+const InsightsPanel = memo(function InsightsPanel() {
   const { data: sli, isLoading } = useStudentLearningIntelligence();
   if (isLoading) return <div className="text-sm text-muted-foreground">Loading insights…</div>;
   if (!sli) return <div className="text-sm text-muted-foreground">No insights yet.</div>;
@@ -267,9 +285,9 @@ function InsightsPanel() {
         reason={`Streak ${sli.daily.streak_current}d · momentum ${sli.daily.learning_momentum}`} />
     </div>
   );
-}
+});
 
-function InsightCard({ title, value, reason }: { title: string; value: string; reason: string }) {
+const InsightCard = memo(function InsightCard({ title, value, reason }: { title: string; value: string; reason: string }) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -283,10 +301,10 @@ function InsightCard({ title, value, reason }: { title: string; value: string; r
       </CardContent>
     </Card>
   );
-}
+});
 
 // ── Recommendations ──────────────────────────────────────────────────────
-function TopRecommendations({ limit }: { limit: number }) {
+const TopRecommendations = memo(function TopRecommendations({ limit }: { limit: number }) {
   const { data: sli } = useStudentLearningIntelligence();
   const recs = (sli?.recommendations ?? []).slice(0, limit);
   if (recs.length === 0) return <div className="text-sm text-muted-foreground italic">No recommendations yet.</div>;
@@ -303,9 +321,9 @@ function TopRecommendations({ limit }: { limit: number }) {
       ))}
     </div>
   );
-}
+});
 
-function RecommendationsPanel() {
+const RecommendationsPanel = memo(function RecommendationsPanel() {
   const { data: sli, isLoading } = useStudentLearningIntelligence();
   if (isLoading) return <div className="text-sm text-muted-foreground">Loading…</div>;
   const recs = sli?.recommendations ?? [];
@@ -328,20 +346,28 @@ function RecommendationsPanel() {
       ))}
     </div>
   );
-}
+});
 
 // ── Launcher ─────────────────────────────────────────────────────────────
-function WorkflowLauncher() {
+const WorkflowLauncher = memo(function WorkflowLauncher() {
   const create = useServerFn(createAgentJob);
+  const listWorkflows = useServerFn(listAgentWorkflows);
   const qc = useQueryClient();
   const { data: workflows } = useQuery({
     queryKey: ["agent-workflows"],
-    queryFn: () => useServerFnRaw(listAgentWorkflows),
+    queryFn: () => listWorkflows(),
     staleTime: 5 * 60_000,
   });
-  const registered = new Set((workflows ?? []).map((w) => w.id));
+  const registered = useMemo(
+    () => new Set((workflows ?? []).map((w) => w.id)),
+    [workflows],
+  );
+  const presets = useMemo(
+    () => LAUNCH_PRESETS.filter((p) => registered.size === 0 || registered.has(p.workflow)),
+    [registered],
+  );
 
-  const launch = async (workflow: string, label: string) => {
+  const launch = useCallback(async (workflow: string, label: string) => {
     try {
       await create({ data: { workflow, title: label } });
       toast.success(`Started: ${label}`);
@@ -349,24 +375,24 @@ function WorkflowLauncher() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to start workflow");
     }
-  };
+  }, [create, qc]);
 
   return (
     <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-      {LAUNCH_PRESETS.filter((p) => registered.size === 0 || registered.has(p.workflow)).map((p) => {
+      {presets.map((p) => {
         const Icon = p.icon;
         return (
           <Card key={p.workflow}>
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                <Icon className="size-5 text-primary" />
+                <Icon className="size-5 text-primary" aria-hidden="true" />
                 <CardTitle className="text-base">{p.label}</CardTitle>
               </div>
               {p.hint && <CardDescription>{p.hint}</CardDescription>}
             </CardHeader>
             <CardContent>
               <Button size="sm" onClick={() => launch(p.workflow, p.label)}>
-                <Play className="size-3.5 mr-1" /> Launch
+                <Play className="size-3.5 mr-1" aria-hidden="true" /> Launch
               </Button>
             </CardContent>
           </Card>
@@ -374,15 +400,11 @@ function WorkflowLauncher() {
       })}
     </div>
   );
-}
+});
 
-// Small helper so useQuery can call a serverFn without another hook.
-function useServerFnRaw<T extends (...args: never[]) => Promise<unknown>>(fn: T): ReturnType<T> {
-  return (fn as unknown as () => ReturnType<T>)();
-}
 
 // ── Memory / Knowledge / Timeline / Search (progressive stubs) ───────────
-function MemoryPanel() {
+const MemoryPanel = memo(function MemoryPanel() {
   return (
     <Card>
       <CardHeader>
@@ -402,9 +424,9 @@ function MemoryPanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
-function KnowledgePanel() {
+const KnowledgePanel = memo(function KnowledgePanel() {
   const { data: sli } = useStudentLearningIntelligence();
   const nodes = sli?.knowledge_graph.nodes ?? [];
   return (
@@ -439,9 +461,9 @@ function KnowledgePanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
-function TimelinePanel() {
+const TimelinePanel = memo(function TimelinePanel() {
   const { data: jobs = [] } = useAgentTasks();
   const items = useMemo(() => (
     [...jobs]
@@ -476,9 +498,9 @@ function TimelinePanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
-function SearchPanel({ query }: { query: string }) {
+const SearchPanel = memo(function SearchPanel({ query }: { query: string }) {
   return (
     <Card>
       <CardHeader>
@@ -493,4 +515,4 @@ function SearchPanel({ query }: { query: string }) {
       </CardContent>
     </Card>
   );
-}
+});
