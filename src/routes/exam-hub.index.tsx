@@ -248,8 +248,16 @@ function ExamHubLanding() {
             What would you like to prepare today?
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            One workspace for your exams — notifications, progress, mocks and AI guidance in a single, focused view.
+            Live government exam intelligence — notifications, deadlines, vacancies and AI-matched opportunities in a single, focused view.
           </p>
+
+          {/* Hero stats */}
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <HeroStat icon={CheckCircle2} label="Applications open" value={String(OPEN_APPLICATIONS.length)} tone="success" />
+            <HeroStat icon={Timer} label="Closing this week" value={String(OPEN_APPLICATIONS.filter(a => a.daysLeft <= 7).length)} tone="warning" />
+            <HeroStat icon={Zap} label="Released this week" value={String(RECENT_RELEASES.length)} tone="info" />
+            <HeroStat icon={Sparkles} label="AI matches" value={String(recommended.length)} tone="brand" />
+          </div>
 
           {/* Quick actions */}
           <div className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
@@ -265,6 +273,75 @@ function ExamHubLanding() {
             ))}
           </div>
         </section>
+
+        {/* --- Applications Open Now ---------------------------------- */}
+        <Section
+          title="Applications Open Now"
+          subtitle="Every recruitment currently accepting applications"
+          icon={Briefcase}
+          action={<TextLink to="/exam-hub">See all</TextLink>}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[...OPEN_APPLICATIONS].sort((a, b) => a.daysLeft - b.daysLeft).map((a) => (
+              <ApplicationCard key={a.id} app={a} />
+            ))}
+          </div>
+        </Section>
+
+        {/* --- Closing Soon ------------------------------------------- */}
+        <Section
+          title="Closing Soon"
+          subtitle="Deadlines within the next 7 days — don't miss out"
+          icon={Timer}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {OPEN_APPLICATIONS.filter((a) => a.daysLeft <= 7)
+              .sort((a, b) => a.daysLeft - b.daysLeft)
+              .map((a) => (
+                <ClosingCard key={a.id} app={a} />
+              ))}
+          </div>
+        </Section>
+
+        {/* --- Recently Released -------------------------------------- */}
+        <Section
+          title="Recently Released"
+          subtitle="Fresh recruitments from the last 7–10 days"
+          icon={Zap}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {RECENT_RELEASES.map((r) => (
+              <RecentCard key={r.id} r={r} />
+            ))}
+          </div>
+        </Section>
+
+        {/* --- Upcoming Notifications --------------------------------- */}
+        <Section
+          title="Upcoming Notifications"
+          subtitle="Predicted from official calendars & prior cycles"
+          icon={CalendarClock}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {UPCOMING.map((u) => (
+              <UpcomingCard key={u.id} u={u} />
+            ))}
+          </div>
+        </Section>
+
+        {/* --- AI Insights -------------------------------------------- */}
+        <Section
+          title="AI Insights"
+          subtitle="Signals surfaced from live recruitment data"
+          icon={Sparkles}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {AI_INSIGHTS.map((i) => (
+              <InsightPill key={i.id} insight={i} />
+            ))}
+          </div>
+        </Section>
+
 
         {/* --- 1. Latest Notifications --------------------------------- */}
         <Section
