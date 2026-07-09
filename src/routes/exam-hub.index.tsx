@@ -576,7 +576,7 @@ const Section = memo(function Section({
   action,
   icon: Icon,
   children,
-}): {
+}: {
   title: string;
   subtitle: string;
   action?: React.ReactNode;
@@ -598,9 +598,9 @@ const Section = memo(function Section({
       {children}
     </section>
   );
-}
+})
 
-const TextLink = memo(function TextLink({ to, children }): { to: string; children: React.ReactNode }) {
+const TextLink = memo(function TextLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <Link
       to={to}
@@ -609,7 +609,7 @@ const TextLink = memo(function TextLink({ to, children }): { to: string; childre
       {children} <ArrowRight className="size-3.5" />
     </Link>
   );
-}
+})
 
 const CATEGORY_TONE: Record<string, Tone> = {
   Notification: "brand",
@@ -683,7 +683,7 @@ const FILTER_LABELS: Record<FilterKey, string> = {
 
 const FilterBar = memo(function FilterBar({
   active, onToggle, onClear,
-}): { active: Set<FilterKey>; onToggle: (k: FilterKey) => void; onClear: () => void }) {
+}: { active: Set<FilterKey>; onToggle: (k: FilterKey) => void; onClear: () => void }) {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-1.5">
       {FILTER_KEYS.map((k) => {
@@ -716,7 +716,7 @@ const FilterBar = memo(function FilterBar({
       ) : null}
     </div>
   );
-}
+})
 
 function applyFilters(items: Notification[], active: Set<FilterKey>): Notification[] {
   if (active.size === 0) return items;
@@ -735,7 +735,7 @@ function applyFilters(items: Notification[], active: Set<FilterKey>): Notificati
   });
 }
 
-const NotificationGroups = memo(function NotificationGroups({ items }): { items: Notification[] }) {
+const NotificationGroups = memo(function NotificationGroups({ items }: { items: Notification[] }) {
   const [active, setActive] = useState<Set<FilterKey>>(() => new Set());
   const toggle = (k: FilterKey) => {
     setActive((prev) => {
@@ -810,9 +810,9 @@ const NotificationGroups = memo(function NotificationGroups({ items }): { items:
       </div>
     </div>
   );
-}
+})
 
-const NotificationRow = memo(function NotificationRow({ n }): { n: Notification }) {
+const NotificationRow = memo(function NotificationRow({ n }: { n: Notification }) {
   const exam = EXAMS.find((e) => e.id === n.examId);
   const priority = scoreNotification(n);
   const tone = PRIORITY_TONE[priority];
@@ -835,7 +835,7 @@ const NotificationRow = memo(function NotificationRow({ n }): { n: Notification 
       />
     </button>
   );
-}
+})
 
 /* ─────────────── AI Daily Brief ─────────────── */
 
@@ -882,7 +882,7 @@ const EmptyPanel = memo(function EmptyPanel({
   title,
   description,
   cta,
-}): {
+}: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: string;
@@ -912,9 +912,9 @@ const EmptyPanel = memo(function EmptyPanel({
       ) : null}
     </div>
   );
-}
+})
 
-const ExamCard = memo(function ExamCard({ exam: e, accent = false }): { exam: ExamInfo; accent?: boolean }) {
+const ExamCard = memo(function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolean }) {
   const tags = examTags(e);
   const { open } = useExamDrawer();
   return (
@@ -967,9 +967,9 @@ const ExamCard = memo(function ExamCard({ exam: e, accent = false }): { exam: Ex
       </div>
     </button>
   );
-}
+})
 
-const TrendingCard = memo(function TrendingCard({ exam: e }): { exam: ExamInfo }) {
+const TrendingCard = memo(function TrendingCard({ exam: e }: { exam: ExamInfo }) {
   const { open } = useExamDrawer();
   return (
     <button
@@ -989,7 +989,7 @@ const TrendingCard = memo(function TrendingCard({ exam: e }): { exam: ExamInfo }
       </div>
     </button>
   );
-}
+})
 
 // ---------------------------------------------------------------------------
 // Intelligence cards
@@ -1000,7 +1000,7 @@ const HeroStat = memo(function HeroStat({
   label,
   value,
   tone,
-}): {
+}: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: string;
@@ -1023,7 +1023,7 @@ const HeroStat = memo(function HeroStat({
       </div>
     </div>
   );
-}
+})
 
 function statusFor(daysLeft: number): { label: string; cls: string } {
   if (daysLeft <= 2) return { label: "Last 48 hrs", cls: "bg-red-500/15 text-red-600 border-red-500/30" };
@@ -1031,7 +1031,7 @@ function statusFor(daysLeft: number): { label: string; cls: string } {
   return { label: "Applications open", cls: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" };
 }
 
-const ApplicationCard = memo(function ApplicationCard({ app }): { app: OpenApplication }) {
+const ApplicationCard = memo(function ApplicationCard({ app }: { app: OpenApplication }) {
   const exam = EXAMS.find((e) => e.id === app.examId);
   const name = exam?.name ?? app.examId.toUpperCase();
   const status = statusFor(app.daysLeft);
@@ -1067,7 +1067,7 @@ const ApplicationCard = memo(function ApplicationCard({ app }): { app: OpenAppli
       </div>
     </div>
   );
-}
+})
 
 function MetaRow({
   icon: Icon,
@@ -1088,7 +1088,7 @@ function MetaRow({
   );
 }
 
-const ClosingCard = memo(function ClosingCard({ app }): { app: OpenApplication }) {
+const ClosingCard = memo(function ClosingCard({ app }: { app: OpenApplication }) {
   const exam = EXAMS.find((e) => e.id === app.examId);
   const name = exam?.name ?? app.examId.toUpperCase();
   const urgent = app.daysLeft <= 2;
@@ -1110,9 +1110,9 @@ const ClosingCard = memo(function ClosingCard({ app }): { app: OpenApplication }
       </div>
     </div>
   );
-}
+})
 
-const RecentCard = memo(function RecentCard({ r }): { r: RecentRelease }) {
+const RecentCard = memo(function RecentCard({ r }: { r: RecentRelease }) {
   const importanceCls =
     r.importance === "Critical"
       ? "bg-red-500/15 text-red-600 border-red-500/30"
@@ -1140,9 +1140,9 @@ const RecentCard = memo(function RecentCard({ r }): { r: RecentRelease }) {
       </div>
     </div>
   );
-}
+})
 
-const UpcomingCard = memo(function UpcomingCard({ u }): { u: UpcomingExam }) {
+const UpcomingCard = memo(function UpcomingCard({ u }: { u: UpcomingExam }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40">
       <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
@@ -1166,9 +1166,9 @@ const UpcomingCard = memo(function UpcomingCard({ u }): { u: UpcomingExam }) {
       </div>
     </div>
   );
-}
+})
 
-const InsightPill = memo(function InsightPill({ insight }): { insight: AiInsight }) {
+const InsightPill = memo(function InsightPill({ insight }: { insight: AiInsight }) {
   const Icon = insight.icon;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent/40 p-4 shadow-soft backdrop-blur">
@@ -1181,4 +1181,4 @@ const InsightPill = memo(function InsightPill({ insight }): { insight: AiInsight
       </div>
     </div>
   );
-}
+})
