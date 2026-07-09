@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { MissionTask, MissionTaskKind } from "@/lib/mission";
 import { useEmitLearningEvent } from "@/lib/student-intelligence";
+import { kvSetAuto, kvDeleteAuto } from "@/lib/persistence/cloud-kv";
 
 const STORAGE_KEY = "anusandhan.mission-session.v1";
 
