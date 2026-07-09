@@ -253,15 +253,15 @@ function InsightsPanel() {
     .sort((a, b) => (b.forgetting_probability ?? 0) - (a.forgetting_probability ?? 0))[0];
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <InsightCard title="Weakest Topic" value={weak?.label ?? "—"}
+      <InsightCard title="Weakest Topic" value={weak?.title ?? "—"}
         reason={weak ? `Mastery ${(weak.mastery * 100).toFixed(0)}% · retention ${(weak.retention_score * 100).toFixed(0)}%` : "No weak signal yet."} />
-      <InsightCard title="Highest Revision Priority" value={due?.label ?? "—"}
+      <InsightCard title="Highest Revision Priority" value={due?.title ?? "—"}
         reason={due ? `Due ${due.revision_urgency}` : "No due items."} />
       <InsightCard title="Syllabus Coverage" value={`${cov.mastered + cov.progressing}/${cov.total}`}
         reason={`Mastered ${cov.mastered} · progressing ${cov.progressing} · weak ${cov.weak}`} />
       <InsightCard title="Readiness" value={`${Math.round(sli.readiness.score)} / 100`}
         reason={sli.readiness.drivers?.[0]?.label ?? "Based on mastery, retention, and consistency."} />
-      <InsightCard title="Most Likely To Forget" value={forgetting?.label ?? "—"}
+      <InsightCard title="Most Likely To Forget" value={forgetting?.title ?? "—"}
         reason={forgetting ? `${Math.round((forgetting.forgetting_probability ?? 0) * 100)}% forgetting risk` : "—"} />
       <InsightCard title="Daily Consistency" value={`${Math.round(sli.daily.consistency_score * 100)}%`}
         reason={`Streak ${sli.daily.streak_current}d · momentum ${sli.daily.learning_momentum}`} />
