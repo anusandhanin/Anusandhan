@@ -351,10 +351,10 @@ function OverviewPanel({ exam, readiness, competition, difficulty, daysLeft }: P
         media={<ProgressRing value={readiness} size={96} stroke={9} sublabel="Ready" />}
       />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <MetricCard label="AI Readiness" value={`${readiness}%`} icon={Brain} tint="brand" />
-        <MetricCard label="Competition" value={`${competition}%`} icon={Users} tint="flame" />
-        <MetricCard label="Difficulty" value={`${difficulty}%`} icon={TrendingUp} tint="violet" />
-        <MetricCard label="Prep time" value={`${Math.max(1, Math.round((100 - readiness) / 8))} wks`} icon={Clock} tint="sky" />
+        <MetricCard label="AI Readiness" value={readiness} suffix="%" icon={Brain} tint="brand" />
+        <MetricCard label="Competition" value={competition} suffix="%" icon={Users} tint="flame" />
+        <MetricCard label="Difficulty" value={difficulty} suffix="%" icon={TrendingUp} tint="violet" />
+        <MetricCard label="Prep time" value={Math.max(1, Math.round((100 - readiness) / 8))} suffix="wks" icon={Clock} tint="sky" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Fact icon={Calendar} label="Frequency" value={exam.frequency} />
