@@ -145,23 +145,24 @@ const FIXERS: Record<string, Fixer> = {
       safe: false,
     };
   },
-  enable_ai_fill: (bp) => ({
-    id: "enable_ai_fill",
-    action: "enable_ai_fill",
-    title: "Allow AI-generated questions",
-    description: "Fill shortage using AI-generated items to complete coverage.",
-    before: { pyq_distribution: bp.pyq_distribution ?? {} },
-    after: {
-      pyq_distribution: {
-        official: 40,
-        memory: 20,
-        ai: 40,
-        ...(bp.pyq_distribution ?? {}),
-        ai: Math.max(40, (bp.pyq_distribution?.ai ?? 0)),
+  enable_ai_fill: (bp) => {
+    const cur = bp.pyq_distribution ?? {};
+    return {
+      id: "enable_ai_fill",
+      action: "enable_ai_fill",
+      title: "Allow AI-generated questions",
+      description: "Fill shortage using AI-generated items to complete coverage.",
+      before: { pyq_distribution: cur },
+      after: {
+        pyq_distribution: {
+          official: cur.official ?? 40,
+          memory: cur.memory ?? 20,
+          ai: Math.max(40, cur.ai ?? 0),
+        },
       },
-    },
-    safe: false,
-  }),
+      safe: false,
+    };
+  },
   drop_orphan_topics: (bp) => {
     // Preview only — actual list of orphans comes from validation evidence.
     return {
