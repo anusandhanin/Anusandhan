@@ -22,7 +22,7 @@ interface SourceRow {
   adapter: string;
   base_url: string | null;
   category: string | null;
-  config: Record<string, unknown>;
+  config: Json;
 }
 
 export async function runIngestionForSource(source: SourceRow): Promise<RunResult> {
@@ -43,7 +43,7 @@ export async function runIngestionForSource(source: SourceRow): Promise<RunResul
     const items = await adapter.fetch({
       sourceSlug: source.slug,
       baseUrl: source.base_url,
-      config: source.config ?? {},
+      config: (source.config as Record<string, unknown>) ?? {},
     });
     result.seen = items.length;
     const now = new Date().toISOString();
@@ -96,7 +96,7 @@ export async function runIngestionForSource(source: SourceRow): Promise<RunResul
         source_ref: item.externalId,
         source_url: item.official_url ?? null,
         content_hash: hash,
-        raw_payload: (item.raw ?? null) as Record<string, unknown> | null,
+        raw_payload: (item.raw ?? null) as Json,
         version,
         last_seen_at: now,
         published_at: item.published_at ?? now,
