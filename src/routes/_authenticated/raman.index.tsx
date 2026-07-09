@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
+import { DesktopRamanWorkspace } from "@/components/raman/desktop-raman-workspace";
 
 export const Route = createFileRoute("/_authenticated/raman/")({
   head: () => ({ meta: [{ title: "Raman Dashboard — Anusandhan" }] }),
@@ -57,7 +58,11 @@ function RamanDashboard() {
 
 
   return (
-    <div className="space-y-6">
+    <>
+      <div className="hidden lg:block">
+        <DesktopRamanWorkspace />
+      </div>
+      <div className="space-y-6 lg:hidden">
       {/* Welcome header */}
       <div className="rounded-3xl border border-border/60 bg-gradient-to-br from-primary/5 via-transparent to-purple-500/5 p-6 md:p-8">
         <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -182,6 +187,7 @@ function RamanDashboard() {
           ))}
         </div>
       </Card>
-    </div>
+      </div>
+    </>
   );
 }
