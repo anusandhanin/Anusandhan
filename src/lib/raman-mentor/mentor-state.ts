@@ -7,6 +7,7 @@ import {
   mergeSignals,
   type LearningSignals,
   type LearningPreferences,
+  type LearningInsight,
 } from "@/lib/learning-intelligence";
 import {
   buildMentorProfile,
@@ -26,13 +27,14 @@ interface Slot {
   plan: MentorDailyPlan | null;
   streak_days: number;
   countdown_days: number | null;
-  recent_improvements: string[];
+  recent_improvements: LearningInsight[];
 }
 
 const defaultPreferences: LearningPreferences = {
-  depth: "balanced",
-  style: "worked-example",
-  language: "en",
+  explanation_depth: "standard",
+  preferred_language: "en",
+  style: "example-heavy",
+  daily_workload_min: 60,
 };
 
 const store = new Map<string, Slot>();
@@ -40,7 +42,7 @@ const store = new Map<string, Slot>();
 function ensureSlot(user_id: string): Slot {
   let slot = store.get(user_id);
   if (!slot) {
-    const signals = emptySignals();
+    const signals = emptySignals(user_id);
     const profile = buildMentorProfile({
       user_id,
       signals,
@@ -69,7 +71,7 @@ export function ingestMentorSignals(input: {
   coaching?: Partial<CoachingPreferences>;
   streak_days?: number;
   countdown_days?: number | null;
-  recent_improvements?: string[];
+  recent_improvements?: LearningInsight[];
 }): MentorProfile {
   const slot = ensureSlot(input.user_id);
   slot.signals = mergeSignals(slot.signals, input.signals);
@@ -102,10 +104,15 @@ export function getMentorProfile(user_id: string): MentorProfile {
   return ensureSlot(user_id).profile;
 }
 
+export function getMentorSignals(user_id: string): LearningSignals {
+  return ensureSlot(user_id).signals;
+}
+
 export function getMentorDashboard(user_id: string): MentorDashboard {
   const slot = ensureSlot(user_id);
   return buildDashboard({
     profile: slot.profile,
+    signals: slot.signals,
     plan: slot.plan,
     streak_days: slot.streak_days,
     countdown_days: slot.countdown_days,

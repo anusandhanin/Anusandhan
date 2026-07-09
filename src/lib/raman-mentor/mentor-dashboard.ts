@@ -9,6 +9,7 @@ import {
   recommendNextActions,
   type DailyStrategy,
   type LearningInsight,
+  type LearningSignals,
   type NextAction,
   type StudyMomentum,
 } from "@/lib/learning-intelligence";
@@ -40,23 +41,23 @@ export interface MentorDashboard {
 
   progress: {
     streak_days: number;
-    readiness: number;      // 0..1
-    confidence: number;     // 0..1
-    consistency: number;    // 0..1
-    retention: number;      // 0..1
+    readiness: number;
+    confidence: number;
+    consistency: number;
+    retention: number;
     countdown_days: number | null;
   };
 
   priorities: NextAction[];
   weak_concepts: string[];
-  recent_improvements: string[];
+  recent_improvements: LearningInsight[];
   insights: LearningInsight[];
 
   motivation: MentorMotivation;
   burnout: BurnoutSignal;
   next_milestone: string;
-  productivity_score: number; // 0..1
-  balance_score: number;      // 0..1
+  productivity_score: number;
+  balance_score: number;
   strategy: DailyStrategy;
 }
 
@@ -76,19 +77,19 @@ function pickMotivation(profile: MentorProfile, streak: number, readiness: numbe
 
 function detectBurnout(profile: MentorProfile, momentum: StudyMomentum): BurnoutSignal {
   const reasons: string[] = [];
-  const habits = profile.learning;
-  if (habits.consistency < 0.35) reasons.push("Consistency dropping");
-  if (habits.retention < 0.4) reasons.push("Retention below baseline");
+  const l = profile.learning;
+  if (l.consistency < 0.35) reasons.push("Consistency dropping");
+  if (l.retention < 0.4) reasons.push("Retention below baseline");
   if (momentum === "low") reasons.push("Study momentum is low");
   let level: BurnoutSignal["level"] = "none";
   if (reasons.length === 1) level = "mild";
   else if (reasons.length === 2) level = "elevated";
   else if (reasons.length >= 3) level = "high";
   const suggestion =
-    level === "high"    ? "Take a recovery day; switch to light revision only." :
-    level === "elevated"? "Shorten sessions to 25 min and add two breaks." :
-    level === "mild"    ? "Protect one long block and skip low-value tasks." :
-                          "Keep the current cadence.";
+    level === "high"     ? "Take a recovery day; switch to light revision only." :
+    level === "elevated" ? "Shorten sessions to 25 min and add two breaks." :
+    level === "mild"     ? "Protect one long block and skip low-value tasks." :
+                           "Keep the current cadence.";
   return { level, reasons, suggestion };
 }
 
@@ -102,30 +103,21 @@ function nextMilestone(streak: number): string {
 
 export interface BuildDashboardInput {
   profile: MentorProfile;
+  signals: LearningSignals;
   plan: MentorDailyPlan | null;
   streak_days?: number;
   countdown_days?: number | null;
-  recent_improvements?: string[];
+  recent_improvements?: LearningInsight[];
 }
 
 export function buildDashboard(input: BuildDashboardInput): MentorDashboard {
-  const { profile, plan } = input;
+  const { profile, signals, plan } = input;
   const strategy = buildDailyStrategy({
-    user_id: profile.user_id,
+    signals,
     profile: profile.learning,
-    priorities: [],
-    insights: [],
   });
-  const priorities = recommendNextActions({
-    user_id: profile.user_id,
-    profile: profile.learning,
-    priorities: [],
-  });
-  const insights = generateInsights({
-    user_id: profile.user_id,
-    profile: profile.learning,
-    priorities: [],
-  });
+  const priorities = recommendNextActions(signals, profile.learning);
+  const insights = generateInsights(signals, profile.learning);
 
   const streak = input.streak_days ?? 0;
   const readiness = profile.learning.exam_readiness;

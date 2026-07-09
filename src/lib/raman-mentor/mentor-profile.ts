@@ -11,19 +11,19 @@ import {
   type LearningPreferences,
 } from "@/lib/learning-intelligence";
 
-export type LearningStyle = "visual" | "textual" | "worked-example" | "socratic";
+export type LearningStyle = LearningPreferences["style"];
 export type MotivationTone = "gentle" | "balanced" | "intense";
 
 export interface CoachingPreferences {
   learning_style: LearningStyle;
-  focus_duration_min: number;   // preferred single-focus block
-  preferred_hours: number[];    // e.g. [7, 8, 20, 21]
+  focus_duration_min: number;
+  preferred_hours: number[];
   motivation_tone: MotivationTone;
   daily_target_minutes: number;
 }
 
 export const defaultCoachingPreferences: CoachingPreferences = {
-  learning_style: "worked-example",
+  learning_style: "example-heavy",
   focus_duration_min: 45,
   preferred_hours: [8, 9, 19, 20],
   motivation_tone: "balanced",
@@ -44,11 +44,12 @@ export function buildMentorProfile(input: {
   preferences: LearningPreferences;
   coaching?: Partial<CoachingPreferences>;
 }): MentorProfile {
-  const learning = buildProfile({
+  const base = buildProfile(input.signals);
+  const learning: LearningProfile = {
+    ...base,
     user_id: input.user_id,
-    signals: input.signals,
     preferences: input.preferences,
-  });
+  };
   return {
     user_id: input.user_id,
     learning,
