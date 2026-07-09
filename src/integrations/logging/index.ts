@@ -1,15 +1,16 @@
 /**
- * Logging integration (Prompt 21 · scaffold).
+ * Logging integration barrel (Prompt 21.2).
  *
- * Interface-first stub. No provider implementation yet — consumers may
- * import these types today; concrete adapters land in a later slice.
+ * Public surface for structured logging + error normalization.
  */
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
-export interface Logger {
-  log(level: LogLevel, message: string, context?: Record<string, unknown>): void;
-  child(context: Record<string, unknown>): Logger;
-}
 
+export * from "./logger";
+export * from "./ai";
+export * from "./errors";
+export * from "./request";
+export { serializeForLog, safeStringify, maskString } from "./serializer";
+
+/** Legacy scaffold export retained so P21.1 callers do not break. */
 export const loggingNotImplemented = () => {
   throw new Error("Logging integration not implemented yet");
 };
