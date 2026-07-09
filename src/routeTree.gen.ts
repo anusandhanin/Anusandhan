@@ -78,6 +78,7 @@ import { Route as AuthenticatedRamanTutorRouteImport } from './routes/_authentic
 import { Route as AuthenticatedRamanPlannerRouteImport } from './routes/_authenticated/raman.planner'
 import { Route as AuthenticatedRamanMentorReviewRouteImport } from './routes/_authenticated/raman.mentor-review'
 import { Route as AuthenticatedRamanMentorDashboardRouteImport } from './routes/_authenticated/raman.mentor-dashboard'
+import { Route as AuthenticatedRamanMentorConsoleRouteImport } from './routes/_authenticated/raman.mentor-console'
 import { Route as AuthenticatedRamanMentorRouteImport } from './routes/_authenticated/raman.mentor'
 import { Route as AuthenticatedRamanMemoryRouteImport } from './routes/_authenticated/raman.memory'
 import { Route as AuthenticatedRamanInsightsRouteImport } from './routes/_authenticated/raman.insights'
@@ -478,6 +479,12 @@ const AuthenticatedRamanMentorDashboardRoute =
     path: '/mentor-dashboard',
     getParentRoute: () => AuthenticatedRamanRoute,
   } as any)
+const AuthenticatedRamanMentorConsoleRoute =
+  AuthenticatedRamanMentorConsoleRouteImport.update({
+    id: '/mentor-console',
+    path: '/mentor-console',
+    getParentRoute: () => AuthenticatedRamanRoute,
+  } as any)
 const AuthenticatedRamanMentorRoute =
   AuthenticatedRamanMentorRouteImport.update({
     id: '/mentor',
@@ -777,6 +784,7 @@ export interface FileRoutesByFullPath {
   '/raman/insights': typeof AuthenticatedRamanInsightsRoute
   '/raman/memory': typeof AuthenticatedRamanMemoryRoute
   '/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/raman/mentor-console': typeof AuthenticatedRamanMentorConsoleRoute
   '/raman/mentor-dashboard': typeof AuthenticatedRamanMentorDashboardRoute
   '/raman/mentor-review': typeof AuthenticatedRamanMentorReviewRoute
   '/raman/planner': typeof AuthenticatedRamanPlannerRoute
@@ -881,6 +889,7 @@ export interface FileRoutesByTo {
   '/raman/insights': typeof AuthenticatedRamanInsightsRoute
   '/raman/memory': typeof AuthenticatedRamanMemoryRoute
   '/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/raman/mentor-console': typeof AuthenticatedRamanMentorConsoleRoute
   '/raman/mentor-dashboard': typeof AuthenticatedRamanMentorDashboardRoute
   '/raman/mentor-review': typeof AuthenticatedRamanMentorReviewRoute
   '/raman/planner': typeof AuthenticatedRamanPlannerRoute
@@ -989,6 +998,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/insights': typeof AuthenticatedRamanInsightsRoute
   '/_authenticated/raman/memory': typeof AuthenticatedRamanMemoryRoute
   '/_authenticated/raman/mentor': typeof AuthenticatedRamanMentorRoute
+  '/_authenticated/raman/mentor-console': typeof AuthenticatedRamanMentorConsoleRoute
   '/_authenticated/raman/mentor-dashboard': typeof AuthenticatedRamanMentorDashboardRoute
   '/_authenticated/raman/mentor-review': typeof AuthenticatedRamanMentorReviewRoute
   '/_authenticated/raman/planner': typeof AuthenticatedRamanPlannerRoute
@@ -1097,6 +1107,7 @@ export interface FileRouteTypes {
     | '/raman/insights'
     | '/raman/memory'
     | '/raman/mentor'
+    | '/raman/mentor-console'
     | '/raman/mentor-dashboard'
     | '/raman/mentor-review'
     | '/raman/planner'
@@ -1201,6 +1212,7 @@ export interface FileRouteTypes {
     | '/raman/insights'
     | '/raman/memory'
     | '/raman/mentor'
+    | '/raman/mentor-console'
     | '/raman/mentor-dashboard'
     | '/raman/mentor-review'
     | '/raman/planner'
@@ -1308,6 +1320,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/insights'
     | '/_authenticated/raman/memory'
     | '/_authenticated/raman/mentor'
+    | '/_authenticated/raman/mentor-console'
     | '/_authenticated/raman/mentor-dashboard'
     | '/_authenticated/raman/mentor-review'
     | '/_authenticated/raman/planner'
@@ -1841,6 +1854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRamanMentorDashboardRouteImport
       parentRoute: typeof AuthenticatedRamanRoute
     }
+    '/_authenticated/raman/mentor-console': {
+      id: '/_authenticated/raman/mentor-console'
+      path: '/mentor-console'
+      fullPath: '/raman/mentor-console'
+      preLoaderRoute: typeof AuthenticatedRamanMentorConsoleRouteImport
+      parentRoute: typeof AuthenticatedRamanRoute
+    }
     '/_authenticated/raman/mentor': {
       id: '/_authenticated/raman/mentor'
       path: '/mentor'
@@ -2175,6 +2195,7 @@ interface AuthenticatedRamanRouteChildren {
   AuthenticatedRamanInsightsRoute: typeof AuthenticatedRamanInsightsRoute
   AuthenticatedRamanMemoryRoute: typeof AuthenticatedRamanMemoryRoute
   AuthenticatedRamanMentorRoute: typeof AuthenticatedRamanMentorRoute
+  AuthenticatedRamanMentorConsoleRoute: typeof AuthenticatedRamanMentorConsoleRoute
   AuthenticatedRamanMentorDashboardRoute: typeof AuthenticatedRamanMentorDashboardRoute
   AuthenticatedRamanMentorReviewRoute: typeof AuthenticatedRamanMentorReviewRoute
   AuthenticatedRamanPlannerRoute: typeof AuthenticatedRamanPlannerRoute
@@ -2189,6 +2210,7 @@ const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
   AuthenticatedRamanInsightsRoute: AuthenticatedRamanInsightsRoute,
   AuthenticatedRamanMemoryRoute: AuthenticatedRamanMemoryRoute,
   AuthenticatedRamanMentorRoute: AuthenticatedRamanMentorRoute,
+  AuthenticatedRamanMentorConsoleRoute: AuthenticatedRamanMentorConsoleRoute,
   AuthenticatedRamanMentorDashboardRoute:
     AuthenticatedRamanMentorDashboardRoute,
   AuthenticatedRamanMentorReviewRoute: AuthenticatedRamanMentorReviewRoute,
