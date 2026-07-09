@@ -147,22 +147,27 @@ function ExamWorkspace() {
 function DashboardSection({ exam }: { exam: ExamInfo }) {
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6">
-        <div className="text-[11px] uppercase tracking-widest font-bold text-primary">Preparing for</div>
-        <h2 className="mt-1 font-heading text-2xl sm:text-3xl font-extrabold">{exam.fullName}</h2>
-        <p className="mt-2 text-sm text-muted-foreground max-w-2xl">{exam.tagline}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link to="/classroom" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:brightness-110 transition">
-            Start preparing <ArrowRight className="size-4" />
-          </Link>
-          <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "syllabus" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
-            View syllabus
-          </Link>
-        </div>
-      </section>
+      <ExamDashboardHero exam={exam} />
 
-      {/* Readiness + next best action + metrics + weak/strong */}
-      <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
+      <div className="flex flex-wrap gap-2">
+        <Link to="/classroom" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:brightness-110 transition">
+          Start preparing <ArrowRight className="size-4" />
+        </Link>
+        <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "syllabus" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
+          View syllabus
+        </Link>
+        <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "roadmap" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
+          See roadmap
+        </Link>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
+        <TodaysMission exam={exam} />
+      </div>
+
+      <AiInsightsPanel exam={exam} />
+
 
       <section className="grid md:grid-cols-3 gap-3">
         {(["pyqs","mocks","current-affairs"] as ExamSection[]).map((id) => {
