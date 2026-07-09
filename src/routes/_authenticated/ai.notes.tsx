@@ -126,6 +126,37 @@ function placeholderNotes(topic: string, format: NoteFormat, files: { name: stri
 
 type SortKey = "recent" | "opened" | "created" | "title";
 
+/** Search input that owns its display value locally so keystrokes render
+ * instantly, and pushes updates upstream inside `startTransition` — the
+ * heavy filter recompute never blocks typing (in the search box OR the
+ * editor). Memoized so unrelated parent renders don't reconcile it. */
+const NotesSearchInput = memo(function NotesSearchInput({
+  initialValue,
+  onChange,
+  className,
+  placeholder,
+}: {
+  initialValue: string;
+  onChange: (v: string) => void;
+  className?: string;
+  placeholder?: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <input
+      value={value}
+      onChange={(e) => {
+        const v = e.target.value;
+        setValue(v);
+        startTransition(() => onChange(v));
+      }}
+      placeholder={placeholder}
+      className={className}
+    />
+  );
+});
+
+
 function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
