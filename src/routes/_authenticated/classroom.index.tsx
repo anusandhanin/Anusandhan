@@ -17,6 +17,7 @@ import { loadTopicIndex } from "@/lib/study-hub";
 import { useStudyHubs } from "@/lib/study-hubs";
 import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomShell } from "@/components/classroom/workspace-shell";
+import { DesktopClassroom } from "@/components/classroom/desktop-classroom";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
@@ -60,6 +61,18 @@ function ClassroomDashboard() {
 
   return (
     <AppShell>
+      {/* Desktop workspace (≥1024px) */}
+      <div className="hidden lg:block">
+        <DesktopClassroom
+          hubs={hubs}
+          subjects={subjects}
+          weakTopics={weakTopics}
+          last={last}
+          isLoading={isLoading}
+        />
+      </div>
+      {/* Mobile / tablet — original layout preserved */}
+      <div className="lg:hidden">
       <PageShell>
         <ClassroomShell chapter={null}>
           <PageHeader
@@ -195,6 +208,7 @@ function ClassroomDashboard() {
           </Section>
         </ClassroomShell>
       </PageShell>
+      </div>
     </AppShell>
   );
 }
