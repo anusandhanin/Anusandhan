@@ -71,9 +71,9 @@ export async function ramanDo(input: RamanDoInput): Promise<RamanDoResult> {
         },
         context,
       });
-      const first = execution.outputs[0];
+      const first = execution.outputs.s1;
       return {
-        ok: !first?.error,
+        ok: !!first?.ok,
         kind: input.action.kind,
         capability: input.action.capability,
         latency_ms: Date.now() - started,
