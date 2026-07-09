@@ -330,6 +330,28 @@
   animation: fade-up var(--dur-calm) var(--ease-standard) both;
 }
 
+/* Slice 8 — Microinteractions */
+@keyframes badge-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-ring) 40%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-ring) 0%, transparent); }
+}
+@utility badge-pop {
+  animation: badge-pop var(--dur-base) var(--ease-emphasized) both;
+}
+@utility chip-pulse {
+  animation: ring-pulse 1.6s var(--ease-standard) 2;
+}
+@utility hover-reveal {
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease-standard);
+  .group:hover &, .group:focus-within & { opacity: 1; }
+}
+
 
 
 @media print {
