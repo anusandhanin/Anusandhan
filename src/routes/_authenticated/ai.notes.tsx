@@ -561,6 +561,7 @@ function AINotesPage() {
     let cancelled = false;
     const t = setTimeout(async () => {
       try {
+        const { buildNotesPDF } = await loadPdfExport();
         const built = await buildNotesPDF({
           title: title || "Anusandhan Notes",
           subject: topic || FORMATS.find((f) => f.id === format)?.label,
