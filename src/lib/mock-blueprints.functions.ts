@@ -215,7 +215,7 @@ export const rollbackBlueprint = createServerFn({ method: "POST" })
         raman_insights: snap.raman_insights,
         validation_score: snap.validation_score,
         ai_confidence: snap.ai_confidence,
-        metadata: { ...(snap.metadata ?? {}), change_summary: `Rolled back to v${data.version}` },
+        metadata: { ...((snap.metadata ?? {}) as Record<string, any>), change_summary: `Rolled back to v${data.version}` },
       })
       .eq("id", data.blueprint_id)
       .select("*")
