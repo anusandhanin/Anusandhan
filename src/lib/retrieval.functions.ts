@@ -23,7 +23,7 @@ async function ensureAdmin({ supabase, userId }: Ctx): Promise<void> {
 export interface RetrievalDiagnostics {
   cache: ReturnType<typeof embeddingCacheStats>;
   vectorCount: number;
-  ai: ReturnType<typeof getObservabilitySnapshot>;
+  ai: Awaited<ReturnType<typeof getObservabilitySnapshot>>;
 }
 
 export const getRetrievalDiagnostics = createServerFn({ method: "GET" })
@@ -33,6 +33,6 @@ export const getRetrievalDiagnostics = createServerFn({ method: "GET" })
     return {
       cache: embeddingCacheStats(),
       vectorCount: vectorIndexSize(),
-      ai: getObservabilitySnapshot(),
+      ai: await getObservabilitySnapshot(),
     };
   });

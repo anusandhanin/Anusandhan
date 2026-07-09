@@ -15,5 +15,7 @@ declare module "bun:test" {
     toBeGreaterThan(v: number): void;
     toBeGreaterThanOrEqual(v: number): void;
     toHaveLength(v: number): void;
+    toBeUndefined(): void;
+    toBeCloseTo(v: number, precision?: number): void;
   };
 }
