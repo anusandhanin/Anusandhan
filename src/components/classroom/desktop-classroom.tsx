@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from "react";
+import { lazy, memo, Suspense, useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -15,6 +15,16 @@ import {
 import type { SubjectGroup, TopicSummary } from "@/lib/study-hub";
 import type { StudyHub } from "@/lib/study-hubs";
 import type { LastChapter } from "@/lib/classroom-context";
+
+const ResourcesPanel = lazy(() => import("./panels/resources-panel"));
+const AnalyticsPanel = lazy(() => import("./panels/analytics-panel"));
+const AchievementsPanel = lazy(() => import("./panels/achievements-panel"));
+const QuickActionsPanel = lazy(() => import("./panels/quick-actions-panel"));
+
+function PanelSkeleton({ h = "h-40" }: { h?: string }) {
+  return <div className={cn("rounded-xl bg-muted/40 animate-pulse", h)} aria-hidden />;
+}
+
 
 /* ────────── Root ────────── */
 
