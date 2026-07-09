@@ -1892,6 +1892,50 @@ export type Database = {
           },
         ]
       }
+      exam_bookmarks: {
+        Row: {
+          created_at: string
+          exam_id: string
+          id: string
+          item_ref: string | null
+          item_type: string
+          label: string | null
+          metadata: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          exam_id: string
+          id?: string
+          item_ref?: string | null
+          item_type: string
+          label?: string | null
+          metadata?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exam_id?: string
+          id?: string
+          item_ref?: string | null
+          item_type?: string
+          label?: string | null
+          metadata?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_bookmarks_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_categories: {
         Row: {
           created_at: string
@@ -1953,6 +1997,103 @@ export type Database = {
             columns: ["subject_id"]
             isOneToOne: false
             referencedRelation: "exam_subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_cutoffs: {
+        Row: {
+          category: string
+          created_at: string
+          cutoff_marks: number | null
+          cutoff_percentile: number | null
+          exam_id: string
+          id: string
+          notes: string | null
+          source: string | null
+          stage: string | null
+          total_vacancies: number | null
+          updated_at: string
+          year: number
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          cutoff_marks?: number | null
+          cutoff_percentile?: number | null
+          exam_id: string
+          id?: string
+          notes?: string | null
+          source?: string | null
+          stage?: string | null
+          total_vacancies?: number | null
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          cutoff_marks?: number | null
+          cutoff_percentile?: number | null
+          exam_id?: string
+          id?: string
+          notes?: string | null
+          source?: string | null
+          stage?: string | null
+          total_vacancies?: number | null
+          updated_at?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_cutoffs_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_eligibility_rules: {
+        Row: {
+          created_at: string
+          criteria: Json
+          description: string | null
+          exam_id: string
+          id: string
+          is_active: boolean
+          priority: number
+          rule_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          criteria?: Json
+          description?: string | null
+          exam_id: string
+          id?: string
+          is_active?: boolean
+          priority?: number
+          rule_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          criteria?: Json
+          description?: string | null
+          exam_id?: string
+          id?: string
+          is_active?: boolean
+          priority?: number
+          rule_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_eligibility_rules_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
             referencedColumns: ["id"]
           },
         ]
@@ -2191,13 +2332,16 @@ export type Database = {
           category: string
           created_at: string
           created_by: string | null
+          deadline: string | null
           eligibility: string | null
           event_date: string | null
           exam_id: string | null
           featured: boolean
           id: string
+          impact: string | null
           important_dates: Json
           official_url: string | null
+          priority: number
           published_at: string | null
           source: string
           source_ref: string | null
@@ -2213,13 +2357,16 @@ export type Database = {
           category: string
           created_at?: string
           created_by?: string | null
+          deadline?: string | null
           eligibility?: string | null
           event_date?: string | null
           exam_id?: string | null
           featured?: boolean
           id?: string
+          impact?: string | null
           important_dates?: Json
           official_url?: string | null
+          priority?: number
           published_at?: string | null
           source?: string
           source_ref?: string | null
@@ -2235,13 +2382,16 @@ export type Database = {
           category?: string
           created_at?: string
           created_by?: string | null
+          deadline?: string | null
           eligibility?: string | null
           event_date?: string | null
           exam_id?: string | null
           featured?: boolean
           id?: string
+          impact?: string | null
           important_dates?: Json
           official_url?: string | null
+          priority?: number
           published_at?: string | null
           source?: string
           source_ref?: string | null
@@ -2254,6 +2404,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "exam_notifications_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_roadmap_milestones: {
+        Row: {
+          created_at: string
+          description: string | null
+          exam_id: string
+          id: string
+          resources: Json
+          sort_order: number
+          stage: string
+          title: string
+          typical_duration_days: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          exam_id: string
+          id?: string
+          resources?: Json
+          sort_order?: number
+          stage: string
+          title: string
+          typical_duration_days?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          exam_id?: string
+          id?: string
+          resources?: Json
+          sort_order?: number
+          stage?: string
+          title?: string
+          typical_duration_days?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_roadmap_milestones_exam_id_fkey"
             columns: ["exam_id"]
             isOneToOne: false
             referencedRelation: "exams"
@@ -2318,6 +2515,59 @@ export type Database = {
             columns: ["chapter_id"]
             isOneToOne: false
             referencedRelation: "exam_chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_vacancies: {
+        Row: {
+          category: string
+          created_at: string
+          exam_id: string
+          id: string
+          notes: string | null
+          post_name: string | null
+          salary_max: number | null
+          salary_min: number | null
+          source: string | null
+          updated_at: string
+          vacancy_count: number
+          year: number
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          exam_id: string
+          id?: string
+          notes?: string | null
+          post_name?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          source?: string | null
+          updated_at?: string
+          vacancy_count?: number
+          year: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          exam_id?: string
+          id?: string
+          notes?: string | null
+          post_name?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          source?: string | null
+          updated_at?: string
+          vacancy_count?: number
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_vacancies_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
             referencedColumns: ["id"]
           },
         ]
