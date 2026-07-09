@@ -1,34 +1,61 @@
-// Ingestion webhook: pulls RSS/Atom from all active content_sources with metadata.feed_url,
-// summarizes items via Lovable AI, and inserts new exam_notifications.
-// Called by pg_cron. Auth: shared secret via `apikey` header matching Supabase publishable key.
-
 import { createFileRoute } from "@tanstack/react-router";
 
+// Public cron endpoint — verifies caller with the anon apikey header,
+// then dispatches the ingestion runner. All heavy work lives in
+// runner.server.ts (server-only module).
 export const Route = createFileRoute("/api/public/hooks/ingest-notifications")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apikey = request.headers.get("apikey") || request.headers.get("x-apikey");
-        const expected = process.env.SUPABASE_PUBLISHABLE_KEY;
+        const apikey = request.headers.get("apikey") ?? request.headers.get("x-apikey");
+        const expected =
+          process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
         if (!expected || apikey !== expected) {
-          return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "content-type": "application/json" } });
+          return new Response(JSON.stringify({ error: "unauthorized" }), {
+            status: 401,
+            headers: { "content-type": "application/json" },
+          });
         }
-        const { ingestAll } = await import("@/server/exam-hub/ingestion.server");
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 55_000);
+
         try {
-          const results = await ingestAll(ctrl.signal);
-          const totals = results.reduce(
-            (acc, r) => ({ inserted: acc.inserted + r.inserted, fetched: acc.fetched + r.fetched, skipped: acc.skipped + r.skipped }),
-            { inserted: 0, fetched: 0, skipped: 0 },
+          const body = (await request.json().catch(() => ({}))) as {
+            source?: string;
+          };
+          const { runAllEnabledSources, runIngestionForSource } = await import(
+            "@/server/exam-hub/ingestion/runner.server"
           );
-          return new Response(JSON.stringify({ ok: true, totals, results }), { headers: { "content-type": "application/json" } });
-        } catch (e) {
-          return new Response(JSON.stringify({ ok: false, error: (e as Error).message }), { status: 500, headers: { "content-type": "application/json" } });
-        } finally {
-          clearTimeout(timer);
+
+          if (body.source) {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const { data, error } = await supabaseAdmin
+              .from("notification_ingestion_sources")
+              .select("id, slug, adapter, base_url, category, config")
+              .eq("slug", body.source)
+              .maybeSingle();
+            if (error) throw error;
+            if (!data) {
+              return new Response(JSON.stringify({ error: "source not found" }), {
+                status: 404,
+                headers: { "content-type": "application/json" },
+              });
+            }
+            const result = await runIngestionForSource(data);
+            return Response.json({ ok: true, [data.slug]: result });
+          }
+
+          const results = await runAllEnabledSources();
+          return Response.json({ ok: true, results });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error("[ingest-notifications] failed", message);
+          return new Response(JSON.stringify({ error: message }), {
+            status: 500,
+            headers: { "content-type": "application/json" },
+          });
         }
       },
+      GET: async () =>
+        Response.json({ ok: true, hint: "POST with apikey to run ingestion" }),
     },
   },
 });
