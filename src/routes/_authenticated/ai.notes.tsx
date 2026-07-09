@@ -191,6 +191,9 @@ function AINotesPage() {
 
   const [title, setTitle] = useState("Untitled Notes");
   const [content, setContent] = useState("");
+  // Publish the note markdown to the shared bus so passive observers (TOC,
+  // reading progress helpers) can subscribe without receiving it as a prop.
+  useEffect(() => { notesContentBus.set(content); }, [content]);
   const [editingTitle, setEditingTitle] = useState(false);
   const [autoSaveState, setAutoSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
