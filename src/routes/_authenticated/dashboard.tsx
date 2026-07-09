@@ -104,6 +104,8 @@ function isSameDay(a: Date, b: Date) {
 /* ────────────────────────────── page ────────────────────────────── */
 
 function Dashboard() {
+  const { user } = useAuth();
+
   const firstName = user?.user_metadata?.full_name
     ? String(user.user_metadata.full_name).split(" ")[0]
     : user?.email?.split("@")[0] || "there";
