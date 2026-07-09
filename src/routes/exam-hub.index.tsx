@@ -13,24 +13,102 @@ import {
   Bell,
   BookOpen,
   Bookmark,
+  Briefcase,
+  CalendarClock,
   Calendar,
+  CheckCircle2,
   ChevronRight,
+  Clock,
   Compass,
   Download,
   FileText,
   Flame,
+  IndianRupee,
   LineChart,
   Newspaper,
   Play,
   Search,
   Sparkles,
+  Star,
   Target,
+  Timer,
   TrendingUp,
+  Users,
+  Zap,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+// ---------------------------------------------------------------------------
+// Mock intelligence data (presentation-only)
+// ---------------------------------------------------------------------------
+
+type OpenApplication = {
+  id: string;
+  examId: string;
+  organization: string;
+  lastDate: string;
+  daysLeft: number;
+  vacancies: string;
+  qualification: string;
+  ageLimit: string;
+  salary: string;
+  scope: "National" | "State";
+};
+
+const OPEN_APPLICATIONS: OpenApplication[] = [
+  { id: "app-ssc-cgl", examId: "ssc-cgl", organization: "Staff Selection Commission", lastDate: "24 Jul 2026", daysLeft: 15, vacancies: "17,727", qualification: "Bachelor's Degree", ageLimit: "18–32", salary: "₹25,500 – ₹1,51,100", scope: "National" },
+  { id: "app-ibps-po", examId: "ibps-po", organization: "IBPS", lastDate: "21 Jul 2026", daysLeft: 12, vacancies: "4,455", qualification: "Any Graduate", ageLimit: "20–30", salary: "₹52,000 – ₹85,000", scope: "National" },
+  { id: "app-rpsc-ras", examId: "rpsc-ras", organization: "Rajasthan Public Service Commission", lastDate: "12 Jul 2026", daysLeft: 3, vacancies: "733", qualification: "Bachelor's Degree", ageLimit: "21–40", salary: "₹56,100 – ₹1,77,500", scope: "State" },
+  { id: "app-rrb-ntpc", examId: "rrb-ntpc", organization: "Railway Recruitment Board", lastDate: "10 Jul 2026", daysLeft: 1, vacancies: "11,558", qualification: "12th / Graduate", ageLimit: "18–33", salary: "₹19,900 – ₹63,200", scope: "National" },
+  { id: "app-upsc-cse", examId: "upsc-cse", organization: "Union Public Service Commission", lastDate: "11 Aug 2026", daysLeft: 33, vacancies: "1,056", qualification: "Any Graduate", ageLimit: "21–32", salary: "₹56,100 – ₹2,50,000", scope: "National" },
+  { id: "app-sbi-clerk", examId: "sbi-clerk", organization: "State Bank of India", lastDate: "18 Jul 2026", daysLeft: 9, vacancies: "5,180", qualification: "Any Graduate", ageLimit: "20–28", salary: "₹26,000 – ₹42,000", scope: "National" },
+];
+
+type UpcomingExam = {
+  id: string;
+  name: string;
+  organization: string;
+  expectedMonth: string;
+  expectedVacancy: string;
+  lastYearVacancy: string;
+  probability: number;
+};
+
+const UPCOMING: UpcomingExam[] = [
+  { id: "u1", name: "SSC CHSL 2026", organization: "SSC", expectedMonth: "Aug 2026", expectedVacancy: "~5,500", lastYearVacancy: "4,592", probability: 92 },
+  { id: "u2", name: "RBI Grade B", organization: "Reserve Bank of India", expectedMonth: "Sep 2026", expectedVacancy: "~250", lastYearVacancy: "222", probability: 88 },
+  { id: "u3", name: "NABARD Grade A", organization: "NABARD", expectedMonth: "Sep 2026", expectedVacancy: "~150", lastYearVacancy: "150", probability: 85 },
+  { id: "u4", name: "AFCAT 02/2026", organization: "Indian Air Force", expectedMonth: "Aug 2026", expectedVacancy: "~300", lastYearVacancy: "317", probability: 95 },
+  { id: "u5", name: "CAPF (AC)", organization: "UPSC", expectedMonth: "Oct 2026", expectedVacancy: "~500", lastYearVacancy: "506", probability: 78 },
+];
+
+type RecentRelease = {
+  id: string;
+  name: string;
+  organization: string;
+  releasedDaysAgo: number;
+  vacancies: string;
+  qualification: string;
+  salary: string;
+  importance: "High" | "Medium" | "Critical";
+};
+
+const RECENT_RELEASES: RecentRelease[] = [
+  { id: "r1", name: "IBPS Clerk 2026", organization: "IBPS", releasedDaysAgo: 2, vacancies: "6,128", qualification: "Any Graduate", salary: "₹19,900 – ₹47,920", importance: "Critical" },
+  { id: "r2", name: "UGC NET Dec 2026", organization: "NTA", releasedDaysAgo: 4, vacancies: "N/A", qualification: "Master's Degree", salary: "JRF ₹31,000", importance: "High" },
+  { id: "r3", name: "Rajasthan Patwari", organization: "RSSB", releasedDaysAgo: 6, vacancies: "2,020", qualification: "12th + CCC", salary: "₹20,800 – ₹65,900", importance: "High" },
+];
+
+type AiInsight = { id: string; label: string; value: string; icon: React.ComponentType<{ className?: string }> };
+const AI_INSIGHTS: AiInsight[] = [
+  { id: "i1", label: "Highest paying open now", value: "UPSC CSE · ₹2.5L max", icon: IndianRupee },
+  { id: "i2", label: "Largest vacancy", value: "SSC CGL · 17,727 posts", icon: Users },
+  { id: "i3", label: "Closing in 48 hrs", value: "RRB NTPC · 11,558 posts", icon: Timer },
+  { id: "i4", label: "Best fit for you", value: "IBPS PO · 92% match", icon: Sparkles },
+];
 
 export const Route = createFileRoute("/exam-hub/")({
   head: () => ({
