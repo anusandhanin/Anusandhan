@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { kvSetAuto } from "@/lib/persistence/cloud-kv";
 
 export type NotifKind =
   | "plan"
