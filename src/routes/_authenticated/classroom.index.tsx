@@ -32,12 +32,14 @@ function ClassroomDashboard() {
   const { user } = useAuth();
   const uid = user?.id ?? "";
   const hubs = useStudyHubs();
-  const last = getLastChapter();
+  const last = useMemo(() => getLastChapter(), [hubs]);
 
   const { data: subjects, isLoading } = useQuery({
     queryKey: ["classroom-subject-index", uid],
     queryFn: () => loadTopicIndex(uid),
     enabled: !!uid,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
   });
 
   const recentHubs = useMemo(
@@ -45,13 +47,15 @@ function ClassroomDashboard() {
     [hubs],
   );
 
-  const totalTopics = subjects?.reduce((n, g) => n + g.topics.length, 0) ?? 0;
-  const weakTopics = useMemo(() => {
-    const all = subjects?.flatMap((g) => g.topics) ?? [];
-    return all
+  const { totalTopics, weakTopics } = useMemo(() => {
+    const groups = subjects ?? [];
+    const total = groups.reduce((n, g) => n + g.topics.length, 0);
+    const weak = groups
+      .flatMap((g) => g.topics)
       .filter((t) => (t.mastery ?? t.avgAccuracy ?? 1) < 0.6)
       .sort((a, b) => (a.mastery ?? a.avgAccuracy ?? 0) - (b.mastery ?? b.avgAccuracy ?? 0))
       .slice(0, 5);
+    return { totalTopics: total, weakTopics: weak };
   }, [subjects]);
 
   return (
