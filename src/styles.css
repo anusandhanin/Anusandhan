@@ -301,6 +301,37 @@
   }
 }
 
+/* Slice 8 — Unified card + focus + motion utilities. */
+@utility card-surface {
+  background-color: var(--color-card);
+  border: 1px solid color-mix(in oklab, var(--color-border) 85%, transparent);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+@utility card-hover {
+  transition:
+    transform var(--dur-base) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard),
+    border-color var(--dur-base) var(--ease-standard);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border);
+  }
+}
+@utility focus-ring {
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-ring);
+    border-radius: calc(var(--radius-card) - 0.25rem);
+  }
+}
+@utility motion-safe-fade {
+  animation: fade-up var(--dur-calm) var(--ease-standard) both;
+}
+
+
+
 @media print {
   @page {
     size: A4;
