@@ -47,6 +47,140 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_job_events: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string
+          kind: string
+          message: string | null
+          payload: Json | null
+          step: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id: string
+          kind: string
+          message?: string | null
+          payload?: Json | null
+          step?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string
+          kind?: string
+          message?: string | null
+          payload?: Json | null
+          step?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_job_events_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "agent_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_jobs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          current_step: string | null
+          current_step_index: number
+          duration_ms: number | null
+          error: Json | null
+          eta: string | null
+          id: string
+          input: Json
+          lease_expires_at: string | null
+          lease_owner: string | null
+          max_retries: number
+          metrics: Json
+          output: Json | null
+          output_link: string | null
+          priority: number
+          progress: number
+          retry_count: number
+          scheduled_for: string
+          started_at: string | null
+          state: Json
+          status: string
+          title: string
+          tokens_used: number
+          total_steps: number
+          updated_at: string
+          user_id: string
+          workflow: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          current_step?: string | null
+          current_step_index?: number
+          duration_ms?: number | null
+          error?: Json | null
+          eta?: string | null
+          id?: string
+          input?: Json
+          lease_expires_at?: string | null
+          lease_owner?: string | null
+          max_retries?: number
+          metrics?: Json
+          output?: Json | null
+          output_link?: string | null
+          priority?: number
+          progress?: number
+          retry_count?: number
+          scheduled_for?: string
+          started_at?: string | null
+          state?: Json
+          status?: string
+          title: string
+          tokens_used?: number
+          total_steps?: number
+          updated_at?: string
+          user_id: string
+          workflow: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          current_step?: string | null
+          current_step_index?: number
+          duration_ms?: number | null
+          error?: Json | null
+          eta?: string | null
+          id?: string
+          input?: Json
+          lease_expires_at?: string | null
+          lease_owner?: string | null
+          max_retries?: number
+          metrics?: Json
+          output?: Json | null
+          output_link?: string | null
+          priority?: number
+          progress?: number
+          retry_count?: number
+          scheduled_for?: string
+          started_at?: string | null
+          state?: Json
+          status?: string
+          title?: string
+          tokens_used?: number
+          total_steps?: number
+          updated_at?: string
+          user_id?: string
+          workflow?: string
+        }
+        Relationships: []
+      }
       ai_flashcard_decks: {
         Row: {
           created_at: string
@@ -6079,6 +6213,45 @@ export type Database = {
       ingest_pyq_session_mastery: {
         Args: { _session_id: string }
         Returns: number
+      }
+      lease_agent_jobs: {
+        Args: { _lease_seconds?: number; _limit: number; _owner: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          current_step: string | null
+          current_step_index: number
+          duration_ms: number | null
+          error: Json | null
+          eta: string | null
+          id: string
+          input: Json
+          lease_expires_at: string | null
+          lease_owner: string | null
+          max_retries: number
+          metrics: Json
+          output: Json | null
+          output_link: string | null
+          priority: number
+          progress: number
+          retry_count: number
+          scheduled_for: string
+          started_at: string | null
+          state: Json
+          status: string
+          title: string
+          tokens_used: number
+          total_steps: number
+          updated_at: string
+          user_id: string
+          workflow: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "agent_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       lease_ingestion_jobs: {
         Args: { _lease_seconds?: number; _limit?: number }
