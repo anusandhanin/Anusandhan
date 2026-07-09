@@ -148,6 +148,7 @@ function ExamWorkspace() {
 /* ────────── section renderers ────────── */
 
 function DashboardSection({ exam }: { exam: ExamInfo }) {
+  const { exam: dbExam } = useSelectedExam();
   return (
     <div className="space-y-6">
       <ExamDashboardHero exam={exam} />
@@ -169,7 +170,10 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
         <TodaysMission exam={exam} />
       </div>
 
+      <ReadinessProjectionPanel examDbId={dbExam?.id ?? null} />
+
       <AiInsightsPanel exam={exam} />
+
 
 
       <section className="grid md:grid-cols-3 gap-3">
