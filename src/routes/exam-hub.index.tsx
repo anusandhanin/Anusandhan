@@ -13,24 +13,102 @@ import {
   Bell,
   BookOpen,
   Bookmark,
+  Briefcase,
+  CalendarClock,
   Calendar,
+  CheckCircle2,
   ChevronRight,
+  Clock,
   Compass,
   Download,
   FileText,
   Flame,
+  IndianRupee,
   LineChart,
   Newspaper,
   Play,
   Search,
   Sparkles,
+  Star,
   Target,
+  Timer,
   TrendingUp,
+  Users,
+  Zap,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+// ---------------------------------------------------------------------------
+// Mock intelligence data (presentation-only)
+// ---------------------------------------------------------------------------
+
+type OpenApplication = {
+  id: string;
+  examId: string;
+  organization: string;
+  lastDate: string;
+  daysLeft: number;
+  vacancies: string;
+  qualification: string;
+  ageLimit: string;
+  salary: string;
+  scope: "National" | "State";
+};
+
+const OPEN_APPLICATIONS: OpenApplication[] = [
+  { id: "app-ssc-cgl", examId: "ssc-cgl", organization: "Staff Selection Commission", lastDate: "24 Jul 2026", daysLeft: 15, vacancies: "17,727", qualification: "Bachelor's Degree", ageLimit: "18–32", salary: "₹25,500 – ₹1,51,100", scope: "National" },
+  { id: "app-ibps-po", examId: "ibps-po", organization: "IBPS", lastDate: "21 Jul 2026", daysLeft: 12, vacancies: "4,455", qualification: "Any Graduate", ageLimit: "20–30", salary: "₹52,000 – ₹85,000", scope: "National" },
+  { id: "app-rpsc-ras", examId: "rpsc-ras", organization: "Rajasthan Public Service Commission", lastDate: "12 Jul 2026", daysLeft: 3, vacancies: "733", qualification: "Bachelor's Degree", ageLimit: "21–40", salary: "₹56,100 – ₹1,77,500", scope: "State" },
+  { id: "app-rrb-ntpc", examId: "rrb-ntpc", organization: "Railway Recruitment Board", lastDate: "10 Jul 2026", daysLeft: 1, vacancies: "11,558", qualification: "12th / Graduate", ageLimit: "18–33", salary: "₹19,900 – ₹63,200", scope: "National" },
+  { id: "app-upsc-cse", examId: "upsc-cse", organization: "Union Public Service Commission", lastDate: "11 Aug 2026", daysLeft: 33, vacancies: "1,056", qualification: "Any Graduate", ageLimit: "21–32", salary: "₹56,100 – ₹2,50,000", scope: "National" },
+  { id: "app-sbi-clerk", examId: "sbi-clerk", organization: "State Bank of India", lastDate: "18 Jul 2026", daysLeft: 9, vacancies: "5,180", qualification: "Any Graduate", ageLimit: "20–28", salary: "₹26,000 – ₹42,000", scope: "National" },
+];
+
+type UpcomingExam = {
+  id: string;
+  name: string;
+  organization: string;
+  expectedMonth: string;
+  expectedVacancy: string;
+  lastYearVacancy: string;
+  probability: number;
+};
+
+const UPCOMING: UpcomingExam[] = [
+  { id: "u1", name: "SSC CHSL 2026", organization: "SSC", expectedMonth: "Aug 2026", expectedVacancy: "~5,500", lastYearVacancy: "4,592", probability: 92 },
+  { id: "u2", name: "RBI Grade B", organization: "Reserve Bank of India", expectedMonth: "Sep 2026", expectedVacancy: "~250", lastYearVacancy: "222", probability: 88 },
+  { id: "u3", name: "NABARD Grade A", organization: "NABARD", expectedMonth: "Sep 2026", expectedVacancy: "~150", lastYearVacancy: "150", probability: 85 },
+  { id: "u4", name: "AFCAT 02/2026", organization: "Indian Air Force", expectedMonth: "Aug 2026", expectedVacancy: "~300", lastYearVacancy: "317", probability: 95 },
+  { id: "u5", name: "CAPF (AC)", organization: "UPSC", expectedMonth: "Oct 2026", expectedVacancy: "~500", lastYearVacancy: "506", probability: 78 },
+];
+
+type RecentRelease = {
+  id: string;
+  name: string;
+  organization: string;
+  releasedDaysAgo: number;
+  vacancies: string;
+  qualification: string;
+  salary: string;
+  importance: "High" | "Medium" | "Critical";
+};
+
+const RECENT_RELEASES: RecentRelease[] = [
+  { id: "r1", name: "IBPS Clerk 2026", organization: "IBPS", releasedDaysAgo: 2, vacancies: "6,128", qualification: "Any Graduate", salary: "₹19,900 – ₹47,920", importance: "Critical" },
+  { id: "r2", name: "UGC NET Dec 2026", organization: "NTA", releasedDaysAgo: 4, vacancies: "N/A", qualification: "Master's Degree", salary: "JRF ₹31,000", importance: "High" },
+  { id: "r3", name: "Rajasthan Patwari", organization: "RSSB", releasedDaysAgo: 6, vacancies: "2,020", qualification: "12th + CCC", salary: "₹20,800 – ₹65,900", importance: "High" },
+];
+
+type AiInsight = { id: string; label: string; value: string; icon: React.ComponentType<{ className?: string }> };
+const AI_INSIGHTS: AiInsight[] = [
+  { id: "i1", label: "Highest paying open now", value: "UPSC CSE · ₹2.5L max", icon: IndianRupee },
+  { id: "i2", label: "Largest vacancy", value: "SSC CGL · 17,727 posts", icon: Users },
+  { id: "i3", label: "Closing in 48 hrs", value: "RRB NTPC · 11,558 posts", icon: Timer },
+  { id: "i4", label: "Best fit for you", value: "IBPS PO · 92% match", icon: Sparkles },
+];
 
 export const Route = createFileRoute("/exam-hub/")({
   head: () => ({
@@ -170,8 +248,16 @@ function ExamHubLanding() {
             What would you like to prepare today?
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            One workspace for your exams — notifications, progress, mocks and AI guidance in a single, focused view.
+            Live government exam intelligence — notifications, deadlines, vacancies and AI-matched opportunities in a single, focused view.
           </p>
+
+          {/* Hero stats */}
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <HeroStat icon={CheckCircle2} label="Applications open" value={String(OPEN_APPLICATIONS.length)} tone="success" />
+            <HeroStat icon={Timer} label="Closing this week" value={String(OPEN_APPLICATIONS.filter(a => a.daysLeft <= 7).length)} tone="warning" />
+            <HeroStat icon={Zap} label="Released this week" value={String(RECENT_RELEASES.length)} tone="info" />
+            <HeroStat icon={Sparkles} label="AI matches" value={String(recommended.length)} tone="brand" />
+          </div>
 
           {/* Quick actions */}
           <div className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
@@ -187,6 +273,75 @@ function ExamHubLanding() {
             ))}
           </div>
         </section>
+
+        {/* --- Applications Open Now ---------------------------------- */}
+        <Section
+          title="Applications Open Now"
+          subtitle="Every recruitment currently accepting applications"
+          icon={Briefcase}
+          action={<TextLink to="/exam-hub">See all</TextLink>}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[...OPEN_APPLICATIONS].sort((a, b) => a.daysLeft - b.daysLeft).map((a) => (
+              <ApplicationCard key={a.id} app={a} />
+            ))}
+          </div>
+        </Section>
+
+        {/* --- Closing Soon ------------------------------------------- */}
+        <Section
+          title="Closing Soon"
+          subtitle="Deadlines within the next 7 days — don't miss out"
+          icon={Timer}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {OPEN_APPLICATIONS.filter((a) => a.daysLeft <= 7)
+              .sort((a, b) => a.daysLeft - b.daysLeft)
+              .map((a) => (
+                <ClosingCard key={a.id} app={a} />
+              ))}
+          </div>
+        </Section>
+
+        {/* --- Recently Released -------------------------------------- */}
+        <Section
+          title="Recently Released"
+          subtitle="Fresh recruitments from the last 7–10 days"
+          icon={Zap}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {RECENT_RELEASES.map((r) => (
+              <RecentCard key={r.id} r={r} />
+            ))}
+          </div>
+        </Section>
+
+        {/* --- Upcoming Notifications --------------------------------- */}
+        <Section
+          title="Upcoming Notifications"
+          subtitle="Predicted from official calendars & prior cycles"
+          icon={CalendarClock}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {UPCOMING.map((u) => (
+              <UpcomingCard key={u.id} u={u} />
+            ))}
+          </div>
+        </Section>
+
+        {/* --- AI Insights -------------------------------------------- */}
+        <Section
+          title="AI Insights"
+          subtitle="Signals surfaced from live recruitment data"
+          icon={Sparkles}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {AI_INSIGHTS.map((i) => (
+              <InsightPill key={i.id} insight={i} />
+            ))}
+          </div>
+        </Section>
+
 
         {/* --- 1. Latest Notifications --------------------------------- */}
         <Section
@@ -523,5 +678,197 @@ function TrendingCard({ exam: e }: { exam: ExamInfo }) {
         Explore <ArrowRight className="size-3" />
       </div>
     </Link>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Intelligence cards
+// ---------------------------------------------------------------------------
+
+function HeroStat({
+  icon: Icon,
+  label,
+  value,
+  tone,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  tone: "success" | "warning" | "info" | "brand";
+}) {
+  const toneCls: Record<typeof tone, string> = {
+    success: "text-emerald-600 bg-emerald-500/10",
+    warning: "text-amber-600 bg-amber-500/10",
+    info: "text-sky-600 bg-sky-500/10",
+    brand: "text-primary bg-primary/10",
+  } as const;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 p-3 shadow-soft backdrop-blur">
+      <div className={`grid size-10 place-items-center rounded-xl ${toneCls[tone]}`}>
+        <Icon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="font-heading text-xl font-bold leading-none">{value}</div>
+        <div className="mt-1 truncate text-[11px] font-medium text-muted-foreground">{label}</div>
+      </div>
+    </div>
+  );
+}
+
+function statusFor(daysLeft: number): { label: string; cls: string } {
+  if (daysLeft <= 2) return { label: "Last 48 hrs", cls: "bg-red-500/15 text-red-600 border-red-500/30" };
+  if (daysLeft <= 7) return { label: "Closing soon", cls: "bg-amber-500/15 text-amber-600 border-amber-500/30" };
+  return { label: "Applications open", cls: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" };
+}
+
+function ApplicationCard({ app }: { app: OpenApplication }) {
+  const exam = EXAMS.find((e) => e.id === app.examId);
+  const name = exam?.name ?? app.examId.toUpperCase();
+  const status = statusFor(app.daysLeft);
+  return (
+    <div className="group relative flex flex-col gap-4 rounded-3xl border border-border/60 bg-card/70 p-5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="truncate font-heading text-lg font-bold tracking-tight">{name}</div>
+          <div className="mt-0.5 truncate text-xs text-muted-foreground">{app.organization}</div>
+        </div>
+        <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${status.cls}`}>
+          {status.label}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 text-xs">
+        <MetaRow icon={CalendarClock} label="Last date" value={app.lastDate} />
+        <MetaRow icon={Clock} label="Days left" value={`${app.daysLeft} days`} />
+        <MetaRow icon={Users} label="Vacancies" value={app.vacancies} />
+        <MetaRow icon={IndianRupee} label="Salary" value={app.salary} />
+        <MetaRow icon={BookOpen} label="Qualification" value={app.qualification} />
+        <MetaRow icon={Target} label="Age" value={app.ageLimit} />
+      </div>
+
+      <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
+        <Button size="sm" className="rounded-full">Apply Now <ArrowRight className="ml-1 size-3.5" /></Button>
+        <Button size="sm" variant="outline" className="rounded-full">
+          <FileText className="mr-1 size-3.5" /> Notification
+        </Button>
+        <Button size="sm" variant="ghost" className="rounded-full">
+          <Bookmark className="size-3.5" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function MetaRow({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <Icon className="size-3" /> {label}
+      </div>
+      <div className="mt-0.5 truncate text-xs font-medium text-foreground">{value}</div>
+    </div>
+  );
+}
+
+function ClosingCard({ app }: { app: OpenApplication }) {
+  const exam = EXAMS.find((e) => e.id === app.examId);
+  const name = exam?.name ?? app.examId.toUpperCase();
+  const urgent = app.daysLeft <= 2;
+  return (
+    <div className={`relative flex flex-col gap-3 rounded-2xl border p-4 shadow-soft backdrop-blur ${urgent ? "border-red-500/40 bg-red-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+      <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+        <Timer className={`size-3.5 ${urgent ? "text-red-600" : "text-amber-600"}`} />
+        <span className={urgent ? "text-red-600" : "text-amber-600"}>
+          {urgent ? "Last 48 hours" : `${app.daysLeft} days left`}
+        </span>
+      </div>
+      <div>
+        <div className="truncate font-heading text-base font-bold tracking-tight">{name}</div>
+        <div className="mt-0.5 truncate text-xs text-muted-foreground">{app.organization}</div>
+      </div>
+      <div className="mt-auto flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">Last: {app.lastDate}</span>
+        <Button size="sm" variant="outline" className="h-7 rounded-full text-xs">Apply</Button>
+      </div>
+    </div>
+  );
+}
+
+function RecentCard({ r }: { r: RecentRelease }) {
+  const importanceCls =
+    r.importance === "Critical"
+      ? "bg-red-500/15 text-red-600 border-red-500/30"
+      : r.importance === "High"
+      ? "bg-amber-500/15 text-amber-600 border-amber-500/30"
+      : "bg-sky-500/15 text-sky-600 border-sky-500/30";
+  return (
+    <div className="flex flex-col gap-3 rounded-3xl border border-border/60 bg-card/70 p-5 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-600">
+          <Zap className="size-3" /> {r.releasedDaysAgo}d ago
+        </span>
+        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${importanceCls}`}>
+          {r.importance}
+        </span>
+      </div>
+      <div>
+        <div className="font-heading text-base font-bold tracking-tight">{r.name}</div>
+        <div className="mt-0.5 truncate text-xs text-muted-foreground">{r.organization}</div>
+      </div>
+      <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-[11px]">
+        <div><div className="text-muted-foreground">Vacancies</div><div className="font-semibold">{r.vacancies}</div></div>
+        <div><div className="text-muted-foreground">Qual.</div><div className="font-semibold truncate">{r.qualification}</div></div>
+        <div><div className="text-muted-foreground">Salary</div><div className="font-semibold truncate">{r.salary}</div></div>
+      </div>
+    </div>
+  );
+}
+
+function UpcomingCard({ u }: { u: UpcomingExam }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40">
+      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+        <CalendarClock className="size-3" /> {u.expectedMonth}
+      </div>
+      <div>
+        <div className="truncate font-heading text-sm font-bold tracking-tight">{u.name}</div>
+        <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{u.organization}</div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-2 text-[11px]">
+        <div><div className="text-muted-foreground">Expected</div><div className="font-semibold">{u.expectedVacancy}</div></div>
+        <div><div className="text-muted-foreground">Last year</div><div className="font-semibold">{u.lastYearVacancy}</div></div>
+      </div>
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-1 text-emerald-600">
+          <Star className="size-3" /> {u.probability}% likely
+        </div>
+        <Button size="sm" variant="ghost" className="h-6 rounded-full px-2 text-[11px]">
+          <Bell className="mr-1 size-3" /> Remind
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function InsightPill({ insight }: { insight: AiInsight }) {
+  const Icon = insight.icon;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent/40 p-4 shadow-soft backdrop-blur">
+      <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+        <Icon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{insight.label}</div>
+        <div className="mt-0.5 truncate text-sm font-semibold text-foreground">{insight.value}</div>
+      </div>
+    </div>
   );
 }
