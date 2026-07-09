@@ -109,7 +109,7 @@ export async function checkEntitlement(
     };
   }
 
-  return { allowed: grant.enabled !== false, reason: "granted" };
+  return { allowed: grant.enabled !== undefined ? grant.enabled : true, reason: "granted" };
 }
 
 /** Consumes quota; returns the decision *before* consumption succeeded. */
