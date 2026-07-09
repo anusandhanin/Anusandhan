@@ -10,8 +10,13 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import {
+  buildInterventions,
   getMentorDashboard,
+  getMentorProfile,
+  getMentorSignals,
   ingestMentorSignals,
+  rankWeakTopics,
+  type InterventionPlaybook,
   type MentorDashboard,
 } from "@/lib/raman-mentor";
 
@@ -37,10 +42,24 @@ function pct(n: number): string {
 
 function MentorDashboardPage() {
   // Slice M1 uses the in-memory mentor state; real signal wiring lands in M6.
-  const dashboard = useMemo<MentorDashboard>(() => {
+  const { dashboard, interventions } = useMemo(() => {
     ingestMentorSignals({ user_id: "me", signals: {} });
-    return getMentorDashboard("me");
+    const dash: MentorDashboard = getMentorDashboard("me");
+    const topics = rankWeakTopics({
+      signals: getMentorSignals("me"),
+      profile: getMentorProfile("me").learning,
+    });
+    const pbs: InterventionPlaybook[] = buildInterventions(topics, {
+      user_id: "me",
+      limit: 3,
+    });
+    return { dashboard: dash, interventions: pbs };
   }, []);
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-4 p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div>
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
