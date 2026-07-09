@@ -51,16 +51,23 @@ export async function ramanDo(input: RamanDoInput): Promise<RamanDoResult> {
       const execution = await executePlan({
         plan: {
           id: `do_${Date.now().toString(36)}`,
+          correlation_id: context.correlation_id,
+          user_id: context.user_id,
           intent: "next-best-action",
           mode: "single",
           steps: [
             {
-              step_id: "s1",
+              id: "s1",
               capability: input.action.capability,
-              input: { ...merged, __action_kind: input.action.kind },
-              why: input.action.label,
+              mode: "single",
+              depends_on: [],
+              optional: false,
+              reason: input.action.label,
+              input_hint: { ...merged, __action_kind: input.action.kind },
             },
           ],
+          fallback: [],
+          aggregation: "merge",
         },
         context,
       });
