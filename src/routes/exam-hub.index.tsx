@@ -40,6 +40,10 @@ import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  NotificationCard as NotificationPrimitive,
+  type Tone,
+} from "@/components/cards";
 
 // ---------------------------------------------------------------------------
 // Mock intelligence data (presentation-only)
