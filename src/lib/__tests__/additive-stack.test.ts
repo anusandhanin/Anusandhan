@@ -11,6 +11,8 @@
  *  - kg-integration touches concepts/chapters/edges
  *  - diagnostics reports overall health = ok and probe succeeds
  */
+/// <reference types="bun" />
+// @ts-expect-error bun test runner types resolved at runtime; tsgo uses vite/client only.
 import { describe, expect, it, beforeAll } from "bun:test";
 
 import { initializeSignalWiring } from "@/lib/signal-wiring";
