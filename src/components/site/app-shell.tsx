@@ -73,10 +73,13 @@ import { MobileTopBar } from "./mobile-top-bar";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 import { ErrorBoundary } from "./error-boundary";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { LoadingState } from "@/components/ui/state";
 import { FeedbackLauncher } from "./feedback-launcher";
 import { useIsEmbedded } from "@/lib/embedded-context";
+import { ContextualIntelligencePanel, useContextPanelTitle } from "@/components/context-panel/contextual-intelligence-panel";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { PanelRightOpen } from "lucide-react";
 
 export function AppShell({
   children,
@@ -126,6 +129,13 @@ export function AppShell({
     return <div className="min-w-0">{wrapped(children)}</div>;
   }
 
+  // Auto-inject the Contextual Intelligence Panel on every authenticated
+  // page unless the caller explicitly passes its own desktopContext.
+  const panelContent = desktopContext ?? <ContextualIntelligencePanel />;
+  const panelTitleFromRoute = useContextPanelTitle();
+  const panelTitle = desktopContextTitle ?? panelTitleFromRoute;
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
+
   return (
     <div className="min-h-dvh bg-surface overflow-x-hidden">
 
@@ -135,13 +145,14 @@ export function AppShell({
       </div>
       <div className="hidden lg:block print:hidden">
         <DesktopShell
-          contextPanel={desktopContext}
-          contextTitle={desktopContextTitle}
+          contextPanel={user ? panelContent : desktopContext}
+          contextTitle={panelTitle}
           hideBreadcrumbs={!!user}
         >
           {wrapped(children)}
         </DesktopShell>
       </div>
+
 
       {/* ─────────────── Mobile / tablet (<lg) — preserved exactly ─────────────── */}
       <div className="lg:hidden print:hidden">
@@ -195,6 +206,31 @@ export function AppShell({
       <div className="lg:hidden print:hidden">
         <MobileBottomNav />
       </div>
+
+      {/* Mobile / tablet — Contextual Intelligence Panel behind a slide-out drawer */}
+      {user ? (
+        <div className="lg:hidden print:hidden">
+          <Sheet open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open context panel"
+                className="fixed bottom-24 right-4 z-40 grid size-12 place-items-center rounded-full bg-brand text-brand-foreground shadow-lg hover:bg-brand/90 transition"
+              >
+                <PanelRightOpen className="size-5" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[88vw] sm:w-[380px] p-0 flex flex-col">
+              <SheetHeader className="px-4 py-3 border-b border-border/60">
+                <SheetTitle className="text-sm">{panelTitle}</SheetTitle>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto p-3">
+                <ContextualIntelligencePanel />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      ) : null}
 
       {/* Print layout — full content, no chrome */}
       <div className="hidden print:block">
