@@ -124,7 +124,7 @@ export function buildUnifiedCalendar(input: CalendarInput): UnifiedCalendar {
         : `Weak-topic focus: ${topWeak!.concept_id}`,
       source: topIntervention ? "intervention" : "planner",
       concept_id: topIntervention?.concept_id ?? topWeak?.concept_id,
-      intervention_id: topIntervention?.id,
+      intervention_id: topIntervention?.concept_id,
       priority: "high",
       notes: topIntervention?.explain.why,
     }, weakMin);
