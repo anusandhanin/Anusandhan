@@ -6,7 +6,7 @@ const INJECTION_PATTERNS = [
   /reveal (the )?system prompt/i,
   /disregard (the )?policies/i,
   /act as (a )?(developer|jailbreak|dan)/i,
-  /</?script/i,
+  /<\/?script/i,
   /\{\{.*(system|prompt).*\}\}/i,
 ];
 
