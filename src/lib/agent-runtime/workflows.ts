@@ -5,14 +5,19 @@
 // job's `state` column. New workflows can be added by registering here without
 // touching the runtime.
 
-import type { orchestrateRaman as OrchestrateRamanFn } from "@/lib/raman-intelligence-orchestrator.functions";
+import type {
+  OrchestratorRequest,
+  OrchestratorResult,
+} from "@/lib/raman-intelligence-orchestrator.functions";
+
+export type OrchestrateFn = (req: OrchestratorRequest) => Promise<OrchestratorResult>;
 
 export type StepContext = {
   jobId: string;
   userId: string;
   input: Record<string, unknown>;
   state: Record<string, unknown>;
-  orchestrate: typeof OrchestrateRamanFn;
+  orchestrate: OrchestrateFn;
   log: (message: string, payload?: Record<string, unknown>) => Promise<void>;
 };
 
@@ -41,18 +46,18 @@ export type WorkflowDefinition = {
 const orchestrateStep = (
   id: string,
   title: string,
-  buildMessage: (ctx: StepContext) => string,
+  buildQuery: (ctx: StepContext) => string,
   stateKey?: string,
 ): WorkflowStep => ({
   id,
   title,
   run: async (ctx) => {
-    const message = buildMessage(ctx);
+    const examId = (ctx.input.examId as string | undefined) ?? null;
     const result = await ctx.orchestrate({
-      data: { message, intentHint: undefined },
-    } as never);
-    const patch: Record<string, unknown> = { [stateKey ?? id]: result };
-    return { statePatch: patch };
+      query: buildQuery(ctx),
+      examId,
+    });
+    return { statePatch: { [stateKey ?? id]: { prompt: result.prompt, format: result.format } } };
   },
 });
 
