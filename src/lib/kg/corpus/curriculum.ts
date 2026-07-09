@@ -1,15 +1,6 @@
 import type { KnowledgeGraph } from "../graph/knowledge-graph";
-import type { EntityMetadata, KGEntity, RelationType } from "../types";
+import type { EntityMetadata, KGEntity } from "../types";
 import type { CurriculumNodeSpec } from "./types";
-
-const CONTAINS: Record<CurriculumNodeSpec["level"], RelationType> = {
-  Exam: "contains" as RelationType,
-  Subject: "contains" as RelationType,
-  Unit: "part_of",
-  Chapter: "part_of",
-  Topic: "part_of",
-  Subtopic: "part_of",
-};
 
 /** Materialize a curriculum tree into the graph, preserving provenance. */
 export function buildCurriculum(
@@ -18,7 +9,7 @@ export function buildCurriculum(
   ctx: { exam: string; metadata?: EntityMetadata },
 ): KGEntity[] {
   const created: KGEntity[] = [];
-  const walk = (node: CurriculumNodeSpec, parent: KGEntity | null, meta: EntityMetadata) => {
+  const walk = (node: CurriculumNodeSpec, parent: KGEntity, meta: EntityMetadata) => {
     const nextMeta: EntityMetadata = {
       ...meta,
       exam: ctx.exam,
@@ -36,10 +27,7 @@ export function buildCurriculum(
       confidenceScore: 0.95,
     });
     created.push(entity);
-    if (parent) {
-      // child part_of parent; parent contains child
-      graph.connect("part_of", entity.id, parent.id, 0.99);
-    }
+    graph.connect("part_of", entity.id, parent.id, 0.99);
     for (const child of node.children ?? []) walk(child, entity, nextMeta);
   };
   const rootMeta: EntityMetadata = { exam: ctx.exam, ...(ctx.metadata ?? {}) };
@@ -52,7 +40,5 @@ export function buildCurriculum(
   }).entity;
   created.push(examNode);
   for (const n of nodes) walk(n, examNode, rootMeta);
-  // Suppress unused-const warning while keeping the map exported semantically.
-  void CONTAINS;
   return created;
 }
