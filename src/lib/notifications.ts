@@ -35,7 +35,9 @@ function loadRead(): Set<string> {
 }
 function saveRead(ids: Set<string>) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(READ_LS, JSON.stringify([...ids]));
+  const arr = [...ids];
+  localStorage.setItem(READ_LS, JSON.stringify(arr));
+  kvSetAuto("notifications", "read_ids", arr);
 }
 
 function groupOf(iso: string): "today" | "earlier" {
