@@ -1,4 +1,3 @@
-/// <reference types="bun" />
 import { describe, it, expect, beforeEach } from "bun:test";
 import { createLogger } from "@/integrations/logging/logger";
 import { maskString, serializeForLog } from "@/integrations/logging/serializer";
