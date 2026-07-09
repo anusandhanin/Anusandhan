@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { StudyContextHeader } from "@/components/classroom/study-context-header";
 
 export const Route = createFileRoute("/_authenticated/classroom")({
   head: () => ({
@@ -9,5 +10,14 @@ export const Route = createFileRoute("/_authenticated/classroom")({
       { property: "og:description", content: "One chapter, one workspace, one learning journey." },
     ],
   }),
-  component: () => <Outlet />,
+  component: ClassroomLayout,
 });
+
+function ClassroomLayout() {
+  return (
+    <>
+      <StudyContextHeader />
+      <Outlet />
+    </>
+  );
+}

@@ -59,6 +59,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { EXAMS, type ExamInfo } from "@/lib/exam-catalog";
+import { useStudyContext } from "@/lib/study-context";
 import {
   MetricCard,
   ProgressRing,
@@ -589,30 +590,40 @@ function AIStrategyPanel({ exam, readiness }: PanelProps) {
 /* ─────────────────────────── footer ─────────────────────────── */
 
 function QuickActionsFooter({ exam, onClose }: { exam: ExamInfo; onClose: () => void }) {
+  const { focus } = useStudyContext();
+  const launch = (to: string) => () => {
+    // Preload shared learning context so the target tool inherits the exam.
+    focus({
+      examId: exam.id,
+      examName: exam.name,
+      subject: exam.syllabusOutline[0]?.split(":")[0] ?? undefined,
+    });
+    onClose();
+  };
   return (
     <div className="sticky bottom-0 border-t border-border/70 bg-background/95 px-3 py-2 backdrop-blur">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Link to="/classroom" onClick={onClose}>
+        <Link to="/classroom" onClick={launch("/classroom")}>
           <Button size="sm" className="h-9 rounded-full">
             <Rocket className="mr-1 size-3.5" /> Start Preparing
           </Button>
         </Link>
-        <Link to="/notes" onClick={onClose}>
+        <Link to="/notes" onClick={launch("/notes")}>
           <Button size="sm" variant="outline" className="h-9 rounded-full">
             <NotebookPen className="mr-1 size-3.5" /> Notes
           </Button>
         </Link>
-        <Link to="/ai/quiz-generator" onClick={onClose}>
+        <Link to="/ai/quiz-generator" onClick={launch("/ai/quiz-generator")}>
           <Button size="sm" variant="outline" className="h-9 rounded-full">
             <ClipboardList className="mr-1 size-3.5" /> Quiz
           </Button>
         </Link>
-        <Link to="/ai/smart-flashcards" onClick={onClose}>
+        <Link to="/ai/smart-flashcards" onClick={launch("/ai/smart-flashcards")}>
           <Button size="sm" variant="outline" className="h-9 rounded-full">
             <Sparkles className="mr-1 size-3.5" /> Flashcards
           </Button>
         </Link>
-        <Link to="/raman" onClick={onClose}>
+        <Link to="/raman" onClick={launch("/raman")}>
           <Button size="sm" variant="outline" className="h-9 rounded-full">
             <MessageSquare className="mr-1 size-3.5" /> Ask Raman
           </Button>

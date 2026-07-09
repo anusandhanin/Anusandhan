@@ -1,0 +1,95 @@
+// Sticky learning-context header used across Classroom tools.
+// Reads the shared study context and shows exam / subject / chapter /
+// completion / quick-switch so users never lose their bearings when
+// moving between Notes, Flashcards, Quiz, Practice, Revision or Raman.
+
+import { Link } from "@tanstack/react-router";
+import {
+  BookOpen, Clock, GraduationCap, Layers, MessageSquare, NotebookPen,
+  Rocket, Sparkles, Target,
+} from "lucide-react";
+import { useOptionalStudyContext } from "@/lib/study-context";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const TOOLS: { to: string; label: string; icon: typeof BookOpen }[] = [
+  { to: "/notes",                label: "Notes",       icon: NotebookPen },
+  { to: "/ai/smart-flashcards",  label: "Flashcards",  icon: Sparkles },
+  { to: "/ai/quiz-generator",    label: "Quiz",        icon: Target },
+  { to: "/pyqs",                 label: "Practice",    icon: Layers },
+  { to: "/raman",                label: "Ask Raman",   icon: MessageSquare },
+];
+
+export function StudyContextHeader({ className }: { className?: string }) {
+  const ctx = useOptionalStudyContext();
+  if (!ctx || !ctx.examId) return null;
+
+  const last = ctx.lastActivity ? new Date(ctx.lastActivity) : null;
+  const lastLabel = last ? relativeTime(last) : "just now";
+
+  return (
+    <div
+      className={cn(
+        "sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur",
+        className,
+      )}
+    >
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-10">
+        <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <GraduationCap className="size-4" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 font-bold uppercase tracking-wider text-primary">
+              {ctx.examName ?? ctx.examId}
+            </span>
+            {ctx.subject && (
+              <>
+                <span className="text-muted-foreground">›</span>
+                <span className="font-semibold text-foreground">{ctx.subject}</span>
+              </>
+            )}
+            {ctx.chapter && (
+              <>
+                <span className="text-muted-foreground">›</span>
+                <span className="font-semibold text-foreground">{ctx.chapter}</span>
+              </>
+            )}
+          </div>
+          <div className="mt-0.5 flex items-center gap-3 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1"><BookOpen className="size-3" /> {ctx.chapterMastery}% mastery</span>
+            <span className="inline-flex items-center gap-1"><Clock className="size-3" /> last active {lastLabel}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1">
+          {TOOLS.map((t) => (
+            <Link key={t.to} to={t.to}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 rounded-full px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+              >
+                <t.icon className="mr-1 size-3.5" /> {t.label}
+              </Button>
+            </Link>
+          ))}
+          <Link to="/exam-hub">
+            <Button size="sm" className="ml-1 h-8 rounded-full text-[11px]">
+              <Rocket className="mr-1 size-3.5" /> Switch exam
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function relativeTime(d: Date): string {
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
+}

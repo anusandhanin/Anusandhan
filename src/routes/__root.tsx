@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "../lib/theme";
 import { AuthProvider } from "../lib/auth";
+import { StudyContextProvider } from "../lib/study-context";
 import { NovaLauncher } from "../components/nova/nova-launcher";
 import { supabase } from "../integrations/supabase/client";
 
@@ -180,9 +181,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <Outlet />
-          <NovaLauncher />
-          <Toaster position="top-right" richColors />
+          <StudyContextProvider>
+            <Outlet />
+            <NovaLauncher />
+            <Toaster position="top-right" richColors />
+          </StudyContextProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
