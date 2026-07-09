@@ -64,20 +64,20 @@ export const ContentInputSchema = z.object({
   explanation_style: z.string().optional(),
   question_count: z.number().int().positive().optional(),
   current_affairs: z.array(z.string()).default([]),
-}).passthrough();
+});
 
 export const ContentSectionSchema = z.object({
   heading: z.string(),
   body: z.string(),
   bullets: z.array(z.string()).optional(),
-}).passthrough();
+});
 
 export const ContentExampleSchema = z.object({
   title: z.string(),
   problem: z.string(),
   solution: z.string(),
   steps: z.array(z.string()).optional(),
-}).passthrough();
+});
 
 export const ContentQuestionSchema = z.object({
   id: z.string(),
@@ -88,7 +88,7 @@ export const ContentQuestionSchema = z.object({
   answer: z.string(),
   explanation: z.string(),
   pyq_year: z.number().optional(),
-}).passthrough();
+});
 
 export const VisualHintSchema = z.object({
   kind: z.enum([
@@ -96,7 +96,7 @@ export const VisualHintSchema = z.object({
   ]),
   title: z.string(),
   spec: z.string(),
-}).passthrough();
+});
 
 export const ContentMetadataSchema = z.object({
   schema_version: z.literal("1.0"),
@@ -130,7 +130,7 @@ export const GeneratedContentSchema = z.object({
   visuals: z.array(VisualHintSchema),
   prompt: z.string(),
   meta: ContentMetadataSchema,
-}).passthrough();
+});
 
 export type ContentType = z.infer<typeof ContentTypeSchema>;
 export type Difficulty = z.infer<typeof DifficultySchema>;

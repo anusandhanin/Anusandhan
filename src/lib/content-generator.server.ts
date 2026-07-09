@@ -91,7 +91,7 @@ function visualsFor(input: ContentInput): VisualHint[] {
       spec: `Central node: ${input.topic}. Branches: key subtopics, formulas, PYQ hooks.` });
   }
   if (["comparison_table","chapter_notes","short_notes"].includes(input.content_type)) {
-    v.push({ kind: "comparison_table", title: `${input.topic} vs related concepts`,
+    v.push({ kind: "comparison_chart", title: `${input.topic} vs related concepts`,
       spec: "Columns: attribute, this topic, contrasting concept." });
   }
   if (input.subject.toLowerCase().includes("history") || input.content_type === "current_affairs") {
