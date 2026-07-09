@@ -28,6 +28,7 @@ import { ExamSurface } from "@/components/home/exam-surface";
 import { RamanSurface } from "@/components/home/raman-surface";
 import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
+import { DesktopDashboard } from "@/components/dashboard/desktop-dashboard";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
