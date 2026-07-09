@@ -67,3 +67,26 @@ export {
   buildMonthlyReview,
   type MonthlyReview,
 } from "./monthly-review";
+
+export {
+  buildMotivation,
+  detectMilestones,
+  type MotivationMessage,
+  type MotivationInput,
+  type Milestone,
+  type MilestoneKind,
+} from "./motivation-engine";
+
+export {
+  detectBurnout,
+  type BurnoutReport,
+  type BurnoutLevel,
+  type BurnoutSignals,
+  type BurnoutInput,
+} from "./burnout-detector";
+
+export {
+  evaluateAccountability,
+  type AccountabilityReport,
+  type GoalRecord,
+} from "./accountability";
