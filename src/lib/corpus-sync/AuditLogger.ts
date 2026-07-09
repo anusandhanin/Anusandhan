@@ -16,7 +16,7 @@ export class AuditLogger {
   list(filter?: Partial<Pick<AuditRecord, "entityId" | "entityType" | "actor">>): AuditRecord[] {
     if (!filter) return [...this.records];
     return this.records.filter((r) =>
-      Object.entries(filter).every(([k, v]) => (r as Record<string, unknown>)[k] === v),
+      Object.entries(filter).every(([k, v]) => (r as unknown as Record<string, unknown>)[k] === v),
     );
   }
 
