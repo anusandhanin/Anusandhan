@@ -10,8 +10,13 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import {
+  buildInterventions,
   getMentorDashboard,
+  getMentorProfile,
+  getMentorSignals,
   ingestMentorSignals,
+  rankWeakTopics,
+  type InterventionPlaybook,
   type MentorDashboard,
 } from "@/lib/raman-mentor";
 
@@ -37,9 +42,18 @@ function pct(n: number): string {
 
 function MentorDashboardPage() {
   // Slice M1 uses the in-memory mentor state; real signal wiring lands in M6.
-  const dashboard = useMemo<MentorDashboard>(() => {
+  const { dashboard, interventions } = useMemo(() => {
     ingestMentorSignals({ user_id: "me", signals: {} });
-    return getMentorDashboard("me");
+    const dash: MentorDashboard = getMentorDashboard("me");
+    const topics = rankWeakTopics({
+      signals: getMentorSignals("me"),
+      profile: getMentorProfile("me").learning,
+    });
+    const pbs: InterventionPlaybook[] = buildInterventions(topics, {
+      user_id: "me",
+      limit: 3,
+    });
+    return { dashboard: dash, interventions: pbs };
   }, []);
 
   return (
@@ -234,6 +248,59 @@ function MentorDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Weak-topic interventions</CardTitle>
+          <CardDescription>
+            Ranked playbooks with explainability
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {interventions.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No weak topics detected yet.
+            </p>
+          ) : (
+            interventions.map((pb) => (
+              <div key={pb.concept_id} className="rounded-md border p-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold">{pb.concept_id}</p>
+                  <Badge variant="outline">
+                    score {pct(pb.score)}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <strong>Why:</strong> {pb.explain.why} •{" "}
+                  <strong>Evidence:</strong> {pb.explain.evidence.join(", ")}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <strong>Expected:</strong> {pb.explain.expected_gain} •{" "}
+                  <strong>If ignored:</strong> {pb.explain.if_ignored}
+                </p>
+                <ul className="mt-2 grid gap-1 md:grid-cols-2">
+                  {pb.actions.slice(0, 6).map((a, i) => (
+                    <li
+                      key={`${pb.concept_id}-${a.kind}-${i}`}
+                      className="flex items-center justify-between rounded border px-2 py-1 text-xs"
+                    >
+                      <span>
+                        <Badge variant="secondary" className="mr-2">
+                          {a.kind}
+                        </Badge>
+                        {a.title}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {a.estimated_minutes}m
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
