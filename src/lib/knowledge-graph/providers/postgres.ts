@@ -42,10 +42,10 @@ export class PostgresKnowledgeGraphProvider implements KnowledgeGraphProvider {
   async initialize(): Promise<void> {}
   async shutdown(): Promise<void> {}
   async health(): Promise<ProviderHealth> {
-    return { status: "down", provider_version: this.version, message: "stub" };
+    return { status: "down", provider_version: this.providerVersion, message: "stub" };
   }
   async metrics(): Promise<ProviderMetrics> {
-    return { latency_ms: 0, query_count: 0, mutation_count: 0, cache_hit_ratio: 0, storage_bytes: 0, error_rate: 0, provider_version: this.version };
+    return { latency_ms: 0, query_count: 0, mutation_count: 0, cache_hit_ratio: 0, storage_bytes: 0, error_rate: 0, provider_version: this.providerVersion };
   }
   async statistics(): Promise<GraphStatistics> {
     return { node_count: 0, edge_count: 0, nodes_by_type: {}, edges_by_type: {}, orphan_count: 0, broken_link_count: 0, duplicate_group_count: 0 };

@@ -43,7 +43,7 @@ export class MemoryKnowledgeGraphProvider implements KnowledgeGraphProvider {
   async shutdown(): Promise<void> {}
 
   async health(): Promise<ProviderHealth> {
-    return { status: "healthy", provider_version: this.version };
+    return { status: "healthy", provider_version: this.providerVersion };
   }
 
   async metrics(): Promise<ProviderMetrics> {
@@ -55,7 +55,7 @@ export class MemoryKnowledgeGraphProvider implements KnowledgeGraphProvider {
       cache_hit_ratio: 0,
       storage_bytes: 0,
       error_rate: this.errors / total,
-      provider_version: this.version,
+      provider_version: this.providerVersion,
     };
   }
 
