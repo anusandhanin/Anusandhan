@@ -205,14 +205,19 @@ export function ProgressRing({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(100, value));
-  const dash = (clamped / 100) * c;
+  const target = (clamped / 100) * c;
+  const [dash, setDash] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setDash(target));
+    return () => cancelAnimationFrame(id);
+  }, [target]);
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} className="stroke-muted" fill="none" />
         <circle
           cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke}
-          className="stroke-brand transition-[stroke-dashoffset] duration-700 ease-out"
+          className="stroke-brand transition-[stroke-dasharray] duration-700 ease-out"
           fill="none" strokeLinecap="round"
           strokeDasharray={`${dash} ${c - dash}`}
         />
