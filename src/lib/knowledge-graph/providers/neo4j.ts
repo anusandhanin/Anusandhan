@@ -29,7 +29,7 @@ import { ProviderUnavailableError } from "../errors";
  */
 export class Neo4jKnowledgeGraphProvider implements KnowledgeGraphProvider {
   readonly name = "neo4j";
-  readonly version = "0.1-stub";
+  readonly providerVersion = "0.1-stub";
   readonly capabilities = {
     ...DEFAULT_CAPABILITIES,
     supportsSemanticSearch: false,

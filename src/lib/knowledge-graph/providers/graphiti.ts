@@ -25,7 +25,7 @@ import { ProviderUnavailableError } from "../errors";
  */
 export class GraphitiKnowledgeGraphProvider implements KnowledgeGraphProvider {
   readonly name = "graphiti";
-  readonly version = "0.1-stub";
+  readonly providerVersion = "0.1-stub";
   readonly capabilities = {
     ...DEFAULT_CAPABILITIES,
     supportsSemanticSearch: true,

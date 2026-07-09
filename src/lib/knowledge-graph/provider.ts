@@ -24,7 +24,7 @@ import type {
  */
 export interface KnowledgeGraphProvider {
   readonly name: string;
-  readonly version: string;
+  readonly providerVersion: string;
   readonly capabilities: ProviderCapabilities;
 
   // Lifecycle

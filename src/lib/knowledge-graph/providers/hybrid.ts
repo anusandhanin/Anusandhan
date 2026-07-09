@@ -33,7 +33,7 @@ export type HybridComposition = {
 
 export class HybridKnowledgeGraphProvider implements KnowledgeGraphProvider {
   readonly name = "hybrid";
-  readonly version = "1.0";
+  readonly providerVersion = "1.0";
   readonly capabilities = {
     ...DEFAULT_CAPABILITIES,
     supportsSemanticSearch: true,

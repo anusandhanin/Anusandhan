@@ -28,7 +28,7 @@ import { DEFAULT_CAPABILITIES, type KnowledgeGraphProvider } from "../provider";
  */
 export class MemoryKnowledgeGraphProvider implements KnowledgeGraphProvider {
   readonly name = "memory";
-  readonly version = "1.0";
+  readonly providerVersion = "1.0";
   readonly capabilities: ProviderCapabilities = {
     ...DEFAULT_CAPABILITIES,
     supportsBatchWrites: true,

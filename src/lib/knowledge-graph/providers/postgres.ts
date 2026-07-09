@@ -28,7 +28,7 @@ import { ProviderUnavailableError } from "../errors";
  */
 export class PostgresKnowledgeGraphProvider implements KnowledgeGraphProvider {
   readonly name = "postgres";
-  readonly version = "0.1-stub";
+  readonly providerVersion = "0.1-stub";
   readonly capabilities = {
     ...DEFAULT_CAPABILITIES,
     supportsTransactions: true,
