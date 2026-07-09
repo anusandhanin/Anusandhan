@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -126,16 +126,60 @@ function placeholderNotes(topic: string, format: NoteFormat, files: { name: stri
 
 type SortKey = "recent" | "opened" | "created" | "title";
 
+/** Search input that owns its display value locally so keystrokes render
+ * instantly, and pushes updates upstream inside `startTransition` — the
+ * heavy filter recompute never blocks typing (in the search box OR the
+ * editor). Memoized so unrelated parent renders don't reconcile it. */
+const NotesSearchInput = memo(function NotesSearchInput({
+  initialValue,
+  onChange,
+  className,
+  placeholder,
+}: {
+  initialValue: string;
+  onChange: (v: string) => void;
+  className?: string;
+  placeholder?: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <input
+      value={value}
+      onChange={(e) => {
+        const v = e.target.value;
+        setValue(v);
+        startTransition(() => onChange(v));
+      }}
+      placeholder={placeholder}
+      className={className}
+    />
+  );
+});
+
+
 function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const readingPrefs = useReadingPrefs(user?.id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
-  const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<SortKey>("recent");
-  const [subjectFilter, setSubjectFilter] = useState<string>("");
+  // Sidebar/filter state — updates are scheduled as low-priority transitions
+  // (see `setFilter*` wrappers below) so search/folder/sort interactions never
+  // block the editor's typing path.
+  const [activeFolderId, setActiveFolderIdRaw] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
+  const [search, setSearchRaw] = useState("");
+  const [sortBy, setSortByRaw] = useState<SortKey>("recent");
+  const [subjectFilter, setSubjectFilterRaw] = useState<string>("");
+  const setActiveFolderId = useCallback<typeof setActiveFolderIdRaw>((v) => startTransition(() => setActiveFolderIdRaw(v)), []);
+  const setSearch = useCallback<typeof setSearchRaw>((v) => startTransition(() => setSearchRaw(v)), []);
+  const setSortBy = useCallback<typeof setSortByRaw>((v) => startTransition(() => setSortByRaw(v)), []);
+  const setSubjectFilter = useCallback<typeof setSubjectFilterRaw>((v) => startTransition(() => setSubjectFilterRaw(v)), []);
+  // Deferred copies drive the (expensive) filtered-notes computation so it
+  // yields to editor keystrokes on slow devices.
+  const searchDeferred = useDeferredValue(search);
+  const sortByDeferred = useDeferredValue(sortBy);
+  const subjectFilterDeferred = useDeferredValue(subjectFilter);
+  const activeFolderIdDeferred = useDeferredValue(activeFolderId);
 
   const [topic, setTopic] = useState("");
   const [format, setFormat] = useState<NoteFormat>("short");
@@ -242,16 +286,16 @@ function AINotesPage() {
 
   const filteredNotes = useMemo(() => {
     let list = notes;
-    if (activeFolderId === "pinned") list = list.filter((n) => n.pinned);
-    else if (activeFolderId === "favorites") list = list.filter((n) => n.favorited);
-    else if (activeFolderId === "recent") list = [...list]
+    if (activeFolderIdDeferred === "pinned") list = list.filter((n) => n.pinned);
+    else if (activeFolderIdDeferred === "favorites") list = list.filter((n) => n.favorited);
+    else if (activeFolderIdDeferred === "recent") list = [...list]
       .filter((n) => n.last_opened_at)
       .sort((a, b) => (b.last_opened_at ?? "").localeCompare(a.last_opened_at ?? ""))
       .slice(0, 20);
-    else if (activeFolderId !== "all") list = list.filter((n) => n.folder_id === activeFolderId);
-    if (subjectFilter) list = list.filter((n) => n.subject === subjectFilter);
-    if (search.trim()) {
-      const q = search.toLowerCase();
+    else if (activeFolderIdDeferred !== "all") list = list.filter((n) => n.folder_id === activeFolderIdDeferred);
+    if (subjectFilterDeferred) list = list.filter((n) => n.subject === subjectFilterDeferred);
+    if (searchDeferred.trim()) {
+      const q = searchDeferred.toLowerCase();
       list = list.filter((n) =>
         n.title.toLowerCase().includes(q) ||
         (n.content ?? "").toLowerCase().includes(q) ||
@@ -261,19 +305,19 @@ function AINotesPage() {
       );
     }
     const sorted = [...list].sort((a, b) => {
-      if (sortBy === "opened") {
+      if (sortByDeferred === "opened") {
         return (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? "");
       }
-      if (sortBy === "created") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
-      if (sortBy === "title") return (a.title ?? "").localeCompare(b.title ?? "");
+      if (sortByDeferred === "created") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+      if (sortByDeferred === "title") return (a.title ?? "").localeCompare(b.title ?? "");
       return (b.updated_at ?? "").localeCompare(a.updated_at ?? "");
     });
     // Pins float to the top when viewing "all"
-    if (activeFolderId === "all") {
+    if (activeFolderIdDeferred === "all") {
       sorted.sort((a, b) => Number(b.pinned) - Number(a.pinned));
     }
     return sorted;
-  }, [notes, activeFolderId, search, sortBy, subjectFilter]);
+  }, [notes, activeFolderIdDeferred, searchDeferred, sortByDeferred, subjectFilterDeferred]);
 
 
   // load active note into editor + touch last_opened_at
@@ -644,7 +688,7 @@ function AINotesPage() {
           </div>
           <div className="relative mb-2">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search notes…"
+            <NotesSearchInput initialValue={search} onChange={setSearch} placeholder="Search notes…"
               className="w-full pl-8 pr-2 py-2 text-sm bg-surface border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
           </div>
           <div className="space-y-0.5 mb-2">
@@ -798,9 +842,9 @@ function AINotesPage() {
               >
                 <div className="relative mb-3">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                  <NotesSearchInput
+                    initialValue={search}
+                    onChange={setSearch}
                     placeholder="Search notes…"
                     className="w-full pl-9 pr-3 py-2 text-sm bg-transparent border border-border/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring"
                   />
