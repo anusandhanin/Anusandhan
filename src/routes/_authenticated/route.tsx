@@ -93,10 +93,12 @@ export const Route = createFileRoute("/_authenticated")({
   },
   component: () => (
     <ErrorBoundary boundary="authenticated_ai_routes">
-      <ExamContextBridge />
-      <Outlet />
-      <StudyWorkspace />
-      <UniversalCommandCenter />
+      <ExamContextProvider>
+        <ExamContextBridge />
+        <Outlet />
+        <StudyWorkspace />
+        <UniversalCommandCenter />
+      </ExamContextProvider>
     </ErrorBoundary>
   ),
 });
