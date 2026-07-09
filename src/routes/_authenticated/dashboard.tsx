@@ -403,6 +403,7 @@ function Dashboard() {
           </div>
         </Disclosure>
       </PageShell>
+      </div>
     </AppShell>
   );
 }
