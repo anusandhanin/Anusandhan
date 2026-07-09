@@ -11,6 +11,7 @@ export const RAMAN_EVENTS = {
   ExecutionCompleted:     "raman.execution.completed",
   ResponsePresented:      "raman.response.presented",
   RecommendationGenerated:"raman.recommendation.generated",
+  ActionInvoked:          "raman.action.invoked",
 } as const;
 
 export type RamanEventName = (typeof RAMAN_EVENTS)[keyof typeof RAMAN_EVENTS];
