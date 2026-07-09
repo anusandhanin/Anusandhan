@@ -15,9 +15,12 @@ export interface Blueprint {
   generation_seed: number | null;
   ai_confidence: number | null;
   validation_score: number | null;
-  raman_insights: unknown[];
-  schema: Record<string, unknown>;
-  metadata: Record<string, unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  raman_insights: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  schema: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  metadata: Record<string, any>;
   parent_blueprint_id: string | null;
   generated_mock_id: string | null;
   created_at: string;
