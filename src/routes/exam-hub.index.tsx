@@ -51,6 +51,7 @@ import {
   type Tone,
 } from "@/components/cards";
 import { cn } from "@/lib/utils";
+import { ExamDrawerProvider, useExamDrawer } from "@/components/exam-hub/exam-detail-drawer";
 
 // ---------------------------------------------------------------------------
 // Mock intelligence data (presentation-only)
