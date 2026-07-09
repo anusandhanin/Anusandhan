@@ -10,7 +10,7 @@ export const monitoringCheck: Check = {
     if (!ctx.probes.monitoring) return skipped(this.id, this.name, this.category);
     const startedAt = nowMs();
     const m = await ctx.probes.monitoring();
-    const findings = [];
+    const findings: Finding[] = [];
     const require = (v: boolean, id: string, msg: string) =>
       !v && findings.push(finding(id, "medium", msg));
     require(m.openTelemetry, "mon.otel", "OpenTelemetry not configured");
