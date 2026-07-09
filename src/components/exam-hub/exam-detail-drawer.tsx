@@ -59,6 +59,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { EXAMS, type ExamInfo } from "@/lib/exam-catalog";
+import { useStudyContext } from "@/lib/study-context";
 import {
   MetricCard,
   ProgressRing,
