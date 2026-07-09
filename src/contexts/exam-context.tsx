@@ -61,6 +61,60 @@ const ExamContext = createContext<ExamContextValue | null>(null);
 
 const RECENTLY_SWITCHED_MS = 5_000;
 
+/**
+ * Query-key namespaces that depend on the selected primary exam.
+ * When the primary exam changes, every query whose key starts with one
+ * of these tokens is invalidated so the corresponding surface refetches.
+ *
+ * New exam-scoped surfaces should either (a) include their key prefix here,
+ * or (b) key their query with `useExamScopedKey(...)` which embeds the
+ * current exam id so React Query treats it as a distinct entry per exam.
+ */
+const EXAM_SCOPED_QUERY_NAMESPACES: readonly string[] = [
+  "exam-profile",
+  "student-intelligence",
+  // Dashboard surfaces
+  "dashboard",
+  "daily-mission",
+  "continue-learning",
+  "recommendations",
+  "readiness",
+  "syllabus-progress",
+  "exam-countdown",
+  "current-affairs",
+  "notifications",
+  // Exam Hub tabs
+  "exam-hub",
+  "exam-overview",
+  "exam-eligibility",
+  "exam-vacancy",
+  "exam-syllabus",
+  "exam-pyqs",
+  "exam-resources",
+  "exam-mock-tests",
+  "exam-analytics",
+  "exam-ai-insights",
+  "exam-timeline",
+  // Mock platform
+  "mocks",
+  "mock-recommendations",
+  "section-tests",
+  "previous-papers",
+  // Classroom
+  "classroom",
+  "suggested-lessons",
+  "revision-queue",
+  "flashcards",
+  "practice-sets",
+  "weak-topics",
+  // Raman workspace
+  "raman",
+  "raman-recommendations",
+  "raman-planner",
+  // Search ranking (default ordering depends on primary exam)
+  "search",
+];
+
 export function ExamContextProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const fetchPrefs = useServerFn(getMyExamPreferences);
@@ -81,11 +135,29 @@ export function ExamContextProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (prevPrimaryRef.current !== null && prevPrimaryRef.current !== primaryId) {
+      const from = prevPrimaryRef.current;
+      const to = primaryId;
+      const startedAt = performance.now();
       setRecentlySwitched(true);
       const t = setTimeout(() => setRecentlySwitched(false), RECENTLY_SWITCHED_MS);
-      // Invalidate downstream caches so dependent surfaces refetch.
-      qc.invalidateQueries({ queryKey: ["exam-profile"] });
-      qc.invalidateQueries({ queryKey: ["student-intelligence"] });
+
+      // Reactive personalization layer: invalidate every exam-scoped cache
+      // namespace so dashboards, hub, mocks, classroom, raman, notifications
+      // and search all refetch with the new primary exam. Consumers must
+      // include the exam id in their queryKey (see `useExamScopedKey`) or
+      // subscribe to one of the namespaces below.
+      EXAM_SCOPED_QUERY_NAMESPACES.forEach((ns) => {
+        qc.invalidateQueries({ queryKey: [ns] });
+      });
+
+      // Lightweight analytics — surfaced via console for now so the
+      // ingestion pipeline can pick them up without a new dependency.
+      const durationMs = Math.round(performance.now() - startedAt);
+      try {
+        // eslint-disable-next-line no-console
+        console.info("[exam-context] exam_switch", { from, to, durationMs });
+      } catch {}
+
       return () => clearTimeout(t);
     }
     prevPrimaryRef.current = primaryId;
@@ -177,4 +249,20 @@ export function useExamContext(): ExamContextValue {
 /** Safe variant for optional surfaces (e.g. shells that also render publicly). */
 export function useOptionalExamContext(): ExamContextValue | null {
   return useContext(ExamContext);
+}
+
+/**
+ * Build a query key that is automatically scoped to the current primary exam.
+ * React Query will treat each exam as a separate cache entry, and the
+ * exam-switch effect above will also invalidate matching namespaces.
+ *
+ *   const key = useExamScopedKey(["dashboard", "recommended-chapters"]);
+ *   useQuery({ queryKey: key, queryFn: ... });
+ */
+export function useExamScopedKey(
+  base: readonly (string | number | null | undefined)[],
+): readonly unknown[] {
+  const ctx = useContext(ExamContext);
+  const examId = ctx?.currentPrimaryExam?.id ?? "none";
+  return useMemo(() => [...base, { examId }], [base, examId]);
 }
