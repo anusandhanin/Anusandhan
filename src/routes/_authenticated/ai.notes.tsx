@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -132,10 +132,23 @@ function AINotesPage() {
   const readingPrefs = useReadingPrefs(user?.id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  const [activeFolderId, setActiveFolderId] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
-  const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<SortKey>("recent");
-  const [subjectFilter, setSubjectFilter] = useState<string>("");
+  // Sidebar/filter state — updates are scheduled as low-priority transitions
+  // (see `setFilter*` wrappers below) so search/folder/sort interactions never
+  // block the editor's typing path.
+  const [activeFolderId, setActiveFolderIdRaw] = useState<string | "all" | "pinned" | "favorites" | "recent">("all");
+  const [search, setSearchRaw] = useState("");
+  const [sortBy, setSortByRaw] = useState<SortKey>("recent");
+  const [subjectFilter, setSubjectFilterRaw] = useState<string>("");
+  const setActiveFolderId = useCallback<typeof setActiveFolderIdRaw>((v) => startTransition(() => setActiveFolderIdRaw(v)), []);
+  const setSearch = useCallback<typeof setSearchRaw>((v) => startTransition(() => setSearchRaw(v)), []);
+  const setSortBy = useCallback<typeof setSortByRaw>((v) => startTransition(() => setSortByRaw(v)), []);
+  const setSubjectFilter = useCallback<typeof setSubjectFilterRaw>((v) => startTransition(() => setSubjectFilterRaw(v)), []);
+  // Deferred copies drive the (expensive) filtered-notes computation so it
+  // yields to editor keystrokes on slow devices.
+  const searchDeferred = useDeferredValue(search);
+  const sortByDeferred = useDeferredValue(sortBy);
+  const subjectFilterDeferred = useDeferredValue(subjectFilter);
+  const activeFolderIdDeferred = useDeferredValue(activeFolderId);
 
   const [topic, setTopic] = useState("");
   const [format, setFormat] = useState<NoteFormat>("short");
