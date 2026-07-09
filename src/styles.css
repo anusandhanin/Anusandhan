@@ -1661,3 +1661,49 @@
     #ffffff;
 }
 
+
+/* Classroom immersive reader — additive mode toggles.
+   Layered on top of `.reading-surface` prefs (theme/size/width/spacing/font). */
+
+/* Focus mode: mutes chrome around the reader without hiding sidebars. */
+.reader-focus [data-reader-nav],
+.reader-focus [data-reader-aside] {
+  opacity: 0.35;
+  transition: opacity 200ms ease;
+}
+.reader-focus [data-reader-nav]:hover,
+.reader-focus [data-reader-aside]:hover,
+.reader-focus [data-reader-nav]:focus-within,
+.reader-focus [data-reader-aside]:focus-within {
+  opacity: 1;
+}
+
+/* Distraction-free: full-screen reader; app shell + sidebars hidden. */
+.reader-distraction-free [data-reader-nav],
+.reader-distraction-free [data-reader-aside],
+.reader-distraction-free [data-app-header],
+.reader-distraction-free [data-mobile-nav] {
+  display: none !important;
+}
+.reader-distraction-free [data-reader-center] {
+  padding-inline: clamp(1.5rem, 5vw, 4rem);
+  padding-block: clamp(1.5rem, 4vh, 3rem);
+}
+
+/* Page mode: paginated columns instead of continuous scroll. */
+.reader-page-mode .reading-surface {
+  column-width: min(38rem, 100%);
+  column-gap: 3rem;
+  height: calc(100dvh - 12rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+}
+.reader-page-mode .reading-surface > * {
+  scroll-snap-align: start;
+  break-inside: avoid;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-focus [data-reader-nav],
+  .reader-focus [data-reader-aside] { transition: none; }
+}
