@@ -874,7 +874,7 @@ const AIDailyBriefCard = memo(function AIDailyBriefCard() {
       </button>
     </div>
   );
-}
+})
 
 
 const EmptyPanel = memo(function EmptyPanel({
