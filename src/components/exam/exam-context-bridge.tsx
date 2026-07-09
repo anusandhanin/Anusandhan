@@ -1,24 +1,40 @@
 // ExamContextBridge — mounts once inside the authenticated layout and
-// keeps every AI feature aware of the learner's full Student Intelligence
-// Layer (exam profile + performance + mastery + revision queue + top
-// recommendations). One place, one contract — every AI generator call
-// automatically inherits this rich, live mentor memory.
+// keeps every AI feature aware of the learner's full exam grounding.
+//
+// Composition order (highest priority first, so it sits at the top of the
+// injected system prompt):
+//   1. Primary exam snapshot from the global <ExamContextProvider>
+//      (source of truth: useExamContext). This is the canonical Slice-2
+//      Global AI Exam Context — every AI consumer derives from here.
+//   2. Rich exam profile (syllabus/pattern/progress) via useExamProfile.
+//   3. Student Intelligence Layer (mastery, revision queue, recommendations).
+//
+// The composed block is pushed into `setAmbientExamContext(...)` so every
+// call through `@/lib/ai.functions` auto-injects it as `examContext` on the
+// AI request — no per-component wiring needed and provider-independent.
 
 import { useEffect, useMemo } from "react";
 import { useExamProfile, buildRichExamPromptContext } from "@/lib/exam-context";
 import { setAmbientExamContext } from "@/lib/ai.functions";
-import { useStudentIntelligence, buildStudentIntelligencePromptBlock } from "@/lib/student-intelligence";
+import {
+  useStudentIntelligence,
+  buildStudentIntelligencePromptBlock,
+} from "@/lib/student-intelligence";
+import { useAIExamContextBlock } from "@/lib/ai-exam-context";
 
 export function ExamContextBridge() {
+  const primaryBlock = useAIExamContextBlock();
   const { data: profile } = useExamProfile();
   const { data: si } = useStudentIntelligence();
 
   const block = useMemo(() => {
     const base = buildRichExamPromptContext(profile);
     const sil = buildStudentIntelligencePromptBlock(si);
-    if (!base && !sil) return null;
-    return [base, sil].filter(Boolean).join("\n\n");
-  }, [profile, si]);
+    const parts = [primaryBlock, base, sil].filter(
+      (b): b is string => Boolean(b && b.trim()),
+    );
+    return parts.length ? parts.join("\n\n") : null;
+  }, [primaryBlock, profile, si]);
 
   useEffect(() => {
     setAmbientExamContext(block);
