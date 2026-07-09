@@ -110,6 +110,7 @@ import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin.pipeline'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
+import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
@@ -664,6 +665,12 @@ const AuthenticatedAdminFeedbackRoute =
     path: '/feedback',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminDiagnosticsRoute =
+  AuthenticatedAdminDiagnosticsRouteImport.update({
+    id: '/diagnostics',
+    path: '/diagnostics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminContentRoute =
   AuthenticatedAdminContentRouteImport.update({
     id: '/content',
@@ -761,6 +768,7 @@ export interface FileRoutesByFullPath {
   '/exam-hub/': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
@@ -867,6 +875,7 @@ export interface FileRoutesByTo {
   '/exam-hub': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
+  '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
@@ -977,6 +986,7 @@ export interface FileRoutesById {
   '/exam-hub/': typeof ExamHubIndexRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
+  '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
@@ -1087,6 +1097,7 @@ export interface FileRouteTypes {
     | '/exam-hub/'
     | '/admin/ai-health'
     | '/admin/content'
+    | '/admin/diagnostics'
     | '/admin/feedback'
     | '/admin/notifications'
     | '/admin/pipeline'
@@ -1193,6 +1204,7 @@ export interface FileRouteTypes {
     | '/exam-hub'
     | '/admin/ai-health'
     | '/admin/content'
+    | '/admin/diagnostics'
     | '/admin/feedback'
     | '/admin/notifications'
     | '/admin/pipeline'
@@ -1302,6 +1314,7 @@ export interface FileRouteTypes {
     | '/exam-hub/'
     | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/content'
+    | '/_authenticated/admin/diagnostics'
     | '/_authenticated/admin/feedback'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/pipeline'
@@ -2090,6 +2103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFeedbackRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/diagnostics': {
+      id: '/_authenticated/admin/diagnostics'
+      path: '/diagnostics'
+      fullPath: '/admin/diagnostics'
+      preLoaderRoute: typeof AuthenticatedAdminDiagnosticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/content': {
       id: '/_authenticated/admin/content'
       path: '/content'
@@ -2145,6 +2165,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
+  AuthenticatedAdminDiagnosticsRoute: typeof AuthenticatedAdminDiagnosticsRoute
   AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
@@ -2156,6 +2177,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
+  AuthenticatedAdminDiagnosticsRoute: AuthenticatedAdminDiagnosticsRoute,
   AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
