@@ -23,7 +23,14 @@ import { ContinueLearningStrip } from "@/components/ai/shared/continue-learning"
 import {
   PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, EmptyState as PrimEmptyState,
 } from "@/components/ui/page-primitives";
-import { buildNotesPDF, saveBlob } from "@/lib/pdf-export";
+// PDF export pipeline (jspdf + html2canvas + MarkdownView) is loaded lazily
+// on first use so typing/loading Notes never pays for it.
+type PdfExportMod = typeof import("@/lib/pdf-export");
+let pdfExportModPromise: Promise<PdfExportMod> | null = null;
+function loadPdfExport(): Promise<PdfExportMod> {
+  if (!pdfExportModPromise) pdfExportModPromise = import("@/lib/pdf-export");
+  return pdfExportModPromise;
+}
 import {
   NOTES_MESSAGES,
   PDF_MESSAGES,
@@ -554,6 +561,7 @@ function AINotesPage() {
     let cancelled = false;
     const t = setTimeout(async () => {
       try {
+        const { buildNotesPDF } = await loadPdfExport();
         const built = await buildNotesPDF({
           title: title || "Anusandhan Notes",
           subject: topic || FORMATS.find((f) => f.id === format)?.label,
@@ -579,6 +587,7 @@ function AINotesPage() {
     const key = `${activeNoteId}:${hashString(title)}:${hashString(content)}`;
     const cached = pdfCache.current.get(key);
     if (cached) {
+      const { saveBlob } = await loadPdfExport();
       saveBlob(cached.blob, cached.filename);
       toast.success("✅ PDF downloaded");
       return;
@@ -587,6 +596,7 @@ function AINotesPage() {
     const t = toast.loading(PDF_MESSAGES[0]);
     const stop = rotateToast(t, PDF_MESSAGES, 1600);
     try {
+      const { buildNotesPDF, saveBlob } = await loadPdfExport();
       const built = await buildNotesPDF({
         title: title || "Anusandhan Notes",
         subject: topic || FORMATS.find((f) => f.id === format)?.label,
@@ -605,6 +615,7 @@ function AINotesPage() {
       setExportingPDF(false);
     }
   }
+
 
   async function printNotes() {
     if (!content.trim()) { toast.error("Nothing to print yet"); return; }
