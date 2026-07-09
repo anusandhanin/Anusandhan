@@ -1,12 +1,11 @@
 /**
  * Study Workspace — persistence.
  *
- * Layouts are persisted per user in localStorage so students return to
- * their exact desk. A DB-backed adapter can slot in behind this API in
- * Slice 4 without changing callers.
+ * DB-first via the shared user_kv_store adapter, with automatic
+ * localStorage fallback for offline/anonymous flows.
  */
-
 import type { WorkspaceLayout } from "./workspace-layout";
+import { kvGet, kvSet, kvSetDebounced, kvDelete } from "@/lib/persistence/cloud-kv";
 
 export type WorkspaceSnapshot = {
   layout: WorkspaceLayout;
@@ -16,36 +15,50 @@ export type WorkspaceSnapshot = {
   updated_at: string;
 };
 
-const KEY = (userId: string) => `anusandhan.workspace.${userId}`;
+const NS = "workspace";
+const KEY = "snapshot";
 
-export function loadWorkspaceSnapshot(userId: string): WorkspaceSnapshot | null {
+const LEGACY_KEY = (userId: string) => `anusandhan.workspace.${userId}`;
+
+function readLegacy(userId: string): WorkspaceSnapshot | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(KEY(userId));
-    if (!raw) return null;
-    return JSON.parse(raw) as WorkspaceSnapshot;
-  } catch { return null; }
+    const raw = window.localStorage.getItem(LEGACY_KEY(userId));
+    return raw ? (JSON.parse(raw) as WorkspaceSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Synchronous read used by initial render — checks legacy local first. */
+export function loadWorkspaceSnapshot(userId: string): WorkspaceSnapshot | null {
+  return readLegacy(userId);
+}
+
+/** Async read that consults the DB adapter, then legacy local. */
+export async function loadWorkspaceSnapshotAsync(userId: string): Promise<WorkspaceSnapshot | null> {
+  const remote = await kvGet<WorkspaceSnapshot>({ userId, namespace: NS, key: KEY });
+  return remote ?? readLegacy(userId);
 }
 
 export function saveWorkspaceSnapshot(userId: string, snap: WorkspaceSnapshot): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(KEY(userId), JSON.stringify({ ...snap, updated_at: new Date().toISOString() }));
-  } catch { /* quota — ignore */ }
+  const payload = { ...snap, updated_at: new Date().toISOString() };
+  kvSet({ userId, namespace: NS, key: KEY }, payload);
 }
 
 export function clearWorkspaceSnapshot(userId: string): void {
-  if (typeof window === "undefined") return;
-  try { window.localStorage.removeItem(KEY(userId)); } catch { /* ignore */ }
+  kvDelete({ userId, namespace: NS, key: KEY });
+  if (typeof window !== "undefined") {
+    try { window.localStorage.removeItem(LEGACY_KEY(userId)); } catch { /* ignore */ }
+  }
 }
 
 // Debounced incremental save to avoid thrashing on every drag/resize.
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
 export function persistWorkspaceIncremental(
   userId: string,
   snap: WorkspaceSnapshot,
   delayMs = 400,
 ): void {
-  if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveWorkspaceSnapshot(userId, snap), delayMs);
+  const payload = { ...snap, updated_at: new Date().toISOString() };
+  kvSetDebounced({ userId, namespace: NS, key: KEY }, payload, delayMs);
 }
