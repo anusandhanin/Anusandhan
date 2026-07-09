@@ -36,7 +36,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -570,7 +570,7 @@ function ExamHubLanding() {
 // Building blocks
 // ---------------------------------------------------------------------------
 
-function Section({
+const Section = memo(function Section({
   title,
   subtitle,
   action,
@@ -598,9 +598,9 @@ function Section({
       {children}
     </section>
   );
-}
+})
 
-function TextLink({ to, children }: { to: string; children: React.ReactNode }) {
+const TextLink = memo(function TextLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <Link
       to={to}
@@ -609,7 +609,7 @@ function TextLink({ to, children }: { to: string; children: React.ReactNode }) {
       {children} <ArrowRight className="size-3.5" />
     </Link>
   );
-}
+})
 
 const CATEGORY_TONE: Record<string, Tone> = {
   Notification: "brand",
@@ -681,7 +681,7 @@ const FILTER_LABELS: Record<FilterKey, string> = {
   myExams: "My exams",
 };
 
-function FilterBar({
+const FilterBar = memo(function FilterBar({
   active, onToggle, onClear,
 }: { active: Set<FilterKey>; onToggle: (k: FilterKey) => void; onClear: () => void }) {
   return (
@@ -716,7 +716,7 @@ function FilterBar({
       ) : null}
     </div>
   );
-}
+})
 
 function applyFilters(items: Notification[], active: Set<FilterKey>): Notification[] {
   if (active.size === 0) return items;
@@ -735,7 +735,7 @@ function applyFilters(items: Notification[], active: Set<FilterKey>): Notificati
   });
 }
 
-function NotificationGroups({ items }: { items: Notification[] }) {
+const NotificationGroups = memo(function NotificationGroups({ items }: { items: Notification[] }) {
   const [active, setActive] = useState<Set<FilterKey>>(() => new Set());
   const toggle = (k: FilterKey) => {
     setActive((prev) => {
@@ -810,9 +810,9 @@ function NotificationGroups({ items }: { items: Notification[] }) {
       </div>
     </div>
   );
-}
+})
 
-function NotificationRow({ n }: { n: Notification }) {
+const NotificationRow = memo(function NotificationRow({ n }: { n: Notification }) {
   const exam = EXAMS.find((e) => e.id === n.examId);
   const priority = scoreNotification(n);
   const tone = PRIORITY_TONE[priority];
@@ -835,11 +835,11 @@ function NotificationRow({ n }: { n: Notification }) {
       />
     </button>
   );
-}
+})
 
 /* ─────────────── AI Daily Brief ─────────────── */
 
-function AIDailyBriefCard() {
+const AIDailyBriefCard = memo(function AIDailyBriefCard() {
   const [open, setOpen] = useState(false);
   const points: { icon: React.ComponentType<{ className?: string }>; label: string }[] = [
     { icon: Bell, label: "2 new notifications since yesterday, 1 critical." },
@@ -874,10 +874,10 @@ function AIDailyBriefCard() {
       </button>
     </div>
   );
-}
+})
 
 
-function EmptyPanel({
+const EmptyPanel = memo(function EmptyPanel({
   icon: Icon,
   title,
   description,
@@ -912,9 +912,9 @@ function EmptyPanel({
       ) : null}
     </div>
   );
-}
+})
 
-function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolean }) {
+const ExamCard = memo(function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolean }) {
   const tags = examTags(e);
   const { open } = useExamDrawer();
   return (
@@ -967,9 +967,9 @@ function ExamCard({ exam: e, accent = false }: { exam: ExamInfo; accent?: boolea
       </div>
     </button>
   );
-}
+})
 
-function TrendingCard({ exam: e }: { exam: ExamInfo }) {
+const TrendingCard = memo(function TrendingCard({ exam: e }: { exam: ExamInfo }) {
   const { open } = useExamDrawer();
   return (
     <button
@@ -989,13 +989,13 @@ function TrendingCard({ exam: e }: { exam: ExamInfo }) {
       </div>
     </button>
   );
-}
+})
 
 // ---------------------------------------------------------------------------
 // Intelligence cards
 // ---------------------------------------------------------------------------
 
-function HeroStat({
+const HeroStat = memo(function HeroStat({
   icon: Icon,
   label,
   value,
@@ -1023,7 +1023,7 @@ function HeroStat({
       </div>
     </div>
   );
-}
+})
 
 function statusFor(daysLeft: number): { label: string; cls: string } {
   if (daysLeft <= 2) return { label: "Last 48 hrs", cls: "bg-red-500/15 text-red-600 border-red-500/30" };
@@ -1031,7 +1031,7 @@ function statusFor(daysLeft: number): { label: string; cls: string } {
   return { label: "Applications open", cls: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" };
 }
 
-function ApplicationCard({ app }: { app: OpenApplication }) {
+const ApplicationCard = memo(function ApplicationCard({ app }: { app: OpenApplication }) {
   const exam = EXAMS.find((e) => e.id === app.examId);
   const name = exam?.name ?? app.examId.toUpperCase();
   const status = statusFor(app.daysLeft);
@@ -1067,7 +1067,7 @@ function ApplicationCard({ app }: { app: OpenApplication }) {
       </div>
     </div>
   );
-}
+})
 
 function MetaRow({
   icon: Icon,
@@ -1088,7 +1088,7 @@ function MetaRow({
   );
 }
 
-function ClosingCard({ app }: { app: OpenApplication }) {
+const ClosingCard = memo(function ClosingCard({ app }: { app: OpenApplication }) {
   const exam = EXAMS.find((e) => e.id === app.examId);
   const name = exam?.name ?? app.examId.toUpperCase();
   const urgent = app.daysLeft <= 2;
@@ -1110,9 +1110,9 @@ function ClosingCard({ app }: { app: OpenApplication }) {
       </div>
     </div>
   );
-}
+})
 
-function RecentCard({ r }: { r: RecentRelease }) {
+const RecentCard = memo(function RecentCard({ r }: { r: RecentRelease }) {
   const importanceCls =
     r.importance === "Critical"
       ? "bg-red-500/15 text-red-600 border-red-500/30"
@@ -1140,9 +1140,9 @@ function RecentCard({ r }: { r: RecentRelease }) {
       </div>
     </div>
   );
-}
+})
 
-function UpcomingCard({ u }: { u: UpcomingExam }) {
+const UpcomingCard = memo(function UpcomingCard({ u }: { u: UpcomingExam }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40">
       <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
@@ -1166,9 +1166,9 @@ function UpcomingCard({ u }: { u: UpcomingExam }) {
       </div>
     </div>
   );
-}
+})
 
-function InsightPill({ insight }: { insight: AiInsight }) {
+const InsightPill = memo(function InsightPill({ insight }: { insight: AiInsight }) {
   const Icon = insight.icon;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent/40 p-4 shadow-soft backdrop-blur">
@@ -1181,4 +1181,4 @@ function InsightPill({ insight }: { insight: AiInsight }) {
       </div>
     </div>
   );
-}
+})
