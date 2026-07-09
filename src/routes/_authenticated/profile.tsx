@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
+import { MyExamsSection } from "@/components/profile/my-exams-section";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Your Student ID — Anusandhan" }] }),
@@ -191,6 +192,9 @@ function ProfilePage() {
           <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" tint="from-blue-500 to-violet-500" />
           <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tint="from-emerald-500 to-teal-500" />
         </section>
+
+        {/* ============ My Exams (primary / secondary / history) ============ */}
+        <MyExamsSection />
 
         {/* ============ Exam Readiness ============ */}
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-5">
