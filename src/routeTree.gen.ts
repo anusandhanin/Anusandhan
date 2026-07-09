@@ -108,6 +108,7 @@ import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
 import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenticated/admin.pyq-ops'
 import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin.pipeline'
+import { Route as AuthenticatedAdminObservabilityRouteImport } from './routes/_authenticated/admin.observability'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
@@ -653,6 +654,12 @@ const AuthenticatedAdminPipelineRoute =
     path: '/pipeline',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminObservabilityRoute =
+  AuthenticatedAdminObservabilityRouteImport.update({
+    id: '/observability',
+    path: '/observability',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminNotificationsRoute =
   AuthenticatedAdminNotificationsRouteImport.update({
     id: '/notifications',
@@ -771,6 +778,7 @@ export interface FileRoutesByFullPath {
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/observability': typeof AuthenticatedAdminObservabilityRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
@@ -878,6 +886,7 @@ export interface FileRoutesByTo {
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/observability': typeof AuthenticatedAdminObservabilityRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
@@ -989,6 +998,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/_authenticated/admin/observability': typeof AuthenticatedAdminObservabilityRoute
   '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/_authenticated/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
@@ -1100,6 +1110,7 @@ export interface FileRouteTypes {
     | '/admin/diagnostics'
     | '/admin/feedback'
     | '/admin/notifications'
+    | '/admin/observability'
     | '/admin/pipeline'
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
@@ -1207,6 +1218,7 @@ export interface FileRouteTypes {
     | '/admin/diagnostics'
     | '/admin/feedback'
     | '/admin/notifications'
+    | '/admin/observability'
     | '/admin/pipeline'
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
@@ -1317,6 +1329,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/diagnostics'
     | '/_authenticated/admin/feedback'
     | '/_authenticated/admin/notifications'
+    | '/_authenticated/admin/observability'
     | '/_authenticated/admin/pipeline'
     | '/_authenticated/admin/pyq-ops'
     | '/_authenticated/admin/pyq-review'
@@ -2089,6 +2102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPipelineRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/observability': {
+      id: '/_authenticated/admin/observability'
+      path: '/observability'
+      fullPath: '/admin/observability'
+      preLoaderRoute: typeof AuthenticatedAdminObservabilityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/notifications': {
       id: '/_authenticated/admin/notifications'
       path: '/notifications'
@@ -2168,6 +2188,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminDiagnosticsRoute: typeof AuthenticatedAdminDiagnosticsRoute
   AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
+  AuthenticatedAdminObservabilityRoute: typeof AuthenticatedAdminObservabilityRoute
   AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
   AuthenticatedAdminPyqOpsRoute: typeof AuthenticatedAdminPyqOpsRoute
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
@@ -2180,6 +2201,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminDiagnosticsRoute: AuthenticatedAdminDiagnosticsRoute,
   AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
+  AuthenticatedAdminObservabilityRoute: AuthenticatedAdminObservabilityRoute,
   AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
   AuthenticatedAdminPyqOpsRoute: AuthenticatedAdminPyqOpsRoute,
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,

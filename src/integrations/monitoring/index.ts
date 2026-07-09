@@ -1,9 +1,11 @@
 /**
- * Monitoring integration (Prompt 21 · scaffold).
+ * Monitoring integration barrel (Prompt 21.2).
  *
- * Interface-first stub. No provider implementation yet — consumers may
- * import these types today; concrete adapters land in a later slice.
+ * Public surface for observability. Existing `MonitoringProvider` interface
+ * is kept for back-compat with the P21.1 scaffold; new modules add the
+ * production observability layer.
  */
+
 export interface MonitoringProvider {
   id: string;
   gauge(name: string, value: number, tags?: Record<string, string>): void;
@@ -14,3 +16,29 @@ export interface MonitoringProvider {
 export const monitoringNotImplemented = () => {
   throw new Error("Monitoring integration not implemented yet");
 };
+
+export * from "./types";
+export {
+  recordAIEvent,
+  recordRequestLatency,
+  recordError,
+  getMetricsSnapshot,
+  __resetMetricsForTesting,
+} from "./metrics";
+export {
+  startTrace,
+  estimateCost,
+  recordAI,
+  noteErrorCategory,
+  type Trace,
+  type TraceStage,
+} from "./telemetry";
+export {
+  registerHealthCheck,
+  runAllHealthChecks,
+  type HealthCheck,
+} from "./health";
+export {
+  getObservabilitySnapshot,
+  type ObservabilitySnapshot,
+} from "./diagnostics";
