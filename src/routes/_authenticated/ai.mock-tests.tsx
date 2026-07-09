@@ -1253,13 +1253,31 @@ function Creator({
 
           <div className="flex justify-between">
             <button onClick={() => setStep(2)} className="px-4 py-2 rounded-xl border border-border hover:bg-muted transition">← Back</button>
-            <button onClick={generate} disabled={loading}
+            <button onClick={() => {
+              if (!types.length) return toast.error("Pick at least one question type.");
+              setShowBlueprint(true);
+            }} disabled={loading}
               className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-indigo-500/20 transition">
               {loading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-              Generate mock test
+              Review AI blueprint →
             </button>
           </div>
         </div>
+
+        {showBlueprint && (
+          <BlueprintPreview
+            input={{
+              exam,
+              examLabel: EXAM_TEMPLATES.find((e) => e.id === exam)?.label ?? exam,
+              title, subject, chapters, language, goal,
+              difficulty, count, durationMinutes: duration, marks, negative, types,
+            }}
+            loading={loading}
+            onCancel={() => setShowBlueprint(false)}
+            onEdit={() => setShowBlueprint(false)}
+            onConfirm={generate}
+          />
+        )}
         </>
       )}
 
