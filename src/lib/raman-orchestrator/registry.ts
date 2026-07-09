@@ -92,7 +92,7 @@ const DEFAULT_WORKERS: WorkerCapability[] = [
     worker_id: "analytics-readiness",
     name: "Analytics & Readiness Agent",
     version: "1.0",
-    events: ["student.finished_mock", "student.completed_mission", "student.finished_session"],
+    events: ["student.finished_mock", "student.completed_mission", "student.session_finished"],
     capabilities: ["readiness_score", "prediction"],
     health: "healthy",
   },

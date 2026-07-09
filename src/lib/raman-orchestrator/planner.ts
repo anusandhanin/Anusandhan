@@ -79,10 +79,9 @@ export function planForEvent(event: OrchestratorEvent): OrchestratorPlan {
 
   if (blueprint) {
     workflowName = blueprint.name;
-    taskList = blueprint.steps.map((s, i) => ({
+    taskList = blueprint.steps.map((s, i): OrchestratorTask => ({
       ...s,
       id: `t${i}`,
-      depends_on: s.depends_on,
       retry_policy: s.retry_policy ?? {
         max_attempts: 3,
         backoff: "exponential",
