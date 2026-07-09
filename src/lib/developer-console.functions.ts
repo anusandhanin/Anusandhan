@@ -62,7 +62,7 @@ export type EventRow = {
     | "evaluation.finished"
     | "workflow.completed"
     | "workflow.failed";
-  payload: Record<string, unknown>;
+  payload: { step: number; ok: boolean };
 };
 
 export type ProviderRow = {
