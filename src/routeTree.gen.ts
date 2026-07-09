@@ -106,6 +106,7 @@ import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
+import { Route as ApiPublicHooksIngestNotificationsRouteImport } from './routes/api/public/hooks/ingest-notifications'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
 const TermsRoute = TermsRouteImport.update({
@@ -634,6 +635,12 @@ const ApiPublicHooksProcessIngestionJobsRoute =
     path: '/api/public/hooks/process-ingestion-jobs',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksIngestNotificationsRoute =
+  ApiPublicHooksIngestNotificationsRouteImport.update({
+    id: '/api/public/hooks/ingest-notifications',
+    path: '/api/public/hooks/ingest-notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedPyqsSessionIdRoute =
   AuthenticatedPyqsSessionIdRouteImport.update({
     id: '/session/$id',
@@ -736,6 +743,7 @@ export interface FileRoutesByFullPath {
   '/raman/': typeof AuthenticatedRamanIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
 }
@@ -831,6 +839,7 @@ export interface FileRoutesByTo {
   '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
 }
@@ -932,6 +941,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
 }
@@ -1032,6 +1042,7 @@ export interface FileRouteTypes {
     | '/raman/'
     | '/study-hub/'
     | '/pyqs/session/$id'
+    | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
   fileRoutesByTo: FileRoutesByTo
@@ -1127,6 +1138,7 @@ export interface FileRouteTypes {
     | '/classroom'
     | '/study-hub'
     | '/pyqs/session/$id'
+    | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
   id:
@@ -1227,6 +1239,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
+    | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
   fileRoutesById: FileRoutesById
@@ -1249,6 +1262,7 @@ export interface RootRouteChildren {
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiPublicHooksIngestNotificationsRoute: typeof ApiPublicHooksIngestNotificationsRoute
   ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
   ApiPublicHooksPyqReindexRoute: typeof ApiPublicHooksPyqReindexRoute
 }
@@ -1934,6 +1948,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksProcessIngestionJobsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/ingest-notifications': {
+      id: '/api/public/hooks/ingest-notifications'
+      path: '/api/public/hooks/ingest-notifications'
+      fullPath: '/api/public/hooks/ingest-notifications'
+      preLoaderRoute: typeof ApiPublicHooksIngestNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/pyqs/session/$id': {
       id: '/_authenticated/pyqs/session/$id'
       path: '/session/$id'
@@ -2200,6 +2221,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiPublicHooksIngestNotificationsRoute:
+    ApiPublicHooksIngestNotificationsRoute,
   ApiPublicHooksProcessIngestionJobsRoute:
     ApiPublicHooksProcessIngestionJobsRoute,
   ApiPublicHooksPyqReindexRoute: ApiPublicHooksPyqReindexRoute,
