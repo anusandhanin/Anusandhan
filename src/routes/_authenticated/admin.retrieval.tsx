@@ -78,8 +78,8 @@ function RetrievalPage() {
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <div className="flex justify-between"><span>Total</span><span>{data.ai.metrics.totals.requests}</span></div>
-                <div className="flex justify-between"><span>Errors</span><span>{data.ai.metrics.totals.errors}</span></div>
-                <div className="flex justify-between"><span>Avg latency</span><span>{data.ai.metrics.totals.avgLatencyMs.toFixed(0)} ms</span></div>
+                <div className="flex justify-between"><span>Failures</span><span>{data.ai.metrics.totals.failures}</span></div>
+                <div className="flex justify-between"><span>Avg latency</span><span>{data.ai.metrics.latency.ai.avg.toFixed(0)} ms</span></div>
               </CardContent>
             </Card>
           </div>
