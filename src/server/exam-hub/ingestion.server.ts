@@ -87,6 +87,17 @@ async function summarize(item: FeedItem, sourceName: string, signal: AbortSignal
         content: `Source: ${sourceName}\nTitle: ${item.title}\nSnippet: ${item.description.slice(0, 800)}\n\nReturn JSON with keys:\n- ai_summary: 1-2 sentence plain-English summary for students\n- impact: "high" | "medium" | "low"\n- priority: integer 1 (low) to 10 (critical)\n- category: one of "notification" | "admit-card" | "result" | "answer-key" | "syllabus" | "cutoff" | "vacancy" | "date-change" | "other"\n- deadline: ISO 8601 timestamp if a clear application/registration deadline is mentioned, else null`,
       }],
       signal,
+      schema: {
+        type: "object",
+        required: ["ai_summary", "impact", "priority", "category", "deadline"],
+        properties: {
+          ai_summary: { type: "string" },
+          impact: { type: "string", enum: ["high", "medium", "low"] },
+          priority: { type: "integer", minimum: 1, maximum: 10 },
+          category: { type: "string" },
+          deadline: { type: ["string", "null"] },
+        },
+      },
       parse: (v: unknown): Summary => {
         const o = v as Partial<Summary>;
         if (!o || typeof o.ai_summary !== "string") throw new Error("bad summary");
@@ -99,6 +110,7 @@ async function summarize(item: FeedItem, sourceName: string, signal: AbortSignal
         };
       },
     });
+
     return parsed;
   } catch {
     return null;
