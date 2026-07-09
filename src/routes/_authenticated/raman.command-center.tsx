@@ -28,7 +28,7 @@ import {
 } from "@/lib/agent-runtime/runtime.functions";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_authenticated/raman.command-center")({
+export const Route = createFileRoute("/_authenticated/raman/command-center")({
   head: () => ({
     meta: [
       { title: "Raman Command Center — Your AI Workspace | Anusandhan" },
