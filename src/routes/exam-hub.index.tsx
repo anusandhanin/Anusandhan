@@ -285,6 +285,57 @@ function ExamHubLanding() {
           </div>
         </section>
 
+        {/* --- Unified Exam Dashboard --------------------------------- */}
+        <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-12 gap-4">
+            <div className="col-span-12 xl:col-span-8">
+              <HeroCard
+                eyebrow="Your Exam Universe"
+                title="Everything you're preparing for, in one view"
+                description="Live tracking across notifications, deadlines, admit cards and results — sorted by AI priority."
+                tone="brand"
+                icon={Sparkles}
+                progress={64}
+                progressLabel="Overall preparation readiness"
+                primaryCta={{ label: "Open my exams", to: "/exam-hub" }}
+                secondaryCta={{ label: "Ask Raman", to: "/raman" }}
+                media={
+                  <div className="hidden sm:block">
+                    <ProgressRing value={64} size={112} stroke={10} sublabel="Ready" />
+                  </div>
+                }
+              />
+            </div>
+            <div className="col-span-12 xl:col-span-4 grid gap-3 content-start">
+              <AIInsightCard
+                title="RRB NTPC closes in 24 hours"
+                reason="You're eligible and have covered 71% of the syllabus — applying now maximises expected return."
+                confidence={91}
+                improvement="+8% expected rank"
+                cta={{ label: "Review checklist", to: "/exam-hub" }}
+              />
+              <ContinueLearningCard
+                subject="SSC CGL"
+                chapter="Quant · Time & Work"
+                progress={58}
+                timeLeft="12 min left"
+                nextMilestone="Chapter test unlocks at 70%"
+                to="/ai/tutor"
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+            <MetricCard label="Applications Open" value={OPEN_APPLICATIONS.length} icon={CheckCircle2} tint="green" tooltip="Currently accepting applications" />
+            <MetricCard label="Closing Soon" value={OPEN_APPLICATIONS.filter(a => a.daysLeft <= 7).length} suffix="≤7d" icon={Timer} tint="flame" tooltip="Deadlines within a week" />
+            <MetricCard label="Admit Cards" value={2} icon={FileText} tint="sky" tooltip="Released this week" />
+            <MetricCard label="Results" value={RECENT_RELEASES.length} icon={CheckCircle2} tint="violet" tooltip="Recent releases" />
+            <MetricCard label="Upcoming" value={UPCOMING.length} icon={CalendarClock} tint="brand" tooltip="Predicted from prior cycles" />
+          </div>
+        </section>
+
+
+
         {/* --- Applications Open Now ---------------------------------- */}
         <Section
           title="Applications Open Now"
