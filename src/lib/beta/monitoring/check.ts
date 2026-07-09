@@ -1,4 +1,4 @@
-import type { Check, CheckContext } from "../types";
+import type { Check, CheckContext, Finding } from "../types";
 import { buildResult, finding, nowMs, skipped } from "../util";
 
 export const monitoringCheck: Check = {
