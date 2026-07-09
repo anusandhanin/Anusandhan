@@ -539,37 +539,89 @@ function TextLink({ to, children }: { to: string; children: React.ReactNode }) {
   );
 }
 
-function NotificationCard({ n }: { n: Notification }) {
+const CATEGORY_TONE: Record<string, Tone> = {
+  Notification: "brand",
+  Registration: "green",
+  Syllabus: "sky",
+  Analytics: "violet",
+};
+
+const GROUP_ORDER: { key: string; label: string }[] = [
+  { key: "Registration", label: "Applications Open" },
+  { key: "Notification", label: "Latest Notifications" },
+  { key: "Syllabus", label: "Syllabus & Updates" },
+  { key: "Analytics", label: "Analytics & Insights" },
+];
+
+function NotificationGroups({ items }: { items: Notification[] }) {
+  const grouped = useMemo(() => {
+    const map = new Map<string, Notification[]>();
+    items.forEach((n) => {
+      const list = map.get(n.category) ?? [];
+      list.push(n);
+      map.set(n.category, list);
+    });
+    return map;
+  }, [items]);
+
+  return (
+    <div className="space-y-6">
+      {GROUP_ORDER.map(({ key, label }) => {
+        const rows = grouped.get(key);
+        if (!rows?.length) return null;
+        const unread = rows.filter((r) => r.unread).length;
+        return (
+          <div key={key}>
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                  {label}
+                </h3>
+                <span className="inline-flex items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+                  {rows.length}
+                </span>
+                {unread > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-brand">
+                    <span className="size-1.5 rounded-full bg-brand" /> {unread} new
+                  </span>
+                ) : null}
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {rows.map((n) => (
+                <NotificationRow key={n.id} n={n} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function NotificationRow({ n }: { n: Notification }) {
   const exam = EXAMS.find((e) => e.id === n.examId);
+  const tone = CATEGORY_TONE[n.category] ?? "brand";
   return (
     <Link
       to="/exam-hub/$examId"
       params={{ examId: n.examId }}
-      className="group relative flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/70 p-4 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-brand"
+      className="block focus:outline-none"
     >
-      {n.unread && (
-        <span className="absolute right-3 top-3 size-2 rounded-full bg-primary" aria-label="Unread" />
-      )}
-      <div className="flex items-center gap-2">
-        <div className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground">
-          <Bell className="size-4" />
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {exam?.name ?? "Exam"} · {n.category}
-          </div>
-        </div>
-      </div>
-      <div className="text-sm font-medium leading-snug text-foreground line-clamp-2">
-        {n.title}
-      </div>
-      <div className="mt-auto flex items-center justify-between text-xs text-muted-foreground">
-        <span>{n.timestamp}</span>
-        <ArrowRight className="size-3.5 opacity-0 transition group-hover:opacity-100" />
-      </div>
+      <NotificationPrimitive
+        title={n.title}
+        summary={exam ? `${exam.fullName} · ${exam.authority}` : undefined}
+        category={n.category}
+        tone={tone}
+        icon={Bell}
+        examBadge={exam?.name}
+        countdown={n.timestamp}
+        read={!n.unread}
+      />
     </Link>
   );
 }
+
 
 function EmptyPanel({
   icon: Icon,
