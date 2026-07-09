@@ -260,7 +260,7 @@ const HomePanel = memo(function HomePanel({ onOpen }: { onOpen: (tab: string) =>
 });
 
 // ── Insights ─────────────────────────────────────────────────────────────
-function InsightsPanel() {
+const InsightsPanel = memo(function InsightsPanel() {
   const { data: sli, isLoading } = useStudentLearningIntelligence();
   if (isLoading) return <div className="text-sm text-muted-foreground">Loading insights…</div>;
   if (!sli) return <div className="text-sm text-muted-foreground">No insights yet.</div>;
@@ -285,9 +285,9 @@ function InsightsPanel() {
         reason={`Streak ${sli.daily.streak_current}d · momentum ${sli.daily.learning_momentum}`} />
     </div>
   );
-}
+});
 
-function InsightCard({ title, value, reason }: { title: string; value: string; reason: string }) {
+const InsightCard = memo(function InsightCard({ title, value, reason }: { title: string; value: string; reason: string }) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -301,10 +301,10 @@ function InsightCard({ title, value, reason }: { title: string; value: string; r
       </CardContent>
     </Card>
   );
-}
+});
 
 // ── Recommendations ──────────────────────────────────────────────────────
-function TopRecommendations({ limit }: { limit: number }) {
+const TopRecommendations = memo(function TopRecommendations({ limit }: { limit: number }) {
   const { data: sli } = useStudentLearningIntelligence();
   const recs = (sli?.recommendations ?? []).slice(0, limit);
   if (recs.length === 0) return <div className="text-sm text-muted-foreground italic">No recommendations yet.</div>;
@@ -321,9 +321,9 @@ function TopRecommendations({ limit }: { limit: number }) {
       ))}
     </div>
   );
-}
+});
 
-function RecommendationsPanel() {
+const RecommendationsPanel = memo(function RecommendationsPanel() {
   const { data: sli, isLoading } = useStudentLearningIntelligence();
   if (isLoading) return <div className="text-sm text-muted-foreground">Loading…</div>;
   const recs = sli?.recommendations ?? [];
@@ -346,7 +346,7 @@ function RecommendationsPanel() {
       ))}
     </div>
   );
-}
+});
 
 // ── Launcher ─────────────────────────────────────────────────────────────
 const WorkflowLauncher = memo(function WorkflowLauncher() {
@@ -404,7 +404,7 @@ const WorkflowLauncher = memo(function WorkflowLauncher() {
 
 
 // ── Memory / Knowledge / Timeline / Search (progressive stubs) ───────────
-function MemoryPanel() {
+const MemoryPanel = memo(function MemoryPanel() {
   return (
     <Card>
       <CardHeader>
@@ -424,9 +424,9 @@ function MemoryPanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
-function KnowledgePanel() {
+const KnowledgePanel = memo(function KnowledgePanel() {
   const { data: sli } = useStudentLearningIntelligence();
   const nodes = sli?.knowledge_graph.nodes ?? [];
   return (
@@ -461,9 +461,9 @@ function KnowledgePanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
-function TimelinePanel() {
+const TimelinePanel = memo(function TimelinePanel() {
   const { data: jobs = [] } = useAgentTasks();
   const items = useMemo(() => (
     [...jobs]
@@ -498,9 +498,9 @@ function TimelinePanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
-function SearchPanel({ query }: { query: string }) {
+const SearchPanel = memo(function SearchPanel({ query }: { query: string }) {
   return (
     <Card>
       <CardHeader>
@@ -515,4 +515,4 @@ function SearchPanel({ query }: { query: string }) {
       </CardContent>
     </Card>
   );
-}
+});
