@@ -79,18 +79,19 @@ export const upsertBlueprint = createServerFn({ method: "POST" })
     const { id, bump_version, change_summary, ...payload } = data;
 
     if (!id) {
-      const { data: row, error } = await supabase
+      const insertPayload = {
+        ...payload,
+        user_id: userId,
+        metadata: { ...(payload.metadata ?? {}), change_summary: change_summary ?? "Created" },
+      };
+      const { data: row, error } = await (supabase as any)
         .from("mock_blueprints")
-        .insert({
-          ...payload,
-          user_id: userId,
-          metadata: { ...(payload.metadata ?? {}), change_summary: change_summary ?? "Created" },
-        })
+        .insert(insertPayload)
         .select("*")
         .single();
       if (error) throw new Error(error.message);
       // Seed v1 snapshot
-      await supabase.from("mock_blueprint_versions").insert({
+      await (supabase as any).from("mock_blueprint_versions").insert({
         blueprint_id: row.id,
         user_id: userId,
         version: row.version,
@@ -105,7 +106,7 @@ export const upsertBlueprint = createServerFn({ method: "POST" })
       return row as Blueprint;
     }
 
-    const patch: Record<string, unknown> = {
+    const patch: Record<string, any> = {
       ...payload,
       metadata: { ...(payload.metadata ?? {}), change_summary: change_summary ?? "Autosaved" },
     };
@@ -117,7 +118,7 @@ export const upsertBlueprint = createServerFn({ method: "POST" })
         .single();
       patch.version = (cur?.version ?? 1) + 1;
     }
-    const { data: row, error } = await supabase
+    const { data: row, error } = await (supabase as any)
       .from("mock_blueprints")
       .update(patch)
       .eq("id", id)
