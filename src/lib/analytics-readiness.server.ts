@@ -115,7 +115,7 @@ export type AnalyticsReadinessReport = {
   next_best_action: NextBestAction;
   recommendations: AnalyticsRecommendation[];
   achievements: { id: string; title: string; earned: boolean }[];
-  charts: { id: string; title: string; kind: string; data: unknown }[];
+  charts: { id: string; title: string; kind: string; data: (number | { label: string; value: number })[] }[];
   download_report: {
     available: boolean;
     formats: ("daily" | "weekly" | "monthly" | "pre_exam")[];
