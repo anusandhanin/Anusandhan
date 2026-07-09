@@ -104,6 +104,17 @@ export async function publishReaderEvent(
   event_type: ReaderEventType,
   payload: Record<string, unknown> = {},
 ): Promise<void> {
+  // Mirror onto the platform event bus (Slice 2.5). Fire-and-forget so the
+  // Reader is never blocked by downstream consumers.
+  bootstrapReaderPlatform();
+  const platformName = READER_EVENT_MAP[event_type];
+  if (platformName) {
+    void publishReaderPlatformEvent({
+      user_id: userId,
+      name: platformName,
+      payload: { note_id: noteId, ...payload },
+    });
+  }
   // Fire-and-forget — never block the UI on telemetry.
   try {
     await supabase.from("reader_events").insert({
