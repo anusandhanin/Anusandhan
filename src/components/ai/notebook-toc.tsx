@@ -1,24 +1,59 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { ChevronDown, List } from "lucide-react";
 import { extractToc, type TocItem } from "@/lib/notebook-toc";
+import { notesContentBus } from "@/lib/notes-content-bus";
 
 type Props = {
-  /** Raw markdown to scan for h1..h4 headings. */
-  markdown: string;
   /** Container id used to scope heading queries. */
   containerId: string;
 };
+
+/** Structural signature of the heading tree — used to short-circuit updates
+ * when paragraph edits leave the outline unchanged. */
+function tocSignature(items: TocItem[]): string {
+  let s = "";
+  for (const it of items) s += it.depth + ":" + it.id + ":" + it.text + "|";
+  return s;
+}
 
 /**
  * Sticky Table of Contents for a rendered note.
  * - lg+: right-side rail (`position: sticky`).
  * - <lg: collapsible disclosure at the top of the note.
  * - Active heading tracked with IntersectionObserver.
+ *
+ * Fully isolated from the editor: subscribes to `notesContentBus`, debounces
+ * parsing (~350ms), and only re-renders when the heading signature actually
+ * changes. Paragraph edits produce zero renders here.
  */
-export function NotebookToc({ markdown, containerId }: Props) {
-  const items = useMemo(() => extractToc(markdown), [markdown]);
+function NotebookTocImpl({ containerId }: Props) {
+  const [items, setItems] = useState<TocItem[]>(() => extractToc(notesContentBus.get()));
   const [active, setActive] = useState<string | null>(null);
   const [openMobile, setOpenMobile] = useState(false);
+  const sigRef = useRef<string>(tocSignature(items));
+
+  // Debounced subscription to the shared note content bus.
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const recompute = (md: string) => {
+      const next = extractToc(md);
+      const nextSig = tocSignature(next);
+      if (nextSig === sigRef.current) return; // heading tree unchanged → skip render
+      sigRef.current = nextSig;
+      setItems(next);
+    };
+    const schedule = (md: string) => {
+      if (t) clearTimeout(t);
+      t = setTimeout(() => recompute(md), 350);
+    };
+    // Run once with current value in case bus was populated before mount.
+    recompute(notesContentBus.get());
+    const unsub = notesContentBus.subscribe(schedule);
+    return () => {
+      if (t) clearTimeout(t);
+      unsub();
+    };
+  }, []);
 
   useEffect(() => {
     if (items.length < 2) return;
@@ -36,7 +71,6 @@ export function NotebookToc({ markdown, containerId }: Props) {
           if (e.isIntersecting) visible.set(e.target.id, e.intersectionRatio);
           else visible.delete(e.target.id);
         }
-        // Prefer the topmost visible heading.
         let best: string | null = null;
         let bestTop = Infinity;
         for (const id of visible.keys()) {
@@ -45,13 +79,13 @@ export function NotebookToc({ markdown, containerId }: Props) {
           const top = el.getBoundingClientRect().top;
           if (top < bestTop && top > -8) { bestTop = top; best = id; }
         }
-        if (best) setActive(best);
+        if (best) setActive((prev) => (prev === best ? prev : best));
       },
       { rootMargin: "-96px 0px -60% 0px", threshold: [0, 0.5, 1] },
     );
     headings.forEach((h) => io.observe(h));
     return () => io.disconnect();
-  }, [items, containerId, markdown]);
+  }, [items, containerId]);
 
   if (items.length < 2) return null;
 
@@ -110,7 +144,9 @@ export function NotebookToc({ markdown, containerId }: Props) {
   );
 }
 
-function TocRow({ item, active, onJump }: { item: TocItem; active: boolean; onJump: (id: string) => void }) {
+export const NotebookToc = memo(NotebookTocImpl);
+
+const TocRow = memo(function TocRow({ item, active, onJump }: { item: TocItem; active: boolean; onJump: (id: string) => void }) {
   const indent = ["pl-0", "pl-0", "pl-3", "pl-6", "pl-9"][item.depth] ?? "pl-0";
   return (
     <li>
@@ -127,4 +163,4 @@ function TocRow({ item, active, onJump }: { item: TocItem; active: boolean; onJu
       </button>
     </li>
   );
-}
+});
