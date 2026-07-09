@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useServerFn } from "@tanstack/react-start";
+import { setPrimaryExam } from "@/lib/exam.functions";
+import { ExamPicker, type PickedExam } from "@/components/exams/exam-picker";
 import type { LearnerProfile, PrimaryGoal, LearnerLevel } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -88,6 +91,7 @@ function firstMissionPrompt(m: Mission): string {
 
 type Answers = {
   examId?: string;
+  examPicked?: PickedExam;
   levelId?: LevelOption["id"];
   goalId?: string;
   timeId?: string;
@@ -96,6 +100,7 @@ type Answers = {
 
 function OnboardingPage() {
   const { user } = useAuth();
+  const savePrimaryExam = useServerFn(setPrimaryExam);
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -147,7 +152,7 @@ function OnboardingPage() {
       academic: {
         ...(existing.academic ?? {}),
         level: exam?.level ?? existing.academic?.level,
-        exam: exam?.exam ?? existing.academic?.exam,
+        exam: ans.examPicked?.name ?? exam?.exam ?? existing.academic?.exam,
       },
       preferences: {
         ...(existing.preferences ?? {}),
@@ -177,6 +182,17 @@ function OnboardingPage() {
         onboarding_skipped_at: opts.skipped ? now : null,
       })
       .eq("id", user.id);
+
+    // Persist the primary exam so the whole app (dashboard, notifications,
+    // PYQs, mocks, AI context) personalizes around it.
+    if (!opts.skipped && ans.examPicked?.id) {
+      try {
+        await savePrimaryExam({ data: { examId: ans.examPicked.id } });
+      } catch (e) {
+        console.warn("[onboarding] setPrimaryExam failed", e);
+      }
+    }
+
     setSaving(false);
     if (error) {
       toast.error("Couldn't save. Please try again.");
@@ -250,8 +266,10 @@ function OnboardingPage() {
               )}
               {step === 1 && (
                 <StepExam
-                  value={ans.examId}
-                  onChange={(examId) => setAns((a) => ({ ...a, examId }))}
+                  picked={ans.examPicked}
+                  onPick={(picked) =>
+                    setAns((a) => ({ ...a, examPicked: picked, examId: examIdFor(picked) }))
+                  }
                   onBack={() => setStep(0)}
                   onNext={() => setStep(2)}
                 />
@@ -331,52 +349,46 @@ function StepWelcome({ firstName, onNext }: { firstName: string; onNext: () => v
   );
 }
 
+// Heuristic: map a picked exam (from the DB catalog) to one of the small
+// mission-topic buckets so the "first mission" suggestion still makes sense.
+function examIdFor(picked: PickedExam): string {
+  const t = `${picked.name} ${picked.short_name ?? ""}`.toLowerCase();
+  if (/\b(jee|neet|gate|cat|xat)\b/.test(t)) {
+    if (t.includes("neet")) return "neet";
+    if (t.includes("gate")) return "gate";
+    if (t.includes("cat") || t.includes("xat")) return "cat";
+    return "jee";
+  }
+  if (t.includes("upsc") || t.includes("cds") || t.includes("nda") || t.includes("capf") || t.includes("ifs")) return "upsc";
+  if (t.includes("ssc") || t.includes("rrb") || t.includes("railway")) return "ssc";
+  if (/\b(ibps|sbi|rbi|nabard|bank)\b/.test(t)) return "banking";
+  if (/(psc|pcs|tnpsc|bpsc|mpsc|wbpsc|rpsc|state)/.test(t)) return "psc";
+  return "other";
+}
+
 function StepExam({
-  value, onChange, onBack, onNext,
+  picked, onPick, onBack, onNext,
 }: {
-  value?: string;
-  onChange: (id: string) => void;
+  picked?: PickedExam;
+  onPick: (picked: PickedExam) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
-  const [query, setQuery] = useState("");
-  const filtered = EXAM_OPTIONS.filter((e) =>
-    e.label.toLowerCase().includes(query.trim().toLowerCase()),
-  );
   return (
     <div>
-      <Bubble>What are you preparing for?</Bubble>
-      <div className="mt-4 relative">
-        <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search…"
-          aria-label="Search exam or program"
-          className="w-full h-11 pl-9 pr-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
+      <Bubble>Which exam are you preparing for?</Bubble>
+      <p className="mt-2 text-xs text-muted-foreground pl-12">
+        We'll personalize your study experience, AI recommendations, notifications,
+        and Exam Hub around your primary exam.
+      </p>
+      <div className="mt-4">
+        <ExamPicker value={picked ?? null} onChange={onPick} />
       </div>
-      <div role="radiogroup" aria-label="Exam or program" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {filtered.map((e) => (
-          <ChoiceChip
-            key={e.id}
-            active={value === e.id}
-            emoji={e.emoji}
-            label={e.label}
-            onClick={() => onChange(e.id)}
-          />
-        ))}
-        {filtered.length === 0 && (
-          <p className="col-span-full text-sm text-muted-foreground py-4 text-center">
-            No matches. Pick "Other" and tell Raman later.
-          </p>
-        )}
-      </div>
-      <StepNav onBack={onBack} onNext={onNext} disabled={!value} />
+      <StepNav onBack={onBack} onNext={onNext} disabled={!picked} />
     </div>
   );
 }
+
 
 function StepLevel({
   value, onChange, onBack, onNext,

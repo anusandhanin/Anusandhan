@@ -2577,6 +2577,7 @@ export type Database = {
           authority: string | null
           category_id: string
           created_at: string
+          created_by: string | null
           eligibility: Json
           featured: boolean
           id: string
@@ -2587,6 +2588,7 @@ export type Database = {
           short_name: string | null
           slug: string
           sort_order: number
+          source: string
           strategy: Json
           tags: string[]
           updated_at: string
@@ -2595,6 +2597,7 @@ export type Database = {
           authority?: string | null
           category_id: string
           created_at?: string
+          created_by?: string | null
           eligibility?: Json
           featured?: boolean
           id?: string
@@ -2605,6 +2608,7 @@ export type Database = {
           short_name?: string | null
           slug: string
           sort_order?: number
+          source?: string
           strategy?: Json
           tags?: string[]
           updated_at?: string
@@ -2613,6 +2617,7 @@ export type Database = {
           authority?: string | null
           category_id?: string
           created_at?: string
+          created_by?: string | null
           eligibility?: Json
           featured?: boolean
           id?: string
@@ -2623,6 +2628,7 @@ export type Database = {
           short_name?: string | null
           slug?: string
           sort_order?: number
+          source?: string
           strategy?: Json
           tags?: string[]
           updated_at?: string
@@ -5504,6 +5510,74 @@ export type Database = {
             columns: ["challenge_id"]
             isOneToOne: false
             referencedRelation: "daily_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_exam_history: {
+        Row: {
+          changed_at: string
+          exam_id: string
+          id: string
+          kind: string
+          previous_id: string | null
+          user_id: string
+        }
+        Insert: {
+          changed_at?: string
+          exam_id: string
+          id?: string
+          kind: string
+          previous_id?: string | null
+          user_id: string
+        }
+        Update: {
+          changed_at?: string
+          exam_id?: string
+          id?: string
+          kind?: string
+          previous_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_exam_history_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_exam_history_previous_id_fkey"
+            columns: ["previous_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_exam_secondary: {
+        Row: {
+          added_at: string
+          exam_id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          exam_id: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          exam_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_exam_secondary_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
             referencedColumns: ["id"]
           },
         ]
