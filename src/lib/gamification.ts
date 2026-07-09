@@ -104,6 +104,7 @@ export function loadGame(): GameState {
 export function saveGame(s: GameState) {
   if (typeof window === "undefined") return;
   localStorage.setItem(LS, JSON.stringify(s));
+  kvSetAuto("gamification", "state", s);
 }
 
 const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
