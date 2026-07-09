@@ -255,16 +255,16 @@ function AINotesPage() {
 
   const filteredNotes = useMemo(() => {
     let list = notes;
-    if (activeFolderId === "pinned") list = list.filter((n) => n.pinned);
-    else if (activeFolderId === "favorites") list = list.filter((n) => n.favorited);
-    else if (activeFolderId === "recent") list = [...list]
+    if (activeFolderIdDeferred === "pinned") list = list.filter((n) => n.pinned);
+    else if (activeFolderIdDeferred === "favorites") list = list.filter((n) => n.favorited);
+    else if (activeFolderIdDeferred === "recent") list = [...list]
       .filter((n) => n.last_opened_at)
       .sort((a, b) => (b.last_opened_at ?? "").localeCompare(a.last_opened_at ?? ""))
       .slice(0, 20);
-    else if (activeFolderId !== "all") list = list.filter((n) => n.folder_id === activeFolderId);
-    if (subjectFilter) list = list.filter((n) => n.subject === subjectFilter);
-    if (search.trim()) {
-      const q = search.toLowerCase();
+    else if (activeFolderIdDeferred !== "all") list = list.filter((n) => n.folder_id === activeFolderIdDeferred);
+    if (subjectFilterDeferred) list = list.filter((n) => n.subject === subjectFilterDeferred);
+    if (searchDeferred.trim()) {
+      const q = searchDeferred.toLowerCase();
       list = list.filter((n) =>
         n.title.toLowerCase().includes(q) ||
         (n.content ?? "").toLowerCase().includes(q) ||
@@ -274,19 +274,19 @@ function AINotesPage() {
       );
     }
     const sorted = [...list].sort((a, b) => {
-      if (sortBy === "opened") {
+      if (sortByDeferred === "opened") {
         return (b.last_opened_at ?? b.updated_at ?? "").localeCompare(a.last_opened_at ?? a.updated_at ?? "");
       }
-      if (sortBy === "created") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
-      if (sortBy === "title") return (a.title ?? "").localeCompare(b.title ?? "");
+      if (sortByDeferred === "created") return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+      if (sortByDeferred === "title") return (a.title ?? "").localeCompare(b.title ?? "");
       return (b.updated_at ?? "").localeCompare(a.updated_at ?? "");
     });
     // Pins float to the top when viewing "all"
-    if (activeFolderId === "all") {
+    if (activeFolderIdDeferred === "all") {
       sorted.sort((a, b) => Number(b.pinned) - Number(a.pinned));
     }
     return sorted;
-  }, [notes, activeFolderId, search, sortBy, subjectFilter]);
+  }, [notes, activeFolderIdDeferred, searchDeferred, sortByDeferred, subjectFilterDeferred]);
 
 
   // load active note into editor + touch last_opened_at
