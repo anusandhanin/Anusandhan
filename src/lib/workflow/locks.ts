@@ -1,4 +1,5 @@
-import type { LockManager, Lock } from "./contracts";
+import type { LockManager } from "./contracts";
+import type { Lock } from "./types";
 import { DEFAULT_LOCK_TTL_MS } from "./constants";
 
 class InMemoryLockManager implements LockManager {
