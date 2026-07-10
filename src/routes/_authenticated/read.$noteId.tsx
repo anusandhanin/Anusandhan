@@ -34,6 +34,10 @@ import {
   BookmarkQuickButton,
 } from "@/components/reader/reader-annotations";
 import { useHighlights } from "@/lib/reader-data";
+import {
+  FloatingWorkspace, FloatingToolbar, PremiumSummary,
+  ReadingProgressBar, useActiveHeading, useReaderProgress,
+} from "@/components/reader/premium";
 
 type NoteRow = {
   id: string;
