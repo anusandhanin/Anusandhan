@@ -227,6 +227,18 @@ function ReaderPage() {
   }), [runContextualAI, selection, note, createHighlight, clearSelection]);
   useReaderShortcuts(shortcutHandlers);
 
+  const insight = useReaderInsight({
+    userId: uid,
+    noteTitle: note?.title,
+    stats: readingStats,
+    onQuiz: () => runContextualAI("mcqs", note?.content?.slice(0, 2000)),
+    onFlashcards: () => runContextualAI("flashcards", note?.content?.slice(0, 2000)),
+    onRevise: () => runContextualAI("summarize", note?.content?.slice(0, 2000)),
+    onAskRaman: () => runContextualAI("explain", note?.title),
+  });
+
+
+
 
   return (
     <AppShell>
