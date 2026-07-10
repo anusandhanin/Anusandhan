@@ -124,6 +124,6 @@ export function NextBestAction() {
           </ul>
         </div>
       )}
-    </section>
+    </AppCard>
   );
 }
