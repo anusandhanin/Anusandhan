@@ -576,18 +576,15 @@ const MissionPanel = memo(function MissionPanel({
 
 const RamanNote = memo(function RamanNote({ text }: { text: string }) {
   return (
-    <section
-      aria-label="Raman's recommendation"
-      className="rounded-2xl border border-border/70 bg-card p-4 flex gap-3"
-    >
-      <div className="size-9 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-sm" aria-hidden>
+    <AppCard as="section" aria-label="Raman's recommendation" padding="sm" className="flex gap-3">
+      <div className="size-9 shrink-0 rounded-2xl bg-muted grid place-items-center text-muted-foreground" aria-hidden>
         <GraduationCap className="size-4" />
       </div>
       <div className="min-w-0">
         <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">Raman says</div>
         <p className="mt-1 text-sm text-foreground leading-relaxed">{text}</p>
       </div>
-    </section>
+    </AppCard>
   );
 });
 
