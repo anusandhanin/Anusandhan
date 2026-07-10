@@ -1866,3 +1866,82 @@
 @utility mk-blob {
   animation: mk-blob 12s ease-in-out infinite;
 }
+
+/* ============================================================
+   Marketing Polish v4 — motion + unified elevation
+   ============================================================ */
+:root {
+  /* Elevation scale (0 → 5) */
+  --mk-shadow-1: 0 1px 2px oklch(0 0 0 / 0.04);
+  --mk-shadow-2: 0 12px 30px -20px oklch(0.20 0.04 260 / 0.20);
+  --mk-shadow-3: 0 24px 48px -24px oklch(0.20 0.04 260 / 0.28), 0 6px 14px -10px oklch(0.20 0.04 260 / 0.10);
+  --mk-shadow-4: 0 40px 80px -32px oklch(0.20 0.04 260 / 0.32), 0 10px 24px -14px oklch(0.20 0.04 260 / 0.14);
+  --mk-shadow-5: 0 30px 60px -24px oklch(0.20 0.04 260 / 0.35), 0 10px 22px -12px oklch(0.20 0.04 260 / 0.18);
+}
+
+html { scroll-behavior: smooth; }
+::selection { background: color-mix(in oklab, var(--a-yellow) 65%, white); color: var(--warm-ink); }
+
+@keyframes mk-caret { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@utility mk-caret {
+  display: inline-block;
+  width: 2px; height: 1.1em; margin-left: 2px;
+  background: currentColor;
+  vertical-align: -0.15em;
+  animation: mk-caret 1s steps(1) infinite;
+}
+
+@keyframes mk-flip {
+  0%, 40%   { transform: rotateY(0deg); }
+  50%, 90%  { transform: rotateY(180deg); }
+  100%      { transform: rotateY(360deg); }
+}
+@utility mk-flip {
+  transform-style: preserve-3d;
+  animation: mk-flip 6s cubic-bezier(0.6, 0.05, 0.4, 0.95) infinite;
+}
+
+@keyframes mk-draw {
+  from { stroke-dashoffset: var(--dash, 400); }
+  to   { stroke-dashoffset: 0; }
+}
+@utility mk-draw {
+  stroke-dasharray: var(--dash, 400);
+  animation: mk-draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mk-tilt {
+  0%,100% { transform: perspective(900px) rotateX(0deg) rotateY(0deg); }
+  50%     { transform: perspective(900px) rotateX(1.5deg) rotateY(-2deg); }
+}
+@utility mk-tilt {
+  animation: mk-tilt 12s ease-in-out infinite;
+}
+
+/* Unified hover-lift for premium cards */
+@utility mk-lift {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--mk-shadow-4);
+  }
+}
+
+/* Button press feedback (press then release) */
+@utility mk-press {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover  { transform: translateY(-2px); }
+  &:active { transform: translateY(0) scale(0.98); }
+}
+
+/* Icon micro-motion for feature cards */
+@keyframes mk-nudge {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50%     { transform: translateY(-3px) rotate(-3deg); }
+}
+@utility mk-nudge-hover {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .mk-nudge-hover { animation: mk-nudge 900ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Plus, Minus } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Reveal } from "@/lib/motion";
 
 const QA = [
   { q: "Is Anusandhan actually free to try?", a: "Yes — the Curious plan is free forever with generous daily limits on notes, flashcards and quizzes. No card, no trial timer." },
@@ -10,44 +10,41 @@ const QA = [
 ];
 
 export function MarketingFAQ() {
-  const [open, setOpen] = useState<number | null>(0);
   return (
     <section className="mk-section" style={{ background: "var(--warm-bg)" }}>
       <div className="mk-container">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-cyan)" }} />Questions, answered</span>
-            <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
-              Everything you might be wondering.
-            </h2>
-            <p className="mt-5 text-[color:var(--warm-ink)]/70 max-w-md">
-              Still not sure? Message us at <a href="mailto:hi@anusandhan.app" className="underline decoration-[color:var(--a-coral)] underline-offset-4 decoration-2">hi@anusandhan.app</a> — a real human replies.
-            </p>
-          </div>
-          <div className="space-y-3">
-            {QA.map((item, i) => {
-              const isOpen = open === i;
-              return (
-                <div key={item.q} className="rounded-3xl border border-black/5 bg-white overflow-hidden">
-                  <button
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    className="w-full flex items-center justify-between gap-6 p-5 sm:p-6 text-left"
-                    aria-expanded={isOpen}
-                  >
-                    <span className="font-heading font-extrabold text-[color:var(--warm-ink)] text-[16px] sm:text-[18px]">{item.q}</span>
-                    <span className="size-9 rounded-full grid place-items-center shrink-0" style={{ background: isOpen ? "var(--warm-ink)" : "var(--warm-bg-2)" }}>
-                      {isOpen ? <Minus className="size-4 text-white" /> : <Plus className="size-4 text-[color:var(--warm-ink)]" />}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 sm:px-6 pb-6 text-[15px] leading-relaxed text-[color:var(--warm-ink)]/75 animate-fade-up">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <Reveal>
+            <div>
+              <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-cyan)" }} />Questions, answered</span>
+              <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
+                Everything you might be wondering.
+              </h2>
+              <p className="mt-5 text-[color:var(--warm-ink)]/70 max-w-md">
+                Still not sure? Message us at <a href="mailto:hi@anusandhan.app" className="underline decoration-[color:var(--a-coral)] underline-offset-4 decoration-2">hi@anusandhan.app</a> — a real human replies.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <Accordion type="single" collapsible defaultValue="q-0" className="space-y-3">
+              {QA.map((item, i) => (
+                <AccordionItem
+                  key={item.q}
+                  value={`q-${i}`}
+                  className="rounded-3xl border border-black/5 bg-white overflow-hidden !border-b"
+                  style={{ boxShadow: "var(--mk-shadow-2)" } as React.CSSProperties}
+                >
+                  <AccordionTrigger className="!py-5 !px-6 !text-[16px] sm:!text-[18px] font-heading font-extrabold text-[color:var(--warm-ink)] hover:no-underline">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="px-6 pb-6 text-[15px] leading-relaxed text-[color:var(--warm-ink)]/75">
+                    {item.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
         </div>
       </div>
     </section>

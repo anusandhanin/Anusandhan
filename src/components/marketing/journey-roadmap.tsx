@@ -1,4 +1,6 @@
 import { FileUp, BookOpen, Layers, HelpCircle, RefreshCw, Timer, BarChart3, Trophy } from "lucide-react";
+import { Reveal } from "@/lib/motion";
+
 
 const STEPS = [
   { icon: FileUp,   label: "Upload PDF",         color: "var(--a-cyan)" },
@@ -16,19 +18,22 @@ export function JourneyRoadmap() {
   return (
     <section className="mk-section relative overflow-hidden" style={{ background: "linear-gradient(180deg, var(--warm-bg), color-mix(in oklab, var(--a-cyan) 12%, var(--warm-bg)))" }}>
       <div className="mk-container relative">
-        <div className="max-w-2xl">
-          <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-blue)" }} />The learning journey</span>
-          <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
-            From messy PDF <span className="text-[color:var(--warm-ink)]/50">to</span> confident mastery.
-          </h2>
-          <p className="mt-4 text-[16px] text-[color:var(--warm-ink)]/70 max-w-[38rem]">
-            Every chapter follows the same calm path. No apps to juggle, no context switching, no guilt.
-          </p>
-        </div>
+        <Reveal>
+          <div className="max-w-2xl">
+            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-blue)" }} />The learning journey</span>
+            <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
+              From messy PDF <span className="text-[color:var(--warm-ink)]/50">to</span> confident mastery.
+            </h2>
+            <p className="mt-4 text-[16px] text-[color:var(--warm-ink)]/70 max-w-[38rem]">
+              Every chapter follows the same calm path. No apps to juggle, no context switching, no guilt.
+            </p>
+          </div>
+        </Reveal>
 
         <ol className="mt-14 grid gap-4 sm:gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-9">
           {STEPS.map((s, i) => (
-            <li key={s.label} className="relative">
+            <Reveal key={s.label} as="li" delay={i * 60} className="relative">
+
               <div className="mk-card p-4 sm:p-5 h-full">
                 <div className="flex items-center justify-between">
                   <div className="size-10 rounded-2xl grid place-items-center" style={{ background: `color-mix(in oklab, ${s.color} 55%, white)` }}>
@@ -45,7 +50,7 @@ export function JourneyRoadmap() {
                   <path d="M1 7 C 6 2, 12 12, 19 7" stroke="var(--warm-ink)" strokeOpacity="0.35" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 3" fill="none" />
                 </svg>
               )}
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>

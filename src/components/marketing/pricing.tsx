@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
+import { Reveal } from "@/lib/motion";
+
 
 const TIERS = [
   {
@@ -35,25 +37,32 @@ export function MarketingPricing() {
   return (
     <section className="mk-section" style={{ background: "var(--warm-bg)" }}>
       <div className="mk-container">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-orange)" }} />Simple pricing</span>
-          <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
-            Start free. <span className="text-[color:var(--warm-ink)]/50">Upgrade when you're ready.</span>
-          </h2>
-        </div>
+        <Reveal>
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-orange)" }} />Simple pricing</span>
+            <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
+              Start free. <span className="text-[color:var(--warm-ink)]/50">Upgrade when you're ready.</span>
+            </h2>
+          </div>
+        </Reveal>
 
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {TIERS.map((t) => (
-            <div
+          {TIERS.map((t, i) => (
+            <Reveal
               key={t.name}
-              className={`relative rounded-[32px] p-8 border transition-all duration-300 hover:-translate-y-1 ${t.highlight ? "border-transparent shadow-[0_30px_60px_-30px_rgba(20,20,40,0.35)]" : "border-black/5 bg-white"}`}
-              style={t.highlight ? { background: `color-mix(in oklab, ${t.color} 50%, white)` } : {}}
+              delay={i * 100}
+              className={`relative rounded-[32px] p-8 border transition-[transform,box-shadow] duration-300 hover:-translate-y-2 ${t.highlight ? "border-transparent" : "border-black/5 bg-white"}`}
+              style={{
+                background: t.highlight ? `color-mix(in oklab, ${t.color} 50%, white)` : undefined,
+                boxShadow: t.highlight ? "var(--mk-shadow-4)" : "var(--mk-shadow-2)",
+              }}
             >
               {t.highlight && (
                 <span className="absolute top-5 right-5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-[color:var(--warm-ink)] text-white">
                   Most loved
                 </span>
               )}
+
               <div className="size-10 rounded-2xl grid place-items-center mb-6" style={{ background: t.color }}>
                 <span className="size-3 rounded-full bg-white/80" />
               </div>
@@ -78,9 +87,10 @@ export function MarketingPricing() {
               >
                 {t.cta}
               </Link>
-            </div>
+            </Reveal>
           ))}
         </div>
+
       </div>
     </section>
   );
