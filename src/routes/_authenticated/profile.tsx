@@ -500,7 +500,7 @@ function IdCard(props: {
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-[0.2em] opacity-80 font-bold">Anusandhan</div>
-                <div className="text-[11px] font-semibold opacity-95 truncate">Verified AI Student Identity</div>
+                <div className="text-[11px] font-semibold opacity-95 truncate">Verified Student Identity</div>
               </div>
             </div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold backdrop-blur shrink-0">
