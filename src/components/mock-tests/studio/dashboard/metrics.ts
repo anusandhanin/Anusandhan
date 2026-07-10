@@ -183,7 +183,11 @@ export function buildMockDashboardMetrics(input: {
   const { tests, attempts, continueId } = input;
   const submitted = attempts.filter((a) => a.status === "submitted");
   const continueAttempt =
-    attempts.find((a) => a.id === continueId && a.status === "in_progress") ?? null;
+    (continueId
+      ? attempts.find((a) => a.id === continueId && a.status === "in_progress")
+      : null)
+    ?? attempts.find((a) => a.status === "in_progress")
+    ?? null;
   const continueTest = continueAttempt
     ? tests.find((t) => t.id === continueAttempt.testId) ?? null
     : null;
