@@ -349,10 +349,10 @@ export function MockTestStudio() {
 /* ============================== DASHBOARD ============================== */
 
 function Dashboard({
-  tests, attempts, onCreate, onPyq, onLibrary, onContinue, onOpen, onReview,
+  tests, attempts, onCreate, onPyq, onLibrary, onAnalytics, onContinue, onOpen, onReview,
 }: {
   tests: MockTest[]; attempts: MockAttempt[];
-  onCreate: () => void; onPyq: () => void; onLibrary: () => void; onContinue: () => void;
+  onCreate: () => void; onPyq: () => void; onLibrary: () => void; onAnalytics: () => void; onContinue: () => void;
   onOpen: (t: MockTest) => void; onReview: (a: MockAttempt) => void;
 }) {
   const continueId = typeof window !== "undefined" ? loadContinue() : null;
@@ -364,6 +364,7 @@ function Dashboard({
       onCreate={onCreate}
       onPyq={onPyq}
       onLibrary={onLibrary}
+      onAnalytics={onAnalytics}
       onContinue={onContinue}
       onOpen={onOpen}
       onReview={onReview}
