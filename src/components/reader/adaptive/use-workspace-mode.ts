@@ -45,7 +45,7 @@ export function useWorkspaceMode(ctx: WorkspaceContext): WorkspaceModeResolution
     // Naive revision-due signal: any concept seen > 20h ago with mastery below "solid".
     const now = Date.now();
     const dueRevision = concepts.some(
-      (c) => now - c.lastSeen > 20 * 3600_000 && c.mastery !== "solid",
+      (c) => now - c.lastSeen > 20 * 3600_000 && c.mastery !== "mastered",
     );
 
     if (override) {
