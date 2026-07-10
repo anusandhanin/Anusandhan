@@ -23,6 +23,15 @@ import {
 } from "lucide-react";
 import { streamChat, type ChatTurn } from "@/lib/ai-client";
 import type { WorkspaceTab } from "./study-workspace";
+import type { FocusItem } from "@/lib/adaptive/service";
+
+type AdaptiveContext = {
+  chapter: string;
+  subject: string | null;
+  primary: FocusItem | null;
+  recommendations: FocusItem[];
+  focus: FocusItem[];
+};
 
 /* ────────── Persistence ────────── */
 
@@ -147,6 +156,17 @@ export const RamanMentor = memo(function RamanMentor({ chapter, subject, tab }: 
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [adaptive, setAdaptive] = useState<AdaptiveContext | null>(null);
+
+  // V7.6.2 — receive chapter-scoped adaptive context from WhyThisMattersCard.
+  useEffect(() => {
+    const handler = (evt: Event) => {
+      const detail = (evt as CustomEvent<AdaptiveContext>).detail;
+      if (detail) setAdaptive(detail);
+    };
+    window.addEventListener("anusandhan:adaptive-context", handler as EventListener);
+    return () => window.removeEventListener("anusandhan:adaptive-context", handler as EventListener);
+  }, []);
 
   // Restore on chapter change.
   useEffect(() => {
@@ -195,9 +215,22 @@ export const RamanMentor = memo(function RamanMentor({ chapter, subject, tab }: 
     if (subject) contextLines.push(`Subject: ${subject}`);
     contextLines.push(`Active workspace tab: ${tab}`);
     if (selection) contextLines.push(`Student has selected text (already included in their message).`);
+    if (adaptive?.primary) {
+      const p = adaptive.primary;
+      contextLines.push(
+        `Adaptive · primary concept: ${p.title} — mastery ${Math.round(p.profile.mastery * 100)}%, retention ${Math.round(p.profile.retention * 100)}%, risk ${p.profile.riskLabel}. Reason: ${p.reason}`,
+      );
+    }
+    if (adaptive?.recommendations?.length) {
+      contextLines.push(
+        `Adaptive · next best actions: ${adaptive.recommendations
+          .map((r) => `${r.title} (${r.profile.riskLabel}, ~${r.minutesEstimate}m)`)
+          .join("; ")}`,
+      );
+    }
     const systemContext: ChatTurn = {
       role: "system",
-      content: `WORKSPACE CONTEXT (do not mention this label):\n${contextLines.join("\n")}`,
+      content: `WORKSPACE CONTEXT (do not mention this label):\n${contextLines.join("\n")}\n\nUse this context implicitly — never ask the student to repeat it.`,
     };
 
     // Prior turns from the same chapter conversation, up to 12.
