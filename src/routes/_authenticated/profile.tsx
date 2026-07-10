@@ -445,10 +445,10 @@ function ProfilePage() {
 
 function heatColor(n: number) {
   if (n <= 0) return "bg-muted/60";
-  if (n < 2) return "bg-indigo-500/25";
-  if (n < 5) return "bg-indigo-500/50";
-  if (n < 9) return "bg-indigo-500/75";
-  return "bg-indigo-500";
+  if (n < 2) return "bg-slate-500/25";
+  if (n < 5) return "bg-slate-600/50";
+  if (n < 9) return "bg-slate-700/75";
+  return "bg-slate-900 dark:bg-slate-100";
 }
 
 function IdCard(props: {
