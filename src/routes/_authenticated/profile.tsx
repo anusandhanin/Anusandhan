@@ -276,11 +276,11 @@ function ProfilePage() {
           )}
         </section>
 
-        {/* ============ Raman Recommends ============ */}
-        <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-500/10 via-indigo-500/10 to-blue-500/10 p-5">
+        {/* ============ Mentor's Note ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="size-5 text-brand shrink-0" />
-            <div className="font-heading font-extrabold text-lg truncate">Raman recommends</div>
+            <Sparkles className="size-5 text-muted-foreground shrink-0" />
+            <div className="font-heading font-extrabold text-lg truncate">Mentor's note</div>
           </div>
           <div className="space-y-2">
             {recommendations?.recommended_topic && (
@@ -293,6 +293,82 @@ function ProfilePage() {
               <RecoRow icon={Target} label={`Practice quiz (${recommendations.recommended_quiz.difficulty})`} to="/ai/quiz-studio" />
             )}
             <RecoRow icon={Calendar} label="Plan today's session" to="/ai/study-planner" />
+          </div>
+        </section>
+
+        {/* ============ Academic Record ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <GraduationCap className="size-5 text-muted-foreground shrink-0" />
+              <div className="font-heading font-extrabold text-lg truncate">Academic record</div>
+            </div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold shrink-0">Transcript</div>
+          </div>
+          {Object.keys(mastery).length === 0 ? (
+            <p className="text-sm text-muted-foreground">Your transcript will appear here once you complete quizzes and notes.</p>
+          ) : (
+            <div className="divide-y divide-border -mx-1">
+              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                <span>Subject</span>
+                <span className="tabular-nums text-right w-16">Mastery</span>
+                <span className="text-right w-14">Grade</span>
+              </div>
+              {Object.entries(mastery).slice(0, 8).map(([subject, score]) => {
+                const p = Math.round(Number(score) * 100);
+                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B+" : p >= 60 ? "B" : p >= 50 ? "C" : "—";
+                return (
+                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center">
+                    <span className="text-sm font-semibold capitalize truncate">{subject}</span>
+                    <span className="text-sm tabular-nums text-muted-foreground text-right w-16">{p}%</span>
+                    <span className="text-sm font-heading font-black tabular-nums text-right w-14">{grade}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* ============ Learning Journey ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Compass className="size-5 text-muted-foreground shrink-0" />
+            <div className="font-heading font-extrabold text-lg truncate">Learning journey</div>
+          </div>
+          <ol className="relative ml-2 border-l border-border space-y-4">
+            {[
+              { label: "Joined Anusandhan", date: memberSince, done: true },
+              { label: "First lesson completed", date: heatmap.length > 0 ? "Achieved" : "Pending", done: heatmap.length > 0 },
+              { label: `Reached Level ${Math.max(1, level)}`, date: level >= 1 ? `Level ${level}` : "Pending", done: level >= 1 },
+              { label: "Study streak of 7 days", date: (streak?.longest_streak ?? 0) >= 7 ? "Achieved" : "Pending", done: (streak?.longest_streak ?? 0) >= 7 },
+              { label: "100 concepts learned", date: (totalXp >= 1000) ? "Achieved" : "In progress", done: totalXp >= 1000 },
+              { label: "Advanced learning unlocked", date: level >= 10 ? "Achieved" : "Locked", done: level >= 10 },
+            ].map((it) => (
+              <li key={it.label} className="pl-4 relative">
+                <span className={`absolute -left-[7px] top-1.5 size-3 rounded-full border-2 ${it.done ? "bg-slate-900 border-slate-900 dark:bg-slate-100 dark:border-slate-100" : "bg-background border-border"}`} />
+                <div className="text-sm font-semibold truncate">{it.label}</div>
+                <div className="text-xs text-muted-foreground">{it.date}</div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ============ Report Card ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <BarChart3 className="size-5 text-muted-foreground shrink-0" />
+              <div className="font-heading font-extrabold text-lg truncate">Report card</div>
+            </div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold shrink-0">This month</div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <ReportRow label="Attendance" value={`${Math.min(100, Math.round((heatmap.length / 30) * 100))}%`} />
+            <ReportRow label="Practice accuracy" value={`${accuracy}%`} />
+            <ReportRow label="Revision score" value={`${Math.min(100, Math.round(readiness * 0.9))}%`} />
+            <ReportRow label="Consistency" value={`${Math.min(100, Math.round(((streak?.current_streak ?? 0) / 30) * 100))}%`} />
+            <ReportRow label="Best streak" value={`${streak?.longest_streak ?? 0} d`} />
+            <ReportRow label="Overall" value={`${readiness}/100`} strong />
           </div>
         </section>
 
