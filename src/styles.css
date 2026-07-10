@@ -241,6 +241,17 @@
   & pre { border-radius: 0.75rem; }
   & img { border-radius: 0.75rem; }
 }
+@utility reader-glass {
+  background: color-mix(in oklab, var(--card) 65%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+}
+@utility reader-dock-shadow {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 8px 24px -8px rgba(0, 0, 0, 0.18),
+    0 20px 48px -16px rgba(0, 0, 0, 0.22);
+}
 @utility focus-column {
   width: 100%;
   max-width: var(--focus-width);
