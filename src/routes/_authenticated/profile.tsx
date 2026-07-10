@@ -4,8 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   Flame, Trophy, Award, Settings, LogOut, Bookmark, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
-  Compass, BookOpen, Calendar, Rocket, Camera, BadgeCheck, Library,
-  NotebookText, IdCard as IdCardIcon, Download, QrCode,
+  Compass, BookOpen, Calendar, Rocket, Camera, BadgeCheck,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppShell } from "@/components/site/app-shell";
