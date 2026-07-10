@@ -24,6 +24,7 @@ import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
 import { RamanMentor } from "./raman-mentor";
 import { MindMapMode } from "./mindmap-mode";
+import { RelatedKnowledgePanel } from "./related-knowledge-panel";
 
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
@@ -362,6 +363,9 @@ const RightPanel = memo(function RightPanel({
             </ul>
           </AssistantCard>
         )}
+
+        {/* Related knowledge — Learning Memory surface. */}
+        <RelatedKnowledgePanel chapter={chapter} subject={subject} data={data} />
 
         {/* Raman mentor — context-aware quick actions + streaming conversation. */}
         <RamanMentor chapter={chapter} subject={subject} tab={tab} />
