@@ -43,7 +43,7 @@ export const FloatingToolbar = memo(function FloatingToolbar({ children }: { chi
       role="toolbar"
       aria-label="Reader actions"
     >
-      <div className="reader-glass reader-dock-shadow rounded-full px-2 py-1.5 flex items-center gap-1">
+      <div className="reader-glass reader-dock-shadow elev-2 rounded-full px-2 py-1.5 flex items-center gap-1 motion-fx-rise">
         {children}
       </div>
     </div>
