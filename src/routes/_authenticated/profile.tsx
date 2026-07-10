@@ -627,7 +627,7 @@ function IdCard(props: {
               </div>
             </div>
             <div className="rounded-2xl bg-white p-2.5 shadow-lg shrink-0">
-              <QRCodeSVG value={props.shareUrl} size={72} level="M" bgColor="#ffffff" fgColor="#1e1b4b" />
+              <QRCodeSVG value={props.shareUrl} size={72} level="M" bgColor="#ffffff" fgColor="#0f172a" />
               <div className="text-[8px] text-center text-slate-500 font-bold mt-1 tracking-widest">SCAN</div>
             </div>
           </footer>
