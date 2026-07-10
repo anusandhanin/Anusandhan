@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { Reveal } from "@/lib/motion";
+
 
 export function MarketingFinalCTA() {
   return (

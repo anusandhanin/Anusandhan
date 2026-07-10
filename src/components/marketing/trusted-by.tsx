@@ -1,4 +1,7 @@
 import { Reveal } from "@/lib/motion";
+
+const LOGOS = [
+
   "IIT Kanpur",
   "BITS Pilani",
   "DPS RK Puram",
@@ -21,13 +24,14 @@ export function MarketingTrustedBy() {
         </div>
         <div className="mt-10 relative overflow-hidden">
           <div className="flex gap-10 sm:gap-14 items-center justify-center flex-wrap">
-            {LOGOS.map((l) => (
-              <div key={l} className="font-heading text-[color:var(--warm-ink)]/50 text-[15px] sm:text-[17px] font-bold tracking-tight hover:text-[color:var(--warm-ink)] transition">
+            {LOGOS.map((l, i) => (
+              <Reveal key={l} delay={i * 50} y={8} className="font-heading text-[color:var(--warm-ink)]/50 text-[15px] sm:text-[17px] font-bold tracking-tight hover:text-[color:var(--warm-ink)] transition-colors duration-200">
                 {l}
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
+
       </div>
     </section>
   );
