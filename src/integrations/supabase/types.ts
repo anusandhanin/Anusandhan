@@ -1456,6 +1456,65 @@ export type Database = {
           },
         ]
       }
+      concept_memory: {
+        Row: {
+          concept_id: string
+          created_at: string
+          flashcard_confidence: number | null
+          id: string
+          last_studied_at: string | null
+          mastery_score: number | null
+          metadata: Json
+          next_review_at: string | null
+          quiz_accuracy: number | null
+          raman_interactions: number
+          revision_count: number
+          time_spent_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          concept_id: string
+          created_at?: string
+          flashcard_confidence?: number | null
+          id?: string
+          last_studied_at?: string | null
+          mastery_score?: number | null
+          metadata?: Json
+          next_review_at?: string | null
+          quiz_accuracy?: number | null
+          raman_interactions?: number
+          revision_count?: number
+          time_spent_seconds?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          concept_id?: string
+          created_at?: string
+          flashcard_confidence?: number | null
+          id?: string
+          last_studied_at?: string | null
+          mastery_score?: number | null
+          metadata?: Json
+          next_review_at?: string | null
+          quiz_accuracy?: number | null
+          raman_interactions?: number
+          revision_count?: number
+          time_spent_seconds?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "concept_memory_concept_id_fkey"
+            columns: ["concept_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       concepts: {
         Row: {
           chapter: string | null
@@ -3427,6 +3486,51 @@ export type Database = {
           },
         ]
       }
+      learning_edges: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json
+          relation_type: string
+          source_id: string
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          relation_type: string
+          source_id: string
+          target_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json
+          relation_type?: string
+          source_id?: string
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_edges_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learning_edges_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "learning_objects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learning_events: {
         Row: {
           accuracy: number | null
@@ -3577,6 +3681,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      learning_objects: {
+        Row: {
+          chapter: string | null
+          created_at: string
+          external_id: string | null
+          id: string
+          kind: string
+          metadata: Json
+          subject: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chapter?: string | null
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          kind: string
+          metadata?: Json
+          subject?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chapter?: string | null
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          kind?: string
+          metadata?: Json
+          subject?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       learning_sessions: {
         Row: {
