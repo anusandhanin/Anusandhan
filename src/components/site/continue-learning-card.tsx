@@ -3,6 +3,7 @@ import {
   Bot, FileText, BookOpen, Wand2, Layers, CalendarRange, ChevronRight, PlayCircle,
 } from "lucide-react";
 import { useContinueLearning, type ContinueItem } from "@/lib/continue-learning";
+import { AppCard } from "@/components/app/ui";
 
 const ICONS: Record<ContinueItem["icon"], any> = {
   chat: Bot,
@@ -11,15 +12,6 @@ const ICONS: Record<ContinueItem["icon"], any> = {
   quiz: Wand2,
   flashcards: Layers,
   planner: CalendarRange,
-};
-
-const TINT: Record<ContinueItem["icon"], string> = {
-  chat: "from-blue-500 to-indigo-500",
-  note: "from-cyan-500 to-blue-500",
-  pdf: "from-orange-500 to-red-500",
-  quiz: "from-violet-500 to-fuchsia-500",
-  flashcards: "from-pink-500 to-rose-500",
-  planner: "from-emerald-500 to-teal-500",
 };
 
 function relTime(iso: string | null): string {
@@ -40,13 +32,10 @@ export function ContinueLearningCard() {
   if (!isLoading && items.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="continue-heading"
-      className="bg-card border border-border rounded-3xl p-4 sm:p-5"
-    >
+    <AppCard as="section" aria-labelledby="continue-heading" padding="md">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <div className="size-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 text-white grid place-items-center">
+          <div className="size-8 rounded-xl bg-muted text-foreground grid place-items-center">
             <PlayCircle className="size-4" aria-hidden />
           </div>
           <div>
@@ -57,6 +46,7 @@ export function ContinueLearningCard() {
           </div>
         </div>
       </div>
+
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
@@ -76,7 +66,7 @@ export function ContinueLearningCard() {
                   aria-label={`Resume ${it.kind}: ${it.title}`}
                 >
                   <div
-                    className={`size-10 shrink-0 rounded-xl bg-gradient-to-br ${TINT[it.icon]} text-white grid place-items-center shadow-sm`}
+                    className="size-10 shrink-0 rounded-xl bg-muted text-foreground grid place-items-center"
                     aria-hidden
                   >
                     <Icon className="size-4" />
@@ -100,6 +90,6 @@ export function ContinueLearningCard() {
           })}
         </ul>
       )}
-    </section>
+    </AppCard>
   );
 }

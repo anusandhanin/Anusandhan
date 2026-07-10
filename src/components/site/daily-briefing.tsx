@@ -13,6 +13,7 @@ import {
   useDailyBriefing, isBriefingDismissed, setBriefingDismissed,
   type IntelligentCard,
 } from "@/lib/daily-briefing";
+import { AppCard } from "@/components/app/ui";
 
 const greetingText = {
   morning: "Good morning",
@@ -58,12 +59,13 @@ export function DailyBriefing() {
   return (
     <div className="space-y-3">
       {open ? (
-        <section
-          className={cn(
-            "relative rounded-2xl border border-border/60 bg-card p-5 sm:p-6",
-            "shadow-sm animate-in fade-in-0 slide-in-from-top-2 duration-300 motion-reduce:animate-none",
-          )}
+        <AppCard
+          as="section"
+          padding="md"
           aria-labelledby="briefing-heading"
+          className={cn(
+            "relative animate-in fade-in-0 slide-in-from-top-2 duration-300 motion-reduce:animate-none",
+          )}
         >
           <button
             type="button"
@@ -159,7 +161,7 @@ export function DailyBriefing() {
               </Link>
             )}
           </div>
-        </section>
+        </AppCard>
       ) : (
         <button
           type="button"

@@ -7,6 +7,7 @@ import { CalendarDays, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import type { MissionTask } from "@/lib/learning-engine";
+import { AppCard } from "@/components/app/ui";
 
 type Row = {
   mission_date: string;
@@ -72,10 +73,7 @@ export function MissionHistory() {
   const completedCount = rows.filter((r) => !!r.completed_at).length;
 
   return (
-    <section
-      aria-label="Mission history"
-      className="rounded-2xl border border-border/60 bg-card p-4 sm:p-5"
-    >
+    <AppCard as="section" aria-label="Mission history" padding="sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <CalendarDays className="size-4 text-muted-foreground" aria-hidden />
@@ -123,6 +121,6 @@ export function MissionHistory() {
           );
         })}
       </ol>
-    </section>
+    </AppCard>
   );
 }

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   useNextBestAction, useRecomputePriorities, type NextBestAction as NBA,
 } from "@/lib/raman-brain";
+import { AppCard } from "@/components/app/ui";
 
 const actionIcon: Record<Extract<NBA, { ok: true }>["action"], typeof Target> = {
   practice_mistakes: RotateCcw,
@@ -42,10 +43,7 @@ export function NextBestAction() {
   const mastery = Math.round((Number(factors.mastery) || 0) * 100);
 
   return (
-    <section
-      className="relative rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-sm"
-      aria-labelledby="nba-heading"
-    >
+    <AppCard as="section" padding="md" aria-labelledby="nba-heading" className="relative">
       <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground font-medium">
         <Sparkles className="size-3.5 text-brand" aria-hidden />
         Raman's next best action
@@ -126,6 +124,6 @@ export function NextBestAction() {
           </ul>
         </div>
       )}
-    </section>
+    </AppCard>
   );
 }

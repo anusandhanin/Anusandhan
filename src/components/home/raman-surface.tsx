@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Bot, Sparkles } from "lucide-react";
 import { getLastChapter, type LastChapter } from "@/lib/classroom-context";
+import { AppCard } from "@/components/app/ui";
 
 export function RamanSurface() {
   const [last, setLast] = useState<LastChapter | null>(null);
@@ -15,11 +16,13 @@ export function RamanSurface() {
     : "Ask Raman anything — notes, doubts, mock strategy";
 
   return (
-    <section
+    <AppCard
+      as="section"
       aria-labelledby="raman-surface-heading"
-      className="rounded-3xl border border-border/70 bg-gradient-to-br from-violet-50 via-card to-indigo-50/60 dark:from-violet-950/40 dark:via-card dark:to-indigo-950/30 p-5 sm:p-6"
+      padding="md"
+      hoverLift
     >
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-300">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <Bot className="size-3.5" aria-hidden /> Raman
       </div>
       <div className="mt-2 flex items-center justify-between gap-4 flex-wrap">
@@ -39,6 +42,6 @@ export function RamanSurface() {
           Open Raman <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-    </section>
+    </AppCard>
   );
 }

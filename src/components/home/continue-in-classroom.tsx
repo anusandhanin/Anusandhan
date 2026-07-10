@@ -25,10 +25,10 @@ export function ContinueInClassroom() {
       to="/classroom/$chapter"
       params={{ chapter: last.slug }}
       search={{ stage }}
-      className="group block rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-6 shadow-sm hover:border-primary/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group block rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-[var(--shadow-card,0_1px_2px_rgba(0,0,0,0.04))] hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop,0_24px_48px_-24px_rgba(15,23,42,0.28))] transition-[transform,box-shadow] duration-[220ms] [transition-timing-function:var(--ease-calm)] motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={`Continue Classroom: ${last.label}`}
     >
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <Compass className="size-3.5" aria-hidden /> Continue in Classroom
       </div>
       <div className="mt-2 flex items-center justify-between gap-4 flex-wrap">

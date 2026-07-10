@@ -208,7 +208,7 @@ export function TodaysMission({
     <section
       aria-labelledby="todays-mission-heading"
       className={
-        "relative rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-7 shadow-sm calm-in overflow-hidden " +
+        "relative rounded-2xl border border-border/70 bg-card p-5 sm:p-7 shadow-[var(--shadow-pop,0_18px_40px_-20px_rgba(15,23,42,0.18))] calm-in overflow-hidden " +
         (celebrate ? "ring-2 ring-emerald-400/60 motion-safe:transition-all motion-safe:duration-500" : "")
       }
     >
@@ -222,7 +222,7 @@ export function TodaysMission({
       )}
 
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
           <Rocket className="size-3.5" aria-hidden /> Today's mission
         </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -251,7 +251,7 @@ export function TodaysMission({
 
       {/* Raman's coaching narration — hybrid engine's voice */}
       <div className="mt-3 flex items-start gap-2 text-sm text-foreground/85 leading-relaxed">
-        <Sparkles className="size-4 mt-0.5 text-indigo-500 shrink-0" aria-hidden />
+        <Sparkles className="size-4 mt-0.5 text-muted-foreground shrink-0" aria-hidden />
         {coaching.text ? (
           <p className="text-balance">{coaching.text}</p>
         ) : coaching.loading ? (
@@ -268,7 +268,7 @@ export function TodaysMission({
 
       {/* Impact chip */}
       <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-background/60 border border-border/50 px-2.5 py-1 text-[11px] text-foreground/80">
-        <TrendingUp className="size-3 text-indigo-500" aria-hidden />
+        <TrendingUp className="size-3 text-muted-foreground" aria-hidden />
         {masteryImpact}
       </div>
 
@@ -295,7 +295,7 @@ export function TodaysMission({
                   className={
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
                     (active
-                      ? "border-indigo-500 bg-indigo-500 text-white"
+                      ? "border-foreground bg-foreground text-background"
                       : "border-border/60 bg-background/60 text-foreground/80 hover:border-foreground/40")
                   }
                 >
