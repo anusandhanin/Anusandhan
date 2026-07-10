@@ -151,7 +151,7 @@ function ProfilePage() {
       <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-60"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, oklch(0.42 0.06 250 / 0.22) 0%, transparent 70%)",
+            "radial-gradient(60% 50% at 50% 0%, oklch(0.28 0.03 240 / 0.22) 0%, transparent 70%)",
         }}
       />
 
