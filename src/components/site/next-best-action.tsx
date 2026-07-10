@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   useNextBestAction, useRecomputePriorities, type NextBestAction as NBA,
 } from "@/lib/raman-brain";
+import { AppCard } from "@/components/app/ui";
 
 const actionIcon: Record<Extract<NBA, { ok: true }>["action"], typeof Target> = {
   practice_mistakes: RotateCcw,
