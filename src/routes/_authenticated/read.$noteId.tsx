@@ -40,6 +40,7 @@ import {
 } from "@/components/reader/premium";
 import {
   useReaderShortcuts, useReadingTracker, ReaderCommandPalette, HeadingActions,
+  useLearningSync, useReaderInsight, ReaderInsightCard, MasteryPills,
 } from "@/components/reader/intelligence";
 import { useCreateBookmark } from "@/lib/reader-data";
 import { toast } from "sonner";
