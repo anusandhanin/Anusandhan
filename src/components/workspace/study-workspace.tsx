@@ -161,8 +161,11 @@ export function StudyWorkspace(props: StudyWorkspaceProps) {
           onResize={(w) => setLayout({ rightWidth: w })}
           chapter={chapter}
           data={data}
+          tab={tab}
+          subject={hub?.subject ?? data?.topic.subject ?? null}
           onSwitchTab={setTab}
         />
+
       </div>
     </div>
   );
