@@ -547,6 +547,16 @@ function ReaderPage() {
             );
           }}
         />
+
+        {/* ============ Phase E: persistent learning dock ============ */}
+        {uid && noteId && (
+          <LearningDock
+            mode={workspaceMode}
+            stats={readingStats}
+            pct={pct}
+            onSelectMode={setModeOverride}
+          />
+        )}
       </div>
     </AppShell>
   );
