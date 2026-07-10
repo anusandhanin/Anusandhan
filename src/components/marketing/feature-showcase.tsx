@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, Layers, HelpCircle, Network, Timer, GraduationCap } from "lucide-react";
+import { useEffect, useState } from "react";
 import mindmapImg from "@/assets/mindmap-illustration.png";
+import { Reveal, useReveal } from "@/lib/motion";
+
 
 type Feature = {
   key: string;
