@@ -50,7 +50,7 @@ export function JourneyRoadmap() {
                   <path d="M1 7 C 6 2, 12 12, 19 7" stroke="var(--warm-ink)" strokeOpacity="0.35" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 3" fill="none" />
                 </svg>
               )}
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>
