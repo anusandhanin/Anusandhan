@@ -395,6 +395,7 @@ function ReaderPage() {
                   </header>
                   <ReaderBody text={note.content ?? "*This note has no content yet.*"} />
                   <ReaderInsightCard insight={insight} />
+                  <AdaptiveRecommendationBanner rec={recommendation} />
                 </>
               )}
             </article>
