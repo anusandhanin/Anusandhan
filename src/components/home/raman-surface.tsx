@@ -42,6 +42,6 @@ export function RamanSurface() {
           Open Raman <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-    </section>
+    </AppCard>
   );
 }
