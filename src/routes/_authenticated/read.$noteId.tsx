@@ -195,6 +195,37 @@ function ReaderPage() {
     window.scrollTo({ top: y, behavior: "smooth" });
   }, []);
 
+  /* -------- Phase C: intelligence layer -------- */
+  const wordCount = useMemo(
+    () => (note?.content ? note.content.trim().split(/\s+/).length : 0),
+    [note?.content],
+  );
+  useReadingTracker(noteId, wordCount || null);
+
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const createBookmark = useCreateBookmark(uid, noteId);
+
+  const runContextualAI = useCallback((
+    action: "explain" | "simplify" | "summarize" | "flashcards" | "mcqs",
+    text?: string,
+  ) => {
+    const source = (text ?? note?.title ?? "").trim();
+    if (!source) return;
+    void ai.run(action, source);
+  }, [ai, note?.title]);
+
+  const shortcutHandlers = useMemo(() => ({
+    onAskRaman: () => runContextualAI("explain", selection?.text || note?.title),
+    onQuiz: () => runContextualAI("mcqs", selection?.text || note?.content?.slice(0, 2000)),
+    onFlashcards: () => runContextualAI("flashcards", selection?.text || note?.content?.slice(0, 2000)),
+    onHighlight: () => { if (selection) { createHighlight(selection, "yellow"); clearSelection(); } },
+    onMindMap: () => runContextualAI("summarize", selection?.text || note?.content?.slice(0, 2000)),
+    onCommandPalette: () => setPaletteOpen((v) => !v),
+    onEscape: () => setPaletteOpen(false),
+  }), [runContextualAI, selection, note, createHighlight, clearSelection]);
+  useReaderShortcuts(shortcutHandlers);
+
+
   return (
     <AppShell>
       <ReadingProgressBar pct={pct} />
