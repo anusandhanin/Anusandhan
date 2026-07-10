@@ -332,7 +332,7 @@ function ReaderPage() {
 
             <article
               id="reader-article"
-              className={"mx-auto max-w-[68rem] px-6 md:px-12 lg:px-16 py-10 md:py-14 reader-typography " + readingPrefs.surfaceClass}
+              className={"group mx-auto max-w-[68rem] px-6 md:px-12 lg:px-16 py-10 md:py-14 reader-typography " + readingPrefs.surfaceClass}
               style={{ contain: "layout paint style" }}
             >
               {noteLoading ? (
