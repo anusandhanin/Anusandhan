@@ -42,6 +42,11 @@ import {
   useReaderShortcuts, useReadingTracker, ReaderCommandPalette, HeadingActions,
   useLearningSync, useReaderInsight, ReaderInsightCard, MasteryPills,
 } from "@/components/reader/intelligence";
+import {
+  useWorkspaceMode, useAdaptiveRecommendation,
+  LearningDock, AdaptiveRecommendationBanner,
+  type WorkspaceMode,
+} from "@/components/reader/adaptive";
 import { useCreateBookmark } from "@/lib/reader-data";
 import { toast } from "sonner";
 
