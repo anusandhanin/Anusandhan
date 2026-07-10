@@ -35,9 +35,9 @@ export function LearningDock({ mode, stats, pct, onSelectMode }: Props) {
     >
       <div
         className={
-          "rounded-2xl border border-border/60 bg-background/85 backdrop-blur-xl shadow-lg " +
+          "rounded-[var(--fx-radius-lg)] glass-fx elev-2 " +
           "transition-[width,transform,opacity] duration-200 motion-reduce:transition-none " +
-          (expanded ? "w-72 p-3" : "w-auto p-2")
+          (expanded ? "w-72 p-3 motion-fx-rise" : "w-auto p-2")
         }
         role="region"
         aria-label="Learning dock"
