@@ -486,6 +486,25 @@ function ReaderPage() {
             </ToolbarToggle>
           </FloatingToolbar>
         )}
+
+        {/* ============ Phase C: command palette (Ctrl/Cmd+K) ============ */}
+        <ReaderCommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          headings={headings.map((h) => ({ id: h.id, text: h.text, level: h.level }))}
+          onJumpHeading={onJumpHeading}
+          onAskRaman={() => runContextualAI("explain", note?.title)}
+          onQuiz={() => runContextualAI("mcqs", note?.content?.slice(0, 2000))}
+          onFlashcards={() => runContextualAI("flashcards", note?.content?.slice(0, 2000))}
+          onMindMap={() => runContextualAI("summarize", note?.content?.slice(0, 2000))}
+          onSummarize={() => runContextualAI("summarize", note?.content?.slice(0, 4000))}
+          onBookmark={() => {
+            createBookmark.mutate(
+              { kind: "chapter", name: null },
+              { onSuccess: () => toast.success("Bookmarked") },
+            );
+          }}
+        />
       </div>
     </AppShell>
   );
