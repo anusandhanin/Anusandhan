@@ -133,19 +133,30 @@ export function MockTestStudio() {
             />
           )}
           {view === "library" && (
-            <Library
+            <StudioLibrary
               tests={tests}
               folders={folders}
               attempts={attempts}
               onBack={() => setView("dashboard")}
               onCreate={() => setView("create")}
+              onPyq={() => setView("pyq")}
               onStart={(t) => {
                 setActiveTestId(t.id);
                 setActiveAttemptId(null);
                 setView("preflight");
               }}
+              onResume={(a) => {
+                setActiveTestId(a.testId);
+                setActiveAttemptId(a.id);
+                saveContinue(a.id);
+                setView("runner");
+              }}
+              onReview={(a) => {
+                setActiveTestId(a.testId);
+                setActiveAttemptId(a.id);
+                setView("results");
+              }}
               setTests={persistTests}
-              setFolders={persistFolders}
             />
           )}
           {view === "create" && (
