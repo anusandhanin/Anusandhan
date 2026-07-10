@@ -26,7 +26,7 @@ export const GlassSurface = forwardRef<HTMLDivElement, GlassSurfaceProps>(
     const t = TONE[tone];
     return (
       <As
-        ref={ref as never}
+        ref={ref}
         className={cn(
           "rounded-full border border-black/5",
           className,
