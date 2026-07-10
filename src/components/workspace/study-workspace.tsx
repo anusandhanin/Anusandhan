@@ -261,14 +261,17 @@ const LeftPanel = memo(function LeftPanel({
 /* ────────── Right panel: Learning Assistant ────────── */
 
 const RightPanel = memo(function RightPanel({
-  collapsed, width, onToggle, onResize, chapter, data, onSwitchTab,
+  collapsed, width, onToggle, onResize, chapter, data, tab, subject, onSwitchTab,
 }: {
   collapsed: boolean; width: number; onToggle: () => void;
   onResize: (w: number) => void;
   chapter: { slug: string; label: string };
   data: TopicWorkspace | null;
+  tab: WorkspaceTab;
+  subject: string | null;
   onSwitchTab: (t: WorkspaceTab) => void;
 }) {
+
   if (collapsed) {
     return (
       <aside className="border-l border-black/5 bg-[color:var(--warm-bg)]/70 flex flex-col items-center gap-3 py-4">
