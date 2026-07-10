@@ -46,7 +46,7 @@ export function DailyMissionHero() {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5" /> Today's AI Coach
             </div>
             <CardTitle className="mt-2 text-2xl sm:text-3xl font-bold leading-tight">
