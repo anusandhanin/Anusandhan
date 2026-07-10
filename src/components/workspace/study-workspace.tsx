@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
+import { RamanMentor } from "./raman-mentor";
+
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
 
