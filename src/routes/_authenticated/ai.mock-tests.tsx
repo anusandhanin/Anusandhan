@@ -34,6 +34,7 @@ import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
 import { GeneratorShell } from "@/components/mock-tests/studio/generator/generator-shell";
 import { StudioLibrary } from "@/components/mock-tests/studio/library";
 import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
+import { AIReviewPanel } from "@/components/mock-tests/studio/review";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
