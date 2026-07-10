@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, FileText, Layers, HelpCircle, Network, Timer, GraduationCap } from "lucide-react";
-import { useEffect, useState } from "react";
-import mindmapImg from "@/assets/mindmap-illustration.png";
+import { ArrowUpRight, FileText, Layers, HelpCircle, Network, Timer, GraduationCap, Shuffle, RotateCcw, Send } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Reveal, useReveal } from "@/lib/motion";
 
 
@@ -22,10 +21,10 @@ const FEATURES: Feature[] = [
   {
     key: "notes",
     eyebrow: "AI Notes",
-    title: "Turn any chapter into notes that actually make sense.",
-    desc: "Upload a PDF, paste a topic, or pick a chapter — Anusandhan writes clean, structured notes with examples, formulas and diagrams.",
-    bullets: ["Auto-outline & headings", "Highlighted key ideas", "Instant summaries"],
-    cta: { label: "See AI Notes", to: "/classroom" },
+    title: "Upload a chapter. Get notes you'd actually study from.",
+    desc: "Drop a PDF or paste a topic. In a minute, you have clean headings, highlighted key ideas, worked examples and a one-line summary — laid out the way a good teacher would explain it.",
+    bullets: ["Auto-outline & headings", "Highlighted key ideas", "One-line chapter summary"],
+    cta: { label: "Generate notes", to: "/classroom" },
     color: "var(--a-lime)",
     ink: "var(--a-lime-ink)",
     Icon: FileText,
@@ -34,10 +33,10 @@ const FEATURES: Feature[] = [
   {
     key: "flashcards",
     eyebrow: "Flashcards",
-    title: "Remember longer, not just cram harder.",
-    desc: "Spaced-repetition flashcards created from your notes and chapters — reviewed exactly when you're about to forget.",
-    bullets: ["Auto-generated from notes", "Smart daily review queue", "Tap to flip, swipe to grade"],
-    cta: { label: "Try flashcards", to: "/classroom" },
+    title: "Revise the things you're about to forget — not the ones you already know.",
+    desc: "Anusandhan builds flashcards from your own notes and shows them right before your brain lets go. Flip a card, tell us how it felt, we handle the rest.",
+    bullets: ["Made from your notes", "Spaced by how you rate them", "Tap to flip, one hand"],
+    cta: { label: "Try a flashcard", to: "/classroom" },
     color: "var(--a-cyan)",
     ink: "var(--a-cyan-ink)",
     Icon: Layers,
@@ -46,10 +45,10 @@ const FEATURES: Feature[] = [
   {
     key: "quiz",
     eyebrow: "Quiz Generator",
-    title: "Practice questions, generated in seconds.",
-    desc: "Pick a chapter, pick a difficulty. Get an unlimited supply of MCQs, short answers and long questions — with explanations.",
-    bullets: ["MCQ / short / long", "Adaptive difficulty", "Step-by-step solutions"],
-    cta: { label: "Generate a quiz", to: "/exam-hub" },
+    title: "The fastest way to know what you actually understand.",
+    desc: "Pick a chapter, pick a difficulty. You get real questions with real explanations — so a wrong answer becomes a lesson, not a guess.",
+    bullets: ["MCQ · short · long", "Adaptive difficulty", "Step-by-step solutions"],
+    cta: { label: "Answer a question", to: "/exam-hub" },
     color: "var(--a-orange)",
     ink: "var(--a-orange-ink)",
     Icon: HelpCircle,
@@ -58,10 +57,10 @@ const FEATURES: Feature[] = [
   {
     key: "mindmap",
     eyebrow: "Mind Maps",
-    title: "See the whole chapter, at a glance.",
-    desc: "Visual mind maps built from any topic — perfect for last-minute revision and connecting ideas across chapters.",
-    bullets: ["One-click generation", "Zoom, pan, expand", "Export as PNG"],
-    cta: { label: "Open mind maps", to: "/classroom" },
+    title: "See the whole chapter in a single glance.",
+    desc: "Perfect for the night before a test. Expand a branch to dive deeper, collapse it to keep your head clear.",
+    bullets: ["Click to expand branches", "Zoom, pan, rearrange", "Export as PNG"],
+    cta: { label: "Explore a mind map", to: "/classroom" },
     color: "var(--a-coral)",
     ink: "var(--a-coral-ink)",
     Icon: Network,
@@ -70,10 +69,10 @@ const FEATURES: Feature[] = [
   {
     key: "mocks",
     eyebrow: "Mock Tests",
-    title: "Full-length mocks, tuned to your exam.",
-    desc: "Board, JEE, NEET, UPSC. Timed papers, real difficulty, detailed analytics after every attempt.",
+    title: "Know exactly where you stand, before the exam does.",
+    desc: "Board, JEE, NEET, UPSC — timed, real difficulty, honest analytics. See topic-wise accuracy, weak areas, and how you compare with peers.",
     bullets: ["Timed with real papers", "Topic-wise accuracy", "Rank & leaderboards"],
-    cta: { label: "Start a mock", to: "/exam-hub" },
+    cta: { label: "Take a mock", to: "/exam-hub" },
     color: "var(--a-yellow)",
     ink: "var(--a-yellow-ink)",
     Icon: Timer,
@@ -81,11 +80,11 @@ const FEATURES: Feature[] = [
   },
   {
     key: "raman",
-    eyebrow: "Raman · AI Tutor",
-    title: "A patient tutor who explains your way.",
-    desc: "Ask Raman anything — from a doubt in class, to a confusing paragraph, to \"explain this like I'm 12\". Voice, text, PDFs, whiteboard — all in one.",
-    bullets: ["Voice + text + whiteboard", "PDF-aware answers", "Never judges, always kind"],
-    cta: { label: "Meet Raman", to: "/raman" },
+    eyebrow: "Raman · your tutor",
+    title: "A tutor who never sighs when you ask again.",
+    desc: "Stuck on a line? Ask Raman. He'll explain it your way — with an example, a diagram, or a story — and he'll wait as long as you need.",
+    bullets: ["Voice, text, whiteboard", "Reads your PDFs with you", "Never rushes, never judges"],
+    cta: { label: "Talk to Raman", to: "/raman" },
     color: "var(--a-blue)",
     ink: "var(--a-blue-ink)",
     Icon: GraduationCap,
@@ -99,9 +98,9 @@ export function FeatureShowcase() {
       <div className="mk-container">
         <Reveal>
           <div className="max-w-2xl">
-            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-coral)" }} />Everything you need to learn</span>
+            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-coral)" }} />A guided tour, not a brochure</span>
             <h2 className="mt-5 font-heading text-[color:var(--warm-ink)] font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.02]">
-              Six tools. One quiet workspace. <span className="text-[color:var(--warm-ink)]/50">Zero cramming.</span>
+              Six tools you can try right here. <span className="text-[color:var(--warm-ink)]/50">No sign-up needed.</span>
             </h2>
           </div>
         </Reveal>
@@ -150,13 +149,15 @@ function FeatureRow({ f, reverse, index }: { f: Feature; reverse: boolean; index
                 <span className="size-1.5 rounded-full" style={{ background: f.ink }} />
                 {b}
               </li>
-
             ))}
           </ul>
-          <Link to={f.cta.to} className="mt-8 inline-flex items-center gap-2 h-12 px-5 rounded-full bg-[color:var(--warm-ink)] text-white text-[14px] font-semibold hover:-translate-y-0.5 transition">
-            {f.cta.label}
-            <ArrowUpRight className="size-4" />
-          </Link>
+          <div className="mt-8 flex items-center gap-3">
+            <Link to={f.cta.to} className="inline-flex items-center gap-2 h-12 px-5 rounded-full bg-[color:var(--warm-ink)] text-white text-[14px] font-semibold hover:-translate-y-0.5 transition">
+              {f.cta.label}
+              <ArrowUpRight className="size-4" />
+            </Link>
+            <span className="text-[12px] text-[color:var(--warm-ink)]/50">Try it on the right →</span>
+          </div>
         </div>
         <div className={reverse ? "lg:order-1" : ""}>
           {f.preview}
@@ -166,7 +167,7 @@ function FeatureRow({ f, reverse, index }: { f: Feature; reverse: boolean; index
   );
 }
 
-/* ---------- Preview mockups (inline SVG / DOM, no images) ---------- */
+/* ---------- Interactive previews ---------- */
 
 function DeviceFrame({ children, tint }: { children: React.ReactNode; tint?: string }) {
   return (
@@ -184,185 +185,283 @@ function DeviceFrame({ children, tint }: { children: React.ReactNode; tint?: str
   );
 }
 
+/* Notes — click headings to expand, click a sentence to highlight */
 function NotesPreview() {
-  const lines = [
-    "Chlorophyll captures light in the thylakoid membrane.",
-    "Photons excite electrons through Photosystem II & I.",
-    "The electron transport chain builds an H⁺ gradient.",
-    "ATP synthase uses that gradient to make ATP.",
+  const sections = [
+    {
+      h: "The light reactions",
+      lines: [
+        "Chlorophyll captures light in the thylakoid membrane.",
+        "Photons excite electrons through Photosystem II & I.",
+        "ATP synthase uses the H⁺ gradient to make ATP.",
+      ],
+    },
+    {
+      h: "The Calvin cycle",
+      lines: [
+        "CO₂ is fixed by RuBisCO into a 3-carbon molecule.",
+        "ATP and NADPH from the light reactions power the cycle.",
+        "Glucose is built, one carbon at a time.",
+      ],
+    },
   ];
-  const [step, setStep] = useState(0);
-  const [chars, setChars] = useState(0);
-  useEffect(() => {
-    const line = lines[step] ?? "";
-    if (chars < line.length) {
-      const t = setTimeout(() => setChars((c) => c + 1), 22);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => {
-      if (step < lines.length - 1) { setStep((s) => s + 1); setChars(0); }
-      else { setStep(0); setChars(0); }
-    }, 900);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, chars]);
+  const [open, setOpen] = useState<Record<number, boolean>>({ 0: true });
+  const [hl, setHl] = useState<string | null>(null);
 
   return (
     <DeviceFrame tint="color-mix(in oklab, var(--a-lime) 40%, white)">
-      <div className="p-6 font-body min-h-[300px]">
+      <div className="p-6 font-body min-h-[320px]">
         <div className="text-[11px] uppercase tracking-widest text-[color:var(--warm-ink)]/50">Chapter 3 · Photosynthesis</div>
-        <h4 className="mt-1 font-heading text-xl font-extrabold text-[color:var(--warm-ink)]">The light reactions</h4>
-        <ul className="mt-4 space-y-2 text-[14px] leading-relaxed text-[color:var(--warm-ink)]/85">
-          {lines.map((l, i) => (
-            <li key={i} className="flex items-start gap-2.5">
-              <span className="mt-2 size-1.5 rounded-full shrink-0" style={{ background: i <= step ? "var(--a-lime-ink)" : "color-mix(in oklab, var(--warm-ink) 15%, white)" }} />
-              <span>
-                {i < step ? l : i === step ? l.slice(0, chars) : ""}
-                {i === step && <span className="mk-caret" style={{ color: "var(--a-lime-ink)" }} />}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5 rounded-2xl p-4 transition-opacity duration-500" style={{ background: "color-mix(in oklab, var(--a-yellow) 45%, white)", opacity: step >= lines.length - 1 ? 1 : 0.5 }}>
-          <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--warm-ink)]/60">Key idea</div>
-          <div className="mt-1 text-sm text-[color:var(--warm-ink)]">Light → ATP + NADPH, powering the Calvin cycle.</div>
-        </div>
+        {sections.map((s, i) => {
+          const isOpen = !!open[i];
+          return (
+            <div key={s.h} className="mt-3 border-t border-black/5 first:border-t-0 first:mt-1">
+              <button
+                type="button"
+                onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}
+                className="w-full flex items-center justify-between gap-4 py-3 text-left"
+              >
+                <span className="font-heading text-[15px] sm:text-base font-extrabold text-[color:var(--warm-ink)]">{s.h}</span>
+                <span
+                  className="size-6 rounded-full grid place-items-center text-[color:var(--warm-ink)] transition-transform"
+                  style={{ background: "color-mix(in oklab, var(--a-lime) 70%, white)", transform: isOpen ? "rotate(45deg)" : "rotate(0)" }}
+                  aria-hidden
+                >
+                  +
+                </span>
+              </button>
+              <div
+                className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+              >
+                <ul className="overflow-hidden space-y-2 pb-3 text-[14px] leading-relaxed text-[color:var(--warm-ink)]/85">
+                  {s.lines.map((l) => (
+                    <li key={l} className="flex items-start gap-2.5">
+                      <span className="mt-2 size-1.5 rounded-full shrink-0" style={{ background: "var(--a-lime-ink)" }} />
+                      <button
+                        type="button"
+                        onClick={() => setHl(hl === l ? null : l)}
+                        className="text-left rounded-md px-1 -mx-1 transition-colors"
+                        style={{ background: hl === l ? "color-mix(in oklab, var(--a-yellow) 60%, white)" : "transparent" }}
+                      >
+                        {l}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          );
+        })}
+        <div className="mt-4 text-[11px] text-[color:var(--warm-ink)]/50">Tip: click a heading to expand · tap a line to highlight</div>
       </div>
     </DeviceFrame>
   );
 }
 
+/* Flashcards — click to flip, Easy/Hard/Again advances */
 function FlashcardPreview() {
-  const cards = [
+  const cards = useMemo(() => [
     { q: "What is ATP?", a: "Adenosine triphosphate — the cell's energy currency.", c: "var(--a-cyan)" },
     { q: "Define enzyme.", a: "A protein that speeds up a specific biochemical reaction.", c: "var(--a-lime)" },
     { q: "Newton's 2nd law?", a: "F = m × a — force equals mass times acceleration.", c: "var(--a-coral)" },
-  ];
+    { q: "What is osmosis?", a: "Water moving across a membrane from low to high solute concentration.", c: "var(--a-yellow)" },
+  ], []);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  useEffect(() => {
-    const t1 = setTimeout(() => setFlipped(true), 1600);
-    const t2 = setTimeout(() => { setFlipped(false); setIdx((i) => (i + 1) % cards.length); }, 4200);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [idx, cards.length]);
+  const [reviewed, setReviewed] = useState(0);
+  const card = cards[idx % cards.length];
+
+  const grade = (label: string) => {
+    setFlipped(false);
+    setReviewed((r) => r + 1);
+    setTimeout(() => setIdx((i) => i + 1), 220);
+    void label;
+  };
+  const shuffle = () => { setFlipped(false); setIdx((i) => i + 2); };
 
   return (
-    <div className="relative h-[300px] sm:h-[340px] [perspective:1200px]">
-      {[2, 1, 0].map((offset) => {
-        const cardIdx = (idx + offset) % cards.length;
-        const card = cards[cardIdx];
-        const isTop = offset === 0;
-        return (
-          <div
-            key={offset}
-            className="absolute inset-x-0 mx-auto max-w-[320px]"
-            style={{
-              top: 20 + offset * 8,
-              zIndex: 10 - offset,
-              transform: `translateY(${offset * 6}px) scale(${1 - offset * 0.04}) rotate(${(offset === 0 ? -2 : offset === 1 ? 3 : -5)}deg)`,
-              opacity: 1 - offset * 0.15,
-              transition: "transform 400ms cubic-bezier(0.16,1,0.3,1), opacity 400ms",
-            }}
-          >
-            <div
-              className="relative rounded-3xl border border-black/5 p-6 min-h-[180px] [transform-style:preserve-3d]"
-              style={{
-                boxShadow: "var(--mk-shadow-3)",
-                background: card.c,
-                transform: isTop && flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-                transition: "transform 700ms cubic-bezier(0.6, 0.05, 0.4, 0.95)",
-              }}
-            >
-              <div className="[backface-visibility:hidden]">
-                <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--warm-ink)]/60">Question</div>
-                <div className="mt-3 font-heading text-2xl font-extrabold text-[color:var(--warm-ink)]">{card.q}</div>
-                <div className="mt-6 flex gap-2">
-                  {["Again","Hard","Good","Easy"].map((l, j) => (
-                    <div key={l} className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${j === 2 ? "bg-[color:var(--warm-ink)] text-white" : "bg-white/70 text-[color:var(--warm-ink)]/70"}`}>{l}</div>
-                  ))}
-                </div>
-              </div>
-              <div className="absolute inset-0 p-6 [transform:rotateY(180deg)] [backface-visibility:hidden]">
-                <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--warm-ink)]/60">Answer</div>
-                <div className="mt-3 font-heading text-[18px] font-extrabold text-[color:var(--warm-ink)] leading-snug">{card.a}</div>
-              </div>
-            </div>
+    <div className="relative">
+      <div className="relative h-[300px] sm:h-[320px] [perspective:1200px] mx-auto max-w-[340px]">
+        <button
+          type="button"
+          onClick={() => setFlipped((f) => !f)}
+          className="absolute inset-0 rounded-3xl border border-black/5 p-6 [transform-style:preserve-3d] text-left"
+          style={{
+            boxShadow: "var(--mk-shadow-3)",
+            background: card.c,
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+            transition: "transform 700ms cubic-bezier(0.6, 0.05, 0.4, 0.95)",
+          }}
+          aria-label="Flip flashcard"
+        >
+          <div className="[backface-visibility:hidden]">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--warm-ink)]/60">Question · tap to flip</div>
+            <div className="mt-3 font-heading text-2xl font-extrabold text-[color:var(--warm-ink)]">{card.q}</div>
           </div>
-        );
-      })}
+          <div className="absolute inset-0 p-6 [transform:rotateY(180deg)] [backface-visibility:hidden]">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--warm-ink)]/60">Answer · tap to flip back</div>
+            <div className="mt-3 font-heading text-[18px] font-extrabold text-[color:var(--warm-ink)] leading-snug">{card.a}</div>
+          </div>
+        </button>
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {["Again", "Hard", "Good", "Easy"].map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => grade(l)}
+              className="text-[11px] font-bold px-3 py-2 rounded-full bg-white border border-black/5 text-[color:var(--warm-ink)] hover:-translate-y-0.5 transition"
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={shuffle}
+          className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-full bg-[color:var(--warm-ink)] text-white"
+        >
+          <Shuffle className="size-3" /> Shuffle
+        </button>
+      </div>
+      <div className="mt-2 text-[11px] text-[color:var(--warm-ink)]/50 text-center">{reviewed} reviewed in this session</div>
     </div>
   );
 }
 
+/* Quiz — pick an option, get an explanation */
 function QuizPreview() {
-  const options = [
-    { t: "Velocity", ok: false },
-    { t: "Displacement", ok: false },
-    { t: "Speed", ok: true },
-    { t: "Acceleration", ok: false },
-  ];
-  const [hover, setHover] = useState(-1);
-  const [locked, setLocked] = useState(false);
-  useEffect(() => {
-    let i = 0;
-    const iv = setInterval(() => {
-      i = (i + 1) % (options.length + 2);
-      if (i < options.length) { setHover(i); setLocked(false); }
-      else if (i === options.length) { setHover(2); setLocked(true); }
-      else { setHover(-1); setLocked(false); }
-    }, 900);
-    return () => clearInterval(iv);
-  }, []);
+  const q = {
+    text: "Which of these is a scalar quantity?",
+    options: [
+      { t: "Velocity", ok: false, why: "Velocity has a direction — that makes it a vector." },
+      { t: "Displacement", ok: false, why: "Displacement is a vector too — it points from A to B." },
+      { t: "Speed", ok: true, why: "Speed only has magnitude, no direction — that's a scalar." },
+      { t: "Acceleration", ok: false, why: "Acceleration is a vector — change in velocity has direction." },
+    ],
+  };
+  const [pick, setPick] = useState<number | null>(null);
+  const reset = () => setPick(null);
+
   return (
     <DeviceFrame tint="color-mix(in oklab, var(--a-orange) 40%, white)">
       <div className="p-6 font-body">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="uppercase tracking-widest text-[color:var(--warm-ink)]/50">Question 4 / 10</span>
+          <span className="uppercase tracking-widest text-[color:var(--warm-ink)]/50">Question 4 / 10 · Physics</span>
           <span className="font-bold text-[color:var(--warm-ink)] tabular-nums">02:14</span>
         </div>
-        <h4 className="mt-3 font-heading text-lg font-extrabold text-[color:var(--warm-ink)]">Which of these is a scalar quantity?</h4>
+        <h4 className="mt-3 font-heading text-lg font-extrabold text-[color:var(--warm-ink)]">{q.text}</h4>
         <div className="mt-4 space-y-2">
-          {options.map((o, i) => {
-            const isHover = hover === i;
-            const isRight = locked && o.ok;
-            const active = isRight || (isHover && !locked);
+          {q.options.map((o, i) => {
+            const chosen = pick === i;
+            const showState = pick !== null;
+            const correct = showState && o.ok;
+            const wrong = showState && chosen && !o.ok;
+            const bg = correct ? "var(--a-lime-ink)" : wrong ? "var(--a-orange-ink)" : chosen ? "var(--warm-ink)" : "white";
+            const fg = correct || wrong || chosen ? "white" : "var(--warm-ink)";
             return (
-              <div
+              <button
                 key={o.t}
-                className="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm transition-all duration-200"
+                type="button"
+                disabled={pick !== null}
+                onClick={() => setPick(i)}
+                className="w-full flex items-center justify-between rounded-2xl border px-4 py-3 text-sm transition-all duration-200 text-left disabled:cursor-default"
                 style={{
-                  borderColor: active ? "transparent" : "rgba(0,0,0,0.06)",
-                  background: active ? "var(--a-orange-ink)" : "white",
-                  color: active ? "white" : "var(--warm-ink)",
-                  transform: active ? "translateX(4px)" : "translateX(0)",
+                  borderColor: "rgba(0,0,0,0.06)",
+                  background: bg,
+                  color: fg,
+                  transform: chosen || correct ? "translateX(4px)" : "translateX(0)",
                 }}
               >
                 <span>{o.t}</span>
-                <span className="size-5 rounded-full grid place-items-center transition-colors" style={{ background: active ? "white" : "rgba(0,0,0,0.06)" }}>
-                  {isRight && <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5 L4 8 L9 2" stroke="var(--a-orange-ink)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                <span className="size-5 rounded-full grid place-items-center" style={{ background: correct || wrong || chosen ? "white" : "rgba(0,0,0,0.06)" }}>
+                  {correct && <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5 L4 8 L9 2" stroke="var(--a-lime-ink)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                  {wrong && <span className="text-[10px] font-bold text-[color:var(--a-orange-ink)]">×</span>}
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
+        {pick !== null && (
+          <div className="mt-4 rounded-2xl p-4 animate-in fade-in slide-in-from-bottom-2 duration-300" style={{ background: "color-mix(in oklab, var(--a-yellow) 45%, white)" }}>
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[color:var(--warm-ink)]/60">Why</div>
+            <div className="mt-1 text-sm text-[color:var(--warm-ink)]">{q.options[pick].why}</div>
+            <button type="button" onClick={reset} className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-[color:var(--warm-ink)]/70 hover:text-[color:var(--warm-ink)]">
+              <RotateCcw className="size-3" /> Try another
+            </button>
+          </div>
+        )}
       </div>
     </DeviceFrame>
   );
 }
 
+/* Mind map — click a node to expand */
 function MindmapPreview() {
+  type Node = { id: string; label: string; x: number; y: number; parent?: string; color: string };
+  const base: Node[] = [
+    { id: "root", label: "Photosynthesis", x: 200, y: 170, color: "var(--a-coral)" },
+    { id: "light", label: "Light reactions", x: 70, y: 90, parent: "root", color: "var(--a-lime)" },
+    { id: "calvin", label: "Calvin cycle", x: 340, y: 90, parent: "root", color: "var(--a-cyan)" },
+    { id: "site", label: "Site: chloroplast", x: 70, y: 260, parent: "root", color: "var(--a-yellow)" },
+  ];
+  const children: Record<string, Node[]> = {
+    light: [
+      { id: "psii", label: "Photosystem II", x: 25, y: 30, parent: "light", color: "var(--a-lime)" },
+      { id: "atp", label: "ATP + NADPH", x: 25, y: 150, parent: "light", color: "var(--a-lime)" },
+    ],
+    calvin: [
+      { id: "co2", label: "CO₂ fixation", x: 380, y: 30, parent: "calvin", color: "var(--a-cyan)" },
+      { id: "glu", label: "Glucose", x: 380, y: 150, parent: "calvin", color: "var(--a-cyan)" },
+    ],
+    site: [
+      { id: "thy", label: "Thylakoid", x: 25, y: 310, parent: "site", color: "var(--a-yellow)" },
+    ],
+  };
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const nodes = [...base, ...Object.keys(expanded).filter((k) => expanded[k]).flatMap((k) => children[k] ?? [])];
+
+  const nodeById = (id: string) => nodes.find((n) => n.id === id);
+
   return (
-    <div className="relative rounded-[28px] overflow-hidden bg-white border border-black/5" style={{ boxShadow: "var(--mk-shadow-3)" }}>
-      <img src={mindmapImg} alt="Colorful mind map preview" width={1200} height={912} loading="lazy" className="w-full h-auto" />
+    <div className="relative rounded-[28px] overflow-hidden bg-white border border-black/5 p-4 sm:p-6" style={{ boxShadow: "var(--mk-shadow-3)" }}>
+      <svg viewBox="0 0 440 380" className="w-full h-auto">
+        {nodes.filter((n) => n.parent).map((n) => {
+          const p = nodeById(n.parent!);
+          if (!p) return null;
+          return <line key={`l-${n.id}`} x1={p.x} y1={p.y} x2={n.x} y2={n.y} stroke="color-mix(in oklab, var(--warm-ink) 15%, white)" strokeWidth="2" />;
+        })}
+        {nodes.map((n) => {
+          const hasChildren = !!children[n.id];
+          const isOpen = !!expanded[n.id];
+          return (
+            <g key={n.id} onClick={() => hasChildren && setExpanded((e) => ({ ...e, [n.id]: !e[n.id] }))} style={{ cursor: hasChildren ? "pointer" : "default" }}>
+              <rect x={n.x - 60} y={n.y - 16} rx="14" ry="14" width="120" height="32" fill={n.color} opacity="0.9" />
+              <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--warm-ink)">{n.label}</text>
+              {hasChildren && (
+                <circle cx={n.x + 52} cy={n.y - 12} r="7" fill="white" stroke="var(--warm-ink)" strokeWidth="1.2">
+                  <title>{isOpen ? "Collapse" : "Expand"}</title>
+                </circle>
+              )}
+              {hasChildren && (
+                <text x={n.x + 52} y={n.y - 9} textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--warm-ink)" style={{ pointerEvents: "none" }}>{isOpen ? "−" : "+"}</text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <div className="text-[11px] text-[color:var(--warm-ink)]/50 text-center">Click a + to expand a branch</div>
     </div>
   );
 }
 
+/* Mock — tabs (Analytics / Rank / Progress) */
 function MockPreview() {
-  const [ref, visible] = useReveal<HTMLDivElement>();
+  const [tab, setTab] = useState<"analytics" | "rank" | "progress">("analytics");
   const points = "0,45 25,38 50,30 75,32 100,22 125,26 150,14 175,18 200,10";
   return (
-    <div ref={ref}>
     <DeviceFrame tint="color-mix(in oklab, var(--a-yellow) 45%, white)">
       <div className="p-6 font-body">
         <div className="flex items-center justify-between">
@@ -370,48 +469,75 @@ function MockPreview() {
             <div className="text-[11px] uppercase tracking-widest text-[color:var(--warm-ink)]/50">Mock Test 12</div>
             <div className="font-heading text-lg font-extrabold text-[color:var(--warm-ink)]">Physics · Mechanics</div>
           </div>
-          <ProgressRing value={visible ? 82 : 0} color="var(--a-yellow-ink)" />
+          <ProgressRing value={82} color="var(--a-yellow-ink)" />
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-          {[
-            { k: "Attempted", v: "58/60" },
-            { k: "Accuracy", v: "82%" },
-            { k: "Rank", v: "#412" },
-          ].map((s, i) => (
-            <div
-              key={s.k}
-              className="rounded-2xl bg-white border border-black/5 p-3"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? "translateY(0)" : "translateY(8px)",
-                transition: `all 400ms cubic-bezier(0.16,1,0.3,1) ${300 + i * 90}ms`,
-              }}
+
+        <div className="mt-4 flex gap-1 p-1 rounded-full bg-[color:var(--warm-ink)]/[0.05] w-fit">
+          {(["analytics", "rank", "progress"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTab(t)}
+              className="px-3 py-1.5 rounded-full text-[11px] font-bold capitalize transition-colors"
+              style={{ background: tab === t ? "var(--warm-ink)" : "transparent", color: tab === t ? "white" : "var(--warm-ink)" }}
             >
-              <div className="text-[10px] uppercase tracking-widest text-[color:var(--warm-ink)]/50">{s.k}</div>
-              <div className="mt-0.5 font-heading text-base font-extrabold text-[color:var(--warm-ink)]">{s.v}</div>
-            </div>
+              {t}
+            </button>
           ))}
         </div>
-        <div className="mt-5 h-24 rounded-2xl bg-[color:var(--warm-ink)]/[0.03] p-3">
-          <svg viewBox="0 0 200 60" className="w-full h-full" preserveAspectRatio="none">
-            <polyline
-              points={points}
-              stroke="var(--a-yellow-ink)"
-              strokeWidth="3"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{
-                strokeDasharray: 320,
-                strokeDashoffset: visible ? 0 : 320,
-                transition: "stroke-dashoffset 1600ms cubic-bezier(0.16,1,0.3,1) 200ms",
-              }}
-            />
-          </svg>
+
+        <div className="mt-4 min-h-[140px]">
+          {tab === "analytics" && (
+            <div className="animate-in fade-in duration-300">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                {[{ k: "Attempted", v: "58/60" }, { k: "Accuracy", v: "82%" }, { k: "Time/Q", v: "48s" }].map((s) => (
+                  <div key={s.k} className="rounded-2xl bg-white border border-black/5 p-3">
+                    <div className="text-[10px] uppercase tracking-widest text-[color:var(--warm-ink)]/50">{s.k}</div>
+                    <div className="mt-0.5 font-heading text-base font-extrabold text-[color:var(--warm-ink)]">{s.v}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 h-20 rounded-2xl bg-[color:var(--warm-ink)]/[0.03] p-3">
+                <svg viewBox="0 0 200 60" className="w-full h-full" preserveAspectRatio="none">
+                  <polyline points={points} stroke="var(--a-yellow-ink)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </div>
+          )}
+          {tab === "rank" && (
+            <div className="animate-in fade-in duration-300 space-y-2">
+              {[
+                { n: "Aarav S.", r: 1, s: "94%" },
+                { n: "Priya M.", r: 2, s: "91%" },
+                { n: "You", r: 3, s: "82%", me: true },
+                { n: "Rohan K.", r: 4, s: "79%" },
+              ].map((row) => (
+                <div key={row.n} className="flex items-center justify-between rounded-xl px-3 py-2 text-sm" style={{ background: row.me ? "color-mix(in oklab, var(--a-yellow) 60%, white)" : "white", border: "1px solid rgba(0,0,0,0.05)" }}>
+                  <span className="flex items-center gap-3"><span className="text-[color:var(--warm-ink)]/50 tabular-nums w-4">#{row.r}</span><span className="font-semibold text-[color:var(--warm-ink)]">{row.n}</span></span>
+                  <span className="font-bold tabular-nums text-[color:var(--warm-ink)]">{row.s}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {tab === "progress" && (
+            <div className="animate-in fade-in duration-300 space-y-3">
+              {[
+                { t: "Kinematics", v: 92 },
+                { t: "Laws of motion", v: 78 },
+                { t: "Rotational dynamics", v: 61 },
+              ].map((row) => (
+                <div key={row.t}>
+                  <div className="flex justify-between text-[12px] text-[color:var(--warm-ink)]/80"><span>{row.t}</span><span className="tabular-nums font-bold">{row.v}%</span></div>
+                  <div className="mt-1 h-2 rounded-full bg-[color:var(--warm-ink)]/[0.06] overflow-hidden">
+                    <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${row.v}%`, background: "var(--a-yellow-ink)" }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </DeviceFrame>
-    </div>
   );
 }
 
@@ -424,34 +550,73 @@ function ProgressRing({ value, color }: { value: number; color: string }) {
         strokeDasharray={c}
         strokeDashoffset={c * (1 - value / 100)}
         transform="rotate(-90 28 28)"
-        style={{ transition: "stroke-dashoffset 1200ms cubic-bezier(0.16,1,0.3,1) 300ms" }}
       />
       <text x="28" y="32" textAnchor="middle" fontSize="14" fontWeight="800" fill="var(--warm-ink)">{value}%</text>
     </svg>
   );
 }
 
-
+/* Raman — pick a prompt chip, watch reply stream in */
 function RamanPreview() {
+  const prompts = [
+    { q: "Explain Newton's 2nd law simply.", a: "Force = how hard you push × how much stuff you're pushing. Push a football and a fridge with the same force — the football flies, the fridge barely moves." },
+    { q: "Give me an example of osmosis.", a: "Sprinkle salt on a cucumber slice — water rushes out to balance the salt. That's osmosis, everyday edition." },
+    { q: "Why does the sky look blue?", a: "Sunlight is made of many colours. Air scatters the blue ones the most, so that's what your eyes see when you look up." },
+  ];
+  const [i, setI] = useState(0);
+  const [shown, setShown] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setShown("");
+    const target = prompts[i].a;
+    let k = 0;
+    const tick = () => {
+      k += 2;
+      setShown(target.slice(0, k));
+      if (k < target.length) timer.current = setTimeout(tick, 18);
+    };
+    tick();
+    return () => { if (timer.current) clearTimeout(timer.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i]);
+
   return (
     <DeviceFrame tint="color-mix(in oklab, var(--a-blue) 40%, white)">
       <div className="p-5 font-body">
-        <div className="flex items-start gap-3">
-          <div className="size-8 rounded-full grid place-items-center text-white text-xs font-bold shrink-0" style={{ background: "var(--a-blue)" }}>R</div>
-          <div className="rounded-2xl px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warm-ink)]" style={{ background: "color-mix(in oklab, var(--a-blue) 20%, white)" }}>
-            Sure — think of Newton's second law as: <b>Force = how hard you push × how much stuff you're pushing</b>. Want a quick example with a football?
-          </div>
-        </div>
-        <div className="mt-4 flex justify-end">
+        <div className="flex justify-end">
           <div className="rounded-2xl px-4 py-3 text-[13px] max-w-[80%] bg-[color:var(--warm-ink)] text-white">
-            Yes please, and show me the equation too.
+            {prompts[i].q}
           </div>
         </div>
-        <div className="mt-5 flex items-center gap-2 rounded-full border border-black/5 bg-white/80 px-3 py-2">
-          <div className="flex gap-1">
-            {[3,7,4,9,5,8,3].map((h, i) => <span key={i} className="w-0.5 rounded-full" style={{ height: h*2, background: "var(--a-blue)" }} />)}
+        <div className="mt-3 flex items-start gap-3">
+          <div className="size-8 rounded-full grid place-items-center text-white text-xs font-bold shrink-0" style={{ background: "var(--a-blue)" }}>R</div>
+          <div className="rounded-2xl px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warm-ink)] min-h-[64px]" style={{ background: "color-mix(in oklab, var(--a-blue) 20%, white)" }}>
+            {shown}
+            <span className="mk-caret" style={{ color: "var(--a-blue)" }} />
           </div>
-          <span className="text-xs text-[color:var(--warm-ink)]/60">Raman is speaking…</span>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {prompts.map((p, k) => (
+            <button
+              key={p.q}
+              type="button"
+              onClick={() => setI(k)}
+              className="text-[11px] px-3 py-1.5 rounded-full border transition"
+              style={{
+                background: i === k ? "var(--a-blue)" : "white",
+                color: i === k ? "white" : "var(--warm-ink)",
+                borderColor: "rgba(0,0,0,0.06)",
+              }}
+            >
+              {p.q}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center gap-2 rounded-full border border-black/5 bg-white px-3 py-2">
+          <input aria-label="Ask Raman" placeholder="Ask Raman anything…" className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-[color:var(--warm-ink)]/40" />
+          <button type="button" className="size-7 rounded-full grid place-items-center text-white" style={{ background: "var(--a-blue)" }}><Send className="size-3.5" /></button>
         </div>
       </div>
     </DeviceFrame>
