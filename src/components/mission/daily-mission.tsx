@@ -162,7 +162,7 @@ function MissionSkeleton() {
       role="status"
       aria-busy="true"
       aria-label="Loading today's mission"
-      className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background p-6 space-y-5"
+      className="rounded-2xl border border-border/70 bg-card p-6 space-y-5"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-3 flex-1 min-w-0">
