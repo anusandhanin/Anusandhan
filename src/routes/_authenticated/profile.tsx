@@ -389,6 +389,24 @@ function ProfilePage() {
           </div>
         </section>
 
+        {/* ============ Certificates ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <Trophy className="size-5 text-muted-foreground shrink-0" />
+              <div className="font-heading font-extrabold text-lg truncate">Certificates</div>
+            </div>
+            <Link to="/certificates" className="text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0">
+              View all <ChevronRight className="size-3" />
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-dashed border-border p-6 text-center">
+            <BadgeCheck className="size-8 mx-auto text-muted-foreground mb-2" />
+            <div className="text-sm font-semibold">No certificates yet</div>
+            <p className="text-xs text-muted-foreground mt-1">Complete a course, mock series, or milestone to earn a verifiable academic certificate.</p>
+          </div>
+        </section>
+
         {/* ============ Section links ============ */}
         <section className="rounded-3xl border border-border bg-card overflow-hidden">
           <SectionHeader label="Learning analytics" />
