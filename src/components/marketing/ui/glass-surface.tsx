@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 export type GlassSurfaceProps = HTMLAttributes<HTMLDivElement> & {
   tone?: "light" | "heavy";
-  as?: "div" | "nav" | "header" | "aside" | "section";
+  as?: "div" | "nav" | "header" | "section";
 };
 
 const TONE = {
