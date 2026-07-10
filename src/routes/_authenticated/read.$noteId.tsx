@@ -370,6 +370,17 @@ function ReaderPage() {
               onClickHighlight={onScrollToHighlight}
             />
 
+            {/* Phase C: inline heading quick-actions */}
+            {note?.content ? (
+              <HeadingActions
+                containerId="reader-article"
+                onAction={(action, text) => {
+                  const map = { quiz: "mcqs", flashcards: "flashcards", mindmap: "summarize", summary: "summarize", explain: "explain" } as const;
+                  runContextualAI(map[action], text);
+                }}
+              />
+            ) : null}
+
             {/* Floating selection toolbar */}
             {selection && uid && noteId && (
               <SelectionToolbar
