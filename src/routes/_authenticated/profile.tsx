@@ -147,10 +147,10 @@ function ProfilePage() {
   return (
     <AppShell>
       {/* Ambient background wash */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-70"
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-60"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, oklch(0.55 0.22 285 / 0.28) 0%, transparent 70%)",
+            "radial-gradient(60% 50% at 50% 0%, oklch(0.42 0.06 250 / 0.22) 0%, transparent 70%)",
         }}
       />
 
@@ -198,7 +198,7 @@ function ProfilePage() {
 
         {/* ============ Exam Readiness ============ */}
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-5">
-          <div className="absolute -top-16 -right-16 size-48 rounded-full bg-gradient-to-br from-indigo-500/20 to-violet-500/20 blur-2xl" />
+          <div className="absolute -top-16 -right-16 size-48 rounded-full bg-gradient-to-br from-slate-500/15 to-slate-700/10 blur-2xl" />
           <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
             <div className="min-w-0">
               <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold">Exam readiness</div>
@@ -210,12 +210,12 @@ function ProfilePage() {
                 {recommendations?.mentor_advice ?? "Keep learning — Raman is tracking your progress."}
               </p>
             </div>
-            <div className="size-14 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white shadow-lg">
+            <div className="size-14 shrink-0 rounded-2xl bg-slate-900 dark:bg-slate-100 grid place-items-center text-white dark:text-slate-900 shadow-md">
               <Rocket className="size-6" />
             </div>
           </div>
           <div className="relative mt-4 h-2 rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style={{ width: `${readiness}%` }} />
+            <div className="h-full bg-slate-900 dark:bg-slate-100 transition-all" style={{ width: `${readiness}%` }} />
           </div>
         </section>
 
@@ -276,11 +276,11 @@ function ProfilePage() {
           )}
         </section>
 
-        {/* ============ Raman Recommends ============ */}
-        <section className="rounded-3xl border border-border bg-gradient-to-br from-violet-500/10 via-indigo-500/10 to-blue-500/10 p-5">
+        {/* ============ Mentor's Note ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="size-5 text-brand shrink-0" />
-            <div className="font-heading font-extrabold text-lg truncate">Raman recommends</div>
+            <Sparkles className="size-5 text-muted-foreground shrink-0" />
+            <div className="font-heading font-extrabold text-lg truncate">Mentor's note</div>
           </div>
           <div className="space-y-2">
             {recommendations?.recommended_topic && (
@@ -293,6 +293,82 @@ function ProfilePage() {
               <RecoRow icon={Target} label={`Practice quiz (${recommendations.recommended_quiz.difficulty})`} to="/ai/quiz-studio" />
             )}
             <RecoRow icon={Calendar} label="Plan today's session" to="/ai/study-planner" />
+          </div>
+        </section>
+
+        {/* ============ Academic Record ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <GraduationCap className="size-5 text-muted-foreground shrink-0" />
+              <div className="font-heading font-extrabold text-lg truncate">Academic record</div>
+            </div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold shrink-0">Transcript</div>
+          </div>
+          {Object.keys(mastery).length === 0 ? (
+            <p className="text-sm text-muted-foreground">Your transcript will appear here once you complete quizzes and notes.</p>
+          ) : (
+            <div className="divide-y divide-border -mx-1">
+              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+                <span>Subject</span>
+                <span className="tabular-nums text-right w-16">Mastery</span>
+                <span className="text-right w-14">Grade</span>
+              </div>
+              {Object.entries(mastery).slice(0, 8).map(([subject, score]) => {
+                const p = Math.round(Number(score) * 100);
+                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B+" : p >= 60 ? "B" : p >= 50 ? "C" : "—";
+                return (
+                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center">
+                    <span className="text-sm font-semibold capitalize truncate">{subject}</span>
+                    <span className="text-sm tabular-nums text-muted-foreground text-right w-16">{p}%</span>
+                    <span className="text-sm font-heading font-black tabular-nums text-right w-14">{grade}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* ============ Learning Journey ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Compass className="size-5 text-muted-foreground shrink-0" />
+            <div className="font-heading font-extrabold text-lg truncate">Learning journey</div>
+          </div>
+          <ol className="relative ml-2 border-l border-border space-y-4">
+            {[
+              { label: "Joined Anusandhan", date: memberSince, done: true },
+              { label: "First lesson completed", date: heatmap.length > 0 ? "Achieved" : "Pending", done: heatmap.length > 0 },
+              { label: `Reached Level ${Math.max(1, level)}`, date: level >= 1 ? `Level ${level}` : "Pending", done: level >= 1 },
+              { label: "Study streak of 7 days", date: (streak?.longest_streak ?? 0) >= 7 ? "Achieved" : "Pending", done: (streak?.longest_streak ?? 0) >= 7 },
+              { label: "100 concepts learned", date: (totalXp >= 1000) ? "Achieved" : "In progress", done: totalXp >= 1000 },
+              { label: "Advanced learning unlocked", date: level >= 10 ? "Achieved" : "Locked", done: level >= 10 },
+            ].map((it) => (
+              <li key={it.label} className="pl-4 relative">
+                <span className={`absolute -left-[7px] top-1.5 size-3 rounded-full border-2 ${it.done ? "bg-slate-900 border-slate-900 dark:bg-slate-100 dark:border-slate-100" : "bg-background border-border"}`} />
+                <div className="text-sm font-semibold truncate">{it.label}</div>
+                <div className="text-xs text-muted-foreground">{it.date}</div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ============ Report Card ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <BarChart3 className="size-5 text-muted-foreground shrink-0" />
+              <div className="font-heading font-extrabold text-lg truncate">Report card</div>
+            </div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold shrink-0">This month</div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <ReportRow label="Attendance" value={`${Math.min(100, Math.round((heatmap.length / 30) * 100))}%`} />
+            <ReportRow label="Practice accuracy" value={`${accuracy}%`} />
+            <ReportRow label="Revision score" value={`${Math.min(100, Math.round(readiness * 0.9))}%`} />
+            <ReportRow label="Consistency" value={`${Math.min(100, Math.round(((streak?.current_streak ?? 0) / 30) * 100))}%`} />
+            <ReportRow label="Best streak" value={`${streak?.longest_streak ?? 0} d`} />
+            <ReportRow label="Overall" value={`${readiness}/100`} strong />
           </div>
         </section>
 
@@ -424,7 +500,7 @@ function IdCard(props: {
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-[0.2em] opacity-80 font-bold">Anusandhan</div>
-                <div className="text-[11px] font-semibold opacity-95 truncate">Verified AI Student Identity</div>
+                <div className="text-[11px] font-semibold opacity-95 truncate">Verified Student Identity</div>
               </div>
             </div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold backdrop-blur shrink-0">
@@ -614,5 +690,14 @@ function Row({ to, icon: Icon, label, last }: { to: string; icon: any; label: st
       <span className="flex-1 font-medium text-[15px] truncate">{label}</span>
       <ChevronRight className="size-4 text-muted-foreground shrink-0" />
     </Link>
+  );
+}
+
+function ReportRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`rounded-2xl border p-3 ${strong ? "border-slate-900/20 bg-slate-50 dark:border-slate-100/20 dark:bg-slate-900/40" : "border-border bg-background"}`}>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold truncate">{label}</div>
+      <div className={`mt-1 font-heading font-black tabular-nums ${strong ? "text-2xl" : "text-xl"}`}>{value}</div>
+    </div>
   );
 }
