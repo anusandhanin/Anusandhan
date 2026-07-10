@@ -443,3 +443,53 @@ function renderItem(entry: CommandEntry, execute: (e: CommandEntry) => void) {
     </CommandItem>
   );
 }
+
+/* ────────── Learning Memory helpers ────────── */
+
+const KIND_LABEL: Partial<Record<LearningObjectKind, string>> = {
+  concept: "Concept", note: "Note", flashcard: "Flashcard", flashcard_deck: "Flashcards",
+  quiz: "Quiz", quiz_question: "Quiz question", quiz_attempt: "Quiz attempt",
+  mindmap: "Mind map", mindmap_node: "Mind map node",
+  pdf: "PDF", pdf_section: "PDF section", pdf_highlight: "Highlight",
+  formula: "Formula", definition: "Definition", example: "Example", pyq: "PYQ",
+  raman_conversation: "Raman", weak_topic: "Weak topic", chapter: "Chapter",
+};
+
+const KIND_ICON: Partial<Record<LearningObjectKind, string>> = {
+  concept: "Compass", note: "NotebookPen",
+  flashcard: "Layers", flashcard_deck: "Layers",
+  quiz: "Target", quiz_question: "Target", quiz_attempt: "Target",
+  mindmap: "Network", mindmap_node: "Network",
+  pdf: "FileText", pdf_section: "FileText", pdf_highlight: "Highlighter",
+  formula: "Sigma", definition: "BookOpen", example: "Lightbulb",
+  pyq: "Bookmark", raman_conversation: "MessageCircle",
+  weak_topic: "TrendingDown", chapter: "BookOpen",
+};
+
+function rankLearningObject(o: LearningObject, q: string): number {
+  const t = o.title.toLowerCase();
+  let s = 0;
+  if (t === q) s += 100;
+  else if (t.startsWith(q)) s += 60;
+  else if (t.includes(q)) s += 30;
+  if (o.kind === "concept") s += 15;
+  if (o.kind === "chapter") s += 8;
+  const age = Date.now() - new Date(o.updatedAt).getTime();
+  const days = age / 86_400_000;
+  s += Math.max(0, 20 - days);       // recency boost
+  return s;
+}
+
+function formatRelative(iso: string): string {
+  const d = new Date(iso).getTime();
+  if (Number.isNaN(d)) return "";
+  const diff = Date.now() - d;
+  const mins = Math.round(diff / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
+}
