@@ -981,7 +981,7 @@ function AINotesPage() {
                     <Loader2 className="size-5 animate-spin text-brand" /> Generating fresh notes…
                   </div>
                 ) : (
-                  <div id="printable-note" className="mx-auto max-w-3xl">
+                  <div id="printable-note" className="mx-auto max-w-[62rem]">
                     {(() => {
                       const activeNote = notes.find((n) => n.id === activeNoteId);
                       const words = (content ?? "").trim().split(/\s+/).filter(Boolean).length;
