@@ -12,6 +12,7 @@ export type CommandGroupKey =
   | "student"
   | "raman"
   | "navigation"
+  | "memory"
   | "recent";
 
 export type CommandEntry = {
