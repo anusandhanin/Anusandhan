@@ -251,7 +251,7 @@ export function TodaysMission({
 
       {/* Raman's coaching narration — hybrid engine's voice */}
       <div className="mt-3 flex items-start gap-2 text-sm text-foreground/85 leading-relaxed">
-        <Sparkles className="size-4 mt-0.5 text-indigo-500 shrink-0" aria-hidden />
+        <Sparkles className="size-4 mt-0.5 text-muted-foreground shrink-0" aria-hidden />
         {coaching.text ? (
           <p className="text-balance">{coaching.text}</p>
         ) : coaching.loading ? (
