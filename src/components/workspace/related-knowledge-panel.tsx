@@ -14,6 +14,7 @@
  */
 
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Link as RouterLink } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpen, Layers, Target, Network, FileText, MessageCircle, Bookmark,
