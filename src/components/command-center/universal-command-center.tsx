@@ -40,6 +40,8 @@ import { useMissionSession } from "@/lib/mission-session";
 import { searchLearningAssets, type UnifiedAsset } from "@/lib/learning-assets.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { learningMemory } from "@/lib/learning-memory/service";
+import type { LearningObject, LearningObjectKind } from "@/lib/learning-memory/relationships";
 
 function iconFor(name?: string) {
   if (!name) return Icons.ChevronRight;
