@@ -269,11 +269,39 @@ export function UniversalCommandCenter() {
     return out;
   }, [assetsQuery.data]);
 
+  /* ── Learning Memory search (composes existing learning_objects) ── */
+  const lmQuery = useQuery({
+    queryKey: ["command-lm", debouncedQuery],
+    enabled: open && debouncedQuery.length >= 2,
+    queryFn: () => learningMemory.search(debouncedQuery, 30),
+    staleTime: 30_000,
+  });
+  const lmEntries: CommandEntry[] = useMemo(() => {
+    const items = lmQuery.data ?? [];
+    if (!items.length) return [];
+    const q = debouncedQuery.toLowerCase();
+    const ranked = items
+      .map((o) => ({ o, score: rankLearningObject(o, q) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12);
+    return ranked.map(({ o }) => ({
+      id: `lm:${o.id}`,
+      label: o.title,
+      hint: [KIND_LABEL[o.kind] ?? o.kind, o.subject, o.chapter, formatRelative(o.updatedAt)]
+        .filter(Boolean).join(" · "),
+      group: "memory",
+      icon: KIND_ICON[o.kind] ?? "FileText",
+      action: "lm-open",
+      keywords: [o.kind, o.subject ?? "", o.chapter ?? ""],
+      data: o,
+    } as CommandEntry & { data: LearningObject }));
+  }, [lmQuery.data, debouncedQuery]);
+
   const byId = useMemo(() => {
     const map = new Map<string, CommandEntry>();
-    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries, ...conceptEntries]) map.set(e.id, e);
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries, ...conceptEntries, ...lmEntries]) map.set(e.id, e);
     return map;
-  }, [dynamicEntries, contextEntries, assetEntries, conceptEntries]);
+  }, [dynamicEntries, contextEntries, assetEntries, conceptEntries, lmEntries]);
 
   const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
   const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
