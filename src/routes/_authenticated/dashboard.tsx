@@ -424,11 +424,8 @@ const TodayFocus = memo(function TodayFocus({
   focus: { topic: string; minutes: number; reason: string; progress: number; to: string; cta: string };
 }) {
   return (
-    <section
-      aria-labelledby="today-focus-heading"
-      className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-6 shadow-sm calm-in"
-    >
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+    <AppCard as="section" aria-labelledby="today-focus-heading" emphasis="raised" padding="lg" className="calm-in rounded-3xl">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <Rocket className="size-3.5" aria-hidden /> Today's focus
       </div>
       <h2
@@ -464,14 +461,14 @@ const TodayFocus = memo(function TodayFocus({
           {focus.cta}
         </PrimaryActionLink>
       </div>
-    </section>
+    </AppCard>
   );
 });
 
 const WelcomeMission = memo(function WelcomeMission({ firstName }: { firstName: string }) {
   return (
-    <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6 shadow-sm">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+    <AppCard as="section" emphasis="raised" padding="lg" className="rounded-3xl">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <Rocket className="size-3.5" aria-hidden /> Welcome mission
       </div>
       <h2 className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold leading-tight">
@@ -492,7 +489,7 @@ const WelcomeMission = memo(function WelcomeMission({ firstName }: { firstName: 
           Redo setup <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-    </section>
+    </AppCard>
   );
 });
 
