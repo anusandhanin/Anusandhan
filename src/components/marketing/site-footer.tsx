@@ -51,13 +51,18 @@ export function MarketingFooter() {
               <p className="mt-5 text-[15px] leading-relaxed text-[color:var(--warm-ink)]/70 max-w-sm">
                 A calmer, more beautiful place to learn — built for curious students who want to actually understand, not just cram.
               </p>
-              <div className="mt-6 flex items-center gap-2">
+              <div className="mt-6 flex items-center gap-2" aria-label="Social links (coming soon)">
                 {[Instagram, Twitter, Youtube].map((Icon, i) => (
-                  <a key={i} href="#" aria-label="social" className="size-10 rounded-full bg-white grid place-items-center border border-black/5 hover:-translate-y-0.5 transition">
+                  <span
+                    key={i}
+                    aria-hidden
+                    className="size-10 rounded-full bg-white grid place-items-center border border-black/5 opacity-60"
+                  >
                     <Icon className="size-[18px] text-[color:var(--warm-ink)]/70" />
-                  </a>
+                  </span>
                 ))}
               </div>
+
             </div>
             {COLS.map((col) => (
               <div key={col.title}>

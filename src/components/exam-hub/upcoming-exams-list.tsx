@@ -30,13 +30,15 @@ export function UpcomingExamsList({ exam }: { exam: ExamInfo }) {
           </div>
           <h3 id="upcoming-heading" className="mt-1 font-heading text-xl font-bold">{exam.name} · lifecycle</h3>
         </div>
-        <a
-          href="#"
-          onClick={(e) => e.preventDefault()}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+        <button
+          type="button"
+          disabled
+          aria-label="Add to calendar (coming soon)"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground cursor-not-allowed opacity-70"
         >
           Add to Calendar <ExternalLink className="size-3.5" aria-hidden />
-        </a>
+        </button>
+
       </div>
       <ol className="mt-4 space-y-2">
         {events.map((e) => {
