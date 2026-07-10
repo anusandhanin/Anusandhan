@@ -107,6 +107,7 @@ import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_a
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
 import { Route as AuthenticatedAdminStorageRouteImport } from './routes/_authenticated/admin.storage'
+import { Route as AuthenticatedAdminRuntimeRouteImport } from './routes/_authenticated/admin.runtime'
 import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authenticated/admin.retrieval'
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
 import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenticated/admin.pyq-ops'
@@ -652,6 +653,12 @@ const AuthenticatedAdminStorageRoute =
     path: '/storage',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRuntimeRoute =
+  AuthenticatedAdminRuntimeRouteImport.update({
+    id: '/runtime',
+    path: '/runtime',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminRetrievalRoute =
   AuthenticatedAdminRetrievalRouteImport.update({
     id: '/retrieval',
@@ -818,6 +825,7 @@ export interface FileRoutesByFullPath {
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -931,6 +939,7 @@ export interface FileRoutesByTo {
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -1048,6 +1057,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/_authenticated/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/_authenticated/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/_authenticated/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -1165,6 +1175,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
     | '/admin/retrieval'
+    | '/admin/runtime'
     | '/admin/storage'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -1278,6 +1289,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
     | '/admin/retrieval'
+    | '/admin/runtime'
     | '/admin/storage'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -1394,6 +1406,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pyq-ops'
     | '/_authenticated/admin/pyq-review'
     | '/_authenticated/admin/retrieval'
+    | '/_authenticated/admin/runtime'
     | '/_authenticated/admin/storage'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
@@ -2157,6 +2170,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStorageRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/runtime': {
+      id: '/_authenticated/admin/runtime'
+      path: '/runtime'
+      fullPath: '/admin/runtime'
+      preLoaderRoute: typeof AuthenticatedAdminRuntimeRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/retrieval': {
       id: '/_authenticated/admin/retrieval'
       path: '/retrieval'
@@ -2292,6 +2312,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPyqOpsRoute: typeof AuthenticatedAdminPyqOpsRoute
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
   AuthenticatedAdminRetrievalRoute: typeof AuthenticatedAdminRetrievalRoute
+  AuthenticatedAdminRuntimeRoute: typeof AuthenticatedAdminRuntimeRoute
   AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
@@ -2309,6 +2330,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPyqOpsRoute: AuthenticatedAdminPyqOpsRoute,
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
   AuthenticatedAdminRetrievalRoute: AuthenticatedAdminRetrievalRoute,
+  AuthenticatedAdminRuntimeRoute: AuthenticatedAdminRuntimeRoute,
   AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
