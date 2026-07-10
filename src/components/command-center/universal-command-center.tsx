@@ -368,6 +368,15 @@ export function UniversalCommandCenter() {
           {ACTION_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
         </CommandGroup>
 
+        {lmEntries.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Learning memory">
+              {lmEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+          </>
+        )}
+
         {conceptEntries.length > 0 && (
           <>
             <CommandSeparator />
