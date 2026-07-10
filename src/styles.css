@@ -1932,7 +1932,7 @@ html { scroll-behavior: smooth; }
 }
 @utility mk-draw {
   stroke-dasharray: var(--dash, 400);
-  animation: mk-draw 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: mk-draw 2.2s var(--ease-calm) forwards;
 }
 
 @keyframes mk-tilt {
@@ -1945,8 +1945,8 @@ html { scroll-behavior: smooth; }
 
 /* Unified hover-lift for premium cards */
 @utility mk-lift {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 220ms var(--ease-calm),
+              box-shadow 220ms var(--ease-calm);
   &:hover {
     transform: translateY(-6px);
     box-shadow: var(--mk-shadow-4);
@@ -1955,8 +1955,8 @@ html { scroll-behavior: smooth; }
 
 /* Button press feedback (press then release) */
 @utility mk-press {
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 160ms var(--ease-calm),
+              box-shadow 200ms var(--ease-calm);
   &:hover  { transform: translateY(-2px); }
   &:active { transform: translateY(0) scale(0.98); }
 }
@@ -1967,9 +1967,29 @@ html { scroll-behavior: smooth; }
   50%     { transform: translateY(-3px) rotate(-3deg); }
 }
 @utility mk-nudge-hover {
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 240ms var(--ease-calm);
 }
-.group:hover .mk-nudge-hover { animation: mk-nudge 900ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.group:hover .mk-nudge-hover { animation: mk-nudge 900ms var(--ease-calm) infinite; }
+
+/* Shared marketing type scale — replaces copy-pasted clamp() literals */
+@utility mk-h1 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+  color: var(--warm-ink);
+  text-wrap: balance;
+}
+@utility mk-h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  color: var(--warm-ink);
+  text-wrap: balance;
+}
 
 /* ============================================================
  * Phase F — Release-candidate token layer (namespaced --fx-*)
