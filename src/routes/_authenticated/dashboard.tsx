@@ -13,6 +13,9 @@ import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import {
   PageShell, Section, PrimaryActionLink, Disclosure, ListRow, EmptyState,
 } from "@/components/ui/page-primitives";
+import {
+  AppCard, AppMetricCard, AppStatGrid,
+} from "@/components/app/ui";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -338,12 +341,12 @@ function Dashboard() {
 
         {/* 6. Weekly Progress */}
         <Section title="This week" action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Stat label="Practice" value={`${weeklyQ}`} sub="questions" icon={<Target className="size-3.5" aria-hidden />} />
-            <Stat label="Accuracy" value={`${weeklyAcc}%`} sub="on quizzes" icon={<TrendingUp className="size-3.5" aria-hidden />} />
-            <Stat label="Streak" value={`${streak?.current_streak ?? 0}`} sub="days in a row" icon={<Flame className="size-3.5" aria-hidden />} />
-            <Stat label="Sessions" value={`${weekAttempts.length}`} sub="this week" icon={<CalendarCheck className="size-3.5" aria-hidden />} />
-          </div>
+          <AppStatGrid min="9rem" gap="sm">
+            <AppMetricCard padding="sm" label="Practice" value={`${weeklyQ}`} hint="questions" icon={<Target className="size-4" aria-hidden />} />
+            <AppMetricCard padding="sm" label="Accuracy" value={`${weeklyAcc}%`} hint="on quizzes" icon={<TrendingUp className="size-4" aria-hidden />} />
+            <AppMetricCard padding="sm" label="Streak" value={`${streak?.current_streak ?? 0}`} hint="days in a row" icon={<Flame className="size-4" aria-hidden />} />
+            <AppMetricCard padding="sm" label="Sessions" value={`${weekAttempts.length}`} hint="this week" icon={<CalendarCheck className="size-4" aria-hidden />} />
+          </AppStatGrid>
         </Section>
 
         {/* 7. Mission History — 7-day consistency strip */}
@@ -351,22 +354,20 @@ function Dashboard() {
 
         {/* Quiet secondary: start a new chapter */}
         <Section>
-          <Link to="/study-hub/new" className="block group">
-            <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/10 via-card to-card p-5 hover:border-primary/50 transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shrink-0">
-                  <Compass className="size-5" aria-hidden />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Classroom</div>
-                  <div className="font-semibold mt-0.5">Start a new chapter</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Upload a PDF, name a topic, or pick an exam — Anusandhan builds your workspace.</div>
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-sm text-primary font-medium shrink-0">
-                  <Plus className="size-4" aria-hidden />New
-                </div>
+          <Link to="/study-hub/new" className="block group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl">
+            <AppCard hoverLift padding="md" className="flex items-center gap-4">
+              <div className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shrink-0">
+                <Compass className="size-5" aria-hidden />
               </div>
-            </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Classroom</div>
+                <div className="font-semibold mt-0.5 text-foreground">Start a new chapter</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Upload a PDF, name a topic, or pick an exam — Anusandhan builds your workspace.</div>
+              </div>
+              <div className="inline-flex items-center gap-1.5 text-sm text-primary font-medium shrink-0">
+                <Plus className="size-4" aria-hidden />New
+              </div>
+            </AppCard>
           </Link>
         </Section>
 
@@ -397,10 +398,12 @@ function Dashboard() {
                   <Link
                     key={a.to}
                     to={a.to}
-                    className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl block"
                   >
-                    <a.icon className="size-4 text-muted-foreground mb-3" aria-hidden />
-                    <div className="text-sm font-medium text-foreground">{a.label}</div>
+                    <AppCard hoverLift padding="sm">
+                      <a.icon className="size-4 text-muted-foreground mb-3" aria-hidden />
+                      <div className="text-sm font-medium text-foreground">{a.label}</div>
+                    </AppCard>
                   </Link>
                 ))}
               </div>
@@ -421,11 +424,8 @@ const TodayFocus = memo(function TodayFocus({
   focus: { topic: string; minutes: number; reason: string; progress: number; to: string; cta: string };
 }) {
   return (
-    <section
-      aria-labelledby="today-focus-heading"
-      className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-6 shadow-sm calm-in"
-    >
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+    <AppCard as="section" aria-labelledby="today-focus-heading" emphasis="raised" padding="lg" className="calm-in rounded-3xl">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <Rocket className="size-3.5" aria-hidden /> Today's focus
       </div>
       <h2
@@ -461,14 +461,14 @@ const TodayFocus = memo(function TodayFocus({
           {focus.cta}
         </PrimaryActionLink>
       </div>
-    </section>
+    </AppCard>
   );
 });
 
 const WelcomeMission = memo(function WelcomeMission({ firstName }: { firstName: string }) {
   return (
-    <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6 shadow-sm">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+    <AppCard as="section" emphasis="raised" padding="lg" className="rounded-3xl">
+      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <Rocket className="size-3.5" aria-hidden /> Welcome mission
       </div>
       <h2 className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold leading-tight">
@@ -489,7 +489,7 @@ const WelcomeMission = memo(function WelcomeMission({ firstName }: { firstName: 
           Redo setup <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
-    </section>
+    </AppCard>
   );
 });
 
@@ -576,18 +576,15 @@ const MissionPanel = memo(function MissionPanel({
 
 const RamanNote = memo(function RamanNote({ text }: { text: string }) {
   return (
-    <section
-      aria-label="Raman's recommendation"
-      className="rounded-2xl border border-border/70 bg-card p-4 flex gap-3"
-    >
-      <div className="size-9 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-sm" aria-hidden>
+    <AppCard as="section" aria-label="Raman's recommendation" padding="sm" className="flex gap-3">
+      <div className="size-9 shrink-0 rounded-2xl bg-muted grid place-items-center text-muted-foreground" aria-hidden>
         <GraduationCap className="size-4" />
       </div>
       <div className="min-w-0">
         <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">Raman says</div>
         <p className="mt-1 text-sm text-foreground leading-relaxed">{text}</p>
       </div>
-    </section>
+    </AppCard>
   );
 });
 
@@ -614,21 +611,6 @@ const TimelineDay = memo(function TimelineDay({ label, entries }: { label: strin
   );
 });
 
-const Stat = memo(function Stat({
-  label, value, sub, icon,
-}: {
-  label: string; value: string; sub?: string; icon: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl border border-border/60 bg-card p-3">
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        {icon}<span>{label}</span>
-      </div>
-      <div className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">{value}</div>
-      {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
-    </div>
-  );
-});
 
 const SelectedExamChip = memo(function SelectedExamChip() {
   const { exam } = useSelectedExam();
