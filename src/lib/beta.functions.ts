@@ -347,7 +347,7 @@ export const refreshRemoteConfig = createServerFn({ method: "GET" })
     const { supabase } = context as Ctx;
     const { data } = await supabase.from("beta_remote_config").select("key,value");
     hydrateRemoteConfig(data ?? []);
-    return listRemoteConfig();
+    return listRemoteConfig().map((e) => ({ key: e.key, value: JSON.stringify(e.value) }));
   });
 
 export const upsertRemoteConfig = createServerFn({ method: "POST" })

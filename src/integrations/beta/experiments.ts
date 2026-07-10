@@ -1,4 +1,5 @@
 import type { ExperimentDefinition, ExperimentVariant } from "./types";
+export type { ExperimentDefinition, ExperimentVariant };
 
 /**
  * Deterministic experimentation engine (P22.1).
