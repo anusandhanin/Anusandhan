@@ -42,7 +42,7 @@ export function DailyMissionHero() {
   return (
     <>
     <FocusMode />
-    <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-background overflow-hidden">
+    <Card className="border-border/70 bg-card shadow-[var(--shadow-card,0_1px_2px_rgba(0,0,0,0.04))] overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="min-w-0">
