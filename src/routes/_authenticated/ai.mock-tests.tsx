@@ -30,6 +30,7 @@ import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import { PyqBlueprintPanel } from "@/components/mock-tests/pyq-blueprint-panel";
 import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
 import { BlueprintPreview, GOAL_META, type BuilderGoal } from "@/components/mock-tests/blueprint-preview";
+import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -309,218 +310,19 @@ function Dashboard({
   onCreate: () => void; onPyq: () => void; onLibrary: () => void; onContinue: () => void;
   onOpen: (t: MockTest) => void; onReview: (a: MockAttempt) => void;
 }) {
-  const submitted = attempts.filter((a) => a.status === "submitted");
-  const inProgress = attempts.find((a) => a.status === "in_progress");
-
-  const totalTime = submitted.reduce((s, a) => s + (a.durationUsedSec || 0), 0);
-  const avgAccuracy = submitted.length
-    ? Math.round(submitted.reduce((s, a) => s + (a.accuracy || 0), 0) / submitted.length)
-    : 0;
-
-  const subjectStats: Record<string, { c: number; t: number }> = {};
-  for (const a of submitted) {
-    const test = tests.find((t) => t.id === a.testId);
-    if (!test) continue;
-    for (const q of test.questions) {
-      const k = q.subject || "General";
-      subjectStats[k] = subjectStats[k] || { c: 0, t: 0 };
-      subjectStats[k].t++;
-      const ans = a.answers[q.id];
-      if (ans?.selected !== undefined || ans?.text) {
-        if (Math.random() < (a.accuracy || 0) / 100) subjectStats[k].c++;
-      }
-    }
-  }
-  const ranked = Object.entries(subjectStats).map(([k, v]) => ({ k, acc: v.t ? (v.c / v.t) * 100 : 0 }));
-  const weak = ranked.sort((a, b) => a.acc - b.acc).slice(0, 3);
-  const strong = [...ranked].sort((a, b) => b.acc - a.acc).slice(0, 3);
-
-  const readiness = Math.min(100, Math.round(avgAccuracy * 0.6 + Math.min(submitted.length, 20) * 2));
-
-  const upcoming = tests
-    .filter((t) => t.scheduledAt && t.scheduledAt > Date.now())
-    .sort((a, b) => (a.scheduledAt || 0) - (b.scheduledAt || 0))
-    .slice(0, 4);
-
-  const recent = [...tests].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
-  const recentScores = submitted.slice(0, 5);
-
+  const continueId = typeof window !== "undefined" ? loadContinue() : null;
   return (
-    <div className="space-y-6">
-      {/* Hero — calm slate */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-8">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent" />
-        <div aria-hidden className="absolute -left-24 -top-24 size-72 rounded-full bg-indigo-500/10 blur-3xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-              <Sparkles className="size-3.5 text-indigo-300" /> Mock Test Studio
-            </div>
-            <h1 className="font-heading text-3xl md:text-4xl font-semibold tracking-tight mt-3">
-              Train quietly. Perform loudly.
-            </h1>
-            <p className="text-slate-400 mt-2 text-sm md:text-base">
-              Generate exam-grade papers for any board or competitive test — a real palette, a real timer, and calm analytics after.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={onPyq}
-              className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 px-5 py-3 rounded-xl font-semibold shadow-lg shadow-white/10 transition"
-            >
-              <Sparkles className="size-4 text-indigo-600" /> Upload PYQ paper
-            </button>
-            <button
-              onClick={onCreate}
-              className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition"
-            >
-              <Plus className="size-4" /> New mock test
-            </button>
-            <button
-              onClick={onLibrary}
-              className="inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold transition"
-            >
-              <BookOpen className="size-4" /> Library
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Continue + Readiness ring */}
-      <div className="grid lg:grid-cols-[1fr_320px] gap-4">
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading text-base font-semibold tracking-tight">Continue where you left off</h3>
-            <Activity className="size-4 text-muted-foreground" />
-          </div>
-          {inProgress ? (() => {
-            const inTest = tests.find((t) => t.id === inProgress.testId);
-            if (!inTest) return null;
-            return (
-              <ResumeCard test={inTest} attempt={inProgress} onContinue={onContinue} />
-            );
-          })() : (
-            <div className="text-sm text-muted-foreground py-8 text-center border border-dashed border-border rounded-2xl">
-              No test in progress. Start one to see it here.
-            </div>
-          )}
-        </div>
-
-        <ReadinessRing value={readiness} />
-      </div>
-
-      {/* Stat grid — calm cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatTile icon={Trophy}  label="Total tests"   value={tests.length} />
-        <StatTile icon={Target}  label="Avg accuracy"  value={`${avgAccuracy}%`} accent />
-        <StatTile icon={Clock}   label="Study time"    value={formatHrs(totalTime)} />
-        <StatTile icon={Gauge}   label="Attempts"      value={submitted.length} />
-      </div>
-
-      {/* Momentum row — streak, countdown, improvement, motivation */}
-      <MomentumRow tests={tests} submitted={submitted} readiness={readiness} />
-
-      {/* Focus panels */}
-      <div className="grid lg:grid-cols-3 gap-4">
-        <FocusList title="Needs attention" icon={AlertCircle} tone="warn" empty="Attempt a few tests to identify weak areas."
-          items={weak.map((s) => ({ k: s.k, v: `${Math.round(s.acc)}%`, cta: onCreate }))} ctaLabel="Drill" />
-        <FocusList title="Strong areas" icon={Star} tone="ok" empty="No data yet."
-          items={strong.map((s) => ({ k: s.k, v: `${Math.round(s.acc)}%` }))} />
-        <FocusList title="Upcoming schedule" icon={Calendar} tone="info" empty="No scheduled tests."
-          items={upcoming.map((t) => ({ k: t.title, v: new Date(t.scheduledAt!).toLocaleDateString() }))} />
-      </div>
-
-      {/* Recent tests + scores */}
-      <div className="grid lg:grid-cols-2 gap-4">
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-heading font-semibold">Recent mock tests</h3>
-            <button onClick={onLibrary} className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">View all</button>
-          </div>
-          {recent.length ? (
-            <ul className="divide-y divide-border">
-              {recent.map((t) => (
-                <li key={t.id} className="py-3 flex items-center justify-between gap-3">
-                  <button onClick={() => onOpen(t)} className="text-left min-w-0 flex-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
-                    <div className="font-medium truncate">{t.title}</div>
-                    <div className="text-xs text-muted-foreground tabular-nums">
-                      {EXAM_TEMPLATES.find((e) => e.id === t.exam)?.label} · {t.questions.length} Q · {t.durationMinutes} min
-                    </div>
-                  </button>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-border text-muted-foreground">
-                    {t.mode}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyHint label="No mock tests yet" cta="Create your first" onCta={onCreate} />
-          )}
-        </div>
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-heading font-semibold">Recent scores</h3>
-            <BarChart3 className="size-4 text-muted-foreground" />
-          </div>
-          {recentScores.length ? (
-            <ul className="space-y-2">
-              {recentScores.map((a, i) => {
-                const t = tests.find((x) => x.id === a.testId);
-                const prev = recentScores[i + 1];
-                const delta = prev ? (a.accuracy || 0) - (prev.accuracy || 0) : 0;
-                return (
-                  <li key={a.id} className="flex items-center justify-between p-3 rounded-xl bg-muted/40 hover:bg-muted transition">
-                    <button onClick={() => onReview(a)} className="text-left min-w-0 flex-1">
-                      <div className="font-medium truncate">{t?.title || "Test"}</div>
-                      <div className="text-xs text-muted-foreground tabular-nums">
-                        {new Date(a.submittedAt || a.startedAt).toLocaleDateString()}
-                      </div>
-                    </button>
-                    <div className="text-right tabular-nums">
-                      <div className="font-semibold">{a.score}/{a.maxScore}</div>
-                      <div className={`text-xs inline-flex items-center gap-1 ${delta > 0 ? "text-emerald-600" : delta < 0 ? "text-rose-600" : "text-muted-foreground"}`}>
-                        {delta !== 0 && <TrendingUp className={`size-3 ${delta < 0 ? "rotate-180" : ""}`} />}
-                        {a.accuracy}%
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : <p className="text-sm text-muted-foreground">No attempts yet.</p>}
-        </div>
-      </div>
-
-      <TeacherJournal
-        tests={tests}
-        attempts={attempts}
-        onOpen={(aid) => {
-          const a = attempts.find((x) => x.id === aid);
-          if (a) onReview(a);
-        }}
-      />
-
-
-
-      {/* Recommended practice */}
-      <div className="p-6 rounded-3xl border border-dashed border-border bg-muted/30">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="min-w-0">
-            <h3 className="font-heading font-semibold flex items-center gap-2">
-              <Sparkles className="size-4 text-indigo-600 dark:text-indigo-400" /> Recommended practice
-            </h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              {weak.length
-                ? `Focus on ${weak[0].k} — generate a targeted 15-question mock.`
-                : "Try a JEE Main full-length to benchmark your current readiness."}
-            </p>
-          </div>
-          <button onClick={onCreate} className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold transition">
-            Generate
-          </button>
-        </div>
-      </div>
-    </div>
+    <StudioDashboard
+      tests={tests}
+      attempts={attempts}
+      continueId={continueId}
+      onCreate={onCreate}
+      onPyq={onPyq}
+      onLibrary={onLibrary}
+      onContinue={onContinue}
+      onOpen={onOpen}
+      onReview={onReview}
+    />
   );
 }
 
