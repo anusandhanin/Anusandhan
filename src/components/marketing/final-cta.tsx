@@ -1,0 +1,41 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+
+export function MarketingFinalCTA() {
+  return (
+    <section className="mk-section" style={{ background: "var(--warm-bg)" }}>
+      <div className="mk-container">
+        <div
+          className="relative overflow-hidden rounded-[48px] px-6 sm:px-14 py-16 sm:py-24 text-center"
+          style={{ background: "linear-gradient(135deg, var(--a-blue), var(--a-indigo))" }}
+        >
+          <div className="pointer-events-none absolute -top-24 -left-16 size-80 mk-blob opacity-40" style={{ background: "var(--a-lime)" }} />
+          <div className="pointer-events-none absolute -bottom-24 right-0 size-96 mk-blob opacity-30" style={{ background: "var(--a-coral)" }} />
+          <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] mk-blob opacity-20" style={{ background: "var(--a-cyan)" }} />
+
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur text-white/90 text-[11px] font-bold uppercase tracking-widest">
+              <span className="size-2 rounded-full bg-white" />
+              Beta open · limited seats
+            </span>
+            <h2 className="mt-6 mx-auto max-w-4xl font-heading font-extrabold tracking-[-0.035em] leading-[0.98] text-white text-[clamp(2.4rem,7vw,5.2rem)]">
+              Study should feel like <span className="italic text-[color:var(--a-yellow)]">flow</span>, not fear.
+            </h2>
+            <p className="mt-6 text-white/80 text-[17px] sm:text-[19px] max-w-2xl mx-auto leading-relaxed">
+              Join thousands of curious students learning with Anusandhan — the calmest, most beautiful study workspace on the internet.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              <Link to="/auth" className="inline-flex items-center gap-2 h-14 px-7 rounded-full bg-white text-[color:var(--warm-ink)] font-semibold text-[15px] hover:-translate-y-0.5 transition shadow-[0_20px_40px_-20px_rgba(0,0,0,0.35)]">
+                Start free — no card
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link to="/pricing" className="inline-flex items-center gap-2 h-14 px-6 rounded-full bg-white/10 backdrop-blur text-white font-semibold text-[15px] border border-white/20 hover:bg-white/20 transition">
+                See pricing
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
