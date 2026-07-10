@@ -1,9 +1,13 @@
 /**
- * Feature flags integration (Prompt 21 · scaffold).
- *
- * Interface-first stub. No provider implementation yet — consumers may
- * import these types today; concrete adapters land in a later slice.
+ * Feature flags integration barrel (Prompt 21.7).
  */
+
+export * from "./types";
+export * from "./engine";
+export * from "./rollout";
+export * from "./targeting";
+
+// Legacy scaffold export kept for back-compat with the P21.1 barrel.
 export interface FeatureFlagsProvider {
   id: string;
   isEnabled(flag: string, ctx?: { userId?: string; segment?: string }): Promise<boolean>;
