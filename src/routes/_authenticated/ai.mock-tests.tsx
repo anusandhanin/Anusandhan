@@ -31,6 +31,7 @@ import { PyqBlueprintPanel } from "@/components/mock-tests/pyq-blueprint-panel";
 import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
 import { BlueprintPreview, GOAL_META, type BuilderGoal } from "@/components/mock-tests/blueprint-preview";
 import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
+import { GeneratorShell } from "@/components/mock-tests/studio/generator/generator-shell";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -148,16 +149,30 @@ export function MockTestStudio() {
             />
           )}
           {view === "create" && (
-            <Creator
+            <GeneratorShell
               tests={tests}
-              folders={folders}
+              attempts={attempts}
               onCancel={() => setView("dashboard")}
+              onPyq={() => setView("pyq")}
               onCreated={(t) => {
                 persistTests([t, ...tests]);
                 setActiveTestId(t.id);
                 toast.success("Mock test ready");
                 setView("library");
               }}
+              renderAdvanced={() => (
+                <Creator
+                  tests={tests}
+                  folders={folders}
+                  onCancel={() => setView("dashboard")}
+                  onCreated={(t) => {
+                    persistTests([t, ...tests]);
+                    setActiveTestId(t.id);
+                    toast.success("Mock test ready");
+                    setView("library");
+                  }}
+                />
+              )}
             />
           )}
           {view === "preflight" && activeTest && (
@@ -683,7 +698,7 @@ function Creator({
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <button aria-label="Back" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">Create mock test</h1>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">Advanced Builder</h1>
       </div>
 
       <Stepper step={step} steps={["Source", "Exam template", "Customize"]} />
