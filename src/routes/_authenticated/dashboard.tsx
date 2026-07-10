@@ -256,6 +256,10 @@ function Dashboard() {
             "What should I do today?". Composes SIL + Revision + Recommendations. */}
         <DailyMissionHero />
 
+        {/* V7.6 — Adaptive Today's Focus (explainable, mastery-driven) */}
+        <TodayFocusCard limit={3} />
+
+
         {/* Quiet greeting — no big hero chrome */}
         <div className="pt-1">
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
