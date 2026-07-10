@@ -24,6 +24,7 @@ import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
 import { RamanMentor } from "./raman-mentor";
 import { MindMapMode } from "./mindmap-mode";
+import { RelatedKnowledgePanel } from "./related-knowledge-panel";
 
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
@@ -112,6 +113,26 @@ export function StudyWorkspace(props: StudyWorkspaceProps) {
   }, [chapter.slug]);
 
   useEffect(() => { setLayout({ tab }); }, [tab, setLayout]);
+
+  // Related Knowledge → switch tabs when a linked object is opened.
+  useEffect(() => {
+    const KIND_TO_TAB: Record<string, WorkspaceTab> = {
+      note: "notes",
+      flashcard: "flashcards", flashcard_deck: "flashcards",
+      quiz: "quiz", quiz_question: "quiz", quiz_attempt: "quiz",
+      mindmap: "mindmap", mindmap_node: "mindmap",
+      pdf: "pdf", pdf_section: "pdf", pdf_highlight: "pdf",
+      raman_conversation: "notes",
+      weak_topic: "history",
+    };
+    const handler = (evt: Event) => {
+      const obj = (evt as CustomEvent<{ kind?: string }>).detail;
+      const target = obj?.kind ? KIND_TO_TAB[obj.kind] : undefined;
+      if (target) setTab(target);
+    };
+    window.addEventListener("anusandhan:open-object", handler as EventListener);
+    return () => window.removeEventListener("anusandhan:open-object", handler as EventListener);
+  }, []);
 
   return (
     <div
@@ -362,6 +383,9 @@ const RightPanel = memo(function RightPanel({
             </ul>
           </AssistantCard>
         )}
+
+        {/* Related knowledge — Learning Memory surface. */}
+        <RelatedKnowledgePanel chapter={chapter} subject={subject} data={data} />
 
         {/* Raman mentor — context-aware quick actions + streaming conversation. */}
         <RamanMentor chapter={chapter} subject={subject} tab={tab} />
