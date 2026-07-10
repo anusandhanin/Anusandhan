@@ -189,9 +189,17 @@ function ProfilePage() {
 
         {/* ============ Quick stats (below card, secondary) ============ */}
         <section className="grid grid-cols-3 gap-3">
-          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" tint="from-orange-500 to-rose-500" />
-          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" tint="from-blue-500 to-violet-500" />
-          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tint="from-emerald-500 to-teal-500" />
+          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" tint="from-slate-700 to-slate-900" />
+          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" tint="from-slate-500 to-slate-700" />
+          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tint="from-emerald-700 to-emerald-900" />
+        </section>
+
+        {/* ============ Academic micro-details ============ */}
+        <section className="rounded-3xl border border-border bg-card px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <MicroDetail label="Session" value={`${new Date().getFullYear()}–${(new Date().getFullYear() + 1).toString().slice(2)}`} />
+          <MicroDetail label="Track" value={String(track)} />
+          <MicroDetail label="Status" value={(streak?.current_streak ?? 0) >= 3 ? "Active Student" : "Enrolled"} />
+          <MicroDetail label="Institution" value="Anusandhan" />
         </section>
 
         {/* ============ My Exams (primary / secondary / history) ============ */}
