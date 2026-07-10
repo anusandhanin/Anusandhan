@@ -692,3 +692,12 @@ function Row({ to, icon: Icon, label, last }: { to: string; icon: any; label: st
     </Link>
   );
 }
+
+function ReportRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className={`rounded-2xl border p-3 ${strong ? "border-slate-900/20 bg-slate-50 dark:border-slate-100/20 dark:bg-slate-900/40" : "border-border bg-background"}`}>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold truncate">{label}</div>
+      <div className={`mt-1 font-heading font-black tabular-nums ${strong ? "text-2xl" : "text-xl"}`}>{value}</div>
+    </div>
+  );
+}
