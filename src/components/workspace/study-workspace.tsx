@@ -25,6 +25,7 @@ import type { TopicWorkspace } from "@/lib/study-hub";
 import { RamanMentor } from "./raman-mentor";
 import { MindMapMode } from "./mindmap-mode";
 import { RelatedKnowledgePanel } from "./related-knowledge-panel";
+import { WhyThisMattersCard } from "./why-this-matters-card";
 
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
@@ -480,6 +481,9 @@ const CenterPanel = memo(function CenterPanel({
           {chapter.label}
         </h1>
       </header>
+
+      {/* V7.6.2 — Adaptive intro: why this chapter, why now, what next. */}
+      <WhyThisMattersCard chapter={chapter} subject={subject} />
 
       {/* Tabs + split toolbar */}
       <nav className="sticky top-0 z-10 px-8 py-3 bg-[color:var(--warm-bg)]/95 backdrop-blur border-b border-black/5 flex items-center justify-between gap-3 flex-wrap">
