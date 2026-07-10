@@ -13,6 +13,9 @@ import { ContinueLearningCard } from "@/components/site/continue-learning-card";
 import {
   PageShell, Section, PrimaryActionLink, Disclosure, ListRow, EmptyState,
 } from "@/components/ui/page-primitives";
+import {
+  AppCard, AppMetricCard, AppStatGrid,
+} from "@/components/app/ui";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import {
