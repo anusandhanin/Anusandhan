@@ -5,9 +5,12 @@ import { MarketingHero } from "@/components/marketing/hero";
 import { MarketingTrustedBy } from "@/components/marketing/trusted-by";
 import { FeatureShowcase } from "@/components/marketing/feature-showcase";
 import { JourneyRoadmap } from "@/components/marketing/journey-roadmap";
-import { StudyWorkflow } from "@/components/marketing/study-workflow";
+import { WhyChooseAnusandhan } from "@/components/marketing/why-choose";
+import { MarketingComparison } from "@/components/marketing/comparison";
+import { HowItWorks } from "@/components/marketing/how-it-works";
 import { StudentStories } from "@/components/marketing/student-stories";
 import { MarketingPricing } from "@/components/marketing/pricing";
+import { MarketingPrivacy } from "@/components/marketing/privacy";
 import { MarketingFAQ } from "@/components/marketing/faq";
 import { MarketingFinalCTA } from "@/components/marketing/final-cta";
 
@@ -38,11 +41,14 @@ function LandingPage() {
       <main id="main">
         <MarketingHero />
         <MarketingTrustedBy />
-        <FeatureShowcase />
         <JourneyRoadmap />
-        <StudyWorkflow />
+        <div id="features"><FeatureShowcase /></div>
+        <WhyChooseAnusandhan />
+        <MarketingComparison />
+        <HowItWorks />
         <StudentStories />
         <MarketingPricing />
+        <MarketingPrivacy />
         <MarketingFAQ />
         <MarketingFinalCTA />
       </main>

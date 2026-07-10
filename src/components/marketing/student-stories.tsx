@@ -4,28 +4,32 @@ import { Reveal } from "@/lib/motion";
 
 const T = [
   {
-    quote: "Anusandhan is the first study app that doesn't feel like homework. I actually WANT to open it.",
+    quote: "I uploaded three semesters of PDFs and had structured notes and quizzes ready the same evening. Semester prep finally feels calm.",
     name: "Ananya S.",
-    role: "Class 11 · Delhi",
+    role: "Engineering · Semester prep",
+    meta: "Notes + Quiz · 18-day streak",
     color: "var(--a-lime)",
   },
   {
-    quote: "Raman explained integrals better than my three coaching teachers combined. And it never got tired of my questions.",
+    quote: "Flashcards + Raman is my daily UPSC revision loop. He remembers what I got wrong last week and re-asks it. That's the game.",
     name: "Rohit K.",
-    role: "JEE aspirant · Kota",
+    role: "UPSC aspirant · Daily revision",
+    meta: "Flashcards + Raman · 42-day streak",
     color: "var(--a-cyan)",
   },
   {
-    quote: "I went from panic-scrolling notes to actually revising with flashcards. Board result: 94%. I'll take it.",
-    name: "Zara M.",
-    role: "Class 12 · Mumbai",
-    color: "var(--a-coral)",
+    quote: "Mock analytics showed my weakest chapter in Biology on day one. I fixed it. My next mock jumped 22 percentile.",
+    name: "Vikram R.",
+    role: "NEET student · Performance",
+    meta: "Mock Analytics · +22 percentile",
+    color: "var(--a-yellow)",
   },
   {
-    quote: "The mock tests feel like the real exam. Analytics told me exactly which chapters to fix.",
-    name: "Vikram R.",
-    role: "NEET aspirant",
-    color: "var(--a-yellow)",
+    quote: "Went from panic-scrolling NCERT the night before to actually revising with flashcards. Board result: 94%. I'll take it.",
+    name: "Zara M.",
+    role: "Class 12 · NCERT revision",
+    meta: "Notes + Flashcards · Boards 94%",
+    color: "var(--a-coral)",
   },
 ];
 
@@ -62,9 +66,10 @@ export function StudentStories() {
                 <div className="size-10 rounded-full grid place-items-center text-[color:var(--warm-ink)] font-bold" style={{ background: `color-mix(in oklab, ${t.color} 55%, white)` }}>
                   {t.name[0]}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="font-semibold text-[color:var(--warm-ink)] text-sm">{t.name}</div>
                   <div className="text-[12px] text-[color:var(--warm-ink)]/60">{t.role}</div>
+                  <div className="mt-1 text-[11px] font-semibold uppercase tracking-widest text-[color:var(--warm-ink)]/50">{t.meta}</div>
                 </div>
               </figcaption>
             </Reveal>
