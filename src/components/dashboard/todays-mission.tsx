@@ -268,7 +268,7 @@ export function TodaysMission({
 
       {/* Impact chip */}
       <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-background/60 border border-border/50 px-2.5 py-1 text-[11px] text-foreground/80">
-        <TrendingUp className="size-3 text-indigo-500" aria-hidden />
+        <TrendingUp className="size-3 text-muted-foreground" aria-hidden />
         {masteryImpact}
       </div>
 
