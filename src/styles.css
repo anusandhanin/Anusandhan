@@ -240,6 +240,7 @@
   & blockquote { border-left: 3px solid color-mix(in oklab, var(--brand) 60%, transparent); padding-inline-start: 1.1em; font-style: italic; color: var(--muted-foreground); }
   & pre { border-radius: 0.75rem; }
   & img { border-radius: 0.75rem; }
+}
 @utility focus-column {
   width: 100%;
   max-width: var(--focus-width);
