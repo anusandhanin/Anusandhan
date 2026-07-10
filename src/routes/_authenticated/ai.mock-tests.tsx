@@ -1990,6 +1990,13 @@ function Results({
 
       <ExamReplay test={test} attempt={attempt} />
 
+      {/* AI Review — deterministic insight engine + coaching layer */}
+      <AIReviewPanel
+        tests={[test]}
+        attempts={allAttempts.filter((a) => a.testId === test.id)}
+        continueId={null}
+      />
+
       {/* Full answer review */}
       <FullReview test={test} attempt={attempt} />
 
