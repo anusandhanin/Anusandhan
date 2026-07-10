@@ -59,6 +59,6 @@ export function ExamSurface() {
           </Link>
         </div>
       )}
-    </section>
+    </AppCard>
   );
 }
