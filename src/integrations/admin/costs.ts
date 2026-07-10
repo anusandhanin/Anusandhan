@@ -22,19 +22,18 @@ export interface CostSummary {
 
 export function getCostSummary(): CostSummary {
   const snap = getMetricsSnapshot();
-  const providers = snap.providers ?? [];
-  const providerCostUsd = providers.map((p: { name?: string; provider?: string; costUsd?: number; estimatedCostUsd?: number }) => ({
-    provider: (p.provider ?? p.name ?? "unknown") as string,
-    usd: Number(p.costUsd ?? p.estimatedCostUsd ?? 0),
+  const providerCostUsd = snap.providers.map((p) => ({
+    provider: p.provider,
+    usd: p.estimatedCostUsd,
   }));
-  const modelCostUsd = (snap.models ?? []).map((m: { model?: string; name?: string; costUsd?: number; estimatedCostUsd?: number }) => ({
-    model: (m.model ?? m.name ?? "unknown") as string,
-    usd: Number(m.costUsd ?? m.estimatedCostUsd ?? 0),
+  const modelCostUsd = snap.costs.perModel.map((m) => ({
+    model: m.key,
+    usd: m.estimatedCostUsd,
   }));
   return {
     generatedAt: new Date().toISOString(),
-    windowSamples: snap.counters?.requests ?? 0,
-    aiCostUsd: Number(snap.counters?.estimatedCostUsd ?? 0),
+    windowSamples: snap.totals.requests,
+    aiCostUsd: snap.totals.estimatedCostUsd,
     providerCostUsd,
     modelCostUsd,
     ocrRequests: 0,
