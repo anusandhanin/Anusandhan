@@ -398,10 +398,12 @@ function Dashboard() {
                   <Link
                     key={a.to}
                     to={a.to}
-                    className="rounded-2xl border border-border/60 bg-card p-4 hover:border-border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl block"
                   >
-                    <a.icon className="size-4 text-muted-foreground mb-3" aria-hidden />
-                    <div className="text-sm font-medium text-foreground">{a.label}</div>
+                    <AppCard hoverLift padding="sm">
+                      <a.icon className="size-4 text-muted-foreground mb-3" aria-hidden />
+                      <div className="text-sm font-medium text-foreground">{a.label}</div>
+                    </AppCard>
                   </Link>
                 ))}
               </div>
