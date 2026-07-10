@@ -91,7 +91,7 @@ function ConceptPage() {
             <Suspense fallback={<Placeholder label="Loading related content…" />}>
               <RelatedSections bundle={bundle} loading={loading} />
             </Suspense>
-            <MasteryCard memory={memory} />
+            <MasteryCard memory={memory} conceptId={conceptId} />
           </>
         )}
       </div>
