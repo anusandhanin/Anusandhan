@@ -197,7 +197,7 @@ function ReaderPage() {
         <div
           className="grid gap-0 min-h-[calc(100dvh-3.5rem)]"
           style={{
-            gridTemplateColumns: `${leftOpen ? "14rem" : "0"} minmax(0, 1fr) ${rightOpen ? "var(--reader-right, 17rem)" : "0"}`,
+            gridTemplateColumns: `${leftOpen ? "14rem" : "0"} minmax(0, 1fr) ${rightColWidth}`,
             transition: "grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1)",
             willChange: "grid-template-columns",
           }}
