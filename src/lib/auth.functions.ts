@@ -30,13 +30,21 @@ export const getAuthDiagnostics = createServerFn({ method: "GET" })
       sessions: sessions.slice(-25).reverse().map((s) => ({
         id: s.id,
         userId: s.userId,
-        deviceId: s.deviceId,
+        deviceId: s.deviceId ?? null,
         issuedAt: s.issuedAt,
         expiresAt: s.expiresAt,
         lastActivityAt: s.lastActivityAt,
         refreshCount: s.refreshCount,
       })),
-      audit,
+      audit: audit.map((e) => ({
+        id: e.id,
+        timestamp: e.timestamp,
+        action: String(e.action),
+        actorId: e.actorId ?? null,
+        targetId: e.targetId ?? null,
+        outcome: e.outcome,
+        metadataJson: e.metadata ? JSON.stringify(e.metadata) : null,
+      })),
       permissionDenials,
     };
   });
