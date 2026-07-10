@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
+import { RamanMentor } from "./raman-mentor";
+
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
 
@@ -161,8 +163,11 @@ export function StudyWorkspace(props: StudyWorkspaceProps) {
           onResize={(w) => setLayout({ rightWidth: w })}
           chapter={chapter}
           data={data}
+          tab={tab}
+          subject={hub?.subject ?? data?.topic.subject ?? null}
           onSwitchTab={setTab}
         />
+
       </div>
     </div>
   );
@@ -258,14 +263,17 @@ const LeftPanel = memo(function LeftPanel({
 /* ────────── Right panel: Learning Assistant ────────── */
 
 const RightPanel = memo(function RightPanel({
-  collapsed, width, onToggle, onResize, chapter, data, onSwitchTab,
+  collapsed, width, onToggle, onResize, chapter, data, tab, subject, onSwitchTab,
 }: {
   collapsed: boolean; width: number; onToggle: () => void;
   onResize: (w: number) => void;
   chapter: { slug: string; label: string };
   data: TopicWorkspace | null;
+  tab: WorkspaceTab;
+  subject: string | null;
   onSwitchTab: (t: WorkspaceTab) => void;
 }) {
+
   if (collapsed) {
     return (
       <aside className="border-l border-black/5 bg-[color:var(--warm-bg)]/70 flex flex-col items-center gap-3 py-4">
@@ -354,32 +362,9 @@ const RightPanel = memo(function RightPanel({
           </AssistantCard>
         )}
 
-        {/* Quick actions */}
-        <div>
-          <div className="mk-eyebrow mb-2">
-            <span className="size-2 rounded-full" style={{ background: "var(--a-lime)" }} />
-            Quick actions
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <QuickAction icon={Target}     label="Generate quiz"       onClick={() => onSwitchTab("quiz")} />
-            <QuickAction icon={Layers}     label="Generate flashcards" onClick={() => onSwitchTab("flashcards")} />
-            <QuickAction icon={FileText}   label="Open PDF"            onClick={() => onSwitchTab("pdf")} />
-            <QuickAction icon={BookOpen}   label="Summarise notes"     onClick={() => onSwitchTab("notes")} />
-          </div>
-        </div>
+        {/* Raman mentor — context-aware quick actions + streaming conversation. */}
+        <RamanMentor chapter={chapter} subject={subject} tab={tab} />
 
-        {/* Raman */}
-        <AssistantCard tint="var(--a-yellow)" icon={MessageCircle} title="Ask Raman">
-          <p className="text-[12px] text-[color:var(--warm-ink)]/70">
-            Raman already knows you're reading <span className="font-semibold">{chapter.label}</span>. Ask anything — the answer references your notes and highlights.
-          </p>
-          <Link
-            to="/raman"
-            className="mk-press mt-3 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[13px]"
-          >
-            <MessageCircle className="size-3.5" /> Talk to Raman
-          </Link>
-        </AssistantCard>
       </div>
 
       <ResizeHandle side="left" onResize={(dx) => onResize(Math.max(260, Math.min(460, width - dx)))} />
