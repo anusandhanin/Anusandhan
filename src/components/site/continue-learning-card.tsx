@@ -66,7 +66,7 @@ export function ContinueLearningCard() {
                   aria-label={`Resume ${it.kind}: ${it.title}`}
                 >
                   <div
-                    className={`size-10 shrink-0 rounded-xl bg-gradient-to-br ${TINT[it.icon]} text-white grid place-items-center shadow-sm`}
+                    className="size-10 shrink-0 rounded-xl bg-muted text-foreground grid place-items-center"
                     aria-hidden
                   >
                     <Icon className="size-4" />
