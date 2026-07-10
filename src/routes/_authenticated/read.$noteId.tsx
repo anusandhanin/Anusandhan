@@ -345,10 +345,10 @@ function ReaderPage() {
             )}
           </main>
 
-          {/* ============ RIGHT: annotations workspace ============ */}
+          {/* ============ RIGHT: annotations workspace (tablet / mobile only) ============ */}
           <aside
             data-reader-aside
-            className="border-l border-border/60 bg-card/40 overflow-hidden"
+            className="border-l border-border/60 bg-card/40 overflow-hidden lg:hidden"
           >
             {rightOpen && uid && noteId && (
               <div className="h-[calc(100dvh-3.5rem)]">
@@ -374,6 +374,70 @@ function ReaderPage() {
             )}
           </aside>
         </div>
+
+        {/* ============ Phase B: floating workspace (desktop lg+) ============ */}
+        {isDesktop && uid && noteId && rightOpen && (
+          <FloatingWorkspace title="Study Workspace">
+            <div className="space-y-4">
+              <PremiumSummary
+                title={note?.title}
+                subject={note?.subject}
+                headings={headings}
+                activeId={activeId}
+                pct={pct}
+                readingMinutes={note?.reading_time_minutes}
+                onJump={onJumpHeading}
+              />
+              <ReaderAnnotationsPanel
+                userId={uid}
+                noteId={noteId}
+                aiResults={ai.results}
+                onDismissAI={ai.dismiss}
+                onScrollToHighlight={onScrollToHighlight}
+                onScrollToParagraph={onScrollToParagraph}
+              />
+            </div>
+          </FloatingWorkspace>
+        )}
+
+        {/* ============ Phase B: floating bottom toolbar ============ */}
+        {isDesktop && (
+          <FloatingToolbar>
+            <ToolbarToggle
+              label={readerModes.modes.pageMode ? "Continuous scroll" : "Page mode"}
+              active={readerModes.modes.pageMode}
+              onClick={() => readerModes.toggle("pageMode")}
+            >
+              <ScrollText className="size-4" />
+            </ToolbarToggle>
+            <ToolbarToggle
+              label="Focus mode"
+              active={readerModes.modes.focus}
+              onClick={() => readerModes.toggle("focus")}
+            >
+              <Focus className="size-4" />
+            </ToolbarToggle>
+            <ToolbarToggle
+              label={readerModes.modes.distractionFree ? "Exit full-screen" : "Distraction-free"}
+              active={readerModes.modes.distractionFree}
+              onClick={() => readerModes.toggle("distractionFree")}
+            >
+              {readerModes.modes.distractionFree ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </ToolbarToggle>
+            <ReadingPreferencesButton
+              prefs={readingPrefs.prefs}
+              onChange={readingPrefs.update}
+              onReset={readingPrefs.reset}
+            />
+            {uid && noteId && <BookmarkQuickButton userId={uid} noteId={noteId} />}
+            <ToolbarToggle
+              label={rightOpen ? "Hide workspace" : "Show workspace"}
+              onClick={() => setRightOpen((v) => !v)}
+            >
+              {rightOpen ? <PanelRightClose className="size-4" /> : <PanelRightOpen className="size-4" />}
+            </ToolbarToggle>
+          </FloatingToolbar>
+        )}
       </div>
     </AppShell>
   );
