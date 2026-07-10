@@ -357,6 +357,13 @@ function ReaderPage() {
 
 /* ---------------- helpers ---------------- */
 
+// Memoized markdown body — prevents re-render on every parent state tick
+// (panel toggles, selection, hover) which keeps scrolling buttery-smooth.
+const ReaderBody = memo(function ReaderBody({ text }: { text: string }) {
+  return <MarkdownView text={text} />;
+});
+
+
 function ToolbarToggle({
   children, label, onClick, active,
 }: { children: React.ReactNode; label: string; onClick: () => void; active?: boolean }) {
