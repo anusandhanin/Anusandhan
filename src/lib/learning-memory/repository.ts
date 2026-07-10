@@ -92,7 +92,7 @@ export const supabaseProvider: LearningMemoryProvider = {
           title: ref.title,
           subject: ref.subject ?? null,
           chapter: ref.chapter ?? null,
-          metadata: { ...(existing.metadata ?? {}), ...(ref.metadata ?? {}) },
+          metadata: { ...(existing.metadata ?? {}), ...(ref.metadata ?? {}) } as never,
         })
         .eq("id", existing.id)
         .select("*")
@@ -109,7 +109,7 @@ export const supabaseProvider: LearningMemoryProvider = {
         title: ref.title,
         subject: ref.subject ?? null,
         chapter: ref.chapter ?? null,
-        metadata: ref.metadata ?? {},
+        metadata: (ref.metadata ?? {}) as never,
       })
       .select("*")
       .single();
@@ -151,7 +151,7 @@ export const supabaseProvider: LearningMemoryProvider = {
     const { data, error } = await supabase
       .from("learning_edges")
       .upsert(
-        { user_id: userId, source_id: sourceId, target_id: targetId, relation_type: relationType, metadata: metadata ?? {} },
+        { user_id: userId, source_id: sourceId, target_id: targetId, relation_type: relationType, metadata: (metadata ?? {}) as never },
         { onConflict: "user_id,source_id,target_id,relation_type", ignoreDuplicates: false },
       )
       .select("*")
