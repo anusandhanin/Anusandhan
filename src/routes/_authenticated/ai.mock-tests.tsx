@@ -148,16 +148,30 @@ export function MockTestStudio() {
             />
           )}
           {view === "create" && (
-            <Creator
+            <GeneratorShell
               tests={tests}
-              folders={folders}
+              attempts={attempts}
               onCancel={() => setView("dashboard")}
+              onPyq={() => setView("pyq")}
               onCreated={(t) => {
                 persistTests([t, ...tests]);
                 setActiveTestId(t.id);
                 toast.success("Mock test ready");
                 setView("library");
               }}
+              renderAdvanced={() => (
+                <Creator
+                  tests={tests}
+                  folders={folders}
+                  onCancel={() => setView("dashboard")}
+                  onCreated={(t) => {
+                    persistTests([t, ...tests]);
+                    setActiveTestId(t.id);
+                    toast.success("Mock test ready");
+                    setView("library");
+                  }}
+                />
+              )}
             />
           )}
           {view === "preflight" && activeTest && (
