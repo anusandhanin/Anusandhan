@@ -1,4 +1,6 @@
 import { Quote } from "lucide-react";
+import { Reveal } from "@/lib/motion";
+
 
 const T = [
   {
@@ -31,23 +33,28 @@ export function StudentStories() {
   return (
     <section className="mk-section" style={{ background: "color-mix(in oklab, var(--a-lavender) 15%, var(--warm-bg))" }}>
       <div className="mk-container">
-        <div className="max-w-2xl">
-          <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-indigo)" }} />Loved by learners</span>
-          <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
-            Why students keep coming back.
-          </h2>
-        </div>
+        <Reveal>
+          <div className="max-w-2xl">
+            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-indigo)" }} />Loved by learners</span>
+            <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
+              Why students keep coming back.
+            </h2>
+          </div>
+        </Reveal>
 
         <div className="mt-12 grid gap-6 sm:gap-7 md:grid-cols-2">
           {T.map((t, i) => (
-            <figure
+            <Reveal
               key={i}
-              className="relative rounded-[32px] p-7 sm:p-9 bg-white border border-black/5 shadow-[0_20px_50px_-30px_rgba(20,20,40,0.25)]"
-              style={{ transform: `rotate(${i % 2 === 0 ? -0.4 : 0.5}deg)` }}
+              delay={i * 90}
+              as="figure"
+              className="relative rounded-[32px] p-7 sm:p-9 bg-white border border-black/5 mk-lift"
+              style={{ transform: `rotate(${i % 2 === 0 ? -0.4 : 0.5}deg)`, boxShadow: "var(--mk-shadow-2)" }}
             >
               <div className="absolute -top-4 -left-4 size-12 rounded-2xl grid place-items-center" style={{ background: t.color }}>
                 <Quote className="size-5 text-[color:var(--warm-ink)]" />
               </div>
+
               <blockquote className="font-heading text-[color:var(--warm-ink)] text-[20px] sm:text-[22px] leading-snug font-semibold tracking-tight">
                 "{t.quote}"
               </blockquote>
