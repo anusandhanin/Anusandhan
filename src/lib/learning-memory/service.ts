@@ -20,6 +20,16 @@ import {
   type RelatedBundle, type RelationType,
 } from "./relationships";
 
+export type ConceptMemory = {
+  conceptId: string;
+  lastStudiedAt: string | null;
+  revisionCount: number;
+  masteryScore: number | null;
+  quizAccuracy: number | null;
+  flashcardConfidence: number | null;
+  ramanInteractions: number;
+};
+
 const QUEUE_KEY = "anusandhan.learning-memory.queue.v1";
 const CACHE_TTL_MS = 60_000;
 
@@ -126,6 +136,36 @@ class LearningMemoryService {
     if (!userId) return null;
     try { return await this.provider.findObject(userId, kind, externalId); }
     catch { return null; }
+  }
+
+  /* ─── Read: object by uuid ─── */
+  async getObject(id: string): Promise<LearningObject | null> {
+    try { return await this.provider.getObjectById(id); }
+    catch { return null; }
+  }
+
+  /* ─── Read: concept mastery placeholder row ─── */
+  async getConceptMemory(conceptId: string): Promise<ConceptMemory | null> {
+    const userId = await this.currentUserId();
+    if (!userId) return null;
+    try {
+      const { data, error } = await supabase
+        .from("concept_memory")
+        .select("*")
+        .eq("user_id", userId).eq("concept_id", conceptId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      return {
+        conceptId: data.concept_id,
+        lastStudiedAt: data.last_studied_at,
+        revisionCount: data.revision_count,
+        masteryScore: data.mastery_score,
+        quizAccuracy: data.quiz_accuracy,
+        flashcardConfidence: data.flashcard_confidence,
+        ramanInteractions: data.raman_interactions,
+      };
+    } catch { return null; }
   }
 
   /* ─── Read: everything for a chapter, bundled ─── */

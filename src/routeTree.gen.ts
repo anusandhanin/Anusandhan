@@ -88,6 +88,7 @@ import { Route as AuthenticatedRamanHistoryRouteImport } from './routes/_authent
 import { Route as AuthenticatedRamanCommandCenterRouteImport } from './routes/_authenticated/raman.command-center'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
+import { Route as AuthenticatedConceptsConceptIdRouteImport } from './routes/_authenticated/concepts.$conceptId'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
 import { Route as AuthenticatedClassroomChapterRouteImport } from './routes/_authenticated/classroom.$chapter'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
@@ -547,6 +548,12 @@ const AuthenticatedExamStudioExamRoute =
     path: '/$exam',
     getParentRoute: () => AuthenticatedExamStudioRoute,
   } as any)
+const AuthenticatedConceptsConceptIdRoute =
+  AuthenticatedConceptsConceptIdRouteImport.update({
+    id: '/concepts/$conceptId',
+    path: '/concepts/$conceptId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConceptTopicRoute =
   AuthenticatedConceptTopicRouteImport.update({
     id: '/concept/$topic',
@@ -860,6 +867,7 @@ export interface FileRoutesByFullPath {
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
+  '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
@@ -976,6 +984,7 @@ export interface FileRoutesByTo {
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
+  '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
@@ -1096,6 +1105,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/_authenticated/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
+  '/_authenticated/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
@@ -1216,6 +1226,7 @@ export interface FileRouteTypes {
     | '/ai/tutor'
     | '/classroom/$chapter'
     | '/concept/$topic'
+    | '/concepts/$conceptId'
     | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/raman/command-center'
@@ -1332,6 +1343,7 @@ export interface FileRouteTypes {
     | '/ai/tutor'
     | '/classroom/$chapter'
     | '/concept/$topic'
+    | '/concepts/$conceptId'
     | '/exam-studio/$exam'
     | '/quiz/$id'
     | '/raman/command-center'
@@ -1451,6 +1463,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/tutor'
     | '/_authenticated/classroom/$chapter'
     | '/_authenticated/concept/$topic'
+    | '/_authenticated/concepts/$conceptId'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/raman/command-center'
@@ -2062,6 +2075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExamStudioExamRouteImport
       parentRoute: typeof AuthenticatedExamStudioRoute
     }
+    '/_authenticated/concepts/$conceptId': {
+      id: '/_authenticated/concepts/$conceptId'
+      path: '/concepts/$conceptId'
+      fullPath: '/concepts/$conceptId'
+      preLoaderRoute: typeof AuthenticatedConceptsConceptIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/concept/$topic': {
       id: '/_authenticated/concept/$topic'
       path: '/concept/$topic'
@@ -2510,6 +2530,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiStudyPlannerRoute: typeof AuthenticatedAiStudyPlannerRoute
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedConceptTopicRoute: typeof AuthenticatedConceptTopicRoute
+  AuthenticatedConceptsConceptIdRoute: typeof AuthenticatedConceptsConceptIdRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedReadNoteIdRoute: typeof AuthenticatedReadNoteIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
@@ -2574,6 +2595,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiStudyPlannerRoute: AuthenticatedAiStudyPlannerRoute,
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedConceptTopicRoute: AuthenticatedConceptTopicRoute,
+  AuthenticatedConceptsConceptIdRoute: AuthenticatedConceptsConceptIdRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedReadNoteIdRoute: AuthenticatedReadNoteIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
