@@ -72,6 +72,7 @@ export interface LearningMemoryProvider {
   outgoingEdges(userId: string, sourceId: string): Promise<LearningEdge[]>;
   incomingEdges(userId: string, targetId: string): Promise<LearningEdge[]>;
   neighborObjects(userId: string, objectId: string): Promise<LearningObject[]>;
+  searchObjects(userId: string, query: string, limit?: number): Promise<LearningObject[]>;
 }
 
 /* ────────── Supabase implementation ────────── */
