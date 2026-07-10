@@ -25,17 +25,24 @@ import type { TopicWorkspace } from "@/lib/study-hub";
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
 
-const LAYOUT_KEY = "anusandhan.workspace.layout.v1";
+const LAYOUT_KEY = "anusandhan.workspace.layout.v2";
+type SplitCompanion = "pdf" | "flashcards" | "quiz";
+const SPLIT_COMPANIONS: readonly SplitCompanion[] = ["pdf", "flashcards", "quiz"];
 type LayoutState = {
   leftOpen: boolean;
   rightOpen: boolean;
   leftWidth: number;   // px
   rightWidth: number;  // px
   tab: WorkspaceTab;
+  split: SplitCompanion | null;
+  splitRatio: number;  // 0..1 — fraction of the notes (left) pane
 };
 const DEFAULT_LAYOUT: LayoutState = {
-  leftOpen: true, rightOpen: true, leftWidth: 288, rightWidth: 340, tab: "notes",
+  leftOpen: true, rightOpen: true, leftWidth: 288, rightWidth: 340,
+  tab: "notes", split: null, splitRatio: 0.5,
 };
+
+function clampRatio(r: number) { return Math.max(0.22, Math.min(0.78, r)); }
 
 function loadLayout(slug: string): LayoutState {
   if (typeof window === "undefined") return DEFAULT_LAYOUT;
@@ -43,7 +50,10 @@ function loadLayout(slug: string): LayoutState {
     const raw = window.localStorage.getItem(`${LAYOUT_KEY}:${slug}`)
       ?? window.localStorage.getItem(LAYOUT_KEY);
     if (!raw) return DEFAULT_LAYOUT;
-    return { ...DEFAULT_LAYOUT, ...(JSON.parse(raw) as Partial<LayoutState>) };
+    const parsed = { ...DEFAULT_LAYOUT, ...(JSON.parse(raw) as Partial<LayoutState>) };
+    parsed.splitRatio = clampRatio(parsed.splitRatio ?? 0.5);
+    if (parsed.split && !SPLIT_COMPANIONS.includes(parsed.split)) parsed.split = null;
+    return parsed;
   } catch { return DEFAULT_LAYOUT; }
 }
 function saveLayout(slug: string, layout: LayoutState) {
@@ -56,7 +66,8 @@ function saveLayout(slug: string, layout: LayoutState) {
 
 /* ────────── Types ────────── */
 
-export type WorkspaceTab = "notes" | "pdf" | "flashcards" | "quiz" | "history";
+export type WorkspaceTab =
+  | "notes" | "pdf" | "flashcards" | "quiz" | "history" | "mindmap" | "whiteboard";
 
 export type StudyWorkspaceProps = {
   chapter: { slug: string; label: string };
@@ -73,7 +84,10 @@ const TABS: { id: WorkspaceTab; label: string; icon: LucideIcon }[] = [
   { id: "flashcards",  label: "Flashcards", icon: Layers },
   { id: "quiz",        label: "Quiz",       icon: Target },
   { id: "history",     label: "History",    icon: History },
+  { id: "mindmap",     label: "Mind map",   icon: Network },
+  { id: "whiteboard",  label: "Whiteboard", icon: PenTool },
 ];
+
 
 /* ────────── Root ────────── */
 
