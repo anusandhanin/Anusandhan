@@ -360,32 +360,9 @@ const RightPanel = memo(function RightPanel({
           </AssistantCard>
         )}
 
-        {/* Quick actions */}
-        <div>
-          <div className="mk-eyebrow mb-2">
-            <span className="size-2 rounded-full" style={{ background: "var(--a-lime)" }} />
-            Quick actions
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <QuickAction icon={Target}     label="Generate quiz"       onClick={() => onSwitchTab("quiz")} />
-            <QuickAction icon={Layers}     label="Generate flashcards" onClick={() => onSwitchTab("flashcards")} />
-            <QuickAction icon={FileText}   label="Open PDF"            onClick={() => onSwitchTab("pdf")} />
-            <QuickAction icon={BookOpen}   label="Summarise notes"     onClick={() => onSwitchTab("notes")} />
-          </div>
-        </div>
+        {/* Raman mentor — context-aware quick actions + streaming conversation. */}
+        <RamanMentor chapter={chapter} subject={subject} tab={tab} />
 
-        {/* Raman */}
-        <AssistantCard tint="var(--a-yellow)" icon={MessageCircle} title="Ask Raman">
-          <p className="text-[12px] text-[color:var(--warm-ink)]/70">
-            Raman already knows you're reading <span className="font-semibold">{chapter.label}</span>. Ask anything — the answer references your notes and highlights.
-          </p>
-          <Link
-            to="/raman"
-            className="mk-press mt-3 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[13px]"
-          >
-            <MessageCircle className="size-3.5" /> Talk to Raman
-          </Link>
-        </AssistantCard>
       </div>
 
       <ResizeHandle side="left" onResize={(dx) => onResize(Math.max(260, Math.min(460, width - dx)))} />
