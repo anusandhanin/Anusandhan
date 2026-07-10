@@ -18,6 +18,7 @@ export type StudioDashboardProps = {
   onCreate: () => void;
   onPyq: () => void;
   onLibrary: () => void;
+  onAnalytics?: () => void;
   onContinue: () => void;
   onOpen: (t: MockTest) => void;
   onReview: (a: MockAttempt) => void;
@@ -52,6 +53,7 @@ export function StudioDashboard(props: StudioDashboardProps) {
         onPyq={props.onPyq}
         onLibrary={props.onLibrary}
         onContinue={props.onContinue}
+        onAnalytics={props.onAnalytics}
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">

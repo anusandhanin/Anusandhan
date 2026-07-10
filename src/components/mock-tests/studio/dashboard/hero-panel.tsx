@@ -1,4 +1,4 @@
-import { Sparkles, Plus, BookOpen, Play, Wand2 } from "lucide-react";
+import { Sparkles, Plus, BookOpen, Play, Wand2, BarChart3 } from "lucide-react";
 import type { MockDashboardMetrics } from "./metrics";
 
 type Props = {
@@ -8,9 +8,10 @@ type Props = {
   onPyq: () => void;
   onLibrary: () => void;
   onContinue: () => void;
+  onAnalytics?: () => void;
 };
 
-export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onContinue }: Props) {
+export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onContinue, onAnalytics }: Props) {
   const hasContinue = !!metrics.continueAttempt;
   const headline = examName
     ? `Your ${examName} simulation center`
@@ -64,6 +65,14 @@ export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onCon
           >
             <BookOpen className="size-4" aria-hidden /> Library
           </button>
+          {onAnalytics && (
+            <button
+              onClick={onAnalytics}
+              className="inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold motion-safe:transition"
+            >
+              <BarChart3 className="size-4" aria-hidden /> Analytics
+            </button>
+          )}
         </div>
       </div>
     </section>
