@@ -34,6 +34,7 @@ import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
 import { GeneratorShell } from "@/components/mock-tests/studio/generator/generator-shell";
 import { StudioLibrary } from "@/components/mock-tests/studio/library";
 import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
+import { AIReviewPanel } from "@/components/mock-tests/studio/review";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -1988,6 +1989,13 @@ function Results({
       </div>
 
       <ExamReplay test={test} attempt={attempt} />
+
+      {/* AI Review — deterministic insight engine + coaching layer */}
+      <AIReviewPanel
+        tests={[test]}
+        attempts={allAttempts.filter((a) => a.testId === test.id)}
+        continueId={null}
+      />
 
       {/* Full answer review */}
       <FullReview test={test} attempt={attempt} />
