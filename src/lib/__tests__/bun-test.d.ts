@@ -5,7 +5,7 @@ declare module "bun:test" {
   export const beforeEach: (fn: () => void | Promise<void>) => void;
   export const afterAll: (fn: () => void | Promise<void>) => void;
   export const afterEach: (fn: () => void | Promise<void>) => void;
-  export const expect: (value: unknown) => {
+  interface Matchers {
     toBe(v: unknown): void;
     toEqual(v: unknown): void;
     toContain(v: unknown): void;
@@ -17,5 +17,8 @@ declare module "bun:test" {
     toHaveLength(v: number): void;
     toBeUndefined(): void;
     toBeCloseTo(v: number, precision?: number): void;
-  };
+    toThrow(v?: unknown): void;
+    not: Matchers;
+  }
+  export const expect: (value: unknown) => Matchers;
 }
