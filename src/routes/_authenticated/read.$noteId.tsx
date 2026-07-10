@@ -201,7 +201,8 @@ function ReaderPage() {
     () => (note?.content ? note.content.trim().split(/\s+/).length : 0),
     [note?.content],
   );
-  useReadingTracker(noteId, wordCount || null);
+  const readingStats = useReadingTracker(noteId, wordCount || null);
+  useLearningSync({ userId: uid, noteId, containerId: "reader-article", ready: !!note?.content });
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const createBookmark = useCreateBookmark(uid, noteId);
