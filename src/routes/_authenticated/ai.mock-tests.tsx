@@ -32,6 +32,7 @@ import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
 import { BlueprintPreview, GOAL_META, type BuilderGoal } from "@/components/mock-tests/blueprint-preview";
 import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
 import { GeneratorShell } from "@/components/mock-tests/studio/generator/generator-shell";
+import { StudioLibrary } from "@/components/mock-tests/studio/library";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -133,19 +134,30 @@ export function MockTestStudio() {
             />
           )}
           {view === "library" && (
-            <Library
+            <StudioLibrary
               tests={tests}
               folders={folders}
               attempts={attempts}
               onBack={() => setView("dashboard")}
               onCreate={() => setView("create")}
+              onPyq={() => setView("pyq")}
               onStart={(t) => {
                 setActiveTestId(t.id);
                 setActiveAttemptId(null);
                 setView("preflight");
               }}
+              onResume={(a) => {
+                setActiveTestId(a.testId);
+                setActiveAttemptId(a.id);
+                saveContinue(a.id);
+                setView("runner");
+              }}
+              onReview={(a) => {
+                setActiveTestId(a.testId);
+                setActiveAttemptId(a.id);
+                setView("results");
+              }}
               setTests={persistTests}
-              setFolders={persistFolders}
             />
           )}
           {view === "create" && (
