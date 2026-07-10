@@ -886,6 +886,83 @@ export type Database = {
         }
         Relationships: []
       }
+      beta_experiment_assignments: {
+        Row: {
+          assigned_at: string
+          experiment_id: string
+          id: string
+          user_id: string
+          variant: string
+        }
+        Insert: {
+          assigned_at?: string
+          experiment_id: string
+          id?: string
+          user_id: string
+          variant: string
+        }
+        Update: {
+          assigned_at?: string
+          experiment_id?: string
+          id?: string
+          user_id?: string
+          variant?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_experiment_assignments_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "beta_experiments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_experiments: {
+        Row: {
+          allocation: Json
+          created_at: string
+          ended_at: string | null
+          guardrails: Json
+          hypothesis: string | null
+          id: string
+          key: string
+          name: string
+          primary_metric: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["beta_experiment_status"]
+          variants: Json
+        }
+        Insert: {
+          allocation?: Json
+          created_at?: string
+          ended_at?: string | null
+          guardrails?: Json
+          hypothesis?: string | null
+          id?: string
+          key: string
+          name: string
+          primary_metric?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["beta_experiment_status"]
+          variants?: Json
+        }
+        Update: {
+          allocation?: Json
+          created_at?: string
+          ended_at?: string | null
+          guardrails?: Json
+          hypothesis?: string | null
+          id?: string
+          key?: string
+          name?: string
+          primary_metric?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["beta_experiment_status"]
+          variants?: Json
+        }
+        Relationships: []
+      }
       beta_feedback: {
         Row: {
           created_at: string
@@ -927,6 +1004,245 @@ export type Database = {
           subject?: string | null
           updated_at?: string
           user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      beta_invite_redemptions: {
+        Row: {
+          fraud_score: number
+          id: string
+          invite_id: string
+          ip_hash: string | null
+          redeemed_at: string
+          user_id: string
+        }
+        Insert: {
+          fraud_score?: number
+          id?: string
+          invite_id: string
+          ip_hash?: string | null
+          redeemed_at?: string
+          user_id: string
+        }
+        Update: {
+          fraud_score?: number
+          id?: string
+          invite_id?: string
+          ip_hash?: string | null
+          redeemed_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beta_invite_redemptions_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "beta_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_invites: {
+        Row: {
+          campaign: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          email: string | null
+          expires_at: string | null
+          id: string
+          max_uses: number
+          permissions: Json
+          tier: Database["public"]["Enums"]["beta_invite_tier"]
+          uses: number
+        }
+        Insert: {
+          campaign?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          expires_at?: string | null
+          id?: string
+          max_uses?: number
+          permissions?: Json
+          tier?: Database["public"]["Enums"]["beta_invite_tier"]
+          uses?: number
+        }
+        Update: {
+          campaign?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          expires_at?: string | null
+          id?: string
+          max_uses?: number
+          permissions?: Json
+          tier?: Database["public"]["Enums"]["beta_invite_tier"]
+          uses?: number
+        }
+        Relationships: []
+      }
+      beta_referrals: {
+        Row: {
+          code: string
+          converted_at: string | null
+          created_at: string
+          fraud_score: number
+          id: string
+          referee_id: string | null
+          referrer_id: string
+          reward: Json
+          source: string | null
+          status: Database["public"]["Enums"]["beta_referral_status"]
+        }
+        Insert: {
+          code: string
+          converted_at?: string | null
+          created_at?: string
+          fraud_score?: number
+          id?: string
+          referee_id?: string | null
+          referrer_id: string
+          reward?: Json
+          source?: string | null
+          status?: Database["public"]["Enums"]["beta_referral_status"]
+        }
+        Update: {
+          code?: string
+          converted_at?: string | null
+          created_at?: string
+          fraud_score?: number
+          id?: string
+          referee_id?: string | null
+          referrer_id?: string
+          reward?: Json
+          source?: string | null
+          status?: Database["public"]["Enums"]["beta_referral_status"]
+        }
+        Relationships: []
+      }
+      beta_releases: {
+        Row: {
+          active: boolean
+          build: string | null
+          commit_sha: string | null
+          deployed_at: string
+          environment: string
+          id: string
+          metrics: Json
+          notes: string | null
+          version: string
+        }
+        Insert: {
+          active?: boolean
+          build?: string | null
+          commit_sha?: string | null
+          deployed_at?: string
+          environment?: string
+          id?: string
+          metrics?: Json
+          notes?: string | null
+          version: string
+        }
+        Update: {
+          active?: boolean
+          build?: string | null
+          commit_sha?: string | null
+          deployed_at?: string
+          environment?: string
+          id?: string
+          metrics?: Json
+          notes?: string | null
+          version?: string
+        }
+        Relationships: []
+      }
+      beta_remote_config: {
+        Row: {
+          description: string | null
+          id: string
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
+      beta_waitlist: {
+        Row: {
+          city: string | null
+          country: string | null
+          created_at: string
+          email: string
+          exam_interests: string[]
+          id: string
+          institution: string | null
+          metadata: Json
+          name: string
+          position: number | null
+          preferred_language: string | null
+          priority: number
+          referral_source: string | null
+          state: string | null
+          status: Database["public"]["Enums"]["beta_waitlist_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email: string
+          exam_interests?: string[]
+          id?: string
+          institution?: string | null
+          metadata?: Json
+          name: string
+          position?: number | null
+          preferred_language?: string | null
+          priority?: number
+          referral_source?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["beta_waitlist_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string
+          exam_interests?: string[]
+          id?: string
+          institution?: string | null
+          metadata?: Json
+          name?: string
+          position?: number | null
+          preferred_language?: string | null
+          priority?: number
+          referral_source?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["beta_waitlist_status"]
+          updated_at?: string
           user_id?: string | null
         }
         Relationships: []
@@ -6614,6 +6930,18 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "student"
+      beta_experiment_status: "draft" | "running" | "paused" | "completed"
+      beta_invite_tier:
+        | "early_access"
+        | "premium"
+        | "creator"
+        | "institution"
+        | "internal"
+        | "qa"
+        | "admin"
+        | "public"
+      beta_referral_status: "pending" | "converted" | "rewarded" | "fraud"
+      beta_waitlist_status: "waiting" | "invited" | "joined" | "dropped"
       mock_blueprint_status: "draft" | "validated" | "generated" | "archived"
       pyq_difficulty: "easy" | "medium" | "hard"
       pyq_question_type:
@@ -6754,6 +7082,19 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "student"],
+      beta_experiment_status: ["draft", "running", "paused", "completed"],
+      beta_invite_tier: [
+        "early_access",
+        "premium",
+        "creator",
+        "institution",
+        "internal",
+        "qa",
+        "admin",
+        "public",
+      ],
+      beta_referral_status: ["pending", "converted", "rewarded", "fraud"],
+      beta_waitlist_status: ["waiting", "invited", "joined", "dropped"],
       mock_blueprint_status: ["draft", "validated", "generated", "archived"],
       pyq_difficulty: ["easy", "medium", "hard"],
       pyq_question_type: [
