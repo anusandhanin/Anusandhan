@@ -128,6 +128,36 @@ class LearningMemoryService {
     catch { return null; }
   }
 
+  /* ─── Read: object by uuid ─── */
+  async getObject(id: string): Promise<LearningObject | null> {
+    try { return await this.provider.getObjectById(id); }
+    catch { return null; }
+  }
+
+  /* ─── Read: concept mastery placeholder row ─── */
+  async getConceptMemory(conceptId: string): Promise<ConceptMemory | null> {
+    const userId = await this.currentUserId();
+    if (!userId) return null;
+    try {
+      const { data, error } = await supabase
+        .from("concept_memory")
+        .select("*")
+        .eq("user_id", userId).eq("concept_id", conceptId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      return {
+        conceptId: data.concept_id,
+        lastStudiedAt: data.last_studied_at,
+        revisionCount: data.revision_count,
+        masteryScore: data.mastery_score,
+        quizAccuracy: data.quiz_accuracy,
+        flashcardConfidence: data.flashcard_confidence,
+        ramanInteractions: data.raman_interactions,
+      };
+    } catch { return null; }
+  }
+
   /* ─── Read: everything for a chapter, bundled ─── */
   async listByChapter(chapter: string): Promise<LearningObject[]> {
     const userId = await this.currentUserId();
