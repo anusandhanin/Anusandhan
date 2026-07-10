@@ -17,7 +17,7 @@ export type MarketingCardProps = HTMLAttributes<HTMLDivElement> & {
   hoverLift?: boolean;
   /** Optional warm-tint background (uses --warm-bg-2). */
   tinted?: boolean;
-  as?: "div" | "article" | "section" | "li";
+  as?: "div" | "article" | "section";
 };
 
 export const MarketingCard = forwardRef<HTMLDivElement, MarketingCardProps>(
@@ -27,7 +27,7 @@ export const MarketingCard = forwardRef<HTMLDivElement, MarketingCardProps>(
   ) {
     return (
       <As
-        ref={ref as never}
+        ref={ref}
         className={cn("mk-card", hoverLift && "mk-lift", className)}
         style={{
           ...(radius ? { borderRadius: `${radius}px` } : null),
