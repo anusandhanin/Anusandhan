@@ -23,6 +23,7 @@ import {
 import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
 import { RamanMentor } from "./raman-mentor";
+import { MindMapMode } from "./mindmap-mode";
 
 
 /* ────────── Storage adapter (swap for backend later) ────────── */
@@ -525,7 +526,7 @@ const CenterPanel = memo(function CenterPanel({
                     : t.id === "flashcards" ? <FlashcardsMode chapter={chapter} data={data} />
                     : t.id === "quiz"       ? <QuizMode chapter={chapter} data={data} />
                     : t.id === "history"    ? <HistoryMode chapter={chapter} data={data} />
-                    : t.id === "mindmap"    ? <PlaceholderMode icon={Network} title="Mind maps arrive next release." body="Concept graphs generated from your notes will appear here — with zoom, pan, and drag-to-arrange." />
+                    : t.id === "mindmap"    ? <MindMapMode chapter={chapter} data={data} subject={subject} onSwitchTab={onTabChange} />
                     :                         <PlaceholderMode icon={PenTool} title="Whiteboard arrives next release." body="Freeform sketching, diagrams and equation ink — synced to your notes and flashcards." />}
                 </div>
               </div>
