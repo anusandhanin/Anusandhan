@@ -24,6 +24,7 @@ import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
 import { RamanMentor } from "./raman-mentor";
 import { MindMapMode } from "./mindmap-mode";
+import { WhiteboardMode } from "./whiteboard-mode";
 import { RelatedKnowledgePanel } from "./related-knowledge-panel";
 import { WhyThisMattersCard } from "./why-this-matters-card";
 
