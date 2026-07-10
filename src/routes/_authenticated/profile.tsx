@@ -736,3 +736,12 @@ function ReportRow({ label, value, strong }: { label: string; value: string; str
     </div>
   );
 }
+
+function MicroDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold truncate">{value}</div>
+    </div>
+  );
+}
