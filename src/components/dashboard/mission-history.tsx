@@ -7,6 +7,7 @@ import { CalendarDays, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import type { MissionTask } from "@/lib/learning-engine";
+import { AppCard } from "@/components/app/ui";
 
 type Row = {
   mission_date: string;
