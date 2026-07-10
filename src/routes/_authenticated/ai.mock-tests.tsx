@@ -107,6 +107,7 @@ export function MockTestStudio() {
               onCreate={() => setView("create")}
               onPyq={() => setView("pyq")}
               onLibrary={() => setView("library")}
+              onAnalytics={() => setView("analytics")}
               onContinue={() => {
                 const id = loadContinue();
                 const att = attempts.find((a) => a.id === id && a.status === "in_progress");
@@ -116,6 +117,22 @@ export function MockTestStudio() {
                 setView("runner");
               }}
               onOpen={(t) => { setActiveTestId(t.id); setView("library"); }}
+              onReview={(a) => {
+                setActiveTestId(a.testId);
+                setActiveAttemptId(a.id);
+                setView("results");
+              }}
+            />
+          )}
+          {view === "analytics" && (
+            <StudioAnalytics
+              tests={tests}
+              attempts={attempts}
+              continueId={typeof window !== "undefined" ? loadContinue() : null}
+              onBack={() => setView("dashboard")}
+              onCreate={() => setView("create")}
+              onPyq={() => setView("pyq")}
+              onLibrary={() => setView("library")}
               onReview={(a) => {
                 setActiveTestId(a.testId);
                 setActiveAttemptId(a.id);
