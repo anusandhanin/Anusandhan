@@ -32,6 +32,7 @@ import { PyqPaperStudio } from "@/components/mock-tests/pyq-paper-studio";
 import { BlueprintPreview, GOAL_META, type BuilderGoal } from "@/components/mock-tests/blueprint-preview";
 import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
 import { GeneratorShell } from "@/components/mock-tests/studio/generator/generator-shell";
+import { StudioLibrary } from "@/components/mock-tests/studio/library";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
