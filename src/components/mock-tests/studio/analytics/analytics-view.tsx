@@ -116,13 +116,15 @@ function Header({ model, onBack }: { model: MockAnalyticsViewModel; onBack: () =
 /* ------------------------- Performance Overview ------------------------- */
 
 function PerformanceOverview({ model }: { model: MockAnalyticsViewModel }) {
-  const cards = [
+  type Tone = "ok" | "info" | "warn";
+  const speedTone: Tone = model.avgSecPerQuestion <= 60 ? "ok" : model.avgSecPerQuestion <= 90 ? "info" : "warn";
+  const cards: { icon: typeof Gauge; label: string; value: string; tone: Tone }[] = [
     { icon: Gauge, label: "Readiness", value: `${model.readiness}%`, tone: toneFor(model.readiness) },
     { icon: Target, label: "Accuracy", value: `${model.overallAccuracy}%`, tone: toneFor(model.overallAccuracy) },
-    { icon: Timer, label: "Speed", value: `${model.avgSecPerQuestion}s / Q`, tone: model.avgSecPerQuestion <= 60 ? "ok" : model.avgSecPerQuestion <= 90 ? "info" : "warn" },
+    { icon: Timer, label: "Speed", value: `${model.avgSecPerQuestion}s / Q`, tone: speedTone },
     { icon: Activity, label: "Consistency", value: `${model.consistencyScore}%`, tone: toneFor(model.consistencyScore) },
     { icon: Trophy, label: "Est. percentile", value: `${model.percentileEstimate}`, tone: toneFor(model.percentileEstimate) },
-    { icon: Flame, label: "Study time", value: formatHours(model.studyTimeSec), tone: "info" as const },
+    { icon: Flame, label: "Study time", value: formatHours(model.studyTimeSec), tone: "info" },
   ];
   return (
     <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
