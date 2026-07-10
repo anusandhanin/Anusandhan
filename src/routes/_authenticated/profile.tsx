@@ -198,7 +198,7 @@ function ProfilePage() {
 
         {/* ============ Exam Readiness ============ */}
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-5">
-          <div className="absolute -top-16 -right-16 size-48 rounded-full bg-gradient-to-br from-indigo-500/20 to-violet-500/20 blur-2xl" />
+          <div className="absolute -top-16 -right-16 size-48 rounded-full bg-gradient-to-br from-slate-500/15 to-slate-700/10 blur-2xl" />
           <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
             <div className="min-w-0">
               <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold">Exam readiness</div>
@@ -210,12 +210,12 @@ function ProfilePage() {
                 {recommendations?.mentor_advice ?? "Keep learning — Raman is tracking your progress."}
               </p>
             </div>
-            <div className="size-14 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white shadow-lg">
+            <div className="size-14 shrink-0 rounded-2xl bg-slate-900 dark:bg-slate-100 grid place-items-center text-white dark:text-slate-900 shadow-md">
               <Rocket className="size-6" />
             </div>
           </div>
           <div className="relative mt-4 h-2 rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style={{ width: `${readiness}%` }} />
+            <div className="h-full bg-slate-900 dark:bg-slate-100 transition-all" style={{ width: `${readiness}%` }} />
           </div>
         </section>
 
