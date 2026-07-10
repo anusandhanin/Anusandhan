@@ -99,16 +99,25 @@ export async function streamChat(
     surface?: ChatSurface;
     mode?: string;
     signal?: AbortSignal;
+    chapter?: string;
+    subject?: string;
+    concept?: string;
+    conversationId?: string;
   },
   handlers: ChatStreamHandlers,
 ) {
   const debugId = crypto.randomUUID();
   const requestStarted = new Date().toISOString();
-  const requestBody = {
+  const requestBody: Record<string, unknown> = {
     messages: params.messages,
     surface: params.surface ?? "tutor",
     mode: params.mode,
   };
+  if (params.chapter) requestBody.chapter = params.chapter;
+  if (params.subject) requestBody.subject = params.subject;
+  if (params.concept) requestBody.concept = params.concept;
+  if (params.conversationId) requestBody.conversationId = params.conversationId;
+
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) {
