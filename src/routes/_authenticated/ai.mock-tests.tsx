@@ -698,7 +698,7 @@ function Creator({
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <button aria-label="Back" onClick={onCancel} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="size-4" /></button>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">Create mock test</h1>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">Advanced Builder</h1>
       </div>
 
       <Stepper step={step} steps={["Source", "Exam template", "Customize"]} />
