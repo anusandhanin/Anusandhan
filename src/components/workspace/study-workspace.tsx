@@ -24,6 +24,7 @@ import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
 import { RamanMentor } from "./raman-mentor";
 import { MindMapMode } from "./mindmap-mode";
+import { WhiteboardMode } from "./whiteboard-mode";
 import { RelatedKnowledgePanel } from "./related-knowledge-panel";
 import { WhyThisMattersCard } from "./why-this-matters-card";
 
@@ -555,7 +556,8 @@ const CenterPanel = memo(function CenterPanel({
                     : t.id === "quiz"       ? <QuizMode chapter={chapter} data={data} />
                     : t.id === "history"    ? <HistoryMode chapter={chapter} data={data} />
                     : t.id === "mindmap"    ? <MindMapMode chapter={chapter} data={data} subject={subject} onSwitchTab={onTabChange} />
-                    :                         <PlaceholderMode icon={PenTool} title="Whiteboard arrives next release." body="Freeform sketching, diagrams and equation ink — synced to your notes and flashcards." />}
+                    : t.id === "whiteboard" ? <WhiteboardMode chapter={chapter} />
+                    :                         <PlaceholderMode icon={PenTool} title="Coming soon." body="This mode is not yet available." />}
                 </div>
               </div>
             );
