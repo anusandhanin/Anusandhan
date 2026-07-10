@@ -72,6 +72,7 @@ export interface LearningMemoryProvider {
   outgoingEdges(userId: string, sourceId: string): Promise<LearningEdge[]>;
   incomingEdges(userId: string, targetId: string): Promise<LearningEdge[]>;
   neighborObjects(userId: string, objectId: string): Promise<LearningObject[]>;
+  searchObjects(userId: string, query: string, limit?: number): Promise<LearningObject[]>;
 }
 
 /* ────────── Supabase implementation ────────── */
@@ -188,6 +189,22 @@ export const supabaseProvider: LearningMemoryProvider = {
     if (!ids.length) return [];
     const { data, error } = await supabase
       .from("learning_objects").select("*").in("id", ids);
+    if (error) throw error;
+    return (data as ObjectRow[]).map(toObject);
+  },
+
+  async searchObjects(userId, query, limit = 30) {
+    const q = query.trim();
+    if (!q) return [];
+    // Postgres ilike with escaped % / _ for safety.
+    const safe = q.replace(/[\\%_]/g, (m) => `\\${m}`);
+    const { data, error } = await supabase
+      .from("learning_objects")
+      .select("*")
+      .eq("user_id", userId)
+      .ilike("title", `%${safe}%`)
+      .order("updated_at", { ascending: false })
+      .limit(limit);
     if (error) throw error;
     return (data as ObjectRow[]).map(toObject);
   },

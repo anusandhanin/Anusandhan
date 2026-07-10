@@ -40,6 +40,8 @@ import { useMissionSession } from "@/lib/mission-session";
 import { searchLearningAssets, type UnifiedAsset } from "@/lib/learning-assets.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { learningMemory } from "@/lib/learning-memory/service";
+import type { LearningObject, LearningObjectKind } from "@/lib/learning-memory/relationships";
 
 function iconFor(name?: string) {
   if (!name) return Icons.ChevronRight;
@@ -132,6 +134,19 @@ export function UniversalCommandCenter() {
       }
       if (entry.action === "toggle-pin") {
         togglePinned(entry.id.replace(/^pin:/, ""));
+        return;
+      }
+      if (entry.action === "lm-open") {
+        const obj = (entry as CommandEntry & { data?: LearningObject }).data;
+        if (!obj) return;
+        if (obj.kind === "concept") {
+          navigate({ to: "/concepts/$conceptId", params: { conceptId: obj.id } });
+          return;
+        }
+        try {
+          window.dispatchEvent(new CustomEvent("anusandhan:open-object", { detail: obj }));
+        } catch { /* noop */ }
+        navigate({ to: "/workspace" });
         return;
       }
 
@@ -254,11 +269,39 @@ export function UniversalCommandCenter() {
     return out;
   }, [assetsQuery.data]);
 
+  /* ── Learning Memory search (composes existing learning_objects) ── */
+  const lmQuery = useQuery({
+    queryKey: ["command-lm", debouncedQuery],
+    enabled: open && debouncedQuery.length >= 2,
+    queryFn: () => learningMemory.search(debouncedQuery, 30),
+    staleTime: 30_000,
+  });
+  const lmEntries: CommandEntry[] = useMemo(() => {
+    const items = lmQuery.data ?? [];
+    if (!items.length) return [];
+    const q = debouncedQuery.toLowerCase();
+    const ranked = items
+      .map((o) => ({ o, score: rankLearningObject(o, q) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12);
+    return ranked.map(({ o }) => ({
+      id: `lm:${o.id}`,
+      label: o.title,
+      hint: [KIND_LABEL[o.kind] ?? o.kind, o.subject, o.chapter, formatRelative(o.updatedAt)]
+        .filter(Boolean).join(" · "),
+      group: "memory",
+      icon: KIND_ICON[o.kind] ?? "FileText",
+      action: "lm-open",
+      keywords: [o.kind, o.subject ?? "", o.chapter ?? ""],
+      data: o,
+    } as CommandEntry & { data: LearningObject }));
+  }, [lmQuery.data, debouncedQuery]);
+
   const byId = useMemo(() => {
     const map = new Map<string, CommandEntry>();
-    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries, ...conceptEntries]) map.set(e.id, e);
+    for (const e of [...ALL_STATIC_ENTRIES, ...dynamicEntries, ...contextEntries, ...assetEntries, ...conceptEntries, ...lmEntries]) map.set(e.id, e);
     return map;
-  }, [dynamicEntries, contextEntries, assetEntries, conceptEntries]);
+  }, [dynamicEntries, contextEntries, assetEntries, conceptEntries, lmEntries]);
 
   const recentEntries = recentIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
   const pinnedEntries = pinnedIds.map((id) => byId.get(id)).filter(Boolean) as CommandEntry[];
@@ -325,6 +368,15 @@ export function UniversalCommandCenter() {
           {ACTION_ENTRIES.map((e) => renderItem(withKeywords(e, query), execute))}
         </CommandGroup>
 
+        {lmEntries.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Learning memory">
+              {lmEntries.map((e) => renderItem(e, execute))}
+            </CommandGroup>
+          </>
+        )}
+
         {conceptEntries.length > 0 && (
           <>
             <CommandSeparator />
@@ -390,4 +442,54 @@ function renderItem(entry: CommandEntry, execute: (e: CommandEntry) => void) {
       )}
     </CommandItem>
   );
+}
+
+/* ────────── Learning Memory helpers ────────── */
+
+const KIND_LABEL: Partial<Record<LearningObjectKind, string>> = {
+  concept: "Concept", note: "Note", flashcard: "Flashcard", flashcard_deck: "Flashcards",
+  quiz: "Quiz", quiz_question: "Quiz question", quiz_attempt: "Quiz attempt",
+  mindmap: "Mind map", mindmap_node: "Mind map node",
+  pdf: "PDF", pdf_section: "PDF section", pdf_highlight: "Highlight",
+  formula: "Formula", definition: "Definition", example: "Example", pyq: "PYQ",
+  raman_conversation: "Raman", weak_topic: "Weak topic", chapter: "Chapter",
+};
+
+const KIND_ICON: Partial<Record<LearningObjectKind, string>> = {
+  concept: "Compass", note: "NotebookPen",
+  flashcard: "Layers", flashcard_deck: "Layers",
+  quiz: "Target", quiz_question: "Target", quiz_attempt: "Target",
+  mindmap: "Network", mindmap_node: "Network",
+  pdf: "FileText", pdf_section: "FileText", pdf_highlight: "Highlighter",
+  formula: "Sigma", definition: "BookOpen", example: "Lightbulb",
+  pyq: "Bookmark", raman_conversation: "MessageCircle",
+  weak_topic: "TrendingDown", chapter: "BookOpen",
+};
+
+function rankLearningObject(o: LearningObject, q: string): number {
+  const t = o.title.toLowerCase();
+  let s = 0;
+  if (t === q) s += 100;
+  else if (t.startsWith(q)) s += 60;
+  else if (t.includes(q)) s += 30;
+  if (o.kind === "concept") s += 15;
+  if (o.kind === "chapter") s += 8;
+  const age = Date.now() - new Date(o.updatedAt).getTime();
+  const days = age / 86_400_000;
+  s += Math.max(0, 20 - days);       // recency boost
+  return s;
+}
+
+function formatRelative(iso: string): string {
+  const d = new Date(iso).getTime();
+  if (Number.isNaN(d)) return "";
+  const diff = Date.now() - d;
+  const mins = Math.round(diff / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
 }

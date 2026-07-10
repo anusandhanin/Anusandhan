@@ -168,6 +168,14 @@ class LearningMemoryService {
     } catch { return null; }
   }
 
+  /* ─── Search across all learning objects (title ilike) ─── */
+  async search(query: string, limit = 30): Promise<LearningObject[]> {
+    const userId = await this.currentUserId();
+    if (!userId) return [];
+    try { return await this.provider.searchObjects(userId, query, limit); }
+    catch { return []; }
+  }
+
   /* ─── Read: everything for a chapter, bundled ─── */
   async listByChapter(chapter: string): Promise<LearningObject[]> {
     const userId = await this.currentUserId();
