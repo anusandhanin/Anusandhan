@@ -11,7 +11,7 @@
 
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, BookOpen, Clock, Focus, Maximize2, Minimize2, PanelLeftClose,
   PanelLeftOpen, PanelRightClose, PanelRightOpen, ScrollText, Layers,
@@ -173,8 +173,9 @@ function ReaderPage() {
         <div
           className="grid gap-0 min-h-[calc(100dvh-3.5rem)]"
           style={{
-            gridTemplateColumns: `${leftOpen ? "18rem" : "0"} minmax(0, 1fr) ${rightOpen ? "20rem" : "0"}`,
-            transition: "grid-template-columns 200ms ease",
+            gridTemplateColumns: `${leftOpen ? "14rem" : "0"} minmax(0, 1fr) ${rightOpen ? "17rem" : "0"}`,
+            transition: "grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+            willChange: "grid-template-columns",
           }}
         >
           {/* ============ LEFT: subjects · chapters · recent ============ */}
@@ -271,7 +272,8 @@ function ReaderPage() {
 
             <article
               id="reader-article"
-              className={"mx-auto px-6 md:px-10 py-8 " + readingPrefs.surfaceClass}
+              className={"mx-auto max-w-[68rem] px-6 md:px-12 lg:px-16 py-10 md:py-14 reader-typography " + readingPrefs.surfaceClass}
+              style={{ contain: "layout paint style" }}
             >
               {noteLoading ? (
                 <LoadingState label="Opening note…" />
@@ -284,20 +286,19 @@ function ReaderPage() {
                 />
               ) : (
                 <>
-                  <header className="mb-6">
-                    <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                  <header className="mb-8 md:mb-10">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                       {note.subject ?? "Note"}
                     </div>
-                    <h1 className="mt-1 text-3xl md:text-4xl font-heading font-bold text-foreground leading-tight">
+                    <h1 className="mt-2 text-4xl md:text-5xl font-heading font-bold text-foreground leading-[1.1] tracking-tight">
                       {note.title}
                     </h1>
-                    <div className="mt-2 text-xs text-muted-foreground flex flex-wrap gap-x-3 gap-y-1">
+                    <div className="mt-3 text-xs text-muted-foreground flex flex-wrap gap-x-3 gap-y-1">
                       {note.reading_time_minutes ? <span>{note.reading_time_minutes} min read</span> : null}
                       {note.updated_at ? <span>Updated {new Date(note.updated_at).toLocaleDateString()}</span> : null}
                     </div>
                   </header>
-                  {/* MarkdownView renders GFM + KaTeX + syntax-highlighted code. */}
-                  <MarkdownView text={note.content ?? "*This note has no content yet.*"} />
+                  <ReaderBody text={note.content ?? "*This note has no content yet.*"} />
                 </>
               )}
             </article>
@@ -355,6 +356,13 @@ function ReaderPage() {
 }
 
 /* ---------------- helpers ---------------- */
+
+// Memoized markdown body — prevents re-render on every parent state tick
+// (panel toggles, selection, hover) which keeps scrolling buttery-smooth.
+const ReaderBody = memo(function ReaderBody({ text }: { text: string }) {
+  return <MarkdownView text={text} />;
+});
+
 
 function ToolbarToggle({
   children, label, onClick, active,

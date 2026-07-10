@@ -227,6 +227,19 @@
   max-width: var(--reading-width);
   margin-inline: auto;
 }
+@utility reader-typography {
+  /* Premium reading rhythm — generous line-height, comfortable paragraph
+     spacing, and larger headings without touching the shared prose class. */
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  letter-spacing: -0.003em;
+  & p { margin-block: 0.9em; }
+  & h1, & h2, & h3 { letter-spacing: -0.02em; line-height: 1.2; }
+  & h2 { font-size: 1.75rem; margin-top: 2.25em; margin-bottom: 0.6em; }
+  & h3 { font-size: 1.375rem; margin-top: 1.75em; margin-bottom: 0.5em; }
+  & blockquote { border-left: 3px solid color-mix(in oklab, var(--brand) 60%, transparent); padding-inline-start: 1.1em; font-style: italic; color: var(--muted-foreground); }
+  & pre { border-radius: 0.75rem; }
+  & img { border-radius: 0.75rem; }
 @utility focus-column {
   width: 100%;
   max-width: var(--focus-width);
