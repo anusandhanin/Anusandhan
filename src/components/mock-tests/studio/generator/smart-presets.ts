@@ -150,7 +150,7 @@ function pickExam(examName: string | null): ExamType {
   if (s.includes("gate")) return "gate";
   if (s.includes("cat")) return "cat";
   if (s.includes("ssc")) return "ssc";
-  if (s.includes("bank") || s.includes("ibps") || s.includes("sbi")) return "banking";
+  if (s.includes("bank") || s.includes("ibps") || s.includes("sbi")) return "bank";
   return DEFAULT_EXAM;
 }
 
