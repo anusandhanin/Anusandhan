@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   Flame, Trophy, Award, Settings, LogOut, Bookmark, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
-  Compass, BookOpen, Calendar, Rocket, Camera,
+  Compass, BookOpen, Calendar, Rocket, Camera, BadgeCheck,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppShell } from "@/components/site/app-shell";
@@ -150,7 +150,7 @@ function ProfilePage() {
       <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-60"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, oklch(0.42 0.06 250 / 0.22) 0%, transparent 70%)",
+            "radial-gradient(60% 50% at 50% 0%, oklch(0.28 0.03 240 / 0.22) 0%, transparent 70%)",
         }}
       />
 
@@ -188,9 +188,17 @@ function ProfilePage() {
 
         {/* ============ Quick stats (below card, secondary) ============ */}
         <section className="grid grid-cols-3 gap-3">
-          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" tint="from-orange-500 to-rose-500" />
-          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" tint="from-blue-500 to-violet-500" />
-          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tint="from-emerald-500 to-teal-500" />
+          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" tint="from-slate-700 to-slate-900" />
+          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" tint="from-slate-500 to-slate-700" />
+          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tint="from-emerald-700 to-emerald-900" />
+        </section>
+
+        {/* ============ Academic micro-details ============ */}
+        <section className="rounded-3xl border border-border bg-card px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <MicroDetail label="Session" value={`${new Date().getFullYear()}–${(new Date().getFullYear() + 1).toString().slice(2)}`} />
+          <MicroDetail label="Track" value={String(track)} />
+          <MicroDetail label="Status" value={(streak?.current_streak ?? 0) >= 3 ? "Active Student" : "Enrolled"} />
+          <MicroDetail label="Institution" value="Anusandhan" />
         </section>
 
         {/* ============ My Exams (primary / secondary / history) ============ */}
@@ -309,19 +317,27 @@ function ProfilePage() {
             <p className="text-sm text-muted-foreground">Your transcript will appear here once you complete quizzes and notes.</p>
           ) : (
             <div className="divide-y divide-border -mx-1">
-              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
                 <span>Subject</span>
-                <span className="tabular-nums text-right w-16">Mastery</span>
-                <span className="text-right w-14">Grade</span>
+                <span className="tabular-nums text-right w-14">Mastery</span>
+                <span className="text-right w-10">Grade</span>
+                <span className="text-right w-20">Status</span>
               </div>
               {Object.entries(mastery).slice(0, 8).map(([subject, score]) => {
                 const p = Math.round(Number(score) * 100);
-                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B+" : p >= 60 ? "B" : p >= 50 ? "C" : "—";
+                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "A-" : p >= 60 ? "B+" : p >= 50 ? "B" : p >= 40 ? "C" : "Needs Practice";
+                const status = p >= 80 ? "Excellent" : p >= 60 ? "On Track" : p >= 40 ? "Review" : "Needs Practice";
                 return (
-                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center">
-                    <span className="text-sm font-semibold capitalize truncate">{subject}</span>
-                    <span className="text-sm tabular-nums text-muted-foreground text-right w-16">{p}%</span>
-                    <span className="text-sm font-heading font-black tabular-nums text-right w-14">{grade}</span>
+                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 items-center">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold capitalize truncate">{subject}</div>
+                      <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden">
+                        <div className="h-full bg-slate-800 dark:bg-slate-200" style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                    <span className="text-sm tabular-nums text-muted-foreground text-right w-14">{p}%</span>
+                    <span className="text-sm font-heading font-black tabular-nums text-right w-10">{grade}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right w-20 truncate">{status}</span>
                   </div>
                 );
               })}
@@ -369,6 +385,24 @@ function ProfilePage() {
             <ReportRow label="Consistency" value={`${Math.min(100, Math.round(((streak?.current_streak ?? 0) / 30) * 100))}%`} />
             <ReportRow label="Best streak" value={`${streak?.longest_streak ?? 0} d`} />
             <ReportRow label="Overall" value={`${readiness}/100`} strong />
+          </div>
+        </section>
+
+        {/* ============ Certificates ============ */}
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 min-w-0">
+              <Trophy className="size-5 text-muted-foreground shrink-0" />
+              <div className="font-heading font-extrabold text-lg truncate">Certificates</div>
+            </div>
+            <Link to="/certificates" className="text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0">
+              View all <ChevronRight className="size-3" />
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-dashed border-border p-6 text-center">
+            <BadgeCheck className="size-8 mx-auto text-muted-foreground mb-2" />
+            <div className="text-sm font-semibold">No certificates yet</div>
+            <p className="text-xs text-muted-foreground mt-1">Complete a course, mock series, or milestone to earn a verifiable academic certificate.</p>
           </div>
         </section>
 
@@ -428,10 +462,10 @@ function ProfilePage() {
 
 function heatColor(n: number) {
   if (n <= 0) return "bg-muted/60";
-  if (n < 2) return "bg-indigo-500/25";
-  if (n < 5) return "bg-indigo-500/50";
-  if (n < 9) return "bg-indigo-500/75";
-  return "bg-indigo-500";
+  if (n < 2) return "bg-slate-500/25";
+  if (n < 5) return "bg-slate-600/50";
+  if (n < 9) return "bg-slate-700/75";
+  return "bg-slate-900 dark:bg-slate-100";
 }
 
 function IdCard(props: {
@@ -461,7 +495,7 @@ function IdCard(props: {
   return (
     <div className="relative pt-2 pb-4 [perspective:1200px] animate-fade-in" onMouseMove={onMove} onMouseLeave={onLeave}>
       {/* soft glow */}
-      <div className="absolute inset-x-6 top-4 bottom-2 rounded-[2rem] bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 opacity-40 blur-3xl -z-0" />
+      <div className="absolute inset-x-6 top-4 bottom-2 rounded-[2rem] bg-slate-900/30 opacity-40 blur-3xl -z-0" />
 
       <div className="id-card-float will-change-transform">
         <article
@@ -469,27 +503,27 @@ function IdCard(props: {
           className="id-card-shine relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7 text-white transition-transform duration-300 ease-out will-change-transform"
           style={{
             background:
-              "linear-gradient(135deg, oklch(0.36 0.19 275) 0%, oklch(0.44 0.22 268) 45%, oklch(0.32 0.24 300) 100%)",
-            border: "1px solid rgba(255,255,255,0.2)",
+              "linear-gradient(135deg, oklch(0.22 0.03 250) 0%, oklch(0.28 0.04 245) 45%, oklch(0.20 0.03 255) 100%)",
+            border: "1px solid rgba(255,255,255,0.16)",
             boxShadow:
-              "0 30px 80px -20px rgba(76,29,149,0.55), inset 0 1px 0 rgba(255,255,255,0.32), inset 0 0 0 1px rgba(255,255,255,0.06)",
+              "0 30px 80px -20px rgba(15,23,42,0.55), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.05)",
           }}
         >
           {/* Metallic top edge highlight */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
           {/* Metallic bottom edge */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-          {/* Decorative blobs */}
-          <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-fuchsia-300/15 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          {/* Decorative wash */}
+          <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-white/[0.04] blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-white/[0.04] blur-3xl" />
           {/* Micro-dot pattern */}
           <div className="pointer-events-none absolute inset-0 opacity-[0.05]"
             style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-          {/* Hologram guilloché */}
-          <div className="pointer-events-none absolute inset-0 opacity-[0.08] mix-blend-overlay"
+          {/* Guilloché */}
+          <div className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
             style={{
               backgroundImage:
-                "repeating-linear-gradient(45deg, rgba(255,255,255,0.6) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.4) 0 1px, transparent 1px 8px)",
+                "repeating-linear-gradient(45deg, rgba(255,255,255,0.5) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.3) 0 1px, transparent 1px 8px)",
             }} />
 
           {/* Header */}
@@ -610,7 +644,7 @@ function IdCard(props: {
               </div>
             </div>
             <div className="rounded-2xl bg-white p-2.5 shadow-lg shrink-0">
-              <QRCodeSVG value={props.shareUrl} size={72} level="M" bgColor="#ffffff" fgColor="#1e1b4b" />
+              <QRCodeSVG value={props.shareUrl} size={72} level="M" bgColor="#ffffff" fgColor="#0f172a" />
               <div className="text-[8px] text-center text-slate-500 font-bold mt-1 tracking-widest">SCAN</div>
             </div>
           </footer>
@@ -698,6 +732,15 @@ function ReportRow({ label, value, strong }: { label: string; value: string; str
     <div className={`rounded-2xl border p-3 ${strong ? "border-slate-900/20 bg-slate-50 dark:border-slate-100/20 dark:bg-slate-900/40" : "border-border bg-background"}`}>
       <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold truncate">{label}</div>
       <div className={`mt-1 font-heading font-black tabular-nums ${strong ? "text-2xl" : "text-xl"}`}>{value}</div>
+    </div>
+  );
+}
+
+function MicroDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold truncate">{value}</div>
     </div>
   );
 }
