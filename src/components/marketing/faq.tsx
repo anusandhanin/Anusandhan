@@ -2,11 +2,14 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Reveal } from "@/lib/motion";
 
 const QA = [
-  { q: "Is Anusandhan actually free to try?", a: "Yes — the Curious plan is free forever with generous daily limits on notes, flashcards and quizzes. No card, no trial timer." },
-  { q: "Which exams and boards do you cover?", a: "CBSE, ICSE and most state boards, plus JEE, NEET, UPSC foundation and college engineering. If your syllabus isn't listed, you can upload your PDF." },
-  { q: "How is Raman different from ChatGPT?", a: "Raman is scoped to your syllabus, remembers your chapters, cites the source paragraph, and never confidently invents formulas. It's a tutor, not a chatbot." },
-  { q: "Can I use it on mobile?", a: "Yes — Anusandhan is redesigned for mobile with a floating bottom nav, thumb-friendly touch targets, and offline reading for downloaded notes." },
-  { q: "What happens to my uploaded PDFs?", a: "They're stored privately in your account, encrypted at rest, and never used to train models. You can delete anything at any time." },
+  { q: "Can I upload my own PDFs?", a: "Yes. Upload your textbook, class notes or a chapter PDF and Anusandhan turns it into structured notes, flashcards and quizzes automatically." },
+  { q: "Does it support handwritten notes?", a: "Yes — snap a clear photo or scan your handwritten pages. Our OCR extracts the text so you can revise, quiz and search across them." },
+  { q: "Which exams and boards are supported?", a: "CBSE, ICSE and most state boards, plus JEE, NEET, UPSC foundation and popular college subjects. If your syllabus isn't listed, upload the PDF and we'll work from that." },
+  { q: "Can I study multiple subjects at once?", a: "Absolutely. Every subject gets its own workspace with notes, flashcards, quizzes, mock tests and a mastery view — all in one dashboard." },
+  { q: "Does Raman remember previous chats?", a: "Yes. Raman remembers your subjects, weak topics and past questions so every conversation picks up where you left off. You can clear this memory anytime." },
+  { q: "Can I export my notes?", a: "Yes — export any note or flashcard deck to PDF or Markdown, or print them straight from the browser. Your content is yours to take." },
+  { q: "Can I use Anusandhan on mobile?", a: "Yes. It's designed mobile-first with a floating bottom nav, thumb-friendly touch targets and offline reading for downloaded notes." },
+  { q: "Is there a free plan?", a: "Yes — the Curious plan is free forever with generous daily limits on notes, flashcards and quizzes. No card required, no trial timer." },
 ];
 
 export function MarketingFAQ() {
@@ -16,7 +19,7 @@ export function MarketingFAQ() {
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal>
             <div>
-              <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-cyan)" }} />Questions, answered</span>
+              <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-cyan)" }} />Real student questions</span>
               <h2 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.02] text-[color:var(--warm-ink)]">
                 Everything you might be wondering.
               </h2>
