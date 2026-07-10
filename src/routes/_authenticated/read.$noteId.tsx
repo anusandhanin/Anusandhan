@@ -395,6 +395,7 @@ function ReaderPage() {
                 onDismissAI={ai.dismiss}
                 onScrollToHighlight={onScrollToHighlight}
                 onScrollToParagraph={onScrollToParagraph}
+                outlineSlot={null}
               />
             </div>
           </FloatingWorkspace>
