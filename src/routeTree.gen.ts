@@ -106,6 +106,7 @@ import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authe
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
+import { Route as AuthenticatedAdminStorageRouteImport } from './routes/_authenticated/admin.storage'
 import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authenticated/admin.retrieval'
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
 import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenticated/admin.pyq-ops'
@@ -116,6 +117,7 @@ import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
+import { Route as AuthenticatedAdminAuthRouteImport } from './routes/_authenticated/admin.auth'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
@@ -644,6 +646,12 @@ const AuthenticatedAdminStudioRoute =
     path: '/studio',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminStorageRoute =
+  AuthenticatedAdminStorageRouteImport.update({
+    id: '/storage',
+    path: '/storage',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminRetrievalRoute =
   AuthenticatedAdminRetrievalRouteImport.update({
     id: '/retrieval',
@@ -703,6 +711,11 @@ const AuthenticatedAdminContentRoute =
     path: '/content',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminAuthRoute = AuthenticatedAdminAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminAiHealthRoute =
   AuthenticatedAdminAiHealthRouteImport.update({
     id: '/ai-health',
@@ -794,6 +807,7 @@ export interface FileRoutesByFullPath {
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/exam-hub/': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
+  '/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
@@ -804,6 +818,7 @@ export interface FileRoutesByFullPath {
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -905,6 +920,7 @@ export interface FileRoutesByTo {
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/exam-hub': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
+  '/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
@@ -915,6 +931,7 @@ export interface FileRoutesByTo {
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -1020,6 +1037,7 @@ export interface FileRoutesById {
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/exam-hub/': typeof ExamHubIndexRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
+  '/_authenticated/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
@@ -1030,6 +1048,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/_authenticated/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/_authenticated/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
@@ -1135,6 +1154,7 @@ export interface FileRouteTypes {
     | '/exam-hub/$examId'
     | '/exam-hub/'
     | '/admin/ai-health'
+    | '/admin/auth'
     | '/admin/content'
     | '/admin/diagnostics'
     | '/admin/feedback'
@@ -1145,6 +1165,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
     | '/admin/retrieval'
+    | '/admin/storage'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -1246,6 +1267,7 @@ export interface FileRouteTypes {
     | '/exam-hub/$examId'
     | '/exam-hub'
     | '/admin/ai-health'
+    | '/admin/auth'
     | '/admin/content'
     | '/admin/diagnostics'
     | '/admin/feedback'
@@ -1256,6 +1278,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
     | '/admin/retrieval'
+    | '/admin/storage'
     | '/admin/studio'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
@@ -1360,6 +1383,7 @@ export interface FileRouteTypes {
     | '/exam-hub/$examId'
     | '/exam-hub/'
     | '/_authenticated/admin/ai-health'
+    | '/_authenticated/admin/auth'
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/diagnostics'
     | '/_authenticated/admin/feedback'
@@ -1370,6 +1394,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pyq-ops'
     | '/_authenticated/admin/pyq-review'
     | '/_authenticated/admin/retrieval'
+    | '/_authenticated/admin/storage'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
@@ -2125,6 +2150,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStudioRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/storage': {
+      id: '/_authenticated/admin/storage'
+      path: '/storage'
+      fullPath: '/admin/storage'
+      preLoaderRoute: typeof AuthenticatedAdminStorageRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/retrieval': {
       id: '/_authenticated/admin/retrieval'
       path: '/retrieval'
@@ -2195,6 +2227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/auth': {
+      id: '/_authenticated/admin/auth'
+      path: '/auth'
+      fullPath: '/admin/auth'
+      preLoaderRoute: typeof AuthenticatedAdminAuthRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/ai-health': {
       id: '/_authenticated/admin/ai-health'
       path: '/ai-health'
@@ -2242,6 +2281,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
+  AuthenticatedAdminAuthRoute: typeof AuthenticatedAdminAuthRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminDiagnosticsRoute: typeof AuthenticatedAdminDiagnosticsRoute
   AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
@@ -2252,11 +2292,13 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPyqOpsRoute: typeof AuthenticatedAdminPyqOpsRoute
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
   AuthenticatedAdminRetrievalRoute: typeof AuthenticatedAdminRetrievalRoute
+  AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
+  AuthenticatedAdminAuthRoute: AuthenticatedAdminAuthRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminDiagnosticsRoute: AuthenticatedAdminDiagnosticsRoute,
   AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
@@ -2267,6 +2309,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPyqOpsRoute: AuthenticatedAdminPyqOpsRoute,
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
   AuthenticatedAdminRetrievalRoute: AuthenticatedAdminRetrievalRoute,
+  AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
 }
 

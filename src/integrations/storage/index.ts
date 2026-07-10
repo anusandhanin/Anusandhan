@@ -1,9 +1,18 @@
 /**
- * Object storage integration (Prompt 21 · scaffold).
+ * Storage integration barrel (Prompt 21.6).
  *
- * Interface-first stub. No provider implementation yet — consumers may
- * import these types today; concrete adapters land in a later slice.
+ * Provider-agnostic storage surface. Application code MUST NOT import a
+ * provider SDK directly — go through these helpers.
  */
+
+export * from "./types";
+export * from "./signed-urls";
+export * from "./metadata";
+export * from "./versions";
+export * from "./lifecycle";
+export * from "./objects";
+
+/** Legacy scaffold export retained so P21.1 callers do not break. */
 export interface StorageProvider {
   id: string;
   putObject(input: { bucket: string; key: string; body: ArrayBuffer | ReadableStream; contentType: string }): Promise<{ url: string }>;
