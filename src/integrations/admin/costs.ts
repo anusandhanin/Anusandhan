@@ -28,7 +28,7 @@ export function getCostSummary(): CostSummary {
   }));
   const modelCostUsd = snap.costs.perModel.map((m) => ({
     model: m.key,
-    usd: m.estimatedCostUsd,
+    usd: m.totalCostUsd,
   }));
   return {
     generatedAt: new Date().toISOString(),
