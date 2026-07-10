@@ -140,19 +140,26 @@ export const RelatedKnowledgePanel = memo(function RelatedKnowledgePanel({
 });
 
 function RelatedRow({ object }: { object: LearningObject }) {
+  const commonCls = "mk-press w-full text-left rounded-xl px-2.5 py-1.5 hover:bg-[color:var(--warm-ink)]/6 transition block";
+  const inner = (
+    <span className="block text-[12.5px] text-[color:var(--warm-ink)] line-clamp-1">
+      {object.title}
+    </span>
+  );
+  if (object.kind === "concept") {
+    return (
+      <RouterLink to="/concepts/$conceptId" params={{ conceptId: object.id }} className={commonCls}>
+        {inner}
+      </RouterLink>
+    );
+  }
   const open = () => {
     if (typeof window === "undefined") return;
     window.dispatchEvent(new CustomEvent("anusandhan:open-object", { detail: object }));
   };
   return (
-    <button
-      type="button"
-      onClick={open}
-      className="mk-press w-full text-left rounded-xl px-2.5 py-1.5 hover:bg-[color:var(--warm-ink)]/6 transition"
-    >
-      <span className="block text-[12.5px] text-[color:var(--warm-ink)] line-clamp-1">
-        {object.title}
-      </span>
+    <button type="button" onClick={open} className={commonCls}>
+      {inner}
     </button>
   );
 }
