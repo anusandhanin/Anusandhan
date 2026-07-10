@@ -255,6 +255,17 @@ export const RamanMentor = memo(function RamanMentor({ chapter, subject, tab }: 
     void send(lastUser.content, { replace: true });
   }, [messages, send]);
 
+  // Cross-surface trigger — Mind Map (or any other tab) can request a Raman
+  // reply by dispatching `anusandhan:ask-raman` with `{ prompt }`.
+  useEffect(() => {
+    const handler = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ prompt?: string }>).detail;
+      if (detail?.prompt) void send(detail.prompt);
+    };
+    window.addEventListener("anusandhan:ask-raman", handler as EventListener);
+    return () => window.removeEventListener("anusandhan:ask-raman", handler as EventListener);
+  }, [send]);
+
   const clear = useCallback(() => {
     if (streaming) return;
     setMessages([]);
