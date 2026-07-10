@@ -91,6 +91,16 @@ function ReaderPage() {
   // Left / right panel visibility (independent of focus modes).
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+  // Phase B: on lg+, the right column collapses to 0 and the floating workspace takes over.
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const upd = () => setIsDesktop(mq.matches);
+    upd();
+    mq.addEventListener("change", upd);
+    return () => mq.removeEventListener("change", upd);
+  }, []);
+  const rightColWidth = isDesktop ? "0" : rightOpen ? "17rem" : "0";
 
   /* -------- Slice 2: annotations wiring -------- */
   const READER_ID = "reader-article";
