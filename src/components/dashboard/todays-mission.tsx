@@ -208,7 +208,7 @@ export function TodaysMission({
     <section
       aria-labelledby="todays-mission-heading"
       className={
-        "relative rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-5 sm:p-7 shadow-sm calm-in overflow-hidden " +
+        "relative rounded-2xl border border-border/70 bg-card p-5 sm:p-7 shadow-[var(--shadow-pop,0_18px_40px_-20px_rgba(15,23,42,0.18))] calm-in overflow-hidden " +
         (celebrate ? "ring-2 ring-emerald-400/60 motion-safe:transition-all motion-safe:duration-500" : "")
       }
     >
@@ -222,7 +222,7 @@ export function TodaysMission({
       )}
 
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
           <Rocket className="size-3.5" aria-hidden /> Today's mission
         </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
