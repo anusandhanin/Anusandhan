@@ -5,15 +5,15 @@
  * events; no new sink or storage is introduced.
  */
 
-import { listAuditEvents, type AuditEvent } from "@/integrations/auth/audit";
+import { listAudit, type AuditEvent, type AuditAction } from "@/integrations/auth/audit";
 
 export interface AuditFilter {
-  userId?: string;
-  action?: string;
+  actorId?: string;
+  action?: AuditAction;
   subsystem?: string;
+  outcome?: AuditEvent["outcome"];
   since?: string;
   until?: string;
-  severity?: "info" | "warn" | "error";
   q?: string;
   limit?: number;
 }
@@ -25,11 +25,14 @@ export interface AuditQueryResult {
 }
 
 function matches(evt: AuditEvent, filter: AuditFilter): boolean {
-  if (filter.userId && evt.userId !== filter.userId) return false;
+  if (filter.actorId && evt.actorId !== filter.actorId) return false;
   if (filter.action && evt.action !== filter.action) return false;
-  if (filter.subsystem && (evt as unknown as { subsystem?: string }).subsystem !== filter.subsystem) return false;
-  if (filter.severity && (evt as unknown as { severity?: string }).severity !== filter.severity) return false;
-  const ts = new Date(evt.createdAt).getTime();
+  if (filter.outcome && evt.outcome !== filter.outcome) return false;
+  if (filter.subsystem) {
+    const prefix = String(evt.action).split(".")[0];
+    if (prefix !== filter.subsystem) return false;
+  }
+  const ts = new Date(evt.timestamp).getTime();
   if (filter.since && ts < new Date(filter.since).getTime()) return false;
   if (filter.until && ts > new Date(filter.until).getTime()) return false;
   if (filter.q) {
@@ -40,7 +43,7 @@ function matches(evt: AuditEvent, filter: AuditFilter): boolean {
 }
 
 export function queryAudit(filter: AuditFilter = {}): AuditQueryResult {
-  const all = listAuditEvents();
+  const all = listAudit({ limit: 500 });
   const matched = all.filter((e) => matches(e, filter));
   const limit = filter.limit ?? 200;
   return {
