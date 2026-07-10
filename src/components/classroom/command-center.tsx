@@ -4,11 +4,11 @@ import type { LucideIcon } from "lucide-react";
 import {
   Sparkles, PlayCircle, Flame, Timer, TrendingUp, ArrowRight, Rocket,
   NotebookPen, Target, Layers, ScrollText, Check, Compass, RefreshCw,
-  Wand2, BookOpen, MessageCircle, ChevronRight, CalendarDays, Plus,
+  Wand2, BookOpen, MessageCircle, ChevronRight, GraduationCap, Plus, Clock,
 } from "lucide-react";
 import { Reveal } from "@/lib/motion";
 import type { SubjectGroup, TopicSummary } from "@/lib/study-hub";
-import type { StudyHub } from "@/lib/study-hubs";
+import type { StudyHub, StudyHubStage } from "@/lib/study-hubs";
 import type { LastChapter } from "@/lib/classroom-context";
 
 /* ────────── Helpers ────────── */
@@ -49,6 +49,11 @@ function slugFrom(label: string) {
   return label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
+const ACCENT_ROTATION = [
+  "var(--a-cyan)", "var(--a-coral)", "var(--a-lime)",
+  "var(--a-yellow)", "var(--a-indigo)", "var(--a-lavender)",
+];
+
 /* ────────── Root ────────── */
 
 export function ClassroomCommandCenter({
@@ -65,19 +70,19 @@ export function ClassroomCommandCenter({
     () => [...hubs].sort((a, b) => b.lastOpenedAt - a.lastOpenedAt),
     [hubs],
   );
-  const heroHub = recentHubs[0];
+  const heroHub = recentHubs[0] ?? null;
   const streak = useMemo(() => computeStreak(hubs), [hubs]);
   const avgMastery = useMemo(() => {
     const arr = (subjects ?? []).map((g) => g.mastery).filter((v): v is number => v != null);
     return arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) : 0;
   }, [subjects]);
   const studyMinutes = useMemo(() => {
-    // Sum estimated time for hubs opened today
     const today = new Date().toISOString().slice(0, 10);
     return hubs
       .filter((h) => new Date(h.lastOpenedAt).toISOString().slice(0, 10) === today)
       .reduce((s, h) => s + (h.estimatedStudyTime ?? 20), 0);
   }, [hubs]);
+  const currentExam = useMemo(() => hubs.find((h) => h.exam)?.exam ?? null, [hubs]);
   const displayName = firstName(name || email);
 
   return (
@@ -85,33 +90,30 @@ export function ClassroomCommandCenter({
       <div className="mk-container py-8 sm:py-10 space-y-10 sm:space-y-14">
         <WelcomeHero
           name={displayName}
-          hub={heroHub ?? null}
+          hub={heroHub}
           last={last}
           streak={streak}
           studyMinutes={studyMinutes}
           avgMastery={avgMastery}
+          currentExam={currentExam}
         />
 
-        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <DailyMission hub={heroHub ?? null} />
-          <ContinueLearning hubs={recentHubs.slice(0, 4)} />
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <StreakCard streak={streak} hubs={hubs} />
-          <RecommendationsCard weakTopics={weakTopics} last={last} streak={streak} />
-        </div>
+        <DailyMission hub={heroHub} />
 
         <SubjectDashboard subjects={subjects} />
+
+        <RecommendationsCard weakTopics={weakTopics} last={last} hubs={hubs} />
+
+        <StreakCard streak={streak} hubs={hubs} />
       </div>
     </div>
   );
 }
 
-/* ────────── Welcome Hero ────────── */
+/* ────────── 1 · Welcome Hero (with embedded Resume) ────────── */
 
 const WelcomeHero = memo(function WelcomeHero({
-  name, hub, last, streak, studyMinutes, avgMastery,
+  name, hub, last, streak, studyMinutes, avgMastery, currentExam,
 }: {
   name: string;
   hub: StudyHub | null;
@@ -119,10 +121,17 @@ const WelcomeHero = memo(function WelcomeHero({
   streak: number;
   studyMinutes: number;
   avgMastery: number;
+  currentExam: string | null;
 }) {
+  const resumeSlug = hub?.id ?? last?.slug ?? null;
+  const resumeStage = (hub?.currentStage ?? last?.stage ?? "learn") as StudyHubStage;
   const chapterLabel = hub?.title ?? last?.label ?? null;
-  const resumeSlug = hub?.id ?? last?.slug;
-  const resumeStage = (hub?.currentStage ?? last?.stage ?? "learn") as string;
+  const subjectLabel = hub?.subject ?? null;
+  const chapterMeta = hub?.chapter ?? null;
+  const pct = hub ? Math.round((hub.progress ?? 0) * 100) : 0;
+  const estRemaining = hub
+    ? Math.max(5, Math.round((hub.estimatedStudyTime ?? 30) * (1 - (hub.progress ?? 0))))
+    : null;
 
   return (
     <Reveal>
@@ -145,7 +154,8 @@ const WelcomeHero = memo(function WelcomeHero({
           aria-hidden="true"
         />
 
-        <div className="relative grid gap-8 lg:grid-cols-[1.4fr_0.9fr] items-end">
+        <div className="relative grid gap-10 lg:grid-cols-[1.05fr_0.95fr] items-start">
+          {/* Greeting */}
           <div className="min-w-0">
             <span className="mk-eyebrow">
               <span className="size-2 rounded-full" style={{ background: "var(--a-indigo)" }} />
@@ -154,50 +164,131 @@ const WelcomeHero = memo(function WelcomeHero({
             <h1 className="mt-4 font-heading font-extrabold tracking-[-0.03em] leading-[0.98] text-[color:var(--warm-ink)] text-[clamp(2.2rem,5.5vw,4rem)]">
               {greeting()}, <span className="italic text-[color:var(--a-indigo)]">{name}</span>.
             </h1>
-            <p className="mt-4 text-[17px] sm:text-[19px] text-[color:var(--warm-ink)]/75 max-w-2xl">
-              {chapterLabel
-                ? <>Ready to continue <span className="font-semibold text-[color:var(--warm-ink)]">{chapterLabel}</span>? A calm 25-minute session today keeps momentum.</>
-                : <>Let's start your first chapter. Anusandhan builds notes, quizzes, flashcards and revision around it — automatically.</>}
+            <p className="mt-4 text-[17px] sm:text-[19px] text-[color:var(--warm-ink)]/75 max-w-xl">
+              Ready to continue your preparation? A calm 25-minute session today keeps momentum.
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              {resumeSlug ? (
-                <Link
-                  to="/classroom/$chapter"
-                  params={{ chapter: resumeSlug }}
-                  search={{ stage: resumeStage as any }}
-                  className="mk-press inline-flex items-center gap-2 h-13 px-6 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[15px]"
-                  style={{ height: 52, boxShadow: "var(--mk-shadow-3)" }}
-                >
-                  <PlayCircle className="size-4" /> Continue learning
-                </Link>
-              ) : (
-                <Link
-                  to="/study-hub/new"
-                  className="mk-press inline-flex items-center gap-2 h-13 px-6 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[15px]"
-                  style={{ height: 52, boxShadow: "var(--mk-shadow-3)" }}
-                >
-                  <Rocket className="size-4" /> Start a chapter
-                </Link>
-              )}
-              <a
-                href="#today-mission"
-                className="mk-press inline-flex items-center gap-2 rounded-full bg-white/70 backdrop-blur border border-black/5 px-5 font-semibold text-[14px] text-[color:var(--warm-ink)]"
-                style={{ height: 52 }}
-              >
-                <Sparkles className="size-4" /> Today's mission
-              </a>
-            </div>
           </div>
 
-          <ul className="grid grid-cols-3 gap-3 sm:gap-4">
-            <HeroStat icon={Timer} label="Today" value={studyMinutes > 0 ? `${studyMinutes}m` : "—"} tint="var(--a-cyan)" />
-            <HeroStat icon={Flame} label="Streak" value={`${streak}d`} tint="var(--a-coral)" />
-            <HeroStat icon={TrendingUp} label="Mastery" value={`${avgMastery}%`} tint="var(--a-lime)" />
-          </ul>
+          {/* Embedded Resume card */}
+          {resumeSlug ? (
+            <ResumeCard
+              slug={resumeSlug}
+              stage={resumeStage}
+              subject={subjectLabel}
+              chapter={chapterMeta}
+              title={chapterLabel ?? "Continue"}
+              pct={pct}
+              estRemaining={estRemaining}
+            />
+          ) : (
+            <FirstChapterCard />
+          )}
         </div>
+
+        {/* Secondary metrics */}
+        <ul className="relative mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <HeroStat icon={Timer} label="Today's study" value={studyMinutes > 0 ? `${studyMinutes}m` : "—"} tint="var(--a-cyan)" />
+          <HeroStat icon={Flame} label="Learning streak" value={`${streak}d`} tint="var(--a-coral)" />
+          <HeroStat icon={TrendingUp} label="Overall mastery" value={avgMastery > 0 ? `${avgMastery}%` : "—"} tint="var(--a-lime)" />
+          <HeroStat icon={GraduationCap} label="Current exam" value={currentExam ?? "Not set"} tint="var(--a-lavender)" />
+        </ul>
       </section>
     </Reveal>
+  );
+});
+
+const ResumeCard = memo(function ResumeCard({
+  slug, stage, subject, chapter, title, pct, estRemaining,
+}: {
+  slug: string;
+  stage: StudyHubStage;
+  subject: string | null;
+  chapter: string | null;
+  title: string;
+  pct: number;
+  estRemaining: number | null;
+}) {
+  return (
+    <div
+      className="relative rounded-[28px] bg-white/95 backdrop-blur border border-black/5 p-6 sm:p-7 mk-lift"
+      style={{ boxShadow: "var(--mk-shadow-3)" }}
+    >
+      <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
+        <PlayCircle className="size-3.5 text-[color:var(--a-indigo)]" />
+        Continue learning
+      </div>
+
+      {subject && (
+        <div className="mt-4 text-[13px] font-semibold text-[color:var(--warm-ink)]/70">{subject}</div>
+      )}
+      {chapter && (
+        <div className="text-[12px] text-[color:var(--warm-ink)]/55">{chapter}</div>
+      )}
+      <h2 className="mt-1 font-heading text-[26px] sm:text-[30px] leading-tight font-extrabold tracking-[-0.02em] text-[color:var(--warm-ink)]">
+        {title}
+      </h2>
+
+      <div className="mt-5">
+        <div className="flex items-baseline justify-between">
+          <span className="font-heading text-2xl font-extrabold tabular-nums text-[color:var(--warm-ink)]">
+            {pct}%
+          </span>
+          <span className="text-[12px] font-semibold text-[color:var(--warm-ink)]/60">Complete</span>
+        </div>
+        <div className="mt-2 h-2 rounded-full bg-[color:var(--warm-ink)]/8 overflow-hidden">
+          <div
+            className="h-full rounded-full transition-[width] duration-700"
+            style={{ width: `${pct}%`, background: "var(--a-indigo)" }}
+          />
+        </div>
+      </div>
+
+      {estRemaining != null && (
+        <div className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--warm-ink)]/60">
+          <Clock className="size-3.5" />
+          Est. remaining · {estRemaining} min
+        </div>
+      )}
+
+      <Link
+        to="/classroom/$chapter"
+        params={{ chapter: slug }}
+        search={{ stage: stage as StudyHubStage }}
+        className="mk-press mt-6 inline-flex items-center justify-center gap-2 w-full h-13 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[15px]"
+        style={{ height: 52, boxShadow: "var(--mk-shadow-2)" }}
+      >
+        <PlayCircle className="size-4" /> Resume learning
+      </Link>
+    </div>
+  );
+});
+
+const FirstChapterCard = memo(function FirstChapterCard() {
+  return (
+    <div
+      className="relative rounded-[28px] bg-white/95 backdrop-blur border border-black/5 p-6 sm:p-7 text-center"
+      style={{ boxShadow: "var(--mk-shadow-3)" }}
+    >
+      <div
+        className="mx-auto size-14 rounded-2xl grid place-items-center"
+        style={{ background: "color-mix(in oklab, var(--a-lavender) 40%, white)" }}
+        aria-hidden="true"
+      >
+        <Rocket className="size-6 text-[color:var(--warm-ink)]" strokeWidth={2.2} />
+      </div>
+      <h3 className="mt-4 font-heading text-lg font-extrabold text-[color:var(--warm-ink)]">
+        Start your first chapter.
+      </h3>
+      <p className="mt-1.5 text-[13px] text-[color:var(--warm-ink)]/65">
+        Upload a PDF or pick from the syllabus — Anusandhan builds notes, quizzes and flashcards around it.
+      </p>
+      <Link
+        to="/study-hub/new"
+        className="mk-press mt-5 inline-flex items-center gap-2 h-12 px-5 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[14px]"
+      >
+        <Plus className="size-4" /> Start a chapter
+      </Link>
+    </div>
   );
 });
 
@@ -219,19 +310,19 @@ const HeroStat = memo(function HeroStat({
       <div className="mt-3 text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
         {label}
       </div>
-      <div className="mt-0.5 font-heading text-2xl font-extrabold tabular-nums text-[color:var(--warm-ink)]">
+      <div className="mt-0.5 font-heading text-xl sm:text-2xl font-extrabold tabular-nums text-[color:var(--warm-ink)] truncate">
         {value}
       </div>
     </li>
   );
 });
 
-/* ────────── Daily Mission ────────── */
+/* ────────── 2 · Daily Mission ────────── */
 
 const MISSION_ITEMS: { key: string; label: string; icon: LucideIcon; minutes: number; done: boolean; to: string }[] = [
-  { key: "notes",     label: "Read today's notes",     icon: NotebookPen, minutes: 20, done: true,  to: "/notes" },
+  { key: "notes",     label: "Finish today's notes",   icon: NotebookPen, minutes: 20, done: true,  to: "/notes" },
   { key: "quiz",      label: "Practice a quick quiz",  icon: Target,      minutes: 15, done: true,  to: "/quizzes" },
-  { key: "flash",     label: "Flip due flashcards",    icon: Layers,      minutes: 25, done: false, to: "/flashcards" },
+  { key: "flash",     label: "Review flashcards",      icon: Layers,      minutes: 25, done: true,  to: "/flashcards" },
   { key: "pyq",       label: "Solve 5 PYQs",           icon: ScrollText,  minutes: 45, done: false, to: "/exam-hub" },
 ];
 
@@ -240,7 +331,12 @@ const DailyMission = memo(function DailyMission({ hub }: { hub: StudyHub | null 
   const done = MISSION_ITEMS.filter((i) => i.done);
   const pct = Math.round((done.length / MISSION_ITEMS.length) * 100);
   const remaining = MISSION_ITEMS.filter((i) => !i.done).reduce((s, i) => s + i.minutes, 0);
-  const hoursMins = `${Math.floor(total / 60)}h ${total % 60}m`;
+  const remainingCount = MISSION_ITEMS.length - done.length;
+  const microCopy =
+    remainingCount === 0 ? "Today's mission complete. Beautiful work."
+    : remainingCount === 1 ? "You're almost done — only one task left."
+    : remainingCount === 2 ? "Two small wins away from a full day."
+    : "Small steps build mastery.";
 
   return (
     <Reveal delay={80}>
@@ -259,13 +355,14 @@ const DailyMission = memo(function DailyMission({ hub }: { hub: StudyHub | null 
               {hub?.subject ? `Push ${hub.subject} forward.` : "Four small wins today."}
             </h2>
             <p className="mt-2 text-sm text-[color:var(--warm-ink)]/65">
-              Est. <span className="font-semibold text-[color:var(--warm-ink)]">{hoursMins}</span> · {remaining}m left
+              Est. <span className="font-semibold text-[color:var(--warm-ink)]">{Math.floor(total / 60)}h {total % 60}m</span>
+              {" · "}{remaining}m left · <span className="italic">{microCopy}</span>
             </p>
           </div>
           <MissionRing pct={pct} />
         </div>
 
-        <ul className="mt-6 grid gap-2 sm:gap-3">
+        <ul className="mt-6 grid gap-2 sm:gap-3 md:grid-cols-2">
           {MISSION_ITEMS.map((item) => (
             <li key={item.key}>
               <Link
@@ -298,8 +395,8 @@ const DailyMission = memo(function DailyMission({ hub }: { hub: StudyHub | null 
 });
 
 const MissionRing = memo(function MissionRing({ pct }: { pct: number }) {
-  const size = 76;
-  const stroke = 8;
+  const size = 84;
+  const stroke = 9;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const dash = c * (pct / 100);
@@ -321,249 +418,11 @@ const MissionRing = memo(function MissionRing({ pct }: { pct: number }) {
   );
 });
 
-/* ────────── Continue Learning ────────── */
-
-const ContinueLearning = memo(function ContinueLearning({ hubs }: { hubs: StudyHub[] }) {
-  return (
-    <Reveal delay={140}>
-      <section className="relative rounded-[32px] bg-white border border-black/5 p-6 sm:p-8 h-full" style={{ boxShadow: "var(--mk-shadow-2)" }}>
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <span className="mk-eyebrow">
-              <span className="size-2 rounded-full" style={{ background: "var(--a-cyan)" }} />
-              Continue learning
-            </span>
-            <h2 className="mt-3 font-heading text-2xl font-extrabold tracking-[-0.02em] text-[color:var(--warm-ink)]">
-              Pick up where you left off.
-            </h2>
-          </div>
-          <Link to="/study-hub" className="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold text-[color:var(--warm-ink)]/60 hover:text-[color:var(--warm-ink)]">
-            All chapters <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
-
-        {hubs.length === 0 ? (
-          <EmptyBlock
-            icon={Rocket}
-            title="No chapters yet."
-            body="Upload a PDF or start from the syllabus — Anusandhan builds your workspace around it."
-            ctaTo="/study-hub/new"
-            ctaLabel="Start a chapter"
-          />
-        ) : (
-          <ul className="mt-6 grid gap-3">
-            {hubs.map((h) => <ContinueRow key={h.id} hub={h} />)}
-          </ul>
-        )}
-      </section>
-    </Reveal>
-  );
-});
-
-const ContinueRow = memo(function ContinueRow({ hub }: { hub: StudyHub }) {
-  const pct = Math.round((hub.progress ?? 0) * 100);
-  return (
-    <li>
-      <Link
-        to="/classroom/$chapter"
-        params={{ chapter: hub.id }}
-        search={{ stage: (hub.currentStage ?? "learn") as any }}
-        className="group flex items-center gap-4 rounded-2xl border border-black/5 hover:border-black/10 p-3 sm:p-4 mk-lift bg-white"
-      >
-        <span
-          className="shrink-0 size-11 rounded-2xl grid place-items-center"
-          style={{ background: "color-mix(in oklab, var(--a-cyan) 40%, white)" }}
-          aria-hidden="true"
-        >
-          <BookOpen className="size-5 text-[color:var(--warm-ink)]" strokeWidth={2.2} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/50 truncate">
-            {hub.subject ?? "Chapter"}
-          </div>
-          <div className="font-semibold text-[15px] text-[color:var(--warm-ink)] truncate">{hub.title}</div>
-          <div className="mt-2 flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full bg-[color:var(--warm-ink)]/8 overflow-hidden">
-              <div className="h-full rounded-full" style={{ width: `${pct}%`, background: "var(--a-indigo)" }} />
-            </div>
-            <span className="text-[11px] font-semibold tabular-nums text-[color:var(--warm-ink)]/60">{pct}%</span>
-          </div>
-        </div>
-        <ArrowRight className="size-4 text-[color:var(--warm-ink)]/40 group-hover:translate-x-0.5 group-hover:text-[color:var(--warm-ink)] transition" />
-      </Link>
-    </li>
-  );
-});
-
-/* ────────── Streak ────────── */
-
-const StreakCard = memo(function StreakCard({ streak, hubs }: { streak: number; hubs: StudyHub[] }) {
-  const days = useMemo(() => {
-    const set = new Set(hubs.map((h) => new Date(h.lastOpenedAt).toISOString().slice(0, 10)));
-    return Array.from({ length: 7 }).map((_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      return { key: d.toISOString().slice(0, 10), label: d.toLocaleDateString(undefined, { weekday: "narrow" }), active: set.has(d.toISOString().slice(0, 10)) };
-    });
-  }, [hubs]);
-
-  const nextMilestone = streak < 3 ? 3 : streak < 7 ? 7 : streak < 14 ? 14 : streak < 30 ? 30 : streak + 10;
-  const toGo = Math.max(0, nextMilestone - streak);
-
-  return (
-    <Reveal delay={80}>
-      <section
-        className="relative overflow-hidden rounded-[32px] p-6 sm:p-8 h-full border border-black/5"
-        style={{
-          background: "linear-gradient(140deg, color-mix(in oklab, var(--a-coral) 22%, white), color-mix(in oklab, var(--a-yellow) 22%, white))",
-          boxShadow: "var(--mk-shadow-2)",
-        }}
-      >
-        <span className="mk-eyebrow">
-          <span className="size-2 rounded-full" style={{ background: "var(--a-coral)" }} />
-          Learning streak
-        </span>
-        <div className="mt-3 flex items-baseline gap-3">
-          <div className="font-heading text-[64px] leading-none font-extrabold tabular-nums text-[color:var(--warm-ink)]">
-            {streak}
-          </div>
-          <div className="font-heading text-xl font-bold text-[color:var(--warm-ink)]/60">
-            {streak === 1 ? "day" : "days"}
-          </div>
-          <Flame className="size-8 text-[color:var(--a-coral)] animate-pulse ml-1" aria-hidden="true" />
-        </div>
-
-        <ul className="mt-6 grid grid-cols-7 gap-2" aria-label="Last 7 days">
-          {days.map((d) => (
-            <li key={d.key} className="text-center">
-              <div
-                className="mx-auto size-9 rounded-2xl grid place-items-center font-bold text-[12px]"
-                style={{
-                  background: d.active ? "var(--a-coral)" : "color-mix(in oklab, var(--warm-ink) 6%, white)",
-                  color: d.active ? "white" : "color-mix(in oklab, var(--warm-ink) 55%, white)",
-                }}
-              >
-                {d.active ? <Flame className="size-4" /> : "·"}
-              </div>
-              <div className="mt-1 text-[10px] font-semibold text-[color:var(--warm-ink)]/50">{d.label}</div>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-6 text-sm text-[color:var(--warm-ink)]/70">
-          {toGo === 0
-            ? <>You just hit <span className="font-semibold text-[color:var(--warm-ink)]">{nextMilestone} days</span>. Beautiful.</>
-            : <><span className="font-semibold text-[color:var(--warm-ink)]">{toGo} {toGo === 1 ? "day" : "days"}</span> to your next milestone — {nextMilestone} days.</>}
-        </p>
-      </section>
-    </Reveal>
-  );
-});
-
-/* ────────── AI Recommendations ────────── */
-
-type Rec = { title: string; hint: string; icon: LucideIcon; tint: string; to: string; params?: any; search?: any };
-
-const RecommendationsCard = memo(function RecommendationsCard({
-  weakTopics, last, streak,
-}: { weakTopics: TopicSummary[]; last: LastChapter | null; streak: number }) {
-  const recs: Rec[] = [];
-
-  if (weakTopics[0]) {
-    const mastery = Math.round(((weakTopics[0].mastery ?? weakTopics[0].avgAccuracy) ?? 0) * 100);
-    recs.push({
-      title: `Revise ${weakTopics[0].label}`,
-      hint: `Your retention dropped to ${mastery}%. 10 focused minutes will lift it.`,
-      icon: RefreshCw, tint: "var(--a-coral)",
-      to: "/classroom/$chapter",
-      params: { chapter: slugFrom(weakTopics[0].label) },
-      search: { stage: "revise" },
-    });
-  }
-  if (last) {
-    const days = Math.max(1, Math.floor((Date.now() - last.openedAt) / 86_400_000));
-    if (days >= 2) {
-      recs.push({
-        title: `Review flashcards for ${last.label}`,
-        hint: `You haven't opened this chapter for ${days} days. A quick loop restores memory.`,
-        icon: Layers, tint: "var(--a-cyan)",
-        to: "/flashcards",
-      });
-    }
-  }
-  recs.push({
-    title: "Complete a Mock Test",
-    hint: "Your recent quiz accuracy suggests you're ready for medium difficulty.",
-    icon: Target, tint: "var(--a-indigo)",
-    to: "/quizzes",
-  });
-  if (streak >= 3) {
-    recs.push({
-      title: `${streak}-day streak — keep the momentum`,
-      hint: "A calm 15-minute session today protects your streak.",
-      icon: Flame, tint: "var(--a-yellow)",
-      to: "/classroom",
-    });
-  } else {
-    recs.push({
-      title: "Ask Raman what to study next",
-      hint: "Your tutor knows your weak topics and today's mission.",
-      icon: MessageCircle, tint: "var(--a-lime)",
-      to: "/raman",
-    });
-  }
-
-  return (
-    <Reveal delay={140}>
-      <section className="relative rounded-[32px] bg-white border border-black/5 p-6 sm:p-8 h-full" style={{ boxShadow: "var(--mk-shadow-2)" }}>
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="mk-eyebrow">
-              <span className="size-2 rounded-full" style={{ background: "var(--a-indigo)" }} />
-              Raman recommends
-            </span>
-            <h2 className="mt-3 font-heading text-2xl font-extrabold tracking-[-0.02em] text-[color:var(--warm-ink)]">
-              What to do next.
-            </h2>
-          </div>
-          <Wand2 className="size-5 text-[color:var(--warm-ink)]/40" aria-hidden="true" />
-        </div>
-
-        <ul className="mt-6 grid gap-3">
-          {recs.map((r) => (
-            <li key={r.title}>
-              <Link
-                to={r.to as any}
-                params={r.params}
-                search={r.search}
-                className="group flex items-start gap-4 rounded-2xl border border-black/5 hover:border-black/10 p-4 mk-lift bg-white"
-              >
-                <span
-                  className="shrink-0 size-10 rounded-2xl grid place-items-center"
-                  style={{ background: `color-mix(in oklab, ${r.tint} 45%, white)` }}
-                  aria-hidden="true"
-                >
-                  <r.icon className="size-5 text-[color:var(--warm-ink)]" strokeWidth={2.2} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-[15px] text-[color:var(--warm-ink)]">{r.title}</div>
-                  <div className="mt-1 text-[13px] text-[color:var(--warm-ink)]/65 leading-relaxed">{r.hint}</div>
-                </div>
-                <ArrowRight className="size-4 text-[color:var(--warm-ink)]/40 group-hover:translate-x-0.5 group-hover:text-[color:var(--warm-ink)] transition mt-1" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </Reveal>
-  );
-});
-
-/* ────────── Subject Dashboard ────────── */
+/* ────────── 3 · Subject Dashboard ────────── */
 
 const SubjectDashboard = memo(function SubjectDashboard({ subjects }: { subjects: SubjectGroup[] | undefined }) {
   return (
-    <Reveal delay={80}>
+    <Reveal delay={120}>
       <section>
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
@@ -574,6 +433,9 @@ const SubjectDashboard = memo(function SubjectDashboard({ subjects }: { subjects
             <h2 className="mt-3 font-heading text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[color:var(--warm-ink)]">
               Every subject, one workspace.
             </h2>
+            <p className="mt-2 text-sm text-[color:var(--warm-ink)]/65 max-w-xl">
+              Progress, confidence and your next recommended action — for every subject you're studying.
+            </p>
           </div>
           <Link to="/study-hub/new" className="mk-press inline-flex items-center gap-2 h-11 px-4 rounded-full bg-white border border-black/5 font-semibold text-[13px] text-[color:var(--warm-ink)]">
             <Plus className="size-4" /> New subject
@@ -583,10 +445,10 @@ const SubjectDashboard = memo(function SubjectDashboard({ subjects }: { subjects
         {!subjects || subjects.length === 0 ? (
           <EmptyBlock
             icon={Compass}
-            title="No subjects yet."
-            body="Start a chapter — Anusandhan will organize it under the right subject."
+            title="No active subject yet."
+            body="Import your syllabus or create your first subject — Anusandhan will organize chapters, notes and quizzes for you."
             ctaTo="/study-hub/new"
-            ctaLabel="Start a chapter"
+            ctaLabel="Create a subject"
             className="mt-6"
           />
         ) : (
@@ -601,15 +463,21 @@ const SubjectDashboard = memo(function SubjectDashboard({ subjects }: { subjects
   );
 });
 
-const ACCENT_ROTATION = ["var(--a-cyan)", "var(--a-coral)", "var(--a-lime)", "var(--a-yellow)", "var(--a-indigo)", "var(--a-lavender)"];
-
 const SubjectCard = memo(function SubjectCard({ group, tint }: { group: SubjectGroup; tint: string }) {
-  const mastery = Math.round((group.mastery ?? 0) * 100);
-  const weak = group.topics.filter((t) => (t.mastery ?? t.avgAccuracy ?? 1) < 0.6).length;
+  const completion = Math.round(
+    (group.topics.reduce((s, t) => s + (t.mastery ?? t.avgAccuracy ?? 0), 0) / Math.max(1, group.topics.length)) * 100,
+  );
+  const mastery = Math.round((group.mastery ?? completion / 100) * 100);
+  const weakList = group.topics
+    .filter((t) => (t.mastery ?? t.avgAccuracy ?? 1) < 0.6)
+    .sort((a, b) => (a.mastery ?? a.avgAccuracy ?? 0) - (b.mastery ?? b.avgAccuracy ?? 0))
+    .slice(0, 2);
+  const next = weakList[0] ?? group.topics[0];
   const confidence = mastery >= 80 ? "Strong" : mastery >= 55 ? "Steady" : "Building";
+
   return (
     <article
-      className="relative rounded-[28px] bg-white border border-black/5 p-6 mk-lift"
+      className="relative rounded-[28px] bg-white border border-black/5 p-6 mk-lift flex flex-col"
       style={{ boxShadow: "var(--mk-shadow-2)" }}
     >
       <div className="flex items-center gap-3">
@@ -624,37 +492,307 @@ const SubjectCard = memo(function SubjectCard({ group, tint }: { group: SubjectG
           <div className="font-heading font-extrabold text-[color:var(--warm-ink)] truncate">{group.subject}</div>
           <div className="text-[12px] text-[color:var(--warm-ink)]/60">{group.topics.length} chapters</div>
         </div>
-        <div className="text-right">
-          <div className="font-heading text-2xl font-extrabold tabular-nums text-[color:var(--warm-ink)]">{mastery}%</div>
-          <div className="text-[10px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/50">{confidence}</div>
+      </div>
+
+      {/* Completion */}
+      <div className="mt-5">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
+            Completion
+          </span>
+          <span className="font-heading font-extrabold tabular-nums text-[color:var(--warm-ink)]">{completion}%</span>
+        </div>
+        <div className="mt-2 h-2 rounded-full bg-[color:var(--warm-ink)]/8 overflow-hidden">
+          <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${completion}%`, background: tint }} />
         </div>
       </div>
 
-      <div className="mt-4 h-2 rounded-full bg-[color:var(--warm-ink)]/8 overflow-hidden">
-        <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${mastery}%`, background: tint }} />
+      {/* Mastery */}
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
+          Mastery
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="font-heading font-extrabold tabular-nums text-[color:var(--warm-ink)]">{mastery}%</span>
+          <span className="text-[10px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/50">{confidence}</span>
+        </span>
       </div>
 
-      <div className="mt-4 flex items-center gap-3 text-[12px] text-[color:var(--warm-ink)]/65">
-        <span className="inline-flex items-center gap-1"><CalendarDays className="size-3.5" />Recent</span>
-        <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" />{weak} to revise</span>
+      {/* Weak topics */}
+      {weakList.length > 0 && (
+        <div className="mt-4">
+          <div className="text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
+            Weak topics
+          </div>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {weakList.map((t) => (
+              <li
+                key={t.key}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-semibold text-[color:var(--warm-ink)]/80"
+                style={{ background: "color-mix(in oklab, var(--a-coral) 20%, white)" }}
+              >
+                {t.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Next + Resume */}
+      <div className="mt-5 rounded-2xl border border-black/5 bg-[color:var(--warm-bg)]/60 p-3">
+        <div className="text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
+          Next
+        </div>
+        <div className="mt-1 text-[13px] font-semibold text-[color:var(--warm-ink)] truncate">
+          {next ? `Review ${next.label}` : "Start a chapter"}
+        </div>
       </div>
 
-      <ul className="mt-4 space-y-1">
-        {group.topics.slice(0, 3).map((t) => (
-          <li key={t.key}>
-            <Link
-              to="/classroom/$chapter"
-              params={{ chapter: slugFrom(t.label) }}
-              search={{ stage: "learn" }}
-              className="flex items-center justify-between rounded-xl px-3 py-2 text-[13px] text-[color:var(--warm-ink)]/80 hover:bg-[color:var(--warm-bg)] transition"
-            >
-              <span className="truncate">{t.label}</span>
-              <ChevronRight className="size-3.5 text-[color:var(--warm-ink)]/40" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {next && (
+        <Link
+          to="/classroom/$chapter"
+          params={{ chapter: slugFrom(next.label) }}
+          search={{ stage: "learn" }}
+          className="mk-press mt-4 inline-flex items-center justify-center gap-2 h-11 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[13px]"
+        >
+          Resume <ArrowRight className="size-3.5" />
+        </Link>
+      )}
     </article>
+  );
+});
+
+/* ────────── 4 · Raman Recommendations ────────── */
+
+type Rec = {
+  title: string;
+  reason: string;
+  minutes: number;
+  cta: string;
+  icon: LucideIcon;
+  tint: string;
+  to: string;
+  params?: Record<string, string>;
+  search?: Record<string, string>;
+};
+
+const RecommendationsCard = memo(function RecommendationsCard({
+  weakTopics, last, hubs,
+}: { weakTopics: TopicSummary[]; last: LastChapter | null; hubs: StudyHub[] }) {
+  const recs: Rec[] = useMemo(() => {
+    const out: Rec[] = [];
+
+    if (weakTopics[0]) {
+      const mastery = Math.round(((weakTopics[0].mastery ?? weakTopics[0].avgAccuracy) ?? 0) * 100);
+      out.push({
+        title: `Review ${weakTopics[0].label}`,
+        reason: `Quiz accuracy dropped to ${mastery}%. A focused pass will lift it back up.`,
+        minutes: 15,
+        cta: "Review now",
+        icon: RefreshCw, tint: "var(--a-coral)",
+        to: "/classroom/$chapter",
+        params: { chapter: slugFrom(weakTopics[0].label) },
+        search: { stage: "revise" },
+      });
+    }
+    if (last) {
+      const days = Math.max(1, Math.floor((Date.now() - last.openedAt) / 86_400_000));
+      if (days >= 2) {
+        out.push({
+          title: `Practice flashcards for ${last.label}`,
+          reason: `You haven't revised this chapter for ${days} days — memory decays without a quick loop.`,
+          minutes: 12,
+          cta: "Start review",
+          icon: Layers, tint: "var(--a-cyan)",
+          to: "/flashcards",
+        });
+      }
+    }
+    if (hubs.length >= 2) {
+      out.push({
+        title: "Try a timed mock test",
+        reason: "You've completed multiple chapters — a mock reveals which stitches together.",
+        minutes: 30,
+        cta: "Start mock",
+        icon: Target, tint: "var(--a-indigo)",
+        to: "/quizzes",
+      });
+    }
+    if (out.length < 3) {
+      out.push({
+        title: "Ask Raman what to study next",
+        reason: "Your tutor already sees today's mission and your weak topics.",
+        minutes: 5,
+        cta: "Ask Raman",
+        icon: MessageCircle, tint: "var(--a-lime)",
+        to: "/raman",
+      });
+    }
+    return out.slice(0, 3);
+  }, [weakTopics, last, hubs]);
+
+  return (
+    <Reveal delay={140}>
+      <section
+        className="relative rounded-[32px] bg-white border border-black/5 p-6 sm:p-8"
+        style={{ boxShadow: "var(--mk-shadow-2)" }}
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="mk-eyebrow">
+              <span className="size-2 rounded-full" style={{ background: "var(--a-indigo)" }} />
+              Raman recommends
+            </span>
+            <h2 className="mt-3 font-heading text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[color:var(--warm-ink)]">
+              Your mentor's next moves.
+            </h2>
+            <p className="mt-2 text-sm text-[color:var(--warm-ink)]/65 max-w-xl">
+              Every suggestion comes with the reason and how long it should take.
+            </p>
+          </div>
+          <Wand2 className="size-5 text-[color:var(--warm-ink)]/40" aria-hidden="true" />
+        </div>
+
+        {recs.length === 0 ? (
+          <EmptyBlock
+            icon={Sparkles}
+            title="No recommendations yet."
+            body="Complete today's mission and Raman will personalise your next steps."
+            ctaTo="/raman"
+            ctaLabel="Talk to Raman"
+            className="mt-6"
+          />
+        ) : (
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+            {recs.map((r) => (
+              <li key={r.title}>
+                <article
+                  className="h-full flex flex-col rounded-2xl border border-black/5 hover:border-black/10 p-5 mk-lift bg-white"
+                >
+                  <span
+                    className="size-10 rounded-2xl grid place-items-center"
+                    style={{ background: `color-mix(in oklab, ${r.tint} 45%, white)` }}
+                    aria-hidden="true"
+                  >
+                    <r.icon className="size-5 text-[color:var(--warm-ink)]" strokeWidth={2.2} />
+                  </span>
+                  <h3 className="mt-4 font-heading text-[17px] font-extrabold text-[color:var(--warm-ink)] leading-snug">
+                    {r.title}
+                  </h3>
+                  <div className="mt-3">
+                    <div className="text-[10px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/50">Why</div>
+                    <p className="mt-1 text-[13px] text-[color:var(--warm-ink)]/70 leading-relaxed">
+                      {r.reason}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[color:var(--warm-ink)]/60">
+                    <Clock className="size-3.5" /> {r.minutes} min
+                  </div>
+                  <Link
+                    to={r.to}
+                    params={r.params}
+                    search={r.search}
+                    className="mk-press mt-5 inline-flex items-center justify-center gap-2 h-11 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[13px]"
+                  >
+                    {r.cta} <ArrowRight className="size-3.5" />
+                  </Link>
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Reveal>
+  );
+});
+
+/* ────────── 5 · Learning Streak ────────── */
+
+const StreakCard = memo(function StreakCard({ streak, hubs }: { streak: number; hubs: StudyHub[] }) {
+  const days = useMemo(() => {
+    const set = new Set(hubs.map((h) => new Date(h.lastOpenedAt).toISOString().slice(0, 10)));
+    return Array.from({ length: 7 }).map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      const key = d.toISOString().slice(0, 10);
+      return { key, label: d.toLocaleDateString(undefined, { weekday: "narrow" }), active: set.has(key) };
+    });
+  }, [hubs]);
+
+  const best = useMemo(() => {
+    const set = new Set(hubs.map((h) => new Date(h.lastOpenedAt).toISOString().slice(0, 10)));
+    let run = 0, top = 0;
+    for (let i = 0; i < 90; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      if (set.has(key)) { run++; top = Math.max(top, run); }
+      else run = 0;
+    }
+    return Math.max(top, streak);
+  }, [hubs, streak]);
+
+  const nextMilestone = streak < 3 ? 3 : streak < 7 ? 7 : streak < 14 ? 14 : streak < 30 ? 30 : streak + 10;
+  const toGo = Math.max(0, nextMilestone - streak);
+
+  return (
+    <Reveal delay={160}>
+      <section
+        className="relative overflow-hidden rounded-[32px] p-6 sm:p-8 border border-black/5"
+        style={{
+          background: "linear-gradient(140deg, color-mix(in oklab, var(--a-coral) 18%, white), color-mix(in oklab, var(--a-yellow) 18%, white))",
+          boxShadow: "var(--mk-shadow-2)",
+        }}
+      >
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] items-center">
+          <div>
+            <span className="mk-eyebrow">
+              <span className="size-2 rounded-full" style={{ background: "var(--a-coral)" }} />
+              Learning streak
+            </span>
+            <div className="mt-3 flex items-baseline gap-3">
+              <div className="font-heading text-[64px] leading-none font-extrabold tabular-nums text-[color:var(--warm-ink)]">
+                {streak}
+              </div>
+              <div className="font-heading text-xl font-bold text-[color:var(--warm-ink)]/60">
+                {streak === 1 ? "day" : "days"}
+              </div>
+              <Flame className="size-8 text-[color:var(--a-coral)] ml-1" aria-hidden="true" />
+            </div>
+            <p className="mt-4 text-sm text-[color:var(--warm-ink)]/70 max-w-sm">
+              {toGo === 0
+                ? <>You just hit <span className="font-semibold text-[color:var(--warm-ink)]">{nextMilestone} days</span>. Beautiful.</>
+                : <><span className="font-semibold text-[color:var(--warm-ink)]">{toGo} {toGo === 1 ? "day" : "days"}</span> to your next milestone — {nextMilestone} days.</>}
+            </p>
+            <div className="mt-4 inline-flex items-center gap-2 text-[12px] font-semibold text-[color:var(--warm-ink)]/60">
+              <TrendingUp className="size-3.5" /> Best streak · {best} {best === 1 ? "day" : "days"}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
+              Last 7 days
+            </div>
+            <ul className="mt-3 grid grid-cols-7 gap-2" aria-label="Last 7 days">
+              {days.map((d) => (
+                <li key={d.key} className="text-center">
+                  <div
+                    className="mx-auto size-10 rounded-2xl grid place-items-center font-bold text-[12px] transition"
+                    style={{
+                      background: d.active ? "var(--a-coral)" : "color-mix(in oklab, var(--warm-ink) 6%, white)",
+                      color: d.active ? "white" : "color-mix(in oklab, var(--warm-ink) 55%, white)",
+                    }}
+                  >
+                    {d.active ? <Flame className="size-4" /> : "·"}
+                  </div>
+                  <div className="mt-1 text-[10px] font-semibold text-[color:var(--warm-ink)]/50">{d.label}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </Reveal>
   );
 });
 
@@ -664,7 +802,7 @@ const EmptyBlock = memo(function EmptyBlock({
   icon: Icon, title, body, ctaTo, ctaLabel, className,
 }: { icon: LucideIcon; title: string; body: string; ctaTo?: string; ctaLabel?: string; className?: string }) {
   return (
-    <div className={`mt-6 rounded-3xl border border-dashed border-black/10 p-8 text-center bg-[color:var(--warm-bg)]/60 ${className ?? ""}`}>
+    <div className={`rounded-3xl border border-dashed border-black/10 p-8 text-center bg-[color:var(--warm-bg)]/60 ${className ?? ""}`}>
       <div
         className="mx-auto size-14 rounded-2xl grid place-items-center"
         style={{ background: "color-mix(in oklab, var(--a-lavender) 35%, white)" }}
@@ -676,7 +814,7 @@ const EmptyBlock = memo(function EmptyBlock({
       <p className="mt-1.5 text-sm text-[color:var(--warm-ink)]/65 max-w-md mx-auto">{body}</p>
       {ctaTo && ctaLabel && (
         <Link
-          to={ctaTo as any}
+          to={ctaTo}
           className="mk-press mt-5 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[color:var(--warm-ink)] text-white font-semibold text-[13px]"
         >
           <Plus className="size-4" /> {ctaLabel}
