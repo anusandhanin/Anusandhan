@@ -38,6 +38,11 @@ import {
   FloatingWorkspace, FloatingToolbar, PremiumSummary,
   ReadingProgressBar, useActiveHeading, useReaderProgress,
 } from "@/components/reader/premium";
+import {
+  useReaderShortcuts, useReadingTracker, ReaderCommandPalette, HeadingActions,
+} from "@/components/reader/intelligence";
+import { useCreateBookmark } from "@/lib/reader-data";
+import { toast } from "sonner";
 
 type NoteRow = {
   id: string;
@@ -190,6 +195,37 @@ function ReaderPage() {
     window.scrollTo({ top: y, behavior: "smooth" });
   }, []);
 
+  /* -------- Phase C: intelligence layer -------- */
+  const wordCount = useMemo(
+    () => (note?.content ? note.content.trim().split(/\s+/).length : 0),
+    [note?.content],
+  );
+  useReadingTracker(noteId, wordCount || null);
+
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const createBookmark = useCreateBookmark(uid, noteId);
+
+  const runContextualAI = useCallback((
+    action: "explain" | "simplify" | "summarize" | "flashcards" | "mcqs",
+    text?: string,
+  ) => {
+    const source = (text ?? note?.title ?? "").trim();
+    if (!source) return;
+    void ai.run(action, source);
+  }, [ai, note?.title]);
+
+  const shortcutHandlers = useMemo(() => ({
+    onAskRaman: () => runContextualAI("explain", selection?.text || note?.title),
+    onQuiz: () => runContextualAI("mcqs", selection?.text || note?.content?.slice(0, 2000)),
+    onFlashcards: () => runContextualAI("flashcards", selection?.text || note?.content?.slice(0, 2000)),
+    onHighlight: () => { if (selection) { createHighlight(selection, "yellow"); clearSelection(); } },
+    onMindMap: () => runContextualAI("summarize", selection?.text || note?.content?.slice(0, 2000)),
+    onCommandPalette: () => setPaletteOpen((v) => !v),
+    onEscape: () => setPaletteOpen(false),
+  }), [runContextualAI, selection, note, createHighlight, clearSelection]);
+  useReaderShortcuts(shortcutHandlers);
+
+
   return (
     <AppShell>
       <ReadingProgressBar pct={pct} />
@@ -296,7 +332,7 @@ function ReaderPage() {
 
             <article
               id="reader-article"
-              className={"mx-auto max-w-[68rem] px-6 md:px-12 lg:px-16 py-10 md:py-14 reader-typography " + readingPrefs.surfaceClass}
+              className={"group mx-auto max-w-[68rem] px-6 md:px-12 lg:px-16 py-10 md:py-14 reader-typography " + readingPrefs.surfaceClass}
               style={{ contain: "layout paint style" }}
             >
               {noteLoading ? (
@@ -333,6 +369,17 @@ function ReaderPage() {
               highlights={highlights}
               onClickHighlight={onScrollToHighlight}
             />
+
+            {/* Phase C: inline heading quick-actions */}
+            {note?.content ? (
+              <HeadingActions
+                containerId="reader-article"
+                onAction={(action, text) => {
+                  const map = { quiz: "mcqs", flashcards: "flashcards", mindmap: "summarize", summary: "summarize", explain: "explain" } as const;
+                  runContextualAI(map[action], text);
+                }}
+              />
+            ) : null}
 
             {/* Floating selection toolbar */}
             {selection && uid && noteId && (
@@ -439,6 +486,25 @@ function ReaderPage() {
             </ToolbarToggle>
           </FloatingToolbar>
         )}
+
+        {/* ============ Phase C: command palette (Ctrl/Cmd+K) ============ */}
+        <ReaderCommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          headings={headings.map((h) => ({ id: h.id, text: h.text, level: h.level }))}
+          onJumpHeading={onJumpHeading}
+          onAskRaman={() => runContextualAI("explain", note?.title)}
+          onQuiz={() => runContextualAI("mcqs", note?.content?.slice(0, 2000))}
+          onFlashcards={() => runContextualAI("flashcards", note?.content?.slice(0, 2000))}
+          onMindMap={() => runContextualAI("summarize", note?.content?.slice(0, 2000))}
+          onSummarize={() => runContextualAI("summarize", note?.content?.slice(0, 4000))}
+          onBookmark={() => {
+            createBookmark.mutate(
+              { kind: "chapter", name: null },
+              { onSuccess: () => toast.success("Bookmarked") },
+            );
+          }}
+        />
       </div>
     </AppShell>
   );
