@@ -19,6 +19,8 @@ import {
 import { learningMemory, type ConceptMemory } from "@/lib/learning-memory/service";
 import type { LearningObject, RelatedBundle } from "@/lib/learning-memory/relationships";
 import { EMPTY_BUNDLE, bundleTotal } from "@/lib/learning-memory/relationships";
+import { useQuery } from "@tanstack/react-query";
+import { getConceptMastery } from "@/lib/adaptive/service";
 
 export const Route = createFileRoute("/_authenticated/concepts/$conceptId")({
   head: ({ params }) => ({
@@ -89,7 +91,7 @@ function ConceptPage() {
             <Suspense fallback={<Placeholder label="Loading related content…" />}>
               <RelatedSections bundle={bundle} loading={loading} />
             </Suspense>
-            <MasteryCard memory={memory} />
+            <MasteryCard memory={memory} conceptId={conceptId} />
           </>
         )}
       </div>
@@ -288,19 +290,57 @@ function RelatedRow({ object }: { object: LearningObject }) {
   return <button type="button" onClick={onClick} className={cls}>{label}</button>;
 }
 
-/* ────────── Mastery placeholder ────────── */
+/* ────────── Mastery (V7.6 — real values via adaptive service) ────────── */
 
-function MasteryCard({ memory }: { memory: ConceptMemory | null }) {
+function MasteryCard({ memory, conceptId }: { memory: ConceptMemory | null; conceptId: string }) {
+  const q = useQuery({
+    queryKey: ["adaptive", "concept", conceptId],
+    queryFn: () => getConceptMastery(conceptId),
+    staleTime: 30_000,
+  });
+  const p = q.data;
   const last = memory?.lastStudiedAt ? new Date(memory.lastStudiedAt).toLocaleString() : null;
-  const cells: { label: string; icon: LucideIcon; value: string; soon: boolean }[] = [
-    { label: "Last Studied",   icon: Clock,      value: last ?? "—",                              soon: !last },
-    { label: "Revision Count", icon: RefreshCw,  value: String(memory?.revisionCount ?? 0),      soon: !memory },
-    { label: "Confidence",     icon: TrendingUp, value: memory?.masteryScore != null ? `${Math.round(memory.masteryScore * 100)}%` : "—", soon: memory?.masteryScore == null },
-    { label: "Quiz Accuracy",  icon: Target,     value: memory?.quizAccuracy != null ? `${Math.round(memory.quizAccuracy * 100)}%` : "—", soon: memory?.quizAccuracy == null },
+  const pct = (v: number | null | undefined) =>
+    v == null ? "—" : `${Math.round(v * 100)}%`;
+  const nextIn = p?.nextReviewInDays;
+  const nextLabel = nextIn == null ? "—" : nextIn === 0 ? "Now" : `In ${nextIn}d`;
+  const trendLabel =
+    p?.trend === "up" ? "↑ improving" :
+    p?.trend === "down" ? "↓ slipping" :
+    p?.trend === "flat" ? "→ steady" : "—";
+
+  const cells: { label: string; icon: LucideIcon; value: string }[] = [
+    { label: "Mastery",       icon: TrendingUp, value: pct(p?.mastery) },
+    { label: "Confidence",    icon: Target,     value: pct(p?.confidence) },
+    { label: "Retention",     icon: RefreshCw,  value: pct(p?.retention) },
+    { label: "Last Reviewed", icon: Clock,      value: last ?? "Not yet" },
+    { label: "Next Review",   icon: PlayCircle, value: nextLabel },
+    { label: "Trend",         icon: Sparkles,   value: trendLabel },
   ];
+
+  const riskTone: Record<string, { bg: string; fg: string }> = {
+    critical: { bg: "bg-red-100",     fg: "text-red-700" },
+    high:     { bg: "bg-orange-100",  fg: "text-orange-700" },
+    review:   { bg: "bg-amber-100",   fg: "text-amber-800" },
+    stable:   { bg: "bg-emerald-100", fg: "text-emerald-700" },
+    fresh:    { bg: "bg-sky-100",     fg: "text-sky-700" },
+    new:      { bg: "bg-slate-100",   fg: "text-slate-700" },
+  };
+  const tone = p ? riskTone[p.risk] : riskTone.new;
+
   return (
     <Section title="Mastery" icon={TrendingUp}>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+      {p && (
+        <div className="mb-3 flex items-start gap-3 rounded-2xl bg-[color:var(--warm-ink)]/4 p-3">
+          <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-[11px] font-semibold ${tone.bg} ${tone.fg}`}>
+            {p.riskLabel}
+          </span>
+          <span className="text-[12.5px] text-[color:var(--warm-ink)]/80 leading-snug">
+            {p.reason}
+          </span>
+        </div>
+      )}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
         {cells.map((c) => (
           <div key={c.label} className="rounded-2xl bg-[color:var(--warm-ink)]/4 p-3">
             <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold text-[color:var(--warm-ink)]/55">
@@ -310,9 +350,6 @@ function MasteryCard({ memory }: { memory: ConceptMemory | null }) {
             <div className="mt-1.5 text-[15px] font-heading font-bold text-[color:var(--warm-ink)]">
               {c.value}
             </div>
-            {c.soon && (
-              <div className="mt-1 text-[10.5px] text-[color:var(--warm-ink)]/50">Coming soon</div>
-            )}
           </div>
         ))}
       </div>

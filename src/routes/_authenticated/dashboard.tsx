@@ -29,6 +29,7 @@ import { RamanSurface } from "@/components/home/raman-surface";
 import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
 import { DesktopDashboard } from "@/components/dashboard/desktop-dashboard";
+import { TodayFocusCard } from "@/components/adaptive/today-focus-card";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
@@ -254,6 +255,10 @@ function Dashboard() {
         {/* Phase 3.1 — AI Daily Mission is the primary answer to
             "What should I do today?". Composes SIL + Revision + Recommendations. */}
         <DailyMissionHero />
+
+        {/* V7.6 — Adaptive Today's Focus (explainable, mastery-driven) */}
+        <TodayFocusCard limit={3} />
+
 
         {/* Quiet greeting — no big hero chrome */}
         <div className="pt-1">
