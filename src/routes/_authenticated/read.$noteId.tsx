@@ -241,6 +241,22 @@ function ReaderPage() {
     onRevise: () => runContextualAI("summarize", note?.content?.slice(0, 2000)),
     onAskRaman: () => runContextualAI("explain", note?.title),
   });
+  /* -------- Phase E: adaptive workspace orchestration -------- */
+  const [modeOverride, setModeOverride] = useState<WorkspaceMode | null>(null);
+  const workspaceMode = useWorkspaceMode({
+    userId: uid, noteId, stats: readingStats, override: modeOverride,
+  });
+  const recommendation = useAdaptiveRecommendation({
+    userId: uid,
+    mode: workspaceMode.mode,
+    stats: readingStats,
+    handlers: {
+      quiz: () => runContextualAI("mcqs", note?.content?.slice(0, 2000)),
+      flashcards: () => runContextualAI("flashcards", note?.content?.slice(0, 2000)),
+      revise: () => runContextualAI("summarize", note?.content?.slice(0, 2000)),
+      askRaman: () => runContextualAI("explain", note?.title),
+    },
+  });
 
 
 
