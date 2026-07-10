@@ -12,8 +12,8 @@ export function diffMetadata(
   const keys = new Set<string>([...Object.keys(prev), ...Object.keys(next)]);
   for (const k of keys) {
     if (k === "updatedAt") continue;
-    const a = (prev as Record<string, unknown>)[k];
-    const b = (next as Record<string, unknown>)[k];
+    const a = (prev as unknown as Record<string, unknown>)[k];
+    const b = (next as unknown as Record<string, unknown>)[k];
     if (JSON.stringify(a) !== JSON.stringify(b)) diff[k] = { from: a, to: b };
   }
   return diff;
