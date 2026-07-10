@@ -5,17 +5,20 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, GraduationCap, Target } from "lucide-react";
 import { useSelectedExam } from "@/lib/exam-context";
+import { AppCard } from "@/components/app/ui";
 
 export function ExamSurface() {
   const { exam, loading, hasSelection } = useSelectedExam();
   if (loading) {
-    return <div className="h-28 rounded-3xl bg-muted/40 animate-pulse" />;
+    return <div className="h-28 rounded-2xl bg-muted/40 animate-pulse" />;
   }
 
   return (
-    <section
+    <AppCard
+      as="section"
       aria-labelledby="exam-surface-heading"
-      className="rounded-3xl border border-border/70 bg-card p-5 sm:p-6"
+      padding="md"
+      hoverLift
     >
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
         <GraduationCap className="size-3.5" aria-hidden /> Exam Hub
