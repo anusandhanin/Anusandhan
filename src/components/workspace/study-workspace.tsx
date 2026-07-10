@@ -137,8 +137,22 @@ export function StudyWorkspace(props: StudyWorkspaceProps) {
           data={data}
           loading={!!loading}
           tab={tab}
-          onTabChange={setTab}
+          split={layout.split}
+          splitRatio={layout.splitRatio}
+          onTabChange={(t) => {
+            // Exit split if the new tab isn't compatible with the current split pair.
+            if (layout.split && t !== "notes" && t !== layout.split) {
+              setLayout({ split: null });
+            }
+            setTab(t);
+          }}
+          onSetSplit={(companion) => {
+            setLayout({ split: companion });
+            if (companion) setTab("notes");
+          }}
+          onSetSplitRatio={(r) => setLayout({ splitRatio: clampRatio(r) })}
         />
+
 
         <RightPanel
           collapsed={!layout.rightOpen}
