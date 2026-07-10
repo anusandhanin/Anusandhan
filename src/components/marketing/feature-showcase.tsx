@@ -97,16 +97,18 @@ export function FeatureShowcase() {
   return (
     <section className="mk-section" style={{ background: "var(--warm-bg)" }}>
       <div className="mk-container">
-        <div className="max-w-2xl">
-          <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-coral)" }} />Everything you need to learn</span>
-          <h2 className="mt-5 font-heading text-[color:var(--warm-ink)] font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.02]">
-            Six tools. One quiet workspace. <span className="text-[color:var(--warm-ink)]/50">Zero cramming.</span>
-          </h2>
-        </div>
+        <Reveal>
+          <div className="max-w-2xl">
+            <span className="mk-eyebrow"><span className="size-2 rounded-full" style={{ background: "var(--a-coral)" }} />Everything you need to learn</span>
+            <h2 className="mt-5 font-heading text-[color:var(--warm-ink)] font-extrabold tracking-[-0.03em] text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.02]">
+              Six tools. One quiet workspace. <span className="text-[color:var(--warm-ink)]/50">Zero cramming.</span>
+            </h2>
+          </div>
+        </Reveal>
 
         <div className="mt-14 space-y-10 sm:space-y-14">
           {FEATURES.map((f, i) => (
-            <FeatureRow key={f.key} f={f} reverse={i % 2 === 1} />
+            <FeatureRow key={f.key} f={f} reverse={i % 2 === 1} index={i} />
           ))}
         </div>
       </div>
@@ -114,17 +116,27 @@ export function FeatureShowcase() {
   );
 }
 
-function FeatureRow({ f, reverse }: { f: Feature; reverse: boolean }) {
+function FeatureRow({ f, reverse, index }: { f: Feature; reverse: boolean; index: number }) {
+  const [ref, visible] = useReveal<HTMLElement>();
   return (
     <article
-      className="relative overflow-hidden rounded-[36px] p-6 sm:p-10 lg:p-14"
-      style={{ background: `color-mix(in oklab, ${f.color} 40%, white)` }}
+      ref={ref as React.Ref<HTMLElement>}
+      className="group relative overflow-hidden rounded-[36px] p-6 sm:p-10 lg:p-14 transition-all duration-500"
+      style={{
+        background: `color-mix(in oklab, ${f.color} 40%, white)`,
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(24px)",
+        transition: `opacity 520ms cubic-bezier(0.16,1,0.3,1) ${index * 60}ms, transform 560ms cubic-bezier(0.16,1,0.3,1) ${index * 60}ms, box-shadow 240ms cubic-bezier(0.16,1,0.3,1)`,
+        boxShadow: "var(--mk-shadow-2)",
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "var(--mk-shadow-4)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "var(--mk-shadow-2)"; }}
     >
       <div className="pointer-events-none absolute -top-16 -right-16 size-64 mk-blob opacity-70" style={{ background: `color-mix(in oklab, ${f.color} 70%, white)` }} />
       <div className={`relative grid gap-10 lg:gap-14 items-center ${reverse ? "lg:grid-cols-[1fr_1.05fr]" : "lg:grid-cols-[1.05fr_1fr]"}`}>
         <div className={reverse ? "lg:order-2" : ""}>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur border border-black/5 text-[11px] font-bold tracking-widest uppercase" style={{ color: f.ink }}>
-            <f.Icon className="size-3.5" /> {f.eyebrow}
+            <span className="mk-nudge-hover inline-flex"><f.Icon className="size-3.5" /></span> {f.eyebrow}
           </div>
           <h3 className="mt-5 font-heading font-extrabold tracking-[-0.03em] text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.05] text-[color:var(--warm-ink)]">
             {f.title}
@@ -138,6 +150,7 @@ function FeatureRow({ f, reverse }: { f: Feature; reverse: boolean }) {
                 <span className="size-1.5 rounded-full" style={{ background: f.ink }} />
                 {b}
               </li>
+
             ))}
           </ul>
           <Link to={f.cta.to} className="mt-8 inline-flex items-center gap-2 h-12 px-5 rounded-full bg-[color:var(--warm-ink)] text-white text-[14px] font-semibold hover:-translate-y-0.5 transition">
