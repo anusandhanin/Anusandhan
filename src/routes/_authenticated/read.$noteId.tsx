@@ -373,6 +373,7 @@ function ReaderPage() {
                     </div>
                   </header>
                   <ReaderBody text={note.content ?? "*This note has no content yet.*"} />
+                  <ReaderInsightCard insight={insight} />
                 </>
               )}
             </article>
