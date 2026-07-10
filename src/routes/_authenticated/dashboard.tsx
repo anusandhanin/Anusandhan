@@ -354,22 +354,20 @@ function Dashboard() {
 
         {/* Quiet secondary: start a new chapter */}
         <Section>
-          <Link to="/study-hub/new" className="block group">
-            <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/10 via-card to-card p-5 hover:border-primary/50 transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shrink-0">
-                  <Compass className="size-5" aria-hidden />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Classroom</div>
-                  <div className="font-semibold mt-0.5">Start a new chapter</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">Upload a PDF, name a topic, or pick an exam — Anusandhan builds your workspace.</div>
-                </div>
-                <div className="inline-flex items-center gap-1.5 text-sm text-primary font-medium shrink-0">
-                  <Plus className="size-4" aria-hidden />New
-                </div>
+          <Link to="/study-hub/new" className="block group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl">
+            <AppCard hoverLift padding="md" className="flex items-center gap-4">
+              <div className="grid size-12 place-items-center rounded-xl bg-primary text-primary-foreground shrink-0">
+                <Compass className="size-5" aria-hidden />
               </div>
-            </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] uppercase tracking-widest text-primary font-bold">Classroom</div>
+                <div className="font-semibold mt-0.5 text-foreground">Start a new chapter</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Upload a PDF, name a topic, or pick an exam — Anusandhan builds your workspace.</div>
+              </div>
+              <div className="inline-flex items-center gap-1.5 text-sm text-primary font-medium shrink-0">
+                <Plus className="size-4" aria-hidden />New
+              </div>
+            </AppCard>
           </Link>
         </Section>
 
