@@ -387,19 +387,78 @@ const RightPanel = memo(function RightPanel({
   );
 });
 
-/* ────────── Center panel ────────── */
+/* ────────── Center panel — persistent tab lifecycle + split view ────────── */
 
-const CenterPanel = memo(function CenterPanel({
-  chapter, hub, data, loading, tab, onTabChange,
-}: {
+type CenterProps = {
   chapter: { slug: string; label: string };
   hub: StudyHub | null;
   data: TopicWorkspace | null;
   loading: boolean;
   tab: WorkspaceTab;
+  split: SplitCompanion | null;
+  splitRatio: number;
   onTabChange: (t: WorkspaceTab) => void;
-}) {
+  onSetSplit: (companion: SplitCompanion | null) => void;
+  onSetSplitRatio: (r: number) => void;
+};
+
+const CenterPanel = memo(function CenterPanel({
+  chapter, hub, data, loading, tab, split, splitRatio,
+  onTabChange, onSetSplit, onSetSplitRatio,
+}: CenterProps) {
   const subject = hub?.subject ?? data?.topic.subject ?? null;
+
+  // Track which tabs have been opened at least once — they stay mounted afterwards.
+  const [visited, setVisited] = useState<Set<WorkspaceTab>>(
+    () => new Set<WorkspaceTab>([tab, ...(split ? (["notes", split] as WorkspaceTab[]) : [])])
+  );
+  useEffect(() => {
+    setVisited((v) => {
+      const need: WorkspaceTab[] = [tab, ...(split ? (["notes", split] as WorkspaceTab[]) : [])];
+      const missing = need.filter((x) => !v.has(x));
+      if (!missing.length) return v;
+      const n = new Set(v);
+      missing.forEach((x) => n.add(x));
+      return n;
+    });
+  }, [tab, split]);
+
+  // "Left slot" hosts every tab in single-mode, and Notes in split-mode.
+  // "Right slot" hosts only the split companion.
+  const isLeftSlot = (id: WorkspaceTab) => !split || id === "notes";
+  const isVisible = (id: WorkspaceTab) => {
+    if (split) return id === "notes" || id === split;
+    return id === tab;
+  };
+
+  const canSplitFromTab = tab === "notes" || (SPLIT_COMPANIONS as readonly string[]).includes(tab);
+  const [splitMenuOpen, setSplitMenuOpen] = useState(false);
+
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const beginDrag = (startX: number) => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const move = (clientX: number) => {
+      const r = (clientX - rect.left) / rect.width;
+      onSetSplitRatio(r);
+    };
+    move(startX);
+    const onMove = (e: PointerEvent) => move(e.clientX);
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.style.cursor = "";
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const gridCols = split
+    ? `${splitRatio}fr 10px ${1 - splitRatio}fr`
+    : "minmax(0,1fr)";
+
   return (
     <section className="flex flex-col min-w-0 min-h-0">
       {/* Chapter header */}
@@ -412,12 +471,13 @@ const CenterPanel = memo(function CenterPanel({
         </h1>
       </header>
 
-      {/* Tabs */}
-      <nav className="sticky top-0 z-10 px-8 py-3 bg-[color:var(--warm-bg)]/95 backdrop-blur border-b border-black/5">
-        <div className="inline-flex items-center gap-1 rounded-full bg-white border border-black/5 p-1"
+      {/* Tabs + split toolbar */}
+      <nav className="sticky top-0 z-10 px-8 py-3 bg-[color:var(--warm-bg)]/95 backdrop-blur border-b border-black/5 flex items-center justify-between gap-3 flex-wrap">
+        <div className="inline-flex items-center gap-1 rounded-full bg-white border border-black/5 p-1 overflow-x-auto"
           style={{ boxShadow: "var(--mk-shadow-1)" }}>
           {TABS.map((t) => {
             const active = t.id === tab;
+            const inSplit = split && (t.id === "notes" || t.id === split);
             return (
               <button
                 key={t.id}
@@ -426,7 +486,9 @@ const CenterPanel = memo(function CenterPanel({
                 className={`mk-press inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-semibold transition ${
                   active
                     ? "bg-[color:var(--warm-ink)] text-white"
-                    : "text-[color:var(--warm-ink)]/65 hover:text-[color:var(--warm-ink)]"
+                    : inSplit
+                      ? "text-[color:var(--warm-ink)] bg-[color:var(--warm-ink)]/8"
+                      : "text-[color:var(--warm-ink)]/65 hover:text-[color:var(--warm-ink)]"
                 }`}
                 aria-pressed={active}
               >
@@ -436,23 +498,196 @@ const CenterPanel = memo(function CenterPanel({
             );
           })}
         </div>
+
+        <SplitToolbar
+          split={split}
+          activeTab={tab}
+          canSplit={canSplitFromTab}
+          open={splitMenuOpen}
+          onOpenChange={setSplitMenuOpen}
+          onSetSplit={onSetSplit}
+        />
       </nav>
 
-      {/* Body */}
-      <div className="flex-1 overflow-y-auto mk-scroll">
-        <div className="mx-auto max-w-[880px] px-8 py-10">
-          {loading ? (
-            <ModeSkeleton />
-          ) : tab === "notes"      ? <NotesMode chapter={chapter} data={data} />
-            : tab === "pdf"        ? <PdfMode chapter={chapter} />
-            : tab === "flashcards" ? <FlashcardsMode chapter={chapter} data={data} />
-            : tab === "quiz"       ? <QuizMode chapter={chapter} data={data} />
-            :                        <HistoryMode chapter={chapter} data={data} />}
+      {/* Body — persistent tab panels laid out in a grid */}
+      <div className="flex-1 min-h-0 overflow-hidden">
+        <div
+          ref={bodyRef}
+          className="h-full grid"
+          style={{
+            gridTemplateColumns: gridCols,
+            transition: "grid-template-columns 260ms cubic-bezier(.2,.7,.2,1)",
+          }}
+        >
+          {/* All visited tabs stay mounted; display toggles their visibility. */}
+          {TABS.map((t) => {
+            if (!visited.has(t.id)) return null;
+            const visible = isVisible(t.id);
+            const col = split ? (isLeftSlot(t.id) ? "1 / 2" : "3 / 4") : "1 / -1";
+            return (
+              <div
+                key={t.id}
+                role="tabpanel"
+                aria-hidden={!visible}
+                className="min-w-0 min-h-0 overflow-y-auto mk-scroll"
+                style={{ gridColumn: col, display: visible ? "block" : "none" }}
+              >
+                <div className={split ? "px-6 py-8" : "mx-auto max-w-[880px] px-8 py-10"}>
+                  {loading && t.id === tab ? (
+                    <ModeSkeleton />
+                  ) : t.id === "notes"      ? <NotesMode chapter={chapter} data={data} />
+                    : t.id === "pdf"        ? <PdfMode chapter={chapter} />
+                    : t.id === "flashcards" ? <FlashcardsMode chapter={chapter} data={data} />
+                    : t.id === "quiz"       ? <QuizMode chapter={chapter} data={data} />
+                    : t.id === "history"    ? <HistoryMode chapter={chapter} data={data} />
+                    : t.id === "mindmap"    ? <PlaceholderMode icon={Network} title="Mind maps arrive next release." body="Concept graphs generated from your notes will appear here — with zoom, pan, and drag-to-arrange." />
+                    :                         <PlaceholderMode icon={PenTool} title="Whiteboard arrives next release." body="Freeform sketching, diagrams and equation ink — synced to your notes and flashcards." />}
+                </div>
+              </div>
+            );
+          })}
+
+          {split && (
+            <SplitDivider
+              ratio={splitRatio}
+              onDragStart={beginDrag}
+              onResetToHalf={() => onSetSplitRatio(0.5)}
+              onKeyAdjust={(delta) => onSetSplitRatio(clampRatio(splitRatio + delta))}
+            />
+          )}
         </div>
       </div>
     </section>
   );
 });
+
+function SplitToolbar({
+  split, activeTab, canSplit, open, onOpenChange, onSetSplit,
+}: {
+  split: SplitCompanion | null;
+  activeTab: WorkspaceTab;
+  canSplit: boolean;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onSetSplit: (c: SplitCompanion | null) => void;
+}) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) onOpenChange(false);
+    };
+    window.addEventListener("mousedown", onDoc);
+    return () => window.removeEventListener("mousedown", onDoc);
+  }, [open, onOpenChange]);
+
+  const companions: { id: SplitCompanion; label: string; icon: LucideIcon }[] = [
+    { id: "pdf",        label: "Notes + PDF",        icon: FileText },
+    { id: "flashcards", label: "Notes + Flashcards", icon: Layers },
+    { id: "quiz",       label: "Notes + Quiz",       icon: Target },
+  ];
+
+  if (split) {
+    return (
+      <div className="inline-flex items-center gap-1 rounded-full bg-white border border-black/5 p-1"
+        style={{ boxShadow: "var(--mk-shadow-1)" }}>
+        <span className="inline-flex items-center gap-2 h-9 px-3 rounded-full bg-[color:var(--warm-ink)] text-white text-[12px] font-semibold">
+          <Columns2 className="size-3.5" /> Split · Notes + {split === "pdf" ? "PDF" : split === "quiz" ? "Quiz" : "Flashcards"}
+        </span>
+        <button
+          type="button"
+          onClick={() => onSetSplit(null)}
+          className="mk-press h-9 w-9 grid place-items-center rounded-full text-[color:var(--warm-ink)]/65 hover:text-[color:var(--warm-ink)]"
+          aria-label="Exit split view"
+          title="Exit split view"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => canSplit && onOpenChange(!open)}
+        disabled={!canSplit}
+        className={`mk-press inline-flex items-center gap-2 h-9 px-3 rounded-full bg-white border border-black/5 text-[13px] font-semibold ${
+          canSplit ? "text-[color:var(--warm-ink)]/75 hover:text-[color:var(--warm-ink)]" : "text-[color:var(--warm-ink)]/30 cursor-not-allowed"
+        }`}
+        title={canSplit ? "Open split view" : "Split view supports Notes with PDF, Flashcards or Quiz"}
+      >
+        <Columns2 className="size-3.5" /> Split view
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-black/5 p-1.5 z-20"
+          style={{ boxShadow: "var(--mk-shadow-2)", animation: "wsFade .18s ease-out both" }}
+        >
+          {companions.map((c) => {
+            const suggested = activeTab === c.id || (activeTab === "notes" && c.id === "pdf");
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => { onSetSplit(c.id); onOpenChange(false); }}
+                className="mk-press w-full flex items-center gap-2 px-3 h-10 rounded-xl text-left text-[13px] font-semibold text-[color:var(--warm-ink)]/85 hover:bg-[color:var(--warm-bg)]"
+                role="menuitem"
+              >
+                <c.icon className="size-4 text-[color:var(--warm-ink)]/65" />
+                <span className="flex-1">{c.label}</span>
+                {suggested && <span className="text-[10px] uppercase tracking-widest text-[color:var(--warm-ink)]/45">Suggested</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SplitDivider({
+  ratio, onDragStart, onResetToHalf, onKeyAdjust,
+}: {
+  ratio: number;
+  onDragStart: (clientX: number) => void;
+  onResetToHalf: () => void;
+  onKeyAdjust: (delta: number) => void;
+}) {
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-valuemin={22}
+      aria-valuemax={78}
+      aria-valuenow={Math.round(ratio * 100)}
+      tabIndex={0}
+      onPointerDown={(e) => { e.preventDefault(); onDragStart(e.clientX); }}
+      onDoubleClick={onResetToHalf}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft")  { e.preventDefault(); onKeyAdjust(-0.02); }
+        if (e.key === "ArrowRight") { e.preventDefault(); onKeyAdjust( 0.02); }
+        if (e.key === "Home")       { e.preventDefault(); onResetToHalf(); }
+      }}
+      className="relative group cursor-col-resize"
+      style={{ gridColumn: "2 / 3" }}
+      title="Drag to resize · double-click to reset · ← → to adjust"
+    >
+      <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-black/8 group-hover:bg-black/25 group-focus:bg-[color:var(--warm-ink)] transition rounded-full" />
+      <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-1.5 rounded-full bg-black/15 group-hover:bg-black/30 transition" />
+    </div>
+  );
+}
+
+function PlaceholderMode({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
+  return (
+    <PremiumEmpty icon={Icon} title={title} body={body} />
+  );
+}
+
+
 
 /* ────────── Modes ────────── */
 
