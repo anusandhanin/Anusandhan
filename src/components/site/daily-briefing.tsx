@@ -13,6 +13,7 @@ import {
   useDailyBriefing, isBriefingDismissed, setBriefingDismissed,
   type IntelligentCard,
 } from "@/lib/daily-briefing";
+import { AppCard } from "@/components/app/ui";
 
 const greetingText = {
   morning: "Good morning",
