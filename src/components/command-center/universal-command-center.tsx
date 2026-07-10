@@ -136,6 +136,19 @@ export function UniversalCommandCenter() {
         togglePinned(entry.id.replace(/^pin:/, ""));
         return;
       }
+      if (entry.action === "lm-open") {
+        const obj = (entry as CommandEntry & { data?: LearningObject }).data;
+        if (!obj) return;
+        if (obj.kind === "concept") {
+          navigate({ to: "/concepts/$conceptId", params: { conceptId: obj.id } });
+          return;
+        }
+        try {
+          window.dispatchEvent(new CustomEvent("anusandhan:open-object", { detail: obj }));
+        } catch { /* noop */ }
+        navigate({ to: "/workspace" });
+        return;
+      }
 
       if (entry.to) {
         navigate({ to: entry.to, search: entry.search as never });
