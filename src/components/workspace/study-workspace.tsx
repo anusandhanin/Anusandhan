@@ -18,6 +18,7 @@ import {
   ChevronRight, Bookmark, Upload, Sparkles, MessageCircle, Wand2, Clock,
   ArrowRight, Plus, RefreshCw, PanelLeftClose, PanelRightClose,
   PlayCircle, Highlighter, Timer, ScrollText, Rocket, Check,
+  Columns2, X, Network, PenTool,
 } from "lucide-react";
 import type { StudyHub } from "@/lib/study-hubs";
 import type { TopicWorkspace } from "@/lib/study-hub";
