@@ -441,7 +441,7 @@ export const getBetaOverview = createServerFn({ method: "GET" })
       experiments: experiments.data ?? [],
       releases: releases.data ?? [],
       insights: getInsightsSnapshot(),
-      remoteConfig: listRemoteConfig(),
+      remoteConfig: listRemoteConfig().map((e) => ({ key: e.key, value: JSON.stringify(e.value) })),
     };
   });
 
