@@ -147,10 +147,10 @@ function ProfilePage() {
   return (
     <AppShell>
       {/* Ambient background wash */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-70"
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-60"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, oklch(0.55 0.22 285 / 0.28) 0%, transparent 70%)",
+            "radial-gradient(60% 50% at 50% 0%, oklch(0.42 0.06 250 / 0.22) 0%, transparent 70%)",
         }}
       />
 
