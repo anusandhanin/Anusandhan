@@ -318,19 +318,27 @@ function ProfilePage() {
             <p className="text-sm text-muted-foreground">Your transcript will appear here once you complete quizzes and notes.</p>
           ) : (
             <div className="divide-y divide-border -mx-1">
-              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
+              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
                 <span>Subject</span>
-                <span className="tabular-nums text-right w-16">Mastery</span>
-                <span className="text-right w-14">Grade</span>
+                <span className="tabular-nums text-right w-14">Mastery</span>
+                <span className="text-right w-10">Grade</span>
+                <span className="text-right w-20">Status</span>
               </div>
               {Object.entries(mastery).slice(0, 8).map(([subject, score]) => {
                 const p = Math.round(Number(score) * 100);
-                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "B+" : p >= 60 ? "B" : p >= 50 ? "C" : "—";
+                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "A-" : p >= 60 ? "B+" : p >= 50 ? "B" : p >= 40 ? "C" : "Needs Practice";
+                const status = p >= 80 ? "Excellent" : p >= 60 ? "On Track" : p >= 40 ? "Review" : "Needs Practice";
                 return (
-                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-center">
-                    <span className="text-sm font-semibold capitalize truncate">{subject}</span>
-                    <span className="text-sm tabular-nums text-muted-foreground text-right w-16">{p}%</span>
-                    <span className="text-sm font-heading font-black tabular-nums text-right w-14">{grade}</span>
+                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 items-center">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold capitalize truncate">{subject}</div>
+                      <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden">
+                        <div className="h-full bg-slate-800 dark:bg-slate-200" style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                    <span className="text-sm tabular-nums text-muted-foreground text-right w-14">{p}%</span>
+                    <span className="text-sm font-heading font-black tabular-nums text-right w-10">{grade}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right w-20 truncate">{status}</span>
                   </div>
                 );
               })}
