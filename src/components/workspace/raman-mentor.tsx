@@ -269,7 +269,7 @@ export const RamanMentor = memo(function RamanMentor({ chapter, subject, tab }: 
         },
       },
     );
-  }, [chapter.label, chapter.slug, subject, tab, selection, streaming, messages]);
+  }, [chapter.label, chapter.slug, subject, tab, selection, streaming, messages, adaptive]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
