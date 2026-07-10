@@ -171,13 +171,23 @@ function ReaderPage() {
     [notes],
   );
 
+  const { pct } = useReaderProgress(noteId);
+  const { headings, activeId } = useActiveHeading("reader-article", note?.content);
+  const onJumpHeading = useCallback((id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }, []);
+
   return (
     <AppShell>
+      <ReadingProgressBar pct={pct} />
       <div className={readerModes.surfaceClass}>
         <div
           className="grid gap-0 min-h-[calc(100dvh-3.5rem)]"
           style={{
-            gridTemplateColumns: `${leftOpen ? "14rem" : "0"} minmax(0, 1fr) ${rightOpen ? "17rem" : "0"}`,
+            gridTemplateColumns: `${leftOpen ? "14rem" : "0"} minmax(0, 1fr) ${rightOpen ? "var(--reader-right, 17rem)" : "0"}`,
             transition: "grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1)",
             willChange: "grid-template-columns",
           }}
