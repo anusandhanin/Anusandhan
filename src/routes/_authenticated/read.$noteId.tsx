@@ -38,6 +38,11 @@ import {
   FloatingWorkspace, FloatingToolbar, PremiumSummary,
   ReadingProgressBar, useActiveHeading, useReaderProgress,
 } from "@/components/reader/premium";
+import {
+  useReaderShortcuts, useReadingTracker, ReaderCommandPalette, HeadingActions,
+} from "@/components/reader/intelligence";
+import { useCreateBookmark } from "@/lib/reader-data";
+import { toast } from "sonner";
 
 type NoteRow = {
   id: string;
