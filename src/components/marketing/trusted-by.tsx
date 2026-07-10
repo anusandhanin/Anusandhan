@@ -1,4 +1,4 @@
-const LOGOS = [
+import { Reveal } from "@/lib/motion";
   "IIT Kanpur",
   "BITS Pilani",
   "DPS RK Puram",

@@ -67,7 +67,7 @@ export function StudentStories() {
                   <div className="text-[12px] text-[color:var(--warm-ink)]/60">{t.role}</div>
                 </div>
               </figcaption>
-            </figure>
+            </Reveal>
           ))}
         </div>
       </div>
