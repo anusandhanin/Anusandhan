@@ -33,6 +33,7 @@ import { BlueprintPreview, GOAL_META, type BuilderGoal } from "@/components/mock
 import { StudioDashboard } from "@/components/mock-tests/studio/dashboard";
 import { GeneratorShell } from "@/components/mock-tests/studio/generator/generator-shell";
 import { StudioLibrary } from "@/components/mock-tests/studio/library";
+import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   head: () => ({
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   component: MockTestStudio,
 });
 
-type View = "dashboard" | "library" | "create" | "pyq" | "preflight" | "runner" | "results" | "recovery";
+type View = "dashboard" | "library" | "create" | "pyq" | "preflight" | "runner" | "results" | "recovery" | "analytics";
 
 const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }[] = [
   { id: "topic",          label: "Manual Topic",        icon: Sparkles,     desc: "Type any topic" },
@@ -106,6 +107,7 @@ export function MockTestStudio() {
               onCreate={() => setView("create")}
               onPyq={() => setView("pyq")}
               onLibrary={() => setView("library")}
+              onAnalytics={() => setView("analytics")}
               onContinue={() => {
                 const id = loadContinue();
                 const att = attempts.find((a) => a.id === id && a.status === "in_progress");
@@ -115,6 +117,22 @@ export function MockTestStudio() {
                 setView("runner");
               }}
               onOpen={(t) => { setActiveTestId(t.id); setView("library"); }}
+              onReview={(a) => {
+                setActiveTestId(a.testId);
+                setActiveAttemptId(a.id);
+                setView("results");
+              }}
+            />
+          )}
+          {view === "analytics" && (
+            <StudioAnalytics
+              tests={tests}
+              attempts={attempts}
+              continueId={typeof window !== "undefined" ? loadContinue() : null}
+              onBack={() => setView("dashboard")}
+              onCreate={() => setView("create")}
+              onPyq={() => setView("pyq")}
+              onLibrary={() => setView("library")}
               onReview={(a) => {
                 setActiveTestId(a.testId);
                 setActiveAttemptId(a.id);
@@ -331,10 +349,10 @@ export function MockTestStudio() {
 /* ============================== DASHBOARD ============================== */
 
 function Dashboard({
-  tests, attempts, onCreate, onPyq, onLibrary, onContinue, onOpen, onReview,
+  tests, attempts, onCreate, onPyq, onLibrary, onAnalytics, onContinue, onOpen, onReview,
 }: {
   tests: MockTest[]; attempts: MockAttempt[];
-  onCreate: () => void; onPyq: () => void; onLibrary: () => void; onContinue: () => void;
+  onCreate: () => void; onPyq: () => void; onLibrary: () => void; onAnalytics: () => void; onContinue: () => void;
   onOpen: (t: MockTest) => void; onReview: (a: MockAttempt) => void;
 }) {
   const continueId = typeof window !== "undefined" ? loadContinue() : null;
@@ -346,6 +364,7 @@ function Dashboard({
       onCreate={onCreate}
       onPyq={onPyq}
       onLibrary={onLibrary}
+      onAnalytics={onAnalytics}
       onContinue={onContinue}
       onOpen={onOpen}
       onReview={onReview}
