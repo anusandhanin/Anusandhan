@@ -70,8 +70,7 @@ export function MarketingPricing() {
               <div className="mt-3 flex items-baseline gap-1">
                 <span className="font-heading text-4xl font-extrabold text-[color:var(--warm-ink)]">{t.price}</span>
                 <span className="text-sm text-[color:var(--warm-ink)]/60">{t.tag}</span>
-            </Reveal>
-
+              </div>
               <ul className="mt-6 space-y-3">
                 {t.perks.map((p) => (
                   <li key={p} className="flex items-start gap-3 text-[14px] text-[color:var(--warm-ink)]/85">
@@ -88,9 +87,10 @@ export function MarketingPricing() {
               >
                 {t.cta}
               </Link>
-            </div>
+            </Reveal>
           ))}
         </div>
+
       </div>
     </section>
   );
