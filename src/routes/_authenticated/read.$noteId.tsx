@@ -396,6 +396,11 @@ function ReaderPage() {
               />
             ) : null}
 
+            {/* Phase D: mastery pills from learning memory */}
+            {uid && note?.content ? (
+              <MasteryPills userId={uid} containerId="reader-article" refreshKey={noteId} />
+            ) : null}
+
             {/* Floating selection toolbar */}
             {selection && uid && noteId && (
               <SelectionToolbar
