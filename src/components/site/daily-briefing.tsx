@@ -161,7 +161,7 @@ export function DailyBriefing() {
               </Link>
             )}
           </div>
-        </section>
+        </AppCard>
       ) : (
         <button
           type="button"
