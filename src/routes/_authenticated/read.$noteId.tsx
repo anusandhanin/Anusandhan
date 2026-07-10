@@ -40,6 +40,7 @@ import {
 } from "@/components/reader/premium";
 import {
   useReaderShortcuts, useReadingTracker, ReaderCommandPalette, HeadingActions,
+  useLearningSync, useReaderInsight, ReaderInsightCard, MasteryPills,
 } from "@/components/reader/intelligence";
 import { useCreateBookmark } from "@/lib/reader-data";
 import { toast } from "sonner";
@@ -200,7 +201,8 @@ function ReaderPage() {
     () => (note?.content ? note.content.trim().split(/\s+/).length : 0),
     [note?.content],
   );
-  useReadingTracker(noteId, wordCount || null);
+  const readingStats = useReadingTracker(noteId, wordCount || null);
+  useLearningSync({ userId: uid, noteId, containerId: "reader-article", ready: !!note?.content });
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const createBookmark = useCreateBookmark(uid, noteId);
@@ -224,6 +226,18 @@ function ReaderPage() {
     onEscape: () => setPaletteOpen(false),
   }), [runContextualAI, selection, note, createHighlight, clearSelection]);
   useReaderShortcuts(shortcutHandlers);
+
+  const insight = useReaderInsight({
+    userId: uid,
+    noteTitle: note?.title,
+    stats: readingStats,
+    onQuiz: () => runContextualAI("mcqs", note?.content?.slice(0, 2000)),
+    onFlashcards: () => runContextualAI("flashcards", note?.content?.slice(0, 2000)),
+    onRevise: () => runContextualAI("summarize", note?.content?.slice(0, 2000)),
+    onAskRaman: () => runContextualAI("explain", note?.title),
+  });
+
+
 
 
   return (
@@ -359,6 +373,7 @@ function ReaderPage() {
                     </div>
                   </header>
                   <ReaderBody text={note.content ?? "*This note has no content yet.*"} />
+                  <ReaderInsightCard insight={insight} />
                 </>
               )}
             </article>
@@ -379,6 +394,11 @@ function ReaderPage() {
                   runContextualAI(map[action], text);
                 }}
               />
+            ) : null}
+
+            {/* Phase D: mastery pills from learning memory */}
+            {uid && note?.content ? (
+              <MasteryPills userId={uid} containerId="reader-article" refreshKey={noteId} />
             ) : null}
 
             {/* Floating selection toolbar */}
