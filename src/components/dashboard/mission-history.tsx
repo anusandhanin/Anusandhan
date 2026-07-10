@@ -121,6 +121,6 @@ export function MissionHistory() {
           );
         })}
       </ol>
-    </section>
+    </AppCard>
   );
 }
