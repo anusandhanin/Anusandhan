@@ -90,6 +90,6 @@ export function ContinueLearningCard() {
           })}
         </ul>
       )}
-    </section>
+    </AppCard>
   );
 }
