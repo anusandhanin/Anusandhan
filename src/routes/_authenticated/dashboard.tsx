@@ -611,21 +611,6 @@ const TimelineDay = memo(function TimelineDay({ label, entries }: { label: strin
   );
 });
 
-const Stat = memo(function Stat({
-  label, value, sub, icon,
-}: {
-  label: string; value: string; sub?: string; icon: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-2xl border border-border/60 bg-card p-3">
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        {icon}<span>{label}</span>
-      </div>
-      <div className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">{value}</div>
-      {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
-    </div>
-  );
-});
 
 const SelectedExamChip = memo(function SelectedExamChip() {
   const { exam } = useSelectedExam();
