@@ -340,6 +340,11 @@ function MasteryCard({ memory, conceptId }: { memory: ConceptMemory | null; conc
           </span>
         </div>
       )}
+      {/* V7.6.2 — human-friendly "why this score?" explainer, no formulas. */}
+      <p className="mb-3 text-[12px] text-[color:var(--warm-ink)]/60 leading-snug">
+        <span className="font-semibold text-[color:var(--warm-ink)]/75">Why this score? </span>
+        Based on your quiz performance, flashcard confidence and recent study history.
+      </p>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
         {cells.map((c) => (
           <div key={c.label} className="rounded-2xl bg-[color:var(--warm-ink)]/4 p-3">
