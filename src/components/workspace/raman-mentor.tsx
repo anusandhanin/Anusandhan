@@ -364,6 +364,22 @@ export const RamanMentor = memo(function RamanMentor({ chapter, subject, tab }: 
         </div>
       </div>
 
+      {/* V7.6.2 — session briefing (default panel, no auto-message). */}
+      {!hasConversation && adaptive && (adaptive.primary || adaptive.recommendations.length > 0) && (
+        <div className="mx-3 mt-3 rounded-xl border border-black/5 bg-[color:var(--warm-bg)]/70 p-3">
+          <div className="mk-eyebrow mb-1"><Sparkles className="size-3" /> Session briefing</div>
+          <p className="text-[12.5px] text-[color:var(--warm-ink)]/80 leading-snug">
+            Good to see you back.
+            {adaptive.primary
+              ? ` Today's priority for ${adaptive.chapter} is ${adaptive.primary.title.toLowerCase()} — ${adaptive.primary.reason.toLowerCase()}`
+              : ` I'll keep watching your progress on ${adaptive.chapter}.`}
+            {adaptive.recommendations[0]
+              ? ` After this, I'd recommend ${adaptive.recommendations[0].title}.`
+              : ""}
+          </p>
+        </div>
+      )}
+
       {/* Conversation */}
       {hasConversation && (
         <div ref={scrollRef} className="mt-3 max-h-[46vh] overflow-y-auto mk-scroll px-3 pb-2 space-y-3">
