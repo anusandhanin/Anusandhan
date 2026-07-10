@@ -1,4 +1,6 @@
 import { FileUp, BookOpen, Layers, HelpCircle, RefreshCw, Timer, BarChart3, Trophy } from "lucide-react";
+import { Reveal } from "@/lib/motion";
+
 
 const STEPS = [
   { icon: FileUp,   label: "Upload PDF",         color: "var(--a-cyan)" },
