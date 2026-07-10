@@ -114,6 +114,26 @@ export function StudyWorkspace(props: StudyWorkspaceProps) {
 
   useEffect(() => { setLayout({ tab }); }, [tab, setLayout]);
 
+  // Related Knowledge → switch tabs when a linked object is opened.
+  useEffect(() => {
+    const KIND_TO_TAB: Record<string, WorkspaceTab> = {
+      note: "notes",
+      flashcard: "flashcards", flashcard_deck: "flashcards",
+      quiz: "quiz", quiz_question: "quiz", quiz_attempt: "quiz",
+      mindmap: "mindmap", mindmap_node: "mindmap",
+      pdf: "pdf", pdf_section: "pdf", pdf_highlight: "pdf",
+      raman_conversation: "notes",
+      weak_topic: "history",
+    };
+    const handler = (evt: Event) => {
+      const obj = (evt as CustomEvent<{ kind?: string }>).detail;
+      const target = obj?.kind ? KIND_TO_TAB[obj.kind] : undefined;
+      if (target) setTab(target);
+    };
+    window.addEventListener("anusandhan:open-object", handler as EventListener);
+    return () => window.removeEventListener("anusandhan:open-object", handler as EventListener);
+  }, []);
+
   return (
     <div
       className="w-full"
