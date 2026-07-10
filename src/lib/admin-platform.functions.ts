@@ -27,11 +27,24 @@ async function ensureAdmin({ supabase, userId }: Ctx): Promise<void> {
   if (!data) throw new Error("Forbidden");
 }
 
+function serializeAudit<T extends { metadata?: Record<string, unknown> }>(
+  events: T[],
+): Array<Omit<T, "metadata"> & { metadata?: string }> {
+  return events.map(({ metadata, ...rest }) => ({
+    ...(rest as Omit<T, "metadata">),
+    metadata: metadata ? JSON.stringify(metadata) : undefined,
+  }));
+}
+
 export const getAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await ensureAdmin(context as Ctx);
-    return getAdminDashboard();
+    const snap = await getAdminDashboard();
+    return {
+      ...snap,
+      audit: { ...snap.audit, events: serializeAudit(snap.audit.events) },
+    };
   });
 
 export const getAdminAuditEvents = createServerFn({ method: "POST" })
@@ -39,7 +52,8 @@ export const getAdminAuditEvents = createServerFn({ method: "POST" })
   .inputValidator((data: AuditFilter | undefined) => data ?? {})
   .handler(async ({ context, data }) => {
     await ensureAdmin(context as Ctx);
-    return queryAudit(data);
+    const result = queryAudit(data);
+    return { ...result, events: serializeAudit(result.events) };
   });
 
 export const getAdminCosts = createServerFn({ method: "GET" })

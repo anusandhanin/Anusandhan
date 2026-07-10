@@ -112,6 +112,7 @@ import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
 import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenticated/admin.pyq-ops'
 import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin.pipeline'
+import { Route as AuthenticatedAdminOverviewRouteImport } from './routes/_authenticated/admin.overview'
 import { Route as AuthenticatedAdminOcrRouteImport } from './routes/_authenticated/admin.ocr'
 import { Route as AuthenticatedAdminObservabilityRouteImport } from './routes/_authenticated/admin.observability'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
@@ -683,6 +684,12 @@ const AuthenticatedAdminPipelineRoute =
     path: '/pipeline',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminOverviewRoute =
+  AuthenticatedAdminOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminOcrRoute = AuthenticatedAdminOcrRouteImport.update({
   id: '/ocr',
   path: '/ocr',
@@ -821,6 +828,7 @@ export interface FileRoutesByFullPath {
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/observability': typeof AuthenticatedAdminObservabilityRoute
   '/admin/ocr': typeof AuthenticatedAdminOcrRoute
+  '/admin/overview': typeof AuthenticatedAdminOverviewRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
@@ -935,6 +943,7 @@ export interface FileRoutesByTo {
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/observability': typeof AuthenticatedAdminObservabilityRoute
   '/admin/ocr': typeof AuthenticatedAdminOcrRoute
+  '/admin/overview': typeof AuthenticatedAdminOverviewRoute
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
@@ -1053,6 +1062,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/observability': typeof AuthenticatedAdminObservabilityRoute
   '/_authenticated/admin/ocr': typeof AuthenticatedAdminOcrRoute
+  '/_authenticated/admin/overview': typeof AuthenticatedAdminOverviewRoute
   '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/_authenticated/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
@@ -1171,6 +1181,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/observability'
     | '/admin/ocr'
+    | '/admin/overview'
     | '/admin/pipeline'
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
@@ -1285,6 +1296,7 @@ export interface FileRouteTypes {
     | '/admin/notifications'
     | '/admin/observability'
     | '/admin/ocr'
+    | '/admin/overview'
     | '/admin/pipeline'
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
@@ -1402,6 +1414,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/observability'
     | '/_authenticated/admin/ocr'
+    | '/_authenticated/admin/overview'
     | '/_authenticated/admin/pipeline'
     | '/_authenticated/admin/pyq-ops'
     | '/_authenticated/admin/pyq-review'
@@ -2205,6 +2218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPipelineRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/overview': {
+      id: '/_authenticated/admin/overview'
+      path: '/overview'
+      fullPath: '/admin/overview'
+      preLoaderRoute: typeof AuthenticatedAdminOverviewRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/ocr': {
       id: '/_authenticated/admin/ocr'
       path: '/ocr'
@@ -2308,6 +2328,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminObservabilityRoute: typeof AuthenticatedAdminObservabilityRoute
   AuthenticatedAdminOcrRoute: typeof AuthenticatedAdminOcrRoute
+  AuthenticatedAdminOverviewRoute: typeof AuthenticatedAdminOverviewRoute
   AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
   AuthenticatedAdminPyqOpsRoute: typeof AuthenticatedAdminPyqOpsRoute
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
@@ -2326,6 +2347,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminObservabilityRoute: AuthenticatedAdminObservabilityRoute,
   AuthenticatedAdminOcrRoute: AuthenticatedAdminOcrRoute,
+  AuthenticatedAdminOverviewRoute: AuthenticatedAdminOverviewRoute,
   AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
   AuthenticatedAdminPyqOpsRoute: AuthenticatedAdminPyqOpsRoute,
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
