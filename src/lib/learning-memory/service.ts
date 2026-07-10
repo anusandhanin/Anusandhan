@@ -20,6 +20,16 @@ import {
   type RelatedBundle, type RelationType,
 } from "./relationships";
 
+export type ConceptMemory = {
+  conceptId: string;
+  lastStudiedAt: string | null;
+  revisionCount: number;
+  masteryScore: number | null;
+  quizAccuracy: number | null;
+  flashcardConfidence: number | null;
+  ramanInteractions: number;
+};
+
 const QUEUE_KEY = "anusandhan.learning-memory.queue.v1";
 const CACHE_TTL_MS = 60_000;
 
