@@ -478,7 +478,7 @@ function IdCard(props: {
   return (
     <div className="relative pt-2 pb-4 [perspective:1200px] animate-fade-in" onMouseMove={onMove} onMouseLeave={onLeave}>
       {/* soft glow */}
-      <div className="absolute inset-x-6 top-4 bottom-2 rounded-[2rem] bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 opacity-40 blur-3xl -z-0" />
+      <div className="absolute inset-x-6 top-4 bottom-2 rounded-[2rem] bg-slate-900/30 opacity-40 blur-3xl -z-0" />
 
       <div className="id-card-float will-change-transform">
         <article
@@ -486,27 +486,27 @@ function IdCard(props: {
           className="id-card-shine relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7 text-white transition-transform duration-300 ease-out will-change-transform"
           style={{
             background:
-              "linear-gradient(135deg, oklch(0.36 0.19 275) 0%, oklch(0.44 0.22 268) 45%, oklch(0.32 0.24 300) 100%)",
-            border: "1px solid rgba(255,255,255,0.2)",
+              "linear-gradient(135deg, oklch(0.22 0.03 250) 0%, oklch(0.28 0.04 245) 45%, oklch(0.20 0.03 255) 100%)",
+            border: "1px solid rgba(255,255,255,0.16)",
             boxShadow:
-              "0 30px 80px -20px rgba(76,29,149,0.55), inset 0 1px 0 rgba(255,255,255,0.32), inset 0 0 0 1px rgba(255,255,255,0.06)",
+              "0 30px 80px -20px rgba(15,23,42,0.55), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.05)",
           }}
         >
           {/* Metallic top edge highlight */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
           {/* Metallic bottom edge */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-          {/* Decorative blobs */}
-          <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-white/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-fuchsia-300/15 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          {/* Decorative wash */}
+          <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-white/[0.04] blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-white/[0.04] blur-3xl" />
           {/* Micro-dot pattern */}
           <div className="pointer-events-none absolute inset-0 opacity-[0.05]"
             style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-          {/* Hologram guilloché */}
-          <div className="pointer-events-none absolute inset-0 opacity-[0.08] mix-blend-overlay"
+          {/* Guilloché */}
+          <div className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
             style={{
               backgroundImage:
-                "repeating-linear-gradient(45deg, rgba(255,255,255,0.6) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.4) 0 1px, transparent 1px 8px)",
+                "repeating-linear-gradient(45deg, rgba(255,255,255,0.5) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.3) 0 1px, transparent 1px 8px)",
             }} />
 
           {/* Header */}
