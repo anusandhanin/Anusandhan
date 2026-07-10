@@ -341,12 +341,12 @@ function Dashboard() {
 
         {/* 6. Weekly Progress */}
         <Section title="This week" action={<Link to="/analytics" className="hover:text-foreground transition-colors">Details</Link>}>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Stat label="Practice" value={`${weeklyQ}`} sub="questions" icon={<Target className="size-3.5" aria-hidden />} />
-            <Stat label="Accuracy" value={`${weeklyAcc}%`} sub="on quizzes" icon={<TrendingUp className="size-3.5" aria-hidden />} />
-            <Stat label="Streak" value={`${streak?.current_streak ?? 0}`} sub="days in a row" icon={<Flame className="size-3.5" aria-hidden />} />
-            <Stat label="Sessions" value={`${weekAttempts.length}`} sub="this week" icon={<CalendarCheck className="size-3.5" aria-hidden />} />
-          </div>
+          <AppStatGrid min="9rem" gap="sm">
+            <AppMetricCard padding="sm" label="Practice" value={`${weeklyQ}`} hint="questions" icon={<Target className="size-4" aria-hidden />} />
+            <AppMetricCard padding="sm" label="Accuracy" value={`${weeklyAcc}%`} hint="on quizzes" icon={<TrendingUp className="size-4" aria-hidden />} />
+            <AppMetricCard padding="sm" label="Streak" value={`${streak?.current_streak ?? 0}`} hint="days in a row" icon={<Flame className="size-4" aria-hidden />} />
+            <AppMetricCard padding="sm" label="Sessions" value={`${weekAttempts.length}`} hint="this week" icon={<CalendarCheck className="size-4" aria-hidden />} />
+          </AppStatGrid>
         </Section>
 
         {/* 7. Mission History — 7-day consistency strip */}
