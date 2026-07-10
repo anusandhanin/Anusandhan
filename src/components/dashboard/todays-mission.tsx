@@ -295,7 +295,7 @@ export function TodaysMission({
                   className={
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
                     (active
-                      ? "border-indigo-500 bg-indigo-500 text-white"
+                      ? "border-foreground bg-foreground text-background"
                       : "border-border/60 bg-background/60 text-foreground/80 hover:border-foreground/40")
                   }
                 >
