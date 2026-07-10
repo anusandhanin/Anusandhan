@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Bot, Sparkles } from "lucide-react";
 import { getLastChapter, type LastChapter } from "@/lib/classroom-context";
+import { AppCard } from "@/components/app/ui";
 
 export function RamanSurface() {
   const [last, setLast] = useState<LastChapter | null>(null);
