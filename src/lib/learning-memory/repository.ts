@@ -68,6 +68,8 @@ export interface LearningMemoryProvider {
   getObjectById(id: string): Promise<LearningObject | null>;
   findObject(userId: string, kind: LearningObjectKind, externalId: string): Promise<LearningObject | null>;
   listObjectsByChapter(userId: string, chapter: string): Promise<LearningObject[]>;
+  listAllObjects(userId: string, limit?: number): Promise<LearningObject[]>;
+  listAllEdges(userId: string, limit?: number): Promise<LearningEdge[]>;
   linkObjects(userId: string, sourceId: string, targetId: string, relationType: RelationType, metadata?: Record<string, unknown>): Promise<LearningEdge>;
   outgoingEdges(userId: string, sourceId: string): Promise<LearningEdge[]>;
   incomingEdges(userId: string, targetId: string): Promise<LearningEdge[]>;
@@ -144,6 +146,27 @@ export const supabaseProvider: LearningMemoryProvider = {
       .limit(500);
     if (error) throw error;
     return (data as ObjectRow[]).map(toObject);
+  },
+
+  async listAllObjects(userId, limit = 1000) {
+    const { data, error } = await supabase
+      .from("learning_objects")
+      .select("*")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data as ObjectRow[]).map(toObject);
+  },
+
+  async listAllEdges(userId, limit = 5000) {
+    const { data, error } = await supabase
+      .from("learning_edges")
+      .select("*")
+      .eq("user_id", userId)
+      .limit(limit);
+    if (error) throw error;
+    return (data as EdgeRow[]).map(toEdge);
   },
 
   async linkObjects(userId, sourceId, targetId, relationType, metadata) {

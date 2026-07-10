@@ -176,6 +176,19 @@ class LearningMemoryService {
     catch { return []; }
   }
 
+  /* ─── Read: full graph snapshot (bounded) ─── */
+  async loadGraph(opts?: { objectLimit?: number; edgeLimit?: number }): Promise<{ objects: LearningObject[]; edges: import("./relationships").LearningEdge[] }> {
+    const userId = await this.currentUserId();
+    if (!userId) return { objects: [], edges: [] };
+    try {
+      const [objects, edges] = await Promise.all([
+        this.provider.listAllObjects(userId, opts?.objectLimit ?? 800),
+        this.provider.listAllEdges(userId, opts?.edgeLimit ?? 4000),
+      ]);
+      return { objects, edges };
+    } catch { return { objects: [], edges: [] }; }
+  }
+
   /* ─── Read: everything for a chapter, bundled ─── */
   async listByChapter(chapter: string): Promise<LearningObject[]> {
     const userId = await this.currentUserId();
