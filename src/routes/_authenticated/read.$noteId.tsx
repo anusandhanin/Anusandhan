@@ -42,6 +42,11 @@ import {
   useReaderShortcuts, useReadingTracker, ReaderCommandPalette, HeadingActions,
   useLearningSync, useReaderInsight, ReaderInsightCard, MasteryPills,
 } from "@/components/reader/intelligence";
+import {
+  useWorkspaceMode, useAdaptiveRecommendation,
+  LearningDock, AdaptiveRecommendationBanner,
+  type WorkspaceMode,
+} from "@/components/reader/adaptive";
 import { useCreateBookmark } from "@/lib/reader-data";
 import { toast } from "sonner";
 
@@ -236,6 +241,22 @@ function ReaderPage() {
     onRevise: () => runContextualAI("summarize", note?.content?.slice(0, 2000)),
     onAskRaman: () => runContextualAI("explain", note?.title),
   });
+  /* -------- Phase E: adaptive workspace orchestration -------- */
+  const [modeOverride, setModeOverride] = useState<WorkspaceMode | null>(null);
+  const workspaceMode = useWorkspaceMode({
+    userId: uid, noteId, stats: readingStats, override: modeOverride,
+  });
+  const recommendation = useAdaptiveRecommendation({
+    userId: uid,
+    mode: workspaceMode.mode,
+    stats: readingStats,
+    handlers: {
+      quiz: () => runContextualAI("mcqs", note?.content?.slice(0, 2000)),
+      flashcards: () => runContextualAI("flashcards", note?.content?.slice(0, 2000)),
+      revise: () => runContextualAI("summarize", note?.content?.slice(0, 2000)),
+      askRaman: () => runContextualAI("explain", note?.title),
+    },
+  });
 
 
 
@@ -374,6 +395,7 @@ function ReaderPage() {
                   </header>
                   <ReaderBody text={note.content ?? "*This note has no content yet.*"} />
                   <ReaderInsightCard insight={insight} />
+                  <AdaptiveRecommendationBanner rec={recommendation} />
                 </>
               )}
             </article>
@@ -525,6 +547,16 @@ function ReaderPage() {
             );
           }}
         />
+
+        {/* ============ Phase E: persistent learning dock ============ */}
+        {uid && noteId && (
+          <LearningDock
+            mode={workspaceMode}
+            stats={readingStats}
+            pct={pct}
+            onSelectMode={setModeOverride}
+          />
+        )}
       </div>
     </AppShell>
   );
