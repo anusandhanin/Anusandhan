@@ -85,7 +85,7 @@ function AdminReferralsPage() {
           {queueQ.isLoading ? (
             <AppSkeleton className="h-32" />
           ) : (queueQ.data ?? []).length === 0 ? (
-            <AppEmptyState title="Queue clear" subtitle="No pending fraud cases." icon={ShieldAlert} />
+            <AppEmptyState title="Queue clear" description="No pending fraud cases." icon={<ShieldAlert className="h-5 w-5" />} />
           ) : (
             <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-card">
               {(queueQ.data ?? []).map((row: any) => (
@@ -130,7 +130,7 @@ function AdminReferralsPage() {
           {topQ.isLoading ? (
             <AppSkeleton className="h-32" />
           ) : (topQ.data ?? []).length === 0 ? (
-            <AppEmptyState title="No data yet" subtitle="Once learners refer friends they'll show up here." icon={Users} />
+            <AppEmptyState title="No data yet" description="Once learners refer friends they'll show up here." icon={<Users className="h-5 w-5" />} />
           ) : (
             <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">
               <table className="w-full text-sm">
