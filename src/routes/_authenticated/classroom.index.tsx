@@ -7,6 +7,7 @@ import { loadTopicIndex } from "@/lib/study-hub";
 import { useStudyHubs } from "@/lib/study-hubs";
 import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomCommandCenter } from "@/components/classroom/command-center";
+import { StudyFeaturesGrid } from "@/components/classroom/study-features-grid";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
@@ -55,6 +56,9 @@ function ClassroomDashboard() {
         weakTopics={weakTopics}
         last={last}
       />
+      <div className="max-w-6xl mx-auto px-4 pb-10">
+        <StudyFeaturesGrid />
+      </div>
     </AppShell>
   );
 }
