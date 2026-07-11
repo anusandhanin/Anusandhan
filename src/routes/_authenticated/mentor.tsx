@@ -137,7 +137,7 @@ function MentorView() {
   return (
     <div className="space-y-6 animate-fade-in">
       <GlassCard className="overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10" />
+        <div className="absolute inset-0" />
         <div className="relative p-6 md:p-8">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
@@ -198,7 +198,7 @@ function MentorView() {
         </GlassCard>
       </div>
 
-      <GlassCard className="p-5 bg-gradient-to-br from-blue-50 to-purple-50">
+      <GlassCard className="p-5">
         <div className="flex items-center gap-2 mb-2">
           <Quote className="size-4 text-purple-600" />
           <h3 className="font-bold">Motivation from Raman</h3>
@@ -274,7 +274,7 @@ function RecoveryView() {
   ];
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Activity className="size-5 text-purple-600" />
           <h2 className="text-2xl font-bold">AI Recovery Mode 2.0</h2>
@@ -343,7 +343,7 @@ function RevisionPackView() {
   };
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-amber-50 to-orange-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-3">
           <Zap className="size-5 text-orange-600" />
           <h2 className="text-2xl font-bold">One-Click Revision Pack</h2>
@@ -396,7 +396,7 @@ function ReplayView() {
   }[s] || "");
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-indigo-50 to-blue-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <PlayCircle className="size-5 text-indigo-600" />
           <h2 className="text-2xl font-bold">AI Exam Hall Replay</h2>
@@ -486,7 +486,7 @@ function ReadinessView() {
   };
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-emerald-50 to-teal-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Target className="size-5 text-emerald-600" />
           <h2 className="text-2xl font-bold">AI Readiness Score</h2>
@@ -520,7 +520,7 @@ function JourneyView() {
   }[k] || Star);
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-rose-50 to-pink-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <MapPin className="size-5 text-rose-600" />
           <h2 className="text-2xl font-bold">Your Learning Journey</h2>
@@ -553,7 +553,7 @@ function DNAView() {
   const d = getStudyDNA();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-violet-50 to-fuchsia-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Dna className="size-5 text-violet-600" />
           <h2 className="text-2xl font-bold">Your Study DNA</h2>
@@ -607,7 +607,7 @@ function MotivationView() {
   const m = getMotivation();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-yellow-50 via-orange-50 to-pink-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Heart className="size-5 text-pink-500" />
           <h2 className="text-2xl font-bold">AI Motivation Center</h2>
@@ -666,7 +666,7 @@ function CareerView() {
   const careers = getCareerSuggestions();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-cyan-50 to-blue-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Compass className="size-5 text-cyan-600" />
           <h2 className="text-2xl font-bold">AI Career Roadmap</h2>
@@ -711,7 +711,7 @@ function ParentView() {
   ];
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Users className="size-5 text-blue-600" />
           <h2 className="text-2xl font-bold">Parent Progress Report</h2>
@@ -746,7 +746,7 @@ function TeacherView() {
   const t = getTeacherInsight();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-emerald-50 to-green-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <GradCap className="size-5 text-emerald-600" />
           <h2 className="text-2xl font-bold">Teacher Insight Panel</h2>
