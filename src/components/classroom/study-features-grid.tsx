@@ -121,8 +121,3 @@ function formatLastUsed(value?: number) {
   const days = Math.round(hours / 24);
   return `Last used ${days}d ago`;
 }
-        ))}
-      </div>
-    </section>
-  );
-}
