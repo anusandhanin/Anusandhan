@@ -216,6 +216,11 @@ function ProfilePage() {
           </div>
         </section>
 
+        {/* ============ Activity Center (unified timeline) ============ */}
+        <ActivityCenter />
+
+
+
 
         {/* ============ Academic micro-details ============ */}
         <section className="rounded-3xl border border-border bg-card px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
