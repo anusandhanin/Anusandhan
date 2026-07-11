@@ -43,7 +43,7 @@ export function ExamReadinessDashboard({ syllabus }: { syllabus: string[] }) {
           <div className="grow max-w-md min-w-[220px]">
             <div className="h-3 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-indigo-500 transition-all"
+                className="h-full bg-emerald-600 transition-all"
                 style={{ width: `${readiness}%` }}
               />
             </div>
