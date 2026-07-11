@@ -219,7 +219,7 @@ export function AIInsightCard({
   headline, impact, cta, to,
 }: { headline: string; impact?: string; cta?: string; to?: string }) {
   return (
-    <div className="rounded-xl border border-brand/30 bg-gradient-to-br from-brand-soft/40 to-transparent p-3 transition-all duration-200 hover:shadow-sm">
+    <div className="rounded-xl border border-border/60 bg-muted/30 p-3 transition-colors hover:bg-muted/50">
       <div className="flex items-start gap-2">
         <div className="grid size-6 shrink-0 place-items-center rounded-md bg-brand text-brand-foreground">
           <Lightbulb className="size-3.5" aria-hidden />
