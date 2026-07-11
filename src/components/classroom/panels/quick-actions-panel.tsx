@@ -26,7 +26,7 @@ const QuickActionsPanel = memo(function QuickActionsPanel() {
       {actions.map((a) => (
         <Link key={a.label} to={a.to}
           className="group flex items-center gap-2 rounded-lg border border-border/60 bg-card p-2.5 hover:border-primary/50 hover:shadow-sm transition">
-          <div className={cn("grid size-8 shrink-0 place-items-center rounded-lg", a.tint)}>
+          <div className={cn("grid size-8 shrink-0 place-items-center rounded-lg", tint)}>
             <a.icon className="size-4" aria-hidden />
           </div>
           <span className="text-[12px] font-semibold truncate group-hover:text-primary transition">{a.label}</span>
