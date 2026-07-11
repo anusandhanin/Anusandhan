@@ -663,10 +663,13 @@ function IdField({ label, value, mono }: { label: string; value: string; mono?: 
   );
 }
 
-function StatPill({ icon: Icon, value, label, tint }: { icon: any; value: string; label: string; tint: string }) {
+function StatPill({ icon: Icon, value, label, tone }: { icon: any; value: string; label: string; tone?: "success" | "neutral" }) {
+  const iconClass = tone === "success"
+    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+    : "bg-muted text-foreground/80";
   return (
     <div className="rounded-2xl border border-border bg-card p-3 flex flex-col items-center text-center">
-      <div className={`size-9 rounded-xl bg-gradient-to-br ${tint} text-white grid place-items-center mb-1.5 shadow-sm`}>
+      <div className={`size-9 rounded-xl grid place-items-center mb-1.5 ${iconClass}`}>
         <Icon className="size-[18px]" />
       </div>
       <div className="font-heading text-lg font-extrabold leading-none tabular-nums">{value}</div>
