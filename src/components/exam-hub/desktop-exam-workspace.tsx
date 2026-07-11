@@ -55,7 +55,7 @@ const ExamHeroCard = memo(function ExamHeroCard({
           {/* Quick actions */}
           <div className="mt-4 flex flex-wrap gap-2">
             {isSelected ? (
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
                 <CheckCircle2 className="size-3.5" aria-hidden /> Your exam
               </span>
             ) : (
