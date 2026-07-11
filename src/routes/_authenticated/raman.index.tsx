@@ -64,12 +64,12 @@ function RamanDashboard() {
       </div>
       <div className="space-y-6 lg:hidden">
       {/* Welcome header */}
-      <div className="rounded-3xl border border-border/60 bg-gradient-to-br from-primary/5 via-transparent to-purple-500/5 p-6 md:p-8">
+      <div className="rounded-3xl border border-border/60 bg-card p-6 md:p-8">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <div className="size-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md">
-                <Sparkles className="size-5 text-white" />
+              <div className="size-10 rounded-xl bg-foreground text-background flex items-center justify-center">
+                <Sparkles className="size-5" />
               </div>
               <div>
                 <div className="text-xs text-muted-foreground">Welcome back</div>
