@@ -85,7 +85,7 @@ function RamanDashboard() {
           </div>
           <Link
             to="/raman/tutor"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold shadow-md hover:shadow-lg transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background text-sm font-semibold hover:opacity-90 transition"
           >
             <MessageSquare className="size-4" /> Continue conversation
           </Link>
