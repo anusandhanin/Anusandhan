@@ -205,9 +205,8 @@ function ProfilePage() {
         <MyExamsSection />
 
         {/* ============ Exam Readiness ============ */}
-        <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-5">
-          <div className="absolute -top-16 -right-16 size-48 rounded-full bg-gradient-to-br from-slate-500/15 to-slate-700/10 blur-2xl" />
-          <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
             <div className="min-w-0">
               <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold">Exam readiness</div>
               <div className="mt-2 flex items-baseline gap-2">
