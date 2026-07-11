@@ -3,7 +3,7 @@
  * Pure functions only — no DB, no network.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   activeCampaign,
   buildInviteUrl,
