@@ -98,7 +98,7 @@ function MemoryPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-primary/5 to-transparent p-5">
+      <div className="rounded-2xl border border-border/60 bg-card p-5">
         <div className="flex items-center gap-2 mb-1">
           <Brain className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">What Raman remembers about you</h2>

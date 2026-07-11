@@ -47,9 +47,8 @@ export function MentorCoachingHeader() {
   const narrative = buildNarrative(si);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-background p-5 md:p-6 shadow-sm">
-      <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-      <div className="relative space-y-4">
+    <div className="rounded-2xl border border-border/60 bg-card p-5 md:p-6">
+      <div className="space-y-4">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <div className="rounded-xl bg-primary/15 p-2">

@@ -44,7 +44,7 @@ const ContextStrip = memo(function ContextStrip() {
   const hasContext = !!exam || !!chapter || streak > 0;
   if (!hasContext) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-gradient-to-r from-primary/5 to-transparent px-3 py-2 text-xs">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-card px-3 py-2 text-xs">
       <span className="font-semibold text-muted-foreground uppercase tracking-wide">Raman knows</span>
       {exam && (
         <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5">
