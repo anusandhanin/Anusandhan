@@ -211,11 +211,11 @@ const ClassroomHeroCard = memo(function ClassroomHeroCard({
   const resumeStage = (hub?.currentStage ?? last?.stage ?? "learn") as string;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-primary/10 via-card to-violet-500/5 p-5 xl:p-6 shadow-sm">
+    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5 xl:p-6 shadow-[var(--shadow-card,0_1px_2px_rgba(0,0,0,0.04))]">
       <div className="grid grid-cols-12 gap-5">
         <div className="col-span-12 lg:col-span-8 min-w-0">
           <div className="flex items-start gap-4">
-            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-violet-500 text-white shadow-md">
+            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-muted text-foreground border border-border/60">
               <GraduationCap className="size-7" aria-hidden />
             </div>
             <div className="min-w-0">
