@@ -24,6 +24,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExamHubIndexRouteImport } from './routes/exam-hub.index'
+import { Route as JoinReferralCodeRouteImport } from './routes/join.$referralCode'
 import { Route as ExamHubExamIdRouteImport } from './routes/exam-hub.$examId'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
@@ -206,6 +207,11 @@ const ExamHubIndexRoute = ExamHubIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ExamHubRoute,
+} as any)
+const JoinReferralCodeRoute = JoinReferralCodeRouteImport.update({
+  id: '/join/$referralCode',
+  path: '/join/$referralCode',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ExamHubExamIdRoute = ExamHubExamIdRouteImport.update({
   id: '/$examId',
@@ -861,6 +867,7 @@ export interface FileRoutesByFullPath {
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
+  '/join/$referralCode': typeof JoinReferralCodeRoute
   '/exam-hub/': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/auth': typeof AuthenticatedAdminAuthRoute
@@ -982,6 +989,7 @@ export interface FileRoutesByTo {
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
+  '/join/$referralCode': typeof JoinReferralCodeRoute
   '/exam-hub': typeof ExamHubIndexRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/auth': typeof AuthenticatedAdminAuthRoute
@@ -1107,6 +1115,7 @@ export interface FileRoutesById {
   '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
+  '/join/$referralCode': typeof JoinReferralCodeRoute
   '/exam-hub/': typeof ExamHubIndexRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/auth': typeof AuthenticatedAdminAuthRoute
@@ -1232,6 +1241,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/categories/$slug'
     | '/exam-hub/$examId'
+    | '/join/$referralCode'
     | '/exam-hub/'
     | '/admin/ai-health'
     | '/admin/auth'
@@ -1353,6 +1363,7 @@ export interface FileRouteTypes {
     | '/workspace'
     | '/categories/$slug'
     | '/exam-hub/$examId'
+    | '/join/$referralCode'
     | '/exam-hub'
     | '/admin/ai-health'
     | '/admin/auth'
@@ -1477,6 +1488,7 @@ export interface FileRouteTypes {
     | '/_authenticated/workspace'
     | '/categories/$slug'
     | '/exam-hub/$examId'
+    | '/join/$referralCode'
     | '/exam-hub/'
     | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/auth'
@@ -1562,6 +1574,7 @@ export interface RootRouteChildren {
   RamanRoute: typeof RamanRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  JoinReferralCodeRoute: typeof JoinReferralCodeRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
@@ -1678,6 +1691,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/exam-hub/'
       preLoaderRoute: typeof ExamHubIndexRouteImport
       parentRoute: typeof ExamHubRoute
+    }
+    '/join/$referralCode': {
+      id: '/join/$referralCode'
+      path: '/join/$referralCode'
+      fullPath: '/join/$referralCode'
+      preLoaderRoute: typeof JoinReferralCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/exam-hub/$examId': {
       id: '/exam-hub/$examId'
@@ -2736,6 +2756,7 @@ const rootRouteChildren: RootRouteChildren = {
   RamanRoute: RamanRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  JoinReferralCodeRoute: JoinReferralCodeRoute,
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
