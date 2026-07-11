@@ -481,7 +481,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{feature.description}</p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link
-              to={feature.primaryTo}
+              to={feature.primaryTo as any}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground shadow-brand transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {feature.primaryLabel} <ArrowRight className="size-4" aria-hidden />
@@ -532,7 +532,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
         <WorkspacePanel icon={Sparkles} title="Quick actions">
           <div className="grid gap-2">
             {feature.quickActions.slice(0, 4).map((action) => (
-              <Link key={action.label} to={action.to} className="flex items-center gap-3 rounded-2xl border border-border bg-background px-3 py-2.5 text-sm font-semibold transition hover:border-brand/50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link key={action.label} to={action.to as any} className="flex items-center gap-3 rounded-2xl border border-border bg-background px-3 py-2.5 text-sm font-semibold transition hover:border-brand/50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <action.icon className="size-4 text-brand" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{action.label}</span>
                 <ArrowRight className="size-3 text-muted-foreground" aria-hidden />
@@ -544,7 +544,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
         <WorkspacePanel icon={Lightbulb} title="AI recommendations">
           <div className="space-y-2">
             {feature.recommendations.map((rec) => (
-              <Link key={rec.label} to={rec.to} className="block rounded-2xl bg-muted/60 p-3 transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link key={rec.label} to={rec.to as any} className="block rounded-2xl bg-muted/60 p-3 transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <div className="flex items-center gap-2 text-sm font-black">
                   <rec.icon className="size-4 text-brand" aria-hidden /> {rec.label}
                 </div>
@@ -629,7 +629,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
           <WorkspacePanel icon={Share2} title="Learning loop">
             <div className="grid gap-2 sm:grid-cols-3">
               {feature.recommendations.map((rec, index) => (
-                <Link key={`${rec.label}-loop`} to={rec.to} className="rounded-2xl border border-border bg-background p-3 transition hover:border-brand/50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Link key={`${rec.label}-loop`} to={rec.to as any} className="rounded-2xl border border-border bg-background p-3 transition hover:border-brand/50 hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="mb-2 text-xs font-black text-muted-foreground">Step {index + 1}</div>
                   <div className="text-sm font-black">{rec.label}</div>
                 </Link>
@@ -844,7 +844,7 @@ function ContentList({ items, loading, feature }: { items: WorkspaceItem[]; load
   return (
     <div className="space-y-2">
       {items.slice(0, 6).map((item) => (
-        <Link key={item.id} to={item.to} className="flex items-center gap-3 rounded-2xl border border-border bg-background p-3 transition hover:border-brand/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link key={item.id} to={item.to as any} className="flex items-center gap-3 rounded-2xl border border-border bg-background p-3 transition hover:border-brand/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <BookOpen className="size-4 shrink-0 text-brand" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold">{item.title}</span>
