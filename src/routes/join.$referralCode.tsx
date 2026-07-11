@@ -185,9 +185,6 @@ function JoinPage() {
           <Link to="/auth" className="text-xs text-muted-foreground hover:text-foreground">
             Continue to signup without referral
           </Link>
-          <Link to="/auth" className="text-xs text-muted-foreground hover:text-foreground">
-            Continue to signup without referral
-          </Link>
         </div>
 
         <footer className="pt-4 text-center text-xs text-muted-foreground">
