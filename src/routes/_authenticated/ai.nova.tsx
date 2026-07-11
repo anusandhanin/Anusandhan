@@ -1663,7 +1663,7 @@ function ContinueLearning({
           {items.map((it) => {
             const inner = (
               <div
-                className={`group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 lg:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}
+                className="group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-card p-3 lg:p-2.5 hover:bg-muted/40 transition-colors"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-lg leading-none">{it.icon}</span>
