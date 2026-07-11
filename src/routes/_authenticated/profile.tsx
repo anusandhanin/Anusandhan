@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import { MyExamsSection } from "@/components/profile/my-exams-section";
+import { ActivityCenter } from "@/components/profile/activity-center";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Your Student ID — Anusandhan" }] }),
@@ -214,6 +215,11 @@ function ProfilePage() {
             ))}
           </div>
         </section>
+
+        {/* ============ Activity Center (unified timeline) ============ */}
+        <ActivityCenter />
+
+
 
 
         {/* ============ Academic micro-details ============ */}
