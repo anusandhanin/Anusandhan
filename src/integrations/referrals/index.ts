@@ -10,3 +10,7 @@ export * from "./reward-engine";
 export * from "./ambassador-engine";
 export * from "./leaderboard-engine";
 export * from "./campaign-engine";
+export * from "./attribution";
+export * from "./celebration-engine";
+export * from "./community-engine";
+export * from "./share-metadata";

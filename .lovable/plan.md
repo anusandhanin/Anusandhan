@@ -1,82 +1,126 @@
-# Phase F — Release Candidate Polish
+# P23.1 — Growth, Community & Viral Referral Intelligence
 
-Additive only. No feature changes, no layout rewrites. Phases A–E stay untouched.
+Additive layer over the shipped P23 platform. Zero rewrites. Reuses existing engines (`src/integrations/referrals/*`), server fns (`src/lib/referrals.functions.ts`), design primitives (`App*`), fraud engine, analytics, notifications, and Raman memory.
 
-## Guiding rules
+## Scope confirmation
 
-- Every change goes through shared tokens/utilities — no per-component one-offs.
-- Motion budget: 150–250ms, transform/opacity only, honor `prefers-reduced-motion` via existing `useReducedMotion`.
-- Nothing new mounts on the hot reader scroll path.
+Before I build all 13 parts, confirm a few choices — some meaningfully change surface area and DB shape.
 
-## Work plan
+1. **Landing route** — `/join/$referralCode` as a **public** route (SSR head/OG per code, no auth). Attribution is written to a signed httpOnly cookie + `localStorage` fallback and consumed at signup. Confirm public route + cookie approach.
+2. **Attribution durability** — cookie TTL = campaign expiry (default 30d). Prevent replacement: first-write-wins per browser; new code only overrides if no prior signup started. OK?
+3. **Communities** — derive from `profiles` (institution/city/state) — no manual join UI in this phase. New tables: `communities`, `community_memberships` (auto-populated by trigger on profile update). New route `/community/$slug` (public, safe fields only). Confirm auto-derivation vs. explicit opt-in.
+4. **OG image** — dynamic PNG generated in a public server route `/api/public/og/referral/$code` using `@vercel/og` (Satori/edge-compatible). Cached 24h. Alternative: static per-user PNG uploaded to storage on first request. Prefer `@vercel/og`?
+5. **Celebrations** — one shared `<CelebrationOverlay>` primitive + `useCelebration()` hook driven by a queue. Confetti via `canvas-confetti` (respects `prefers-reduced-motion`). OK to add dep.
+6. **Seasonal campaigns** — extend existing `referral_campaigns` with `theme_tokens jsonb`, `reward_multiplier`, `season_key`, `badge_id`. No new campaign table.
+7. **Raman integration** — one new adapter `src/integrations/referrals/raman-adapter.ts` that writes proactive insights into existing `raman_user_memory` + `nova_recommendations` on qualification / level-up events. No prompt changes.
+8. **Navigation** — keep `/referrals` working. Add new pathless section `/community/*` with tabs (Invite, Ambassador, Communities, Leaderboards, Campaigns, Achievements). Sidebar gets a single "Community" entry that lands on Invite tab. No breaking rename.
+9. **Admin** — extend existing `/admin/referrals` with new tabs (Attribution, Heatmaps, Communities, Campaigns, Seasons, Channels, Institutions, Funnel, Trends). No new admin route.
 
-### 1. Design-system tokens (`src/styles.css`)
-Add a single Phase-F token block (namespaced `--fx-*` so nothing existing rebinds):
-- Motion: `--fx-dur-fast/base/slow`, `--fx-ease-out`, `--fx-ease-spring`.
-- Elevation: `--fx-shadow-1/2/3`, `--fx-blur-glass`.
-- Focus ring: `--fx-focus-ring` (uses existing `--ring` color).
-- Radii + icon sizes: `--fx-radius-sm/md/lg`, `--fx-icon-sm/md/lg`.
-Expose Tailwind utilities via `@utility` (`focus-ring-fx`, `elev-1/2/3`, `glass-fx`, `motion-fx`).
+## Database (1 migration, additive)
 
-### 2. Motion library (`src/lib/motion-system.ts`)
-New file, additive. Exports:
-- `fx` presets (`fadeIn`, `fadeSlide`, `pop`, `overlay`) as `{ className, style }`.
-- `useMotionPreset(name)` — returns styles pre-gated by `useReducedMotion`.
-- `TRANSITIONS` constants for durations/easings.
-Wire the four already-mounted surfaces to consume presets: `FloatingToolbar`, `FloatingWorkspace`, `AdaptiveRecommendationBanner`, `ReaderCommandPalette`, `ReaderInsightCard`, `LearningDock`. Only className swaps — no structural edits.
+New tables (all with GRANTs + RLS):
+- `referral_attributions` — `id, referral_code, visitor_hash, ip_hash, user_agent_hash, first_seen_at, expires_at, converted_user_id, converted_at, source, utm_*`. RLS: user reads own converted rows; service_role full.
+- `referral_landing_events` — view/click/share telemetry keyed by `referral_code`. Anon insert allowed via edge validation.
+- `communities` — `id, kind (college|university|school|institute|department|city|state), name, slug, country, metadata`. Public read.
+- `community_memberships` — `user_id, community_id, role, joined_at`. RLS: user reads own + public aggregate via SECURITY DEFINER function.
+- `celebration_events` — `user_id, kind, payload, seen_at`. RLS: user own.
+- `referral_share_events` — `user_id, referral_code, channel, occurred_at`.
 
-### 3. Interaction states
-Add shared `interactive` utility (`hover:opacity`, `active:scale-[0.98]`, `focus-visible:focus-ring-fx`, `disabled:opacity-50 disabled:pointer-events-none`, `motion-reduce:transition-none`). Apply to reader premium/intelligence/adaptive buttons that currently roll their own. No dead-click audit changes — buttons already wired.
+Extend:
+- `referral_campaigns`: add `season_key text`, `theme_tokens jsonb`, `reward_multiplier numeric default 1`, `badge_slug text`.
+- `profiles`: add `institution_name text`, `institution_kind text`, `city text`, `state text` (nullable) — used by community trigger.
 
-### 4. Skeletons (`src/components/ui/skeletons/`)
-Contextual skeletons for reader-adjacent surfaces only (rest of app already has them):
-- `ReaderBodySkeleton`, `WorkspacePanelSkeleton`, `InsightCardSkeleton`, `CommandPaletteSkeleton`.
-Swap generic spinners in the reader route + workspace/insight panels.
+Trigger: `on_profile_update_sync_communities` auto-upserts `community_memberships`.
 
-### 5. Empty & error states
-Add `ReaderEmptyState`, `ReaderErrorState` (reuse existing `RecoveryPrompt` copy pattern) and mount inside the reader route's Suspense/Error boundaries. No new routes.
+## Services (`src/integrations/referrals/`)
 
-### 6. Accessibility sweep
-- `aria-label` on every icon-only button in `reader/premium`, `reader/intelligence`, `reader/adaptive`.
-- Focus-visible ring via `focus-ring-fx` utility.
-- `prefers-reduced-motion` honored through motion presets.
-- Verify single `<main>` on reader route.
+- `attribution.ts` — cookie sign/verify (HMAC via `SUPABASE_SERVICE_ROLE_KEY` derived subkey), read/write, consume on signup, first-write-wins.
+- `landing.ts` — inviter profile fetch (safe fields only), event logging.
+- `community-engine.ts` — derive-from-profile, list, leaderboard, aggregate stats.
+- `celebration-engine.ts` — emit + queue, dedupe by kind+day.
+- `season-engine.ts` — active season resolver, multiplier application (reuses existing `reward-engine`).
+- `og-image.ts` — Satori template for referral OG.
+- `raman-adapter.ts` — emit proactive insights via existing memory/notification adapters.
+- `share-metadata.ts` — channel tagging helpers.
 
-### 7. Responsive QA
-Manual pass at 375 / 768 / 1024 / 1440 using preview device viewport. Fix any clipping in `FloatingToolbar` / `LearningDock` via `min-w-0` + `truncate` per responsive-layout-patterns.
+## Server fns (`src/lib/`)
 
-### 8. Performance
-- Lazy-load `ReaderCommandPalette`, `FloatingWorkspace`, `MasteryPills`, `AdaptiveRecommendationBanner` via `React.lazy` + `Suspense` (they're off the critical scroll path).
-- Confirm no new observers on the article scroll path.
-- Add `content-visibility: auto` utility for below-the-fold reader sections.
+- `attribution.functions.ts` — `getInviterByCode` (public via publishable client + narrow policy), `recordLandingView`, `recordLandingClick`, `recordShareClick`, `consumeAttribution` (auth), `getAttributionStatus`.
+- `community.functions.ts` — `getMyCommunities`, `getCommunity`, `getCommunityLeaderboard`, `getCommunityStats`.
+- `celebrations.functions.ts` — `getPendingCelebrations`, `markCelebrationSeen`.
+- `growth-admin.functions.ts` — admin-gated (has_role) analytics: attribution funnel, heatmap, community growth, campaign perf, channel perf, institution ranking, trends, CSV export.
 
-### 9. Visual consistency
-Normalize glass/shadow/radius on the six floating surfaces to `glass-fx elev-2 rounded-[var(--fx-radius-lg)]`.
+## Server routes (public)
 
-### 10. Release checklist + QA report
-- `tsgo` clean, production build clean.
-- Playwright smoke on reader route (load, scroll, open palette, dismiss).
-- Write `PHASE-F-QA.md` at repo root: issues found, issues fixed, perf notes, known limitations.
+- `/api/public/og/referral/$code.ts` — dynamic OG PNG via `@vercel/og`.
+- `/api/public/hooks/attribution-tick.ts` — daily prune of expired attributions (cron).
 
-## Files touched (all additive or className-only)
+## UI
 
-New:
-- `src/lib/motion-system.ts`
-- `src/components/ui/skeletons/reader.tsx`
-- `src/components/reader/states/empty.tsx`, `error.tsx`
-- `PHASE-F-QA.md`
+- `src/routes/join.$referralCode.tsx` — **public** landing. Head: inviter-personalized title/desc + `og:image` → OG route. Sections: inviter card (name, ambassador level, badge, institution), referral message, benefits, learning rewards, CTAs (Join / Continue). Sets attribution cookie.
+- `src/routes/_authenticated/community/route.tsx` — layout with tabs.
+  - `community/index.tsx` (redirects to invite)
+  - `community/invite.tsx` (wraps existing `/referrals` content)
+  - `community/ambassador.tsx` (existing level tracker)
+  - `community/communities.tsx` (my communities + browse)
+  - `community/$slug.tsx` (public community view)
+  - `community/leaderboards.tsx` (global + community + season)
+  - `community/campaigns.tsx` (active + upcoming campaigns)
+  - `community/achievements.tsx` (rewards/badges history)
+- `/referrals` route stays; renders a soft-deprecation banner linking to `/community/invite` but keeps functioning identically.
+- Sidebar: add "Community" entry alongside existing "Invite Friends".
+- Admin: extend `admin.referrals.tsx` with new tabs (no new route).
 
-Edited (className / small wiring only):
-- `src/styles.css` (append token block + `@utility` rules)
-- `src/routes/_authenticated/read.$noteId.tsx` (Suspense wrappers, lazy imports, state mounts)
-- `src/components/reader/premium/*` (utility class swaps, aria-labels)
-- `src/components/reader/intelligence/{command-palette,insight-card}.tsx` (motion presets, skeletons)
-- `src/components/reader/adaptive/{adaptive-recommendation,learning-dock}.tsx` (motion + interactive utility)
+Shared primitives (new, in `src/components/growth/`):
+- `CelebrationOverlay.tsx` + `useCelebration.ts` (queue, reduced-motion, confetti)
+- `InviterCard.tsx`
+- `CommunityCard.tsx`
+- `SeasonBanner.tsx`
+- `ShareChannelPicker.tsx` (extends existing share buttons with channel tagging)
 
-## Out of scope
+## Analytics
 
-- No new features, engines, or DB migrations.
-- No changes to Phase A reader layout, typography, or markdown pipeline.
-- No refactor of unrelated routes (marketing, admin, exam-hub) — those already have their own polish state.
+Add event constants to existing `analytics-adapter.ts` — 13 new events from Part 11. No new pipeline.
 
-Approve to build, or tell me which sections to trim/expand.
+## Security
+
+- Attribution cookie: HMAC signed, httpOnly, sameSite=lax, 30d.
+- First-write-wins; existing attribution not overwritten unless expired.
+- OG route: rate-limited per IP (100/hr) via existing fraud engine helper.
+- Community reads: SECURITY DEFINER aggregate function; no PII exposed to anon (only display_name + ambassador_level).
+- All new tables enable RLS with owner-scoped policies + narrow anon SELECT where public.
+
+## Tests (`src/lib/__tests__/`, `bun:test`)
+
+- `attribution.test.ts` — sign/verify, first-write-wins, expiry, consumption.
+- `community-engine.test.ts` — derive from profile, membership dedupe.
+- `celebration-engine.test.ts` — queue, dedupe, reduced-motion branch.
+- `season-engine.test.ts` — active resolver, multiplier math.
+- `share-metadata.test.ts` — channel tagging round-trip.
+- `growth-admin.test.ts` — role gating, funnel math.
+- `raman-adapter.test.ts` — insight emission with mocked memory.
+- `landing.test.ts` — inviter fetch scope, event logging.
+
+Typecheck + lint clean; no skipped tests.
+
+## Deliverables
+
+- 1 migration
+- ~10 new service files
+- ~4 new `.functions.ts` files
+- 2 new public server routes (OG, cron)
+- ~10 new route files under `community/*` + 1 public `/join/$code`
+- ~5 new shared primitives
+- Extended admin tabs in existing route
+- ~8 test files
+- No modifications to existing referral engine internals, prompts, or Raman AI behavior
+
+## Trim options (reply with any)
+
+- **skip OG dynamic images** (use static hero image) → drops `@vercel/og` dep and OG route
+- **skip communities** → drops `communities`, `community_memberships`, related routes + admin tabs
+- **skip seasonal theming** → keep multipliers, drop `theme_tokens`
+- **skip Raman adapter** → drops proactive insights
+- **defer admin tab expansion** → keep existing admin as-is
+
+Reply **"go"** to build everything, or list trims.
