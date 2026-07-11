@@ -27,7 +27,7 @@ const AnalyticsPanel = memo(function AnalyticsPanel({
               <span className="tabular-nums">{b.value}%</span>
             </div>
             <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-primary to-violet-500" style={{ width: `${b.value}%` }} />
+              <div className="h-full bg-foreground/70" style={{ width: `${b.value}%` }} />
             </div>
           </div>
         ))}
