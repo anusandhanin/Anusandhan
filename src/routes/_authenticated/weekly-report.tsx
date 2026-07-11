@@ -62,7 +62,7 @@ function ReportView({ r }: { r: WeeklyReport }) {
 
   return (
     <div className="space-y-5">
-      <Card className="p-6 bg-gradient-to-br from-brand/10 via-brand/5 to-transparent border-brand/30">
+      <Card className="p-6 bg-card border-border/60">
         <div className="text-xs font-bold uppercase tracking-wider text-brand mb-2">Your study story</div>
         <p className="text-lg sm:text-xl font-medium leading-relaxed">{story}</p>
       </Card>

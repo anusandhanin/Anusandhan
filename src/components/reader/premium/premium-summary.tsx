@@ -46,7 +46,7 @@ export const PremiumSummary = memo(function PremiumSummary({
         </div>
         <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-brand to-primary transition-transform duration-150 ease-out origin-left"
+            className="h-full bg-foreground/80 transition-transform duration-150 ease-out origin-left"
             style={{ transform: `scaleX(${pct / 100})` }}
           />
         </div>

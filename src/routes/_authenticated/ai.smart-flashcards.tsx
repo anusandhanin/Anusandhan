@@ -121,7 +121,7 @@ function SmartCards() {
             <div className="text-xs text-muted-foreground text-center mb-3">Card {idx + 1} of {cards.length}</div>
             <button
               onClick={() => setFlipped((f) => !f)}
-              className="w-full min-h-[260px] bg-gradient-to-br from-brand to-brand/80 text-brand-foreground rounded-3xl p-8 grid place-items-center text-center shadow-lg hover:scale-[1.01] transition"
+              className="w-full min-h-[260px] bg-card text-foreground border border-border/60 rounded-3xl p-8 grid place-items-center text-center shadow-lg hover:scale-[1.01] transition"
             >
               <div>
                 <div className="text-[10px] uppercase tracking-widest opacity-70 mb-3">{flipped ? "Answer" : "Question"}</div>
