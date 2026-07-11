@@ -7,6 +7,7 @@ import {
   AppButton,
   AppCard,
   AppEmptyState,
+  AppMetricCard,
   AppPageHeader,
   AppSection,
   AppSkeleton,
@@ -45,7 +46,9 @@ function CommunityOverviewPage() {
   });
 
   const progress = dash.data?.progress;
-  const topRows = board.data ?? [];
+  const currentLevel = dash.data?.level?.name ?? "Explorer";
+  const rank = dash.data?.leaderboardPosition;
+  void board.data;
 
   return (
     <AppShell>
@@ -55,39 +58,35 @@ function CommunityOverviewPage() {
       />
 
       <AppSection>
-        <AppStatGrid
-          items={[
-            {
-              label: "Qualified referrals",
-              value: String(progress?.qualified ?? 0),
-              icon: Users,
-            },
-            {
-              label: "Ambassador level",
-              value: (progress?.current_level ?? "explorer").replace(/_/g, " "),
-              icon: Award,
-            },
-            {
-              label: "Communities",
-              value: String(mine.data?.length ?? 0),
-              icon: Building2,
-            },
-            {
-              label: "Global rank (top 10)",
-              value: (() => {
-                const r = topRows.find((x) => x.user_id === progress?.user_id);
-                return r ? `#${r.rank}` : "—";
-              })(),
-              icon: Trophy,
-            },
-          ]}
-        />
+        <AppStatGrid>
+          <AppMetricCard
+            label="Qualified referrals"
+            value={String(progress?.qualified ?? 0)}
+            icon={<Users className="h-4 w-4" />}
+          />
+          <AppMetricCard
+            label="Ambassador level"
+            value={currentLevel}
+            icon={<Award className="h-4 w-4" />}
+          />
+          <AppMetricCard
+            label="Communities"
+            value={String(mine.data?.length ?? 0)}
+            icon={<Building2 className="h-4 w-4" />}
+          />
+          <AppMetricCard
+            label="Global rank"
+            value={rank ? `#${rank}` : "—"}
+            icon={<Trophy className="h-4 w-4" />}
+          />
+        </AppStatGrid>
       </AppSection>
 
-      <AppSection
-        title="Your communities"
-        description="Auto-derived from your profile. Update institution, city and state in Profile to join more."
-      >
+      <AppSection title="Your communities">
+        <p className="-mt-3 text-sm text-muted-foreground">
+          Auto-derived from your profile. Update institution, city and state in
+          Profile to join more.
+        </p>
         {mine.isLoading ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <AppSkeleton className="h-24" />
@@ -127,7 +126,7 @@ function CommunityOverviewPage() {
             icon={<Building2 className="h-6 w-6" />}
             title="No communities yet"
             description="Add your institution, city and state in your profile to join your communities automatically."
-            action={
+            primaryAction={
               <Link to="/profile">
                 <AppButton size="sm">Edit profile</AppButton>
               </Link>
@@ -136,10 +135,7 @@ function CommunityOverviewPage() {
         )}
       </AppSection>
 
-      <AppSection
-        title="Quick links"
-        description="Everything for growing and celebrating your community."
-      >
+      <AppSection title="Quick links">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <QuickLink to="/referrals" title="Invite friends" description="Share your referral link and track progress." icon={Sparkles} />
           <QuickLink to="/community/ambassadors" title="Ambassadors" description="Levels, perks and how to progress." icon={Award} />

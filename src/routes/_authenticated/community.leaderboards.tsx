@@ -37,7 +37,7 @@ function LeaderboardsPage() {
     queryKey: ["community", "leaderboard", period],
     queryFn: () => fetchBoard({ data: { scope: "global", period, limit: 50 } }),
   });
-  const rows = board.data ?? [];
+  const rows = board.data?.rows ?? [];
 
   return (
     <AppShell>
