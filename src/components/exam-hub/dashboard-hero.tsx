@@ -17,7 +17,7 @@ export function ExamDashboardHero({ exam }: { exam: ExamInfo }) {
   return (
     <section
       aria-labelledby="exam-dashboard-hero-heading"
-      className="rounded-3xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-6"
+      className="rounded-3xl border border-border/70 bg-card p-6"
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] items-start">
         <div className="min-w-0">
