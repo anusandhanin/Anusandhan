@@ -67,11 +67,12 @@ function PlaceholderBadge() {
 
 function GlassCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative rounded-2xl border border-white/40 bg-white/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all ${className}`}>
+    <div className={`rounded-2xl border border-border/60 bg-card transition-colors ${className}`}>
       {children}
     </div>
   );
 }
+
 
 function QuickActionsBar() {
   const handleShare = async () => {
@@ -136,12 +137,12 @@ function MentorView() {
   return (
     <div className="space-y-6 animate-fade-in">
       <GlassCard className="overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10" />
+        <div className="absolute inset-0" />
         <div className="relative p-6 md:p-8">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <div className="size-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md">
+                <div className="size-10 rounded-xl bg-foreground text-background flex items-center justify-center">
                   <Sparkles className="size-5 text-white" />
                 </div>
                 <div>
@@ -154,7 +155,7 @@ function MentorView() {
                 I've reviewed your week. Here's a personalized mentorship plan based on your patterns, strengths, and forgotten topics.
               </p>
             </div>
-            <Link to="/ai/nova" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold shadow-md hover:shadow-lg transition">
+            <Link to="/ai/nova" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background text-sm font-semibold hover:opacity-90 transition">
               <Sparkles className="size-4" /> Chat with Raman
             </Link>
           </div>
@@ -197,7 +198,7 @@ function MentorView() {
         </GlassCard>
       </div>
 
-      <GlassCard className="p-5 bg-gradient-to-br from-blue-50 to-purple-50">
+      <GlassCard className="p-5">
         <div className="flex items-center gap-2 mb-2">
           <Quote className="size-4 text-purple-600" />
           <h3 className="font-bold">Motivation from Raman</h3>
@@ -222,7 +223,7 @@ function MentorView() {
           <ol className="space-y-2 text-sm">
             {s.revisionPriority.map((t, i) => (
               <li key={i} className="flex items-center gap-3">
-                <span className="size-6 rounded-full bg-gradient-to-br from-orange-400 to-red-500 text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                <span className="size-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">{i + 1}</span>
                 {t}
               </li>
             ))}
@@ -273,7 +274,7 @@ function RecoveryView() {
   ];
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Activity className="size-5 text-purple-600" />
           <h2 className="text-2xl font-bold">AI Recovery Mode 2.0</h2>
@@ -342,7 +343,7 @@ function RevisionPackView() {
   };
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-amber-50 to-orange-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-3">
           <Zap className="size-5 text-orange-600" />
           <h2 className="text-2xl font-bold">One-Click Revision Pack</h2>
@@ -356,7 +357,7 @@ function RevisionPackView() {
             className="px-4 py-2 rounded-xl border border-border bg-card text-sm flex-1 min-w-[200px]"
             placeholder="Enter chapter or topic"
           />
-          <button onClick={onGenerate} disabled={busy} className="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-semibold shadow-md hover:shadow-lg transition disabled:opacity-60">
+          <button onClick={onGenerate} disabled={busy} className="px-4 py-2 rounded-xl bg-foreground text-background text-sm font-semibold hover:opacity-90 transition disabled:opacity-60">
             {busy ? "Generating…" : "Generate Pack"}
           </button>
         </div>
@@ -395,7 +396,7 @@ function ReplayView() {
   }[s] || "");
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-indigo-50 to-blue-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <PlayCircle className="size-5 text-indigo-600" />
           <h2 className="text-2xl font-bold">AI Exam Hall Replay</h2>
@@ -448,7 +449,7 @@ function ReplayView() {
           <h3 className="font-bold mb-3 flex items-center gap-2"><Activity className="size-4 text-indigo-600" /> Confidence Timeline</h3>
           <div className="flex items-end gap-1 h-32">
             {r.events.map((e) => (
-              <div key={e.qIndex} className="flex-1 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style={{ height: `${e.confidence}%` }} title={`Q${e.qIndex}: ${e.confidence}%`} />
+              <div key={e.qIndex} className="flex-1 bg-primary/70 rounded-t" style={{ height: `${e.confidence}%` }} title={`Q${e.qIndex}: ${e.confidence}%`} />
             ))}
           </div>
         </GlassCard>
@@ -456,7 +457,7 @@ function ReplayView() {
           <h3 className="font-bold mb-3 flex items-center gap-2"><Clock className="size-4 text-blue-600" /> Time Management</h3>
           <div className="flex items-end gap-1 h-32">
             {r.events.map((e) => (
-              <div key={e.qIndex} className="flex-1 bg-gradient-to-t from-blue-400 to-cyan-400 rounded-t" style={{ height: `${Math.min(100, e.timeSec)}%` }} title={`Q${e.qIndex}: ${e.timeSec}s`} />
+              <div key={e.qIndex} className="flex-1 bg-foreground/60 rounded-t" style={{ height: `${Math.min(100, e.timeSec)}%` }} title={`Q${e.qIndex}: ${e.timeSec}s`} />
             ))}
           </div>
         </GlassCard>
@@ -485,7 +486,7 @@ function ReadinessView() {
   };
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-emerald-50 to-teal-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Target className="size-5 text-emerald-600" />
           <h2 className="text-2xl font-bold">AI Readiness Score</h2>
@@ -501,7 +502,7 @@ function ReadinessView() {
               <span className="text-2xl font-bold text-emerald-600">{v}</span>
             </div>
             <div className="h-2 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all" style={{ width: `${v}%` }} />
+              <div className="h-full bg-emerald-600 transition-all" style={{ width: `${v}%` }} />
             </div>
           </GlassCard>
         ))}
@@ -519,7 +520,7 @@ function JourneyView() {
   }[k] || Star);
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-rose-50 to-pink-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <MapPin className="size-5 text-rose-600" />
           <h2 className="text-2xl font-bold">Your Learning Journey</h2>
@@ -528,12 +529,12 @@ function JourneyView() {
       </GlassCard>
       <GlassCard className="p-6">
         <div className="relative pl-8">
-          <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-gradient-to-b from-rose-300 via-purple-300 to-blue-300" />
+          <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-border" />
           {j.map((m, i) => {
             const Icon = iconFor(m.kind);
             return (
               <div key={i} className="relative pb-6 last:pb-0">
-                <div className="absolute -left-5 size-6 rounded-full bg-gradient-to-br from-rose-500 to-purple-500 flex items-center justify-center shadow-md">
+                <div className="absolute -left-5 size-6 rounded-full bg-foreground text-background flex items-center justify-center">
                   <Icon className="size-3 text-white" />
                 </div>
                 <div className="text-xs text-muted-foreground">{m.date}</div>
@@ -552,7 +553,7 @@ function DNAView() {
   const d = getStudyDNA();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-violet-50 to-fuchsia-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Dna className="size-5 text-violet-600" />
           <h2 className="text-2xl font-bold">Your Study DNA</h2>
@@ -578,7 +579,7 @@ function DNAView() {
           <div className="text-xs font-bold uppercase text-muted-foreground mb-2">Visual Learner Score</div>
           <div className="flex items-center gap-3">
             <div className="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500" style={{ width: `${d.visualLearnerScore}%` }} />
+              <div className="h-full bg-foreground/70" style={{ width: `${d.visualLearnerScore}%` }} />
             </div>
             <span className="font-bold text-violet-600">{d.visualLearnerScore}%</span>
           </div>
@@ -606,7 +607,7 @@ function MotivationView() {
   const m = getMotivation();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-yellow-50 via-orange-50 to-pink-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Heart className="size-5 text-pink-500" />
           <h2 className="text-2xl font-bold">AI Motivation Center</h2>
@@ -665,7 +666,7 @@ function CareerView() {
   const careers = getCareerSuggestions();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-cyan-50 to-blue-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Compass className="size-5 text-cyan-600" />
           <h2 className="text-2xl font-bold">AI Career Roadmap</h2>
@@ -710,7 +711,7 @@ function ParentView() {
   ];
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Users className="size-5 text-blue-600" />
           <h2 className="text-2xl font-bold">Parent Progress Report</h2>
@@ -745,7 +746,7 @@ function TeacherView() {
   const t = getTeacherInsight();
   return (
     <div className="space-y-6 animate-fade-in">
-      <GlassCard className="p-6 bg-gradient-to-br from-emerald-50 to-green-50">
+      <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <GradCap className="size-5 text-emerald-600" />
           <h2 className="text-2xl font-bold">Teacher Insight Panel</h2>
@@ -773,7 +774,7 @@ function TeacherView() {
           {t.performance.map((p) => (
             <div key={p.subject}>
               <div className="flex justify-between text-sm mb-1"><span>{p.subject}</span><span className="font-semibold">{p.score}%</span></div>
-              <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-gradient-to-r from-emerald-400 to-green-500" style={{ width: `${p.score}%` }} /></div>
+              <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-emerald-600" style={{ width: `${p.score}%` }} /></div>
             </div>
           ))}
         </div>
@@ -808,7 +809,7 @@ export function MentorPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
               Raman AI Learning System
             </h1>
             <p className="text-sm text-muted-foreground">Your personal AI mentor — guidance, recovery, replays, and your full learning DNA.</p>
@@ -824,7 +825,7 @@ export function MentorPage() {
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 lg:py-2 rounded-xl text-sm font-medium transition border ${active ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white border-transparent shadow-md" : "bg-card border-border hover:bg-muted"}`}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 lg:py-2 rounded-xl text-sm font-medium transition border ${active ? "bg-foreground text-background border-transparent" : "bg-card border-border hover:bg-muted"}`}
               >
                 <t.icon className="size-4" /> {t.label}
                 {t.badge && <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${active ? "bg-white/25" : "bg-amber-100 text-amber-700"}`}>{t.badge}</span>}
