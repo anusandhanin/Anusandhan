@@ -40,18 +40,36 @@ const PAGES: Entry[] = [
   { id: "pE", label: "Flashcards", to: "/flashcards", icon: Layers, type: "flashcard" },
   { id: "pF", label: "Leaderboard", to: "/leaderboard", icon: Trophy, type: "page" },
   { id: "pG", label: "PDF Teacher", to: "/ai/pdf", icon: BookOpen, type: "pdf" },
+  { id: "pH", label: "Classroom", to: "/classroom", icon: BookOpen, type: "page" },
+  { id: "pI", label: "Profile", to: "/profile", icon: Sparkles, type: "page" },
+  { id: "pJ", label: "Achievements", to: "/achievements", icon: Trophy, type: "page" },
+  { id: "pK", label: "Community", to: "/community", icon: Trophy, type: "page" },
+  { id: "pL", label: "Ambassador Program", to: "/community/ambassadors", icon: Trophy, type: "page" },
+  { id: "pM", label: "Community Leaderboards", to: "/community/leaderboards", icon: Trophy, type: "page" },
+  { id: "pN", label: "Invite Friends", to: "/referrals", icon: Sparkles, type: "page" },
+  { id: "pO", label: "Analytics", to: "/analytics", icon: Sparkles, type: "page" },
+  { id: "pP", label: "Daily Challenges", to: "/challenges", icon: Zap, type: "page" },
+  { id: "pQ", label: "Badges & XP", to: "/badges", icon: Trophy, type: "page" },
 ];
 
 const QUICK_ACTIONS: Entry[] = [
   { id: "a1", label: "Ask Raman", sub: "Start a new tutor chat", to: "/ai/nova?new=1", icon: Bot, type: "action" },
-  { id: "a2", label: "New Quiz", sub: "Generate practice questions", to: "/ai/quiz-studio?new=1", icon: Wand2, type: "action" },
+  { id: "a2", label: "Generate Quiz", sub: "AI practice questions", to: "/ai/quiz-studio?new=1", icon: Wand2, type: "action" },
   { id: "a3", label: "Upload PDF", sub: "Add a document to teach", to: "/ai/pdf?upload=1", icon: Upload, type: "action" },
   { id: "a4", label: "Open Today's Plan", sub: "Jump to your planner", to: "/planner", icon: CalendarRange, type: "action" },
   { id: "a5", label: "Review Flashcards", sub: "Today's due cards", to: "/ai/flashcards-studio?daily=1", icon: Zap, type: "action" },
   { id: "a6", label: "Continue Reading", sub: "Resume the last PDF", to: "/ai/pdf?resume=1", icon: PlayCircle, type: "action" },
-  { id: "a7", label: "New Note", sub: "Generate AI notes", to: "/ai/notes?new=1", icon: FileText, type: "action" },
-  { id: "a8", label: "New Deck", sub: "Create flashcards", to: "/ai/flashcards-studio?new=1", icon: Rocket, type: "action" },
+  { id: "a7", label: "Generate Notes", sub: "AI-generated notes", to: "/ai/notes?new=1", icon: FileText, type: "action" },
+  { id: "a8", label: "Generate Flashcards", sub: "Create a new deck", to: "/ai/flashcards-studio?new=1", icon: Rocket, type: "action" },
+  { id: "a9", label: "Create Mock Test", sub: "Full-length practice", to: "/ai/mock-tests?new=1", icon: Wand2, type: "action" },
+  { id: "aA", label: "Invite Friends", sub: "Share your referral link", to: "/referrals", icon: Sparkles, type: "action" },
+  { id: "aB", label: "Upgrade Premium", sub: "Unlock everything", to: "/profile", icon: Sparkles, type: "action" },
+  { id: "aC", label: "Open Community", sub: "Join your peers", to: "/community", icon: Trophy, type: "action" },
+  { id: "aD", label: "Edit Profile", sub: "Your student identity", to: "/profile", icon: Sparkles, type: "action" },
+  { id: "aE", label: "Settings", sub: "Preferences and account", to: "/profile", icon: Sparkles, type: "action" },
+  { id: "aF", label: "Help & Support", sub: "Get in touch", to: "/profile", icon: Sparkles, type: "action" },
 ];
+
 
 const TYPE_FILTERS: { id: EntryType | "all"; label: string }[] = [
   { id: "all", label: "All" },
