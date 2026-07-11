@@ -7,10 +7,10 @@ const AchievementsPanel = memo(function AchievementsPanel({
   streak, chapters, topics,
 }: { streak: number; chapters: number; topics: number }) {
   const items: Array<{ label: string; hit: boolean; icon: LucideIcon; tint: string }> = [
-    { label: `${streak}-day streak`, hit: streak >= 3, icon: Flame, tint: "text-amber-500 bg-amber-500/10" },
-    { label: `${chapters} chapters opened`, hit: chapters >= 1, icon: Compass, tint: "text-primary bg-primary/10" },
-    { label: `${topics} topics tracked`, hit: topics >= 5, icon: Layers, tint: "text-violet-500 bg-violet-500/10" },
-    { label: "First quiz completed", hit: false, icon: Trophy, tint: "text-emerald-500 bg-emerald-500/10" },
+    { label: `${streak}-day streak`, hit: streak >= 3, icon: Flame, tint: "text-foreground bg-muted" },
+    { label: `${chapters} chapters opened`, hit: chapters >= 1, icon: Compass, tint: "text-foreground bg-muted" },
+    { label: `${topics} topics tracked`, hit: topics >= 5, icon: Layers, tint: "text-foreground bg-muted" },
+    { label: "First quiz completed", hit: false, icon: Trophy, tint: "text-foreground bg-muted" },
   ];
   return (
     <ul className="space-y-2">
