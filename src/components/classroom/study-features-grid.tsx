@@ -90,7 +90,7 @@ export function StudyFeaturesGrid() {
 
               <div className="mt-4 flex items-center justify-between gap-2">
                 <Link
-                  to={f.primaryTo}
+                  to={f.primaryTo as any}
                   className="inline-flex h-9 items-center justify-center rounded-full bg-brand px-3 text-xs font-bold text-brand-foreground transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {f.primaryLabel}

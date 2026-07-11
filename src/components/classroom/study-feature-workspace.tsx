@@ -517,7 +517,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
       <section className="grid gap-4 py-6 md:grid-cols-[1fr_1fr] lg:grid-cols-[1fr_1fr_1fr]" aria-label="Workspace essentials">
         <WorkspacePanel icon={PlayCircle} title="Continue where you left off">
           {continueItem ? (
-            <Link to={continueItem.to} className="group block rounded-2xl border border-border bg-background p-4 transition hover:border-brand/50">
+            <Link to={continueItem.to as any} className="group block rounded-2xl border border-border bg-background p-4 transition hover:border-brand/50">
               <div className="font-heading text-sm font-black group-hover:text-brand">{continueItem.title}</div>
               <div className="mt-1 text-xs text-muted-foreground">{continueItem.sub}</div>
               <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand">
