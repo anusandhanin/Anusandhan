@@ -11,7 +11,7 @@ export const ReadingProgressBar = memo(function ReadingProgressBar({ pct }: { pc
       aria-label="Reading progress"
     >
       <div
-        className="h-full bg-gradient-to-r from-brand via-brand to-primary transition-transform duration-150 ease-out origin-left"
+        className="h-full bg-foreground/80 transition-transform duration-150 ease-out origin-left"
         style={{ transform: `scaleX(${pct / 100})` }}
       />
     </div>

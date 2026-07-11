@@ -150,7 +150,7 @@ export function PyqQuizPanel() {
   if (!hasSelection) return null;
 
   return (
-    <section className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-orange-500/5 p-5 sm:p-6">
+    <section className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -268,7 +268,7 @@ export function PyqQuizPanel() {
               type="button"
               onClick={() => generate.mutate()}
               disabled={!canRun || busy}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-amber-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50"
             >
               {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
               Generate & start attempt

@@ -211,7 +211,7 @@ export function AttemptRunner({ quizId, payload, onComplete, resumeAttemptId, on
           </div>
         </div>
         <div className="mt-2 h-2.5 rounded-full bg-surface overflow-hidden relative" aria-hidden>
-          <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-brand to-brand/70 transition-all duration-500 ease-out" style={{ width: `${progressPct}%` }} />
+          <div className="absolute inset-y-0 left-0 bg-foreground/80 transition-all duration-500 ease-out" style={{ width: `${progressPct}%` }} />
           <div className="absolute inset-0 grid place-items-center text-[10px] font-bold text-foreground/70">
             {Math.round(progressPct)}%
           </div>
@@ -287,7 +287,7 @@ export function AttemptRunner({ quizId, payload, onComplete, resumeAttemptId, on
 
           {/* Legend */}
           <ul className="mt-3 space-y-1 text-[11px] text-muted-foreground">
-            <LegendRow tone="bg-sky-500 text-white" label="Current" />
+            <LegendRow tone="bg-foreground text-background" label="Current" />
             <LegendRow tone="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40" label="Answered" />
             <LegendRow tone="bg-rose-500/15 text-rose-600 border-rose-500/30" label="Visited, not answered" />
             <LegendRow tone="bg-surface text-muted-foreground border-border" label="Not visited" />
@@ -354,7 +354,7 @@ export function AttemptRunner({ quizId, payload, onComplete, resumeAttemptId, on
 type PaletteState = "current" | "answered" | "visited" | "notVisited" | "marked" | "answeredMarked";
 
 const PALETTE_CLS: Record<PaletteState, string> = {
-  current: "bg-sky-500 text-white border-sky-600 shadow-sm scale-[1.03]",
+  current: "bg-foreground text-background border-foreground shadow-sm scale-[1.03]",
   answered: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30",
   visited: "bg-rose-500/15 text-rose-600 border-rose-500/30 hover:bg-rose-500/25",
   notVisited: "bg-surface text-muted-foreground border-border hover:bg-muted",
