@@ -80,7 +80,7 @@ function BadgesPage() {
       </header>
 
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 bg-gradient-to-br from-brand to-brand/70 text-brand-foreground rounded-3xl p-6">
+        <div className="lg:col-span-2 bg-foreground text-background rounded-3xl p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="text-xs uppercase tracking-widest opacity-70 font-semibold">Level</div>
