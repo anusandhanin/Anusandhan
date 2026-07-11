@@ -118,7 +118,7 @@ export function ActivityCenter({ limit = 30 }: { limit?: number }) {
         items.push({
           id: `r-${r.id}`,
           category: "Invite Friends",
-          title: r.event_type?.replace(/_/g, " ") ?? "Referral event",
+          title: r.name?.replace(/_/g, " ") ?? "Referral event",
           occurredAt: r.created_at,
           icon: Award,
           cta: { label: "View Referrals", to: "/referrals" },
