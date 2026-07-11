@@ -109,7 +109,7 @@ export function ActivityCenter({ limit = 30 }: { limit?: number }) {
           id: `x-${r.id}`,
           category: "Achievements",
           title: `+${r.amount} XP`,
-          description: r.source ?? undefined,
+          description: r.reason ?? undefined,
           occurredAt: r.created_at,
           icon: Flame,
         });
