@@ -188,9 +188,9 @@ function ProfilePage() {
 
         {/* ============ Quick stats (below card, secondary) ============ */}
         <section className="grid grid-cols-3 gap-3">
-          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" tint="from-slate-700 to-slate-900" />
-          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" tint="from-slate-500 to-slate-700" />
-          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tint="from-emerald-700 to-emerald-900" />
+          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" />
+          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" />
+          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tone="success" />
         </section>
 
         {/* ============ Academic micro-details ============ */}
