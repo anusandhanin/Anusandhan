@@ -70,7 +70,7 @@ export const syncGrowthInsights = createServerFn({ method: "POST" })
         currentLevel: currentLevel?.key ?? null,
         nextLevelKey: next?.key ?? null,
         nextLevelName: next?.name ?? null,
-        nextLevelThreshold: progress?.next ?? null,
+        nextLevelThreshold: progress?.next?.min_referrals ?? null,
         premiumUnlocked: premiumDays > 0,
       },
       existingContents,
