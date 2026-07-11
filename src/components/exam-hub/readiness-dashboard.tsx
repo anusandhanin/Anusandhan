@@ -27,7 +27,7 @@ export function ExamReadinessDashboard({ syllabus }: { syllabus: string[] }) {
   return (
     <div className="space-y-4">
       {/* Readiness hero */}
-      <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-emerald-50 via-card to-blue-50/60 dark:from-emerald-950/30 dark:via-card dark:to-blue-950/30 p-6">
+      <section className="rounded-3xl border border-border/70 bg-card p-6">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
           <Gauge className="size-3.5" /> Overall Readiness
         </div>
