@@ -219,7 +219,7 @@ const ClassroomHeroCard = memo(function ClassroomHeroCard({
               <GraduationCap className="size-7" aria-hidden />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-primary inline-flex items-center gap-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground inline-flex items-center gap-1.5">
                 <Sparkles className="size-3" aria-hidden /> Classroom · {subject}
               </div>
               <h1 className="mt-0.5 font-heading text-2xl xl:text-3xl font-extrabold text-foreground text-balance truncate">
