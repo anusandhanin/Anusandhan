@@ -28,7 +28,7 @@ export function SyllabusIntelligenceView({ items }: { items: string[] }) {
           <div className="text-xs text-muted-foreground">Syllabus completion</div>
           <div className="mt-1 h-2 rounded-full bg-muted overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-blue-500 transition-all"
+              className="h-full bg-emerald-600 transition-all"
               style={{ width: `${summary.completionPct}%` }}
             />
           </div>

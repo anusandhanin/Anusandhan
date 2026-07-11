@@ -48,7 +48,7 @@ export function PyqIntelligencePanel({ exam }: { exam: ExamInfo }) {
                 <div className="text-sm font-medium text-foreground truncate">{t.topic}</div>
                 <div className="mt-1 h-2 rounded-full bg-muted overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"
+                    className="h-full bg-foreground/70"
                     style={{ width: `${(t.frequency / maxF) * 100}%` }}
                     aria-hidden
                   />
