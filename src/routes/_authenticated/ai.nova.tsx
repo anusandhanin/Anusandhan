@@ -1644,7 +1644,7 @@ function ContinueLearning({
   if (!lastChat && items.length === 3) {
     // Onboarding hint
     return (
-      <div className="rounded-2xl border border-dashed border-border/70 bg-gradient-to-br from-blue-500/5 to-violet-500/5 px-4 py-3 mb-1 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-dashed border-border/70 bg-card px-4 py-3 mb-1 text-xs text-muted-foreground">
         ✨ Start your first chat, upload a PDF, or generate notes — your recent activity will appear
         here.
       </div>
@@ -1663,7 +1663,7 @@ function ContinueLearning({
           {items.map((it) => {
             const inner = (
               <div
-                className={`group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-gradient-to-br ${it.tint} backdrop-blur-md p-3 lg:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all`}
+                className="group h-full w-[180px] sm:w-[200px] lg:w-auto rounded-2xl border border-border/60 bg-card p-3 lg:p-2.5 hover:bg-muted/40 transition-colors"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-lg leading-none">{it.icon}</span>
