@@ -52,10 +52,20 @@ function CommunityOverviewPage() {
     queryFn: () => fetchBoard({ data: { scope: "global", period: "all_time", limit: 10 } }),
   });
 
+  const fetchSeason = useServerFn(getActiveSeason);
+  const season = useQuery({
+    queryKey: ["growth", "active-season"],
+    queryFn: () => fetchSeason(),
+  });
+
   const progress = dash.data?.progress;
   const currentLevel = dash.data?.level?.name ?? "Explorer";
   const rank = dash.data?.leaderboardPosition;
   void board.data;
+
+  useEffect(() => {
+    emitGrowthEvent(GROWTH_EVENTS.COMMUNITY_VIEWED, { surface: "overview" });
+  }, []);
 
   return (
     <AppShell>
@@ -63,6 +73,13 @@ function CommunityOverviewPage() {
         title="Community"
         subtitle="Your institution, city and state communities — all in one place."
       />
+
+      {season.data ? (
+        <AppSection>
+          <SeasonBanner season={season.data} />
+        </AppSection>
+      ) : null}
+
 
       <AppSection>
         <AppStatGrid>
