@@ -416,10 +416,9 @@ function ProfilePage() {
         </section>
 
         {/* ============ Premium ============ */}
-        <section className="relative overflow-hidden rounded-3xl border border-amber-300/40 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 dark:from-amber-950/40 dark:via-orange-950/40 dark:to-rose-950/40 p-5">
-          <div className="absolute -top-8 -right-8 size-32 rounded-full bg-amber-400/30 blur-2xl" />
-          <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-            <div className="size-12 shrink-0 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white grid place-items-center shadow-lg">
+        <section className="rounded-3xl border border-border bg-card p-5">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+            <div className="size-12 shrink-0 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 grid place-items-center">
               <Crown className="size-6" />
             </div>
             <div className="min-w-0">
@@ -434,7 +433,7 @@ function ProfilePage() {
                 toast.success("You're on the Premium waitlist — we'll email you when it opens."),
               );
             }}
-            className="mt-4 w-full h-11 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm shadow-md active:scale-[0.98] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-4 w-full h-11 rounded-2xl bg-foreground text-background font-bold text-sm hover:opacity-90 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Join Premium waitlist
           </button>
