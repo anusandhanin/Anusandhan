@@ -18,7 +18,11 @@ declare module "bun:test" {
     toBeUndefined(): void;
     toBeCloseTo(v: number, precision?: number): void;
     toThrow(v?: unknown): void;
+    toBeNull(): void;
+    toBeLessThan(v: number): void;
+    toBeLessThanOrEqual(v: number): void;
     not: Matchers;
+
   }
   export const expect: (value: unknown) => Matchers;
 }

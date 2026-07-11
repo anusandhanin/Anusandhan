@@ -30,6 +30,7 @@ import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authentica
 import { Route as AuthenticatedWeeklyReportRouteImport } from './routes/_authenticated/weekly-report'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
+import { Route as AuthenticatedReferralsRouteImport } from './routes/_authenticated/referrals'
 import { Route as AuthenticatedRamanRouteImport } from './routes/_authenticated/raman'
 import { Route as AuthenticatedQuizzesRouteImport } from './routes/_authenticated/quizzes'
 import { Route as AuthenticatedPyqsRouteImport } from './routes/_authenticated/pyqs'
@@ -111,6 +112,7 @@ import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminStorageRouteImport } from './routes/_authenticated/admin.storage'
 import { Route as AuthenticatedAdminRuntimeRouteImport } from './routes/_authenticated/admin.runtime'
 import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authenticated/admin.retrieval'
+import { Route as AuthenticatedAdminReferralsRouteImport } from './routes/_authenticated/admin.referrals'
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
 import { Route as AuthenticatedAdminPyqOpsRouteImport } from './routes/_authenticated/admin.pyq-ops'
 import { Route as AuthenticatedAdminPipelineRouteImport } from './routes/_authenticated/admin.pipeline'
@@ -124,6 +126,7 @@ import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBetaRouteImport } from './routes/_authenticated/admin.beta'
 import { Route as AuthenticatedAdminAuthRouteImport } from './routes/_authenticated/admin.auth'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as ApiPublicHooksReferralTickRouteImport } from './routes/api/public/hooks/referral-tick'
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
 import { Route as ApiPublicHooksIngestNotificationsRouteImport } from './routes/api/public/hooks/ingest-notifications'
@@ -233,6 +236,11 @@ const AuthenticatedTimelineRoute = AuthenticatedTimelineRouteImport.update({
 const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
   id: '/studio',
   path: '/studio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReferralsRoute = AuthenticatedReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRamanRoute = AuthenticatedRamanRouteImport.update({
@@ -681,6 +689,12 @@ const AuthenticatedAdminRetrievalRoute =
     path: '/retrieval',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminReferralsRoute =
+  AuthenticatedAdminReferralsRouteImport.update({
+    id: '/referrals',
+    path: '/referrals',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPyqReviewRoute =
   AuthenticatedAdminPyqReviewRouteImport.update({
     id: '/pyq-review',
@@ -755,6 +769,12 @@ const AuthenticatedAdminAiHealthRoute =
     id: '/ai-health',
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const ApiPublicHooksReferralTickRoute =
+  ApiPublicHooksReferralTickRouteImport.update({
+    id: '/api/public/hooks/referral-tick',
+    path: '/api/public/hooks/referral-tick',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksPyqReindexRoute =
   ApiPublicHooksPyqReindexRouteImport.update({
@@ -834,6 +854,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof AuthenticatedProgressRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
+  '/referrals': typeof AuthenticatedReferralsRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
@@ -854,6 +875,7 @@ export interface FileRoutesByFullPath {
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
+  '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
@@ -906,6 +928,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
+  '/api/public/hooks/referral-tick': typeof ApiPublicHooksReferralTickRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -952,6 +975,7 @@ export interface FileRoutesByTo {
   '/progress': typeof AuthenticatedProgressRoute
   '/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/quizzes': typeof AuthenticatedQuizzesRoute
+  '/referrals': typeof AuthenticatedReferralsRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/weekly-report': typeof AuthenticatedWeeklyReportRoute
@@ -972,6 +996,7 @@ export interface FileRoutesByTo {
   '/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
+  '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
@@ -1023,6 +1048,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
+  '/api/public/hooks/referral-tick': typeof ApiPublicHooksReferralTickRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1074,6 +1100,7 @@ export interface FileRoutesById {
   '/_authenticated/pyqs': typeof AuthenticatedPyqsRouteWithChildren
   '/_authenticated/quizzes': typeof AuthenticatedQuizzesRoute
   '/_authenticated/raman': typeof AuthenticatedRamanRouteWithChildren
+  '/_authenticated/referrals': typeof AuthenticatedReferralsRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/weekly-report': typeof AuthenticatedWeeklyReportRoute
@@ -1094,6 +1121,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pipeline': typeof AuthenticatedAdminPipelineRoute
   '/_authenticated/admin/pyq-ops': typeof AuthenticatedAdminPyqOpsRoute
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
+  '/_authenticated/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/_authenticated/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
   '/_authenticated/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/_authenticated/admin/storage': typeof AuthenticatedAdminStorageRoute
@@ -1146,6 +1174,7 @@ export interface FileRoutesById {
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
+  '/api/public/hooks/referral-tick': typeof ApiPublicHooksReferralTickRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1196,6 +1225,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/pyqs'
     | '/quizzes'
+    | '/referrals'
     | '/studio'
     | '/timeline'
     | '/weekly-report'
@@ -1216,6 +1246,7 @@ export interface FileRouteTypes {
     | '/admin/pipeline'
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
+    | '/admin/referrals'
     | '/admin/retrieval'
     | '/admin/runtime'
     | '/admin/storage'
@@ -1268,6 +1299,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
+    | '/api/public/hooks/referral-tick'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1314,6 +1346,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/pyqs'
     | '/quizzes'
+    | '/referrals'
     | '/studio'
     | '/timeline'
     | '/weekly-report'
@@ -1334,6 +1367,7 @@ export interface FileRouteTypes {
     | '/admin/pipeline'
     | '/admin/pyq-ops'
     | '/admin/pyq-review'
+    | '/admin/referrals'
     | '/admin/retrieval'
     | '/admin/runtime'
     | '/admin/storage'
@@ -1385,6 +1419,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
+    | '/api/public/hooks/referral-tick'
   id:
     | '__root__'
     | '/'
@@ -1435,6 +1470,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pyqs'
     | '/_authenticated/quizzes'
     | '/_authenticated/raman'
+    | '/_authenticated/referrals'
     | '/_authenticated/studio'
     | '/_authenticated/timeline'
     | '/_authenticated/weekly-report'
@@ -1455,6 +1491,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pipeline'
     | '/_authenticated/admin/pyq-ops'
     | '/_authenticated/admin/pyq-review'
+    | '/_authenticated/admin/referrals'
     | '/_authenticated/admin/retrieval'
     | '/_authenticated/admin/runtime'
     | '/_authenticated/admin/storage'
@@ -1507,6 +1544,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
+    | '/api/public/hooks/referral-tick'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1531,6 +1569,7 @@ export interface RootRouteChildren {
   ApiPublicHooksIngestNotificationsRoute: typeof ApiPublicHooksIngestNotificationsRoute
   ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
   ApiPublicHooksPyqReindexRoute: typeof ApiPublicHooksPyqReindexRoute
+  ApiPublicHooksReferralTickRoute: typeof ApiPublicHooksReferralTickRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1680,6 +1719,13 @@ declare module '@tanstack/react-router' {
       path: '/studio'
       fullPath: '/studio'
       preLoaderRoute: typeof AuthenticatedStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/referrals': {
+      id: '/_authenticated/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof AuthenticatedReferralsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/raman': {
@@ -2249,6 +2295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRetrievalRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/referrals': {
+      id: '/_authenticated/admin/referrals'
+      path: '/referrals'
+      fullPath: '/admin/referrals'
+      preLoaderRoute: typeof AuthenticatedAdminReferralsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/pyq-review': {
       id: '/_authenticated/admin/pyq-review'
       path: '/pyq-review'
@@ -2340,6 +2393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/referral-tick': {
+      id: '/api/public/hooks/referral-tick'
+      path: '/api/public/hooks/referral-tick'
+      fullPath: '/api/public/hooks/referral-tick'
+      preLoaderRoute: typeof ApiPublicHooksReferralTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/pyq-reindex': {
       id: '/api/public/hooks/pyq-reindex'
       path: '/api/public/hooks/pyq-reindex'
@@ -2392,6 +2452,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPipelineRoute: typeof AuthenticatedAdminPipelineRoute
   AuthenticatedAdminPyqOpsRoute: typeof AuthenticatedAdminPyqOpsRoute
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
+  AuthenticatedAdminReferralsRoute: typeof AuthenticatedAdminReferralsRoute
   AuthenticatedAdminRetrievalRoute: typeof AuthenticatedAdminRetrievalRoute
   AuthenticatedAdminRuntimeRoute: typeof AuthenticatedAdminRuntimeRoute
   AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
@@ -2412,6 +2473,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPipelineRoute: AuthenticatedAdminPipelineRoute,
   AuthenticatedAdminPyqOpsRoute: AuthenticatedAdminPyqOpsRoute,
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
+  AuthenticatedAdminReferralsRoute: AuthenticatedAdminReferralsRoute,
   AuthenticatedAdminRetrievalRoute: AuthenticatedAdminRetrievalRoute,
   AuthenticatedAdminRuntimeRoute: AuthenticatedAdminRuntimeRoute,
   AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
@@ -2531,6 +2593,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPyqsRoute: typeof AuthenticatedPyqsRouteWithChildren
   AuthenticatedQuizzesRoute: typeof AuthenticatedQuizzesRoute
   AuthenticatedRamanRoute: typeof AuthenticatedRamanRouteWithChildren
+  AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedWeeklyReportRoute: typeof AuthenticatedWeeklyReportRoute
@@ -2597,6 +2660,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPyqsRoute: AuthenticatedPyqsRouteWithChildren,
   AuthenticatedQuizzesRoute: AuthenticatedQuizzesRoute,
   AuthenticatedRamanRoute: AuthenticatedRamanRouteWithChildren,
+  AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedWeeklyReportRoute: AuthenticatedWeeklyReportRoute,
@@ -2681,17 +2745,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksProcessIngestionJobsRoute:
     ApiPublicHooksProcessIngestionJobsRoute,
   ApiPublicHooksPyqReindexRoute: ApiPublicHooksPyqReindexRoute,
+  ApiPublicHooksReferralTickRoute: ApiPublicHooksReferralTickRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
