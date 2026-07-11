@@ -377,8 +377,8 @@ const AILearningCoachCard = memo(function AILearningCoachCard({ weakTopics, last
   if (streak >= 3) recs.push({ title: `${streak}-day streak — keep it going`, hint: "A 15-min session today protects your streak.", to: "/study-hub", icon: Flame });
 
   return (
-    <WorkspaceCard eyebrow="Raman coach" icon={Sparkles} title="Personal AI recommendations"
-      className="bg-gradient-to-br from-violet-500/5 via-card to-primary/5">
+    <WorkspaceCard eyebrow="Raman coach" icon={Sparkles} title="Personal AI recommendations">
+
       <ul className="space-y-2">
         {recs.slice(0, 4).map((r, i) => (
           <li key={i}>
