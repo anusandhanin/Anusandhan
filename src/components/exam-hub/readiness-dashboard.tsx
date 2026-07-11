@@ -96,7 +96,7 @@ function NextBestActionCard({ rec }: { rec: NonNullable<ReturnType<typeof useStu
   return (
     <Link
       to={rec.cta.to as any}
-      className="group block rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/5 via-card to-violet-50/60 dark:from-primary/10 dark:via-card dark:to-violet-950/30 p-5 hover:border-primary/60 transition"
+      className="group block rounded-3xl border border-primary/30 bg-card p-5 hover:border-primary/60 transition"
     >
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary">
         <Sparkles className="size-3.5" /> Next best action
