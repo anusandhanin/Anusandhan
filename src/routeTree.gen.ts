@@ -138,6 +138,7 @@ import { Route as ApiPublicHooksIngestNotificationsRouteImport } from './routes/
 import { Route as ApiPublicHooksAttributionTickRouteImport } from './routes/api/public/hooks/attribution-tick'
 import { Route as ApiPublicHooksAgentRuntimeTickRouteImport } from './routes/api/public/hooks/agent-runtime-tick'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
+import { Route as AuthenticatedClassroomFeaturesFeatureRouteImport } from './routes/_authenticated/classroom.features.$feature'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -846,6 +847,12 @@ const AuthenticatedPyqsSessionIdRoute =
     path: '/session/$id',
     getParentRoute: () => AuthenticatedPyqsRoute,
   } as any)
+const AuthenticatedClassroomFeaturesFeatureRoute =
+  AuthenticatedClassroomFeaturesFeatureRouteImport.update({
+    id: '/features/$feature',
+    path: '/features/$feature',
+    getParentRoute: () => AuthenticatedClassroomRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -968,6 +975,7 @@ export interface FileRoutesByFullPath {
   '/raman/': typeof AuthenticatedRamanIndexRoute
   '/read/': typeof AuthenticatedReadIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
+  '/classroom/features/$feature': typeof AuthenticatedClassroomFeaturesFeatureRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
   '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
@@ -1094,6 +1102,7 @@ export interface FileRoutesByTo {
   '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/read': typeof AuthenticatedReadIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
+  '/classroom/features/$feature': typeof AuthenticatedClassroomFeaturesFeatureRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
   '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
@@ -1226,6 +1235,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
   '/_authenticated/read/': typeof AuthenticatedReadIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
+  '/_authenticated/classroom/features/$feature': typeof AuthenticatedClassroomFeaturesFeatureRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
   '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
@@ -1357,6 +1367,7 @@ export interface FileRouteTypes {
     | '/raman/'
     | '/read/'
     | '/study-hub/'
+    | '/classroom/features/$feature'
     | '/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
     | '/api/public/hooks/attribution-tick'
@@ -1483,6 +1494,7 @@ export interface FileRouteTypes {
     | '/classroom'
     | '/read'
     | '/study-hub'
+    | '/classroom/features/$feature'
     | '/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
     | '/api/public/hooks/attribution-tick'
@@ -1614,6 +1626,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/'
     | '/_authenticated/read/'
     | '/_authenticated/study-hub/'
+    | '/_authenticated/classroom/features/$feature'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
     | '/api/public/hooks/attribution-tick'
@@ -2555,6 +2568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPyqsSessionIdRouteImport
       parentRoute: typeof AuthenticatedPyqsRoute
     }
+    '/_authenticated/classroom/features/$feature': {
+      id: '/_authenticated/classroom/features/$feature'
+      path: '/features/$feature'
+      fullPath: '/classroom/features/$feature'
+      preLoaderRoute: typeof AuthenticatedClassroomFeaturesFeatureRouteImport
+      parentRoute: typeof AuthenticatedClassroomRoute
+    }
   }
 }
 
@@ -2606,12 +2626,15 @@ const AuthenticatedAdminRouteWithChildren =
 interface AuthenticatedClassroomRouteChildren {
   AuthenticatedClassroomChapterRoute: typeof AuthenticatedClassroomChapterRoute
   AuthenticatedClassroomIndexRoute: typeof AuthenticatedClassroomIndexRoute
+  AuthenticatedClassroomFeaturesFeatureRoute: typeof AuthenticatedClassroomFeaturesFeatureRoute
 }
 
 const AuthenticatedClassroomRouteChildren: AuthenticatedClassroomRouteChildren =
   {
     AuthenticatedClassroomChapterRoute: AuthenticatedClassroomChapterRoute,
     AuthenticatedClassroomIndexRoute: AuthenticatedClassroomIndexRoute,
+    AuthenticatedClassroomFeaturesFeatureRoute:
+      AuthenticatedClassroomFeaturesFeatureRoute,
   }
 
 const AuthenticatedClassroomRouteWithChildren =
