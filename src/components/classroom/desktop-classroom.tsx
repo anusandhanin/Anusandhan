@@ -211,15 +211,15 @@ const ClassroomHeroCard = memo(function ClassroomHeroCard({
   const resumeStage = (hub?.currentStage ?? last?.stage ?? "learn") as string;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-primary/10 via-card to-violet-500/5 p-5 xl:p-6 shadow-sm">
+    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5 xl:p-6 shadow-[var(--shadow-card,0_1px_2px_rgba(0,0,0,0.04))]">
       <div className="grid grid-cols-12 gap-5">
         <div className="col-span-12 lg:col-span-8 min-w-0">
           <div className="flex items-start gap-4">
-            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-violet-500 text-white shadow-md">
+            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-muted text-foreground border border-border/60">
               <GraduationCap className="size-7" aria-hidden />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-primary inline-flex items-center gap-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground inline-flex items-center gap-1.5">
                 <Sparkles className="size-3" aria-hidden /> Classroom · {subject}
               </div>
               <h1 className="mt-0.5 font-heading text-2xl xl:text-3xl font-extrabold text-foreground text-balance truncate">
@@ -377,8 +377,8 @@ const AILearningCoachCard = memo(function AILearningCoachCard({ weakTopics, last
   if (streak >= 3) recs.push({ title: `${streak}-day streak — keep it going`, hint: "A 15-min session today protects your streak.", to: "/study-hub", icon: Flame });
 
   return (
-    <WorkspaceCard eyebrow="Raman coach" icon={Sparkles} title="Personal AI recommendations"
-      className="bg-gradient-to-br from-violet-500/5 via-card to-primary/5">
+    <WorkspaceCard eyebrow="Raman coach" icon={Sparkles} title="Personal AI recommendations">
+
       <ul className="space-y-2">
         {recs.slice(0, 4).map((r, i) => (
           <li key={i}>

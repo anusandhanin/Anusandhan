@@ -58,7 +58,7 @@ export function ClassroomShell({ chapter, children }: Props) {
     <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
       <aside className="lg:sticky lg:top-24 self-start rounded-2xl border border-border/60 bg-card/70 backdrop-blur-xl p-2">
         <div className="px-3 pt-3 pb-2 flex items-center gap-2">
-          <div className="size-8 grid place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
+          <div className="size-8 grid place-items-center rounded-lg bg-muted text-foreground border border-border/60">
             <Compass className="size-4" />
           </div>
           <div>
