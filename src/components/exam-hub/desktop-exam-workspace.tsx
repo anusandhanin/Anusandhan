@@ -26,12 +26,12 @@ const ExamHeroCard = memo(function ExamHeroCard({
 }) {
   const overview = (exam.overview ?? {}) as { summary?: string };
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-primary/10 via-card to-violet-500/5 p-5 xl:p-6 shadow-sm">
+    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5 xl:p-6">
       <div className="grid grid-cols-12 gap-5">
         {/* Left: identity */}
         <div className="col-span-12 lg:col-span-8 min-w-0">
           <div className="flex items-start gap-4">
-            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-violet-500 text-white shadow-md">
+            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
               <GraduationCap className="size-7" aria-hidden />
             </div>
             <div className="min-w-0">
@@ -55,7 +55,7 @@ const ExamHeroCard = memo(function ExamHeroCard({
           {/* Quick actions */}
           <div className="mt-4 flex flex-wrap gap-2">
             {isSelected ? (
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
                 <CheckCircle2 className="size-3.5" aria-hidden /> Your exam
               </span>
             ) : (
@@ -219,7 +219,7 @@ export function AIInsightCard({
   headline, impact, cta, to,
 }: { headline: string; impact?: string; cta?: string; to?: string }) {
   return (
-    <div className="rounded-xl border border-brand/30 bg-gradient-to-br from-brand-soft/40 to-transparent p-3 transition-all duration-200 hover:shadow-sm">
+    <div className="rounded-xl border border-border/60 bg-muted/30 p-3 transition-colors hover:bg-muted/50">
       <div className="flex items-start gap-2">
         <div className="grid size-6 shrink-0 place-items-center rounded-md bg-brand text-brand-foreground">
           <Lightbulb className="size-3.5" aria-hidden />

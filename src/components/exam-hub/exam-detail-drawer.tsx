@@ -565,7 +565,7 @@ function CurrentAffairsPanel({ exam }: { exam: ExamInfo }) {
 function AIStrategyPanel({ exam, readiness }: PanelProps) {
   return (
     <div className="space-y-3">
-      <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-accent/30 p-4">
+      <div className="rounded-3xl border border-border/70 bg-card p-4">
         <CategoryChip tone="violet" icon={Sparkles}>Raman's plan for {exam.name}</CategoryChip>
         <p className="mt-2 text-sm">
           You're <b>{readiness}%</b> ready. Prioritise weak areas below and log 3 focused hours daily to hit peak

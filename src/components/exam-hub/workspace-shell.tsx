@@ -89,7 +89,7 @@ export function ExamHubShell({ examId, examName, examSubtitle, section, children
     <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
       <aside className="lg:sticky lg:top-24 self-start rounded-2xl border border-border/60 bg-card/70 backdrop-blur-xl p-2 max-h-[calc(100dvh-6rem)] overflow-y-auto">
         <div className="px-3 pt-3 pb-2 flex items-center gap-2">
-          <div className="size-8 grid place-items-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm shrink-0">
+          <div className="size-8 grid place-items-center rounded-lg bg-foreground text-background shrink-0">
             <GraduationCap className="size-4" />
           </div>
           <div className="min-w-0">

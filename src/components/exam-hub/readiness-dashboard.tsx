@@ -27,7 +27,7 @@ export function ExamReadinessDashboard({ syllabus }: { syllabus: string[] }) {
   return (
     <div className="space-y-4">
       {/* Readiness hero */}
-      <section className="rounded-3xl border border-border/70 bg-gradient-to-br from-emerald-50 via-card to-blue-50/60 dark:from-emerald-950/30 dark:via-card dark:to-blue-950/30 p-6">
+      <section className="rounded-3xl border border-border/70 bg-card p-6">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
           <Gauge className="size-3.5" /> Overall Readiness
         </div>
@@ -43,7 +43,7 @@ export function ExamReadinessDashboard({ syllabus }: { syllabus: string[] }) {
           <div className="grow max-w-md min-w-[220px]">
             <div className="h-3 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-indigo-500 transition-all"
+                className="h-full bg-emerald-600 transition-all"
                 style={{ width: `${readiness}%` }}
               />
             </div>
@@ -96,7 +96,7 @@ function NextBestActionCard({ rec }: { rec: NonNullable<ReturnType<typeof useStu
   return (
     <Link
       to={rec.cta.to as any}
-      className="group block rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/5 via-card to-violet-50/60 dark:from-primary/10 dark:via-card dark:to-violet-950/30 p-5 hover:border-primary/60 transition"
+      className="group block rounded-3xl border border-primary/30 bg-card p-5 hover:border-primary/60 transition"
     >
       <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary">
         <Sparkles className="size-3.5" /> Next best action
