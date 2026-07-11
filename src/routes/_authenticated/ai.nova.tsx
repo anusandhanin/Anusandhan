@@ -994,7 +994,6 @@ export function NovaTutor() {
     label: string;
     onClick?: () => void;
     to?: string;
-    tint: string;
   }[] = [
     {
       icon: Bot,
@@ -1601,7 +1600,6 @@ function ContinueLearning({
     sub: string;
     to?: string;
     onClick?: () => void;
-    tint: string;
   }[] = [];
   if (lastChat) {
     items.push({
