@@ -16,7 +16,7 @@ export function AiInsightsPanel({ exam }: { exam: ExamInfo }) {
       icon: Target,
       title: "Prioritise high-weight topics",
       body: `${exam.syllabusOutline[0] ?? "Foundation chapters"} carries the most weight this cycle — spend the next 10 hours there.`,
-      tone: "text-indigo-600",
+      tone: "text-muted-foreground",
     },
     {
       icon: TrendingUp,
@@ -34,7 +34,7 @@ export function AiInsightsPanel({ exam }: { exam: ExamInfo }) {
       icon: Sparkles,
       title: strongTop ? `Leverage strength: ${strongTop}` : "Compound your strengths",
       body: "Keep this subject in weekly revision — sacrificing it to chase weak areas is the most common regression.",
-      tone: "text-amber-600",
+      tone: "text-muted-foreground",
     },
   ];
 
