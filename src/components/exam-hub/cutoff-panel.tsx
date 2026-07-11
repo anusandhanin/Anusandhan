@@ -52,7 +52,7 @@ export function CutoffPanel({ exam }: { exam: ExamInfo }) {
             <div key={p.year} className="flex flex-col items-center gap-1">
               <div className="text-[11px] tabular-nums font-bold">{p.cutoff}</div>
               <div
-                className="w-full rounded-t-md bg-gradient-to-t from-indigo-500 to-violet-500"
+                className="w-full rounded-t-md bg-foreground/70"
                 style={{ height: `${Math.max(h, 8)}%` }}
                 aria-label={`${p.year}: ${p.cutoff}`}
               />

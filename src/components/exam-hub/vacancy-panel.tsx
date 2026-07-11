@@ -27,7 +27,7 @@ export function VacancyPanel({ exam }: { exam: ExamInfo }) {
             <div key={p.year} className="flex flex-col items-center gap-1">
               <div className="text-[11px] tabular-nums font-bold">{p.posts}</div>
               <div
-                className="w-full rounded-t-md bg-gradient-to-t from-emerald-500 to-teal-500"
+                className="w-full rounded-t-md bg-emerald-600/80"
                 style={{ height: `${Math.max(h, 8)}%` }}
                 aria-label={`${p.year}: ${p.posts} posts`}
               />
