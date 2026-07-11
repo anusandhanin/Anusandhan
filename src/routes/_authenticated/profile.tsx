@@ -193,6 +193,29 @@ function ProfilePage() {
           <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tone="success" />
         </section>
 
+        {/* ============ Quick Actions (Overview command center) ============ */}
+        <section className="rounded-3xl border border-border bg-card p-4">
+          <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold mb-3 px-1">Quick actions</div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            {[
+              { to: "/profile", icon: Camera, label: "Edit" },
+              { to: "/certificates", icon: Trophy, label: "Certificates" },
+              { to: "/community", icon: GraduationCap, label: "Community" },
+              { to: "/referrals", icon: Award, label: "Invite" },
+              { to: "/profile", icon: Crown, label: "Premium" },
+              { to: "/profile", icon: Settings, label: "Settings" },
+              { to: "/profile", icon: Compass, label: "Support" },
+              { to: "/analytics", icon: BarChart3, label: "Stats" },
+            ].map((a) => (
+              <Link key={a.label} to={a.to} className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-background/60 p-3 hover:bg-muted/60 transition text-center">
+                <a.icon className="size-4 text-muted-foreground" />
+                <span className="text-[11px] font-semibold truncate w-full">{a.label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+
         {/* ============ Academic micro-details ============ */}
         <section className="rounded-3xl border border-border bg-card px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <MicroDetail label="Session" value={`${new Date().getFullYear()}–${(new Date().getFullYear() + 1).toString().slice(2)}`} />
