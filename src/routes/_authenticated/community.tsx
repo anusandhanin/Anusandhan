@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useEffect } from "react";
 import { Award, Building2, MapPin, Sparkles, Trophy, Users } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import {
@@ -13,8 +14,14 @@ import {
   AppSkeleton,
   AppStatGrid,
 } from "@/components/app/ui";
+import { SeasonBanner } from "@/components/growth/SeasonBanner";
+import {
+  emitGrowthEvent,
+  GROWTH_EVENTS,
+} from "@/integrations/analytics/growth-events";
 import { getMyCommunities } from "@/lib/community.functions";
 import { getLeaderboard, getReferralDashboard } from "@/lib/referrals.functions";
+import { getActiveSeason } from "@/lib/seasons.functions";
 
 export const Route = createFileRoute("/_authenticated/community")({
   head: () => ({
