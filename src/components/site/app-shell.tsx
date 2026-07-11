@@ -65,6 +65,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
       { to: "/badges", label: "Badges & XP", icon: Award },
       { to: "/certificates", label: "Certificates", icon: Trophy },
       { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+      { to: "/community", label: "Community", icon: Trophy, badge: "New" },
       { to: "/referrals", label: "Invite friends", icon: Award, badge: "New" },
     ],
 
