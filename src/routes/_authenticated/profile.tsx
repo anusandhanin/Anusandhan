@@ -439,10 +439,28 @@ function ProfilePage() {
           </button>
         </section>
 
+        {/* ============ Invite Friends ============ */}
+        <section className="rounded-3xl border border-border bg-card overflow-hidden">
+          <SectionHeader label="Invite Friends" />
+          <Row to="/referrals" icon={Award} label="Referral Dashboard" />
+          <Row to="/referrals" icon={Sparkles} label="Rewards & Ambassador Progress" last />
+        </section>
+
+        {/* ============ Community ============ */}
+        <section className="rounded-3xl border border-border bg-card overflow-hidden">
+          <SectionHeader label="Community" />
+          <Row to="/community" icon={Trophy} label="My Communities" />
+          <Row to="/community/ambassadors" icon={Crown} label="Ambassador Program" />
+          <Row to="/community/leaderboards" icon={BarChart3} label="Community Rankings" />
+          <Row to="/community" icon={GraduationCap} label="Seasonal Campaigns" last />
+        </section>
+
         <section className="rounded-3xl border border-border bg-card overflow-hidden">
           <SectionHeader label="App" />
-          <Row to="/profile" icon={Settings} label="Settings" last />
+          <Row to="/profile" icon={Settings} label="Settings" />
+          <Row to="/profile" icon={Compass} label="Help & Support" last />
         </section>
+
 
         <div>
           <button
