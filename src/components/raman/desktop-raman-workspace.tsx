@@ -39,16 +39,15 @@ function RamanHeroCard() {
   ];
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-violet-500/10 via-card to-indigo-500/10 dark:from-violet-950/40 dark:to-indigo-950/30 p-6">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-violet-400/20 blur-3xl" />
-      <div className="relative flex items-start justify-between gap-4 flex-wrap">
+    <section className="rounded-3xl border border-border/60 bg-card p-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <div className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md">
+            <div className="grid size-10 place-items-center rounded-xl bg-foreground text-background">
               <Sparkles className="size-5" />
             </div>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">Raman · AI Operating System</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Raman · Academic Mentor</div>
               <h1 className="font-heading text-2xl font-bold text-foreground">Hi {first}, ready when you are.</h1>
             </div>
           </div>
