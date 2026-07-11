@@ -56,6 +56,9 @@ function ClassroomDashboard() {
         weakTopics={weakTopics}
         last={last}
       />
+      <div className="max-w-6xl mx-auto px-4 pb-10">
+        <StudyFeaturesGrid />
+      </div>
     </AppShell>
   );
 }
