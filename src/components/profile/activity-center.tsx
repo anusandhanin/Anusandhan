@@ -81,14 +81,15 @@ export function ActivityCenter({ limit = 30 }: { limit?: number }) {
           .select("id, event_type, subject, chapter, occurred_at, outcome")
           .eq("user_id", uid).order("occurred_at", { ascending: false }).limit(limit),
         supabase.from("xp_events")
-          .select("id, source, amount, created_at")
+          .select("id, reason, amount, created_at")
           .eq("user_id", uid).order("created_at", { ascending: false }).limit(limit),
         supabase.from("referral_events")
-          .select("id, event_type, created_at, metadata")
+          .select("id, name, created_at, properties")
           .eq("user_id", uid).order("created_at", { ascending: false }).limit(limit),
         supabase.from("celebration_events")
           .select("id, kind, created_at, payload")
           .eq("user_id", uid).order("created_at", { ascending: false }).limit(limit),
+
       ]);
 
       const items: TimelineEvent[] = [];
