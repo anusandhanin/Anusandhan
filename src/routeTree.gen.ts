@@ -54,6 +54,7 @@ import { Route as AuthenticatedDeveloperRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompeteRouteImport } from './routes/_authenticated/compete'
 import { Route as AuthenticatedComparatorRouteImport } from './routes/_authenticated/comparator'
+import { Route as AuthenticatedCommunityRouteImport } from './routes/_authenticated/community'
 import { Route as AuthenticatedClassroomRouteImport } from './routes/_authenticated/classroom'
 import { Route as AuthenticatedChangelogRouteImport } from './routes/_authenticated/changelog'
 import { Route as AuthenticatedChallengesRouteImport } from './routes/_authenticated/challenges'
@@ -93,6 +94,9 @@ import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptsConceptIdRouteImport } from './routes/_authenticated/concepts.$conceptId'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
+import { Route as AuthenticatedCommunityLeaderboardsRouteImport } from './routes/_authenticated/community.leaderboards'
+import { Route as AuthenticatedCommunityAmbassadorsRouteImport } from './routes/_authenticated/community.ambassadors'
+import { Route as AuthenticatedCommunitySlugRouteImport } from './routes/_authenticated/community.$slug'
 import { Route as AuthenticatedClassroomChapterRouteImport } from './routes/_authenticated/classroom.$chapter'
 import { Route as AuthenticatedAiTutorRouteImport } from './routes/_authenticated/ai.tutor'
 import { Route as AuthenticatedAiStudyPlannerRouteImport } from './routes/_authenticated/ai.study-planner'
@@ -131,6 +135,7 @@ import { Route as ApiPublicHooksReferralTickRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
 import { Route as ApiPublicHooksIngestNotificationsRouteImport } from './routes/api/public/hooks/ingest-notifications'
+import { Route as ApiPublicHooksAttributionTickRouteImport } from './routes/api/public/hooks/attribution-tick'
 import { Route as ApiPublicHooksAgentRuntimeTickRouteImport } from './routes/api/public/hooks/agent-runtime-tick'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 
@@ -364,6 +369,11 @@ const AuthenticatedComparatorRoute = AuthenticatedComparatorRouteImport.update({
   path: '/comparator',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCommunityRoute = AuthenticatedCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedClassroomRoute = AuthenticatedClassroomRouteImport.update({
   id: '/classroom',
   path: '/classroom',
@@ -580,6 +590,24 @@ const AuthenticatedConceptTopicRoute =
     id: '/concept/$topic',
     path: '/concept/$topic',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCommunityLeaderboardsRoute =
+  AuthenticatedCommunityLeaderboardsRouteImport.update({
+    id: '/leaderboards',
+    path: '/leaderboards',
+    getParentRoute: () => AuthenticatedCommunityRoute,
+  } as any)
+const AuthenticatedCommunityAmbassadorsRoute =
+  AuthenticatedCommunityAmbassadorsRouteImport.update({
+    id: '/ambassadors',
+    path: '/ambassadors',
+    getParentRoute: () => AuthenticatedCommunityRoute,
+  } as any)
+const AuthenticatedCommunitySlugRoute =
+  AuthenticatedCommunitySlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedCommunityRoute,
   } as any)
 const AuthenticatedClassroomChapterRoute =
   AuthenticatedClassroomChapterRouteImport.update({
@@ -800,6 +828,12 @@ const ApiPublicHooksIngestNotificationsRoute =
     path: '/api/public/hooks/ingest-notifications',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksAttributionTickRoute =
+  ApiPublicHooksAttributionTickRouteImport.update({
+    id: '/api/public/hooks/attribution-tick',
+    path: '/api/public/hooks/attribution-tick',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAgentRuntimeTickRoute =
   ApiPublicHooksAgentRuntimeTickRouteImport.update({
     id: '/api/public/hooks/agent-runtime-tick',
@@ -839,6 +873,7 @@ export interface FileRoutesByFullPath {
   '/challenges': typeof AuthenticatedChallengesRoute
   '/changelog': typeof AuthenticatedChangelogRoute
   '/classroom': typeof AuthenticatedClassroomRouteWithChildren
+  '/community': typeof AuthenticatedCommunityRouteWithChildren
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -903,6 +938,9 @@ export interface FileRoutesByFullPath {
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
+  '/community/$slug': typeof AuthenticatedCommunitySlugRoute
+  '/community/ambassadors': typeof AuthenticatedCommunityAmbassadorsRoute
+  '/community/leaderboards': typeof AuthenticatedCommunityLeaderboardsRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
@@ -932,6 +970,7 @@ export interface FileRoutesByFullPath {
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
+  '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
@@ -961,6 +1000,7 @@ export interface FileRoutesByTo {
   '/certificates': typeof AuthenticatedCertificatesRoute
   '/challenges': typeof AuthenticatedChallengesRoute
   '/changelog': typeof AuthenticatedChangelogRoute
+  '/community': typeof AuthenticatedCommunityRouteWithChildren
   '/comparator': typeof AuthenticatedComparatorRoute
   '/compete': typeof AuthenticatedCompeteRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -1025,6 +1065,9 @@ export interface FileRoutesByTo {
   '/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
+  '/community/$slug': typeof AuthenticatedCommunitySlugRoute
+  '/community/ambassadors': typeof AuthenticatedCommunityAmbassadorsRoute
+  '/community/leaderboards': typeof AuthenticatedCommunityLeaderboardsRoute
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
@@ -1053,6 +1096,7 @@ export interface FileRoutesByTo {
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
+  '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
@@ -1086,6 +1130,7 @@ export interface FileRoutesById {
   '/_authenticated/challenges': typeof AuthenticatedChallengesRoute
   '/_authenticated/changelog': typeof AuthenticatedChangelogRoute
   '/_authenticated/classroom': typeof AuthenticatedClassroomRouteWithChildren
+  '/_authenticated/community': typeof AuthenticatedCommunityRouteWithChildren
   '/_authenticated/comparator': typeof AuthenticatedComparatorRoute
   '/_authenticated/compete': typeof AuthenticatedCompeteRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -1151,6 +1196,9 @@ export interface FileRoutesById {
   '/_authenticated/ai/study-planner': typeof AuthenticatedAiStudyPlannerRoute
   '/_authenticated/ai/tutor': typeof AuthenticatedAiTutorRoute
   '/_authenticated/classroom/$chapter': typeof AuthenticatedClassroomChapterRoute
+  '/_authenticated/community/$slug': typeof AuthenticatedCommunitySlugRoute
+  '/_authenticated/community/ambassadors': typeof AuthenticatedCommunityAmbassadorsRoute
+  '/_authenticated/community/leaderboards': typeof AuthenticatedCommunityLeaderboardsRoute
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/_authenticated/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
@@ -1180,6 +1228,7 @@ export interface FileRoutesById {
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
+  '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
@@ -1213,6 +1262,7 @@ export interface FileRouteTypes {
     | '/challenges'
     | '/changelog'
     | '/classroom'
+    | '/community'
     | '/comparator'
     | '/compete'
     | '/dashboard'
@@ -1277,6 +1327,9 @@ export interface FileRouteTypes {
     | '/ai/study-planner'
     | '/ai/tutor'
     | '/classroom/$chapter'
+    | '/community/$slug'
+    | '/community/ambassadors'
+    | '/community/leaderboards'
     | '/concept/$topic'
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
@@ -1306,6 +1359,7 @@ export interface FileRouteTypes {
     | '/study-hub/'
     | '/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
+    | '/api/public/hooks/attribution-tick'
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
@@ -1335,6 +1389,7 @@ export interface FileRouteTypes {
     | '/certificates'
     | '/challenges'
     | '/changelog'
+    | '/community'
     | '/comparator'
     | '/compete'
     | '/dashboard'
@@ -1399,6 +1454,9 @@ export interface FileRouteTypes {
     | '/ai/study-planner'
     | '/ai/tutor'
     | '/classroom/$chapter'
+    | '/community/$slug'
+    | '/community/ambassadors'
+    | '/community/leaderboards'
     | '/concept/$topic'
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
@@ -1427,6 +1485,7 @@ export interface FileRouteTypes {
     | '/study-hub'
     | '/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
+    | '/api/public/hooks/attribution-tick'
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
@@ -1459,6 +1518,7 @@ export interface FileRouteTypes {
     | '/_authenticated/challenges'
     | '/_authenticated/changelog'
     | '/_authenticated/classroom'
+    | '/_authenticated/community'
     | '/_authenticated/comparator'
     | '/_authenticated/compete'
     | '/_authenticated/dashboard'
@@ -1524,6 +1584,9 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/study-planner'
     | '/_authenticated/ai/tutor'
     | '/_authenticated/classroom/$chapter'
+    | '/_authenticated/community/$slug'
+    | '/_authenticated/community/ambassadors'
+    | '/_authenticated/community/leaderboards'
     | '/_authenticated/concept/$topic'
     | '/_authenticated/concepts/$conceptId'
     | '/_authenticated/exam-studio/$exam'
@@ -1553,6 +1616,7 @@ export interface FileRouteTypes {
     | '/_authenticated/study-hub/'
     | '/_authenticated/pyqs/session/$id'
     | '/api/public/hooks/agent-runtime-tick'
+    | '/api/public/hooks/attribution-tick'
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
@@ -1579,6 +1643,7 @@ export interface RootRouteChildren {
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
   ApiPublicHooksAgentRuntimeTickRoute: typeof ApiPublicHooksAgentRuntimeTickRoute
+  ApiPublicHooksAttributionTickRoute: typeof ApiPublicHooksAttributionTickRoute
   ApiPublicHooksIngestNotificationsRoute: typeof ApiPublicHooksIngestNotificationsRoute
   ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
   ApiPublicHooksPyqReindexRoute: typeof ApiPublicHooksPyqReindexRoute
@@ -1902,6 +1967,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedComparatorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/community': {
+      id: '/_authenticated/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof AuthenticatedCommunityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/classroom': {
       id: '/_authenticated/classroom'
       path: '/classroom'
@@ -2175,6 +2247,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConceptTopicRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/community/leaderboards': {
+      id: '/_authenticated/community/leaderboards'
+      path: '/leaderboards'
+      fullPath: '/community/leaderboards'
+      preLoaderRoute: typeof AuthenticatedCommunityLeaderboardsRouteImport
+      parentRoute: typeof AuthenticatedCommunityRoute
+    }
+    '/_authenticated/community/ambassadors': {
+      id: '/_authenticated/community/ambassadors'
+      path: '/ambassadors'
+      fullPath: '/community/ambassadors'
+      preLoaderRoute: typeof AuthenticatedCommunityAmbassadorsRouteImport
+      parentRoute: typeof AuthenticatedCommunityRoute
+    }
+    '/_authenticated/community/$slug': {
+      id: '/_authenticated/community/$slug'
+      path: '/$slug'
+      fullPath: '/community/$slug'
+      preLoaderRoute: typeof AuthenticatedCommunitySlugRouteImport
+      parentRoute: typeof AuthenticatedCommunityRoute
+    }
     '/_authenticated/classroom/$chapter': {
       id: '/_authenticated/classroom/$chapter'
       path: '/$chapter'
@@ -2441,6 +2534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksIngestNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/attribution-tick': {
+      id: '/api/public/hooks/attribution-tick'
+      path: '/api/public/hooks/attribution-tick'
+      fullPath: '/api/public/hooks/attribution-tick'
+      preLoaderRoute: typeof ApiPublicHooksAttributionTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/agent-runtime-tick': {
       id: '/api/public/hooks/agent-runtime-tick'
       path: '/api/public/hooks/agent-runtime-tick'
@@ -2519,6 +2619,26 @@ const AuthenticatedClassroomRouteWithChildren =
     AuthenticatedClassroomRouteChildren,
   )
 
+interface AuthenticatedCommunityRouteChildren {
+  AuthenticatedCommunitySlugRoute: typeof AuthenticatedCommunitySlugRoute
+  AuthenticatedCommunityAmbassadorsRoute: typeof AuthenticatedCommunityAmbassadorsRoute
+  AuthenticatedCommunityLeaderboardsRoute: typeof AuthenticatedCommunityLeaderboardsRoute
+}
+
+const AuthenticatedCommunityRouteChildren: AuthenticatedCommunityRouteChildren =
+  {
+    AuthenticatedCommunitySlugRoute: AuthenticatedCommunitySlugRoute,
+    AuthenticatedCommunityAmbassadorsRoute:
+      AuthenticatedCommunityAmbassadorsRoute,
+    AuthenticatedCommunityLeaderboardsRoute:
+      AuthenticatedCommunityLeaderboardsRoute,
+  }
+
+const AuthenticatedCommunityRouteWithChildren =
+  AuthenticatedCommunityRoute._addFileChildren(
+    AuthenticatedCommunityRouteChildren,
+  )
+
 interface AuthenticatedExamStudioRouteChildren {
   AuthenticatedExamStudioExamRoute: typeof AuthenticatedExamStudioExamRoute
 }
@@ -2591,6 +2711,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChallengesRoute: typeof AuthenticatedChallengesRoute
   AuthenticatedChangelogRoute: typeof AuthenticatedChangelogRoute
   AuthenticatedClassroomRoute: typeof AuthenticatedClassroomRouteWithChildren
+  AuthenticatedCommunityRoute: typeof AuthenticatedCommunityRouteWithChildren
   AuthenticatedComparatorRoute: typeof AuthenticatedComparatorRoute
   AuthenticatedCompeteRoute: typeof AuthenticatedCompeteRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -2658,6 +2779,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChallengesRoute: AuthenticatedChallengesRoute,
   AuthenticatedChangelogRoute: AuthenticatedChangelogRoute,
   AuthenticatedClassroomRoute: AuthenticatedClassroomRouteWithChildren,
+  AuthenticatedCommunityRoute: AuthenticatedCommunityRouteWithChildren,
   AuthenticatedComparatorRoute: AuthenticatedComparatorRoute,
   AuthenticatedCompeteRoute: AuthenticatedCompeteRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
@@ -2761,6 +2883,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
   ApiPublicHooksAgentRuntimeTickRoute: ApiPublicHooksAgentRuntimeTickRoute,
+  ApiPublicHooksAttributionTickRoute: ApiPublicHooksAttributionTickRoute,
   ApiPublicHooksIngestNotificationsRoute:
     ApiPublicHooksIngestNotificationsRoute,
   ApiPublicHooksProcessIngestionJobsRoute:
