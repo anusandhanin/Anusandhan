@@ -67,11 +67,12 @@ function PlaceholderBadge() {
 
 function GlassCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative rounded-2xl border border-white/40 bg-white/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all ${className}`}>
+    <div className={`rounded-2xl border border-border/60 bg-card transition-colors ${className}`}>
       {children}
     </div>
   );
 }
+
 
 function QuickActionsBar() {
   const handleShare = async () => {
