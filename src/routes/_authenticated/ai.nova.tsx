@@ -1644,7 +1644,7 @@ function ContinueLearning({
   if (!lastChat && items.length === 3) {
     // Onboarding hint
     return (
-      <div className="rounded-2xl border border-dashed border-border/70 bg-gradient-to-br from-blue-500/5 to-violet-500/5 px-4 py-3 mb-1 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-dashed border-border/70 bg-card px-4 py-3 mb-1 text-xs text-muted-foreground">
         ✨ Start your first chat, upload a PDF, or generate notes — your recent activity will appear
         here.
       </div>
