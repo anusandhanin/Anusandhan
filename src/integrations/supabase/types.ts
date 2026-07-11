@@ -3224,6 +3224,39 @@ export type Database = {
           },
         ]
       }
+      leaderboard_snapshots: {
+        Row: {
+          id: string
+          meta: Json
+          period: string
+          rows: Json
+          scope: string
+          scope_value: string | null
+          season: string | null
+          snapshot_at: string
+        }
+        Insert: {
+          id?: string
+          meta?: Json
+          period: string
+          rows?: Json
+          scope: string
+          scope_value?: string | null
+          season?: string | null
+          snapshot_at?: string
+        }
+        Update: {
+          id?: string
+          meta?: Json
+          period?: string
+          rows?: Json
+          scope?: string
+          scope_value?: string | null
+          season?: string | null
+          snapshot_at?: string
+        }
+        Relationships: []
+      }
       learner_stats: {
         Row: {
           ai_confidence_score: number | null
@@ -5933,6 +5966,318 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_campaigns: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          key: string
+          name: string
+          rewards: Json
+          rules: Json
+          starts_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          key: string
+          name: string
+          rewards?: Json
+          rules?: Json
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          key?: string
+          name?: string
+          rewards?: Json
+          rules?: Json
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referral_events: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          properties: Json
+          referral_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          properties?: Json
+          referral_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          properties?: Json
+          referral_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_events_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referral_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_fraud_signals: {
+        Row: {
+          created_at: string
+          id: string
+          needs_review: boolean
+          reasons: string[]
+          referral_id: string
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          score: number
+          signals: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          needs_review?: boolean
+          reasons?: string[]
+          referral_id: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          score?: number
+          signals?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          needs_review?: boolean
+          reasons?: string[]
+          referral_id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          score?: number
+          signals?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_fraud_signals_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referral_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_invites: {
+        Row: {
+          channel: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          invite_status: string
+          invited_email: string | null
+          invited_phone: string | null
+          inviter_id: string
+          meta: Json
+          referral_code: string
+          signup_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          channel?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          invite_status?: string
+          invited_email?: string | null
+          invited_phone?: string | null
+          inviter_id: string
+          meta?: Json
+          referral_code: string
+          signup_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          channel?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          invite_status?: string
+          invited_email?: string | null
+          invited_phone?: string | null
+          inviter_id?: string
+          meta?: Json
+          referral_code?: string
+          signup_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      referral_progress: {
+        Row: {
+          ai_credits_earned: number
+          current_level: string
+          premium_days_earned: number
+          qualified: number
+          rewarded: number
+          sent: number
+          signed_up: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_credits_earned?: number
+          current_level?: string
+          premium_days_earned?: number
+          qualified?: number
+          rewarded?: number
+          sent?: number
+          signed_up?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_credits_earned?: number
+          current_level?: string
+          premium_days_earned?: number
+          qualified?: number
+          rewarded?: number
+          sent?: number
+          signed_up?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referral_rewards: {
+        Row: {
+          expires_at: string | null
+          granted_at: string
+          id: string
+          meta: Json
+          referral_id: string | null
+          reward_type: string
+          reward_value: Json
+          status: string
+          user_id: string
+        }
+        Insert: {
+          expires_at?: string | null
+          granted_at?: string
+          id?: string
+          meta?: Json
+          referral_id?: string | null
+          reward_type: string
+          reward_value?: Json
+          status?: string
+          user_id: string
+        }
+        Update: {
+          expires_at?: string | null
+          granted_at?: string
+          id?: string
+          meta?: Json
+          referral_id?: string | null
+          reward_type?: string
+          reward_value?: Json
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_rewards_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referral_invites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_catalog: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          id: string
+          key: string
+          name: string
+          type: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          key: string
+          name: string
+          type: string
+          updated_at?: string
+          value?: Json
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          key?: string
+          name?: string
+          type?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
       smart_flashcard_reviews: {
         Row: {
           due_at: string
@@ -5976,6 +6321,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      student_ambassador_levels: {
+        Row: {
+          certificate_eligible: boolean
+          color: string | null
+          created_at: string
+          early_access: boolean
+          icon: string | null
+          id: string
+          key: string
+          min_referrals: number
+          name: string
+          perks: Json
+          sort_order: number
+          unlockables: Json
+          updated_at: string
+        }
+        Insert: {
+          certificate_eligible?: boolean
+          color?: string | null
+          created_at?: string
+          early_access?: boolean
+          icon?: string | null
+          id?: string
+          key: string
+          min_referrals?: number
+          name: string
+          perks?: Json
+          sort_order?: number
+          unlockables?: Json
+          updated_at?: string
+        }
+        Update: {
+          certificate_eligible?: boolean
+          color?: string | null
+          created_at?: string
+          early_access?: boolean
+          icon?: string | null
+          id?: string
+          key?: string
+          min_referrals?: number
+          name?: string
+          perks?: Json
+          sort_order?: number
+          unlockables?: Json
+          updated_at?: string
+        }
+        Relationships: []
       }
       student_profile: {
         Row: {

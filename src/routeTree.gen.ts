@@ -124,6 +124,7 @@ import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBetaRouteImport } from './routes/_authenticated/admin.beta'
 import { Route as AuthenticatedAdminAuthRouteImport } from './routes/_authenticated/admin.auth'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as ApiPublicHooksReferralTickRouteImport } from './routes/api/public/hooks/referral-tick'
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
 import { Route as ApiPublicHooksIngestNotificationsRouteImport } from './routes/api/public/hooks/ingest-notifications'
@@ -756,6 +757,12 @@ const AuthenticatedAdminAiHealthRoute =
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicHooksReferralTickRoute =
+  ApiPublicHooksReferralTickRouteImport.update({
+    id: '/api/public/hooks/referral-tick',
+    path: '/api/public/hooks/referral-tick',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPyqReindexRoute =
   ApiPublicHooksPyqReindexRouteImport.update({
     id: '/api/public/hooks/pyq-reindex',
@@ -906,6 +913,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
+  '/api/public/hooks/referral-tick': typeof ApiPublicHooksReferralTickRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1023,6 +1031,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
+  '/api/public/hooks/referral-tick': typeof ApiPublicHooksReferralTickRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1146,6 +1155,7 @@ export interface FileRoutesById {
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
   '/api/public/hooks/process-ingestion-jobs': typeof ApiPublicHooksProcessIngestionJobsRoute
   '/api/public/hooks/pyq-reindex': typeof ApiPublicHooksPyqReindexRoute
+  '/api/public/hooks/referral-tick': typeof ApiPublicHooksReferralTickRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1268,6 +1278,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
+    | '/api/public/hooks/referral-tick'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1385,6 +1396,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
+    | '/api/public/hooks/referral-tick'
   id:
     | '__root__'
     | '/'
@@ -1507,6 +1519,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/ingest-notifications'
     | '/api/public/hooks/process-ingestion-jobs'
     | '/api/public/hooks/pyq-reindex'
+    | '/api/public/hooks/referral-tick'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1531,6 +1544,7 @@ export interface RootRouteChildren {
   ApiPublicHooksIngestNotificationsRoute: typeof ApiPublicHooksIngestNotificationsRoute
   ApiPublicHooksProcessIngestionJobsRoute: typeof ApiPublicHooksProcessIngestionJobsRoute
   ApiPublicHooksPyqReindexRoute: typeof ApiPublicHooksPyqReindexRoute
+  ApiPublicHooksReferralTickRoute: typeof ApiPublicHooksReferralTickRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2340,6 +2354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/referral-tick': {
+      id: '/api/public/hooks/referral-tick'
+      path: '/api/public/hooks/referral-tick'
+      fullPath: '/api/public/hooks/referral-tick'
+      preLoaderRoute: typeof ApiPublicHooksReferralTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/pyq-reindex': {
       id: '/api/public/hooks/pyq-reindex'
       path: '/api/public/hooks/pyq-reindex'
@@ -2681,17 +2702,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksProcessIngestionJobsRoute:
     ApiPublicHooksProcessIngestionJobsRoute,
   ApiPublicHooksPyqReindexRoute: ApiPublicHooksPyqReindexRoute,
+  ApiPublicHooksReferralTickRoute: ApiPublicHooksReferralTickRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
