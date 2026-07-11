@@ -97,7 +97,7 @@ function Certificates() {
   return (
     <AppShell>
       <header className="mb-6 flex items-center gap-3">
-        <div className="size-14 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 text-white grid place-items-center shadow-lg">
+        <div className="size-14 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 grid place-items-center">
           <Trophy className="size-7" />
         </div>
         <div className="flex-1">

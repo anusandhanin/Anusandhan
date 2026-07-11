@@ -80,13 +80,13 @@ function BadgesPage() {
       </header>
 
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 bg-gradient-to-br from-brand to-brand/70 text-brand-foreground rounded-3xl p-6">
+        <div className="lg:col-span-2 bg-foreground text-background rounded-3xl p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="text-xs uppercase tracking-widest opacity-70 font-semibold">Level</div>
               <div className="font-heading text-5xl font-bold">{xp?.level ?? 1}</div>
             </div>
-            <div className="size-16 rounded-2xl bg-brand-foreground/15 grid place-items-center">
+            <div className="size-16 rounded-2xl bg-background/15 grid place-items-center">
               <Zap className="size-8" />
             </div>
           </div>
@@ -94,8 +94,8 @@ function BadgesPage() {
             <span>{xp?.total_xp ?? 0} XP</span>
             <span>{nextLevelXp} XP</span>
           </div>
-          <div className="h-3 bg-brand-foreground/20 rounded-full overflow-hidden">
-            <div className="h-full bg-brand-foreground transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-3 bg-background/20 rounded-full overflow-hidden">
+            <div className="h-full bg-background transition-all" style={{ width: `${pct}%` }} />
           </div>
         </div>
         <div className="bg-card border border-border rounded-3xl p-6">
