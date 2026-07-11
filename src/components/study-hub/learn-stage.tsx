@@ -215,7 +215,7 @@ function Header({ hub, right }: { hub: StudyHub; right?: React.ReactNode }) {
 function NextCTA({ slug }: { slug: string }) {
   return (
     <Card className="relative overflow-hidden p-8 text-center mt-10">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none" />
       <div className="relative">
         <div className="text-[11px] uppercase tracking-widest font-bold text-primary">Ready to test your understanding?</div>
         <h3 className="text-2xl font-semibold mt-2">Continue to Apply</h3>

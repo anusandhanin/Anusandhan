@@ -191,7 +191,7 @@ export function DiscussStage({
   return (
     <div className="grid gap-6">
       {/* Chapter context banner */}
-      <Card className="p-5 bg-gradient-to-br from-primary/5 via-transparent to-transparent border-primary/20">
+      <Card className="p-5 bg-card border-border/60">
         <div className="flex items-start gap-3">
           <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
             <MessagesSquare className="w-5 h-5" />

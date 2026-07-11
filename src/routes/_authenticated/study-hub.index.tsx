@@ -190,7 +190,7 @@ function Stat({ icon: Icon, n, label }: { icon: any; n: number; label: string })
 function StartHero() {
   return (
     <Card className="relative overflow-hidden p-8 md:p-10">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none" />
       <div className="relative flex flex-col md:flex-row md:items-center gap-6">
         <div className="grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shrink-0">
           <Compass className="w-7 h-7" />

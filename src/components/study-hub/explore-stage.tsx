@@ -98,7 +98,7 @@ function StageHeader({
 }) {
   return (
     <Card className="relative overflow-hidden p-6 md:p-8">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none" />
       <div className="relative flex flex-col md:flex-row md:items-center gap-4">
         <div className="grid size-12 place-items-center rounded-2xl bg-primary text-primary-foreground shrink-0">
           <Compass className="w-6 h-6" />
@@ -195,7 +195,7 @@ function RoadmapCard({ steps }: { steps: { title: string; detail?: string }[] })
 function ReadyCTA({ slug }: { slug: string }) {
   return (
     <Card className="relative overflow-hidden p-8 text-center">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none" />
       <div className="relative">
         <div className="text-[11px] uppercase tracking-widest font-bold text-primary">Ready to begin?</div>
         <h3 className="text-2xl font-semibold mt-2">Start learning</h3>
