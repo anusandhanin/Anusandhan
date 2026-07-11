@@ -268,7 +268,7 @@ function ProfilePage() {
                       <span className="tabular-nums text-muted-foreground shrink-0">{p}%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-emerald-400 to-teal-500" style={{ width: `${p}%` }} />
+                      <div className="h-full bg-emerald-600" style={{ width: `${p}%` }} />
                     </div>
                   </div>
                 );
