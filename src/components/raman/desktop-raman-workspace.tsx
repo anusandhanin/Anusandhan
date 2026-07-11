@@ -65,7 +65,7 @@ function RamanHeroCard() {
         <div className="flex gap-2 shrink-0">
           <Link
             to="/raman/tutor"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:brightness-110 transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-foreground text-background px-4 py-2.5 text-sm font-semibold hover:opacity-90 transition"
           >
             <MessageSquare className="size-4" /> Ask anything <ArrowRight className="size-4" />
           </Link>
