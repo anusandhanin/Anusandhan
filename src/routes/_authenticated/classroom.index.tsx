@@ -7,6 +7,7 @@ import { loadTopicIndex } from "@/lib/study-hub";
 import { useStudyHubs } from "@/lib/study-hubs";
 import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomCommandCenter } from "@/components/classroom/command-center";
+import { StudyFeaturesGrid } from "@/components/classroom/study-features-grid";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
