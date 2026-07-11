@@ -92,7 +92,7 @@ function ReferralsPage() {
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         <AppPageHeader
           title="Invite friends"
-          description="Bring classmates to Anusandhan. Earn Premium days, AI credits, and Student Ambassador recognition when they start learning."
+          subtitle="Bring classmates to Anusandhan. Earn Premium days, AI credits, and Student Ambassador recognition when they start learning."
         />
 
         {dashboardQ.isLoading || !dashboardQ.data ? (
@@ -261,7 +261,7 @@ function ReferralsBody({
       {/* Recent activity */}
       <AppSection title="Recent activity" className="md:col-span-2">
         {data.recent.length === 0 ? (
-          <AppEmptyState title="No invites yet" description="Share your code to see activity here." />
+          <AppEmptyState title="No invites yet" subtitle="Share your code to see activity here." />
         ) : (
           <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-card">
             {data.recent.map((r) => (
@@ -286,7 +286,7 @@ function ReferralsBody({
       {/* Leaderboard */}
       <AppSection title="Top ambassadors">
         {leaderboard.length === 0 ? (
-          <AppEmptyState title="Leaderboard forming" description="Come back after tonight's snapshot." />
+          <AppEmptyState title="Leaderboard forming" subtitle="Come back after tonight's snapshot." />
         ) : (
           <ol className="space-y-2">
             {leaderboard.slice(0, 10).map((row) => (
