@@ -103,7 +103,6 @@ const SUGGESTED = [
     subtitle: "Break it down step by step",
     icon: "📘",
     prompt: "Explain the concept of ",
-    tint: "from-blue-500/15 to-blue-500/5",
     ring: "hover:border-blue-400/60",
     dot: "bg-blue-500",
   },
@@ -112,7 +111,6 @@ const SUGGESTED = [
     subtitle: "Pull out the key ideas",
     icon: "📄",
     prompt: "Summarize this PDF: ",
-    tint: "from-cyan-500/15 to-cyan-500/5",
     ring: "hover:border-cyan-400/60",
     dot: "bg-cyan-500",
   },
@@ -121,7 +119,6 @@ const SUGGESTED = [
     subtitle: "Show every working step",
     icon: "➗",
     prompt: "Solve this problem: ",
-    tint: "from-sky-500/15 to-sky-500/5",
     ring: "hover:border-sky-400/60",
     dot: "bg-sky-500",
   },
@@ -130,7 +127,6 @@ const SUGGESTED = [
     subtitle: "Test what you've learned",
     icon: "🎯",
     prompt: "Give me practice questions on ",
-    tint: "from-rose-500/15 to-rose-500/5",
     ring: "hover:border-rose-400/60",
     dot: "bg-rose-500",
   },
@@ -139,7 +135,6 @@ const SUGGESTED = [
     subtitle: "Crisp, structured study notes",
     icon: "📝",
     prompt: "Generate study notes on ",
-    tint: "from-violet-500/15 to-violet-500/5",
     ring: "hover:border-violet-400/60",
     dot: "bg-violet-500",
   },
@@ -148,7 +143,6 @@ const SUGGESTED = [
     subtitle: "MCQs with answers",
     icon: "🧠",
     prompt: "Create 5 quiz questions on ",
-    tint: "from-pink-500/15 to-pink-500/5",
     ring: "hover:border-pink-400/60",
     dot: "bg-pink-500",
   },
@@ -157,7 +151,6 @@ const SUGGESTED = [
     subtitle: "Spaced-repetition ready",
     icon: "🗂",
     prompt: "Create flashcards on ",
-    tint: "from-orange-500/15 to-orange-500/5",
     ring: "hover:border-orange-400/60",
     dot: "bg-orange-500",
   },
@@ -166,7 +159,6 @@ const SUGGESTED = [
     subtitle: "Visualize the topic",
     icon: "🗺",
     prompt: "Generate a mind map for ",
-    tint: "from-emerald-500/15 to-emerald-500/5",
     ring: "hover:border-emerald-400/60",
     dot: "bg-emerald-500",
   },
@@ -175,7 +167,6 @@ const SUGGESTED = [
     subtitle: "One-glance summary",
     icon: "📊",
     prompt: "Create an infographic about ",
-    tint: "from-teal-500/15 to-teal-500/5",
     ring: "hover:border-teal-400/60",
     dot: "bg-teal-500",
   },
@@ -184,7 +175,6 @@ const SUGGESTED = [
     subtitle: "Day-by-day schedule",
     icon: "📅",
     prompt: "Build a study plan for ",
-    tint: "from-green-500/15 to-green-500/5",
     ring: "hover:border-green-400/60",
     dot: "bg-green-500",
   },
@@ -994,7 +984,6 @@ export function NovaTutor() {
     label: string;
     onClick?: () => void;
     to?: string;
-    tint: string;
   }[] = [
     {
       icon: Bot,
@@ -1003,37 +992,31 @@ export function NovaTutor() {
         newSession.mutate();
         textareaRef.current?.focus();
       },
-      tint: "from-blue-500 to-indigo-500",
     },
     {
       icon: UploadCloud,
       label: "Upload PDF",
       onClick: () => fileInputRef.current?.click(),
-      tint: "from-sky-500 to-cyan-500",
     },
     {
       icon: FileText,
       label: "Generate Notes",
       to: "/ai/notes",
-      tint: "from-emerald-500 to-teal-500",
     },
     {
       icon: BookOpenCheck,
       label: "Create Quiz",
       to: "/ai/quiz-studio",
-      tint: "from-amber-500 to-orange-500",
     },
     {
       icon: Layers,
       label: "Flashcards",
       to: "/ai/flashcards-studio",
-      tint: "from-fuchsia-500 to-pink-500",
     },
     {
       icon: Network,
       label: "Mind Map",
       to: "/ai/mind-maps",
-      tint: "from-violet-500 to-purple-500",
     },
   ];
 
@@ -1601,7 +1584,6 @@ function ContinueLearning({
     sub: string;
     to?: string;
     onClick?: () => void;
-    tint: string;
   }[] = [];
   if (lastChat) {
     items.push({
@@ -1610,7 +1592,6 @@ function ContinueLearning({
       label: "Continue chat",
       sub: lastChat.title,
       onClick: () => onOpenChat(lastChat.id),
-      tint: "from-blue-500/15 to-indigo-500/5",
     });
   }
   // Recent modules — link out; each module page shows the most recent item.
@@ -1621,7 +1602,6 @@ function ContinueLearning({
       label: "AI Notes",
       sub: "Pick up where you left off",
       to: "/ai/notes",
-      tint: "from-violet-500/15 to-violet-500/5",
     },
     {
       key: "quiz",
@@ -1629,7 +1609,6 @@ function ContinueLearning({
       label: "Quizzes",
       sub: "Resume your last quiz",
       to: "/ai/quiz-studio",
-      tint: "from-pink-500/15 to-pink-500/5",
     },
     {
       key: "flash",
@@ -1637,7 +1616,6 @@ function ContinueLearning({
       label: "Flashcards",
       sub: "Continue reviewing",
       to: "/ai/flashcards-studio",
-      tint: "from-orange-500/15 to-orange-500/5",
     },
   );
 
