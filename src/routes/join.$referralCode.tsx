@@ -177,14 +177,13 @@ function JoinPage() {
         </section>
 
         <div className="flex flex-col items-center gap-3">
-          <Link
-            to="/auth"
-            search={{ ref: code } as never}
-            className="w-full max-w-xs"
-          >
+          <Link to="/auth" className="w-full max-w-xs">
             <AppButton className="w-full" size="lg">
               Join with referral
             </AppButton>
+          </Link>
+          <Link to="/auth" className="text-xs text-muted-foreground hover:text-foreground">
+            Continue to signup without referral
           </Link>
           <Link to="/auth" className="text-xs text-muted-foreground hover:text-foreground">
             Continue to signup without referral
