@@ -1306,6 +1306,33 @@ export type Database = {
         }
         Relationships: []
       }
+      celebration_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          payload: Json
+          seen_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          payload?: Json
+          seen_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          payload?: Json
+          seen_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           category_id: string | null
@@ -1378,6 +1405,68 @@ export type Database = {
             columns: ["subject_id"]
             isOneToOne: false
             referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communities: {
+        Row: {
+          country: string | null
+          created_at: string
+          id: string
+          kind: string
+          metadata: Json
+          name: string
+          slug: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          metadata?: Json
+          name: string
+          slug: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          metadata?: Json
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      community_memberships: {
+        Row: {
+          community_id: string
+          id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          community_id: string
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_memberships_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
             referencedColumns: ["id"]
           },
         ]
@@ -4655,37 +4744,49 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          city: string | null
           created_at: string
           full_name: string | null
           id: string
+          institution_kind: string | null
+          institution_name: string | null
           learner_profile: Json
           onboarding_completed_at: string | null
           onboarding_skipped_at: string | null
           onboarding_step: number
+          state: string | null
           updated_at: string
         }
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          city?: string | null
           created_at?: string
           full_name?: string | null
           id: string
+          institution_kind?: string | null
+          institution_name?: string | null
           learner_profile?: Json
           onboarding_completed_at?: string | null
           onboarding_skipped_at?: string | null
           onboarding_step?: number
+          state?: string | null
           updated_at?: string
         }
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          city?: string | null
           created_at?: string
           full_name?: string | null
           id?: string
+          institution_kind?: string | null
+          institution_name?: string | null
           learner_profile?: Json
           onboarding_completed_at?: string | null
           onboarding_skipped_at?: string | null
           onboarding_step?: number
+          state?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -5966,44 +6067,107 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_attributions: {
+        Row: {
+          converted_at: string | null
+          converted_user_id: string | null
+          created_at: string
+          expires_at: string
+          first_seen_at: string
+          id: string
+          ip_hash: string | null
+          referral_code: string
+          source: string | null
+          user_agent_hash: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          visitor_hash: string
+        }
+        Insert: {
+          converted_at?: string | null
+          converted_user_id?: string | null
+          created_at?: string
+          expires_at?: string
+          first_seen_at?: string
+          id?: string
+          ip_hash?: string | null
+          referral_code: string
+          source?: string | null
+          user_agent_hash?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visitor_hash: string
+        }
+        Update: {
+          converted_at?: string | null
+          converted_user_id?: string | null
+          created_at?: string
+          expires_at?: string
+          first_seen_at?: string
+          id?: string
+          ip_hash?: string | null
+          referral_code?: string
+          source?: string | null
+          user_agent_hash?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visitor_hash?: string
+        }
+        Relationships: []
+      }
       referral_campaigns: {
         Row: {
           active: boolean
+          badge_slug: string | null
           created_at: string
           description: string | null
           ends_at: string | null
           id: string
           key: string
           name: string
+          reward_multiplier: number
           rewards: Json
           rules: Json
+          season_key: string | null
           starts_at: string | null
+          theme_tokens: Json
           updated_at: string
         }
         Insert: {
           active?: boolean
+          badge_slug?: string | null
           created_at?: string
           description?: string | null
           ends_at?: string | null
           id?: string
           key: string
           name: string
+          reward_multiplier?: number
           rewards?: Json
           rules?: Json
+          season_key?: string | null
           starts_at?: string | null
+          theme_tokens?: Json
           updated_at?: string
         }
         Update: {
           active?: boolean
+          badge_slug?: string | null
           created_at?: string
           description?: string | null
           ends_at?: string | null
           id?: string
           key?: string
           name?: string
+          reward_multiplier?: number
           rewards?: Json
           rules?: Json
+          season_key?: string | null
           starts_at?: string | null
+          theme_tokens?: Json
           updated_at?: string
         }
         Relationships: []
@@ -6162,6 +6326,45 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_landing_events: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          ip_hash: string | null
+          metadata: Json
+          referral_code: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          visitor_hash: string | null
+        }
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          ip_hash?: string | null
+          metadata?: Json
+          referral_code: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visitor_hash?: string | null
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          ip_hash?: string | null
+          metadata?: Json
+          referral_code?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          visitor_hash?: string | null
+        }
+        Relationships: []
+      }
       referral_progress: {
         Row: {
           ai_credits_earned: number
@@ -6241,6 +6444,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      referral_share_events: {
+        Row: {
+          channel: string
+          id: string
+          occurred_at: string
+          referral_code: string
+          user_id: string
+        }
+        Insert: {
+          channel: string
+          id?: string
+          occurred_at?: string
+          referral_code: string
+          user_id: string
+        }
+        Update: {
+          channel?: string
+          id?: string
+          occurred_at?: string
+          referral_code?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       reward_catalog: {
         Row: {
@@ -7209,9 +7436,29 @@ export type Database = {
         }[]
       }
       generate_weekly_report: { Args: { _user_id?: string }; Returns: Json }
+      get_community_stats: {
+        Args: { _slug: string }
+        Returns: {
+          community_id: string
+          kind: string
+          member_count: number
+          name: string
+          qualified_referrals: number
+        }[]
+      }
       get_concept_explanation: {
         Args: { _slug: string; _user_id?: string }
         Returns: Json
+      }
+      get_inviter_public: {
+        Args: { _code: string }
+        Returns: {
+          ambassador_level: string
+          avatar_url: string
+          display_name: string
+          institution_name: string
+          qualified_referrals: number
+        }[]
       }
       get_learning_insights: { Args: { _user_id?: string }; Returns: Json }
       get_learning_timeline: {
@@ -7448,11 +7695,16 @@ export type Database = {
         Args: { _exam_id: string; _target_version: number }
         Returns: string
       }
+      slugify: { Args: { input: string }; Returns: string }
       submit_quiz_attempt: {
         Args: { _answers: Json; _duration_seconds?: number; _quiz_id: string }
         Returns: Json
       }
       update_streak: { Args: { _user_id: string }; Returns: undefined }
+      upsert_community: {
+        Args: { _country?: string; _kind: string; _name: string }
+        Returns: string
+      }
       weekly_leaderboard: {
         Args: never
         Returns: {
