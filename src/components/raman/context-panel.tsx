@@ -30,7 +30,7 @@ export function RamanContextPanel({ compact = false }: { compact?: boolean }) {
   if (!chips.length && !topRec) return null;
 
   return (
-    <div className="rounded-xl border border-border/60 bg-gradient-to-br from-primary/5 via-background to-background p-3 space-y-2">
+    <div className="rounded-xl border border-border/60 bg-card p-3 space-y-2">
       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         <Sparkles className="size-3.5 text-primary" /> Raman knows
       </div>
