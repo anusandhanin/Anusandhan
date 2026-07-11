@@ -73,7 +73,7 @@ export const recordLandingEvent = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const visitorHash = data.visitorSeed
-      ? hashIdentifier(data.visitorSeed)
+      ? await hashIdentifier(data.visitorSeed)
       : null;
     await supabaseAdmin.from("referral_landing_events").insert({
       referral_code: data.code,
@@ -110,8 +110,8 @@ export const consumeAttribution = createServerFn({ method: "POST" })
     if (existing.data) return { attributed: false, reason: "already_attributed" };
 
     const visitorHash = data.visitorSeed
-      ? hashIdentifier(data.visitorSeed)
-      : hashIdentifier(userId);
+      ? await hashIdentifier(data.visitorSeed)
+      : await hashIdentifier(userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
     const { error } = await supabaseAdmin.from("referral_attributions").insert({
