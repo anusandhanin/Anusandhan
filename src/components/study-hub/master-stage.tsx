@@ -228,7 +228,7 @@ export function MasterStage({ hub, slug, data }: Props) {
   return (
     <div className="space-y-8">
       {/* Header hero */}
-      <div className="rounded-3xl border border-border/60 bg-gradient-to-b from-primary/5 to-transparent p-6 md:p-8">
+      <div className="rounded-3xl border border-border/60 bg-card p-6 md:p-8">
         <div className="flex flex-col md:flex-row md:items-center gap-6">
           <Ring value={m.overall} size={120} label="Overall mastery" sublabel={stone?.label ?? "Keep going"} />
           <div className="flex-1">
