@@ -5,6 +5,7 @@ import { Building2, MapPin, Trophy, Users } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import {
   AppCard,
+  AppMetricCard,
   AppPageHeader,
   AppSection,
   AppSkeleton,
@@ -55,17 +56,23 @@ function CommunityDetailPage() {
         subtitle={`${c.kind.charAt(0).toUpperCase() + c.kind.slice(1)} community`}
       />
       <AppSection>
-        <AppStatGrid
-          items={[
-            { label: "Members", value: String(c.memberCount), icon: Users },
-            {
-              label: "Qualified referrals",
-              value: String(c.qualifiedReferrals),
-              icon: Trophy,
-            },
-            { label: "Kind", value: c.kind, icon: Icon },
-          ]}
-        />
+        <AppStatGrid>
+          <AppMetricCard
+            label="Members"
+            value={String(c.memberCount)}
+            icon={<Users className="h-4 w-4" />}
+          />
+          <AppMetricCard
+            label="Qualified referrals"
+            value={String(c.qualifiedReferrals)}
+            icon={<Trophy className="h-4 w-4" />}
+          />
+          <AppMetricCard
+            label="Kind"
+            value={c.kind}
+            icon={<Icon className="h-4 w-4" />}
+          />
+        </AppStatGrid>
       </AppSection>
       <AppSection title="About this community">
         <AppCard className="p-4 text-sm text-muted-foreground">

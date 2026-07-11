@@ -32,7 +32,7 @@ function AmbassadorsPage() {
     queryKey: ["referrals", "dashboard"],
     queryFn: () => fetchDash({ data: {} }),
   });
-  const currentKey = dash.data?.progress?.current_level ?? "explorer";
+  const currentKey = dash.data?.level?.key ?? "explorer";
   const currentQualified = dash.data?.progress?.qualified ?? 0;
 
   return (

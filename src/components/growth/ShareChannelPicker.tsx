@@ -43,7 +43,7 @@ export function ShareChannelPicker({ url, message, onShared }: Props) {
         window.location.href = `sms:?&body=${encodeURIComponent(`${text} ${tagged}`)}`;
         return;
       case "copy":
-        await navigator.clipboard.writeText(tagged);
+        await (navigator as Navigator).clipboard.writeText(tagged);
         toast.success("Link copied");
         return;
       case "other":
@@ -58,7 +58,7 @@ export function ShareChannelPicker({ url, message, onShared }: Props) {
             /* user cancelled */
           }
         } else {
-          await navigator.clipboard.writeText(tagged);
+          await (navigator as Navigator).clipboard.writeText(tagged);
           toast.success("Link copied");
         }
         return;
