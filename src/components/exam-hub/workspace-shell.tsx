@@ -161,8 +161,8 @@ function PlainNav({ to, label, icon: Icon }: { to: string; label: string; icon: 
 }
 
 function SectionLink({
-  examId, section, label, icon: Icon, active,
-}: { examId: string; section: ExamSection; label: string; icon: any; active: boolean }) {
+  examId, section, label, icon: Icon, active, hero,
+}: { examId: string; section: ExamSection; label: string; icon: any; active: boolean; hero?: boolean }) {
   return (
     <Link
       to="/exam-hub/$examId"
@@ -171,13 +171,15 @@ function SectionLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-xl px-3 h-9 text-sm font-medium transition",
+        hero && !active && "bg-amber-500/10 text-foreground hover:bg-amber-500/15",
         active
           ? "bg-brand-soft text-brand"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          : !hero && "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="size-[16px]" />
-      <span className="truncate">{label}</span>
+      <span className="truncate flex-1">{label}</span>
+      {hero && <Star className="size-3.5 text-amber-500 fill-amber-500 shrink-0" aria-hidden />}
     </Link>
   );
 }
