@@ -11,6 +11,7 @@ import {
 } from "@/components/cards";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
+import { ContinueMockTest } from "@/components/home/continue-mock-test";
 import { ExamSurface } from "@/components/home/exam-surface";
 import { NextBestAction } from "@/components/site/next-best-action";
 import { DailyBriefing } from "@/components/site/daily-briefing";
@@ -237,8 +238,9 @@ export const DesktopDashboard = memo(function DesktopDashboard({
         {/* Row 3 — Continue Learning (8) + Upcoming Exams (4) */}
         <div className="col-span-12 xl:col-span-8">
           <WorkspaceCard title="Continue Learning" eyebrow="Resume" icon={PlayCircle} padded={false}>
-            <div className="p-3">
+            <div className="p-3 space-y-3">
               <ContinueInClassroom />
+              <ContinueMockTest />
             </div>
           </WorkspaceCard>
         </div>

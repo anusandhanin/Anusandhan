@@ -10,7 +10,7 @@ import {
   LayoutDashboard, Bookmark, Compass, FileText, ScrollText, ListChecks,
   Wand2, Newspaper, FolderOpen, BarChart3, Bell, Users, GraduationCap,
   CalendarDays, Clock, TrendingUp, Briefcase, Route as RouteIcon,
-  Sparkles, CalendarClock,
+  Sparkles, CalendarClock, Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +21,17 @@ export type ExamSection =
   | "upcoming" | "calendar" | "timeline"
   | "cutoffs" | "vacancies" | "roadmap" | "insights" | "bookmarks";
 
-type SectionMeta = { id: ExamSection; label: string; icon: any };
+type SectionMeta = { id: ExamSection; label: string; icon: any; hero?: boolean };
 type NavGroupMeta = { label: string; items: SectionMeta[] };
 
 export const EXAM_NAV_GROUPS: NavGroupMeta[] = [
+  {
+    label: "Practice",
+    items: [
+      { id: "mocks",         label: "Mock Tests",      icon: Wand2, hero: true },
+      { id: "pyqs",          label: "PYQs",            icon: FileText },
+    ],
+  },
   {
     label: "Overview",
     items: [
@@ -37,8 +44,6 @@ export const EXAM_NAV_GROUPS: NavGroupMeta[] = [
     label: "Prepare",
     items: [
       { id: "syllabus",      label: "Syllabus",        icon: ListChecks },
-      { id: "pyqs",          label: "PYQs",            icon: FileText },
-      { id: "mocks",         label: "Mock Tests",      icon: Wand2 },
       { id: "current-affairs", label: "Current Affairs", icon: Newspaper },
       { id: "resources",     label: "Resources",       icon: FolderOpen },
     ],
@@ -125,6 +130,7 @@ export function ExamHubShell({ examId, examName, examSubtitle, section, children
                   section={s.id}
                   label={s.label}
                   icon={s.icon}
+                  hero={s.hero}
                   active={section === s.id}
                 />
               ))}
@@ -155,8 +161,8 @@ function PlainNav({ to, label, icon: Icon }: { to: string; label: string; icon: 
 }
 
 function SectionLink({
-  examId, section, label, icon: Icon, active,
-}: { examId: string; section: ExamSection; label: string; icon: any; active: boolean }) {
+  examId, section, label, icon: Icon, active, hero,
+}: { examId: string; section: ExamSection; label: string; icon: any; active: boolean; hero?: boolean }) {
   return (
     <Link
       to="/exam-hub/$examId"
@@ -165,13 +171,15 @@ function SectionLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2.5 rounded-xl px-3 h-9 text-sm font-medium transition",
+        hero && !active && "bg-amber-500/10 text-foreground hover:bg-amber-500/15",
         active
           ? "bg-brand-soft text-brand"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          : !hero && "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="size-[16px]" />
-      <span className="truncate">{label}</span>
+      <span className="truncate flex-1">{label}</span>
+      {hero && <Star className="size-3.5 text-amber-500 fill-amber-500 shrink-0" aria-hidden />}
     </Link>
   );
 }
