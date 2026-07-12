@@ -8,6 +8,7 @@ import { useStudyHubs } from "@/lib/study-hubs";
 import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomCommandCenter } from "@/components/classroom/command-center";
 import { StudyFeaturesGrid } from "@/components/classroom/study-features-grid";
+import { ContinueLearningCard } from "@/components/classroom/continue-learning-card";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
@@ -57,6 +58,7 @@ function ClassroomDashboard() {
         last={last}
       />
       <div className="max-w-6xl mx-auto px-4 pb-10">
+        <ContinueLearningCard />
         <StudyFeaturesGrid />
       </div>
     </AppShell>
