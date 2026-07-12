@@ -8,6 +8,7 @@ import { useStudyHubs } from "@/lib/study-hubs";
 import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomCommandCenter } from "@/components/classroom/command-center";
 import { StudyFeaturesGrid } from "@/components/classroom/study-features-grid";
+import { ContinueLearningCard } from "@/components/classroom/continue-learning-card";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
