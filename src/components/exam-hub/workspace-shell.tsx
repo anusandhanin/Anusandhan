@@ -21,10 +21,17 @@ export type ExamSection =
   | "upcoming" | "calendar" | "timeline"
   | "cutoffs" | "vacancies" | "roadmap" | "insights" | "bookmarks";
 
-type SectionMeta = { id: ExamSection; label: string; icon: any };
+type SectionMeta = { id: ExamSection; label: string; icon: any; hero?: boolean };
 type NavGroupMeta = { label: string; items: SectionMeta[] };
 
 export const EXAM_NAV_GROUPS: NavGroupMeta[] = [
+  {
+    label: "Practice",
+    items: [
+      { id: "mocks",         label: "Mock Tests",      icon: Wand2, hero: true },
+      { id: "pyqs",          label: "PYQs",            icon: FileText },
+    ],
+  },
   {
     label: "Overview",
     items: [
@@ -37,8 +44,6 @@ export const EXAM_NAV_GROUPS: NavGroupMeta[] = [
     label: "Prepare",
     items: [
       { id: "syllabus",      label: "Syllabus",        icon: ListChecks },
-      { id: "pyqs",          label: "PYQs",            icon: FileText },
-      { id: "mocks",         label: "Mock Tests",      icon: Wand2 },
       { id: "current-affairs", label: "Current Affairs", icon: Newspaper },
       { id: "resources",     label: "Resources",       icon: FolderOpen },
     ],
