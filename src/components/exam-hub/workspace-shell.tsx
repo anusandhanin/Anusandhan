@@ -10,7 +10,7 @@ import {
   LayoutDashboard, Bookmark, Compass, FileText, ScrollText, ListChecks,
   Wand2, Newspaper, FolderOpen, BarChart3, Bell, Users, GraduationCap,
   CalendarDays, Clock, TrendingUp, Briefcase, Route as RouteIcon,
-  Sparkles, CalendarClock,
+  Sparkles, CalendarClock, Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
