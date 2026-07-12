@@ -174,7 +174,7 @@ export const savePyqAiQuestions = createServerFn({ method: "POST" })
       difficulty: q.difficulty,
       is_ai_generated: true,
       ai_model: data.aiModel ?? null,
-      source: "AI Practice",
+      source: "Practice",
       created_by: context.userId,
       tags: [] as string[],
     }));

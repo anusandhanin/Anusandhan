@@ -20,7 +20,7 @@ type Feature = {
 const FEATURES: Feature[] = [
   {
     key: "notes",
-    eyebrow: "AI Notes",
+    eyebrow: "Notes",
     title: "Upload a chapter. Get notes you'd actually study from.",
     desc: "Drop a PDF or paste a topic. In a minute, you have clean headings, highlighted key ideas, worked examples and a one-line summary — laid out the way a good teacher would explain it.",
     bullets: ["Auto-outline & headings", "Highlighted key ideas", "One-line chapter summary"],

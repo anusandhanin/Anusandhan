@@ -72,7 +72,7 @@ const CARD_TYPES: { id: CardType; label: string; icon: any; desc: string }[] = [
 
 const SOURCES: { id: SourceType; label: string; icon: any; desc: string }[] = [
   { id: "topic", label: "Topic", icon: Sparkles, desc: "Just type a subject" },
-  { id: "notes", label: "AI Notes", icon: FileText, desc: "Reuse your saved notes" },
+  { id: "notes", label: "Notes", icon: FileText, desc: "Reuse your saved notes" },
   { id: "pdf", label: "PDF Upload", icon: FileType2, desc: "Documents up to 20MB" },
   { id: "image", label: "Image Upload", icon: FileImage, desc: "Snap a page or board" },
   { id: "quiz", label: "Quiz Results", icon: FileQuestion, desc: "Cards from your attempts" },

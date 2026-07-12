@@ -15,7 +15,7 @@ const QuickActionsPanel = memo(function QuickActionsPanel() {
     { label: "Generate Quiz", to: "/ai/quiz", icon: Target },
     { label: "Generate Flashcards", to: "/ai/flashcards", icon: Layers },
     { label: "Upload PDF", to: "/study-hub/new", icon: FileText },
-    { label: "AI Tutor", to: "/raman", icon: MessageCircle },
+    { label: "Tutor", to: "/raman", icon: MessageCircle },
     { label: "Mind Map", to: "/ai/mindmap", icon: Brain },
     { label: "Revision Planner", to: "/analytics", icon: CalendarDays },
     { label: "Practice PYQs", to: "/pyqs", icon: HelpCircle },

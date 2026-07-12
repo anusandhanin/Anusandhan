@@ -27,6 +27,7 @@ export const AppSearch = forwardRef<HTMLInputElement, AppSearchProps>(
           className={cn(
             "h-10 w-full rounded-full border border-border/60 bg-card/70 backdrop-blur-sm",
             "pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground",
+            "capitalize placeholder:normal-case",
             "shadow-[var(--shadow-card,0_1px_2px_rgba(0,0,0,0.04))]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             "transition-colors",

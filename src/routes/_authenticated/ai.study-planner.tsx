@@ -43,7 +43,7 @@ const MODES: { id: PlanMode; label: string; icon: string; desc: string }[] = [
 const SOURCES: { id: SourceType; label: string; icon: any; desc: string }[] = [
   { id: "topic", label: "Manual Topic", icon: Sparkles, desc: "Type the topic" },
   { id: "subject", label: "Entire Subject", icon: BookOpen, desc: "Full syllabus" },
-  { id: "notes", label: "AI Notes", icon: FileText, desc: "From your notes" },
+  { id: "notes", label: "Notes", icon: FileText, desc: "From your notes" },
   { id: "flashcards", label: "Flashcards", icon: Layers, desc: "From decks" },
   { id: "quiz", label: "Quiz Results", icon: Brain, desc: "Weak areas" },
   { id: "pdf", label: "PDF Upload", icon: FileType2, desc: "Syllabus PDF" },

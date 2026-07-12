@@ -797,7 +797,7 @@ function AINotesPage() {
           {!activeNoteId ? (
             <>
               <PageHeader
-                eyebrow="AI Notes"
+                eyebrow="Notes"
                 title="Your study workspace"
                 subtitle="Read and revise your notes. Generate new ones when you need them."
                 actions={

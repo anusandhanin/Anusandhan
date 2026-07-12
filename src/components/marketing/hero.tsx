@@ -88,7 +88,7 @@ export function MarketingHero() {
                 className="relative w-full h-auto rounded-[36px]"
               />
               <div className="absolute -left-2 sm:-left-6 top-8 rotate-[-6deg] mk-float" style={{ ["--rot" as string]: "-6deg" }}>
-                <StatChip color="var(--a-lime)" label="AI Notes" value="5 mins" />
+                <StatChip color="var(--a-lime)" label="Notes" value="5 mins" />
               </div>
               <div className="absolute right-0 sm:-right-4 top-1/3 rotate-[7deg] mk-float" style={{ animationDelay: "1.4s", ["--rot" as string]: "7deg" } as React.CSSProperties}>
                 <StatChip color="var(--a-coral)" label="Flashcards" value="+240 today" />

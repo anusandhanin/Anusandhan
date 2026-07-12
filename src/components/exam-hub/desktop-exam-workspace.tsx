@@ -469,7 +469,7 @@ export const DesktopExamWorkspace = memo(function DesktopExamWorkspace({
             <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2">
               <QuickActionCard label="Continue" icon={PlayCircle} to="/dashboard" />
               <QuickActionCard label="Study Plan" icon={CalendarClock} to="/planner" />
-              <QuickActionCard label="AI Tutor" icon={Sparkles} to="/ai/tutor" />
+              <QuickActionCard label="Tutor" icon={Sparkles} to="/ai/tutor" />
               <QuickActionCard label="Daily" icon={Target} to="/challenges" />
               <QuickActionCard label="PYQs" icon={FileText} to="/pyqs" />
               <QuickActionCard label="Mock" icon={Trophy} to="/ai/mock-tests" />

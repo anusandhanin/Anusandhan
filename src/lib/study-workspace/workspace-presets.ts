@@ -35,7 +35,7 @@ export const BUILTIN_PRESETS: WorkspacePreset[] = [
     build: () => { let l = base("practice");    l = addPanel(l, "scratchpad", "bottom", 40); l = addPanel(l, "calculator", "float", 100); return l; } },
   { id: "mock-review", label: "Mock Review", description: "Reader + Raman + Notes",
     build: () => { let l = base("mock-review"); l = addPanel(l, "raman", "right", 50); l = addPanel(l, "notes", "right", 50); return l; } },
-  { id: "ai-tutor",    label: "AI Tutor",    description: "Reader + Raman full-height",
+  { id: "ai-tutor",    label: "Tutor",    description: "Reader + Raman full-height",
     build: () => { let l = base("ai-tutor");    l = addPanel(l, "raman", "right", 100); return l; } },
   { id: "notes",       label: "Notes",       description: "Reader + Notes editor",
     build: () => { let l = base("notes");       l = addPanel(l, "notes", "right", 100); return l; } },

@@ -1599,7 +1599,7 @@ function ContinueLearning({
     {
       key: "notes",
       icon: "📝",
-      label: "AI Notes",
+      label: "Notes",
       sub: "Pick up where you left off",
       to: "/ai/notes",
     },

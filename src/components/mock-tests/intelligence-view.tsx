@@ -407,11 +407,11 @@ function WrongCard({ idx, w }: { idx: number; w: WrongQuestion }) {
           <div>
             <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-1.5">One-click learning resources</div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              <ResourceBtn to="/ai/notes" icon={FileText}    label="AI Notes" />
+              <ResourceBtn to="/ai/notes" icon={FileText}    label="Notes" />
               <ResourceBtn to="/ai/flashcards-studio" icon={Layers} label="Flashcards" />
               <ResourceBtn to="/ai/mind-maps" icon={Network} label="Mind Map" />
               <ResourceBtn to="/ai/infographics" icon={ImageIcon} label="Infographic" />
-              <ResourceBtn to="/ai/quiz-studio" icon={Wand2} label="AI Quiz" />
+              <ResourceBtn to="/ai/quiz-studio" icon={Wand2} label="Quiz" />
               <ResourceBtn to="/ai/study-planner" icon={Calendar} label="Study Plan" />
             </div>
           </div>
