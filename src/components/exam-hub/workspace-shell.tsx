@@ -130,6 +130,7 @@ export function ExamHubShell({ examId, examName, examSubtitle, section, children
                   section={s.id}
                   label={s.label}
                   icon={s.icon}
+                  hero={s.hero}
                   active={section === s.id}
                 />
               ))}
