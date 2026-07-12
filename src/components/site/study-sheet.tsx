@@ -9,7 +9,7 @@ type Item = { to: string; label: string; desc: string; icon: any; tint: string }
 
 const items: Item[] = [
   { to: "/ai/notes", label: "Notes", desc: "Generate study notes", icon: FileText, tint: "from-blue-500 to-cyan-500" },
-  { to: "/ai/quiz-studio", label: "AI Quiz Studio", desc: "Adaptive quizzes", icon: Wand2, tint: "from-violet-500 to-fuchsia-500" },
+  { to: "/ai/quiz-studio", label: "Quiz Studio", desc: "Adaptive quizzes", icon: Wand2, tint: "from-violet-500 to-fuchsia-500" },
   { to: "/ai/flashcards-studio", label: "Flashcards", desc: "Smart SRS cards", icon: Layers, tint: "from-pink-500 to-rose-500" },
   { to: "/ai/mock-tests", label: "Mock Tests", desc: "Full exam practice", icon: GraduationCap, tint: "from-amber-500 to-orange-500" },
   { to: "/ai/study-planner", label: "Study Planner", desc: "AI weekly plan", icon: CalendarRange, tint: "from-emerald-500 to-teal-500" },

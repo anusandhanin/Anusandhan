@@ -19,7 +19,7 @@ import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import { PyqPlanPanel } from "@/components/study-planner/pyq-plan-panel";
 
 export const Route = createFileRoute("/_authenticated/ai/study-planner")({
-  head: () => ({ meta: [{ title: "AI Study Planner — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Study Planner — Anusandhan" }] }),
   component: StudyPlannerStudio,
 });
 
@@ -375,7 +375,7 @@ export function StudyPlannerStudio() {
             <CalendarRange className="size-6" />
           </div>
           <div className="min-w-0">
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold truncate">AI Study Planner</h1>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold truncate">Study Planner</h1>
             <p className="text-muted-foreground text-xs sm:text-sm">Plan smarter. Study consistently. Hit every deadline with Raman.</p>
           </div>
         </div>

@@ -21,7 +21,7 @@ import { retryWithTimeout } from "@/lib/retry";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
   head: () => ({ meta: [
-    { title: "AI Quiz Generator — Anusandhan" },
+    { title: "Quiz Generator — Anusandhan" },
     { name: "description", content: "Generate exam-quality quizzes from PDFs, notes, chapters, or any topic — with instant Raman explanations." },
   ] }),
   component: QuizGeneratorPage,
@@ -180,7 +180,7 @@ function QuizGeneratorPage() {
             <Wand2 className="size-6" />
           </div>
           <div>
-            <h1 className="font-heading text-3xl font-bold">AI Quiz Generator</h1>
+            <h1 className="font-heading text-3xl font-bold">Quiz Generator</h1>
             <p className="text-muted-foreground text-sm">Turn any source into an exam-quality quiz with Raman's explanations.</p>
           </div>
         </div>

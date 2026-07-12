@@ -15,7 +15,7 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
 export const Route = createFileRoute("/_authenticated/ai/doubt-solver")({
-  head: () => ({ meta: [{ title: "AI Doubt Solver — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Doubt Solver — Anusandhan" }] }),
   component: DoubtSolver,
 });
 
@@ -191,7 +191,7 @@ function DoubtSolver() {
               <Lightbulb className="size-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <h1 className="font-heading text-2xl font-bold">AI Doubt Solver</h1>
+              <h1 className="font-heading text-2xl font-bold">Doubt Solver</h1>
               <p className="text-xs text-muted-foreground">Ask anything. Upload anything. Choose how you want it explained.</p>
             </div>
           </header>

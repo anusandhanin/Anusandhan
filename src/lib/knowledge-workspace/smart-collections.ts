@@ -117,7 +117,7 @@ export const BUILTIN_COLLECTION_MAP: Record<BuiltinCollectionId, Collection> = {
   },
   "ai-generated": {
     id: "ai-generated",
-    label: "AI Generated",
+    label: "Auto-Generated",
     description: "Notes drafted by Raman.",
     builtin: true,
     predicate: (n) => n.origin === "ai",

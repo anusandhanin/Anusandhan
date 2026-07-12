@@ -363,7 +363,7 @@ function TopicListCard({
 
 function ComingSoonGrid() {
   const items = [
-    { title: "AI Coaching", body: "Raman explains why each mistake happened." },
+    { title: "Coaching", body: "Raman explains why each mistake happened." },
     { title: "Recovery Plan", body: "A daily plan tuned to your weakest concepts." },
     { title: "Learning Insights", body: "Automatic observations across your history." },
     { title: "Readiness Score", body: "Concept · speed · accuracy · consistency." },

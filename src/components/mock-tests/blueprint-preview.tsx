@@ -100,7 +100,7 @@ export function BlueprintPreview({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
-              <Sparkles className="size-3.5" /> AI Blueprint · {GOAL_META[goal].label}
+              <Sparkles className="size-3.5" /> Blueprint · {GOAL_META[goal].label}
             </div>
             <h2 className="font-heading text-xl font-semibold tracking-tight mt-1">
               {title || `${examLabel} Mock`}

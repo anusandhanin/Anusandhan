@@ -223,7 +223,7 @@ export const AIInsightCard = memo(function AIInsightCard({
           <div className={cn("grid size-7 place-items-center rounded-lg", TONE_SOFT.violet)}>
             <Sparkles className="size-3.5" aria-hidden />
           </div>
-          <CategoryChip tone="violet">AI Insight</CategoryChip>
+          <CategoryChip tone="violet">Insight</CategoryChip>
           {typeof confidence === "number" ? (
             <span className="ml-auto text-[10px] font-semibold text-muted-foreground tabular-nums">
               {Math.round(confidence)}% confident

@@ -83,7 +83,7 @@ export function ReaderCommandPalette({
               No matches.
             </Command.Empty>
 
-            <Command.Group heading="AI Actions" className="text-[10px] uppercase tracking-wide text-muted-foreground">
+            <Command.Group heading="Actions" className="text-[10px] uppercase tracking-wide text-muted-foreground">
               {actions.map((a) => (
                 <Command.Item
                   key={a.id}

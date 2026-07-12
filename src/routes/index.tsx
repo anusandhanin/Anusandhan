@@ -18,9 +18,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Anusandhan — Learn Smarter. Understand Faster. Remember Longer." },
-      { name: "description", content: "The calmest, most beautiful study workspace on the internet. AI notes, flashcards, quizzes, mind maps, mock tests and Raman — your patient AI tutor. Built for curious students." },
+      { name: "description", content: "The calmest, most beautiful study workspace on the internet. Notes, flashcards, quizzes, mind maps, mock tests and Raman — your patient AI tutor. Built for curious students." },
       { property: "og:title", content: "Anusandhan — A joyful place to actually learn" },
-      { property: "og:description", content: "AI notes, flashcards, quizzes, mind maps and mock tests. Built for curious students, from board exams to JEE, NEET and UPSC." },
+      { property: "og:description", content: "Notes, flashcards, quizzes, mind maps and mock tests. Built for curious students, from board exams to JEE, NEET and UPSC." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

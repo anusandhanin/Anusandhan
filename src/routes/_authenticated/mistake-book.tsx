@@ -33,9 +33,9 @@ type Sort = "recent" | "hardest" | "most-repeated" | "mastery-low";
 export const Route = createFileRoute("/_authenticated/mistake-book")({
   head: () => ({
     meta: [
-      { title: "AI Mistake Book — Anusandhan" },
+      { title: "Mistake Book — Anusandhan" },
       { name: "description", content: "Every mistake, captured, explained, and scheduled for review. Turn errors into mastery." },
-      { property: "og:title", content: "AI Mistake Book — Anusandhan" },
+      { property: "og:title", content: "Mistake Book — Anusandhan" },
       { property: "og:description", content: "Raman's spaced review journal for every quiz question you missed." },
     ],
   }),
@@ -174,7 +174,7 @@ function MistakeBookPage() {
       <PageShell>
         <PageHeader
           eyebrow="Intelligence Suite"
-          title="AI Mistake Book"
+          title="Mistake Book"
           subtitle="Every wrong answer is captured with the correct one, graded by mastery, and scheduled for spaced review by Raman."
         />
 

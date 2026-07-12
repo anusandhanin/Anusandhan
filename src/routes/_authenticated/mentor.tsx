@@ -277,7 +277,7 @@ function RecoveryView() {
       <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Activity className="size-5 text-purple-600" />
-          <h2 className="text-2xl font-bold">AI Recovery Mode 2.0</h2>
+          <h2 className="text-2xl font-bold">Recovery Mode 2.0</h2>
           <PlaceholderBadge />
         </div>
         <p className="text-sm text-muted-foreground">Automatically generated after every mock test — a complete recovery toolkit tailored to your weak spots.</p>
@@ -399,7 +399,7 @@ function ReplayView() {
       <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <PlayCircle className="size-5 text-indigo-600" />
-          <h2 className="text-2xl font-bold">AI Exam Hall Replay</h2>
+          <h2 className="text-2xl font-bold">Exam Hall Replay</h2>
           <PlaceholderBadge />
         </div>
         <p className="text-sm text-muted-foreground">Relive your last attempt and understand exactly how time, confidence, and focus shaped your score.</p>
@@ -489,7 +489,7 @@ function ReadinessView() {
       <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Target className="size-5 text-emerald-600" />
-          <h2 className="text-2xl font-bold">AI Readiness Score</h2>
+          <h2 className="text-2xl font-bold">Readiness Score</h2>
           <PlaceholderBadge />
         </div>
         <p className="text-sm text-muted-foreground">Ten dimensions of your exam preparation. All values are placeholders until GPT-5.5 is connected.</p>
@@ -610,7 +610,7 @@ function MotivationView() {
       <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Heart className="size-5 text-pink-500" />
-          <h2 className="text-2xl font-bold">AI Motivation Center</h2>
+          <h2 className="text-2xl font-bold">Motivation Center</h2>
         </div>
         <p className="italic text-sm text-muted-foreground">{m.dailyQuote}</p>
       </GlassCard>
@@ -669,7 +669,7 @@ function CareerView() {
       <GlassCard className="p-6">
         <div className="flex items-center gap-2 mb-2">
           <Compass className="size-5 text-cyan-600" />
-          <h2 className="text-2xl font-bold">AI Career Roadmap</h2>
+          <h2 className="text-2xl font-bold">Career Roadmap</h2>
           <PlaceholderBadge />
         </div>
         <p className="text-sm text-muted-foreground">Explore career pathways tailored to your strengths. Will be powered by GPT-5.5 soon.</p>

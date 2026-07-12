@@ -47,7 +47,7 @@ import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
-  head: () => ({ meta: [{ title: "AI Notes Generator — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Notes Generator — Anusandhan" }] }),
   component: AINotesPage,
 });
 

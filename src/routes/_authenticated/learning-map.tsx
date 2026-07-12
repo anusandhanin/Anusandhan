@@ -28,9 +28,9 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/learning-map")({
   head: () => ({
     meta: [
-      { title: "AI Learning Map — Anusandhan" },
+      { title: "Learning Map — Anusandhan" },
       { name: "description", content: "Your personal knowledge graph. See how every concept connects, what's mastered, and what to study next." },
-      { property: "og:title", content: "AI Learning Map — Anusandhan" },
+      { property: "og:title", content: "Learning Map — Anusandhan" },
       { property: "og:description", content: "Concept graph guided by Raman AI. Understand prerequisites, spot bottlenecks, and follow the optimal path." },
     ],
   }),
@@ -300,7 +300,7 @@ function LearningMapPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
               <Network className="size-6 text-brand" aria-hidden />
-              AI Learning Map
+              Learning Map
             </h1>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
               Every recommendation is evidence-based. Choose a goal to reorder the path — mastery updates from quizzes, flashcards, Raman chats, notes, and study sessions.

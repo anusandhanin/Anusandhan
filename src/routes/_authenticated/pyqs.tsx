@@ -197,7 +197,7 @@ export function PyqIndex() {
                     <SelectContent>
                       <SelectItem value="mixed">Official PYQs + AI Practice</SelectItem>
                       <SelectItem value="official">Official PYQs only</SelectItem>
-                      <SelectItem value="ai">AI Practice (generate fresh)</SelectItem>
+                      <SelectItem value="ai">Practice (generate fresh)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -234,7 +234,7 @@ export function PyqIndex() {
                   <SelectContent>
                     <SelectItem value="any">All sources</SelectItem>
                     <SelectItem value="official">Official only</SelectItem>
-                    <SelectItem value="ai">AI Practice only</SelectItem>
+                    <SelectItem value="ai">Practice only</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex items-center gap-2">
@@ -350,7 +350,7 @@ function QuestionRow({ q, onBookmark }: {
             {q.year && <Badge variant="outline" className="text-xs">{q.year}</Badge>}
             <Badge variant="outline" className="text-xs capitalize">{q.difficulty}</Badge>
             {q.is_ai_generated
-              ? <Badge className="text-xs bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"><Sparkles className="h-3 w-3 mr-1" />AI Practice</Badge>
+              ? <Badge className="text-xs bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"><Sparkles className="h-3 w-3 mr-1" />Practice</Badge>
               : <Badge className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">Official</Badge>}
           </div>
         </div>

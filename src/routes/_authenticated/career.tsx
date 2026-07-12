@@ -426,7 +426,7 @@ function NotificationDrawer({
           {n.ai_summary && (
             <div>
               <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
-                <Sparkles className="size-3" /> AI Summary
+                <Sparkles className="size-3" /> Summary
               </div>
               <p>{n.ai_summary}</p>
             </div>
