@@ -518,6 +518,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
               {pinned ? "Unpin" : "Pin"}
             </button>
           </div>
+          <StudySessionBar feature={feature} />
         </div>
 
         <aside className="rounded-3xl border border-border bg-card p-4" aria-label="Workspace analytics snapshot">
