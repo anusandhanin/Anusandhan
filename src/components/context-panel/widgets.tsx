@@ -160,7 +160,7 @@ export function FlashcardsDueWidget() {
   return <ContextWidget id="cls.flash" title="Flashcards Due" icon={ClipboardList} isEmpty emptyHint="No cards due today.">{null}</ContextWidget>;
 }
 export function AiTutorTipsWidget() {
-  return <ContextWidget id="cls.tips" title="AI Tutor Tips" icon={Lightbulb} badge="AI"><p>Ask Raman to explain any concept in this chapter.</p></ContextWidget>;
+  return <ContextWidget id="cls.tips" title="Tutor Tips" icon={Lightbulb} badge="Raman"><p>Ask Raman to explain any concept in this chapter.</p></ContextWidget>;
 }
 
 /* Exam Hub */
