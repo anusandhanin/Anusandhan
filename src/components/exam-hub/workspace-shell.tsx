@@ -26,7 +26,7 @@ type NavGroupMeta = { label: string; items: SectionMeta[] };
 
 export const EXAM_NAV_GROUPS: NavGroupMeta[] = [
   {
-    label: "Practice",
+    label: "Mock Tests",
     items: [
       { id: "mocks",         label: "Mock Tests",      icon: Wand2, hero: true },
       { id: "pyqs",          label: "PYQs",            icon: FileText },
