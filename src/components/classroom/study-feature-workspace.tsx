@@ -673,7 +673,7 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
             <Link
               key={entry.slug}
               to={"/classroom/features/$feature" as any}
-              params={{ feature: entry.slug }}
+              params={{ feature: entry.slug } as any}
               className="group flex items-start gap-3 rounded-2xl border border-border bg-background p-3 transition hover:border-brand/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <entry.icon className="mt-0.5 size-4 text-brand" aria-hidden />
