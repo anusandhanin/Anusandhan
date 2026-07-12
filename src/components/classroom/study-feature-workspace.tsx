@@ -441,11 +441,26 @@ type WorkspaceSummary = {
 export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig }) {
   const [query, setQuery] = useState("");
   const [localSummary, setLocalSummary] = useState<WorkspaceSummary>(() => emptySummary(feature));
+  const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
     recordStudyFeatureVisit(feature.slug);
     setLocalSummary(readLocalSummary(feature));
+    setPinned(Boolean(readStudyFeatureActivity()[feature.slug]?.pinned));
   }, [feature]);
+
+  const togglePin = () => {
+    const map = readStudyFeatureActivity();
+    const prev = map[feature.slug] ?? {};
+    const next = !prev.pinned;
+    writeStudyFeatureActivity({ ...map, [feature.slug]: { ...prev, pinned: next } });
+    setPinned(next);
+  };
+
+  const relatedFeatures = useMemo(
+    () => STUDY_FEATURES.filter((entry) => entry.slug !== feature.slug).slice(0, 4),
+    [feature.slug],
+  );
 
   const remoteSummary = useRemoteSummary(feature);
   const summary = remoteSummary.data ?? localSummary;
