@@ -426,7 +426,7 @@ function Library({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-brand-soft text-brand">New</span>
-            <span className="text-xs text-muted-foreground">AI Studio</span>
+            <span className="text-xs text-muted-foreground">Studio</span>
           </div>
           <h1 className="font-heading text-3xl font-bold">Infographics Studio</h1>
           <p className="text-muted-foreground mt-1">Turn any topic into a beautiful, printable visual resource.</p>

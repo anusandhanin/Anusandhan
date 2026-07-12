@@ -3,7 +3,7 @@ import { Lightbulb, TrendingUp, Target, AlertCircle } from "lucide-react";
 import { useRamanContext } from "@/lib/raman-context";
 
 export const Route = createFileRoute("/_authenticated/raman/insights")({
-  head: () => ({ meta: [{ title: "Raman AI Insights — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Raman Insights — Anusandhan" }] }),
   component: InsightsPage,
 });
 
@@ -17,7 +17,7 @@ function InsightsPage() {
       <div className="rounded-2xl border border-border/60 bg-card p-5">
         <div className="flex items-center gap-2 mb-1">
           <Lightbulb className="size-4 text-amber-500" />
-          <h2 className="text-lg font-semibold">AI Insights</h2>
+          <h2 className="text-lg font-semibold">Insights</h2>
         </div>
         <p className="text-sm text-muted-foreground">Personalized from your Learning Intelligence snapshot.</p>
       </div>

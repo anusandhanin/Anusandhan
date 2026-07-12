@@ -33,7 +33,7 @@ export function RecoveryView({
         <div className="relative flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold opacity-90 mb-2">
-              <Sparkles className="size-4 animate-pulse" /> AI Recovery Mode
+              <Sparkles className="size-4 animate-pulse" /> Recovery Mode
               <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">Placeholder</span>
             </div>
             <h1 className="font-heading text-3xl font-bold">Let's turn mistakes into mastery</h1>

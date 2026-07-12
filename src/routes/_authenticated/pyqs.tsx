@@ -350,7 +350,7 @@ function QuestionRow({ q, onBookmark }: {
             {q.year && <Badge variant="outline" className="text-xs">{q.year}</Badge>}
             <Badge variant="outline" className="text-xs capitalize">{q.difficulty}</Badge>
             {q.is_ai_generated
-              ? <Badge className="text-xs bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"><Sparkles className="h-3 w-3 mr-1" />AI Practice</Badge>
+              ? <Badge className="text-xs bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"><Sparkles className="h-3 w-3 mr-1" />Practice</Badge>
               : <Badge className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">Official</Badge>}
           </div>
         </div>

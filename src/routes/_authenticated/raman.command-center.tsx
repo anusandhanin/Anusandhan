@@ -47,7 +47,7 @@ const SIDEBAR: Array<{ heading: string; items: SidebarItem[] }> = [
     { id: "insights", label: "AI Insights", icon: TrendingUp },
     { id: "recommendations", label: "Recommendations", icon: Sparkles },
     { id: "launcher", label: "Workflow Launcher", icon: Rocket },
-    { id: "memory", label: "AI Memory", icon: Brain },
+    { id: "memory", label: "Memory", icon: Brain },
     { id: "knowledge", label: "Knowledge Base", icon: Database },
     { id: "timeline", label: "Activity Timeline", icon: CalendarClock },
     { id: "search", label: "Universal Search", icon: SearchIcon },
@@ -248,7 +248,7 @@ const HomePanel = memo(function HomePanel({ onOpen }: { onOpen: (tab: string) =>
 
       <Card className="md:col-span-3">
         <CardHeader>
-          <CardTitle>AI Suggestions</CardTitle>
+          <CardTitle>Suggestions</CardTitle>
           <CardDescription>Top 3 personalized next actions from Student Learning Intelligence.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -408,7 +408,7 @@ const MemoryPanel = memo(function MemoryPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI Memory</CardTitle>
+        <CardTitle>Memory</CardTitle>
         <CardDescription>Inspect what Raman remembers about you.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm text-muted-foreground">

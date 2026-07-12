@@ -887,7 +887,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
       {/* AI quick actions */}
       <div className="bg-gradient-to-r from-indigo-500/5 to-purple-500/5 border border-indigo-500/20 rounded-2xl p-2 mb-3 flex flex-wrap gap-1.5 items-center">
         <Sparkles className="size-4 text-brand ml-2" />
-        <span className="text-xs font-bold text-brand mr-1">AI Actions:</span>
+        <span className="text-xs font-bold text-brand mr-1">Actions:</span>
         {["Regenerate Branch", "Expand Topic", "Simplify Map", "Make More Detailed", "Convert to Flashcards", "Convert to Notes", "Convert to Quiz", "Convert to Study Plan"].map((a) => (
           <button key={a} onClick={() => toast.info(`${a} — connects with OpenAI later`)}
             className="px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-medium hover:border-brand hover:text-brand transition">
