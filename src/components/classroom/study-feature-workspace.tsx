@@ -441,11 +441,26 @@ type WorkspaceSummary = {
 export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig }) {
   const [query, setQuery] = useState("");
   const [localSummary, setLocalSummary] = useState<WorkspaceSummary>(() => emptySummary(feature));
+  const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
     recordStudyFeatureVisit(feature.slug);
     setLocalSummary(readLocalSummary(feature));
+    setPinned(Boolean(readStudyFeatureActivity()[feature.slug]?.pinned));
   }, [feature]);
+
+  const togglePin = () => {
+    const map = readStudyFeatureActivity();
+    const prev = map[feature.slug] ?? {};
+    const next = !prev.pinned;
+    writeStudyFeatureActivity({ ...map, [feature.slug]: { ...prev, pinned: next } });
+    setPinned(next);
+  };
+
+  const relatedFeatures = useMemo(
+    () => STUDY_FEATURES.filter((entry) => entry.slug !== feature.slug).slice(0, 4),
+    [feature.slug],
+  );
 
   const remoteSummary = useRemoteSummary(feature);
   const summary = remoteSummary.data ?? localSummary;
@@ -492,6 +507,15 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
             >
               All Study Features
             </Link>
+            <button
+              type="button"
+              onClick={togglePin}
+              aria-pressed={pinned}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-bold transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {pinned ? <PinOff className="size-4" aria-hidden /> : <Pin className="size-4" aria-hidden />}
+              {pinned ? "Unpin" : "Pin"}
+            </button>
           </div>
         </div>
 
@@ -636,6 +660,29 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
               ))}
             </div>
           </WorkspacePanel>
+        </div>
+      </section>
+
+      <section className="mt-8 rounded-3xl border border-border bg-card p-4" aria-label="Explore related workspaces">
+        <div className="mb-3 flex items-center gap-2">
+          <Compass className="size-4 text-brand" aria-hidden />
+          <h2 className="font-heading text-base font-black">Continue in another workspace</h2>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {relatedFeatures.map((entry) => (
+            <Link
+              key={entry.slug}
+              to={"/classroom/features/$feature" as any}
+              params={{ feature: entry.slug } as any}
+              className="group flex items-start gap-3 rounded-2xl border border-border bg-background p-3 transition hover:border-brand/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <entry.icon className="mt-0.5 size-4 text-brand" aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-sm font-black group-hover:text-brand">{entry.shortLabel}</span>
+                <span className="block truncate text-xs text-muted-foreground">{entry.quickSummary}</span>
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
     </main>
