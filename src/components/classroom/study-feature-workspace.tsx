@@ -212,8 +212,8 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
   },
   {
     slug: "ai-explain",
-    label: "AI Explain Workspace",
-    shortLabel: "AI Explain",
+    label: "Explain Workspace",
+    shortLabel: "Explain",
     hero: "Ask Raman anything.",
     description: "Explain topics, PDFs, images, formulas, and PYQs with follow-up questions and saved conversations.",
     icon: Bot,
@@ -591,8 +591,8 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
                 id="feature-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={`Search ${feature.shortLabel.toLowerCase()}…`}
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                placeholder={`Search ${feature.shortLabel}…`}
+                className="min-w-0 flex-1 bg-transparent text-sm capitalize outline-none placeholder:normal-case placeholder:text-muted-foreground"
               />
             </div>
           </WorkspacePanel>
