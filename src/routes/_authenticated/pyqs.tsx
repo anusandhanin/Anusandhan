@@ -197,7 +197,7 @@ export function PyqIndex() {
                     <SelectContent>
                       <SelectItem value="mixed">Official PYQs + AI Practice</SelectItem>
                       <SelectItem value="official">Official PYQs only</SelectItem>
-                      <SelectItem value="ai">AI Practice (generate fresh)</SelectItem>
+                      <SelectItem value="ai">Practice (generate fresh)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -234,7 +234,7 @@ export function PyqIndex() {
                   <SelectContent>
                     <SelectItem value="any">All sources</SelectItem>
                     <SelectItem value="official">Official only</SelectItem>
-                    <SelectItem value="ai">AI Practice only</SelectItem>
+                    <SelectItem value="ai">Practice only</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex items-center gap-2">

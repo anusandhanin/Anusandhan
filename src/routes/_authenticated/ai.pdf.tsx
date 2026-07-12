@@ -1,4 +1,4 @@
-// AI PDF Teacher — split-screen reading workspace.
+// PDF Teacher — split-screen reading workspace.
 // Phase 4.1: upload + paged reader + page-aware chat.
 // Phase 4.2: intelligent document understanding — extracts TOC / metadata /
 // headings on load, persists the canonical index to Postgres (hybrid model),
@@ -59,7 +59,7 @@ import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
-  head: () => ({ meta: [{ title: "AI PDF Teacher — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "PDF Teacher — Anusandhan" }] }),
   component: PdfTeacher,
 });
 

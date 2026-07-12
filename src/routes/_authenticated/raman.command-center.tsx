@@ -44,7 +44,7 @@ const SIDEBAR: Array<{ heading: string; items: SidebarItem[] }> = [
   { heading: "Workspace", items: [
     { id: "home", label: "Home", icon: HomeIcon },
     { id: "tasks", label: "Agent Tasks", icon: Bot },
-    { id: "insights", label: "AI Insights", icon: TrendingUp },
+    { id: "insights", label: "Insights", icon: TrendingUp },
     { id: "recommendations", label: "Recommendations", icon: Sparkles },
     { id: "launcher", label: "Workflow Launcher", icon: Rocket },
     { id: "memory", label: "Memory", icon: Brain },

@@ -17,9 +17,9 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/comparator")({
   head: () => ({
     meta: [
-      { title: "AI Concept Comparator — Anusandhan" },
+      { title: "Concept Comparator — Anusandhan" },
       { name: "description", content: "Beautiful side-by-side comparisons of any two concepts. Definitions, differences, memory tricks, and exam questions." },
-      { property: "og:title", content: "AI Concept Comparator — Anusandhan" },
+      { property: "og:title", content: "Concept Comparator — Anusandhan" },
       { property: "og:description", content: "Compare any two concepts with Raman-generated tables, examples, and memory tricks." },
     ],
   }),
@@ -71,7 +71,7 @@ function ComparatorPage() {
       <PageShell>
         <PageHeader
           eyebrow="Intelligence Suite"
-          title="AI Concept Comparator"
+          title="Concept Comparator"
           subtitle="Ask Raman to compare any two concepts. Get definitions, key differences, similarities, memory tricks, and exam-style questions in one clean view."
         />
 

@@ -402,7 +402,7 @@ function ExamHubLanding() {
 
         {/* --- AI Insights + Today's Brief ---------------------------- */}
         <Section
-          title="AI Insights"
+          title="Insights"
           subtitle="Signals surfaced from live recruitment data"
           icon={Sparkles}
         >

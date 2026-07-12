@@ -140,7 +140,7 @@ function AISuggestions() {
     exam ? { icon: GraduationCap, title: `${exam.short_name ?? exam.name} strategy`, desc: "Refresh your exam strategy in 2 minutes.", to: `/exam-hub/${exam.id}` } : null,
   ].filter(Boolean) as Array<{ icon: LucideIcon; title: string; desc: string; to: string }>;
   return (
-    <WorkspaceCard eyebrow="AI Suggestions" title="What Raman recommends" icon={Sparkles}>
+    <WorkspaceCard eyebrow="Suggestions" title="What Raman recommends" icon={Sparkles}>
       <div className="grid gap-2 sm:grid-cols-2">
         {suggestions.map((s) => <SuggestionCard key={s.title} {...s} />)}
       </div>

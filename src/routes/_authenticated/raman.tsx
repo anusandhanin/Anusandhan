@@ -30,7 +30,7 @@ const TABS: Tab[] = [
   { to: "/raman/memory", label: "Memory", icon: Brain },
   { to: "/raman/uploads", label: "Uploads", icon: UploadCloud },
   { to: "/raman/planner", label: "Study Planner", icon: CalendarRange },
-  { to: "/raman/insights", label: "AI Insights", icon: Lightbulb },
+  { to: "/raman/insights", label: "Insights", icon: Lightbulb },
 ];
 
 /**

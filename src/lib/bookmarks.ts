@@ -30,7 +30,7 @@ const LS_BM = "anusandhan.bookmarks.v1";
 const LS_FOL = "anusandhan.bookmark_folders.v1";
 
 export const KIND_META: Record<BookmarkKind, { label: string; icon: string; color: string }> = {
-  chat:        { label: "AI Chat",     icon: "💬", color: "bg-violet-100 text-violet-700" },
+  chat:        { label: "Raman Chat",     icon: "💬", color: "bg-violet-100 text-violet-700" },
   note:        { label: "Note",        icon: "📝", color: "bg-amber-100 text-amber-700" },
   flashcard:   { label: "Flashcard",   icon: "🃏", color: "bg-pink-100 text-pink-700" },
   quiz:        { label: "Quiz",        icon: "🎯", color: "bg-blue-100 text-blue-700" },

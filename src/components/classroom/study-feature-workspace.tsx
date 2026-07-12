@@ -90,7 +90,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickSummary: "Generate • Recent",
     baselineProgress: 42,
     dataKind: "notes",
-    sections: ["Generate Notes", "Recent Notes", "Saved Notes", "Collections", "Continue Reading", "Search", "Recently Viewed", "AI Recommendations", "Chapter Notes", "Subject Notes", "Export", "Share"],
+    sections: ["Generate Notes", "Recent Notes", "Saved Notes", "Collections", "Continue Reading", "Search", "Recently Viewed", "Recommendations", "Chapter Notes", "Subject Notes", "Export", "Share"],
     quickActions: [
       { label: "Generate", to: "/ai/notes", icon: Sparkles },
       { label: "Upload PDF", to: "/ai/pdf", icon: Upload },
@@ -144,7 +144,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickSummary: "Review • Generate",
     baselineProgress: 58,
     dataKind: "flashcards",
-    sections: ["Today's Review", "Due Today", "AI Generated Decks", "My Decks", "Subject Decks", "Recent Decks", "Weak Concepts", "Difficult Cards", "Favorites"],
+    sections: ["Today's Review", "Due Today", "Generated Decks", "My Decks", "Subject Decks", "Recent Decks", "Weak Concepts", "Difficult Cards", "Favorites"],
     quickActions: [
       { label: "Review", to: "/ai/flashcards-studio", icon: PlayCircle },
       { label: "Generate Deck", to: "/ai/flashcards-studio", icon: Sparkles },
@@ -353,7 +353,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickSummary: "Continue • Explore",
     baselineProgress: 44,
     dataKind: "static",
-    sections: ["Topic-wise", "Year-wise", "Difficulty", "Frequently Asked", "AI Explanation", "Bookmarks", "Weak Chapters"],
+    sections: ["Topic-wise", "Year-wise", "Difficulty", "Frequently Asked", "Explanation", "Bookmarks", "Weak Chapters"],
     quickActions: [
       { label: "Practice", to: "/pyqs", icon: PlayCircle },
       { label: "Set Exam", to: "/exam-studio", icon: GraduationCap },
@@ -379,7 +379,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickSummary: "Resume • New Mock",
     baselineProgress: 52,
     dataKind: "mocktests",
-    sections: ["Full Mock", "Subject Mock", "Chapter Mock", "Adaptive Mock", "Previous Attempts", "AI Analysis", "Leaderboard", "Weak Topics", "Recommendations"],
+    sections: ["Full Mock", "Subject Mock", "Chapter Mock", "Adaptive Mock", "Previous Attempts", "Analysis", "Leaderboard", "Weak Topics", "Recommendations"],
     quickActions: [
       { label: "Resume", to: "/ai/mock-tests", icon: PlayCircle },
       { label: "New Mock", to: "/ai/mock-tests", icon: Sparkles },
