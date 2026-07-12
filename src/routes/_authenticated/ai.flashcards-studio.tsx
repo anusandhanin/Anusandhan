@@ -51,7 +51,7 @@ import {
 } from "@/components/ui/page-primitives";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
-  head: () => ({ meta: [{ title: "AI Flashcards Studio — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Flashcards Studio — Anusandhan" }] }),
   component: FlashcardsStudio,
 });
 
@@ -670,7 +670,7 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
   const [busy, setBusy] = useState(false);
   const dropRef = useRef<HTMLDivElement>(null);
 
-  // pull AI notes & quiz attempts as source pickers
+  // pull Notes & quiz attempts as source pickers
   const { data: notes = [] } = useQuery({
     queryKey: ["src-ai-notes", user?.id],
     enabled: !!user && source === "notes",
@@ -801,7 +801,7 @@ function CreateDeckPanel({ onCancel, onCreated, folders, initialTopic, initialSo
         )}
         {source === "notes" && (
           <div className="mb-4 max-h-48 overflow-y-auto border border-border rounded-xl divide-y">
-            {notes.length === 0 ? <div className="p-4 text-sm text-muted-foreground">No saved AI notes yet.</div> :
+            {notes.length === 0 ? <div className="p-4 text-sm text-muted-foreground">No saved Notes yet.</div> :
               notes.map((n: any) => (
                 <button key={n.id} onClick={() => { setTopic(n.title); setNotesText(n.content); }}
                   className={`w-full text-left p-3 text-sm hover:bg-muted transition ${topic === n.title ? "bg-brand-soft" : ""}`}>

@@ -111,7 +111,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     label: "Quiz Workspace",
     shortLabel: "Quiz",
     hero: "Challenge yourself with adaptive quizzes.",
-    description: "Start quick practice, generate AI quizzes, review mistakes, and connect every score back to mastery.",
+    description: "Start quick practice, generate Quizzes, review mistakes, and connect every score back to mastery.",
     icon: Wand2,
     primaryLabel: "Start Quiz",
     primaryTo: "/ai/quiz-studio",
@@ -747,7 +747,7 @@ async function loadQuizSummary(userId: string): Promise<WorkspaceSummary> {
   const avgAccuracy = completed.length ? Math.round(completed.reduce((sum, row) => sum + Number(row.accuracy ?? row.score ?? 0), 0) / completed.length) : 0;
   const time = Math.round(attemptRows.reduce((sum, row) => sum + Number(row.time_taken_seconds ?? 0), 0) / 60);
   return {
-    items: quizRows.map((row) => ({ id: row.id, title: row.title, sub: row.status || "AI quiz", to: `/ai/quiz-studio?id=${row.id}`, updatedAt: row.updated_at })),
+    items: quizRows.map((row) => ({ id: row.id, title: row.title, sub: row.status || "Quiz", to: `/ai/quiz-studio?id=${row.id}`, updatedAt: row.updated_at })),
     stats: [
       { label: "Quizzes", value: String(count ?? quizRows.length) },
       { label: "Accuracy", value: avgAccuracy ? `${avgAccuracy}%` : "—" },

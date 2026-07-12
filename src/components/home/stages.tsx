@@ -13,7 +13,7 @@ export function StagesGroup() {
         title="Turn any chapter into beautiful learning material."
         description="Upload a PDF and get organised notes, mind maps and infographics — instantly."
         bullets={[
-          { icon: FileText, label: "AI Notes: clean, structured, exam-ready" },
+          { icon: FileText, label: "Notes: clean, structured, exam-ready" },
           { icon: Network, label: "Mind Maps that show how ideas connect" },
           { icon: ImageIcon, label: "Infographics for visual memory" },
         ]}

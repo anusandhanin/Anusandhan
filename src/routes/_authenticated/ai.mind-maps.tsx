@@ -18,7 +18,7 @@ import { buildMindMapPDF } from "@/lib/pdf";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 export const Route = createFileRoute("/_authenticated/ai/mind-maps")({
-  head: () => ({ meta: [{ title: "AI Mind Maps Studio — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Mind Maps Studio — Anusandhan" }] }),
   component: MindMapsStudio,
 });
 
@@ -305,7 +305,7 @@ function MindMapsStudio() {
           </div>
           <div>
             <h1 className="font-heading text-3xl font-bold flex items-center gap-2">
-              AI Mind Maps Studio
+              Mind Maps Studio
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-soft text-brand font-bold">NEW</span>
             </h1>
             <p className="text-muted-foreground text-sm">Visualize knowledge with interactive AI-ready mind maps.</p>

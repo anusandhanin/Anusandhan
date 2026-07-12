@@ -51,7 +51,7 @@ function NotebookMarkdownRenderer({ text }: { text: string; className?: string }
 }
 
 export const Route = createFileRoute("/_authenticated/ai/tutor")({
-  head: () => ({ meta: [{ title: "AI Tutor — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Tutor — Anusandhan" }] }),
   component: AITutor,
 });
 
