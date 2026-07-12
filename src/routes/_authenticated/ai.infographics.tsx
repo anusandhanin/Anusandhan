@@ -96,7 +96,7 @@ const SOURCES: { value: SourceKey; label: string; icon: any }[] = [
   { value: "subject", label: "Entire Subject", icon: BookOpen },
   { value: "pdf", label: "Upload PDF", icon: FileText },
   { value: "image", label: "Upload Image", icon: ImageIcon },
-  { value: "notes", label: "AI Notes", icon: FileText },
+  { value: "notes", label: "Notes", icon: FileText },
   { value: "flashcards", label: "Flashcards", icon: Layers },
   { value: "quiz", label: "Quiz Results", icon: BookOpenCheck },
   { value: "tutor", label: "Raman Tutor", icon: MessageSquare },

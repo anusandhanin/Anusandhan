@@ -96,7 +96,7 @@ const SOURCES = [
   { key: "topic", label: "Manual Topic", icon: Edit3 },
   { key: "pdf", label: "Upload PDF", icon: FileText },
   { key: "image", label: "Upload Image", icon: ImageIcon },
-  { key: "notes", label: "AI Notes", icon: FileText },
+  { key: "notes", label: "Notes", icon: FileText },
   { key: "flashcards", label: "Flashcards", icon: Layers },
   { key: "quiz", label: "Quiz Results", icon: BookOpenCheck },
   { key: "tutor", label: "Raman Tutor Chat", icon: MessageSquare },
@@ -1181,7 +1181,7 @@ function Inspector({ node, themeColors, onPatch, onToggle, onAddChild, onDuplica
         <div className="mt-1 grid grid-cols-2 gap-1">
           {[
             { l: "Flashcards", i: Layers }, { l: "Quiz", i: BookOpenCheck },
-            { l: "AI Notes", i: FileText }, { l: "Study Plan", i: CalendarRange },
+            { l: "Notes", i: FileText }, { l: "Study Plan", i: CalendarRange },
             { l: "Raman Chat", i: MessageSquare },
           ].map((x) => (
             <button key={x.l} onClick={() => toast.info(`Linked to ${x.l} (placeholder)`)} className="p-2 rounded-lg border border-border text-[10px] hover:border-brand hover:text-brand flex items-center gap-1 justify-center">

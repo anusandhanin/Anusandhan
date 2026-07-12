@@ -54,7 +54,7 @@ const SOURCE_OPTIONS: { id: SourceKind; label: string; icon: any; desc: string }
   { id: "subject",        label: "Subject",             icon: GraduationCap,desc: "Full subject" },
   { id: "multi_chapter",  label: "Multiple Chapters",   icon: ListChecks,   desc: "Combine chapters" },
   { id: "entire_subject", label: "Entire Subject",      icon: BookOpen,     desc: "Comprehensive" },
-  { id: "ai_notes",       label: "AI Notes",            icon: FileText,     desc: "From your notes" },
+  { id: "ai_notes",       label: "Notes",            icon: FileText,     desc: "From your notes" },
   { id: "pdf",            label: "Upload PDF",          icon: FileText,     desc: "PDF document" },
   { id: "image",          label: "Upload Images",       icon: ImageIcon,    desc: "Photo / scan" },
   { id: "flashcards",     label: "Flashcards",          icon: Layers,       desc: "From a deck" },

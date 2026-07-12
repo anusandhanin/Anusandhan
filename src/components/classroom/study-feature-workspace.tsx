@@ -118,7 +118,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickSummary: "Quick Quiz • History",
     baselineProgress: 50,
     dataKind: "quiz",
-    sections: ["Quick Quiz", "Topic Quiz", "Adaptive Quiz", "AI Quiz", "Previous Attempts", "Saved Quizzes", "Recommended Quiz", "Weak Areas", "Mistakes Review"],
+    sections: ["Quick Quiz", "Topic Quiz", "Adaptive Quiz", "Quiz", "Previous Attempts", "Saved Quizzes", "Recommended Quiz", "Weak Areas", "Mistakes Review"],
     quickActions: [
       { label: "Quick Quiz", to: "/ai/quiz-studio", icon: PlayCircle },
       { label: "Generate Quiz", to: "/ai/quiz-generator", icon: Sparkles },
