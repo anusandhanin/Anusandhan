@@ -27,6 +27,7 @@ import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
+import { ContinueMockTest } from "@/components/home/continue-mock-test";
 import { ExamSurface } from "@/components/home/exam-surface";
 import { RamanSurface } from "@/components/home/raman-surface";
 import { useSelectedExam } from "@/lib/exam-context";
