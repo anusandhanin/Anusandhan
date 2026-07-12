@@ -507,6 +507,15 @@ export function StudyFeatureWorkspace({ feature }: { feature: StudyFeatureConfig
             >
               All Study Features
             </Link>
+            <button
+              type="button"
+              onClick={togglePin}
+              aria-pressed={pinned}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-bold transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {pinned ? <PinOff className="size-4" aria-hidden /> : <Pin className="size-4" aria-hidden />}
+              {pinned ? "Unpin" : "Pin"}
+            </button>
           </div>
         </div>
 
