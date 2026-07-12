@@ -11,6 +11,7 @@ import {
 } from "@/components/cards";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
+import { ContinueMockTest } from "@/components/home/continue-mock-test";
 import { ExamSurface } from "@/components/home/exam-surface";
 import { NextBestAction } from "@/components/site/next-best-action";
 import { DailyBriefing } from "@/components/site/daily-briefing";
