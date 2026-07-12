@@ -298,6 +298,9 @@ function Dashboard() {
         {/* 2a. Continue in Classroom — canonical V3 workspace resume */}
         <ContinueInClassroom />
 
+        {/* 2a2. Continue Mock Test — first-class resume for in-progress mocks */}
+        <ContinueMockTest />
+
         {/* 2b. Continue Learning — resume where you stopped */}
         <ContinueLearningCard />
 
