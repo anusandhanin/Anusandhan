@@ -212,8 +212,8 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
   },
   {
     slug: "ai-explain",
-    label: "AI Explain Workspace",
-    shortLabel: "AI Explain",
+    label: "Explain Workspace",
+    shortLabel: "Explain",
     hero: "Ask Raman anything.",
     description: "Explain topics, PDFs, images, formulas, and PYQs with follow-up questions and saved conversations.",
     icon: Bot,
