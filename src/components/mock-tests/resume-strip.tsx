@@ -6,7 +6,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Clock, Layers, Timer } from "lucide-react";
 import type { ResumeState } from "@/lib/mock-tests/orchestrator";
-import { buildLaunchUrl, formatLastOpened } from "@/lib/mock-tests/orchestrator";
+import { launchLinkProps, formatLastOpened } from "@/lib/mock-tests/orchestrator";
 
 export function ResumeStrip({
   resume,
@@ -17,15 +17,16 @@ export function ResumeStrip({
   origin?: "home" | "classroom" | "exam-hub";
   compact?: boolean;
 }) {
-  const link = buildLaunchUrl({
-    scope: "resume",
-    attemptId: resume.attempt.id,
-    origin,
+  const link = launchLinkProps({
+    source: origin,
+    mode: "resume",
+    scope: "generic",
+    metadata: { attemptId: resume.attempt.id },
   });
   return (
     <Link
       to={link.to}
-      search={link.search}
+      onClick={link.onClick}
       aria-label={`Resume Mock Test: ${resume.test.title}`}
       className="group block rounded-2xl border border-border/60 bg-card p-4 sm:p-5 hover:-translate-y-0.5 hover:shadow-md transition"
     >

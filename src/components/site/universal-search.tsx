@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Search, X, FileText, Layers, BookOpenCheck, Network, Image as ImageIcon,
   Trophy, Bookmark as BookmarkIcon, Sparkles, CalendarRange, Clock, ArrowRight,
-  Bot, BookOpen, Wand2, Rocket, Upload, PlayCircle, Zap,
+  Bot, BookOpen, Wand2, Rocket, Upload, PlayCircle, Zap, GraduationCap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { matchMockSearchIntents } from "@/lib/mock-tests/search-intents";
+import { publishLaunchPayload } from "@/lib/mock-tests/launch-bus";
 
 type EntryType =
   | "chat" | "note" | "flashcard" | "quiz" | "pdf" | "mindmap" | "infographic"
@@ -175,11 +177,32 @@ export function UniversalSearch({ open, onClose }: { open: boolean; onClose: () 
     const term = cleaned.toLowerCase();
     let pool: Entry[] = isAction ? QUICK_ACTIONS : [...QUICK_ACTIONS, ...PAGES, ...remote];
     if (type !== "all") pool = pool.filter((p) => p.type === type);
-    if (!term) return pool.slice(0, 12);
-    return pool
-      .filter((p) => p.label.toLowerCase().includes(term) || p.sub?.toLowerCase().includes(term))
-      .slice(0, 20);
-  }, [cleaned, type, remote, isAction]);
+
+    // Mock Test intents — turn free-text queries ("resume mock",
+    // "full-length", "adaptive") into synthetic actions that publish a
+    // launch payload and open the shared engine at /ai/mock-tests.
+    const mockIntents: Entry[] = (type === "all" || type === "action")
+      ? matchMockSearchIntents(term).map((intent, i) => ({
+          id: `mock-intent-${i}`,
+          label: intent.label,
+          sub: intent.sub,
+          to: "/ai/mock-tests",
+          icon: GraduationCap,
+          type: "action" as const,
+          action: () => {
+            publishLaunchPayload(intent.payload);
+            navigate({ to: "/ai/mock-tests" });
+          },
+        }))
+      : [];
+
+    const filtered = !term
+      ? pool.slice(0, 12)
+      : pool
+          .filter((p) => p.label.toLowerCase().includes(term) || p.sub?.toLowerCase().includes(term))
+          .slice(0, 20);
+    return [...mockIntents, ...filtered].slice(0, 24);
+  }, [cleaned, type, remote, isAction, navigate]);
 
   useEffect(() => { setCursor(0); }, [q, type]);
 
