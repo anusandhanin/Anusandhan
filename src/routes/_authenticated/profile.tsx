@@ -1272,20 +1272,9 @@ function LibrarySnapshotCard(props: {
   return (
     <Section icon={Library} title="Personal library" aside={<span className="text-xs font-bold tabular-nums text-muted-foreground">{total} items</span>}>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {items.map((it) => {
-          const n = useCountUp(it.value);
-          return (
-            <Link key={it.label} to={it.to}
-              className="group relative rounded-2xl border border-border bg-background/60 p-3 overflow-hidden hover:-translate-y-0.5 transition">
-              <div className={`inline-grid place-items-center size-8 rounded-lg ${it.tone}`}>
-                <it.icon className="size-4" />
-              </div>
-              <div className="mt-2 font-heading text-2xl font-black tabular-nums leading-none">{n.toLocaleString()}</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mt-1">{it.label}</div>
-              <ArrowUpRight className="absolute top-2 right-2 size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition" />
-            </Link>
-          );
-        })}
+        {items.map((it) => (
+          <LibraryTile key={it.label} icon={it.icon} label={it.label} value={it.value} to={it.to} tone={it.tone} />
+        ))}
       </div>
     </Section>
   );
