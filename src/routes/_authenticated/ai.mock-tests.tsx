@@ -90,9 +90,65 @@ export function MockTestStudio() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    setTests(loadTests());
+    const loadedTests = loadTests();
+    const loadedAttempts = loadAttempts();
+    setTests(loadedTests);
     setFolders(loadFolders());
-    setAttempts(loadAttempts());
+    setAttempts(loadedAttempts);
+
+    // Consume any launch payload delivered via the launch-bus. This is
+    // the single orchestration entry point — URL stays stable at
+    // /ai/mock-tests; behaviour resolves from the payload.
+    void import("@/lib/mock-tests/launch-bus").then(({ consumeLaunchPayload }) => {
+      const payload = consumeLaunchPayload();
+      if (!payload) return;
+      switch (payload.mode) {
+        case "resume": {
+          const attemptId = payload.metadata?.attemptId ?? loadContinue();
+          const att = attemptId
+            ? loadedAttempts.find((a) => a.id === attemptId && a.status === "in_progress")
+            : loadedAttempts.find((a) => a.status === "in_progress");
+          if (att) {
+            setActiveTestId(att.testId);
+            setActiveAttemptId(att.id);
+            saveContinue(att.id);
+            setView("runner");
+          } else {
+            setView("dashboard");
+          }
+          break;
+        }
+        case "review": {
+          if (payload.metadata?.attemptId) {
+            const att = loadedAttempts.find((a) => a.id === payload.metadata!.attemptId);
+            if (att) {
+              setActiveTestId(att.testId);
+              setActiveAttemptId(att.id);
+              setView("results");
+              break;
+            }
+          }
+          setView("analytics");
+          break;
+        }
+        case "pyq":
+          setView("pyq");
+          break;
+        case "adaptive":
+        case "full":
+        case "sectional":
+        case "timed":
+        case "untimed":
+        case "weak-area":
+        case "revision":
+        case "retry-incorrect":
+        case "topic":
+        case "create":
+        default:
+          setView("create");
+          break;
+      }
+    });
   }, []);
 
   const persistTests = (t: MockTest[]) => { setTests(t); saveTests(t); };
