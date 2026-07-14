@@ -42,7 +42,8 @@ export function StudyFeaturesGrid() {
   }
 
   return (
-    <section aria-label="Study Features" className="mt-8">
+    <section aria-label="Study Features" className="mt-8 space-y-4">
+      <MockTestsHeroCard variant="classroom" />
       <div className="flex items-baseline justify-between mb-4 px-1">
         <div>
           <h2 className="font-heading text-xl font-black tracking-tight">Study Features</h2>
