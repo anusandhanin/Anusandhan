@@ -26,7 +26,7 @@ export function ResumeStrip({
   return (
     <Link
       to={link.to}
-      search={link.search}
+      onClick={link.onClick}
       aria-label={`Resume Mock Test: ${resume.test.title}`}
       className="group block rounded-2xl border border-border/60 bg-card p-4 sm:p-5 hover:-translate-y-0.5 hover:shadow-md transition"
     >
