@@ -18,7 +18,7 @@ export function generateCapabilityReference(): string {
     if (c.supportedIntents?.length) lines.push(`- Intents: ${c.supportedIntents.join(", ")}`);
     if (c.dependencies?.length) lines.push(`- Depends on: ${c.dependencies.join(", ")}`);
     const hooks = [
-      c.launch && "launch", c.resume && "resume", c.recommend && "recommend",
+      "launch", c.resume && "resume", c.recommend && "recommend",
       c.analytics && "analytics", c.learningEvents && "events", c.searchIntents && "search",
     ].filter(Boolean).join(", ");
     lines.push(`- Hooks: ${hooks || "(none)"}`);
