@@ -1280,6 +1280,23 @@ function LibrarySnapshotCard(props: {
   );
 }
 
+function LibraryTile({ icon: Icon, label, value, to, tone }: {
+  icon: any; label: string; value: number; to: string; tone: string;
+}) {
+  const n = useCountUp(value);
+  return (
+    <Link to={to}
+      className="group relative rounded-2xl border border-border bg-background/60 p-3 overflow-hidden hover:-translate-y-0.5 transition">
+      <div className={`inline-grid place-items-center size-8 rounded-lg ${tone}`}>
+        <Icon className="size-4" />
+      </div>
+      <div className="mt-2 font-heading text-2xl font-black tabular-nums leading-none">{n.toLocaleString()}</div>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mt-1">{label}</div>
+      <ArrowUpRight className="absolute top-2 right-2 size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition" />
+    </Link>
+  );
+}
+
 /* =========================== CAMPUS WALL =========================== */
 
 function CampusWallCard({ streak, readiness, recommendation }: {
