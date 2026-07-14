@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip";
+import { StudentIdentity } from "@/components/identity/student-identity";
 
 type NavItem = { to: string; label: string; icon: any; match?: string[] };
 
@@ -163,7 +164,7 @@ export function DesktopSidebar({
         )}
 
         {/* Primary — 5 destinations */}
-        <nav className="flex-1 overflow-y-auto scrollbar-hide px-2 pb-2 pt-1">
+        <nav className="flex-1 flex flex-col overflow-y-auto scrollbar-hide px-2 pb-2 pt-1">
           <div className="flex flex-col gap-1">
             {PRIMARY.map((n) => {
               const active = matches(pathname, n);
@@ -246,6 +247,11 @@ export function DesktopSidebar({
               })()}
             </div>
           )}
+
+          {/* Persistent student identity — same cached data as Profile */}
+          <div className={cn("mt-auto px-2 pb-3 pt-2", collapsed && "flex justify-center")}>
+            <StudentIdentity variant={collapsed ? "mini" : "sidebar"} />
+          </div>
         </nav>
       </aside>
     </TooltipProvider>
