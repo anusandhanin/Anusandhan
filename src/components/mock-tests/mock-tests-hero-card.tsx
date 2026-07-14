@@ -202,11 +202,11 @@ function examHubActions(context?: MockTestsHeroCardProps["context"]): Action[] {
 }
 
 function ActionButton({ action }: { action: Action }) {
-  const link = buildLaunchUrl(action.ctx);
+  const link = launchLinkProps(toLaunchPayload(action.ctx));
   return (
     <Link
       to={link.to}
-      search={link.search}
+      onClick={link.onClick}
       className={cn(
         "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition",
         action.primary
