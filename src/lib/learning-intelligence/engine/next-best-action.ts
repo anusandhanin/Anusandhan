@@ -24,6 +24,8 @@ import { scorePriority } from "./scoring";
 import { freshnessFor, recordRecommendation } from "./memory";
 import { budgetFor, type LearningHorizon } from "./horizons";
 import { generateSession, type GeneratedSession } from "./sessions";
+import { getPersonaSnapshot } from "@/lib/learning-persona";
+
 
 export interface NextBestActionOptions {
   horizon?: LearningHorizon;
