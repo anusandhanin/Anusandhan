@@ -164,7 +164,7 @@ export function DesktopSidebar({
         )}
 
         {/* Primary — 5 destinations */}
-        <nav className="flex-1 overflow-y-auto scrollbar-hide px-2 pb-2 pt-1">
+        <nav className="flex-1 flex flex-col overflow-y-auto scrollbar-hide px-2 pb-2 pt-1">
           <div className="flex flex-col gap-1">
             {PRIMARY.map((n) => {
               const active = matches(pathname, n);
