@@ -35,7 +35,8 @@ export type MockLaunchMode =
   | "untimed"
   | "weak-area"
   | "revision"
-  | "retry-incorrect";
+  | "retry-incorrect"
+  | "topic";
 
 export type MockLaunchScope = "chapter" | "subject" | "exam" | "topic" | "generic";
 
