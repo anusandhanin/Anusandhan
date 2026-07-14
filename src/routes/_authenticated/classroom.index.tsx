@@ -7,7 +7,7 @@ import { loadTopicIndex } from "@/lib/study-hub";
 import { useStudyHubs } from "@/lib/study-hubs";
 import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomCommandCenter } from "@/components/classroom/command-center";
-import { StudyFeaturesGrid } from "@/components/classroom/study-features-grid";
+import { StudyFeaturesShowcase } from "@/components/classroom/study-features-showcase";
 import { ContinueLearningCard } from "@/components/classroom/continue-learning-card";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
@@ -58,8 +58,10 @@ function ClassroomDashboard() {
         last={last}
       />
       <div className="max-w-6xl mx-auto px-4 pb-10">
-        <ContinueLearningCard />
-        <StudyFeaturesGrid />
+        <StudyFeaturesShowcase />
+        <div className="mt-8">
+          <ContinueLearningCard />
+        </div>
       </div>
     </AppShell>
   );
