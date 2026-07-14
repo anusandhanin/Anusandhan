@@ -8,7 +8,7 @@ import {
   FileText, Download, Lock, Smartphone, Mail, Phone, KeyRound,
   StickyNote, Layers, PencilRuler, ClipboardList, Bookmark as BookmarkIcon,
   Pin, NotebookPen, TrendingUp, Clock, CheckCircle2, Star,
-  Megaphone, Palette, Fingerprint, Activity, Library, Notebook,
+  Megaphone, Fingerprint, Activity, Library, Notebook,
   MapPin, Stamp, ArrowUpRight, Play,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
