@@ -30,18 +30,20 @@ export interface MockLearningEventInput {
 export function emitMockLearningEvent(input: MockLearningEventInput): void {
   try {
     void recordLearningEvent({
-      type: input.kind,
-      surface: "mock-tests",
+      event_type: input.kind,
+      source: "mock-tests",
+      subject: input.payload?.metadata?.subject,
+      topic: input.payload?.metadata?.topic ?? input.payload?.metadata?.chapter,
       metadata: {
-        attemptId: input.attemptId,
-        testId: input.testId,
-        source: input.payload?.source,
-        mode: input.payload?.mode,
-        scope: input.payload?.scope,
+        attempt_id: input.attemptId,
+        test_id: input.testId,
+        launch_source: input.payload?.source,
+        launch_mode: input.payload?.mode,
+        launch_scope: input.payload?.scope,
         ...input.payload?.metadata,
         ...input.extra,
       },
-    } as any);
+    });
   } catch {
     /* silent */
   }
