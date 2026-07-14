@@ -9,6 +9,7 @@ import { getLastChapter } from "@/lib/classroom-context";
 import { ClassroomCommandCenter } from "@/components/classroom/command-center";
 import { StudyFeaturesShowcase } from "@/components/classroom/study-features-showcase";
 import { ContinueLearningCard } from "@/components/classroom/continue-learning-card";
+import { ClassroomIntelligence, CelebrationOverlay } from "@/components/classroom/classroom-intelligence";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
