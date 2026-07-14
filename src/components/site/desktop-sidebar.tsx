@@ -19,6 +19,7 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { StudentIdentity } from "@/components/identity/student-identity";
+import { LearningCompass } from "@/components/intelligence/learning-compass";
 
 type NavItem = { to: string; label: string; icon: any; match?: string[] };
 
