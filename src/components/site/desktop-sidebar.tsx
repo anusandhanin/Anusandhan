@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip";
+import { StudentIdentity } from "@/components/identity/student-identity";
 
 type NavItem = { to: string; label: string; icon: any; match?: string[] };
 
