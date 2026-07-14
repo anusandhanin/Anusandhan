@@ -81,6 +81,4 @@ export function UniversalContextBar(props: ContextBarProps) {
   );
 }
 
-const props: ContextBarProps = {};
 export type { ContextBarProps as UniversalContextBarProps };
-export const _stableRef = props;
