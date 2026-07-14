@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Search, X, FileText, Layers, BookOpenCheck, Network, Image as ImageIcon,
   Trophy, Bookmark as BookmarkIcon, Sparkles, CalendarRange, Clock, ArrowRight,
-  Bot, BookOpen, Wand2, Rocket, Upload, PlayCircle, Zap,
+  Bot, BookOpen, Wand2, Rocket, Upload, PlayCircle, Zap, GraduationCap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { matchMockSearchIntents } from "@/lib/mock-tests/search-intents";
+import { publishLaunchPayload } from "@/lib/mock-tests/launch-bus";
 
 type EntryType =
   | "chat" | "note" | "flashcard" | "quiz" | "pdf" | "mindmap" | "infographic"
