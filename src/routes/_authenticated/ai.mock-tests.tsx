@@ -181,7 +181,6 @@ export function MockTestStudio() {
       }
     })();
   }, []);
-  }, []);
 
   const persistTests = (t: MockTest[]) => { setTests(t); saveTests(t); };
   const persistFolders = (f: MockFolder[]) => { setFolders(f); saveFolders(f); };
