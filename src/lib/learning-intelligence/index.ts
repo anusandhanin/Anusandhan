@@ -70,3 +70,6 @@ export {
   dailyStrategy,
   _resetLearningStateForTests,
 } from "./learning-state";
+
+// --- Decision Layer (P25 — Learning Intelligence Engine) ---
+export * from "./engine";
