@@ -198,10 +198,12 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      {/* ambient background: campus blueprint */}
+      {/* ambient background: campus blueprint + time-of-day atmosphere */}
       <CampusBackdrop />
+      <AmbientAtmosphere />
 
       <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
         {/* ============ HERO: Full-width Student ID ============ */}
         <IdCardHero
           fullName={fullName}
