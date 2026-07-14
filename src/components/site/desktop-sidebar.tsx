@@ -249,6 +249,13 @@ export function DesktopSidebar({
             </div>
           )}
 
+          {/* Persistent learning compass — shared intelligence engine */}
+          {!collapsed && (
+            <div className="px-2 pt-2">
+              <LearningCompass variant="sidebar" />
+            </div>
+          )}
+
           {/* Persistent student identity — same cached data as Profile */}
           <div className={cn("mt-auto px-2 pb-3 pt-2", collapsed && "flex justify-center")}>
             <StudentIdentity variant={collapsed ? "mini" : "sidebar"} />
