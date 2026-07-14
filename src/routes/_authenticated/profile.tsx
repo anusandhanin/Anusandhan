@@ -1041,3 +1041,330 @@ function MentorQuote({ advice }: { advice?: string | null }) {
     </div>
   );
 }
+
+/* =========================== IDENTITY COMPLETION =========================== */
+
+function IdentityCompletionCard(props: {
+  email: string; emailVerified: boolean; hasAvatar: boolean; hasName: boolean;
+  hasLearner: boolean; hasExam: boolean; hasGoals: boolean; hasSubjects: boolean;
+}) {
+  const checks = [
+    { label: "Verified email",     ok: props.emailVerified },
+    { label: "Student photo",      ok: props.hasAvatar },
+    { label: "Full name",          ok: props.hasName },
+    { label: "Academic profile",   ok: props.hasLearner },
+    { label: "Target exam",        ok: props.hasExam },
+    { label: "Career goal",        ok: props.hasGoals },
+    { label: "Preferred subjects", ok: props.hasSubjects },
+    { label: "Emergency contact",  ok: false },
+  ];
+  const done = checks.filter((c) => c.ok).length;
+  const pct = Math.round((done / checks.length) * 100);
+  const animated = useCountUp(pct);
+  const r = 42, C = 2 * Math.PI * r;
+  const dash = (animated / 100) * C;
+
+  return (
+    <div className="relative rounded-3xl border border-border bg-card p-5 h-full overflow-hidden">
+      <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-emerald-500/5 blur-3xl" />
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Identity completion</div>
+      <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+        <div className="relative size-24 shrink-0">
+          <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+            <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="7" className="text-muted opacity-40" />
+            <circle cx="50" cy="50" r={r} fill="none" strokeWidth="7" strokeLinecap="round"
+              stroke="url(#idGrad)" strokeDasharray={`${dash} ${C}`}
+              style={{ transition: "stroke-dasharray 900ms cubic-bezier(0.22,1,0.36,1)" }} />
+            <defs>
+              <linearGradient id="idGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#10b981" />
+                <stop offset="100%" stopColor="#0ea5e9" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="absolute inset-0 grid place-items-center">
+            <div className="font-heading text-2xl font-black tabular-nums">{animated}%</div>
+          </div>
+        </div>
+        <div className="min-w-0">
+          <div className="text-sm font-bold">{done} of {checks.length} steps</div>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-3">Complete your identity to unlock certificates, verification, and premium themes.</p>
+        </div>
+      </div>
+      <ul className="mt-4 space-y-1.5">
+        {checks.map((c) => (
+          <li key={c.label} className="flex items-center gap-2 text-[12px]">
+            <span className={`grid place-items-center size-4 rounded-full ${c.ok ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"}`}>
+              {c.ok ? <CheckCircle2 className="size-3" /> : <span className="block size-1.5 rounded-full bg-current" />}
+            </span>
+            <span className={c.ok ? "font-semibold" : "text-muted-foreground"}>{c.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* =========================== CURRENT ACADEMIC STATUS =========================== */
+
+function AcademicStatusCard(props: {
+  memberSince: string; streak: number; readiness: number;
+  level: number; weeklyXp: number; heatmapCount: number;
+}) {
+  const rank = props.level >= 20 ? "Elite" : props.level >= 10 ? "Rising" : props.level >= 5 ? "Dedicated" : "New";
+  const rows = [
+    { icon: Calendar, label: "Student since",    value: props.memberSince },
+    { icon: Rocket,   label: "Exam readiness",   value: `${props.readiness}%` },
+    { icon: TrendingUp, label: "Weekly XP",      value: props.weeklyXp.toLocaleString() },
+    { icon: Star,     label: "Knowledge rank",   value: rank },
+    { icon: Flame,    label: "Current streak",   value: `${props.streak}d` },
+    { icon: Activity, label: "Learning momentum", value: props.heatmapCount >= 20 ? "High" : props.heatmapCount >= 5 ? "Steady" : "Warming up" },
+  ];
+  return (
+    <div className="relative rounded-3xl border border-border bg-card p-5 h-full overflow-hidden">
+      <div className="pointer-events-none absolute -bottom-10 -left-10 size-40 rounded-full bg-sky-500/5 blur-3xl" />
+      <div className="flex items-center justify-between">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Academic status</div>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase tracking-widest border border-emerald-500/20">
+          <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" /> Live
+        </span>
+      </div>
+      <ul className="mt-4 divide-y divide-border/60">
+        {rows.map((r) => (
+          <li key={r.label} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2">
+            <div className="size-7 rounded-lg bg-muted grid place-items-center shrink-0">
+              <r.icon className="size-3.5 text-foreground/80" />
+            </div>
+            <span className="text-xs text-muted-foreground truncate">{r.label}</span>
+            <span className="text-sm font-bold tabular-nums truncate">{r.value}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* =========================== ACADEMIC PASSPORT =========================== */
+
+function AcademicPassportCard(props: {
+  fullName: string; studentId: string; track: string;
+  issueDate: string; expiryDate: string; level: number; totalXp: number; language: string;
+}) {
+  return (
+    <div className="relative rounded-3xl overflow-hidden border border-border bg-card">
+      {/* passport cover paper */}
+      <div className="relative p-6 sm:p-7 text-white"
+        style={{
+          background:
+            "linear-gradient(135deg, oklch(0.30 0.06 25) 0%, oklch(0.24 0.06 20) 50%, oklch(0.20 0.05 15) 100%)",
+        }}>
+        <div className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(0deg, rgba(255,255,255,0.6) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0 1px, transparent 1px 6px)",
+          }} />
+        <div className="pointer-events-none absolute -right-6 -bottom-8 text-[9rem] font-black opacity-[0.08] leading-none font-heading">अ</div>
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="size-9 rounded-md border border-white/40 grid place-items-center font-heading font-black">अ</div>
+            <div>
+              <div className="text-[9px] uppercase tracking-[0.3em] opacity-80 font-bold">Anusandhan</div>
+              <div className="text-xs font-bold">Academic Passport</div>
+            </div>
+          </div>
+          <Stamp className="size-8 opacity-70" />
+        </div>
+        <div className="relative mt-6 font-heading text-3xl font-black tracking-wide">PASSPORT</div>
+        <div className="relative mt-1 text-[10px] uppercase tracking-widest opacity-80 font-bold">Republic of Learning · Issued by Raman AI</div>
+      </div>
+
+      {/* passport data page */}
+      <div className="p-5 sm:p-6 grid grid-cols-2 gap-x-6 gap-y-3.5 relative">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.03]"
+          style={{ backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)", backgroundSize: "10px 10px" }} />
+        <PassportField label="Surname / Given name" value={props.fullName} wide />
+        <PassportField label="Passport no." value={props.studentId} mono />
+        <PassportField label="Nationality" value="Anusandhan Learner" />
+        <PassportField label="Institution" value="Anusandhan LU" />
+        <PassportField label="Program" value={props.track} />
+        <PassportField label="Language" value={props.language} />
+        <PassportField label="Level" value={`Lv ${props.level}`} />
+        <PassportField label="Credits (XP)" value={props.totalXp.toLocaleString()} />
+        <PassportField label="Date of issue" value={props.issueDate} />
+        <PassportField label="Date of expiry" value={props.expiryDate} />
+        <div className="col-span-2 mt-2 pt-3 border-t border-border grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+          <div className="min-w-0">
+            <div className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">Machine-readable zone</div>
+            <div className="font-mono text-[10px] mt-1 truncate opacity-80">
+              P&lt;ANU{props.studentId.replace(/-/g, "")}&lt;&lt;{props.fullName.toUpperCase().replace(/\s+/g, "&lt;")}&lt;&lt;&lt;
+            </div>
+          </div>
+          <div className="size-14 rounded-full border-2 border-dashed border-emerald-500/60 grid place-items-center text-emerald-600 dark:text-emerald-400 shrink-0 -rotate-12">
+            <div className="text-[8px] font-black tracking-widest text-center leading-tight">VERI<br/>FIED</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PassportField({ label, value, mono, wide }: { label: string; value: string; mono?: boolean; wide?: boolean }) {
+  return (
+    <div className={`min-w-0 ${wide ? "col-span-2" : ""}`}>
+      <div className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">{label}</div>
+      <div className={`text-sm font-bold truncate ${mono ? "font-mono tracking-tight" : ""}`}>{value}</div>
+    </div>
+  );
+}
+
+/* =========================== LEARNING DNA =========================== */
+
+function LearningDNACard({ accuracy, heatmapCount, longestStreak, conceptsMastered, level }: {
+  accuracy: number; heatmapCount: number; longestStreak: number; conceptsMastered: number; level: number;
+}) {
+  const clamp = (n: number) => Math.max(5, Math.min(100, Math.round(n)));
+  const traits = [
+    { label: "Analytical",   value: clamp(40 + accuracy * 0.5 + level * 1.5) },
+    { label: "Visual",       value: clamp(35 + conceptsMastered * 4 + level) },
+    { label: "Practical",    value: clamp(30 + heatmapCount * 1.2) },
+    { label: "Fast learner", value: clamp(25 + level * 3 + accuracy * 0.2) },
+    { label: "Consistent",   value: clamp(20 + longestStreak * 4) },
+    { label: "Reflective",   value: clamp(30 + conceptsMastered * 3 + longestStreak) },
+    { label: "Curious",      value: clamp(35 + heatmapCount * 0.9 + level * 2) },
+    { label: "Persistent",   value: clamp(25 + longestStreak * 3 + heatmapCount * 0.6) },
+  ];
+  return (
+    <Section icon={Fingerprint} title="Learning DNA" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Calibrated by Raman</span>}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+        {traits.map((t, i) => (
+          <div key={t.label} className="animate-fade-in" style={{ animationDelay: `${i * 40}ms` }}>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-semibold">{t.label}</span>
+              <span className="tabular-nums text-muted-foreground">{t.value}</span>
+            </div>
+            <div className="relative h-1.5 rounded-full bg-muted overflow-hidden">
+              <div className="h-full rounded-full transition-[width] duration-1000"
+                style={{ width: `${t.value}%`, background: "linear-gradient(90deg, #6366f1, #06b6d4, #10b981)" }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== LIBRARY SNAPSHOT =========================== */
+
+function LibrarySnapshotCard(props: {
+  notes: number; flashcards: number; mindmaps: number; bookmarks: number;
+  mocks: number; certificates: number; resources: number;
+}) {
+  const items = [
+    { icon: StickyNote,   label: "Notes",        value: props.notes,        to: "/notes",         tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
+    { icon: Layers,       label: "Flashcards",   value: props.flashcards,   to: "/flashcards",    tone: "bg-sky-500/10 text-sky-600 dark:text-sky-400" },
+    { icon: Brain,        label: "Mind maps",    value: props.mindmaps,     to: "/classroom",     tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400" },
+    { icon: BookmarkIcon, label: "Bookmarks",    value: props.bookmarks,    to: "/bookmarks",     tone: "bg-rose-500/10 text-rose-600 dark:text-rose-400" },
+    { icon: ClipboardList,label: "Mock tests",   value: props.mocks,        to: "/exam-studio",   tone: "bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400" },
+    { icon: BadgeCheck,   label: "Certificates", value: props.certificates, to: "/certificates",  tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+    { icon: Library,      label: "Resources",    value: props.resources,    to: "/classroom",     tone: "bg-teal-500/10 text-teal-600 dark:text-teal-400" },
+  ];
+  const total = items.reduce((a, i) => a + i.value, 0);
+  return (
+    <Section icon={Library} title="Personal library" aside={<span className="text-xs font-bold tabular-nums text-muted-foreground">{total} items</span>}>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {items.map((it) => {
+          const n = useCountUp(it.value);
+          return (
+            <Link key={it.label} to={it.to}
+              className="group relative rounded-2xl border border-border bg-background/60 p-3 overflow-hidden hover:-translate-y-0.5 transition">
+              <div className={`inline-grid place-items-center size-8 rounded-lg ${it.tone}`}>
+                <it.icon className="size-4" />
+              </div>
+              <div className="mt-2 font-heading text-2xl font-black tabular-nums leading-none">{n.toLocaleString()}</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mt-1">{it.label}</div>
+              <ArrowUpRight className="absolute top-2 right-2 size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition" />
+            </Link>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== CAMPUS WALL =========================== */
+
+function CampusWallCard({ streak, readiness, recommendation }: {
+  streak: number; readiness: number; recommendation: string | null;
+}) {
+  const posts = [
+    { icon: Megaphone, tag: "Announcement", title: "Weekly review is live", meta: "Every Sunday · Raman prepares your report" },
+    { icon: Trophy,    tag: "Achievement",  title: streak >= 7 ? `${streak}-day streak keeper` : "First badge awaits", meta: streak >= 7 ? "Silver medal awarded" : "Practice today to earn" },
+    { icon: Target,    tag: "Today's mission", title: recommendation ?? "Master 5 flashcards", meta: "15 min · adaptive difficulty" },
+    { icon: Calendar,  tag: "Upcoming exam", title: "Mock test cycle opens Monday", meta: "Full-length blueprint · timed" },
+    { icon: TrendingUp,tag: "Progress",     title: `Readiness at ${readiness}%`,        meta: "Up steadily — keep it going" },
+  ];
+  return (
+    <Section icon={Megaphone} title="Campus wall" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Notice board</span>}>
+      <div
+        className="rounded-2xl p-4 relative overflow-hidden"
+        style={{
+          background:
+            "repeating-linear-gradient(0deg, hsl(var(--muted)) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, hsl(var(--muted)) 0 1px, transparent 1px 24px)",
+        }}>
+        <ul className="space-y-2.5">
+          {posts.map((p, i) => (
+            <li key={p.title} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 shadow-sm animate-fade-in"
+              style={{ animationDelay: `${i * 60}ms` }}>
+              <div className="size-8 rounded-lg bg-muted grid place-items-center shrink-0">
+                <p.icon className="size-4 text-foreground/80" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] uppercase tracking-widest text-muted-foreground font-bold">{p.tag}</span>
+                  <span className="size-1 rounded-full bg-muted-foreground/40" />
+                  <span className="text-[10px] text-muted-foreground">now</span>
+                </div>
+                <div className="text-sm font-bold truncate">{p.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate">{p.meta}</div>
+              </div>
+              <Pin className="size-3.5 text-muted-foreground shrink-0 rotate-12" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== STUDENT DESK =========================== */
+
+function StudentDeskCard() {
+  const items = [
+    { icon: Notebook,     title: "Pinned notebook",  meta: "Physics · Kinematics",   to: "/notes" },
+    { icon: FileText,     title: "Current PDF",      meta: "NCERT · Chapter 3",      to: "/read" },
+    { icon: Play,         title: "Continue reading", meta: "Where you left off",     to: "/classroom" },
+    { icon: Calendar,     title: "Open planner",     meta: "Today's plan",           to: "/raman/planner" },
+    { icon: ClipboardList,title: "Recent mock test", meta: "Review your last attempt", to: "/exam-studio" },
+    { icon: Layers,       title: "Flashcards deck",  meta: "Due for review",         to: "/flashcards" },
+  ];
+  return (
+    <Section icon={Notebook} title="Student desk" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">One-click resume</span>}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {items.map((it) => (
+          <Link key={it.title} to={it.to}
+            className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-background/60 px-3 py-2.5 hover:bg-muted transition">
+            <div className="size-10 rounded-xl bg-muted grid place-items-center shrink-0">
+              <it.icon className="size-4.5 text-foreground/80" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold truncate">{it.title}</div>
+              <div className="text-[11px] text-muted-foreground truncate">{it.meta}</div>
+            </div>
+            <ChevronRight className="size-4 text-muted-foreground group-hover:translate-x-0.5 transition shrink-0" />
+          </Link>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
