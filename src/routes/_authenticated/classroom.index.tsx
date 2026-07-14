@@ -10,6 +10,11 @@ import { ClassroomCommandCenter } from "@/components/classroom/command-center";
 import { StudyFeaturesShowcase } from "@/components/classroom/study-features-showcase";
 import { ContinueLearningCard } from "@/components/classroom/continue-learning-card";
 import { ClassroomIntelligence, CelebrationOverlay } from "@/components/classroom/classroom-intelligence";
+import { LivingBackground } from "@/components/classroom/living-background";
+import { DailyReflection, WeeklyLearningStory, ClassroomEmptyJourney } from "@/components/classroom/daily-reflection";
+import { readStudyFeatureActivity } from "@/components/classroom/study-feature-workspace";
+import { useEffect, useState } from "react";
+
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
@@ -48,8 +53,15 @@ function ClassroomDashboard() {
     ?? (user?.user_metadata?.name as string | undefined)
     ?? null;
 
+  const [hasActivity, setHasActivity] = useState<boolean>(true);
+  useEffect(() => {
+    const map = readStudyFeatureActivity();
+    setHasActivity(Object.values(map).some((a) => (a?.visits ?? 0) > 0));
+  }, []);
+
   return (
     <AppShell>
+      <LivingBackground />
       <ClassroomCommandCenter
         name={name}
         email={user?.email ?? null}
@@ -60,10 +72,16 @@ function ClassroomDashboard() {
       />
       <div className="max-w-6xl mx-auto px-4 pb-10 space-y-6">
         <ClassroomIntelligence name={name} />
+        <ClassroomEmptyJourney hasAnyActivity={hasActivity} />
         <StudyFeaturesShowcase />
         <ContinueLearningCard />
+        <div className="grid gap-4 md:grid-cols-2">
+          <DailyReflection />
+          <WeeklyLearningStory />
+        </div>
       </div>
       <CelebrationOverlay />
     </AppShell>
   );
 }
+
