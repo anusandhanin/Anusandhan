@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { MockTestsHeroCard } from "@/components/mock-tests/mock-tests-hero-card";
 import {
   STUDY_FEATURES,
   StudyFeaturePinButton,
