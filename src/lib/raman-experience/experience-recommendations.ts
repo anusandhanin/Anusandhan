@@ -7,6 +7,7 @@
 
 import type { ExperienceContext } from "./experience-context";
 import type { ExperienceAction } from "./experience-actions";
+import { recommendMocks } from "@/lib/mock-tests/recommendations";
 
 export type ProactiveRecommendation = ExperienceAction & { reason: string };
 
@@ -18,6 +19,25 @@ export function proactiveRecommendations(
   const weakCount = context.weak_concepts?.length ?? 0;
   const forgottenCount = context.forgotten_concepts?.length ?? 0;
   const readiness = learning.exam_readiness ?? 0.5;
+
+  // Mock Test recommendations — surfaced anywhere Raman is invoked.
+  // Reuses the shared engine via the launch-bus, no new pipelines.
+  const mockRecs = recommendMocks({
+    source: "raman",
+    examName: context.exam,
+    subject: context.subject,
+    chapter: context.chapter_id,
+  });
+  mockRecs.slice(0, 2).forEach((m) => {
+    recs.push({
+      kind: "open-mock",
+      capability: "mock-architect",
+      label: m.title,
+      params: { payload: m.payload },
+      priority: m.priority,
+      reason: m.reason,
+    });
+  });
 
   if (context.daily_mission?.focus) {
     recs.push({
