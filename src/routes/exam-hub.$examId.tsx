@@ -166,6 +166,8 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
         </Link>
       </div>
 
+      <MockTestsHeroCard variant="exam-hub" context={{ examId: exam.id, examName: exam.fullName }} />
+
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
         <TodaysMission exam={exam} />
