@@ -37,6 +37,19 @@ import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel } from "@/components/mock-tests/studio/review";
 
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
+  // Accept optional context params from the orchestrator so links from
+  // Home / Classroom / Exam Hub can deep-link into the right initial view
+  // without duplicating routes or engines. Every field is optional.
+  validateSearch: (raw: Record<string, unknown>) => ({
+    ctx: typeof raw.ctx === "string" ? raw.ctx : undefined,
+    mode: typeof raw.mode === "string" ? raw.mode : undefined,
+    exam: typeof raw.exam === "string" ? raw.exam : undefined,
+    subject: typeof raw.subject === "string" ? raw.subject : undefined,
+    chapter: typeof raw.chapter === "string" ? raw.chapter : undefined,
+    attempt: typeof raw.attempt === "string" ? raw.attempt : undefined,
+    label: typeof raw.label === "string" ? raw.label : undefined,
+    origin: typeof raw.origin === "string" ? raw.origin : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Mock Test Studio — Anusandhan" },
