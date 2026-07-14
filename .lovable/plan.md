@@ -1,70 +1,77 @@
-# Mock Tests as a First-Class Workspace
+# P23.Y — Mock Tests as a Platform Capability
 
-Single coordinated implementation, phased internally. All phases land in one pass unless blocked.
+Refactor orchestration only. No UI redesign, no engine rewrite, no duplicates.
 
 ## Architecture
 
-One shared engine at `/ai/mock-tests` (existing). Add a thin orchestration layer that decides launch context and resume state — no new engines, no duplicate routes.
-
 ```text
 src/lib/mock-tests/
-  orchestrator.ts   ← new: pickLaunchContext(), buildLaunchUrl(), getResumeState()
-  types.ts          ← new: MockContext = { scope: "chapter"|"subject"|"exam"|"resume", ids, label }
-src/components/mock-tests/
-  mock-tests-hero-card.tsx   ← new: shared hero (variant: classroom | exam-hub)
-  resume-strip.tsx           ← new: rich resume metadata row
+  launch-contract.ts    ← NEW: MockLaunchPayload (source/mode/context/metadata)
+  launch-bus.ts         ← NEW: in-memory payload handoff (sessionStorage backed)
+  orchestrator.ts       ← EXTEND: pickLaunchContext returns MockLaunchPayload;
+                          buildLaunchUrl always returns "/ai/mock-tests" (no query)
+  recommendations.ts    ← NEW: pure fns reading existing analytics
+  learning-events.ts    ← NEW: emit "mock_started|resumed|completed|..." via existing bus
+  search-intents.ts     ← NEW: pattern matcher → MockLaunchPayload
 ```
 
-Existing routes stay: `/ai/mock-tests` (engine), `/exam-studio`, `/studio`. Launch URLs carry `?ctx=` search params consumed by the engine's existing loader (no engine changes beyond reading these params).
+The URL stays `/ai/mock-tests`. Callers `launchMockTest(payload)` — it writes to
+`launch-bus`, then navigates. The engine route reads from the bus on mount
+(fallback to legacy `?ctx=` for one release for back-compat with existing links).
 
-## Phase 1 — Context-aware routing
+## Phase 1 — Stable routing + launch contract
+- `MockLaunchPayload = { source, mode, context, metadata }`.
+- `launchMockTest(payload)` (helper hook `useLaunchMockTest`) stores payload
+  in `sessionStorage` under a single key + calls `navigate({ to: "/ai/mock-tests" })`.
+- Engine loader reads bus, then falls back to search params.
+- Update ResumeStrip, MockTestsHeroCard, ContinueMockTest, and remaining
+  hard-coded links to use `launchMockTest`. Remove `?ctx=` from URLs.
 
-- `src/lib/mock-tests/orchestrator.ts`:
-  - `pickLaunchContext({ from, chapterId?, subjectId?, examId?, activeAttempt? })` → returns a `MockContext`.
-  - `buildLaunchUrl(ctx)` → `/ai/mock-tests?ctx=chapter&chapterId=…` etc.
-  - `getResumeState(userId)` → reads existing `loadContinue()` / `loadAttempts()` from `src/lib/mock-tests` storage.
-- Update `ContinueMockTest`, Classroom launcher, Exam Hub launcher, and every existing "Mock Tests" link to call `buildLaunchUrl(pickLaunchContext(...))` instead of hard-coding `/ai/mock-tests`.
-- Engine reads `ctx` search params in its existing loader and passes them to the current generator; no engine rewrite.
+## Phase 2 — Adaptive Hero Card
+- One component, driven by `variant` + resolved payload. Add action sets:
+  classroom (Resume/Generate/Weak Area/Revision/AI), exam-hub (Full/Sectional/
+  Adaptive/PYQ/Timed/Untimed), home (Continue/Today's/Resume), profile
+  (lifetime stats only).
+- Actions all call `launchMockTest` with the right `mode`/`metadata`.
+- Data pulled from existing `loadAttempts()` — no new pipelines.
 
-## Phase 2 — Smart Resume
+## Phase 3 — Learning events
+- `emitMockLearningEvent(kind, payload)` inserts into existing
+  `learning_events` writer used elsewhere. Hook in engine completion + resume.
+- Add `mock_tests` filter tag consumed by Learning Journey (single line in
+  its filter list).
 
-- Extend `ContinueMockTest` (already created) to render:
-  Exam/Subject · Chapter · Progress % · Remaining Q · Remaining time · Last opened.
-- Extract row into `resume-strip.tsx` so both hero cards and Home reuse it.
-- Resume click → `buildLaunchUrl({ scope: "resume", attemptId })`; engine already restores timer/answers/position from its attempt store (verify, patch loader only if it drops state).
+## Phase 4 — Raman + Recommendations + Search
+- `recommendations.ts`: pure functions `recommendMocks(context)` returning
+  `MockLaunchPayload[]` — reads existing weak topics, readiness, retention.
+- Register Mock recommendations in Raman's existing `proactiveRecommendations`
+  slot in `src/lib/raman-experience/experience-recommendations.ts`.
+- `search-intents.ts`: regex/keyword matcher; wire into existing global
+  search command palette result provider.
 
-## Phase 3 — Classroom Hero Card
-
-- New `MockTestsHeroCard variant="classroom"` with: Resume · Create Test · AI Generate · Recent Score · Best Score · Accuracy · Attempts · Weak Topics.
-- Data sources: existing `loadAttempts()`, existing performance snapshot RPC, existing weak-topics RPC. No new analytics.
-- Mount in `classroom/study-features-grid.tsx` alongside Notes/Quiz/Flashcards using the same `AppCard` primitive.
-
-## Phase 4 — Exam Hub Hero Card
-
-- Same component, `variant="exam-hub"`: Resume · Full-Length · Sectional · PYQ Pattern · Adaptive · Timed/Untimed · Recent Performance · Readiness contribution.
-- Each action calls `buildLaunchUrl` with the matching `mode`.
-- Mount at the top of `exam-hub/workspace-shell.tsx` dashboard region.
-
-## Phase 5 — Integration (wiring only, no new pipelines)
-
-- Daily Mission: append a `mock_tests` mission type consumed by existing mission renderer.
-- Learning Journey: emit the existing `learning_events` row on mock completion (engine already writes attempts — add one event insert in the completion hook).
-- Readiness Score / Performance Analytics / Raman / Student Profile: these already ingest `mock_attempts`; verify and add missing includes only where the query filters them out. No parallel calculations.
+## Phase 5 — Learning Loop (post-submission)
+- New `PostAttemptActions` presentational block rendered by the engine's
+  existing completion screen (no new route). Buttons call existing Notes/
+  Flashcards/Quiz creators with the attempt id, plus "Retry Incorrect" and
+  "Ask Raman" (dispatches `ramanAsk` with attempt context).
 
 ## Non-goals
+- No changes to attempt schema, RLS, scoring, or generator.
+- No new routes. No duplicate analytics.
+- No visual redesign — cards keep current look; only action lists adapt.
 
-- No new engine, generator, or scoring code.
-- No changes to attempt schema, RLS, or route tree beyond search params.
-- No visual redesign of Classroom/Exam Hub — only inserting the hero card in existing grid slots.
-
-## Files touched (estimate)
-
-New: 4 (`orchestrator.ts`, `types.ts`, `mock-tests-hero-card.tsx`, `resume-strip.tsx`).
-Edited: ~8 (Classroom grid, Exam Hub shell, `ContinueMockTest`, engine loader, mission renderer, completion hook, dashboard cards, any existing hard-coded `/ai/mock-tests` links).
+## Files (estimate)
+- New: `launch-contract.ts`, `launch-bus.ts`, `recommendations.ts`,
+  `learning-events.ts`, `search-intents.ts`, `post-attempt-actions.tsx`.
+- Edited: `orchestrator.ts`, `mock-tests-hero-card.tsx`, `resume-strip.tsx`,
+  `continue-mock-test.tsx`, `ai.mock-tests.tsx` (engine loader), Raman
+  `experience-recommendations.ts`, global search provider, Learning Journey
+  filter list.
 
 ## Success check
-
-- All Mock Tests entry points route through `buildLaunchUrl`.
-- Resume restores timer + answers + position.
-- Classroom + Exam Hub show the hero card with the specified fields.
-- No new routes; existing history, attempts, and AI generation untouched.
+- Every entry point calls `launchMockTest(payload)`; URL is bare `/ai/mock-tests`.
+- Hero Card renders correct actions per variant from one component.
+- Raman surfaces mock recommendations; global search resolves mock intents.
+- Completion screen offers Review/Notes/Flashcards/Retry/Ask Raman.
+- Learning Journey lists mock events with a filter.
+- No new routes, no duplicated analytics.
