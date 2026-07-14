@@ -24,7 +24,7 @@ export function linkContent(link: ConceptLink): void {
     existing.metadata = { ...(existing.metadata ?? {}), ...(link.metadata ?? {}) };
     return;
   }
-  links.push({ role: "primary", weight: 0.5, ...link });
+  links.push({ weight: 0.5, ...link });
 }
 
 export function conceptsForContent(contentType: ConceptLink["contentType"], contentId: string): ConceptLink[] {

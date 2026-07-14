@@ -20,13 +20,13 @@ export interface ConceptAnalytics {
 function join(userId: string): ConceptAnalytics[] {
   const evByConcept = new Map<string, ConceptEvidence>();
   for (const ev of listEvidenceForUser(userId)) evByConcept.set(ev.conceptId, ev);
-  return listUserState(userId)
-    .map((s) => {
-      const concept = conceptRegistry.get(s.conceptId);
-      if (!concept) return null;
-      return { concept, state: s, evidence: evByConcept.get(s.conceptId) };
-    })
-    .filter((x): x is ConceptAnalytics => Boolean(x));
+  const out: ConceptAnalytics[] = [];
+  for (const s of listUserState(userId)) {
+    const concept = conceptRegistry.get(s.conceptId);
+    if (!concept) continue;
+    out.push({ concept, state: s, evidence: evByConcept.get(s.conceptId) });
+  }
+  return out;
 }
 
 export function mostLearnedConcepts(userId: string, limit = 10) {
