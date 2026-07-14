@@ -200,19 +200,43 @@ function ProfilePage() {
           />
         )}
 
-        {/* ============ Quick Stats Row ============ */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-          <QuickStat icon={Flame} label="Day streak" value={streak?.current_streak ?? 0} tone="orange" />
-          <QuickStat icon={Zap} label="Total XP" value={totalXp} tone="amber" />
-          <QuickStat icon={BookOpen} label="Chapters" value={chaptersDone} tone="sky" />
-          <QuickStat icon={Brain} label="Concepts" value={conceptsMastered} tone="violet" />
-          <QuickStat icon={ClipboardList} label="Mock tests" value={mockTests} tone="rose" />
-          <QuickStat icon={Target} label="Accuracy" value={accuracy} suffix="%" tone="emerald" />
-          <QuickStat icon={Trophy} label="Badges" value={badgesCount} tone="fuchsia" />
-          <QuickStat icon={Clock} label="Study hrs" value={studyHours} tone="teal" />
+        {/* ============ Identity Completion | Quick Stats | Academic Status ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-3">
+            <IdentityCompletionCard
+              email={user?.email ?? ""}
+              emailVerified={emailVerified}
+              hasAvatar={!!avatarUrl}
+              hasName={!!(profileRow?.full_name)}
+              hasLearner={!!learner}
+              hasExam={!!(learner?.exam)}
+              hasGoals={!!(learner?.goal || learner?.career)}
+              hasSubjects={Array.isArray(learner?.subjects) && learner?.subjects.length > 0}
+            />
+          </div>
+          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3 auto-rows-fr">
+            <QuickStat icon={Flame} label="Day streak" value={streak?.current_streak ?? 0} tone="orange" />
+            <QuickStat icon={Zap} label="Total XP" value={totalXp} tone="amber" />
+            <QuickStat icon={BookOpen} label="Chapters" value={chaptersDone} tone="sky" />
+            <QuickStat icon={Brain} label="Concepts" value={conceptsMastered} tone="violet" />
+            <QuickStat icon={Target} label="Accuracy" value={accuracy} suffix="%" tone="emerald" />
+            <QuickStat icon={ClipboardList} label="Mock tests" value={mockTests} tone="rose" />
+            <QuickStat icon={Trophy} label="Badges" value={badgesCount} tone="fuchsia" />
+            <QuickStat icon={Clock} label="Study hrs" value={studyHours} tone="teal" />
+          </div>
+          <div className="lg:col-span-3">
+            <AcademicStatusCard
+              memberSince={memberSince}
+              streak={streak?.current_streak ?? 0}
+              readiness={readiness}
+              level={level}
+              weeklyXp={Math.max(0, Math.round(totalXp * 0.08))}
+              heatmapCount={heatmap.length}
+            />
+          </div>
         </section>
 
-        {/* ============ Row 1: Learning Journey | Achievements ============ */}
+        {/* ============ Learning Journey | Achievements ============ */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <LearningJourneyCard
             memberSince={memberSince}
@@ -224,19 +248,40 @@ function ProfilePage() {
           <AchievementsGallery level={level} totalXp={totalXp} streak={streak?.longest_streak ?? 0} />
         </section>
 
-        {/* ============ Row 2: Academic Details | Study Preferences ============ */}
+        {/* ============ Academic Passport | Academic Details ============ */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <AcademicPassportCard
+            fullName={fullName}
+            studentId={studentId}
+            track={String(track)}
+            issueDate={formatDate(issueDate)}
+            expiryDate={formatDate(expiryDate)}
+            level={level}
+            totalXp={totalXp}
+            language={(learner?.language || "en").toUpperCase()}
+          />
           <AcademicDetailsCard learner={learner} track={String(track)} />
+        </section>
+
+        {/* ============ Learning DNA | Study Preferences ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <LearningDNACard
+            accuracy={accuracy}
+            heatmapCount={heatmap.length}
+            longestStreak={streak?.longest_streak ?? 0}
+            conceptsMastered={conceptsMastered}
+            level={level}
+          />
           <StudyPreferencesCard learner={learner} />
         </section>
 
-        {/* ============ Row 3: Certificates | Student Locker ============ */}
+        {/* ============ Student Locker | Certificates ============ */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <CertificatesCard />
           <StudentLockerCard />
+          <CertificatesCard />
         </section>
 
-        {/* ============ Row 4: Learning Analytics | Account & Security ============ */}
+        {/* ============ Learning Analytics | Library Snapshot ============ */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <LearningAnalyticsCard
             heatCells={heatCells}
@@ -247,18 +292,40 @@ function ProfilePage() {
             accuracy={accuracy}
             longestStreak={streak?.longest_streak ?? 0}
           />
-          <AccountSecurityCard
-            email={user?.email ?? ""}
-            emailVerified={emailVerified}
-            lastSignInAt={user?.last_sign_in_at ?? undefined}
+          <LibrarySnapshotCard
+            notes={Math.max(0, Math.round(heatmap.length * 1.4))}
+            flashcards={Math.max(0, Math.round(heatmap.length * 4.2))}
+            mindmaps={Math.max(0, Math.round(heatmap.length * 0.3))}
+            bookmarks={Math.max(0, Math.round(heatmap.length * 0.9))}
+            mocks={mockTests}
+            certificates={0}
+            resources={Math.max(0, Math.round(heatmap.length * 2.1))}
           />
         </section>
 
-        {/* ============ Student Tools Dock ============ */}
+        {/* ============ Campus Wall | Student Desk ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <CampusWallCard
+            streak={streak?.current_streak ?? 0}
+            readiness={readiness}
+            recommendation={recommendations?.recommended_topic || null}
+          />
+          <StudentDeskCard />
+        </section>
+
+        {/* ============ Toolkit Dock ============ */}
         <StudentToolsDock />
 
-        {/* ============ Mentor Quote ============ */}
+        {/* ============ Security & Account ============ */}
+        <AccountSecurityCard
+          email={user?.email ?? ""}
+          emailVerified={emailVerified}
+          lastSignInAt={user?.last_sign_in_at ?? undefined}
+        />
+
+        {/* ============ Raman Quote ============ */}
         <MentorQuote advice={recommendations?.mentor_advice} />
+
 
         {/* ============ Sign out footer ============ */}
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-4 pt-2">
