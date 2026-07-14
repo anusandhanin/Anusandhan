@@ -247,6 +247,11 @@ export function DesktopSidebar({
               })()}
             </div>
           )}
+
+          {/* Persistent student identity — same cached data as Profile */}
+          <div className={cn("mt-auto px-2 pb-3 pt-2", collapsed && "flex justify-center")}>
+            <StudentIdentity variant={collapsed ? "mini" : "sidebar"} />
+          </div>
         </nav>
       </aside>
     </TooltipProvider>
