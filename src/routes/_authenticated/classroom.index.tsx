@@ -58,8 +58,10 @@ function ClassroomDashboard() {
         last={last}
       />
       <div className="max-w-6xl mx-auto px-4 pb-10">
-        <ContinueLearningCard />
-        <StudyFeaturesGrid />
+        <StudyFeaturesShowcase />
+        <div className="mt-8">
+          <ContinueLearningCard />
+        </div>
       </div>
     </AppShell>
   );
