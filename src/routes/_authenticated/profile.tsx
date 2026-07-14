@@ -236,6 +236,17 @@ function ProfilePage() {
           />
         )}
 
+        {/* ============ Living Activity Ticker ============ */}
+        <LivingActivityTicker
+          xpToday={xpToday}
+          conceptsToday={conceptsToday}
+          streak={streak?.current_streak ?? 0}
+          accuracyDelta={accuracyDelta}
+          momentum={momentum}
+        />
+
+
+
         {/* ============ Identity Completion | Quick Stats | Academic Status ============ */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-3">
