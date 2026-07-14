@@ -370,8 +370,21 @@ function ProfilePage() {
           lastSignInAt={user?.last_sign_in_at ?? undefined}
         />
 
-        {/* ============ Raman Quote ============ */}
-        <MentorQuote advice={recommendations?.mentor_advice} />
+        {/* ============ Raman Remembers | Mentor Quote ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <RamanRemembers
+            eveningRatio={eveningRatio}
+            morningRatio={morningRatio}
+            flashcards={flashcardsEst}
+            notes={notesEst}
+            accuracy={accuracy}
+            weeklyQuestions={weeklyQuestions}
+            strongTopic={strong[0] ?? null}
+            weakTopic={weak[0] ?? null}
+            longestStreak={streak?.longest_streak ?? 0}
+          />
+          <MentorQuote advice={recommendations?.mentor_advice} />
+        </section>
 
 
         {/* ============ Sign out footer ============ */}
