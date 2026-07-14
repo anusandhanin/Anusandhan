@@ -1,10 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Flame, Trophy, Award, Settings, LogOut, Bookmark, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
-  Compass, BookOpen, Calendar, Rocket, Camera, BadgeCheck,
+  Compass, BookOpen, Calendar, Rocket, Camera, BadgeCheck, Brain,
+  FileText, Download, Lock, Smartphone, Mail, Phone, KeyRound,
+  StickyNote, Layers, PencilRuler, ClipboardList, Bookmark as BookmarkIcon,
+  Pin, NotebookPen, TrendingUp, Clock, CheckCircle2, Star,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppShell } from "@/components/site/app-shell";
@@ -12,34 +15,49 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
-import { MyExamsSection } from "@/components/profile/my-exams-section";
-import { ActivityCenter } from "@/components/profile/activity-center";
 
 export const Route = createFileRoute("/_authenticated/profile")({
-  head: () => ({ meta: [{ title: "Your Student ID — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: "Student Identity Portal — Anusandhan" }] }),
   component: ProfilePage,
 });
+
+/* ------------------------------ helpers ------------------------------ */
 
 function xpForLevel(level: number) {
   return Math.max(0, (level - 1) ** 2 * 100);
 }
-
-function formatStudentId(uid: string | undefined, joinedAt: string | undefined) {
+function formatStudentId(uid?: string, joinedAt?: string) {
   const year = joinedAt ? new Date(joinedAt).getFullYear() : new Date().getFullYear();
   const tail = (uid ?? "000000").replace(/-/g, "").slice(-6).toUpperCase();
   return `ANU-${year}-${tail}`;
 }
-
 function formatDate(iso?: string | Date) {
   if (!iso) return "—";
   return new Date(iso).toLocaleDateString(undefined, { month: "short", year: "numeric" });
 }
-
-function formatCardNumber(uid: string | undefined) {
+function formatCardNumber(uid?: string) {
   const clean = (uid ?? "0000000000000000").replace(/-/g, "").toUpperCase();
   const g = (clean + "0000000000000000").slice(0, 16);
   return `${g.slice(0, 4)} ${g.slice(4, 8)} ${g.slice(8, 12)} ${g.slice(12, 16)}`;
 }
+
+/* ------------------------- animated counter ------------------------- */
+function useCountUp(value: number, ms = 900) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf = 0; const start = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, (t - start) / ms);
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return n;
+}
+
+/* =========================== PAGE =========================== */
 
 function ProfilePage() {
   const { user, signOut } = useAuth();
@@ -49,8 +67,7 @@ function ProfilePage() {
   const { stats, recommendations } = useLearningEngine();
 
   const { data: xp } = useQuery({
-    queryKey: ["user-xp", user?.id],
-    enabled: !!user,
+    queryKey: ["user-xp", user?.id], enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase.from("user_xp").select("total_xp, level").eq("user_id", user!.id).maybeSingle();
       return data ?? { total_xp: 0, level: 1 };
@@ -58,8 +75,7 @@ function ProfilePage() {
   });
 
   const { data: streak } = useQuery({
-    queryKey: ["user-streak", user?.id],
-    enabled: !!user,
+    queryKey: ["user-streak", user?.id], enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase.from("user_streaks").select("current_streak, longest_streak").eq("user_id", user!.id).maybeSingle();
       return data ?? { current_streak: 0, longest_streak: 0 };
@@ -67,8 +83,7 @@ function ProfilePage() {
   });
 
   const { data: attempts = [] } = useQuery({
-    queryKey: ["my-attempts-count", user?.id],
-    enabled: !!user,
+    queryKey: ["my-attempts-count", user?.id], enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase.from("quiz_attempts").select("correct_count, total_count").eq("user_id", user!.id);
       return data ?? [];
@@ -76,8 +91,7 @@ function ProfilePage() {
   });
 
   const { data: profileRow } = useQuery({
-    queryKey: ["profile-row", user?.id],
-    enabled: !!user,
+    queryKey: ["profile-row", user?.id], enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
       return data;
@@ -85,15 +99,10 @@ function ProfilePage() {
   });
 
   const { data: heatmap = [] } = useQuery({
-    queryKey: ["profile-heatmap", user?.id],
-    enabled: !!user,
+    queryKey: ["profile-heatmap", user?.id], enabled: !!user,
     queryFn: async () => {
       const since = new Date(Date.now() - 84 * 86400_000).toISOString();
-      const { data } = await supabase
-        .from("learning_events")
-        .select("occurred_at")
-        .eq("user_id", user!.id)
-        .gte("occurred_at", since);
+      const { data } = await supabase.from("learning_events").select("occurred_at").eq("user_id", user!.id).gte("occurred_at", since);
       return data ?? [];
     },
   });
@@ -117,8 +126,7 @@ function ProfilePage() {
   const track = learner?.exam || learner?.class || learner?.college || "Independent Learner";
   const memberSince = formatDate(user?.created_at);
   const issueDate = user?.created_at ? new Date(user.created_at) : new Date();
-  const expiryDate = new Date(issueDate.getTime());
-  expiryDate.setFullYear(expiryDate.getFullYear() + 4);
+  const expiryDate = new Date(issueDate); expiryDate.setFullYear(expiryDate.getFullYear() + 4);
   const cardNumber = formatCardNumber(user?.id);
   const studentId = formatStudentId(user?.id, user?.created_at);
   const readiness = Math.round(Number(stats?.exam_readiness ?? 0) * 100);
@@ -126,6 +134,11 @@ function ProfilePage() {
   const strong = (stats?.strong_topics as string[] | null) ?? [];
   const weak = (stats?.weak_topics as string[] | null) ?? [];
   const rank = level >= 20 ? "Elite Scholar" : level >= 10 ? "Rising Scholar" : level >= 5 ? "Dedicated Learner" : "New Learner";
+  const chaptersDone = Math.max(0, Math.round((heatmap.length || 0) / 4));
+  const conceptsMastered = Object.values(mastery).filter((v) => Number(v) >= 0.75).length;
+  const badgesCount = level; // proxy
+  const studyHours = Math.round((heatmap.length || 0) * 0.35);
+  const mockTests = attempts.length;
 
   const heatCells = useMemo(() => {
     const bucket = new Map<string, number>();
@@ -145,24 +158,21 @@ function ProfilePage() {
     ? `${window.location.origin}/u/${studentId}`
     : `https://anusandhan.app/u/${studentId}`;
 
+  const emailVerified = !!user?.email_confirmed_at;
+
   return (
     <AppShell>
-      {/* Ambient background wash */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-[520px] -z-10 opacity-60"
-        style={{
-          background:
-            "radial-gradient(60% 50% at 50% 0%, oklch(0.28 0.03 240 / 0.22) 0%, transparent 70%)",
-        }}
-      />
+      {/* ambient background: campus blueprint */}
+      <CampusBackdrop />
 
-      <div className="mx-auto max-w-md sm:max-w-lg lg:max-w-2xl space-y-6 pb-8">
-        {/* ============ HERO: Student ID Card ============ */}
-        <IdCard
+      <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+        {/* ============ HERO: Full-width Student ID ============ */}
+        <IdCardHero
           fullName={fullName}
           initial={initial}
           avatarUrl={avatarUrl}
           studentId={studentId}
-          track={track}
+          track={String(track)}
           memberSince={memberSince}
           issueDate={formatDate(issueDate)}
           expiryDate={formatDate(expiryDate)}
@@ -174,6 +184,8 @@ function ProfilePage() {
           pct={pct}
           inLevel={inLevel}
           span={span}
+          totalXp={totalXp}
+          readiness={readiness}
           onEditAvatar={() => setUploadOpen(true)}
         />
 
@@ -186,516 +198,323 @@ function ProfilePage() {
           />
         )}
 
-
-        {/* ============ Quick stats (below card, secondary) ============ */}
-        <section className="grid grid-cols-3 gap-3">
-          <StatPill icon={Flame} value={`${streak?.current_streak ?? 0}`} label="Streak" />
-          <StatPill icon={Zap} value={`${totalXp.toLocaleString()}`} label="Total XP" />
-          <StatPill icon={Target} value={`${accuracy}%`} label="Accuracy" tone="success" />
+        {/* ============ Quick Stats Row ============ */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          <QuickStat icon={Flame} label="Day streak" value={streak?.current_streak ?? 0} tone="orange" />
+          <QuickStat icon={Zap} label="Total XP" value={totalXp} tone="amber" />
+          <QuickStat icon={BookOpen} label="Chapters" value={chaptersDone} tone="sky" />
+          <QuickStat icon={Brain} label="Concepts" value={conceptsMastered} tone="violet" />
+          <QuickStat icon={ClipboardList} label="Mock tests" value={mockTests} tone="rose" />
+          <QuickStat icon={Target} label="Accuracy" value={accuracy} suffix="%" tone="emerald" />
+          <QuickStat icon={Trophy} label="Badges" value={badgesCount} tone="fuchsia" />
+          <QuickStat icon={Clock} label="Study hrs" value={studyHours} tone="teal" />
         </section>
 
-        {/* ============ Quick Actions (Overview command center) ============ */}
-        <section className="rounded-3xl border border-border bg-card p-4">
-          <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold mb-3 px-1">Quick actions</div>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-            {[
-              { to: "/profile", icon: Camera, label: "Edit" },
-              { to: "/certificates", icon: Trophy, label: "Certificates" },
-              { to: "/community", icon: GraduationCap, label: "Community" },
-              { to: "/referrals", icon: Award, label: "Invite" },
-              { to: "/profile", icon: Crown, label: "Premium" },
-              { to: "/profile", icon: Settings, label: "Settings" },
-              { to: "/profile", icon: Compass, label: "Support" },
-              { to: "/analytics", icon: BarChart3, label: "Stats" },
-            ].map((a) => (
-              <Link key={a.label} to={a.to} className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-background/60 p-3 hover:bg-muted/60 transition text-center">
-                <a.icon className="size-4 text-muted-foreground" />
-                <span className="text-[11px] font-semibold truncate w-full">{a.label}</span>
-              </Link>
-            ))}
-          </div>
+        {/* ============ Row 1: Learning Journey | Achievements ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <LearningJourneyCard
+            memberSince={memberSince}
+            level={level}
+            totalXp={totalXp}
+            heatmapCount={heatmap.length}
+            longestStreak={streak?.longest_streak ?? 0}
+          />
+          <AchievementsGallery level={level} totalXp={totalXp} streak={streak?.longest_streak ?? 0} />
         </section>
 
-        {/* ============ Activity Center (unified timeline) ============ */}
-        <ActivityCenter />
-
-
-
-
-        {/* ============ Academic micro-details ============ */}
-        <section className="rounded-3xl border border-border bg-card px-5 py-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <MicroDetail label="Session" value={`${new Date().getFullYear()}–${(new Date().getFullYear() + 1).toString().slice(2)}`} />
-          <MicroDetail label="Track" value={String(track)} />
-          <MicroDetail label="Status" value={(streak?.current_streak ?? 0) >= 3 ? "Active Student" : "Enrolled"} />
-          <MicroDetail label="Institution" value="Anusandhan" />
+        {/* ============ Row 2: Academic Details | Study Preferences ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <AcademicDetailsCard learner={learner} track={String(track)} />
+          <StudyPreferencesCard learner={learner} />
         </section>
 
-        {/* ============ My Exams (primary / secondary / history) ============ */}
-        <MyExamsSection />
-
-        {/* ============ Exam Readiness ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
-            <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold">Exam readiness</div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-heading text-4xl font-black tabular-nums">{readiness}</span>
-                <span className="text-lg text-muted-foreground font-semibold">/ 100</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                {recommendations?.mentor_advice ?? "Keep learning — Raman is tracking your progress."}
-              </p>
-            </div>
-            <div className="size-14 shrink-0 rounded-2xl bg-slate-900 dark:bg-slate-100 grid place-items-center text-white dark:text-slate-900 shadow-md">
-              <Rocket className="size-6" />
-            </div>
-          </div>
-          <div className="relative mt-4 h-2 rounded-full bg-muted overflow-hidden">
-            <div className="h-full bg-slate-900 dark:bg-slate-100 transition-all" style={{ width: `${readiness}%` }} />
-          </div>
+        {/* ============ Row 3: Certificates | Student Locker ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <CertificatesCard />
+          <StudentLockerCard />
         </section>
 
-        {/* ============ Learning Heatmap ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-4">
-            <div className="min-w-0">
-              <div className="font-heading font-extrabold text-lg">Learning heatmap</div>
-              <div className="text-xs text-muted-foreground">Last 12 weeks · {heatmap.length} events</div>
-            </div>
-            <Link to="/analytics" className="text-xs font-semibold text-brand hover:underline flex items-center gap-1 shrink-0">
-              Analytics <ChevronRight className="size-3" />
-            </Link>
-          </div>
-          <div className="grid grid-flow-col grid-rows-7 gap-1.5 overflow-x-auto pb-1">
-            {heatCells.map((c) => (
-              <div key={c.date} title={`${c.date} · ${c.count} events`} className={`size-3.5 rounded-[4px] ${heatColor(c.count)}`} />
-            ))}
-          </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground">
-            <span>Less</span>
-            {[0, 1, 3, 6, 10].map((n) => (<div key={n} className={`size-3 rounded-[3px] ${heatColor(n)}`} />))}
-            <span>More</span>
-          </div>
+        {/* ============ Row 4: Learning Analytics | Account & Security ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <LearningAnalyticsCard
+            heatCells={heatCells}
+            readiness={readiness}
+            mastery={mastery}
+            strong={strong}
+            weak={weak}
+            accuracy={accuracy}
+            longestStreak={streak?.longest_streak ?? 0}
+          />
+          <AccountSecurityCard
+            email={user?.email ?? ""}
+            emailVerified={emailVerified}
+            lastSignInAt={user?.last_sign_in_at ?? undefined}
+          />
         </section>
 
-        {/* ============ Subjects Mastered ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <GraduationCap className="size-5 text-brand shrink-0" />
-            <div className="font-heading font-extrabold text-lg truncate">Subjects mastered</div>
-          </div>
-          {Object.keys(mastery).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Complete quizzes and notes so Raman can track your mastery.</p>
-          ) : (
-            <div className="space-y-3">
-              {Object.entries(mastery).slice(0, 6).map(([subject, score]) => {
-                const p = Math.round(Number(score) * 100);
-                return (
-                  <div key={subject}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="font-semibold capitalize truncate">{subject}</span>
-                      <span className="tabular-nums text-muted-foreground shrink-0">{p}%</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-emerald-600" style={{ width: `${p}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {(strong.length > 0 || weak.length > 0) && (
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <TopicPile title="Strengths" tint="emerald" topics={strong.slice(0, 4)} />
-              <TopicPile title="Focus next" tint="rose" topics={weak.slice(0, 4)} />
-            </div>
-          )}
-        </section>
+        {/* ============ Student Tools Dock ============ */}
+        <StudentToolsDock />
 
-        {/* ============ Mentor's Note ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="size-5 text-muted-foreground shrink-0" />
-            <div className="font-heading font-extrabold text-lg truncate">Mentor's note</div>
-          </div>
-          <div className="space-y-2">
-            {recommendations?.recommended_topic && (
-              <RecoRow icon={Compass} label={`Study: ${recommendations.recommended_topic}`} to="/ai/nova" />
-            )}
-            {recommendations?.recommended_flashcards?.count ? (
-              <RecoRow icon={BookOpen} label={`Review ${recommendations.recommended_flashcards.count} flashcards`} to="/ai/flashcards-studio" />
-            ) : null}
-            {recommendations?.recommended_quiz?.difficulty && (
-              <RecoRow icon={Target} label={`Practice quiz (${recommendations.recommended_quiz.difficulty})`} to="/ai/quiz-studio" />
-            )}
-            <RecoRow icon={Calendar} label="Plan today's session" to="/ai/study-planner" />
-          </div>
-        </section>
+        {/* ============ Mentor Quote ============ */}
+        <MentorQuote advice={recommendations?.mentor_advice} />
 
-        {/* ============ Academic Record ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <GraduationCap className="size-5 text-muted-foreground shrink-0" />
-              <div className="font-heading font-extrabold text-lg truncate">Academic record</div>
-            </div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold shrink-0">Transcript</div>
-          </div>
-          {Object.keys(mastery).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Your transcript will appear here once you complete quizzes and notes.</p>
-          ) : (
-            <div className="divide-y divide-border -mx-1">
-              <div className="px-1 pb-2 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-[10px] uppercase tracking-widest text-muted-foreground font-bold">
-                <span>Subject</span>
-                <span className="tabular-nums text-right w-14">Mastery</span>
-                <span className="text-right w-10">Grade</span>
-                <span className="text-right w-20">Status</span>
-              </div>
-              {Object.entries(mastery).slice(0, 8).map(([subject, score]) => {
-                const p = Math.round(Number(score) * 100);
-                const grade = p >= 90 ? "A+" : p >= 80 ? "A" : p >= 70 ? "A-" : p >= 60 ? "B+" : p >= 50 ? "B" : p >= 40 ? "C" : "Needs Practice";
-                const status = p >= 80 ? "Excellent" : p >= 60 ? "On Track" : p >= 40 ? "Review" : "Needs Practice";
-                return (
-                  <div key={subject} className="px-1 py-2.5 grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 items-center">
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold capitalize truncate">{subject}</div>
-                      <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden">
-                        <div className="h-full bg-slate-800 dark:bg-slate-200" style={{ width: `${p}%` }} />
-                      </div>
-                    </div>
-                    <span className="text-sm tabular-nums text-muted-foreground text-right w-14">{p}%</span>
-                    <span className="text-sm font-heading font-black tabular-nums text-right w-10">{grade}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right w-20 truncate">{status}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* ============ Learning Journey ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <Compass className="size-5 text-muted-foreground shrink-0" />
-            <div className="font-heading font-extrabold text-lg truncate">Learning journey</div>
-          </div>
-          <ol className="relative ml-2 border-l border-border space-y-4">
-            {[
-              { label: "Joined Anusandhan", date: memberSince, done: true },
-              { label: "First lesson completed", date: heatmap.length > 0 ? "Achieved" : "Pending", done: heatmap.length > 0 },
-              { label: `Reached Level ${Math.max(1, level)}`, date: level >= 1 ? `Level ${level}` : "Pending", done: level >= 1 },
-              { label: "Study streak of 7 days", date: (streak?.longest_streak ?? 0) >= 7 ? "Achieved" : "Pending", done: (streak?.longest_streak ?? 0) >= 7 },
-              { label: "100 concepts learned", date: (totalXp >= 1000) ? "Achieved" : "In progress", done: totalXp >= 1000 },
-              { label: "Advanced learning unlocked", date: level >= 10 ? "Achieved" : "Locked", done: level >= 10 },
-            ].map((it) => (
-              <li key={it.label} className="pl-4 relative">
-                <span className={`absolute -left-[7px] top-1.5 size-3 rounded-full border-2 ${it.done ? "bg-slate-900 border-slate-900 dark:bg-slate-100 dark:border-slate-100" : "bg-background border-border"}`} />
-                <div className="text-sm font-semibold truncate">{it.label}</div>
-                <div className="text-xs text-muted-foreground">{it.date}</div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* ============ Report Card ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <BarChart3 className="size-5 text-muted-foreground shrink-0" />
-              <div className="font-heading font-extrabold text-lg truncate">Report card</div>
-            </div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold shrink-0">This month</div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <ReportRow label="Attendance" value={`${Math.min(100, Math.round((heatmap.length / 30) * 100))}%`} />
-            <ReportRow label="Practice accuracy" value={`${accuracy}%`} />
-            <ReportRow label="Revision score" value={`${Math.min(100, Math.round(readiness * 0.9))}%`} />
-            <ReportRow label="Consistency" value={`${Math.min(100, Math.round(((streak?.current_streak ?? 0) / 30) * 100))}%`} />
-            <ReportRow label="Best streak" value={`${streak?.longest_streak ?? 0} d`} />
-            <ReportRow label="Overall" value={`${readiness}/100`} strong />
-          </div>
-        </section>
-
-        {/* ============ Certificates ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <Trophy className="size-5 text-muted-foreground shrink-0" />
-              <div className="font-heading font-extrabold text-lg truncate">Certificates</div>
-            </div>
-            <Link to="/certificates" className="text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 shrink-0">
-              View all <ChevronRight className="size-3" />
-            </Link>
-          </div>
-          <div className="rounded-2xl border border-dashed border-border p-6 text-center">
-            <BadgeCheck className="size-8 mx-auto text-muted-foreground mb-2" />
-            <div className="text-sm font-semibold">No certificates yet</div>
-            <p className="text-xs text-muted-foreground mt-1">Complete a course, mock series, or milestone to earn a verifiable academic certificate.</p>
-          </div>
-        </section>
-
-        {/* ============ Section links ============ */}
-        <section className="rounded-3xl border border-border bg-card overflow-hidden">
-          <SectionHeader label="Learning analytics" />
-          <Row to="/analytics" icon={BarChart3} label="Statistics" />
-          <Row to="/certificates" icon={Trophy} label="Certificates" />
-          <Row to="/achievements" icon={Award} label="Achievements" />
-          <Row to="/bookmarks" icon={Bookmark} label="Bookmarks" />
-          <Row to="/leaderboard" icon={Sparkles} label="Leaderboard" last />
-        </section>
-
-        {/* ============ Premium ============ */}
-        <section className="rounded-3xl border border-border bg-card p-5">
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-            <div className="size-12 shrink-0 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 grid place-items-center">
-              <Crown className="size-6" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-heading font-extrabold text-lg truncate">Go Premium</div>
-              <p className="text-xs text-muted-foreground line-clamp-2">Unlimited AI, advanced analytics, exclusive ID card themes.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              import("sonner").then(({ toast }) =>
-                toast.success("You're on the Premium waitlist — we'll email you when it opens."),
-              );
-            }}
-            className="mt-4 w-full h-11 rounded-2xl bg-foreground text-background font-bold text-sm hover:opacity-90 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Join Premium waitlist
-          </button>
-        </section>
-
-        {/* ============ Invite Friends ============ */}
-        <section className="rounded-3xl border border-border bg-card overflow-hidden">
-          <SectionHeader label="Invite Friends" />
-          <Row to="/referrals" icon={Award} label="Referral Dashboard" />
-          <Row to="/referrals" icon={Sparkles} label="Rewards & Ambassador Progress" last />
-        </section>
-
-        {/* ============ Community ============ */}
-        <section className="rounded-3xl border border-border bg-card overflow-hidden">
-          <SectionHeader label="Community" />
-          <Row to="/community" icon={Trophy} label="My Communities" />
-          <Row to="/community/ambassadors" icon={Crown} label="Ambassador Program" />
-          <Row to="/community/leaderboards" icon={BarChart3} label="Community Rankings" />
-          <Row to="/community" icon={GraduationCap} label="Seasonal Campaigns" last />
-        </section>
-
-        <section className="rounded-3xl border border-border bg-card overflow-hidden">
-          <SectionHeader label="App" />
-          <Row to="/profile" icon={Settings} label="Settings" />
-          <Row to="/profile" icon={Compass} label="Help & Support" last />
-        </section>
-
-
-        <div>
+        {/* ============ Sign out footer ============ */}
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-4 pt-2">
+          <p className="text-[11px] text-muted-foreground">
+            Anusandhan · Student Identity Portal v2.0 · Issued {formatDate(issueDate)} · Valid through {formatDate(expiryDate)}
+          </p>
           <button
             onClick={async () => { await signOut(); navigate({ to: "/" }); }}
-            className="w-full h-12 rounded-2xl border border-destructive/30 bg-destructive/5 text-destructive font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
+            className="h-11 px-5 rounded-2xl border border-destructive/30 bg-destructive/5 text-destructive font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
           >
             <LogOut className="size-4" /> Log out
           </button>
-          <p className="text-center text-[11px] text-muted-foreground pt-3">Anusandhan · Student ID v1.0</p>
         </div>
       </div>
     </AppShell>
   );
 }
 
-function heatColor(n: number) {
-  if (n <= 0) return "bg-muted/60";
-  if (n < 2) return "bg-slate-500/25";
-  if (n < 5) return "bg-slate-600/50";
-  if (n < 9) return "bg-slate-700/75";
-  return "bg-slate-900 dark:bg-slate-100";
+/* =========================== BACKDROP =========================== */
+
+function CampusBackdrop() {
+  return (
+    <>
+      <div className="pointer-events-none fixed inset-0 -z-10 opacity-70"
+        style={{
+          background:
+            "radial-gradient(60% 40% at 20% 0%, oklch(0.35 0.05 260 / 0.18) 0%, transparent 60%)," +
+            "radial-gradient(50% 40% at 90% 10%, oklch(0.4 0.06 280 / 0.14) 0%, transparent 60%)",
+        }} />
+      <div className="pointer-events-none fixed inset-0 -z-10 opacity-[0.05]"
+        style={{
+          backgroundImage:
+            "linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+          color: "hsl(var(--foreground))",
+        }} />
+    </>
+  );
 }
 
-function IdCard(props: {
+/* =========================== HERO ID CARD =========================== */
+
+function IdCardHero(props: {
   fullName: string; initial: string; avatarUrl: string;
   studentId: string; track: string; memberSince: string;
   issueDate: string; expiryDate: string; cardNumber: string;
-  level: number; rank: string; streak: number;
+  level: number; rank: string; streak: number; totalXp: number; readiness: number;
   shareUrl: string; pct: number; inLevel: number; span: number;
   onEditAvatar?: () => void;
 }) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
+    const el = cardRef.current; if (!el) return;
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.transform = `perspective(1000px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+    el.style.setProperty("--rx", `${(-y * 4).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${(x * 6).toFixed(2)}deg`);
+    el.style.setProperty("--mx", `${((x + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${((y + 0.5) * 100).toFixed(1)}%`);
   };
   const onLeave = () => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+    const el = cardRef.current; if (!el) return;
+    el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg");
   };
 
   return (
-    <div className="relative pt-2 pb-4 [perspective:1200px] animate-fade-in" onMouseMove={onMove} onMouseLeave={onLeave}>
+    <section className="relative animate-fade-in [perspective:1600px]" onMouseMove={onMove} onMouseLeave={onLeave}>
       {/* soft glow */}
-      <div className="absolute inset-x-6 top-4 bottom-2 rounded-[2rem] bg-slate-900/30 opacity-40 blur-3xl -z-0" />
+      <div className="absolute inset-x-8 -bottom-6 h-24 rounded-full bg-slate-900/40 blur-3xl opacity-50 -z-0" />
 
-      <div className="id-card-float will-change-transform">
-        <article
-          ref={cardRef}
-          className="id-card-shine relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7 text-white transition-transform duration-300 ease-out will-change-transform"
+      <article
+        ref={cardRef}
+        className="relative overflow-hidden rounded-[2rem] text-white shadow-2xl"
+        style={{
+          transform: "perspective(1600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))",
+          transition: "transform 300ms ease-out",
+          background:
+            "linear-gradient(135deg, oklch(0.22 0.04 255) 0%, oklch(0.26 0.05 250) 40%, oklch(0.18 0.04 265) 100%)",
+          border: "1px solid rgba(255,255,255,0.14)",
+          boxShadow:
+            "0 40px 100px -30px rgba(15,23,42,0.65), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.05)",
+        }}
+      >
+        {/* metallic edges */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+
+        {/* light sweep */}
+        <div className="pointer-events-none absolute -inset-x-1/2 -top-1/2 h-[200%] w-[200%] opacity-[0.12] animate-[idSheen_15s_linear_infinite]"
+          style={{ background: "linear-gradient(120deg, transparent 40%, rgba(255,255,255,0.85) 50%, transparent 60%)" }} />
+
+        {/* cursor reflection */}
+        <div className="pointer-events-none absolute inset-0 opacity-40 mix-blend-overlay"
+          style={{ background: "radial-gradient(400px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.18), transparent 60%)" }} />
+
+        {/* micro-dot & guilloché security */}
+        <div className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay"
           style={{
-            background:
-              "linear-gradient(135deg, oklch(0.22 0.03 250) 0%, oklch(0.28 0.04 245) 45%, oklch(0.20 0.03 255) 100%)",
-            border: "1px solid rgba(255,255,255,0.16)",
-            boxShadow:
-              "0 30px 80px -20px rgba(15,23,42,0.55), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.05)",
-          }}
-        >
-          {/* Metallic top edge highlight */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-          {/* Metallic bottom edge */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-          {/* Decorative wash */}
-          <div className="pointer-events-none absolute -top-20 -right-14 size-64 rounded-full bg-white/[0.04] blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-white/[0.04] blur-3xl" />
-          {/* Micro-dot pattern */}
-          <div className="pointer-events-none absolute inset-0 opacity-[0.05]"
-            style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
-          {/* Guilloché */}
-          <div className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay"
-            style={{
-              backgroundImage:
-                "repeating-linear-gradient(45deg, rgba(255,255,255,0.5) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.3) 0 1px, transparent 1px 8px)",
-            }} />
+            backgroundImage:
+              "repeating-linear-gradient(45deg, rgba(255,255,255,0.5) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.3) 0 1px, transparent 1px 8px)",
+          }} />
 
-          {/* Header */}
-          <header className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="size-9 shrink-0 rounded-xl bg-white/15 border border-white/25 grid place-items-center font-heading font-black text-lg backdrop-blur">
-                अ
-              </div>
+        {/* watermark emblem */}
+        <div className="pointer-events-none absolute right-8 bottom-8 text-[10rem] font-black opacity-[0.05] leading-none select-none font-heading">अ</div>
+
+        <div className="relative p-6 sm:p-8 lg:p-10">
+          {/* Header bar */}
+          <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="size-11 shrink-0 rounded-xl bg-white/15 border border-white/25 grid place-items-center font-heading font-black text-xl backdrop-blur">अ</div>
               <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-[0.2em] opacity-80 font-bold">Anusandhan</div>
-                <div className="text-[11px] font-semibold opacity-95 truncate">Verified Student Identity</div>
+                <div className="text-[10px] uppercase tracking-[0.25em] opacity-80 font-bold">Anusandhan · Learning University</div>
+                <div className="text-sm font-semibold opacity-95 truncate">Verified Student Identity</div>
               </div>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold backdrop-blur shrink-0">
-              <ShieldCheck className="size-3" /> Verified
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[10px] font-bold backdrop-blur animate-[verifiedPulse_3s_ease-in-out_infinite]">
+                <ShieldCheck className="size-3" /> Verified
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold backdrop-blur">
+                <Star className="size-3" /> {props.rank}
+              </span>
             </div>
           </header>
 
-          {/* Identity block — larger avatar */}
-          <div className="relative mt-6 sm:mt-7 grid grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-6 items-center">
-            <div className="relative shrink-0">
-              <div className="absolute -inset-1.5 rounded-[1.75rem] bg-gradient-to-br from-white/70 to-white/10 blur-md" />
+          {/* Main body: avatar | identity | QR */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)_auto] gap-8 items-center">
+            {/* Avatar */}
+            <div className="relative shrink-0 justify-self-center lg:justify-self-start">
+              <div className="absolute -inset-2 rounded-[2rem] bg-gradient-to-br from-white/60 to-white/5 blur-lg opacity-70 animate-[haloFloat_6s_ease-in-out_infinite]" />
               <button
-                type="button"
-                onClick={props.onEditAvatar}
-                aria-label="Change profile photo"
-                className="group relative size-32 sm:size-36 rounded-[1.5rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-5xl sm:text-6xl font-black shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 transition-transform active:scale-[0.98]"
+                type="button" onClick={props.onEditAvatar} aria-label="Change profile photo"
+                className="group relative size-40 sm:size-48 rounded-[1.75rem] overflow-hidden bg-white/20 backdrop-blur border-2 border-white/60 grid place-items-center text-6xl font-black shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 transition-transform active:scale-[0.98]"
               >
-                {props.avatarUrl ? (
-                  <img src={props.avatarUrl} alt={props.fullName} className="w-full h-full object-cover" />
-                ) : (
-                  <span>{props.initial}</span>
-                )}
-                <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition grid place-items-center gap-1">
+                {props.avatarUrl
+                  ? <img src={props.avatarUrl} alt={props.fullName} className="w-full h-full object-cover" />
+                  : <span>{props.initial}</span>}
+                <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition grid place-items-center gap-1">
                   <Camera className="size-6 text-white" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-white">Edit</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-white">Change photo</span>
                 </span>
               </button>
-              <div className="pointer-events-none absolute -bottom-1 -right-1 size-8 rounded-full border-2 border-white/70 grid place-items-center shadow-lg"
-                style={{
-                  background:
-                    "conic-gradient(from 0deg, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fca5a5, #f0abfc)",
-                }}>
-                <ShieldCheck className="size-4 text-white drop-shadow" />
+              <div className="pointer-events-none absolute -bottom-1 -right-1 size-10 rounded-full border-2 border-white/70 grid place-items-center shadow-lg animate-[verifiedPulse_3s_ease-in-out_infinite]"
+                style={{ background: "conic-gradient(from 0deg, #f0abfc, #a5b4fc, #67e8f9, #fde68a, #fca5a5, #f0abfc)" }}>
+                <ShieldCheck className="size-5 text-white drop-shadow" />
               </div>
             </div>
-            <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-widest opacity-70 font-semibold">Student</div>
-              <h2 className="font-heading text-2xl sm:text-3xl font-black leading-tight truncate">{props.fullName}</h2>
-              <p className="text-xs sm:text-sm opacity-85 truncate mt-0.5">{props.track}</p>
-              <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold">
-                <Sparkles className="size-3" /> {props.rank}
+
+            {/* Identity block */}
+            <div className="min-w-0 space-y-4 text-center lg:text-left">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.2em] opacity-70 font-semibold">Student Name</div>
+                <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-black leading-tight truncate">{props.fullName}</h1>
+                <p className="text-sm sm:text-base opacity-85 truncate mt-1">{props.track} · Mentor: Raman AI</p>
+              </div>
+
+              {/* Field grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-left">
+                <IdField label="Student ID" value={props.studentId} mono />
+                <IdField label="Level" value={`Lv ${props.level}`} />
+                <IdField label="Rank" value={props.rank} />
+                <IdField label="Streak" value={`${props.streak} days`} />
+                <IdField label="Issued" value={props.issueDate} />
+                <IdField label="Expires" value={props.expiryDate} />
+                <IdField label="Member since" value={props.memberSince} />
+                <IdField label="Status" value={props.streak >= 3 ? "Active" : "Enrolled"} />
+              </div>
+
+              {/* Card number + XP bar */}
+              <div className="pt-2 space-y-3">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                  <div className="relative size-9 rounded-md shrink-0 overflow-hidden"
+                    style={{
+                      background: "linear-gradient(135deg, #f5d78e 0%, #e5b661 40%, #b8863a 100%)",
+                      boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.25)",
+                    }}>
+                    <div className="absolute inset-1 rounded-[3px]"
+                      style={{
+                        background:
+                          "repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 4px)",
+                      }} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">Card number</div>
+                    <div className="font-mono text-sm font-bold tracking-[0.15em] truncate">{props.cardNumber}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-[10px] opacity-85 mb-1.5">
+                    <span className="font-semibold uppercase tracking-widest">XP Progress</span>
+                    <span className="tabular-nums font-bold">{props.inLevel.toLocaleString()} / {props.span.toLocaleString()}</span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-white/15 overflow-hidden">
+                    <div className="h-full rounded-full transition-[width] duration-1000"
+                      style={{ width: `${props.pct}%`, background: "linear-gradient(90deg, #fde68a, #ffffff, #a5b4fc)" }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* QR / signature panel */}
+            <div className="justify-self-center lg:justify-self-end space-y-3 shrink-0">
+              <div className="rounded-2xl bg-white p-3 shadow-lg animate-[qrPulse_4s_ease-in-out_infinite]">
+                <QRCodeSVG value={props.shareUrl} size={120} level="M" bgColor="#ffffff" fgColor="#0f172a" />
+                <div className="text-[9px] text-center text-slate-500 font-bold mt-1.5 tracking-widest">SCAN TO VERIFY</div>
+              </div>
+              {/* Barcode */}
+              <div className="rounded-lg bg-white p-2">
+                <div className="h-8 w-[136px]" aria-hidden
+                  style={{
+                    background:
+                      "repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 4px, #0f172a 4px 5px, transparent 5px 8px, #0f172a 8px 11px, transparent 11px 13px)",
+                  }} />
+                <div className="font-mono text-[8px] text-center text-slate-600 mt-1 tracking-[0.2em]">{props.studentId}</div>
               </div>
             </div>
           </div>
 
-          {/* NFC-inspired chip */}
-          <div className="relative mt-6 flex items-center gap-3">
-            <div className="relative size-10 rounded-lg shrink-0 overflow-hidden"
-              style={{
-                background:
-                  "linear-gradient(135deg, #f5d78e 0%, #e5b661 40%, #b8863a 100%)",
-                boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.4), 0 2px 6px rgba(0,0,0,0.25)",
-              }}>
-              <div className="absolute inset-1 rounded-[3px]"
-                style={{
-                  background:
-                    "repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 4px)",
-                }} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">Card number</div>
-              <div className="font-mono text-[13px] sm:text-sm font-bold tracking-[0.15em] truncate">{props.cardNumber}</div>
-            </div>
-          </div>
-
-          {/* Field grid — clean 3-column */}
-          <div className="relative mt-5 grid grid-cols-3 gap-x-3 gap-y-3 text-[11px]">
-            <IdField label="Student ID" value={props.studentId} mono />
-            <IdField label="Level" value={`Lv ${props.level}`} />
-            <IdField label="Mentor" value="Raman" />
-            <IdField label="Issued" value={props.issueDate} />
-            <IdField label="Expires" value={props.expiryDate} />
-            <IdField label="Member" value={props.memberSince} />
-          </div>
-
-          {/* Progress */}
-          <div className="relative mt-5">
-            <div className="flex justify-between text-[10px] opacity-85 mb-1.5">
-              <span className="font-semibold">XP progress</span>
-              <span className="tabular-nums">{props.inLevel}/{props.span}</span>
-            </div>
-            <div className="h-2 rounded-full bg-white/15 overflow-hidden">
-              <div
-                className="h-full rounded-full transition-[width] duration-700"
-                style={{
-                  width: `${props.pct}%`,
-                  background: "linear-gradient(90deg, #ffffff, #e0e7ff)",
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Footer: signature + QR */}
-          <footer className="relative mt-5 pt-4 border-t border-white/15 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+          {/* Signature strip */}
+          <footer className="mt-8 pt-5 border-t border-white/15 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-4 items-end">
             <div className="min-w-0">
-              <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">Signature</div>
-              <div
-                className="mt-0.5 text-xl sm:text-2xl leading-none truncate italic"
-                style={{ fontFamily: '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive' }}
-              >
+              <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">Digital Signature</div>
+              <div className="mt-0.5 text-2xl sm:text-3xl leading-none truncate italic"
+                style={{ fontFamily: '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive' }}>
                 {props.fullName}
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-[10px] opacity-80">
-                <Flame className="size-3 text-orange-300" />
-                <span className="tabular-nums font-bold">{props.streak}</span>
-                <span>day streak</span>
-              </div>
             </div>
-            <div className="rounded-2xl bg-white p-2.5 shadow-lg shrink-0">
-              <QRCodeSVG value={props.shareUrl} size={72} level="M" bgColor="#ffffff" fgColor="#0f172a" />
-              <div className="text-[8px] text-center text-slate-500 font-bold mt-1 tracking-widest">SCAN</div>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 justify-start sm:justify-end text-[10px]">
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/10 border border-white/20 font-bold">
+                <Flame className="size-3 text-orange-300" /> {props.streak}d streak
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/10 border border-white/20 font-bold">
+                <Zap className="size-3 text-amber-300" /> {props.totalXp.toLocaleString()} XP
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/10 border border-white/20 font-bold">
+                <Rocket className="size-3 text-cyan-300" /> {props.readiness}% ready
+              </span>
             </div>
           </footer>
-        </article>
-      </div>
-    </div>
+        </div>
+      </article>
+
+      <style>{`
+        @keyframes idSheen { 0% { transform: translate(-40%, -40%) rotate(0deg); } 100% { transform: translate(-40%, -40%) rotate(360deg); } }
+        @keyframes haloFloat { 0%,100% { transform: translateY(0); opacity: .7; } 50% { transform: translateY(-4px); opacity: 1; } }
+        @keyframes verifiedPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(134,239,172,0.4); } 50% { box-shadow: 0 0 0 6px rgba(134,239,172,0); } }
+        @keyframes qrPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-\\[idSheen_15s_linear_infinite\\],
+          .animate-\\[haloFloat_6s_ease-in-out_infinite\\],
+          .animate-\\[verifiedPulse_3s_ease-in-out_infinite\\],
+          .animate-\\[qrPulse_4s_ease-in-out_infinite\\] { animation: none !important; }
+        }
+      `}</style>
+    </section>
   );
 }
 
@@ -703,24 +522,333 @@ function IdField({ label, value, mono }: { label: string; value: string; mono?: 
   return (
     <div className="min-w-0">
       <div className="text-[9px] uppercase tracking-widest opacity-70 font-semibold">{label}</div>
-      <div className={`text-[12px] font-bold truncate ${mono ? "font-mono tracking-tight" : ""}`}>{value}</div>
+      <div className={`text-[13px] font-bold truncate ${mono ? "font-mono tracking-tight" : ""}`}>{value}</div>
     </div>
   );
 }
 
-function StatPill({ icon: Icon, value, label, tone }: { icon: any; value: string; label: string; tone?: "success" | "neutral" }) {
-  const iconClass = tone === "success"
-    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-    : "bg-muted text-foreground/80";
+/* =========================== QUICK STAT TILE =========================== */
+
+const toneMap: Record<string, string> = {
+  orange:  "from-orange-500/15 to-orange-500/5   text-orange-600   dark:text-orange-400",
+  amber:   "from-amber-500/15 to-amber-500/5     text-amber-600    dark:text-amber-400",
+  sky:     "from-sky-500/15 to-sky-500/5         text-sky-600      dark:text-sky-400",
+  violet:  "from-violet-500/15 to-violet-500/5   text-violet-600   dark:text-violet-400",
+  rose:    "from-rose-500/15 to-rose-500/5       text-rose-600     dark:text-rose-400",
+  emerald: "from-emerald-500/15 to-emerald-500/5 text-emerald-600  dark:text-emerald-400",
+  fuchsia: "from-fuchsia-500/15 to-fuchsia-500/5 text-fuchsia-600  dark:text-fuchsia-400",
+  teal:    "from-teal-500/15 to-teal-500/5       text-teal-600     dark:text-teal-400",
+};
+
+function QuickStat({ icon: Icon, label, value, suffix = "", tone = "sky" }: {
+  icon: any; label: string; value: number; suffix?: string; tone?: keyof typeof toneMap;
+}) {
+  const n = useCountUp(value);
   return (
-    <div className="rounded-2xl border border-border bg-card p-3 flex flex-col items-center text-center">
-      <div className={`size-9 rounded-xl grid place-items-center mb-1.5 ${iconClass}`}>
-        <Icon className="size-[18px]" />
+    <div className={`group relative rounded-2xl border border-border bg-gradient-to-br ${toneMap[tone]} p-3.5 overflow-hidden hover:-translate-y-0.5 transition-transform duration-300`}>
+      <div className="flex items-center justify-between">
+        <div className={`size-8 rounded-lg grid place-items-center bg-background/70 backdrop-blur ${toneMap[tone].split(" ").pop()}`}>
+          <Icon className="size-4" />
+        </div>
+        {/* mini graph */}
+        <svg viewBox="0 0 40 16" className="h-4 w-10 opacity-60" aria-hidden>
+          <polyline fill="none" stroke="currentColor" strokeWidth="1.5"
+            points="0,12 6,9 12,11 18,6 24,8 30,4 36,7 40,3" />
+        </svg>
       </div>
-      <div className="font-heading text-lg font-extrabold leading-none tabular-nums">{value}</div>
+      <div className="mt-2 font-heading text-2xl font-black tabular-nums leading-none">
+        {n.toLocaleString()}{suffix}
+      </div>
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 font-semibold">{label}</div>
     </div>
   );
+}
+
+/* =========================== SECTION SHELL =========================== */
+
+function Section({ icon: Icon, title, aside, children }: {
+  icon: any; title: string; aside?: React.ReactNode; children: React.ReactNode;
+}) {
+  return (
+    <div className="relative rounded-3xl border border-border bg-card p-6 overflow-hidden">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="size-9 rounded-xl bg-muted grid place-items-center shrink-0">
+            <Icon className="size-4.5 text-foreground/80" />
+          </div>
+          <h3 className="font-heading font-black text-lg truncate">{title}</h3>
+        </div>
+        {aside && <div className="shrink-0">{aside}</div>}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+/* =========================== LEARNING JOURNEY =========================== */
+
+function LearningJourneyCard({ memberSince, level, totalXp, heatmapCount, longestStreak }: {
+  memberSince: string; level: number; totalXp: number; heatmapCount: number; longestStreak: number;
+}) {
+  const items = [
+    { label: "Joined Anusandhan", meta: memberSince, done: true },
+    { label: "First lesson completed", meta: heatmapCount > 0 ? "Achieved" : "Pending", done: heatmapCount > 0 },
+    { label: "Earned first badge", meta: level >= 1 ? "Achieved" : "Pending", done: level >= 1 },
+    { label: `Reached Level ${Math.max(1, level)}`, meta: `Lv ${level}`, done: true },
+    { label: "7-day study streak", meta: longestStreak >= 7 ? "Achieved" : "Pending", done: longestStreak >= 7 },
+    { label: "Unlocked Raman Mentor", meta: level >= 3 ? "Unlocked" : "Locked", done: level >= 3 },
+    { label: "1000 XP milestone", meta: totalXp >= 1000 ? "Achieved" : "In progress", done: totalXp >= 1000 },
+  ];
+  return (
+    <Section icon={Compass} title="Learning Journey" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Graduation Track</span>}>
+      <ol className="relative border-l-2 border-border/70 ml-3 space-y-4">
+        {items.map((it, i) => (
+          <li key={it.label} className="pl-5 relative animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
+            <span className={`absolute -left-[9px] top-1 size-4 rounded-full border-2 grid place-items-center ${it.done ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border"}`}>
+              {it.done && <CheckCircle2 className="size-2.5" />}
+            </span>
+            <div className="text-sm font-semibold">{it.label}</div>
+            <div className="text-xs text-muted-foreground">{it.meta}</div>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+/* =========================== ACHIEVEMENTS GALLERY =========================== */
+
+const RARITY = {
+  bronze:    { ring: "from-amber-700 to-orange-500",    glow: "shadow-[0_0_24px_-4px_rgba(217,119,6,0.55)]" },
+  silver:    { ring: "from-slate-300 to-slate-500",     glow: "shadow-[0_0_24px_-4px_rgba(148,163,184,0.55)]" },
+  gold:      { ring: "from-yellow-300 to-amber-500",    glow: "shadow-[0_0_28px_-4px_rgba(234,179,8,0.65)]" },
+  diamond:   { ring: "from-cyan-300 to-sky-500",        glow: "shadow-[0_0_32px_-4px_rgba(56,189,248,0.7)]" },
+  legendary: { ring: "from-fuchsia-400 via-violet-500 to-indigo-500", glow: "shadow-[0_0_36px_-4px_rgba(168,85,247,0.75)]" },
+} as const;
+
+function AchievementsGallery({ level, totalXp, streak }: { level: number; totalXp: number; streak: number }) {
+  const medals = [
+    { icon: Rocket,   label: "First Launch",   rarity: "bronze" as const,    earned: level >= 1 },
+    { icon: BookOpen, label: "First Chapter",  rarity: "bronze" as const,    earned: level >= 1 },
+    { icon: Flame,    label: "Streak Keeper",  rarity: "silver" as const,    earned: streak >= 7 },
+    { icon: Trophy,   label: "Mock Champion",  rarity: "silver" as const,    earned: level >= 5 },
+    { icon: Award,    label: "Concept Master", rarity: "gold" as const,      earned: level >= 10 },
+    { icon: Crown,    label: "Elite Scholar",  rarity: "diamond" as const,   earned: level >= 15 },
+    { icon: Sparkles, label: "Prodigy",        rarity: "legendary" as const, earned: totalXp >= 10000 },
+    { icon: Star,     label: "Perfect Week",   rarity: "gold" as const,      earned: streak >= 14 },
+  ];
+  return (
+    <Section icon={Trophy} title="Achievements" aside={<Link to="/achievements" className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1">View all <ChevronRight className="size-3" /></Link>}>
+      <div className="grid grid-cols-4 gap-4">
+        {medals.map((m) => {
+          const r = RARITY[m.rarity];
+          return (
+            <div key={m.label} className="group flex flex-col items-center text-center gap-1.5">
+              <div className={`relative size-16 rounded-full p-[3px] bg-gradient-to-br ${r.ring} transition-transform duration-300 group-hover:scale-110 ${m.earned ? r.glow : "opacity-30 grayscale"}`}>
+                <div className="w-full h-full rounded-full bg-card grid place-items-center">
+                  <m.icon className="size-6 text-foreground/80" />
+                </div>
+              </div>
+              <div className="text-[11px] font-bold leading-tight line-clamp-2">{m.label}</div>
+              <div className={`text-[9px] uppercase tracking-widest font-bold ${m.earned ? "text-muted-foreground" : "text-muted-foreground/60"}`}>
+                {m.rarity}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== ACADEMIC DETAILS =========================== */
+
+function AcademicDetailsCard({ learner, track }: { learner: any; track: string }) {
+  const rows = [
+    { label: "Institution",   value: learner?.college || learner?.school || "Anusandhan Learning University" },
+    { label: "Course",        value: learner?.course || learner?.stream || "Independent Prep" },
+    { label: "Semester",      value: learner?.semester || `${new Date().getFullYear()}–${(new Date().getFullYear() + 1).toString().slice(2)}` },
+    { label: "Target exam",   value: learner?.exam || track },
+    { label: "Learning path", value: learner?.path || "Adaptive · Raman-guided" },
+    { label: "Dream career",  value: learner?.career || learner?.goal || "Not set" },
+  ];
+  return (
+    <Section icon={GraduationCap} title="Academic Details" aside={<Link to="/onboarding" className="text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-1">Edit <PencilRuler className="size-3" /></Link>}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+        {rows.map((r) => (
+          <div key={r.label} className="min-w-0">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{r.label}</div>
+            <div className="mt-0.5 text-sm font-semibold truncate">{String(r.value)}</div>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== STUDY PREFERENCES =========================== */
+
+function StudyPreferencesCard({ learner }: { learner: any }) {
+  const prefs = [
+    { icon: Clock,     label: "Daily study goal",      value: `${learner?.daily_minutes ?? 60} min` },
+    { icon: Brain,     label: "Learning style",        value: learner?.style || "Mixed · example-heavy" },
+    { icon: BookOpen,  label: "Explanation depth",     value: learner?.depth || "Standard" },
+    { icon: Sparkles,  label: "Preferred language",    value: (learner?.language || "en").toUpperCase() },
+    { icon: Target,    label: "Focus mode",            value: learner?.focus || "Balanced" },
+    { icon: TrendingUp,label: "Difficulty preference", value: learner?.difficulty || "Adaptive" },
+  ];
+  return (
+    <Section icon={Settings} title="Study Preferences" aside={<Link to="/settings/notifications" className="text-xs font-semibold text-muted-foreground hover:text-foreground inline-flex items-center gap-1">Adjust <ChevronRight className="size-3" /></Link>}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {prefs.map((p) => (
+          <div key={p.label} className="flex items-center gap-3 rounded-2xl border border-border bg-background/60 px-3 py-2.5">
+            <div className="size-9 rounded-lg bg-muted grid place-items-center shrink-0">
+              <p.icon className="size-4 text-foreground/80" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{p.label}</div>
+              <div className="text-sm font-semibold truncate">{p.value}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== CERTIFICATES =========================== */
+
+function CertificatesCard() {
+  return (
+    <Section icon={BadgeCheck} title="Certificates" aside={<Link to="/certificates" className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1">All <ChevronRight className="size-3" /></Link>}>
+      <div className="rounded-2xl border-2 border-dashed border-border p-8 text-center">
+        <div className="mx-auto size-14 rounded-2xl bg-muted grid place-items-center mb-3">
+          <BadgeCheck className="size-7 text-muted-foreground" />
+        </div>
+        <div className="text-sm font-bold">No certificates yet</div>
+        <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
+          Complete a course, mock series, or milestone to earn a verifiable academic certificate — signed, dated, and shareable.
+        </p>
+        <Link to="/achievements" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline">
+          Browse achievement tracks <ChevronRight className="size-3" />
+        </Link>
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== STUDENT LOCKER =========================== */
+
+function StudentLockerCard() {
+  const items = [
+    { icon: FileText,     label: "ID Card",             hint: "PDF · A4" },
+    { icon: BadgeCheck,   label: "Verification Docs",   hint: "0 files" },
+    { icon: StickyNote,   label: "Downloaded Notes",    hint: "0 files" },
+    { icon: BookmarkIcon, label: "Bookmarks",           hint: "0 saved" },
+    { icon: Trophy,       label: "Achievement PDFs",    hint: "0 files" },
+    { icon: ClipboardList,label: "Hall Tickets",        hint: "0 tickets" },
+  ];
+  return (
+    <Section icon={Lock} title="Student Locker" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Encrypted</span>}>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {items.map((it) => (
+          <button key={it.label} className="group text-left rounded-2xl border border-border bg-background/60 p-3 hover:bg-muted/60 hover:-translate-y-0.5 transition">
+            <div className="flex items-center gap-2.5">
+              <div className="size-9 rounded-lg bg-muted grid place-items-center shrink-0">
+                <it.icon className="size-4 text-foreground/80" />
+              </div>
+              <Download className="size-3.5 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition" />
+            </div>
+            <div className="mt-2 text-[13px] font-bold truncate">{it.label}</div>
+            <div className="text-[10px] text-muted-foreground">{it.hint}</div>
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* =========================== LEARNING ANALYTICS =========================== */
+
+function LearningAnalyticsCard({ heatCells, readiness, mastery, strong, weak, accuracy, longestStreak }: {
+  heatCells: { date: string; count: number }[];
+  readiness: number; mastery: Record<string, number>;
+  strong: string[]; weak: string[]; accuracy: number; longestStreak: number;
+}) {
+  const total = heatCells.reduce((a, c) => a + c.count, 0);
+  const topMastery = Object.entries(mastery).slice(0, 4);
+
+  return (
+    <Section icon={BarChart3} title="Learning Analytics" aside={<Link to="/analytics" className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1">Full report <ChevronRight className="size-3" /></Link>}>
+      <div className="space-y-5">
+        {/* Radar-lite metrics */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <MetricPill label="Readiness" value={`${readiness}%`} />
+          <MetricPill label="Accuracy" value={`${accuracy}%`} />
+          <MetricPill label="Retention" value={`${Math.min(100, Math.round(readiness * 0.9))}%`} />
+          <MetricPill label="Consistency" value={`${Math.min(100, Math.round((longestStreak / 30) * 100))}%`} />
+        </div>
+
+        {/* Heatmap */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Revision heatmap · 12 weeks</div>
+            <div className="text-[10px] text-muted-foreground tabular-nums">{total} events</div>
+          </div>
+          <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
+            {heatCells.map((c) => (
+              <div key={c.date} title={`${c.date} · ${c.count}`} className={`size-3 rounded-[3px] ${heatColor(c.count)}`} />
+            ))}
+          </div>
+        </div>
+
+        {/* Subject progress */}
+        {topMastery.length > 0 && (
+          <div className="space-y-2.5">
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Subject progress</div>
+            {topMastery.map(([subject, score]) => {
+              const p = Math.round(Number(score) * 100);
+              return (
+                <div key={subject}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="font-semibold capitalize truncate">{subject}</span>
+                    <span className="tabular-nums text-muted-foreground">{p}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-[width] duration-700" style={{ width: `${p}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {(strong.length > 0 || weak.length > 0) && (
+          <div className="grid grid-cols-2 gap-3">
+            <TopicPile title="Strengths" tint="emerald" topics={strong.slice(0, 4)} />
+            <TopicPile title="Focus next" tint="rose" topics={weak.slice(0, 4)} />
+          </div>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function MetricPill({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-background/60 p-2.5 text-center">
+      <div className="font-heading text-lg font-black tabular-nums leading-none">{value}</div>
+      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mt-1">{label}</div>
+    </div>
+  );
+}
+
+function heatColor(n: number) {
+  if (n <= 0) return "bg-muted/60";
+  if (n < 2) return "bg-emerald-500/25";
+  if (n < 5) return "bg-emerald-500/50";
+  if (n < 9) return "bg-emerald-500/75";
+  return "bg-emerald-600";
 }
 
 function TopicPile({ title, topics, tint }: { title: string; topics: string[]; tint: "emerald" | "rose" }) {
@@ -740,55 +868,107 @@ function TopicPile({ title, topics, tint }: { title: string; topics: string[]; t
   );
 }
 
-function RecoRow({ icon: Icon, label, to }: { icon: any; label: string; to: string }) {
+/* =========================== ACCOUNT & SECURITY =========================== */
+
+function AccountSecurityCard({ email, emailVerified, lastSignInAt }: {
+  email: string; emailVerified: boolean; lastSignInAt?: string;
+}) {
+  const rows = [
+    { icon: Mail,       label: "Email",           value: email || "—",                            ok: emailVerified, action: "Change" },
+    { icon: Phone,      label: "Phone",           value: "Not linked",                            ok: false,          action: "Add" },
+    { icon: KeyRound,   label: "Two-factor auth", value: "Off",                                   ok: false,          action: "Enable" },
+    { icon: Smartphone, label: "Connected devices", value: "1 active session",                    ok: true,           action: "Manage" },
+    { icon: Clock,      label: "Last sign-in",    value: lastSignInAt ? new Date(lastSignInAt).toLocaleString() : "—", ok: true,  action: "History" },
+    { icon: ShieldCheck,label: "Privacy",         value: "Standard",                              ok: true,           action: "Review" },
+  ];
   return (
-    <Link to={to} className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-card/60 hover:bg-card border border-transparent hover:border-border transition group">
-      <div className="size-8 shrink-0 rounded-lg bg-brand/10 text-brand grid place-items-center">
-        <Icon className="size-4" />
+    <Section icon={ShieldCheck} title="Account & Security" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Protected</span>}>
+      <div className="divide-y divide-border/60">
+        {rows.map((r) => (
+          <div key={r.label} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
+            <div className="size-9 rounded-lg bg-muted grid place-items-center shrink-0">
+              <r.icon className="size-4 text-foreground/80" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <div className="text-sm font-semibold truncate">{r.label}</div>
+                {r.ok
+                  ? <span className="text-[9px] uppercase tracking-widest font-bold text-emerald-600 dark:text-emerald-400">Active</span>
+                  : <span className="text-[9px] uppercase tracking-widest font-bold text-amber-600 dark:text-amber-400">Setup</span>}
+              </div>
+              <div className="text-xs text-muted-foreground truncate">{r.value}</div>
+            </div>
+            <button className="text-xs font-bold text-brand hover:underline shrink-0">{r.action}</button>
+          </div>
+        ))}
       </div>
-      <span className="flex-1 text-sm font-semibold truncate">{label}</span>
-      <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground transition shrink-0" />
-    </Link>
+    </Section>
   );
 }
 
-function SectionHeader({ label }: { label: string }) {
+/* =========================== STUDENT TOOLS DOCK =========================== */
+
+function StudentToolsDock() {
+  const tools = [
+    { to: "/notes",              icon: StickyNote,    label: "Notes" },
+    { to: "/flashcards",         icon: Layers,        label: "Flashcards" },
+    { to: "/quizzes",            icon: PencilRuler,   label: "Quiz" },
+    { to: "/exam-studio",        icon: ClipboardList, label: "Mock Tests" },
+    { to: "/classroom",          icon: Brain,         label: "Mind Maps" },
+    { to: "/raman/planner",      icon: Calendar,      label: "Planner" },
+    { to: "/achievements",       icon: NotebookPen,   label: "Mistake Book" },
+    { to: "/bookmarks",          icon: BookmarkIcon,  label: "Bookmarks" },
+    { to: "/classroom",          icon: Pin,           label: "Pinned" },
+  ];
   return (
-    <div className="px-5 pt-4 pb-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-      {label}
+    <div className="rounded-3xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between mb-3 px-1">
+        <div className="flex items-center gap-2">
+          <Sparkles className="size-4 text-brand" />
+          <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-bold">Student toolkit</div>
+        </div>
+        <Link to="/classroom" className="text-xs font-bold text-brand hover:underline">Open Classroom</Link>
+      </div>
+      <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 overflow-x-auto">
+        {tools.map((t) => (
+          <Link key={t.label} to={t.to}
+            className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-background/60 px-2 py-3 hover:bg-muted hover:-translate-y-0.5 transition text-center">
+            <div className="size-9 rounded-xl bg-muted grid place-items-center">
+              <t.icon className="size-4 text-foreground/80" />
+            </div>
+            <span className="text-[11px] font-bold truncate w-full">{t.label}</span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
 
-function Row({ to, icon: Icon, label, last }: { to: string; icon: any; label: string; last?: boolean }) {
+/* =========================== MENTOR QUOTE =========================== */
+
+function MentorQuote({ advice }: { advice?: string | null }) {
+  const quote = advice || "Knowledge is the one treasure that grows when shared. Show up today — Raman is walking beside you.";
   return (
-    <Link
-      to={to}
-      className={`flex items-center gap-3 px-5 py-3.5 hover:bg-muted/60 active:bg-muted/60 transition ${last ? "" : "border-b border-border/60"}`}
-    >
-      <div className="size-9 shrink-0 rounded-xl bg-muted grid place-items-center">
-        <Icon className="size-[18px] text-foreground/80" />
+    <div className="relative rounded-3xl overflow-hidden p-8 sm:p-10 text-white"
+      style={{
+        background:
+          "linear-gradient(135deg, oklch(0.25 0.05 265) 0%, oklch(0.32 0.07 280) 55%, oklch(0.22 0.05 250) 100%)",
+      }}>
+      <div className="pointer-events-none absolute inset-0 opacity-[0.05]"
+        style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+      <div className="pointer-events-none absolute -top-16 -right-10 size-64 rounded-full bg-white/[0.05] blur-3xl" />
+      <div className="relative flex items-start gap-4">
+        <div className="size-12 rounded-2xl bg-white/15 border border-white/25 grid place-items-center shrink-0 backdrop-blur">
+          <Sparkles className="size-6" />
+        </div>
+        <div className="min-w-0">
+          <div className="text-[10px] uppercase tracking-[0.25em] opacity-70 font-bold">A note from Raman</div>
+          <blockquote className="font-heading text-xl sm:text-2xl lg:text-3xl font-black leading-snug mt-2">
+            "{quote}"
+          </blockquote>
+          <div className="text-xs opacity-75 mt-3">— Your AI Mentor</div>
+        </div>
       </div>
-      <span className="flex-1 font-medium text-[15px] truncate">{label}</span>
-      <ChevronRight className="size-4 text-muted-foreground shrink-0" />
-    </Link>
-  );
-}
-
-function ReportRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className={`rounded-2xl border p-3 ${strong ? "border-slate-900/20 bg-slate-50 dark:border-slate-100/20 dark:bg-slate-900/40" : "border-border bg-background"}`}>
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold truncate">{label}</div>
-      <div className={`mt-1 font-heading font-black tabular-nums ${strong ? "text-2xl" : "text-xl"}`}>{value}</div>
-    </div>
-  );
-}
-
-function MicroDetail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">{label}</div>
-      <div className="mt-0.5 text-sm font-semibold truncate">{value}</div>
     </div>
   );
 }
