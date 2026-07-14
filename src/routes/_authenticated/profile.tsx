@@ -17,6 +17,9 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
+import { AmbientAtmosphere } from "@/components/profile/ambient-atmosphere";
+import { LivingActivityTicker } from "@/components/profile/living-activity-ticker";
+import { RamanRemembers } from "@/components/profile/raman-remembers";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Student Identity Portal — Anusandhan" }] }),
