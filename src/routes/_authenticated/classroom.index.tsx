@@ -10,6 +10,11 @@ import { ClassroomCommandCenter } from "@/components/classroom/command-center";
 import { StudyFeaturesShowcase } from "@/components/classroom/study-features-showcase";
 import { ContinueLearningCard } from "@/components/classroom/continue-learning-card";
 import { ClassroomIntelligence, CelebrationOverlay } from "@/components/classroom/classroom-intelligence";
+import { LivingBackground } from "@/components/classroom/living-background";
+import { DailyReflection, WeeklyLearningStory, ClassroomEmptyJourney } from "@/components/classroom/daily-reflection";
+import { readStudyFeatureActivity } from "@/components/classroom/study-feature-workspace";
+import { useEffect, useState } from "react";
+
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
