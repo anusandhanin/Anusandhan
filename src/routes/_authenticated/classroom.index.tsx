@@ -58,12 +58,12 @@ function ClassroomDashboard() {
         weakTopics={weakTopics}
         last={last}
       />
-      <div className="max-w-6xl mx-auto px-4 pb-10">
+      <div className="max-w-6xl mx-auto px-4 pb-10 space-y-6">
+        <ClassroomIntelligence name={name} />
         <StudyFeaturesShowcase />
-        <div className="mt-8">
-          <ContinueLearningCard />
-        </div>
+        <ContinueLearningCard />
       </div>
+      <CelebrationOverlay />
     </AppShell>
   );
 }
