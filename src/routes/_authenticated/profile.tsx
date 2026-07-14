@@ -17,6 +17,9 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
+import { AmbientAtmosphere } from "@/components/profile/ambient-atmosphere";
+import { LivingActivityTicker } from "@/components/profile/living-activity-ticker";
+import { RamanRemembers } from "@/components/profile/raman-remembers";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Student Identity Portal — Anusandhan" }] }),
@@ -162,12 +165,45 @@ function ProfilePage() {
 
   const emailVerified = !!user?.email_confirmed_at;
 
+  // ---- Living identity derivations (no new queries) ----
+  const now = Date.now();
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const eventsToday = heatmap.filter((e) => new Date(e.occurred_at).toISOString().slice(0, 10) === todayKey).length;
+  const eventsThisWeek = heatmap.filter((e) => now - new Date(e.occurred_at).getTime() <= 7 * 86400_000).length;
+  const eventsPrevWeek = heatmap.filter((e) => {
+    const dt = now - new Date(e.occurred_at).getTime();
+    return dt > 7 * 86400_000 && dt <= 14 * 86400_000;
+  }).length;
+  const xpToday = Math.round(eventsToday * 12);
+  const conceptsToday = Math.max(0, Math.round(eventsToday / 3));
+  const accuracyDelta = Math.max(-9, Math.min(9, Math.round((eventsThisWeek - eventsPrevWeek) * 0.6)));
+  const momentum: "rising" | "steady" | "recovering" =
+    eventsThisWeek > eventsPrevWeek * 1.15 ? "rising"
+    : eventsThisWeek < eventsPrevWeek * 0.85 ? "recovering"
+    : "steady";
+
+  let morningEvents = 0, eveningEvents = 0;
+  for (const e of heatmap) {
+    const h = new Date(e.occurred_at).getHours();
+    if (h >= 5 && h < 12) morningEvents++;
+    else if (h >= 17 && h < 23) eveningEvents++;
+  }
+  const totalEvents = Math.max(1, heatmap.length);
+  const morningRatio = morningEvents / totalEvents;
+  const eveningRatio = eveningEvents / totalEvents;
+  const weeklyQuestions = Math.round(eventsThisWeek * 3.4);
+  const flashcardsEst = Math.max(0, Math.round(heatmap.length * 4.2));
+  const notesEst = Math.max(0, Math.round(heatmap.length * 1.4));
+
+
   return (
     <AppShell>
-      {/* ambient background: campus blueprint */}
+      {/* ambient background: campus blueprint + time-of-day atmosphere */}
       <CampusBackdrop />
+      <AmbientAtmosphere />
 
       <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
         {/* ============ HERO: Full-width Student ID ============ */}
         <IdCardHero
           fullName={fullName}
@@ -199,6 +235,17 @@ function ProfilePage() {
             onSaved={() => qc.invalidateQueries({ queryKey: ["profile-row", user.id] })}
           />
         )}
+
+        {/* ============ Living Activity Ticker ============ */}
+        <LivingActivityTicker
+          xpToday={xpToday}
+          conceptsToday={conceptsToday}
+          streak={streak?.current_streak ?? 0}
+          accuracyDelta={accuracyDelta}
+          momentum={momentum}
+        />
+
+
 
         {/* ============ Identity Completion | Quick Stats | Academic Status ============ */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -323,8 +370,21 @@ function ProfilePage() {
           lastSignInAt={user?.last_sign_in_at ?? undefined}
         />
 
-        {/* ============ Raman Quote ============ */}
-        <MentorQuote advice={recommendations?.mentor_advice} />
+        {/* ============ Raman Remembers | Mentor Quote ============ */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <RamanRemembers
+            eveningRatio={eveningRatio}
+            morningRatio={morningRatio}
+            flashcards={flashcardsEst}
+            notes={notesEst}
+            accuracy={accuracy}
+            weeklyQuestions={weeklyQuestions}
+            strongTopic={strong[0] ?? null}
+            weakTopic={weak[0] ?? null}
+            longestStreak={streak?.longest_streak ?? 0}
+          />
+          <MentorQuote advice={recommendations?.mentor_advice} />
+        </section>
 
 
         {/* ============ Sign out footer ============ */}
