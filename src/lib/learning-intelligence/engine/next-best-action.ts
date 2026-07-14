@@ -95,8 +95,12 @@ export async function rankLearningQueue(
 ): Promise<NextBestAction[]> {
   const horizon: LearningHorizon = opts.horizon ?? "today";
   const state = buildLearningState(user_id, ctx);
+  const persona = getPersonaSnapshot(user_id);
   const budget = budgetFor(horizon, state.daysToExam);
-  const minutes = opts.minutesAvailable ?? Math.round((budget.minMinutes + budget.maxMinutes) / 2);
+  const personaMinutes = persona.disabled ? undefined : persona.recommended.sessionMinutes;
+  const minutes = opts.minutesAvailable
+    ?? personaMinutes
+    ?? Math.round((budget.minMinutes + budget.maxMinutes) / 2);
 
   const contextForRecs: LearningContext = {
     ...ctx,
@@ -106,6 +110,20 @@ export async function rankLearningQueue(
   };
 
   const raw = await recommendCapabilities(contextForRecs, { only: opts.only });
+
+  const personaBoost = (capability: string, intent?: string): number => {
+    if (persona.disabled) return 0;
+    const r = persona.recommended;
+    let b = 0;
+    if (capability === "notes" && r.surfaceReading) b += 0.08;
+    if (capability === "flashcards" && (r.surfaceRevision || r.reinforcementBoost > 0.5)) b += 0.08;
+    if (capability === "revision" && r.surfaceRevision) b += 0.1;
+    if (capability === "mock-tests" && r.surfaceMock) b += 0.08;
+    if (capability === "quizzes" && r.surfacePractice) b += 0.06;
+    if (intent === "practice" && r.surfacePractice) b += 0.04;
+    if (intent === "review" && r.surfaceRevision) b += 0.04;
+    return b;
+  };
 
   const ranked = raw
     .map((rec) => {
@@ -118,11 +136,13 @@ export async function rankLearningQueue(
         freshness: fresh,
       });
       const reasons = explanations(state, rec);
+      if (!persona.disabled) reasons.push(...persona.reasoning);
       const composition = budget.preferComposition
         ? generateSession(state, { minutesAvailable: minutes, intent: rec.intent, goal: opts.goal })
         : null;
 
       const id = stableId(rec, horizon);
+      const boost = personaBoost(rec.capability, rec.intent);
       const action: NextBestAction = {
         id,
         capability: rec.capability,
@@ -130,7 +150,7 @@ export async function rankLearningQueue(
         title: rec.title,
         reason: reasons[0] ?? rec.reason,
         reasons,
-        priority: score.score,
+        priority: Math.min(1, score.score + boost),
         estimatedMinutes: composition?.totalMinutes ?? Math.min(minutes, budget.maxMinutes),
         expectedBenefit: benefitFor(state, rec),
         confidence: Math.min(1, 0.5 + score.components.freshness * 0.25 + score.components.streakBoost * 0.25),
@@ -146,6 +166,7 @@ export async function rankLearningQueue(
       return action;
     })
     .sort((a, b) => b.priority - a.priority);
+
 
   // Record shown recommendations so freshness ages over time.
   for (const a of ranked.slice(0, 5)) {
