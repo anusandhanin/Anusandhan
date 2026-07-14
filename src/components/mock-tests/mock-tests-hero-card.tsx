@@ -18,8 +18,9 @@ import {
   type MockTest,
 } from "@/lib/mock-tests";
 import {
-  buildLaunchUrl,
+  launchLinkProps,
   getResumeState,
+  toLaunchPayload,
   type MockLaunchContext,
   type MockLaunchMode,
   type ResumeState,
