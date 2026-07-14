@@ -2,12 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Flame, Trophy, Award, Settings, LogOut, Bookmark, ChevronRight, Crown,
+  Flame, Trophy, Award, Settings, LogOut, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
   Compass, BookOpen, Calendar, Rocket, Camera, BadgeCheck, Brain,
   FileText, Download, Lock, Smartphone, Mail, Phone, KeyRound,
   StickyNote, Layers, PencilRuler, ClipboardList, Bookmark as BookmarkIcon,
   Pin, NotebookPen, TrendingUp, Clock, CheckCircle2, Star,
+  Megaphone, Palette, Fingerprint, Activity, Library, Notebook,
+  MapPin, Stamp, ArrowUpRight, Play,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { AppShell } from "@/components/site/app-shell";
