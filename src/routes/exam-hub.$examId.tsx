@@ -28,6 +28,7 @@ import { BookmarksPanel } from "@/components/exam-hub/bookmarks-panel";
 import { EligibilityChecker } from "@/components/exam-hub/eligibility-checker";
 import { AlternativeExamsPanel } from "@/components/exam-hub/alternative-exams-panel";
 import { ReadinessProjectionPanel } from "@/components/exam-hub/readiness-projection";
+import { MockTestsHeroCard } from "@/components/mock-tests/mock-tests-hero-card";
 
 
 
@@ -164,6 +165,8 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
           See roadmap
         </Link>
       </div>
+
+      <MockTestsHeroCard variant="exam-hub" context={{ examId: exam.id, examName: exam.fullName }} />
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
