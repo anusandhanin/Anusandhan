@@ -53,8 +53,15 @@ function ClassroomDashboard() {
     ?? (user?.user_metadata?.name as string | undefined)
     ?? null;
 
+  const [hasActivity, setHasActivity] = useState<boolean>(true);
+  useEffect(() => {
+    const map = readStudyFeatureActivity();
+    setHasActivity(Object.values(map).some((a) => (a?.visits ?? 0) > 0));
+  }, []);
+
   return (
     <AppShell>
+      <LivingBackground />
       <ClassroomCommandCenter
         name={name}
         email={user?.email ?? null}
@@ -65,10 +72,16 @@ function ClassroomDashboard() {
       />
       <div className="max-w-6xl mx-auto px-4 pb-10 space-y-6">
         <ClassroomIntelligence name={name} />
+        <ClassroomEmptyJourney hasAnyActivity={hasActivity} />
         <StudyFeaturesShowcase />
         <ContinueLearningCard />
+        <div className="grid gap-4 md:grid-cols-2">
+          <DailyReflection />
+          <WeeklyLearningStory />
+        </div>
       </div>
       <CelebrationOverlay />
     </AppShell>
   );
 }
+
