@@ -16,9 +16,10 @@ import type { LearningCapability, CapabilityRecommendation } from "../capability
 import type { LearningLaunchPayload } from "../launch-contract";
 import type { LearningIntent } from "../intents";
 
-import { launchMockTest } from "@/lib/mock-tests/orchestrator";
 import { recommendMocks } from "@/lib/mock-tests/recommendations";
 import { computePersonalization } from "@/lib/mock-tests/personalization";
+import { publishLaunchPayload } from "@/lib/mock-tests/launch-bus";
+import { MOCK_LAUNCH_ROUTE } from "@/lib/mock-tests/launch-contract";
 import type {
   MockLaunchPayload,
   MockLaunchMode,
@@ -109,11 +110,12 @@ const capability: LearningCapability = {
   recommendationPriority: 8,
 
   launch: async (payload) => {
-    // Preserve deep-link semantics — resume goes through the same engine.
-    launchMockTest(toMockPayload(payload));
+    publishLaunchPayload(toMockPayload(payload));
+    if (typeof window !== "undefined") window.location.assign(MOCK_LAUNCH_ROUTE);
   },
   resume: async (payload) => {
-    launchMockTest({ ...toMockPayload(payload), mode: "resume" });
+    publishLaunchPayload({ ...toMockPayload(payload), mode: "resume" });
+    if (typeof window !== "undefined") window.location.assign(MOCK_LAUNCH_ROUTE);
   },
   recommend: async (ctx) => {
     const recs = recommendMocks({
@@ -132,7 +134,7 @@ const capability: LearningCapability = {
     return {
       capability: "mock-tests",
       attempts: p.attempts,
-      accuracyPct: p.accuracyPct,
+      accuracyPct: p.accuracyPct ?? undefined,
     };
   },
   searchIntents: () => [
