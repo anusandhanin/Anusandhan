@@ -28,6 +28,7 @@ import { BookmarksPanel } from "@/components/exam-hub/bookmarks-panel";
 import { EligibilityChecker } from "@/components/exam-hub/eligibility-checker";
 import { AlternativeExamsPanel } from "@/components/exam-hub/alternative-exams-panel";
 import { ReadinessProjectionPanel } from "@/components/exam-hub/readiness-projection";
+import { MockTestsHeroCard } from "@/components/mock-tests/mock-tests-hero-card";
 
 
 
