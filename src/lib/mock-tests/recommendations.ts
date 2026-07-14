@@ -138,3 +138,132 @@ function countRecentWrong(attempts: MockAttempt[], now: number): number {
     .filter((a) => a.status === "submitted" && (a.submittedAt ?? 0) > now - 2 * dayMs)
     .reduce((sum, a) => sum + (a.wrong ?? 0), 0);
 }
+
+// ---------------------------------------------------------------------------
+// Post-attempt next-best actions
+// ---------------------------------------------------------------------------
+
+import type { MockLearningIntent } from "./launch-contract";
+
+export type PostAttemptAction =
+  | "review-mistakes"
+  | "retry-incorrect"
+  | "generate-notes"
+  | "create-flashcards"
+  | "ask-raman"
+  | "practice-weak-topics"
+  | "schedule-mock"
+  | "continue-chapter";
+
+export interface PostAttemptRecommendation {
+  action: PostAttemptAction;
+  title: string;
+  reason: string;
+  priority: number; // 0..1
+  payload?: MockLaunchPayload; // present for mock-launch actions
+  to?: string;                 // present for cross-surface actions
+}
+
+/**
+ * Rank next-best actions after a completed attempt. Uses only the
+ * attempt + test the engine already produced — no new metrics.
+ */
+export function nextBestAfterAttempt(input: {
+  test: MockTest;
+  attempt: MockAttempt;
+  source?: MockLaunchSource;
+}): PostAttemptRecommendation[] {
+  const { test, attempt } = input;
+  const source: MockLaunchSource = input.source ?? "recommendation";
+  const wrong = attempt.wrong ?? 0;
+  const accuracyPct = typeof attempt.accuracy === "number"
+    ? Math.round(attempt.accuracy * 100)
+    : null;
+  const chapter = test.chapters?.[0];
+
+  const recs: PostAttemptRecommendation[] = [];
+
+  if (wrong > 0) {
+    recs.push({
+      action: "review-mistakes",
+      title: "Review your mistakes",
+      reason: `${wrong} incorrect answer${wrong === 1 ? "" : "s"} to learn from`,
+      priority: 0.95,
+      to: "/mistake-book",
+    });
+    recs.push({
+      action: "retry-incorrect",
+      title: "Retry only the incorrect questions",
+      reason: "Lock in the corrections now",
+      priority: 0.9,
+      payload: mockRetry(source, "recovery", { chapter, subject: test.subject, examName: test.exam }),
+    });
+  }
+
+  if (accuracyPct != null && accuracyPct < 60) {
+    recs.push({
+      action: "practice-weak-topics",
+      title: "Practice weak topics",
+      reason: `Accuracy was ${accuracyPct}%`,
+      priority: 0.85,
+      payload: mockRetry(source, "weak-topic", { chapter, subject: test.subject, examName: test.exam }),
+    });
+    recs.push({
+      action: "ask-raman",
+      title: "Ask Raman to explain",
+      reason: "Get a targeted walkthrough",
+      priority: 0.7,
+      to: "/ai/nova",
+    });
+  }
+
+  recs.push({
+    action: "create-flashcards",
+    title: "Generate flashcards from this attempt",
+    reason: "Spaced-repetition review of what you missed",
+    priority: 0.65,
+    to: "/ai/flashcards-studio",
+  });
+
+  recs.push({
+    action: "generate-notes",
+    title: "Generate revision notes",
+    reason: "Turn this attempt into a study asset",
+    priority: 0.6,
+    to: "/ai/notes",
+  });
+
+  if (chapter) {
+    recs.push({
+      action: "continue-chapter",
+      title: `Continue ${chapter}`,
+      reason: "Return to the chapter workspace",
+      priority: 0.55,
+      to: `/classroom/${encodeURIComponent(chapter)}`,
+    });
+  }
+
+  recs.push({
+    action: "schedule-mock",
+    title: "Schedule the next mock",
+    reason: "Keep momentum going",
+    priority: 0.5,
+    payload: {
+      source, mode: "create", scope: "generic",
+      intent: "scheduled",
+      metadata: { examName: test.exam, subject: test.subject, chapter },
+    },
+  });
+
+  return recs.sort((a, b) => b.priority - a.priority);
+}
+
+function mockRetry(source: MockLaunchSource, intent: MockLearningIntent, meta: { chapter?: string; subject?: string; examName?: string }): MockLaunchPayload {
+  return {
+    source,
+    mode: intent === "recovery" ? "retry-incorrect" : "weak-area",
+    scope: meta.chapter ? "chapter" : "generic",
+    intent,
+    metadata: meta,
+  };
+}

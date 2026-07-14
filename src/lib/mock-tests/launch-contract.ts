@@ -40,6 +40,26 @@ export type MockLaunchMode =
 
 export type MockLaunchScope = "chapter" | "subject" | "exam" | "topic" | "generic";
 
+/**
+ * Learning intent — the *why* behind a launch. Used by the adaptive
+ * intelligence layer to select presets, tune personalization and route
+ * the student naturally through Learn → Practice → Analyze → Improve →
+ * Revise → Re-test. Optional so legacy callers keep working.
+ */
+export type MockLearningIntent =
+  | "revision"
+  | "practice"
+  | "assessment"
+  | "weak-topic"
+  | "exam-readiness"
+  | "confidence-check"
+  | "daily-mission"
+  | "streak"
+  | "recommendation"
+  | "recovery"
+  | "scheduled"
+  | "review";
+
 export interface MockLaunchMetadata {
   examId?: string;
   examName?: string;
@@ -62,6 +82,8 @@ export interface MockLaunchPayload {
   source: MockLaunchSource;
   mode: MockLaunchMode;
   scope: MockLaunchScope;
+  /** Adaptive intent — drives preset selection and personalization. */
+  intent?: MockLearningIntent;
   metadata?: MockLaunchMetadata;
   /** Populated automatically by the bus. */
   issuedAt?: number;

@@ -98,10 +98,33 @@ export function MockTestStudio() {
 
     // Consume any launch payload delivered via the launch-bus. This is
     // the single orchestration entry point — URL stays stable at
-    // /ai/mock-tests; behaviour resolves from the payload.
-    void import("@/lib/mock-tests/launch-bus").then(({ consumeLaunchPayload }) => {
+    // /ai/mock-tests; behaviour resolves from the payload + adaptive
+    // preset for the declared learning intent.
+    void (async () => {
+      const [{ consumeLaunchPayload }, { resolvePreset }, { computePersonalization }, { emitMockLearningEvent }] = await Promise.all([
+        import("@/lib/mock-tests/launch-bus"),
+        import("@/lib/mock-tests/presets"),
+        import("@/lib/mock-tests/personalization"),
+        import("@/lib/mock-tests/learning-events"),
+      ]);
       const payload = consumeLaunchPayload();
       if (!payload) return;
+
+      // Adaptive preset — nudges question count / difficulty / mix from
+      // the learning signals the platform already stores.
+      const personalization = computePersonalization({
+        examName: payload.metadata?.examName,
+        subject: payload.metadata?.subject,
+        chapter: payload.metadata?.chapter,
+      });
+      const preset = resolvePreset(payload, personalization);
+      if (preset) {
+        // Surface the auto-configured intent to the student. The
+        // generator view reads any extras attached to the payload for
+        // future entry points.
+        toast.message(preset.label, { description: preset.rationale });
+      }
+
       switch (payload.mode) {
         case "resume": {
           const attemptId = payload.metadata?.attemptId ?? loadContinue();
@@ -113,6 +136,7 @@ export function MockTestStudio() {
             setActiveAttemptId(att.id);
             saveContinue(att.id);
             setView("runner");
+            emitMockLearningEvent({ kind: "mock_resumed", attemptId: att.id, testId: att.testId, payload });
           } else {
             setView("dashboard");
           }
@@ -146,9 +170,16 @@ export function MockTestStudio() {
         case "create":
         default:
           setView("create");
+          emitMockLearningEvent({
+            kind: payload.intent === "revision" ? "mock_revision_test"
+              : payload.intent === "weak-topic" ? "mock_weak_area_practice"
+              : payload.intent === "exam-readiness" ? "mock_full_length_completed"
+              : "mock_started",
+            payload,
+          });
           break;
       }
-    });
+    })();
   }, []);
 
   const persistTests = (t: MockTest[]) => { setTests(t); saveTests(t); };
