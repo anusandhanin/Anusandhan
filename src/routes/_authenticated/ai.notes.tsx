@@ -164,6 +164,8 @@ function AINotesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const readingPrefs = useReadingPrefs(user?.id);
+  useRestoreScroll("ai.notes.page", { target: "window" });
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   // Sidebar/filter state — updates are scheduled as low-priority transitions
