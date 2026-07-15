@@ -47,6 +47,17 @@ export function SessionShell({ scope, defaultGoal, onNextAction, renderLearn, to
     ];
   }, [ctrl.state, totalQuestions]);
 
+  // Persist snapshot on every state change; clear on completion.
+  useEffect(() => {
+    if (!ctrl.state) return;
+    if (ctrl.state.completed) {
+      clearSnapshot();
+      publish("session_completed", { id: ctrl.state.id, xp: ctrl.state.xp, answers: ctrl.state.answers.length });
+      return;
+    }
+    saveSnapshot(ctrl.state, { scroll: typeof window !== "undefined" ? window.scrollY : 0 });
+  }, [ctrl.state]);
+
   if (!started) {
     return (
       <div className={cn("space-y-4", className)}>
