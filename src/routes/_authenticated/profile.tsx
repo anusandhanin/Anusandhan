@@ -20,6 +20,11 @@ import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import { AmbientAtmosphere } from "@/components/profile/ambient-atmosphere";
 import { LivingActivityTicker } from "@/components/profile/living-activity-ticker";
 import { RamanRemembers } from "@/components/profile/raman-remembers";
+// V8 shared primitives (Wave 3A migration)
+import { TimelineItem, ThemedEmptyState, ErrorState, classifyError } from "@/components/system";
+import { useRestoreScroll } from "@/hooks/use-restore-scroll";
+import { COPY } from "@/lib/microcopy";
+import { MOTION } from "@/lib/motion-tokens";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{ title: "Student Identity Portal — Anusandhan" }] }),
@@ -70,6 +75,8 @@ function ProfilePage() {
   const qc = useQueryClient();
   const [uploadOpen, setUploadOpen] = useState(false);
   const { stats, recommendations } = useLearningEngine();
+  // V8: continue reading the profile at the exact scroll offset the student left.
+  useRestoreScroll("profile.page", { target: "window" });
 
   const { data: xp } = useQuery({
     queryKey: ["user-xp", user?.id], enabled: !!user,
@@ -674,7 +681,7 @@ function QuickStat({ icon: Icon, label, value, suffix = "", tone = "sky" }: {
 }) {
   const n = useCountUp(value);
   return (
-    <div className={`group relative rounded-2xl border border-border bg-gradient-to-br ${toneMap[tone]} p-3.5 overflow-hidden hover:-translate-y-0.5 transition-transform duration-300`}>
+    <div className={`group relative rounded-2xl border border-border bg-gradient-to-br ${toneMap[tone]} p-3.5 overflow-hidden hover:-translate-y-0.5 transition-transform ${MOTION.slow}`}>
       <div className="flex items-center justify-between">
         <div className={`size-8 rounded-lg grid place-items-center bg-background/70 backdrop-blur ${toneMap[tone].split(" ").pop()}`}>
           <Icon className="size-4" />
@@ -729,16 +736,17 @@ function LearningJourneyCard({ memberSince, level, totalXp, heatmapCount, longes
     { label: "1000 XP milestone", meta: totalXp >= 1000 ? "Achieved" : "In progress", done: totalXp >= 1000 },
   ];
   return (
-    <Section icon={Compass} title="Learning Journey" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Graduation Track</span>}>
-      <ol className="relative border-l-2 border-border/70 ml-3 space-y-4">
+    <Section icon={Compass} title={COPY.terms.journey} aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Graduation Track</span>}>
+      <ol className="space-y-0" aria-label={COPY.terms.journey}>
         {items.map((it, i) => (
-          <li key={it.label} className="pl-5 relative animate-fade-in" style={{ animationDelay: `${i * 60}ms` }}>
-            <span className={`absolute -left-[9px] top-1 size-4 rounded-full border-2 grid place-items-center ${it.done ? "bg-primary border-primary text-primary-foreground" : "bg-background border-border"}`}>
-              {it.done && <CheckCircle2 className="size-2.5" />}
-            </span>
-            <div className="text-sm font-semibold">{it.label}</div>
-            <div className="text-xs text-muted-foreground">{it.meta}</div>
-          </li>
+          <TimelineItem
+            key={it.label}
+            title={it.label}
+            description={it.meta}
+            tone={it.done ? "success" : "muted"}
+            isLast={i === items.length - 1}
+            className="animate-fade-in"
+          />
         ))}
       </ol>
     </Section>
@@ -773,7 +781,7 @@ function AchievementsGallery({ level, totalXp, streak }: { level: number; totalX
           const r = RARITY[m.rarity];
           return (
             <div key={m.label} className="group flex flex-col items-center text-center gap-1.5">
-              <div className={`relative size-16 rounded-full p-[3px] bg-gradient-to-br ${r.ring} transition-transform duration-300 group-hover:scale-110 ${m.earned ? r.glow : "opacity-30 grayscale"}`}>
+              <div className={`relative size-16 rounded-full p-[3px] bg-gradient-to-br ${r.ring} transition-transform ${MOTION.slow} group-hover:scale-110 ${m.earned ? r.glow : "opacity-30 grayscale"}`}>
                 <div className="w-full h-full rounded-full bg-card grid place-items-center">
                   <m.icon className="size-6 text-foreground/80" />
                 </div>
@@ -850,18 +858,12 @@ function StudyPreferencesCard({ learner }: { learner: any }) {
 function CertificatesCard() {
   return (
     <Section icon={BadgeCheck} title="Certificates" aside={<Link to="/certificates" className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1">All <ChevronRight className="size-3" /></Link>}>
-      <div className="rounded-2xl border-2 border-dashed border-border p-8 text-center">
-        <div className="mx-auto size-14 rounded-2xl bg-muted grid place-items-center mb-3">
-          <BadgeCheck className="size-7 text-muted-foreground" />
-        </div>
-        <div className="text-sm font-bold">No certificates yet</div>
-        <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-          Complete a course, mock series, or milestone to earn a verifiable academic certificate — signed, dated, and shareable.
-        </p>
-        <Link to="/achievements" className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline">
-          Browse achievement tracks <ChevronRight className="size-3" />
-        </Link>
-      </div>
+      <ThemedEmptyState
+        kind="achievements"
+        title="No certificates yet"
+        body="Complete a course, mock series, or milestone to earn a verifiable academic certificate — signed, dated, and shareable."
+        icon={<BadgeCheck className="size-6" />}
+      />
     </Section>
   );
 }
@@ -878,7 +880,7 @@ function StudentLockerCard() {
     { icon: ClipboardList,label: "Hall Tickets",        hint: "0 tickets" },
   ];
   return (
-    <Section icon={Lock} title="Student Locker" aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Encrypted</span>}>
+    <Section icon={Lock} title={COPY.terms.locker} aside={<span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Encrypted</span>}>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.map((it) => (
           <button key={it.label} className="group text-left rounded-2xl border border-border bg-background/60 p-3 hover:bg-muted/60 hover:-translate-y-0.5 transition">
