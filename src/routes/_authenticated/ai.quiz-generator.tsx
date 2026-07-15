@@ -19,6 +19,9 @@ import { generateQuiz } from "@/lib/ai.functions";
 import { friendlyError } from "@/lib/ai-microcopy";
 import { retryWithTimeout } from "@/lib/retry";
 import { COPY } from "@/lib/microcopy";
+import { LearningLauncher } from "@/components/learning/learning-launcher";
+import { quizToLearningItems } from "@/lib/session/adapters/quiz";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
   head: () => ({ meta: [
