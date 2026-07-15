@@ -21,6 +21,8 @@ type ReviewStats = { reviewed: number; due: number; mastered: number };
 function SmartCards() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  useRestoreScroll("ai.smart-flashcards", { target: "window" });
+
   const [flipped, setFlipped] = useState(false);
   const [idx, setIdx] = useState(0);
 
