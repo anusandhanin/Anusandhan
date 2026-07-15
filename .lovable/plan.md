@@ -1,131 +1,87 @@
-## Raman Quest — v1.0 Foundation Plan
+# Wave 4 — The Magic Layer
 
-Raman Quest is a large flagship feature. Shipping the full vision (12 game types, full adaptive engine, quest map, escape rooms, multiplayer, seasonal events) in one wave would break the project. This plan lands **Foundation v1**: a real, playable, adaptive Quest engine with a small but complete set of interaction types, wired into existing Anusandhan systems. Everything else becomes v1.1+ against the same contracts.
+Turns Raman Quest from a linear runner into a memorable adventure. Additive only; no breaking changes to the existing engine, schema, or routes. Ships in three passes so each lands verified before the next.
 
-### What Foundation v1 delivers
+## Guardrails
 
-A student can:
-1. Pick a chapter / PDF / notes / mock / PYQ set.
-2. Generate a Quest with Raman.
-3. Play a 5–7 room adventure with 3 interaction types shipped end-to-end.
-4. See Raman coach between rooms, get a mastery report, and update their concept memory.
+- No route changes. No breaking schema changes. Existing `quest_definitions`, `quest_attempts`, `quest_room_results` stay authoritative.
+- Reuses V8 primitives (`SectionHeader`, `StatTile`, `TimelineItem`, `ThemedEmptyState`, `ThemedLoader`, `ErrorState`, `MOTION`, `COPY.terms`).
+- No new AI model. Reuses `google/gemini-3-flash-preview` behind existing `generateQuestBlueprint`.
+- All new mechanics are visual/logical on top of `RoomResult`; they never gate progress with punishment.
+- Adaptive difficulty and Raman memory reuse existing `user_concept_mastery` and `raman_user_memory` tables.
 
-Interaction types shipped in v1: **Lightning Match**, **Timeline Builder**, **Classification Challenge** — plus a reused **MCQ Room** (leveraging the existing quiz engine) for Warm-up / Boss. Later waves add Memory Grid, Diagram Builder, Formula Forge, Crossword, Word Sprint, Spot the Mistake, Sequence Builder, Escape Room.
+## Pass A — Living surface (visual + feel)
 
-### Architecture (Challenge Engine)
+Delivers items 1, 2, 9, 10, 16, plus the visual half of 3.
 
-Plug-and-play by design so new challenge types are additive.
+1. **Quest Map** — replace stepper in `quest.$id.tsx` with `<QuestMap />`: vertical trail of node cards (completed ✓, current pulsing, locked fogged, side rooms branched). Pure CSS/SVG, `motion-safe` only. Keyboard: `↑/↓` moves focus, `Enter` opens current room.
+2. **Quest Themes** — `src/lib/quest/themes.ts` maps subject → `{ id, label, icon, accentToken, backdropClass }`. Applied to map background, node glow, and header chip. Uses existing accent tokens; no new colors.
+3. **Raman inter-room bubble** — `<RamanInterlude />` mounts between rooms, reads last `RoomResult`, uses existing `coach.ts` lines + two new tones (`streak`, `mistake`). Auto-dismisses after 4s or on click.
+9. **Chapter Completion Animation** — `<QuestVictory />` overlay: "Knowledge Crystal Restored", theme icon zoom, mastery delta, unlock hint. Replaces plain "Completed" state.
+10. **Living Progress** — swap numeric % for `<KnowledgeBar />` (segmented bar + label "Knowledge Restored 63%").
+16. **End Report redesign** — rebuild `quest.$id.report.tsx` as a scannable "Mission Success" card (stars, StatTile grid, weak concepts chips, next recommended quest CTA). Keeps existing data queries.
 
-```text
-src/lib/quest/
-  types.ts                 # Quest, Room, Challenge, Attempt, MasteryDelta
-  challenge-registry.ts    # register(kind, component, generator, scorer)
-  quest-engine.ts          # orchestrator: room progression, hints, retries
-  quest-state.ts           # tiny subscribe/getSnapshot store (like workspace)
-  quest-persistence.ts     # sessionStorage snapshot + resume
-  quest-events.ts          # publishes to learning_events for LKL
-  generators/
-    from-chapter.functions.ts     # createServerFn — chapter -> Quest
-    from-document.functions.ts    # PDF/DOCX/notes -> Quest
-    from-mock.functions.ts        # incorrect answers -> Recovery Quest
-    from-pyq.functions.ts         # PYQ set -> Quest
-  challenges/
-    lightning-match.tsx           # Concept ↔ Definition
-    timeline-builder.tsx          # order events / steps
-    classification.tsx            # drag into buckets
-    mcq-room.tsx                  # reuse existing quiz primitives
-  adaptive/
-    difficulty.ts                 # per-answer difficulty update
-    mastery-delta.ts              # map answers -> concept mastery
-  raman/
-    coach.ts                      # what Raman says between rooms
-```
+## Pass B — Mechanics (excitement, no punishment)
 
-Each challenge exports:
-- `kind: ChallengeKind`
-- `Component: React.FC<ChallengeProps>` (input + `onSubmit(attempt)`)
-- `generate(context, ai): Promise<ChallengePayload>`
-- `score(attempt, payload): ChallengeResult` (accuracy, timeMs, hintCount)
+Delivers items 4, 5, 6, 8, 12, and completes 3.
 
-The engine only knows the interface; adding Memory Grid = adding one file + one register call.
+4. **Combo System** — client-side counter in `quest-state`. Correct submit ⇒ combo++, incorrect ⇒ combo=0. Renders `<ComboFlash />` at ×3/×7/×12. Persisted to `quest_attempts.metadata` (existing jsonb).
+5. **Perfect Run** — computed on completion: no hints + 100% first attempt across all rooms ⇒ writes `perfect_run:true` in metadata, unlocks a badge chip in the end report and a Collections entry.
+6. **Secret Rooms** — 12% chance after any core room, seeded by attempt id (deterministic per attempt). New room role `"secret"` with 3 flavors: Bonus XP, Historical Fact, Exam Tip. Skippable, additive XP only.
+8. **Dynamic Difficulty** — new `src/lib/quest/adaptation.ts`: after each room, adjusts the next room's `challengeHints` (time budget, hint availability, item count within existing payload). Reads accuracy/speed/hint signals from `RoomResult`. Never rewrites AI — just tunes existing payload.
+12. **Replay Intelligence** — end report exposes 5 replay CTAs (Speed, Accuracy, Hard Mode, Weak Concepts, Memory Refresh). Each calls existing `generateQuestBlueprint` with a `replayMode` param that biases prompt + adaptation.
+3. **Raman completes** — mistake-aware and streak-aware lines wired through `RamanInterlude`.
 
-### Data model (Lovable Cloud)
+## Pass C — Personal + collectable (drives return)
 
-Three tables, additive, RLS on, standard grants:
+Delivers items 7, 11, 13, 14, 15.
 
-- `quest_definitions` — generated quests (source, blueprint JSON of rooms).
-- `quest_attempts` — a student's playthrough (state, current room, results, XP, medal).
-- `quest_room_results` — per-room accuracy / time / hints for analytics.
+7. **Smart Boss Battles** — new `boss-mixed` room role. Composes 1 match + 1 timeline + 1 classification + 3 MCQs into a single room via new `<BossArena />` component that reuses existing challenge components in sequence. Scored as one room.
+11. **Collections** — new client page `/quest` "Collections" tab (no new route file — a tab inside `quest.index.tsx`). Reads existing `quest_attempts` to derive badges: Perfect Run, Speed Master (avg < target), No Hint, Accuracy King (≥95%), Revision Hero (3+ recovery quests). Pure derivation, no schema change.
+13. **Weekly Mega Quest** — deterministic weekly seed per user; `quest.index.tsx` shows a "This Week's Mega Quest" hero card. Generated on-demand via existing generator with `scope:'weekly'` (multi-chapter prompt). Cached in `raman_user_memory`.
+14. **Recovery Quest** — new server fn `generateRecoveryQuest({mockAttemptId})` in `quest.functions.ts`. Reads mistakes from `mistakes` table for that attempt, groups by concept, calls `generateQuestBlueprint` with recovery prompt. Entry point: banner on Mock Test result page ("83 mistakes detected — Generate Recovery Quest") + card in `/quest`.
+15. **Raman Memory line** — before quest start, `<RamanContextBubble />` reads `raman_user_memory` and `user_concept_mastery` deltas to produce one line ("Last week you struggled with Electrochemistry. You're much faster today."). Falls back silently when no memory.
 
-Concept-mastery updates flow through existing `user_concept_mastery` + `learning_events`, not a new store. Confidence / retention updates use the existing spaced-repetition writer so the rest of Anusandhan reacts (revision schedule, Raman priorities, mock recommendations).
+## Files (new)
 
-### Server functions (all `createServerFn` + `requireSupabaseAuth`)
+- `src/lib/quest/themes.ts`
+- `src/lib/quest/adaptation.ts`
+- `src/lib/quest/collections.ts`
+- `src/lib/quest/replay.ts`
+- `src/components/quest/map/quest-map.tsx`
+- `src/components/quest/map/quest-node.tsx`
+- `src/components/quest/map/knowledge-bar.tsx`
+- `src/components/quest/interlude/raman-interlude.tsx`
+- `src/components/quest/interlude/raman-context-bubble.tsx`
+- `src/components/quest/mechanics/combo-flash.tsx`
+- `src/components/quest/mechanics/secret-room.tsx`
+- `src/components/quest/boss/boss-arena.tsx`
+- `src/components/quest/victory/quest-victory.tsx`
+- `src/components/quest/report/mission-success.tsx`
+- `src/components/quest/collections/collections-grid.tsx`
+- `src/components/quest/mega/weekly-mega-quest.tsx`
+- `src/components/mock-tests/studio/review/recovery-quest-banner.tsx`
 
-- `generateQuestFromChapter({ chapterId })`
-- `generateQuestFromDocument({ documentId })`
-- `generateRecoveryQuestFromMock({ attemptId })`
-- `startQuestAttempt({ questId })` / `saveQuestProgress` / `submitQuestRoom` / `finishQuest`
+## Files (edited)
 
-Generation uses the AI Gateway (`google/gemini-3-flash-preview` default) with `Output.object` schemas per challenge kind. Prompts and tools stay server-side.
+- `src/lib/quest/types.ts` — add `QuestTheme`, `secret`/`boss-mixed` roles, `ComboState`, `ReplayMode`.
+- `src/lib/quest/scoring.ts` — combo + perfect-run computation.
+- `src/lib/quest/coach.ts` — streak + mistake tones.
+- `src/lib/quest/generator.server.ts` — accept `replayMode`, `scope:'weekly'|'recovery'`, secret injection.
+- `src/lib/quest/quest.functions.ts` — `generateRecoveryQuest`, `generateWeeklyMegaQuest`.
+- `src/components/quest/quest-player.tsx` — mount Map, Interlude, Combo, Victory, Boss.
+- `src/components/quest/challenges/render.tsx` — register `boss-mixed`.
+- `src/routes/_authenticated/quest.index.tsx` — Collections tab, Weekly Mega Quest hero.
+- `src/routes/_authenticated/quest.$id.tsx` — quest map surface.
+- `src/routes/_authenticated/quest.$id.report.tsx` — Mission Success layout.
+- Mock review route — Recovery Quest banner.
 
-### Routes
+## Verification per pass
 
-- `src/routes/_authenticated/quest.index.tsx` — Quest Hub (available quests, recommended, in-progress).
-- `src/routes/_authenticated/quest.$id.tsx` — Player shell (renders active room, Raman rail, progress map).
-- `src/routes/_authenticated/quest.$id.report.tsx` — Mastery Report.
-- `_authenticated/classroom.$chapter.tsx` — add "Play Quest" CTA that calls `generateQuestFromChapter` then navigates.
-- `_authenticated/ai.mock-tests.tsx` — after a mock, offer "Recovery Quest" CTA.
-- `_authenticated/ai.notes.tsx` — "Play as Quest" per note/document.
+Each pass ends with `tsgo` clean and a Playwright screenshot pass on `/quest`, `/quest/$id`, `/quest/$id/report` to confirm no regressions. Console error budget: zero new errors.
 
-### UI language
+## Explicitly deferred
 
-Uses the V8 design system exclusively — no new bespoke aesthetic:
-- `SectionHeader`, `StatTile`, `TimelineItem`, `ThemedEmptyState`, `ThemedLoader`, `ErrorState`, `MOTION`, `COPY.terms`.
-- Warm, distraction-free room canvas on `bg-card`, `text-foreground`; accent gradients derived from existing `--primary`.
-- Raman rail reuses the mentor panel style, docked on the right (mobile: bottom sheet).
-- Progress map is a horizontal stepper built from `TimelineItem` tones — v1 stays deliberately simple; the "Knowledge Forest / Formula Cave" illustrated map is a later wave with concept art.
-- Emotional language pulled from `COPY.microcopy` (add a `quest` namespace: `tryAgain`, `almostThere`, `oneMoreHint`, `greatImprovement`, `youreGettingFaster`).
-
-### Accessibility (v1 non-negotiables)
-
-- Every drag interaction has a keyboard equivalent (Space to pick, Arrows to move, Enter to drop; already the shadcn/dnd-kit pattern).
-- Every icon-only control has `aria-label`.
-- Reduced-motion respected via `motion-safe:` — quest animations become cross-fades.
-- Focus trap only inside modal room dialogs; escape returns to Quest Hub.
-- Announces room transitions via `aria-live="polite"`.
-- Meets WCAG AA contrast using existing tokens.
-
-### Adaptive intelligence (v1 scope)
-
-Per-answer signals update:
-- `challenge_difficulty` (next challenge from the pool)
-- `hint_pressure` (Raman offers hints earlier)
-- `concept_mastery_delta` (writes to `user_concept_mastery` + `learning_events`)
-
-Retention/revision schedule uses the existing spaced-repetition writer — no new engine.
-
-### Explicitly deferred to v1.1+ (documented, not silently dropped)
-
-Multiplayer, national leaderboards, teacher-hosted events, illustrated quest map ("Knowledge Forest" concept art), Memory Grid, Diagram Builder, Formula Forge, Crossword Studio, Word Sprint, Spot the Mistake, Sequence Builder, Escape Room, Seasonal Events, offline mode. All will slot into the same registry/contract without engine changes.
-
-### Migrations
-
-One SQL migration creating the three tables above with:
-- `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated;`
-- `GRANT ALL ... TO service_role;`
-- `ENABLE ROW LEVEL SECURITY;`
-- Policies: `auth.uid() = user_id` on attempts / room-results; quest_definitions readable by owner + any authenticated user who has been assigned it.
-
-### Success gates for Foundation v1
-
-- Generate a quest from a real chapter and play it end-to-end.
-- Three interaction types feel tactile and pass keyboard + screen-reader smoke.
-- Mastery report writes back to `user_concept_mastery` and `learning_events`.
-- Classroom / Mock Tests / Notes each expose a working entry point.
-- Typecheck clean, no console errors on the happy path.
-
-### Confirmation questions before I start building
-
-1. **Ship scope**: Approve v1 as scoped above (3 real interaction types + MCQ room + engine + Cloud schema + 3 entry points)? Or narrower (e.g. engine + Lightning Match only, everything else stubs) so it lands even faster?
-2. **AI budget**: OK to default generation to `google/gemini-3-flash-preview` (fastest, cheapest for structured extraction), upgrading to `google/gemini-2.5-pro` only for the Boss Challenge? Or force Pro across the board for launch quality?
-3. **Illustrated quest map**: Confirm the animated "Knowledge Forest / Formula Cave" map is v1.1 (v1 ships a clean stepper). If you want the illustrated map in v1, I'll add a design-directions step for the map style before coding — art direction is a fork worth making explicit.
+- Multiplayer / national leaderboards / seasonal events (v1.2).
+- Illustrated animated forest/cave art (still v1.1 — Wave 4 uses tokenized theme accents, not bespoke illustration).
+- New AI models or vision — reuse existing gateway.
