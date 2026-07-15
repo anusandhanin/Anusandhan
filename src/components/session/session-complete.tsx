@@ -65,6 +65,8 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
       {nextAction && (
         <NextActionCard action={nextAction} onTake={onNextAction} />
       )}
+
+      <SmartNextActions heading="Based on this session, here are ways to strengthen your understanding" />
     </div>
   );
 }
