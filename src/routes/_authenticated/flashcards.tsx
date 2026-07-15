@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, RefreshCw, Layers } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { LearningLauncher } from "@/components/learning/learning-launcher";
-import { ContextualLoader, ContextualEmpty, SmartNextActions } from "@/components/learning";
+import { ContextualLoader, ContextualEmpty, SmartNextActions, FocusMode } from "@/components/learning";
 import {
   flashcardsToLearningItems,
   type FlashcardRow,
