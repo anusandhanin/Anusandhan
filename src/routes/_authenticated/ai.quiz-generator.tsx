@@ -19,6 +19,9 @@ import { generateQuiz } from "@/lib/ai.functions";
 import { friendlyError } from "@/lib/ai-microcopy";
 import { retryWithTimeout } from "@/lib/retry";
 import { COPY } from "@/lib/microcopy";
+import { LearningLauncher } from "@/components/learning/learning-launcher";
+import { quizToLearningItems } from "@/lib/session/adapters/quiz";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
   head: () => ({ meta: [
@@ -43,6 +46,8 @@ function QuizGeneratorPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>(0);
   const [settings, setSettings] = useState<QuizSettings>(DEFAULT_SETTINGS);
+
+  const [ready, setReady] = useState<{ id: string; payload: QuizPayload } | null>(null);
 
   // Consume PDF handoff.
   useEffect(() => {
@@ -147,11 +152,11 @@ function QuizGeneratorPage() {
       if (inserted.error || !inserted.data) throw inserted.error || new Error("Failed to save quiz");
       return { id: inserted.data.id, payload: quizPayload };
     },
-    onSuccess: ({ id }) => {
+    onSuccess: ({ id, payload }) => {
       qc.invalidateQueries({ queryKey: ["ai-quiz-gens"] });
       qc.invalidateQueries({ queryKey: ["ai-quizzes"] });
-      toast.success("Quiz ready — starting attempt…");
-      navigate({ to: "/ai/quiz-studio", search: { quiz: id, attempt: 1 } as any });
+      toast.success("Quiz ready — choose how you'd like to start.");
+      setReady({ id, payload });
     },
     onError: (err: any) => {
       const fe = friendlyError(err?.code, err?.message);
@@ -321,8 +326,10 @@ function QuizGeneratorPage() {
                 {generate.isPending ? "Raman is writing your quiz…" : "Generate quiz"}
               </button>
               <p className="mt-2 text-xs text-muted-foreground">
-                Takes ~10–30s depending on length. The attempt starts automatically when it's ready.
+                Takes ~10–30s depending on length. When ready, you can start a guided Learning Session or open the classic Quiz Studio.
               </p>
+
+              {ready && <QuizReadyPanel id={ready.id} payload={ready.payload} onLegacy={() => navigate({ to: "/ai/quiz-studio", search: { quiz: ready.id, attempt: 1 } as any })} />}
             </>
           )}
 
@@ -433,5 +440,35 @@ function StatusPill({ status }: { status: string }) {
     <span className={`mt-1.5 inline-flex text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider items-center gap-1 ${s.cls}`}>
       <Icon className="size-3" /> {s.label}
     </span>
+  );
+}
+
+function QuizReadyPanel({ id, payload, onLegacy }: { id: string; payload: QuizPayload; onLegacy: () => void }) {
+  const items = useMemo(() => quizToLearningItems(payload), [payload]);
+  return (
+    <div className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5">
+      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-brand font-semibold">
+        <Sparkles className="size-3.5" /> Quiz ready · {items.length} questions
+      </div>
+      <p className="mt-2 text-sm">
+        Start a guided Learning Session — Raman will pace, adapt, and coach — or open the classic Quiz Studio.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <LearningLauncher
+          source="quiz"
+          profile="quiz"
+          scopeLabel={payload.title}
+          items={items}
+          label="Start Learning Session"
+          variant="default"
+        />
+        <button onClick={onLegacy} className="text-sm font-semibold text-brand hover:underline">
+          Open in Quiz Studio →
+        </button>
+      </div>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        Quiz id: <span className="font-mono">{id.slice(0, 8)}</span>
+      </p>
+    </div>
   );
 }
