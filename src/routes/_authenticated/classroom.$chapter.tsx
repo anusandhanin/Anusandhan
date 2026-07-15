@@ -98,6 +98,8 @@ function ChapterWorkspacePage() {
   const uid = user?.id ?? "";
   const initialTab = useMemo<WorkspaceTab>(() => stageToTab(stage), [stage]);
   const hubs = useStudyHubs();
+  useRestoreScroll(`classroom.chapter.${slug}`, { target: "window" });
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["workspace-chapter", uid, label],
