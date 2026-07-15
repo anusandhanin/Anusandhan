@@ -5,7 +5,10 @@ import { Trophy, Clock, Target, Sparkles, TrendingUp, Brain } from "lucide-react
 import type { NextAction, SessionState } from "@/lib/session/types";
 import { rollingAccuracy, confidenceIllusion } from "@/lib/session/adaptive";
 import { strongestConcept, weakestConcept } from "@/lib/session/mistake-intelligence";
+import { estimateRetention } from "@/lib/session/retention";
 import { NextActionCard } from "./next-action-card";
+import { ConfidenceInsights } from "./confidence-insights";
+import { SessionExport } from "./session-export";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -22,17 +25,20 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
   const strongest = strongestConcept(state.answers);
   const weakest = weakestConcept(state.answers);
   const minutes = Math.max(1, Math.round((Date.now() - state.startedAt) / 60000));
-  const retention = Math.max(40, Math.min(96, Math.round(acc * 0.9 + (100 - illusion) * 0.1)));
+  const retention = estimateRetention(state.answers);
 
   return (
     <div className={cn("space-y-4 animate-fade-in", className)}>
       <div className="rounded-2xl border bg-card p-6">
-        <div className="flex items-center gap-3">
-          <Trophy className="h-6 w-6 text-amber-500" aria-hidden />
-          <div>
-            <div className="text-lg font-semibold">Session complete</div>
-            <div className="text-xs text-muted-foreground">{state.scope.label}</div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Trophy className="h-6 w-6 text-amber-500" aria-hidden />
+            <div>
+              <div className="text-lg font-semibold">Session complete</div>
+              <div className="text-xs text-muted-foreground">{state.scope.label}</div>
+            </div>
           </div>
+          <SessionExport state={state} />
         </div>
 
         <dl className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
@@ -41,8 +47,9 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
           <Stat icon={<TrendingUp className="h-4 w-4" />} label="Accuracy" value={`${acc}%`} />
           <Stat icon={<Sparkles className="h-4 w-4" />} label="XP" value={`+${state.xp}`} />
           <Stat icon={<Brain className="h-4 w-4" />} label="Confidence match" value={`${Math.max(0, 100 - illusion)}%`} />
-          <Stat icon={<TrendingUp className="h-4 w-4" />} label="Est. retention" value={`${retention}%`} />
+          <Stat icon={<TrendingUp className="h-4 w-4" />} label="Est. retention (30d)" value={`${retention.long}%`} />
         </dl>
+        <p className="mt-3 text-xs text-muted-foreground">{retention.headline}</p>
 
         {(strongest || weakest) && (
           <div className="mt-5 grid gap-2 sm:grid-cols-2 text-sm">
@@ -51,6 +58,8 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
           </div>
         )}
       </div>
+
+      <ConfidenceInsights answers={state.answers} />
 
       {nextAction && (
         <NextActionCard action={nextAction} onTake={onNextAction} />

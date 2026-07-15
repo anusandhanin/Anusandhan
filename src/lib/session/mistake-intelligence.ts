@@ -61,3 +61,39 @@ export function strongestConcept(answers: SessionAnswer[]): string | null {
   }
   return best?.[0] ?? null;
 }
+
+/**
+ * Mistake Intelligence v2 — heuristic misconception labels.
+ * Keeps clusterMistakes() intact; adds an annotated variant callers
+ * can opt into without breaking anything.
+ */
+export interface LabeledCluster extends MistakeCluster {
+  misconceptionLabel: string;
+  actionLinks: { notes?: string; flashcards?: string; mindMap?: string; raman?: string; revision?: string };
+}
+
+const LABELS: Record<string, string> = {
+  "unit-conversion": "Unit conversion",
+  "balancing-equations": "Balancing equations",
+  "probability": "Probability reasoning",
+  "articles": "Confusing articles",
+  "organic-mechanisms": "Organic mechanisms",
+};
+
+export function labelClusters(clusters: MistakeCluster[]): LabeledCluster[] {
+  return clusters.map((c) => ({
+    ...c,
+    misconceptionLabel: LABELS[c.conceptKey] ?? guessLabel(c.conceptKey),
+    actionLinks: {
+      notes: `/notes?concept=${encodeURIComponent(c.conceptKey)}`,
+      flashcards: `/flashcards?concept=${encodeURIComponent(c.conceptKey)}`,
+      mindMap: `/knowledge-graph?focus=${encodeURIComponent(c.conceptKey)}`,
+      raman: `/raman?topic=${encodeURIComponent(c.conceptKey)}`,
+      revision: `/revision?concept=${encodeURIComponent(c.conceptKey)}`,
+    },
+  }));
+}
+
+function guessLabel(key: string): string {
+  return key.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}

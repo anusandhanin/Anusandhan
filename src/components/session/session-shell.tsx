@@ -1,13 +1,18 @@
 /**
  * SessionShell — universal wrapper. Choose Goal → phases → complete.
- * Renders in Focus Mode when a phase is active.
+ * Renders in Focus Mode when a phase is active. Provides SessionContext
+ * to descendants and mounts the inline Raman coach + resume snapshots.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GoalPicker } from "./goal-picker";
 import { FocusMode } from "./focus-mode";
 import { LivingProgress, type MissionStep } from "./living-progress";
 import { SessionComplete } from "./session-complete";
+import { RamanCoachInline } from "./raman-coach-inline";
 import { useSessionController } from "@/lib/session/session-controller";
+import { SessionProvider } from "@/lib/session/session-context";
+import { saveSnapshot, clearSnapshot } from "@/lib/session/session-persistence";
+import { publish } from "@/lib/session/learning-bus";
 import type { SessionGoal, NextAction } from "@/lib/session/types";
 import { policyFor } from "@/lib/session/goals";
 import { Button } from "@/components/ui/button";
@@ -41,6 +46,17 @@ export function SessionShell({ scope, defaultGoal, onNextAction, renderLearn, to
       { label: "Reflect", done: !!ctrl.state?.completed },
     ];
   }, [ctrl.state, totalQuestions]);
+
+  // Persist snapshot on every state change; clear on completion.
+  useEffect(() => {
+    if (!ctrl.state) return;
+    if (ctrl.state.completed) {
+      clearSnapshot();
+      publish("session_completed", { id: ctrl.state.id, xp: ctrl.state.xp, answers: ctrl.state.answers.length });
+      return;
+    }
+    saveSnapshot(ctrl.state, { scroll: typeof window !== "undefined" ? window.scrollY : 0 });
+  }, [ctrl.state]);
 
   if (!started) {
     return (
@@ -80,15 +96,18 @@ export function SessionShell({ scope, defaultGoal, onNextAction, renderLearn, to
   const pct = totalQuestions ? Math.round((answered / totalQuestions) * 100) : Math.min(95, answered * 6);
 
   return (
-    <FocusMode
-      title={scope.label}
-      progressPct={pct}
-      onExit={ctrl.reset}
-    >
-      <div className="space-y-4">
-        <LivingProgress steps={steps} />
-        {renderLearn(ctrl)}
-      </div>
-    </FocusMode>
+    <SessionProvider controller={ctrl}>
+      <FocusMode
+        title={scope.label}
+        progressPct={pct}
+        onExit={ctrl.reset}
+      >
+        <div className="space-y-4">
+          <RamanCoachInline />
+          <LivingProgress steps={steps} />
+          {renderLearn(ctrl)}
+        </div>
+      </FocusMode>
+    </SessionProvider>
   );
 }

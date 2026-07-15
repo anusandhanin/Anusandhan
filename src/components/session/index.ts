@@ -7,5 +7,8 @@ export { InteractiveExplanation } from "./interactive-explanation";
 export { SessionComplete } from "./session-complete";
 export { NextActionCard } from "./next-action-card";
 export { ContinueWithRaman } from "./continue-with-raman";
+export { RamanCoachInline } from "./raman-coach-inline";
+export { ConfidenceInsights } from "./confidence-insights";
+export { SessionExport } from "./session-export";
 export type { MissionStep } from "./living-progress";
 export type { Explanation } from "./interactive-explanation";

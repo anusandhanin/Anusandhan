@@ -1,83 +1,107 @@
-# Universal Learning Session — Quizlet-Grade Engagement, Anusandhan-Native
+## Wave 2–4 — Session OS Integration & Learning Intelligence
 
-A single continuous "Learn → Understand → Practice → Master → Revise" journey layered **on top** of existing Notes, Flashcards, Quiz, PYQ, Mock, Reader, and Raman Quest. No new tables, no route removals, no design-system changes. All new AI via existing Lovable AI Gateway (`google/gemini-3-flash-preview`). All persistence reuses `raman_user_memory`, `mistakes`, `answer_confidence`, `user_concept_mastery`, `learning_sessions`, `learning_events`, `quest_*`.
+Additive integration of the existing Session Kernel across the platform. No route removals, no schema changes, no provider swaps, no redesign of existing surfaces. Everything wraps or observes what already ships.
 
-## Guarantees
+### Scope map (phases → deliverables)
 
-- Additive only. Existing routes, components, providers, schema, auth, motion tokens, typography, a11y all preserved.
-- No renames, no deletions, no schema migrations in Waves 1–3. Wave 4 only adds optional presets JSON to `user_kv_store` (existing table).
-- Every new surface has a reduced-motion path, keyboard nav, ARIA labels, and visible focus rings.
-- Every new AI call is server-only via `createServerFn`.
+**A. Universal Session Integration** — Add opt-in "Start as Learning Session" entry points on Quiz, Flashcards, Reader Practice, PYQs, Mock Tests, Chapter Practice, Revision, Daily Mission. Each feature only supplies items; `SessionShell` owns progress/confidence/mistakes/adaptation/completion/next-action.
 
-## Wave 1 — Session Kernel + Living Progress
+**B. SessionProvider** — New React context (`src/lib/session/session-context.tsx`) wrapping `useSessionController`. Exposes goal, phase, elapsed, XP, mistake clusters, current concept, progress, confidence, recommended action. Mounted inside `SessionShell` so any descendant reads state without prop-drilling. Existing `renderLearn(ctrl)` prop stays as fallback.
 
-The engine that makes every activity feel like one guided journey.
+**C. Unified `LearningItem` contract** — New `src/lib/session/learning-item.ts` with the canonical interface plus adapters:
+- `fromQuizQuestion`, `fromPyqQuestion`, `fromFlashcard`, `fromGeneratedQuestion`, `fromMockQuestion`.
+Adapters are pure and additive; existing question types remain untouched.
 
-**New lib (pure, no I/O):**
-- `src/lib/session/types.ts` — `SessionGoal` ('learn' | 'memorize' | 'quick-revise' | 'practice' | 'exam-prep' | 'fix-weak' | 'last-minute' | 'confidence'), `SessionPhase` ('prepare' | 'learn' | 'practice' | 'review' | 'reflect' | 'next'), `SessionState`, `SessionEvent`.
-- `src/lib/session/goals.ts` — goal → difficulty/spacing/hint policy mapping.
-- `src/lib/session/adaptive.ts` — pure `nextStep(history, goal)` producing Easy → Medium → Wrong → reinforce → Hard → PYQ ladder. Reuses existing `computeTempo` from `quest/adaptation.ts`.
-- `src/lib/session/mistake-intelligence.ts` — derives cluster labels ("You've confused Directive Principles with Fundamental Rights 3 times") from existing `mistakes` + `concept_edges` rows.
-- `src/lib/session/next-action.ts` — pure recommender returning one `NextAction` (Continue / Revise Weak / PYQ / Flashcards / Mistakes / Mock / Notes).
+**D. Test Studio** — New route `/study/test-studio` (does NOT touch existing Mock Studio). Builder UI (count, difficulty, adaptive toggle, types, concept/topic filters, PYQ-only, exam-only, timer, negative marking, review mode, preset save via `user_kv_store`). Launches a session via `SessionShell`.
 
-**New components:**
-- `src/components/session/session-shell.tsx` — universal container with phases; exposes `useSessionController()`.
-- `src/components/session/goal-picker.tsx` — 8 goal chips shown before start.
-- `src/components/session/living-progress.tsx` — replaces static % with mission bar ("Notes ✔ · Quiz 7/10 · Flashcards 15/20 · ~18 min left"). Animated with existing `animate-fade-in` / progress token.
-- `src/components/session/focus-mode.tsx` — hides chrome; shows Question, Progress, Timer, Hints, Ask Raman, Exit.
-- `src/components/session/confidence-prompt.tsx` — post-answer 3-button ("Very confident / Somewhat / Guess") writing to `answer_confidence`.
-- `src/components/session/interactive-explanation.tsx` — Correct → Why → Misconception → Trick → Related → Ask Raman → Flashcard → Notes → Mind Map actions (all wired to existing routes/handlers).
-- `src/components/session/session-complete.tsx` — rich reward card (time, accuracy, XP, strongest/weakest, confidence, retention, recommended revision, next chapter + duration).
-- `src/components/session/next-action-card.tsx` — single Raman-chosen CTA rendered at end.
-- `src/components/session/continue-with-raman.tsx` — resume card ("Yesterday you completed 73% of Photosynthesis…"), sourced from `raman_user_memory` + `learning_sessions`.
+**E. Learning Heatmap** — `src/components/learning/learning-heatmap.tsx`, states: fresh/learning/stable/weak/critical/mastered. Pure derivation from existing `user_concept_mastery` — no new calc engine. Mounted on Subjects, Chapters, Exam Dashboard, Concept pages, Profile via lightweight embed points.
 
-**Server functions (all `createServerFn`, auth via `requireSupabaseAuth`):**
-- `src/lib/session/session.functions.ts` — `startSession`, `recordSessionEvent`, `completeSession`, `getResumePoint`, `getNextAction`. All read/write existing tables only.
-- `src/lib/session/explain.functions.ts` — `explainMistake({questionId, chosen, correct})` → Gemini call returning structured `{why, misconception, trick, related}`.
+**F. Learning Timeline** — `src/components/learning/learning-timeline.tsx` reading existing `learning_events`. Chronological, filterable, searchable, clickable. Mounted on dashboard + profile.
 
-**Integration (opt-in, non-breaking):** each existing tool gets a "Start as Learning Session" secondary button that mounts `<SessionShell>` around its current UI. Direct usage of Notes/Flashcards/Quiz/PYQ pages continues to work unchanged.
+**G. Confidence Intelligence** — Extend `mistake-intelligence.ts` + new `confidence-intelligence.ts` to compute the 2×2 (correct/wrong × high/low) and derive Illusion of Competence / False Confidence / Lucky Guess / Low-Confidence Mastery. Surfaced in `SessionComplete` and a small `ConfidenceInsights` panel.
 
-## Wave 2 — Adaptive Practice + Test Studio
+**H. Proactive Raman Coach** — `src/lib/session/coach-signals.ts` (pure) emits nudges from controller state: rushing, repeat concept, long session, break, PYQ-ready, yesterday's mistakes. Rendered by a new `RamanCoachInline` component, rate-limited via `user_kv_store`.
 
-**Adaptive engine surfaces:**
-- Wire `adaptive.nextStep` into Quiz + PYQ + Flashcards session mode. Existing components untouched; new `session-quiz-runner.tsx`, `session-flashcard-runner.tsx`, `session-pyq-runner.tsx` wrap them and drive question order.
-- `mistake-intelligence` surfaced in Continue-with-Raman card and Session Complete "Weak Areas" section.
+**I. Session Resume** — `src/lib/session/session-persistence.ts`: snapshot controller state (question index, goal, elapsed, scroll, weak concepts, mistakes, confidence) to `user_kv_store` on every phase change; `ContinueWithRaman` reads it and rehydrates.
 
-**Test Studio (new route, additive):**
-- `src/routes/_authenticated/test-studio.index.tsx` — builder UI: count, difficulty (Easy/Medium/Hard/Adaptive), types (MCQ, MSQ, A/R, Statement, T/F, Numerical, Case, Match, PYQ), timer, negative marking, exam mode, instant feedback, shuffle, topic/concept selection, Bloom levels, difficulty distribution.
-- `src/routes/_authenticated/test-studio.run.$id.tsx` — runner in Focus Mode.
-- `src/routes/_authenticated/test-studio.review.$id.tsx` — rich review: topic/concept accuracy, confidence, speed, mistakes, weak areas, recommended revision, next practice, Flashcards Generated / Notes Generated / Mind Map / Ask Raman / Practice Weak buttons.
-- `src/lib/test-studio/blueprint.ts` — pure builder producing question set from existing `questions`, `pyq_questions`, `document_questions` tables.
-- Presets stored per-user in `user_kv_store` (namespace `test-studio.presets`).
+**J. Smart Completion** — Extend `SessionComplete` with Retention Prediction, Confidence Match, Strongest/Weakest, Review Suggestions, Today's Learning Journey (from timeline), Export Summary (markdown blob), Share Achievement (Web Share API).
 
-## Wave 3 — Journey, Heatmap, Timeline, Companion Nudges
+**K. Adaptive Difficulty v2** — Extend `adaptive.ts` with signals: confidence, time-per-Q, retries, hint usage, skip rate. Progression Easy→Medium→Wrong→Reinforce→Medium→Hard→PYQ→Exam. Pure, backward-compatible signature via optional args.
 
-- `src/components/journey/learning-heatmap.tsx` — 5-state (Mastered/Learning/Review/Weak/Untouched) grid derived from `user_concept_mastery`. Reusable at Subject / Chapter / Concept / Exam-readiness scope.
-- `src/components/journey/study-timeline.tsx` — reads `learning_events` and renders "Opened → Read Notes → Flashcards → Quiz → Asked Raman → Reviewed → Revised → Mastered" trail.
-- `src/components/journey/streak-panel.tsx` — additive over existing `user_streaks`; adds Concept-mastery / Revision / Mock / Perfect-session streaks (derived, no schema change).
-- `src/components/companion/raman-nudges.tsx` — subtle, dismissible, contextual ("25 min in — take a 3-min break", "You know theory, let's practice", "3 weak concepts remain"). Rate-limited via `raman_user_memory`.
-- Mount points: `dashboard/index`, `classroom/index`, `notes/index`, `pdf-reader`, `mock-tests/index`, `quest/index`. Each mount is behind a small feature flag (`user_kv_store` key `session.enabled`, default true) so it can be turned off per user without code changes.
+**L. Mistake Intelligence v2** — Extend clustering with misconception labels (heuristic + optional AI enrich via existing `google/gemini-3-flash-preview` server fn). Each cluster links to Notes/Flashcards/Mind Map/Raman/Revision through existing routes.
 
-## Wave 4 — Polish, Analytics, Motion, A11y Pass
+**M. Cross-Feature Intelligence Bus** — `src/lib/session/learning-bus.ts` — thin pub/sub over existing `raman_analytics_events`. Session completion emits `weak_concept_detected` → subscribers in Reader, Flashcards, Mind Map, Revision, Mock react (highlight, promote, schedule). No new tables.
 
-- Micro-animations only using existing tokens: progress fill, correct-pulse, XP counter, minimal confetti on Concept Mastered / Perfect Session, card elevation on hover, focus transitions.
-- Full `prefers-reduced-motion` audit on new surfaces.
-- Keyboard: all runners navigable via 1–9 for options, Enter to submit, `?` for hints, `Esc` to exit Focus Mode.
-- Analytics: emit `raman_analytics_events` for session_start / phase_change / confidence / mistake_cluster / next_action_taken / session_complete. No new tables.
-- `tsgo` clean + Playwright smoke on Session start → answer → explanation → complete → next-action.
+**N. Daily Mission Integration** — Session events increment existing Today's Mission counters via existing `learning_events`. Live progress in `TodaysMission` component.
 
-## Technical Notes (for engineers)
+**O. Achievement Layer** — Map session outcomes to existing achievements/XP events. Add recovery/consistency/mastery/revision/speed/accuracy/persistence recognisers. No streak pressure copy.
 
-- Server functions in `*.functions.ts` under `src/lib/session/` and `src/lib/test-studio/`. Never import `client.server` at module scope.
-- All new AI calls: `google/gemini-3-flash-preview` via existing `createLovableAiGatewayProvider` helper.
-- Reused tables: `learning_sessions`, `learning_events`, `mistakes`, `answer_confidence`, `user_concept_mastery`, `concept_edges`, `raman_user_memory`, `raman_analytics_events`, `user_streaks`, `xp_events`, `user_kv_store`, `questions`, `pyq_questions`, `document_questions`, `quest_*`.
-- Zero edits to: `src/integrations/supabase/*`, existing routes, existing tools' internal components. Integration points wrap, never replace.
-- Route additions only: `/test-studio`, `/test-studio/run/$id`, `/test-studio/review/$id`. No renames.
+**P. Analytics** — Emit missing metrics (question latency, retries, focus time, adaptive changes, next-action acceptance) via existing `raman_analytics_events`. Dedupe with existing emitters.
 
-## Verification per wave
+**Q. Performance** — Lazy-load heavy children in `SessionShell` (charts, mind maps, reports) via `React.lazy` + `Suspense`. Memoize derived state in controller. Verify no rerender storm.
 
-`tsgo` clean · preview smoke of the new surface · reduced-motion + keyboard pass · existing tools still render unchanged when Session mode is off.
+**R. Design** — Reuse existing tokens, motion, spacing, typography. Respect `prefers-reduced-motion`. No visual imitation of external products.
 
-## Explicitly deferred (call out, don't build)
+### Files (new)
 
-Multiplayer study, teacher-hosted sessions, native mobile widgets, cross-device handoff, offline mode, voice-driven Raman. Modular architecture keeps these open.
+```
+src/lib/session/
+  session-context.tsx          # B
+  learning-item.ts             # C
+  adapters/{quiz,pyq,flashcard,generated,mock}.ts  # C
+  confidence-intelligence.ts   # G
+  coach-signals.ts             # H
+  session-persistence.ts       # I
+  learning-bus.ts              # M
+  retention.ts                 # J
+
+src/components/session/
+  raman-coach-inline.tsx       # H
+  confidence-insights.tsx      # G
+  session-export.tsx           # J
+
+src/components/learning/
+  learning-heatmap.tsx         # E
+  learning-timeline.tsx        # F
+  start-as-session-button.tsx  # A (universal opt-in CTA)
+
+src/routes/_authenticated/
+  study.test-studio.tsx        # D
+  study.test-studio.run.$id.tsx
+  study.test-studio.review.$id.tsx
+```
+
+### Files (edited, additive only)
+
+- `src/components/session/session-shell.tsx` — wrap children in `SessionProvider`, lazy-load heavy panes, mount `RamanCoachInline`, persist snapshots.
+- `src/components/session/session-complete.tsx` — add J panels.
+- `src/lib/session/adaptive.ts` — K signals (optional args).
+- `src/lib/session/mistake-intelligence.ts` — L labels.
+- `src/lib/session/session-controller.ts` — expose persistence hooks, latency/retry tracking, memoization.
+- Existing feature entry points (Quiz, Flashcards, Reader, PYQ, Mock, Chapter Practice, Revision, Daily Mission) — add `<StartAsSessionButton items={…} scope={…} />` alongside existing CTAs. Zero removal of current flows.
+- Dashboard / Subjects / Chapters / Exam Dashboard / Profile — mount `<LearningHeatmap>` + `<LearningTimeline>` in existing slots.
+
+### Guardrails
+
+- No edits to `src/integrations/supabase/*`, `src/routeTree.gen.ts`, `.env`, `supabase/config.toml`.
+- No new tables. Reuse: `learning_sessions`, `learning_events`, `mistakes`, `answer_confidence`, `user_concept_mastery`, `concept_edges`, `raman_user_memory`, `raman_analytics_events`, `user_streaks`, `xp_events`, `user_kv_store`.
+- All AI via existing Lovable AI Gateway + `google/gemini-3-flash-preview`; no new provider.
+- All new UI behind opt-in CTAs or feature flags in `user_kv_store`; existing routes render identically when the flag is off.
+- Typecheck (`tsgo`) must stay clean; no runtime errors on happy path.
+
+### Explicitly deferred
+
+Multiplayer, teacher hosting, offline mode, native mobile widgets, voice Raman, cross-device handoff. Architecture leaves seams (bus, provider, item contract) so these slot in later.
+
+### Execution order
+
+1. C (LearningItem) → B (Provider) → refactor SessionShell to use both.
+2. K, L, G extensions (pure logic, no UI churn).
+3. I persistence + resume, H coach signals.
+4. A universal CTAs across features.
+5. D Test Studio.
+6. E Heatmap, F Timeline, N Daily Mission wiring.
+7. J Smart Completion, M Bus, O Achievements, P Analytics.
+8. Q perf pass + R design/a11y audit + `tsgo`.
+
+Approve to proceed, or tell me which phases to drop / reorder and I'll revise.
