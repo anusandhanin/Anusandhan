@@ -1,0 +1,84 @@
+/**
+ * SessionComplete — rich reward card. Not "Great job".
+ */
+import { Trophy, Clock, Target, Sparkles, TrendingUp, Brain } from "lucide-react";
+import type { NextAction, SessionState } from "@/lib/session/types";
+import { rollingAccuracy, confidenceIllusion } from "@/lib/session/adaptive";
+import { strongestConcept, weakestConcept } from "@/lib/session/mistake-intelligence";
+import { NextActionCard } from "./next-action-card";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  state: SessionState;
+  nextAction: NextAction | null;
+  onNextAction?: (a: NextAction) => void;
+  className?: string;
+}
+
+export function SessionComplete({ state, nextAction, onNextAction, className }: Props) {
+  const total = state.answers.length;
+  const acc = rollingAccuracy(state.answers, total || 1);
+  const illusion = confidenceIllusion(state.answers);
+  const strongest = strongestConcept(state.answers);
+  const weakest = weakestConcept(state.answers);
+  const minutes = Math.max(1, Math.round((Date.now() - state.startedAt) / 60000));
+  const retention = Math.max(40, Math.min(96, Math.round(acc * 0.9 + (100 - illusion) * 0.1)));
+
+  return (
+    <div className={cn("space-y-4 animate-fade-in", className)}>
+      <div className="rounded-2xl border bg-card p-6">
+        <div className="flex items-center gap-3">
+          <Trophy className="h-6 w-6 text-amber-500" aria-hidden />
+          <div>
+            <div className="text-lg font-semibold">Session complete</div>
+            <div className="text-xs text-muted-foreground">{state.scope.label}</div>
+          </div>
+        </div>
+
+        <dl className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+          <Stat icon={<Clock className="h-4 w-4" />} label="Time" value={`${minutes} min`} />
+          <Stat icon={<Target className="h-4 w-4" />} label="Answered" value={String(total)} />
+          <Stat icon={<TrendingUp className="h-4 w-4" />} label="Accuracy" value={`${acc}%`} />
+          <Stat icon={<Sparkles className="h-4 w-4" />} label="XP" value={`+${state.xp}`} />
+          <Stat icon={<Brain className="h-4 w-4" />} label="Confidence match" value={`${Math.max(0, 100 - illusion)}%`} />
+          <Stat icon={<TrendingUp className="h-4 w-4" />} label="Est. retention" value={`${retention}%`} />
+        </dl>
+
+        {(strongest || weakest) && (
+          <div className="mt-5 grid gap-2 sm:grid-cols-2 text-sm">
+            {strongest && <Callout tone="pos" label="Strongest">{humanize(strongest)}</Callout>}
+            {weakest && <Callout tone="neg" label="Weakest">{humanize(weakest)}</Callout>}
+          </div>
+        )}
+      </div>
+
+      {nextAction && (
+        <NextActionCard action={nextAction} onTake={onNextAction} />
+      )}
+    </div>
+  );
+}
+
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="rounded-lg border p-3">
+      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        {icon}<span>{label}</span>
+      </div>
+      <div className="mt-1 text-lg font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+function Callout({ tone, label, children }: { tone: "pos" | "neg"; label: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("rounded-lg border p-3", tone === "pos" ? "bg-emerald-500/5 border-emerald-500/30" : "bg-rose-500/5 border-rose-500/30")}>
+      <div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-1 text-sm font-medium">{children}</div>
+    </div>
+  );
+}
+
+function humanize(k: string) {
+  return k.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
