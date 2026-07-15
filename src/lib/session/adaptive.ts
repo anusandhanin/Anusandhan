@@ -90,3 +90,32 @@ export function confidenceIllusion(h: SessionAnswer[]): number {
   const misled = rated.filter((a) => a.confidence === "high" && !a.correct).length;
   return Math.round((misled / rated.length) * 100);
 }
+
+/**
+ * Adaptive v2 signals — richer inputs (confidence, latency, retries,
+ * hint usage, skip rate). Pure. Falls back to nextStep() semantics if
+ * signals are absent, so existing callers are unaffected.
+ */
+export interface AdaptiveSignals {
+  hintUsage?: number;   // 0..1
+  skipRate?: number;    // 0..1
+  retries?: number;
+  avgLatencyMs?: number;
+}
+
+export function nextStepV2(history: SessionAnswer[], goal: SessionGoal, signals: AdaptiveSignals = {}): NextStep {
+  const base = nextStep(history, goal);
+  const hint = signals.hintUsage ?? 0;
+  const skip = signals.skipRate ?? 0;
+  const latency = signals.avgLatencyMs ?? 0;
+
+  // Heavy hint usage or high skip rate → hold difficulty and suggest explanation.
+  if (hint > 0.5 || skip > 0.3) {
+    return { ...base, difficulty: base.difficulty === "easy" ? "easy" : base.difficulty, suggestExplanation: true };
+  }
+  // Very fast + accurate → suggest a break less often, push harder.
+  if (latency > 0 && latency < 4000 && rollingAccuracy(history) >= 85) {
+    return { ...base, suggestBreak: false };
+  }
+  return base;
+}
