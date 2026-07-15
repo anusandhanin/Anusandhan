@@ -10,6 +10,7 @@ import type {
 import { chooseNextAction } from "./next-action";
 import { nextStep } from "./adaptive";
 import { clusterMistakes, strongestConcept, weakestConcept } from "./mistake-intelligence";
+import { publish as publishBus } from "./learning-bus";
 
 export interface StartOptions {
   goal: SessionGoal;
@@ -74,6 +75,12 @@ export function useSessionController() {
     setState((s) => {
       if (!s) return s;
       emit("session_complete", { xp: s.xp, count: s.answers.length });
+      publishBus("session_completed", {
+        surface: s.scope.kind,
+        scopeLabel: s.scope.label,
+        answers: s.answers,
+        xp: s.xp,
+      });
       return { ...s, completed: true, phase: "next" };
     });
   }, [emit]);
