@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "anusandhan-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Anusandhan"
     },
     "tools": [
@@ -54,6 +54,320 @@
           },
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_daily_mission",
+        "title": "Get today's daily mission",
+        "description": "Return the signed-in student's personalized daily mission: objectives, pending tasks, recommended chapters, revisions due today, current streak, completion percentage, and a short motivational summary.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "continue_study_session",
+        "title": "Continue last study session",
+        "description": "Return the student's most recent active learning session so an assistant can resume it: last subject/chapter, progress position, open notes, active flashcard deck, unfinished quiz, current workspace, and the recommended next action.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "ask_raman",
+        "title": "Ask Raman",
+        "description": "Ask Anusandhan's Raman mentor a question. Routes through the existing Raman orchestration pipeline (RAG over the student's notes, syllabus, and knowledge graph) and returns a markdown answer with citations, follow-up questions, and suggested resources.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 3,
+              "description": "The student's question for Raman."
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "exam": {
+              "type": "string"
+            },
+            "context": {
+              "type": "string",
+              "description": "Optional extra context (pasted text, notes)."
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_quiz",
+        "title": "Generate a quiz",
+        "description": "Queue a quiz generation through Anusandhan's existing quiz engine. Returns the generation job and, when available immediately, the questions, options, explanations, and learning objectives.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "difficulty": {
+              "type": "string",
+              "enum": [
+                "easy",
+                "medium",
+                "hard",
+                "mixed"
+              ],
+              "default": "medium"
+            },
+            "question_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "question_types": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "mcq",
+                  "msq",
+                  "assertion_reason",
+                  "true_false"
+                ]
+              },
+              "default": [
+                "mcq"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_mock_test",
+        "title": "Generate a mock test",
+        "description": "Queue a mock test through Anusandhan's Mock Studio engine for the signed-in student. Reuses the platform's existing mock-generation pipeline; returns the queued paper metadata, timing, and instructions.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "exam": {
+              "type": "string",
+              "description": "Exam code, e.g. 'upsc-cse', 'neet-ug'."
+            },
+            "subject": {
+              "type": "string"
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "difficulty": {
+              "type": "string",
+              "enum": [
+                "easy",
+                "medium",
+                "hard",
+                "mixed"
+              ],
+              "default": "mixed"
+            },
+            "duration_minutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 240,
+              "default": 60
+            },
+            "number_of_questions": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 200,
+              "default": 30
+            },
+            "pyq_only": {
+              "type": "boolean",
+              "default": false
+            },
+            "mixed_mode": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_flashcards",
+        "title": "Get flashcards",
+        "description": "Return the student's flashcards, optionally filtered by subject, chapter, or deck. Set due_only=true to return only cards due for review.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "deck_id": {
+              "type": "string"
+            },
+            "due_only": {
+              "type": "boolean",
+              "default": false
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_revision_schedule",
+        "title": "Get revision schedule",
+        "description": "Return the student's spaced-repetition revision schedule: due today, overdue, upcoming queue, next review dates, and estimated completion time.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "search_notes",
+        "title": "Search notes and study material",
+        "description": "Search the signed-in student's own notes, highlights, uploaded documents, and summaries. Returns ranked results.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "subject": {
+              "type": "string"
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 15
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_weak_topics",
+        "title": "Get weak topics",
+        "description": "Return the student's weakest concepts based on Anusandhan's mastery intelligence: mastery score, confidence, retention, error frequency, and recommended actions.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "subject": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_learning_analytics",
+        "title": "Get learning analytics",
+        "description": "Return the student's aggregate learning analytics: study time, streak, consistency, mastery trend, quiz accuracy, mock performance, revision consistency, strongest and weakest topics, recommended focus areas, and overall readiness score.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
         },
         "outputSchema": null
       }
