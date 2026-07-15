@@ -256,6 +256,9 @@ function Dashboard() {
       {/* ── Mobile / tablet (<lg) — original layout, preserved exactly ── */}
       <div className="lg:hidden">
       <PageShell>
+        {/* Living Home — additive strip driven entirely by the Learning Graph. */}
+        <LivingHome userName={firstName} />
+
         {/* Phase 3.1 — AI Daily Mission is the primary answer to
             "What should I do today?". Composes SIL + Revision + Recommendations. */}
         <DailyMissionHero />
