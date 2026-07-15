@@ -72,16 +72,19 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
   },
   notFoundComponent: () => (
     <AppShell>
-      <div className="max-w-2xl mx-auto p-6">
+      <div className="max-w-2xl mx-auto p-6 space-y-4">
         <ThemedEmptyState
           kind="notes"
           title="Chapter not found"
-          description="This chapter isn't in your library yet."
-          action={<Link to="/classroom" className="underline">Back to Classroom</Link>}
+          body="This chapter isn't in your library yet."
         />
+        <div className="text-center">
+          <Link to="/classroom" className="text-sm underline text-muted-foreground">Back to Classroom</Link>
+        </div>
       </div>
     </AppShell>
   ),
+
 
 
   component: ChapterWorkspacePage,
