@@ -87,6 +87,7 @@ function Flashcards() {
             <button aria-label={flipped ? "Show question" : "Show answer"} onClick={() => setFlipped((f) => !f)} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><RefreshCw className="size-4" /></button>
             <button aria-label="Next card" onClick={() => { setI((x) => Math.min(cards.length - 1, x + 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><ChevronRight /></button>
           </div>
+          <SmartNextActions className="mt-8" heading="After this deck, here's where to go next" />
         </div>
       )}
     </AppShell>
