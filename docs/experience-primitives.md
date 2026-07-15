@@ -16,8 +16,51 @@ import {
   ConceptStrengthBadge,
   LearningLauncher,
   LivingHome,
+  FocusMode,
 } from "@/components/learning";
 ```
+
+## Focus Mode (universal, opt-in)
+
+Every learning module — Quiz, Mock, Reader, Notes, Flashcards, Mind
+Maps, PDF, Pomodoro, AI Tutor — mounts the same `<FocusMode />` toggle
+in its top-right. There is **one** primitive; modules do not build
+their own fullscreen behaviour.
+
+```tsx
+import { FocusMode } from "@/components/learning";
+
+// icon-only ⛶ button; wire it into your module header:
+<FocusMode />
+```
+
+What it does:
+
+- Requests native browser fullscreen (browser hides its own chrome).
+- Sets `document.body.dataset.focus = "on"`, which a single CSS rule
+  in `src/styles.css` uses to hide `[data-app-header]`,
+  `[data-app-footer]`, `[data-app-sidebar]`, `[data-mobile-nav]`,
+  and to remove `[data-app-main]` padding.
+- Keyboard: **F** to enter/exit, **Esc** to exit. Ignores input when
+  the user is typing.
+- Accessible: `aria-pressed`, visible focus ring, labelled title.
+- Respects `prefers-reduced-motion` (no animated transitions).
+
+Rules:
+
+- Never build a second fullscreen mechanism.
+- Never hide the FocusMode toggle inside Focus Mode — the student
+  must always be able to exit.
+- Do not add module-specific chrome hiding to `styles.css`. If a
+  module has custom chrome, tag it with one of the four
+  `data-app-*` attributes above.
+- Per-module chrome customisation (Quiz-only palette, Mock-test
+  question palette, Deep Focus analytics, Raman "enter Focus Mode?"
+  suggestions) is deferred — see
+  `docs/rc1-future-roadmap.md#focus-mode`.
+
+Reference wiring: `src/routes/_authenticated/flashcards.tsx`.
+
 
 ## The canonical workspace shape
 
