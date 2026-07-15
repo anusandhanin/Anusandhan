@@ -14,6 +14,7 @@ import { computeQuestSummary, isPerfectRun } from "@/lib/quest/scoring";
 import { REPLAY_MODES, type ReplayMode } from "@/lib/quest/replay";
 import { generateQuest } from "@/lib/quest/quest.functions";
 import { themeForSubject } from "@/lib/quest/themes";
+import { RamanJournal } from "./raman-journal";
 import { COPY } from "@/lib/microcopy";
 import type { QuestAttempt, QuestDefinition, QuestMedal, RoomResult } from "@/lib/quest/types";
 import { cn } from "@/lib/utils";
