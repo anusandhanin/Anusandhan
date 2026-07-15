@@ -75,6 +75,7 @@ import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authe
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
+import { Route as AuthenticatedStudyTestStudioRouteImport } from './routes/_authenticated/study.test-studio'
 import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenticated/study-hub.new'
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
@@ -484,6 +485,12 @@ const ApiAiChatRoute = ApiAiChatRouteImport.update({
   path: '/api/ai/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedStudyTestStudioRoute =
+  AuthenticatedStudyTestStudioRouteImport.update({
+    id: '/study/test-studio',
+    path: '/study/test-studio',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStudyHubNewRoute =
   AuthenticatedStudyHubNewRouteImport.update({
     id: '/study-hub/new',
@@ -996,6 +1003,7 @@ export interface FileRoutesByFullPath {
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
+  '/study/test-studio': typeof AuthenticatedStudyTestStudioRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -1128,6 +1136,7 @@ export interface FileRoutesByTo {
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
+  '/study/test-studio': typeof AuthenticatedStudyTestStudioRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -1264,6 +1273,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/_authenticated/study-hub/new': typeof AuthenticatedStudyHubNewRoute
+  '/_authenticated/study/test-studio': typeof AuthenticatedStudyTestStudioRoute
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
@@ -1400,6 +1410,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/study-hub/$topic'
     | '/study-hub/new'
+    | '/study/test-studio'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -1532,6 +1543,7 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/study-hub/$topic'
     | '/study-hub/new'
+    | '/study/test-studio'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -1667,6 +1679,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
     | '/_authenticated/study-hub/new'
+    | '/_authenticated/study/test-studio'
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
@@ -2176,6 +2189,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/ai/chat'
       preLoaderRoute: typeof ApiAiChatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/study/test-studio': {
+      id: '/_authenticated/study/test-studio'
+      path: '/study/test-studio'
+      fullPath: '/study/test-studio'
+      preLoaderRoute: typeof AuthenticatedStudyTestStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/study-hub/new': {
       id: '/_authenticated/study-hub/new'
@@ -2876,6 +2896,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
   AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
+  AuthenticatedStudyTestStudioRoute: typeof AuthenticatedStudyTestStudioRoute
   AuthenticatedQuestIndexRoute: typeof AuthenticatedQuestIndexRoute
   AuthenticatedReadIndexRoute: typeof AuthenticatedReadIndexRoute
   AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
@@ -2948,6 +2969,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedSettingsNotificationsRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
   AuthenticatedStudyHubNewRoute: AuthenticatedStudyHubNewRoute,
+  AuthenticatedStudyTestStudioRoute: AuthenticatedStudyTestStudioRoute,
   AuthenticatedQuestIndexRoute: AuthenticatedQuestIndexRoute,
   AuthenticatedReadIndexRoute: AuthenticatedReadIndexRoute,
   AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
