@@ -7,8 +7,6 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { AppShell } from "@/components/site/app-shell";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { loadTopicWorkspace, unslugifyTopic } from "@/lib/study-hub";
 import {
@@ -19,6 +17,11 @@ import {
 } from "@/lib/study-hubs";
 import { setLastChapter } from "@/lib/classroom-context";
 import { StudyWorkspace, type WorkspaceTab } from "@/components/workspace/study-workspace";
+import { ErrorState, classifyError } from "@/components/system/error-state";
+import { ThemedEmptyState } from "@/components/system/themed-empty-state";
+import { useRestoreScroll } from "@/hooks/use-restore-scroll";
+import { COPY } from "@/lib/microcopy";
+
 
 const STAGES: StudyHubStage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
 function isStage(x: unknown): x is StudyHubStage {
@@ -46,34 +49,44 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
     const t = unslugifyTopic(params.chapter);
     return {
       meta: [
-        { title: `${t} — Study Workspace` },
-        { name: "description", content: `Read, write, practice and revise ${t} — all inside one workspace.` },
+        { title: `${t} — ${COPY.terms.workspace}` },
+        { name: "description", content: `Read, write, practice and revise ${t} — all inside one ${COPY.terms.workspace.toLowerCase()}.` },
       ],
     };
   },
   errorComponent: ({ error, reset }) => {
     const router = useRouter();
+    const kind = classifyError(error);
     return (
       <AppShell>
         <div className="max-w-2xl mx-auto p-6">
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold">Couldn't load this chapter</h2>
-            <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
-            <Button className="mt-4" onClick={() => { reset(); router.invalidate(); }}>Try again</Button>
-          </Card>
+          <ErrorState
+            kind={kind}
+            title="Couldn't load this chapter"
+            body={error.message}
+            onRetry={() => { reset(); router.invalidate(); }}
+          />
         </div>
       </AppShell>
     );
   },
   notFoundComponent: () => (
     <AppShell>
-      <div className="max-w-2xl mx-auto p-6">
-        <Card className="p-6">
-          Chapter not found. <Link to="/classroom" className="underline">Back to Classroom</Link>
-        </Card>
+      <div className="max-w-2xl mx-auto p-6 space-y-4">
+        <ThemedEmptyState
+          kind="notes"
+          title="Chapter not found"
+          body="This chapter isn't in your library yet."
+        />
+        <div className="text-center">
+          <Link to="/classroom" className="text-sm underline text-muted-foreground">Back to Classroom</Link>
+        </div>
       </div>
     </AppShell>
   ),
+
+
+
   component: ChapterWorkspacePage,
 });
 
@@ -85,6 +98,8 @@ function ChapterWorkspacePage() {
   const uid = user?.id ?? "";
   const initialTab = useMemo<WorkspaceTab>(() => stageToTab(stage), [stage]);
   const hubs = useStudyHubs();
+  useRestoreScroll(`classroom.chapter.${slug}`, { target: "window" });
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["workspace-chapter", uid, label],

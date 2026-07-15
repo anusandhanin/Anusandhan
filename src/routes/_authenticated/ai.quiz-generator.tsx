@@ -18,14 +18,16 @@ import { buildQuizPrompt, normalizeQuestions, extractTitle } from "@/lib/quiz-pr
 import { generateQuiz } from "@/lib/ai.functions";
 import { friendlyError } from "@/lib/ai-microcopy";
 import { retryWithTimeout } from "@/lib/retry";
+import { COPY } from "@/lib/microcopy";
 
 export const Route = createFileRoute("/_authenticated/ai/quiz-generator")({
   head: () => ({ meta: [
-    { title: "Quiz Generator — Anusandhan" },
-    { name: "description", content: "Generate exam-quality quizzes from PDFs, notes, chapters, or any topic — with instant Raman explanations." },
+    { title: `${COPY.terms.quiz} Generator — Anusandhan` },
+    { name: "description", content: `Generate exam-quality ${COPY.terms.quiz.toLowerCase()}zes from PDFs, notes, chapters, or any topic — with instant ${COPY.terms.raman} explanations.` },
   ] }),
   component: QuizGeneratorPage,
 });
+
 
 type Step = 0 | 1 | 2 | 3;
 const STEPS: { id: Step; label: string }[] = [
