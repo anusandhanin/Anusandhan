@@ -49,21 +49,23 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
     const t = unslugifyTopic(params.chapter);
     return {
       meta: [
-        { title: `${t} — Study Workspace` },
-        { name: "description", content: `Read, write, practice and revise ${t} — all inside one workspace.` },
+        { title: `${t} — ${COPY.terms.workspace}` },
+        { name: "description", content: `Read, write, practice and revise ${t} — all inside one ${COPY.terms.workspace.toLowerCase()}.` },
       ],
     };
   },
   errorComponent: ({ error, reset }) => {
     const router = useRouter();
+    const kind = classifyError(error);
     return (
       <AppShell>
         <div className="max-w-2xl mx-auto p-6">
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold">Couldn't load this chapter</h2>
-            <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
-            <Button className="mt-4" onClick={() => { reset(); router.invalidate(); }}>Try again</Button>
-          </Card>
+          <ErrorState
+            kind={kind}
+            title="Couldn't load this chapter"
+            message={error.message}
+            onRetry={() => { reset(); router.invalidate(); }}
+          />
         </div>
       </AppShell>
     );
@@ -71,12 +73,16 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
   notFoundComponent: () => (
     <AppShell>
       <div className="max-w-2xl mx-auto p-6">
-        <Card className="p-6">
-          Chapter not found. <Link to="/classroom" className="underline">Back to Classroom</Link>
-        </Card>
+        <ThemedEmptyState
+          kind="reader"
+          title="Chapter not found"
+          description="This chapter isn't in your library yet."
+          action={<Link to="/classroom" className="underline">Back to Classroom</Link>}
+        />
       </div>
     </AppShell>
   ),
+
   component: ChapterWorkspacePage,
 });
 
