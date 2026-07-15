@@ -5558,6 +5558,182 @@ export type Database = {
           },
         ]
       }
+      quest_attempts: {
+        Row: {
+          accuracy_pct: number | null
+          avg_time_ms: number | null
+          completed_at: string | null
+          current_room_index: number
+          hints_used: number
+          id: string
+          medal: string | null
+          quest_id: string
+          retries: number
+          started_at: string
+          state: Json
+          status: string
+          updated_at: string
+          user_id: string
+          xp_earned: number
+        }
+        Insert: {
+          accuracy_pct?: number | null
+          avg_time_ms?: number | null
+          completed_at?: string | null
+          current_room_index?: number
+          hints_used?: number
+          id?: string
+          medal?: string | null
+          quest_id: string
+          retries?: number
+          started_at?: string
+          state?: Json
+          status?: string
+          updated_at?: string
+          user_id: string
+          xp_earned?: number
+        }
+        Update: {
+          accuracy_pct?: number | null
+          avg_time_ms?: number | null
+          completed_at?: string | null
+          current_room_index?: number
+          hints_used?: number
+          id?: string
+          medal?: string | null
+          quest_id?: string
+          retries?: number
+          started_at?: string
+          state?: Json
+          status?: string
+          updated_at?: string
+          user_id?: string
+          xp_earned?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_attempts_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quest_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quest_definitions: {
+        Row: {
+          blueprint: Json
+          chapter: string | null
+          concept_keys: Json
+          created_at: string
+          difficulty: string
+          estimated_minutes: number
+          exam: string | null
+          id: string
+          owner_id: string
+          source_id: string | null
+          source_kind: string
+          subject: string | null
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          blueprint: Json
+          chapter?: string | null
+          concept_keys?: Json
+          created_at?: string
+          difficulty?: string
+          estimated_minutes?: number
+          exam?: string | null
+          id?: string
+          owner_id: string
+          source_id?: string | null
+          source_kind: string
+          subject?: string | null
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          blueprint?: Json
+          chapter?: string | null
+          concept_keys?: Json
+          created_at?: string
+          difficulty?: string
+          estimated_minutes?: number
+          exam?: string | null
+          id?: string
+          owner_id?: string
+          source_id?: string | null
+          source_kind?: string
+          subject?: string | null
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      quest_room_results: {
+        Row: {
+          accuracy_pct: number
+          attempt_id: string
+          challenge_kind: string
+          concept_keys: Json
+          created_at: string
+          hints_used: number
+          id: string
+          quest_id: string
+          raw_result: Json
+          room_index: number
+          time_ms: number
+          user_id: string
+        }
+        Insert: {
+          accuracy_pct: number
+          attempt_id: string
+          challenge_kind: string
+          concept_keys?: Json
+          created_at?: string
+          hints_used?: number
+          id?: string
+          quest_id: string
+          raw_result?: Json
+          room_index: number
+          time_ms: number
+          user_id: string
+        }
+        Update: {
+          accuracy_pct?: number
+          attempt_id?: string
+          challenge_kind?: string
+          concept_keys?: Json
+          created_at?: string
+          hints_used?: number
+          id?: string
+          quest_id?: string
+          raw_result?: Json
+          room_index?: number
+          time_ms?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_room_results_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "quest_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_room_results_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quest_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       questions: {
         Row: {
           correct_index: number

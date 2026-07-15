@@ -119,6 +119,19 @@ export const COPY = {
     analytics: "Analytics",
     library: "Mock Library",
     studio: "Mock Test Studio",
+    quest: "Raman Quest",
+    room: "Room",
+    mastery: "Mastery",
+    medal: "Medal",
+  },
+  quest: {
+    tryAgain: "Try again",
+    almostThere: "Almost there",
+    oneMoreHint: "One more hint?",
+    greatImprovement: "Great improvement",
+    fasterEachTime: "You're getting faster",
+    onwards: "Onwards",
+    letsBegin: "Let's begin",
   },
 
 } as const;

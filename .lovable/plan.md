@@ -1,73 +1,131 @@
-# Anusandhan 1.0 — Product Readiness Audit Plan
+## Raman Quest — v1.0 Foundation Plan
 
-This is a **quality pass**, not a feature pass. Everything is additive or a refactor of what already exists. No new routes, no new backend, no new user-facing capabilities.
+Raman Quest is a large flagship feature. Shipping the full vision (12 game types, full adaptive engine, quest map, escape rooms, multiplayer, seasonal events) in one wave would break the project. This plan lands **Foundation v1**: a real, playable, adaptive Quest engine with a small but complete set of interaction types, wired into existing Anusandhan systems. Everything else becomes v1.1+ against the same contracts.
 
-Because the scope covers the whole app (dozens of routes, hundreds of components), I will execute it in **four sequential waves** rather than touching everything in one turn. Each wave ends with a typecheck + spot-check verification before the next begins. You can stop after any wave and ship.
+### What Foundation v1 delivers
 
----
+A student can:
+1. Pick a chapter / PDF / notes / mock / PYQ set.
+2. Generate a Quest with Raman.
+3. Play a 5–7 room adventure with 3 interaction types shipped end-to-end.
+4. See Raman coach between rooms, get a mastery report, and update their concept memory.
 
-## Wave 1 — Foundations & Audit Report (no user-visible change)
+Interaction types shipped in v1: **Lightning Match**, **Timeline Builder**, **Classification Challenge** — plus a reused **MCQ Room** (leveraging the existing quiz engine) for Warm-up / Boss. Later waves add Memory Grid, Diagram Builder, Formula Forge, Crossword, Word Sprint, Spot the Mistake, Sequence Builder, Escape Room.
 
-Purpose: establish the baseline, produce the artefacts every later wave depends on.
+### Architecture (Challenge Engine)
 
-1. **Inventory scan** — enumerate every authenticated route, every "card / header / empty state / loader / badge / chip / button variant" implementation, and every place a shared primitive already exists but isn't used. Output → `docs/audit/inventory.md`.
-2. **Design-token & motion audit** — grep for hardcoded colors (`text-white`, `bg-[#…]`, `text-gray-*`), raw `transition-*` durations, and one-off keyframes. Output → `docs/audit/design-drift.md` with file:line list.
-3. **Duplicate-primitive map** — list every local re-implementation of: section header, stat card, empty state, loader, timeline item, badge, chip, breadcrumb, dialog wrapper. Output → `docs/audit/duplicates.md`.
-4. **Terminology lint** — scan copy for synonym drift (e.g. "Study Notes" vs "Notes", "Learning Journey" vs "History", "Raman" vs "Nova/Mentor"). Output → `docs/audit/copy-drift.md`.
-5. **Release checklist scaffold** — `docs/audit/RELEASE-1.0.md` with all 15 gates as checkboxes, seeded from the scans above.
+Plug-and-play by design so new challenge types are additive.
 
-Deliverable: five audit docs. Zero code changes to `src/`.
+```text
+src/lib/quest/
+  types.ts                 # Quest, Room, Challenge, Attempt, MasteryDelta
+  challenge-registry.ts    # register(kind, component, generator, scorer)
+  quest-engine.ts          # orchestrator: room progression, hints, retries
+  quest-state.ts           # tiny subscribe/getSnapshot store (like workspace)
+  quest-persistence.ts     # sessionStorage snapshot + resume
+  quest-events.ts          # publishes to learning_events for LKL
+  generators/
+    from-chapter.functions.ts     # createServerFn — chapter -> Quest
+    from-document.functions.ts    # PDF/DOCX/notes -> Quest
+    from-mock.functions.ts        # incorrect answers -> Recovery Quest
+    from-pyq.functions.ts         # PYQ set -> Quest
+  challenges/
+    lightning-match.tsx           # Concept ↔ Definition
+    timeline-builder.tsx          # order events / steps
+    classification.tsx            # drag into buckets
+    mcq-room.tsx                  # reuse existing quiz primitives
+  adaptive/
+    difficulty.ts                 # per-answer difficulty update
+    mastery-delta.ts              # map answers -> concept mastery
+  raman/
+    coach.ts                      # what Raman says between rooms
+```
 
----
+Each challenge exports:
+- `kind: ChallengeKind`
+- `Component: React.FC<ChallengeProps>` (input + `onSubmit(attempt)`)
+- `generate(context, ai): Promise<ChallengePayload>`
+- `score(attempt, payload): ChallengeResult` (accuracy, timeMs, hintCount)
 
-## Wave 2 — Additive Primitives & Shared Language (small, safe additions)
+The engine only knows the interface; adding Memory Grid = adding one file + one register call.
 
-Only added if scans in Wave 1 show ≥3 duplicated implementations. Each is a thin wrapper around what already exists in `src/components/system/`, `src/components/app/ui/`, and `src/lib/`.
+### Data model (Lovable Cloud)
 
-- `SectionHeader` primitive (title + eyebrow + actions slot) — used everywhere pages currently hand-roll `<div className="flex items-center justify-between"><h2>…</h2>…</div>`.
-- `StatTile` primitive — unifies `app-metric-card`, exam-hub stat blocks, profile stat rows.
-- `motion-tokens.ts` — export duration/easing constants (`DURATION.fast|base|slow`, `EASE.standard|emphasized`) and matching Tailwind utility class names, so every animation uses the same numbers. Existing `motion-fx-*` utilities are re-exported.
-- `useRestoreScroll(key)` + `useWorkspaceContinuity()` hooks — persist scroll, selected tab, filter state per route into `sessionStorage` (state continuity gate, additive, no store changes).
-- `errors.ts` — one `formatError(err)` + `<ErrorState kind="offline|api|permission|ai|expired" onRetry/>` component that standardizes every catch block's UI. Backed by existing `ThemedEmptyState` styling.
+Three tables, additive, RLS on, standard grants:
 
-Each primitive ships with a short `docs/design-system/<name>.md` usage example.
+- `quest_definitions` — generated quests (source, blueprint JSON of rooms).
+- `quest_attempts` — a student's playthrough (state, current room, results, XP, medal).
+- `quest_room_results` — per-room accuracy / time / hints for analytics.
 
----
+Concept-mastery updates flow through existing `user_concept_mastery` + `learning_events`, not a new store. Confidence / retention updates use the existing spaced-repetition writer so the rest of Anusandhan reacts (revision schedule, Raman priorities, mock recommendations).
 
-## Wave 3 — Migration Sweep (the actual refactor)
+### Server functions (all `createServerFn` + `requireSupabaseAuth`)
 
-Route-by-route, replace local implementations with the shared primitives. Batched by area to keep diffs reviewable:
+- `generateQuestFromChapter({ chapterId })`
+- `generateQuestFromDocument({ documentId })`
+- `generateRecoveryQuestFromMock({ attemptId })`
+- `startQuestAttempt({ questId })` / `saveQuestProgress` / `submitQuestRoom` / `finishQuest`
 
-1. **Profile + Identity** surfaces (already the most polished — easiest win).
-2. **Classroom / Reader / Notes / Flashcards / Quiz** workspaces — apply `UniversalContextBar`, `LearningWorkspaceController`, `SectionHeader`, `StatTile`, standardized empty/loader/error states, restore-scroll hook.
-3. **Exam Hub / Mock Tests / PYQ / Analytics** — same migrations; also unify metric formatting so XP/streak/mastery/readiness read identically to Profile.
-4. **Raman surfaces** (tutor / mentor / planner / insights) — align headers, suggested-action chips, empty states.
-5. **Site chrome** (sidebar, top bar, bottom nav, breadcrumbs, notifications, quick actions) — motion tokens, focus rings, 44×44 tap targets, ARIA labels on icon-only buttons.
+Generation uses the AI Gateway (`google/gemini-3-flash-preview` default) with `Output.object` schemas per challenge kind. Prompts and tools stay server-side.
 
-For each area: run typecheck, spot-check preview at desktop + mobile viewport, tick the matching gate in `RELEASE-1.0.md`.
+### Routes
 
----
+- `src/routes/_authenticated/quest.index.tsx` — Quest Hub (available quests, recommended, in-progress).
+- `src/routes/_authenticated/quest.$id.tsx` — Player shell (renders active room, Raman rail, progress map).
+- `src/routes/_authenticated/quest.$id.report.tsx` — Mastery Report.
+- `_authenticated/classroom.$chapter.tsx` — add "Play Quest" CTA that calls `generateQuestFromChapter` then navigates.
+- `_authenticated/ai.mock-tests.tsx` — after a mock, offer "Recovery Quest" CTA.
+- `_authenticated/ai.notes.tsx` — "Play as Quest" per note/document.
 
-## Wave 4 — Cross-Cutting Gates (a11y, perf, mobile, security, docs)
+### UI language
 
-1. **Accessibility** — icon-only-button `aria-label` sweep, single `<main>` per route, heading order, `h-dvh` swap, contrast tokens, `prefers-reduced-motion` respect in shared motion tokens.
-2. **Performance** — `React.memo` on hot ticker/graph components, `useMemo` around recommendation lists, lazy-load heavy panels (charts, 3D scenes) via `React.lazy`, dedupe React-Query keys, drop unused imports.
-3. **Mobile pass** — verify each authenticated route at 375px: overflow, drawer behavior, chart readability, bottom-nav clearance, keyboard overlap.
-4. **Security & privacy pass** — confirm no service-role usage in client bundle, no PII in `localStorage` beyond the Supabase session, no secrets in exported artefacts; document findings.
-5. **Docs** — `docs/design-system/README.md` index covering: shared components, hooks, design tokens, motion tokens, Student Identity, Learning Compass, Workspace Controller, system primitives, keyboard shortcuts. Each entry links to an example.
-6. **DX cleanup** — remove dead files flagged by the Wave 1 duplicate map, collapse duplicate utility functions, add barrel exports for `system/`, `identity/`, `intelligence/`.
-7. **Final release checklist** — tick every gate in `RELEASE-1.0.md`; anything unticked becomes a follow-up issue in `CHANGELOG.md`.
+Uses the V8 design system exclusively — no new bespoke aesthetic:
+- `SectionHeader`, `StatTile`, `TimelineItem`, `ThemedEmptyState`, `ThemedLoader`, `ErrorState`, `MOTION`, `COPY.terms`.
+- Warm, distraction-free room canvas on `bg-card`, `text-foreground`; accent gradients derived from existing `--primary`.
+- Raman rail reuses the mentor panel style, docked on the right (mobile: bottom sheet).
+- Progress map is a horizontal stepper built from `TimelineItem` tones — v1 stays deliberately simple; the "Knowledge Forest / Formula Cave" illustrated map is a later wave with concept art.
+- Emotional language pulled from `COPY.microcopy` (add a `quest` namespace: `tryAgain`, `almostThere`, `oneMoreHint`, `greatImprovement`, `youreGettingFaster`).
 
----
+### Accessibility (v1 non-negotiables)
 
-## What I will NOT do
+- Every drag interaction has a keyboard equivalent (Space to pick, Arrows to move, Enter to drop; already the shadcn/dnd-kit pattern).
+- Every icon-only control has `aria-label`.
+- Reduced-motion respected via `motion-safe:` — quest animations become cross-fades.
+- Focus trap only inside modal room dialogs; escape returns to Quest Hub.
+- Announces room transitions via `aria-live="polite"`.
+- Meets WCAG AA contrast using existing tokens.
 
-- Add new features, pages, routes, or backend tables.
-- Redesign any existing surface.
-- Change the information architecture or navigation graph.
-- Rename user-facing concepts (Classroom, Exam Hub, Raman, Academic Passport stay as-is).
-- Migrate away from any current library.
+### Adaptive intelligence (v1 scope)
 
-## Suggested first step
+Per-answer signals update:
+- `challenge_difficulty` (next challenge from the pool)
+- `hint_pressure` (Raman offers hints earlier)
+- `concept_mastery_delta` (writes to `user_concept_mastery` + `learning_events`)
 
-Approve this plan and I'll run **Wave 1** end-to-end in the next turn (audit scans + five docs, zero code changes). That alone will surface concrete numbers — "42 hardcoded colors across 18 files", "11 bespoke section headers", "6 duplicate empty states" — and let us decide how aggressive Waves 2–4 should be.
+Retention/revision schedule uses the existing spaced-repetition writer — no new engine.
+
+### Explicitly deferred to v1.1+ (documented, not silently dropped)
+
+Multiplayer, national leaderboards, teacher-hosted events, illustrated quest map ("Knowledge Forest" concept art), Memory Grid, Diagram Builder, Formula Forge, Crossword Studio, Word Sprint, Spot the Mistake, Sequence Builder, Escape Room, Seasonal Events, offline mode. All will slot into the same registry/contract without engine changes.
+
+### Migrations
+
+One SQL migration creating the three tables above with:
+- `GRANT SELECT, INSERT, UPDATE, DELETE ... TO authenticated;`
+- `GRANT ALL ... TO service_role;`
+- `ENABLE ROW LEVEL SECURITY;`
+- Policies: `auth.uid() = user_id` on attempts / room-results; quest_definitions readable by owner + any authenticated user who has been assigned it.
+
+### Success gates for Foundation v1
+
+- Generate a quest from a real chapter and play it end-to-end.
+- Three interaction types feel tactile and pass keyboard + screen-reader smoke.
+- Mastery report writes back to `user_concept_mastery` and `learning_events`.
+- Classroom / Mock Tests / Notes each expose a working entry point.
+- Typecheck clean, no console errors on the happy path.
+
+### Confirmation questions before I start building
+
+1. **Ship scope**: Approve v1 as scoped above (3 real interaction types + MCQ room + engine + Cloud schema + 3 entry points)? Or narrower (e.g. engine + Lightning Match only, everything else stubs) so it lands even faster?
+2. **AI budget**: OK to default generation to `google/gemini-3-flash-preview` (fastest, cheapest for structured extraction), upgrading to `google/gemini-2.5-pro` only for the Boss Challenge? Or force Pro across the board for launch quality?
+3. **Illustrated quest map**: Confirm the animated "Knowledge Forest / Formula Cave" map is v1.1 (v1 ships a clean stepper). If you want the illustrated map in v1, I'll add a design-directions step for the map style before coding — art direction is a fork worth making explicit.

@@ -70,6 +70,7 @@ import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authent
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
 import { Route as AuthenticatedReadIndexRouteImport } from './routes/_authenticated/read.index'
 import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
+import { Route as AuthenticatedQuestIndexRouteImport } from './routes/_authenticated/quest.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
@@ -91,6 +92,7 @@ import { Route as AuthenticatedRamanInsightsRouteImport } from './routes/_authen
 import { Route as AuthenticatedRamanHistoryRouteImport } from './routes/_authenticated/raman.history'
 import { Route as AuthenticatedRamanCommandCenterRouteImport } from './routes/_authenticated/raman.command-center'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
+import { Route as AuthenticatedQuestIdRouteImport } from './routes/_authenticated/quest.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptsConceptIdRouteImport } from './routes/_authenticated/concepts.$conceptId'
 import { Route as AuthenticatedConceptTopicRouteImport } from './routes/_authenticated/concept.$topic'
@@ -137,6 +139,7 @@ import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes
 import { Route as ApiPublicHooksIngestNotificationsRouteImport } from './routes/api/public/hooks/ingest-notifications'
 import { Route as ApiPublicHooksAttributionTickRouteImport } from './routes/api/public/hooks/attribution-tick'
 import { Route as ApiPublicHooksAgentRuntimeTickRouteImport } from './routes/api/public/hooks/agent-runtime-tick'
+import { Route as AuthenticatedQuestIdReportRouteImport } from './routes/_authenticated/quest.$id.report'
 import { Route as AuthenticatedPyqsSessionIdRouteImport } from './routes/_authenticated/pyqs.session.$id'
 import { Route as AuthenticatedClassroomFeaturesFeatureRouteImport } from './routes/_authenticated/classroom.features.$feature'
 
@@ -454,6 +457,11 @@ const AuthenticatedRamanIndexRoute = AuthenticatedRamanIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRamanRoute,
 } as any)
+const AuthenticatedQuestIndexRoute = AuthenticatedQuestIndexRouteImport.update({
+  id: '/quest/',
+  path: '/quest/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedClassroomIndexRoute =
   AuthenticatedClassroomIndexRouteImport.update({
     id: '/',
@@ -572,6 +580,11 @@ const AuthenticatedRamanCommandCenterRoute =
 const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   id: '/quiz/$id',
   path: '/quiz/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedQuestIdRoute = AuthenticatedQuestIdRouteImport.update({
+  id: '/quest/$id',
+  path: '/quest/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedExamStudioExamRoute =
@@ -841,6 +854,12 @@ const ApiPublicHooksAgentRuntimeTickRoute =
     path: '/api/public/hooks/agent-runtime-tick',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedQuestIdReportRoute =
+  AuthenticatedQuestIdReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedQuestIdRoute,
+  } as any)
 const AuthenticatedPyqsSessionIdRoute =
   AuthenticatedPyqsSessionIdRouteImport.update({
     id: '/session/$id',
@@ -951,6 +970,7 @@ export interface FileRoutesByFullPath {
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
+  '/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
   '/raman/history': typeof AuthenticatedRamanHistoryRoute
@@ -972,11 +992,13 @@ export interface FileRoutesByFullPath {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/quest/': typeof AuthenticatedQuestIndexRoute
   '/raman/': typeof AuthenticatedRamanIndexRoute
   '/read/': typeof AuthenticatedReadIndexRoute
   '/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/classroom/features/$feature': typeof AuthenticatedClassroomFeaturesFeatureRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/quest/$id/report': typeof AuthenticatedQuestIdReportRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
   '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
@@ -1079,6 +1101,7 @@ export interface FileRoutesByTo {
   '/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
+  '/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
   '/raman/history': typeof AuthenticatedRamanHistoryRoute
@@ -1100,10 +1123,12 @@ export interface FileRoutesByTo {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/classroom': typeof AuthenticatedClassroomIndexRoute
+  '/quest': typeof AuthenticatedQuestIndexRoute
   '/read': typeof AuthenticatedReadIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
   '/classroom/features/$feature': typeof AuthenticatedClassroomFeaturesFeatureRoute
   '/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/quest/$id/report': typeof AuthenticatedQuestIdReportRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
   '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
@@ -1211,6 +1236,7 @@ export interface FileRoutesById {
   '/_authenticated/concept/$topic': typeof AuthenticatedConceptTopicRoute
   '/_authenticated/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
+  '/_authenticated/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
   '/_authenticated/raman/history': typeof AuthenticatedRamanHistoryRoute
@@ -1232,11 +1258,13 @@ export interface FileRoutesById {
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/_authenticated/quest/': typeof AuthenticatedQuestIndexRoute
   '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
   '/_authenticated/read/': typeof AuthenticatedReadIndexRoute
   '/_authenticated/study-hub/': typeof AuthenticatedStudyHubIndexRoute
   '/_authenticated/classroom/features/$feature': typeof AuthenticatedClassroomFeaturesFeatureRoute
   '/_authenticated/pyqs/session/$id': typeof AuthenticatedPyqsSessionIdRoute
+  '/_authenticated/quest/$id/report': typeof AuthenticatedQuestIdReportRoute
   '/api/public/hooks/agent-runtime-tick': typeof ApiPublicHooksAgentRuntimeTickRoute
   '/api/public/hooks/attribution-tick': typeof ApiPublicHooksAttributionTickRoute
   '/api/public/hooks/ingest-notifications': typeof ApiPublicHooksIngestNotificationsRoute
@@ -1343,6 +1371,7 @@ export interface FileRouteTypes {
     | '/concept/$topic'
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
+    | '/quest/$id'
     | '/quiz/$id'
     | '/raman/command-center'
     | '/raman/history'
@@ -1364,11 +1393,13 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/classroom/'
+    | '/quest/'
     | '/raman/'
     | '/read/'
     | '/study-hub/'
     | '/classroom/features/$feature'
     | '/pyqs/session/$id'
+    | '/quest/$id/report'
     | '/api/public/hooks/agent-runtime-tick'
     | '/api/public/hooks/attribution-tick'
     | '/api/public/hooks/ingest-notifications'
@@ -1471,6 +1502,7 @@ export interface FileRouteTypes {
     | '/concept/$topic'
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
+    | '/quest/$id'
     | '/quiz/$id'
     | '/raman/command-center'
     | '/raman/history'
@@ -1492,10 +1524,12 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/classroom'
+    | '/quest'
     | '/read'
     | '/study-hub'
     | '/classroom/features/$feature'
     | '/pyqs/session/$id'
+    | '/quest/$id/report'
     | '/api/public/hooks/agent-runtime-tick'
     | '/api/public/hooks/attribution-tick'
     | '/api/public/hooks/ingest-notifications'
@@ -1602,6 +1636,7 @@ export interface FileRouteTypes {
     | '/_authenticated/concept/$topic'
     | '/_authenticated/concepts/$conceptId'
     | '/_authenticated/exam-studio/$exam'
+    | '/_authenticated/quest/$id'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/raman/command-center'
     | '/_authenticated/raman/history'
@@ -1623,11 +1658,13 @@ export interface FileRouteTypes {
     | '/api/ai/generate'
     | '/api/ai/health'
     | '/_authenticated/classroom/'
+    | '/_authenticated/quest/'
     | '/_authenticated/raman/'
     | '/_authenticated/read/'
     | '/_authenticated/study-hub/'
     | '/_authenticated/classroom/features/$feature'
     | '/_authenticated/pyqs/session/$id'
+    | '/_authenticated/quest/$id/report'
     | '/api/public/hooks/agent-runtime-tick'
     | '/api/public/hooks/attribution-tick'
     | '/api/public/hooks/ingest-notifications'
@@ -2092,6 +2129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRamanIndexRouteImport
       parentRoute: typeof AuthenticatedRamanRoute
     }
+    '/_authenticated/quest/': {
+      id: '/_authenticated/quest/'
+      path: '/quest'
+      fullPath: '/quest/'
+      preLoaderRoute: typeof AuthenticatedQuestIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/classroom/': {
       id: '/_authenticated/classroom/'
       path: '/'
@@ -2237,6 +2281,13 @@ declare module '@tanstack/react-router' {
       path: '/quiz/$id'
       fullPath: '/quiz/$id'
       preLoaderRoute: typeof AuthenticatedQuizIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quest/$id': {
+      id: '/_authenticated/quest/$id'
+      path: '/quest/$id'
+      fullPath: '/quest/$id'
+      preLoaderRoute: typeof AuthenticatedQuestIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/exam-studio/$exam': {
@@ -2561,6 +2612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAgentRuntimeTickRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/quest/$id/report': {
+      id: '/_authenticated/quest/$id/report'
+      path: '/report'
+      fullPath: '/quest/$id/report'
+      preLoaderRoute: typeof AuthenticatedQuestIdReportRouteImport
+      parentRoute: typeof AuthenticatedQuestIdRoute
+    }
     '/_authenticated/pyqs/session/$id': {
       id: '/_authenticated/pyqs/session/$id'
       path: '/session/$id'
@@ -2721,6 +2779,17 @@ const AuthenticatedRamanRouteChildren: AuthenticatedRamanRouteChildren = {
 const AuthenticatedRamanRouteWithChildren =
   AuthenticatedRamanRoute._addFileChildren(AuthenticatedRamanRouteChildren)
 
+interface AuthenticatedQuestIdRouteChildren {
+  AuthenticatedQuestIdReportRoute: typeof AuthenticatedQuestIdReportRoute
+}
+
+const AuthenticatedQuestIdRouteChildren: AuthenticatedQuestIdRouteChildren = {
+  AuthenticatedQuestIdReportRoute: AuthenticatedQuestIdReportRoute,
+}
+
+const AuthenticatedQuestIdRouteWithChildren =
+  AuthenticatedQuestIdRoute._addFileChildren(AuthenticatedQuestIdRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
@@ -2779,12 +2848,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedConceptTopicRoute: typeof AuthenticatedConceptTopicRoute
   AuthenticatedConceptsConceptIdRoute: typeof AuthenticatedConceptsConceptIdRoute
+  AuthenticatedQuestIdRoute: typeof AuthenticatedQuestIdRouteWithChildren
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedReadNoteIdRoute: typeof AuthenticatedReadNoteIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
   AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
+  AuthenticatedQuestIndexRoute: typeof AuthenticatedQuestIndexRoute
   AuthenticatedReadIndexRoute: typeof AuthenticatedReadIndexRoute
   AuthenticatedStudyHubIndexRoute: typeof AuthenticatedStudyHubIndexRoute
 }
@@ -2847,6 +2918,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedConceptTopicRoute: AuthenticatedConceptTopicRoute,
   AuthenticatedConceptsConceptIdRoute: AuthenticatedConceptsConceptIdRoute,
+  AuthenticatedQuestIdRoute: AuthenticatedQuestIdRouteWithChildren,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedReadNoteIdRoute: AuthenticatedReadNoteIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
@@ -2854,6 +2926,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedSettingsNotificationsRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
   AuthenticatedStudyHubNewRoute: AuthenticatedStudyHubNewRoute,
+  AuthenticatedQuestIndexRoute: AuthenticatedQuestIndexRoute,
   AuthenticatedReadIndexRoute: AuthenticatedReadIndexRoute,
   AuthenticatedStudyHubIndexRoute: AuthenticatedStudyHubIndexRoute,
 }
