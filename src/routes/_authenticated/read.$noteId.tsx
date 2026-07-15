@@ -357,6 +357,16 @@ function ReaderPage() {
                 onReset={readingPrefs.reset}
               />
               {uid && noteId && <BookmarkQuickButton userId={uid} noteId={noteId} />}
+              {readerLearningItems.length > 0 && (
+                <LearningLauncher
+                  source="reader"
+                  profile="reader"
+                  scopeLabel={note?.title ?? "Chapter"}
+                  scopeKind="pdf"
+                  items={readerLearningItems}
+                  label="Guided reading"
+                />
+              )}
               <ToolbarToggle
                 label={rightOpen ? "Hide side panel" : "Show side panel"}
                 onClick={() => setRightOpen((v) => !v)}
