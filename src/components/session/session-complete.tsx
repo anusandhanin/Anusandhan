@@ -25,17 +25,20 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
   const strongest = strongestConcept(state.answers);
   const weakest = weakestConcept(state.answers);
   const minutes = Math.max(1, Math.round((Date.now() - state.startedAt) / 60000));
-  const retention = Math.max(40, Math.min(96, Math.round(acc * 0.9 + (100 - illusion) * 0.1)));
+  const retention = estimateRetention(state.answers);
 
   return (
     <div className={cn("space-y-4 animate-fade-in", className)}>
       <div className="rounded-2xl border bg-card p-6">
-        <div className="flex items-center gap-3">
-          <Trophy className="h-6 w-6 text-amber-500" aria-hidden />
-          <div>
-            <div className="text-lg font-semibold">Session complete</div>
-            <div className="text-xs text-muted-foreground">{state.scope.label}</div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Trophy className="h-6 w-6 text-amber-500" aria-hidden />
+            <div>
+              <div className="text-lg font-semibold">Session complete</div>
+              <div className="text-xs text-muted-foreground">{state.scope.label}</div>
+            </div>
           </div>
+          <SessionExport state={state} />
         </div>
 
         <dl className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
