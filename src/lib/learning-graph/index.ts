@@ -49,7 +49,7 @@ export interface ConceptNode {
   attempts: number;
   correct: number;
   mistakes: number;
-  lastConfidence?: "low" | "some" | "high";
+  lastConfidence?: "guess" | "some" | "high";
   /** Surfaces where this concept has appeared. */
   surfaces: Set<LearningSurface>;
   /** Latest ISO timestamp any surface touched this concept. */
