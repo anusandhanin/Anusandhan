@@ -1733,6 +1733,23 @@
   .reader-focus [data-reader-aside] { transition: none; }
 }
 
+/* Universal Focus Mode (opt-in via `useFocusMode` primitive).
+   Hides app chrome so any learning module can become the whole
+   viewport without per-module CSS. Modules that shouldn't hide
+   chrome simply do not render <FocusModeButton />. */
+body[data-focus="on"] [data-app-header],
+body[data-focus="on"] [data-app-footer],
+body[data-focus="on"] [data-app-sidebar],
+body[data-focus="on"] [data-mobile-nav] {
+  display: none !important;
+}
+body[data-focus="on"] [data-app-main] {
+  padding: 0 !important;
+  max-width: none !important;
+}
+
+
+
 /* -------- Reader Workspace highlight marks (Slice 2) -------- */
 .reader-hl { padding: 0.05em 0; border-radius: 2px; cursor: pointer; transition: filter 120ms; }
 .reader-hl:hover { filter: brightness(0.95); }
