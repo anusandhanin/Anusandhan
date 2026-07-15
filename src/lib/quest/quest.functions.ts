@@ -262,17 +262,17 @@ export const finishAttempt = createServerFn({ method: "POST" })
       .from("quest_room_results").select("*")
       .eq("attempt_id", data.attemptId).eq("user_id", userId);
     if (e0) throw e0;
-    const roomResults: RoomResult[] = (results ?? []).map((r: {
-      accuracy_pct: number | string; time_ms: number; hints_used: number;
-      concept_keys: unknown; raw_result: { correctItemCount?: number; totalItemCount?: number };
-    }) => ({
-      accuracyPct: Number(r.accuracy_pct),
-      timeMs: r.time_ms,
-      hintsUsed: r.hints_used,
-      correctItemCount: r.raw_result?.correctItemCount ?? 0,
-      totalItemCount: r.raw_result?.totalItemCount ?? 0,
-      conceptKeys: Array.isArray(r.concept_keys) ? (r.concept_keys as string[]) : [],
-    }));
+    const roomResults: RoomResult[] = (results ?? []).map((r) => {
+      const raw = (r.raw_result ?? {}) as { correctItemCount?: number; totalItemCount?: number };
+      return {
+        accuracyPct: Number(r.accuracy_pct),
+        timeMs: r.time_ms,
+        hintsUsed: r.hints_used,
+        correctItemCount: Number(raw.correctItemCount ?? 0),
+        totalItemCount: Number(raw.totalItemCount ?? 0),
+        conceptKeys: Array.isArray(r.concept_keys) ? (r.concept_keys as string[]) : [],
+      };
+    });
     const summary = computeQuestSummary(roomResults);
     const { data: updated, error } = await supabase
       .from("quest_attempts")
