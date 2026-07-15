@@ -34,6 +34,7 @@ import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
 import { DesktopDashboard } from "@/components/dashboard/desktop-dashboard";
 import { TodayFocusCard } from "@/components/adaptive/today-focus-card";
+import { LivingHome } from "@/components/learning/living-home";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
@@ -256,6 +257,9 @@ function Dashboard() {
       {/* ── Mobile / tablet (<lg) — original layout, preserved exactly ── */}
       <div className="lg:hidden">
       <PageShell>
+        {/* Living Home — additive strip driven entirely by the Learning Graph. */}
+        <LivingHome userName={firstName} />
+
         {/* Phase 3.1 — AI Daily Mission is the primary answer to
             "What should I do today?". Composes SIL + Revision + Recommendations. */}
         <DailyMissionHero />
