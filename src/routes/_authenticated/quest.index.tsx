@@ -16,6 +16,9 @@ import { MOTION } from "@/lib/motion-tokens";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WeeklyMegaQuest } from "@/components/quest/mega/weekly-mega-quest";
+import { CollectionsGrid } from "@/components/quest/collections/collections-grid";
+import { deriveCollections } from "@/lib/quest/collections";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/quest/")({
@@ -95,6 +98,8 @@ function QuestHubPage() {
         }
       />
 
+      <WeeklyMegaQuest />
+
       <section
         className={cn(
           "rounded-3xl border border-border bg-card p-5 sm:p-6 transition-colors",
@@ -169,6 +174,17 @@ function QuestHubPage() {
               return <QuestCard key={q.id} quest={q} attempt={attempt} />;
             })}
           </ul>
+        </section>
+      )}
+
+      {state && state.attempts.length > 0 && (
+        <section className="space-y-3">
+          <SectionHeader
+            as="h2"
+            title="Collections"
+            subtitle="Meaningful milestones — not useless achievements."
+          />
+          <CollectionsGrid badges={deriveCollections(state.attempts)} />
         </section>
       )}
     </div>

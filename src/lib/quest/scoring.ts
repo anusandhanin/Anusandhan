@@ -93,3 +93,14 @@ export function toRoomResult(input: {
     conceptKeys,
   };
 }
+
+/** Combo counter — correct rooms lift, misses reset. Missing never punishes. */
+export function nextCombo(prev: number, result: RoomResult): number {
+  return result.accuracyPct >= 80 ? prev + 1 : 0;
+}
+
+/** True when the whole quest was cleared without hints at ≥99% first pass. */
+export function isPerfectRun(results: RoomResult[]): boolean {
+  if (!results.length) return false;
+  return results.every((r) => r.accuracyPct >= 99 && r.hintsUsed === 0);
+}

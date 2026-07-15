@@ -36,3 +36,18 @@ export function ramanEncouragement(roomIndex: number, roomTotal: number): string
   if (remaining === 1) return "One more room to go — you're almost home.";
   return `${remaining} rooms to go — keep the momentum.`;
 }
+
+/** Streak-aware micro-line for the inter-room bubble. */
+export function ramanStreakLine(combo: number): string | null {
+  if (combo >= 12) return "Twelve in a row. I'm raising the difficulty.";
+  if (combo >= 7)  return "Seven straight — you're locked in.";
+  if (combo >= 3)  return "Three correct in a row. Momentum.";
+  return null;
+}
+
+/** Mistake-aware bubble line. Never scolds; names the pattern gently. */
+export function ramanMistakeLine(accuracyPct: number, hintsUsed: number): string {
+  if (accuracyPct >= 60) return "Small slip. The concept is landing.";
+  if (hintsUsed > 0)     return "The hints helped — that's what they're for. Let's try one more.";
+  return "Nice attempt. Let's practice one more before moving on.";
+}
