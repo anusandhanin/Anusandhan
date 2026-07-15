@@ -95,6 +95,39 @@ These are earnest _new_ features and are explicitly not RC1 scope.
 - Move Raman chat responses to SSE/streaming; keep the same voice
   rules from `experience-primitives.md`.
 
+## Focus Mode
+
+RC1 ships the primitive (`<FocusMode>`, `useFocusMode`) and one
+reference wiring (Flashcards). The following build on it and are
+post-RC1 work:
+
+### F-17. Wire Focus Mode into every learning module
+- Quiz player, Mock test, Reader viewer, Notes, Mind Maps, PDF
+  Reader, Pomodoro, AI Tutor — mount `<FocusMode />` in the top-right.
+- Tag any custom chrome that should hide with `data-app-header`,
+  `data-app-footer`, `data-app-sidebar`, or `data-mobile-nav`.
+- Per-module content chrome (Quiz: keep only question/options/timer/
+  nav/flag/quit; Mock: keep only timer/palette/nav/mark/submit; etc.)
+  is a **conditional render inside the module**, driven by
+  `useFocusMode().active`. No new CSS.
+
+### F-18. Deep Focus analytics
+- Add two events to the fixed set in `docs/rc1-instrumentation.md`
+  (delete two lower-value events to make room):
+  `learning.focus_entered`, `learning.focus_exited` (with duration).
+- Metrics: Deep Focus Today / Week / Month, Longest Session, Focus
+  Streak, Session count. Project from events; no new table.
+- Only uninterrupted focus sessions (no `focus_exited` before session
+  end) contribute.
+
+### F-19. Raman Focus Mode suggestions
+- When Raman recommends a long session (mock > 60min, chapter with
+  reading_time > 20min, mock test start), append one line:
+  _"This is a long session — enter Focus Mode?"_
+- Surface via existing `SmartNextActions` reason line; no new UI.
+- Never interrupt an active session.
+
+
 ## Explicitly out of scope forever
 
 - New AI agents (Raman is the only assistant).
