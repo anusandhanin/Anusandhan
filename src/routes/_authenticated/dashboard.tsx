@@ -34,6 +34,7 @@ import { useSelectedExam } from "@/lib/exam-context";
 import { GraduationCap as ExamIcon } from "lucide-react";
 import { DesktopDashboard } from "@/components/dashboard/desktop-dashboard";
 import { TodayFocusCard } from "@/components/adaptive/today-focus-card";
+import { LivingHome } from "@/components/learning/living-home";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
