@@ -66,6 +66,86 @@ Always the same four beats — enforced by `WorkspaceHero` /
 Never say *Amazing*, *Smart*, *Magic*, *AI-powered*, *Boost*.
 Say what the student did or what they'll gain.
 
+## Canonical hero configurations (RC1)
+
+`WorkspaceHero` supports three configurations. Anything outside these
+three should be discussed in review — not shipped.
+
+**A. Library hero** — a page that lists items to pick from.
+Example: `quizzes`, `flashcards`, `read.index`, `pyqs`, `mock-tests`.
+
+```tsx
+<WorkspaceHero
+  title="Quizzes"
+  context="Timed practice with adaptive difficulty."
+  fallbackSurface="quiz"
+  primaryLabel="Generate a quiz"
+  onPrimary={() => navigate({ to: "/ai/quiz-generator" })}
+/>
+```
+
+**B. Player hero** — a page that resumes or starts one activity.
+Example: `read.$noteId`, `quiz.$id`, `revision-pack.$id`.
+
+```tsx
+<WorkspaceHero
+  title={note.title}
+  context={`${note.subject} · ${note.reading_time_minutes} min`}
+  recommendation={{
+    headline: "Resume from your last checkpoint",
+    reason: "You paused mid-section",
+    estMinutes: remainingMin,
+  }}
+  primaryLabel="Continue reading"
+  onPrimary={resume}
+  secondaryLabel="Restart"
+  onSecondary={restart}
+/>
+```
+
+**C. Story hero** — a page that shows a personal picture.
+Example: `dashboard` (via `LivingHomeHero`), `profile`.
+
+```tsx
+<WorkspaceHero
+  title={`Welcome back, ${firstName}`}
+  context="Here's where you are in your journey."
+  aside={<StreakRing days={streak} />}
+/>
+```
+
+Never render two heroes on one page. If the design needs two
+recommendations, use one hero + one `SmartNextActions` strip.
+
+## Loader presets (RC1)
+
+`ContextualLoader` ships with 9 presets — every wait uses one.
+No new presets without adding them to the preset map first.
+
+| Preset            | Use when…                                            |
+| ----------------- | ---------------------------------------------------- |
+| `session`         | Session OS is warming up                             |
+| `concepts`        | Fetching related concepts from the graph             |
+| `journey`         | Building today's plan                                |
+| `progress`        | Reading heatmap / timeline / mastery                 |
+| `recommendations` | `recommend()` is being called                        |
+| `reader`          | Opening a note in the reading workspace              |
+| `flashcards`      | Ordering a deck                                      |
+| `quiz`            | Adapting difficulty for a run                        |
+| `generic`         | Anything else that will resolve in < 2 s             |
+
+If a wait needs structural placeholders (Reader body, Mock review),
+promote to a documented `<ContentSkeleton>` primitive — do not
+inline `animate-pulse` divs.
+
+## Empty state rules (RC1)
+
+Every `ContextualEmpty` MUST have a `primary` action, and the action
+MUST launch an existing workflow (never a route that says "coming
+soon"). Screens where "there's genuinely nothing to do" (e.g.
+`certificates` before any are earned) still get a CTA that surfaces
+_how to earn one_.
+
 ## Adding a new workspace
 
 1. Wrap the route in `<AppShell>`.
@@ -77,3 +157,4 @@ Say what the student did or what they'll gain.
    OS via `LearningLauncher` — never build a parallel review loop.
 
 That's it. No new schema, no new provider, no new route conventions.
+
