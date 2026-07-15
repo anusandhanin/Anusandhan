@@ -31,7 +31,9 @@ export const Route = createFileRoute("/_authenticated/classroom/")({
 
 function ClassroomDashboard() {
   const { user } = useAuth();
+  useRestoreScroll("classroom.dashboard", { target: "window" });
   const uid = user?.id ?? "";
+
   const hubs = useStudyHubs();
   const last = useMemo(() => getLastChapter(), [hubs]);
 
