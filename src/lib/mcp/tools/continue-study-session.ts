@@ -1,5 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
-import { logInvocation, ok, requireAuth, supabaseForUser } from "./_shared";
+import { logInvocation, ok, requireAuth, safe, supabaseForUser } from "./_shared";
 
 export default defineTool({
   name: "continue_study_session",
@@ -14,49 +14,46 @@ export default defineTool({
     await logInvocation(ctx, "continue_study_session", {});
     const supabase = supabaseForUser(ctx);
 
-    const [session, reading, flashcards, quiz, note] = await Promise.all([
-      supabase
-        .from("learning_sessions")
-        .select("*")
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
-        .then((r) => r.data)
-        .catch(() => null),
-      supabase
-        .from("pdf_reading_progress")
-        .select("*")
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
-        .then((r) => r.data)
-        .catch(() => null),
+    const sessionRes = await safe(
+      supabase.from("learning_sessions").select("*").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+      { data: null as any },
+    );
+    const readingRes = await safe(
+      supabase.from("pdf_reading_progress").select("*").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+      { data: null as any },
+    );
+    const flashRes = await safe(
       supabase
         .from("ai_flashcard_decks")
         .select("id, title, subject, chapter, updated_at")
         .order("updated_at", { ascending: false })
         .limit(1)
-        .maybeSingle()
-        .then((r) => r.data)
-        .catch(() => null),
+        .maybeSingle(),
+      { data: null as any },
+    );
+    const quizRes = await safe(
       supabase
         .from("ai_quiz_attempts")
         .select("*")
         .is("completed_at", null)
         .order("started_at", { ascending: false })
         .limit(1)
-        .maybeSingle()
-        .then((r) => r.data)
-        .catch(() => null),
+        .maybeSingle(),
+      { data: null as any },
+    );
+    const noteRes = await safe(
       supabase
         .from("ai_notes")
         .select("id, title, subject, chapter, updated_at")
         .order("updated_at", { ascending: false })
         .limit(1)
-        .maybeSingle()
-        .then((r) => r.data)
-        .catch(() => null),
-    ]);
+        .maybeSingle(),
+      { data: null as any },
+    );
+
+    const session = sessionRes.data;
+    const reading = readingRes.data;
+    const quiz = quizRes.data;
 
     let recommended = "Open Anusandhan to start a new session.";
     if (quiz) recommended = "Resume your unfinished quiz.";
@@ -70,8 +67,8 @@ export default defineTool({
       progress_position: reading
         ? { document_id: reading.document_id, page: reading.last_page, scroll: reading.scroll_position }
         : null,
-      open_note: note,
-      active_flashcard_deck: flashcards,
+      open_note: noteRes.data,
+      active_flashcard_deck: flashRes.data,
       unfinished_quiz: quiz,
       current_workspace: session?.workspace ?? session?.surface ?? null,
       recommended_next_action: recommended,

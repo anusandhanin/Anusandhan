@@ -1,5 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
-import { fail, logInvocation, ok, requireAuth, supabaseForUser, todayISO } from "./_shared";
+import { logInvocation, ok, requireAuth, safe, supabaseForUser, todayISO } from "./_shared";
 
 export default defineTool({
   name: "get_daily_mission",
@@ -15,67 +15,58 @@ export default defineTool({
     const supabase = supabaseForUser(ctx);
     const today = todayISO();
 
-    const [{ data: missions }, { data: streak }, { data: revisions }, { data: plan }] =
-      await Promise.all([
-        supabase
-          .from("daily_missions")
-          .select("*")
-          .eq("mission_date", today)
-          .limit(1)
-          .maybeSingle()
-          .then((r) => ({ data: r.data }))
-          .catch(() => ({ data: null })),
-        supabase
-          .from("user_streaks")
-          .select("*")
-          .maybeSingle()
-          .then((r) => ({ data: r.data }))
-          .catch(() => ({ data: null })),
-        supabase
-          .from("smart_flashcard_reviews")
-          .select("id, due_at, card_id")
-          .lte("due_at", `${today}T23:59:59Z`)
-          .order("due_at", { ascending: true })
-          .limit(25)
-          .then((r) => ({ data: r.data ?? [] }))
-          .catch(() => ({ data: [] })),
-        supabase
-          .from("study_plan_items")
-          .select("*")
-          .eq("scheduled_date", today)
-          .order("order_index", { ascending: true })
-          .then((r) => ({ data: r.data ?? [] }))
-          .catch(() => ({ data: [] })),
-      ]);
+    const missionRes = await safe(
+      supabase.from("daily_missions").select("*").eq("mission_date", today).limit(1).maybeSingle(),
+      { data: null as any },
+    );
+    const streakRes = await safe(
+      supabase.from("user_streaks").select("*").maybeSingle(),
+      { data: null as any },
+    );
+    const revisionsRes = await safe(
+      supabase
+        .from("smart_flashcard_reviews")
+        .select("id, due_at, card_id")
+        .lte("due_at", `${today}T23:59:59Z`)
+        .order("due_at", { ascending: true })
+        .limit(25),
+      { data: [] as any[] },
+    );
+    const planRes = await safe(
+      supabase
+        .from("study_plan_items")
+        .select("*")
+        .eq("scheduled_date", today)
+        .order("order_index", { ascending: true }),
+      { data: [] as any[] },
+    );
 
-    const objectives = (plan ?? []).map((p: any) => ({
+    const plan: any[] = planRes.data ?? [];
+    const objectives = plan.map((p) => ({
       id: p.id,
       title: p.title ?? p.item_title ?? "Study block",
       chapter: p.chapter_id ?? null,
       completed: !!p.completed_at,
     }));
-    const completed = objectives.filter((o) => o.completed).length;
+    const completed = objectives.filter((o: any) => o.completed).length;
     const completion_pct = objectives.length ? Math.round((completed / objectives.length) * 100) : 0;
-    const estimated_minutes = (plan ?? []).reduce(
-      (acc: number, p: any) => acc + (p.estimated_minutes ?? 20),
-      0,
-    );
+    const estimated_minutes = plan.reduce((acc, p) => acc + (p.estimated_minutes ?? 20), 0);
 
     return ok({
       date: today,
-      mission: missions ?? null,
+      mission: missionRes.data ?? null,
       objectives,
-      pending_tasks: objectives.filter((o) => !o.completed),
-      recommended_chapters: (plan ?? [])
-        .map((p: any) => p.chapter_id)
+      pending_tasks: objectives.filter((o: any) => !o.completed),
+      recommended_chapters: plan
+        .map((p) => p.chapter_id)
         .filter((v: unknown, i: number, a: unknown[]) => v && a.indexOf(v) === i),
-      revisions_due_today: revisions,
-      current_streak: streak?.current_streak ?? 0,
-      longest_streak: streak?.longest_streak ?? 0,
+      revisions_due_today: revisionsRes.data ?? [],
+      current_streak: streakRes.data?.current_streak ?? 0,
+      longest_streak: streakRes.data?.longest_streak ?? 0,
       estimated_minutes,
       completion_pct,
       raman_summary:
-        missions?.motivational_message ??
+        missionRes.data?.motivational_message ??
         (objectives.length === 0
           ? "No mission yet for today. Open Anusandhan to generate one."
           : `You've completed ${completion_pct}% of today's plan. Keep the streak going!`),

@@ -1,5 +1,5 @@
 import { defineTool } from "@lovable.dev/mcp-js";
-import { logInvocation, ok, requireAuth, supabaseForUser, todayISO } from "./_shared";
+import { logInvocation, ok, requireAuth, safe, supabaseForUser, todayISO } from "./_shared";
 
 export default defineTool({
   name: "get_revision_schedule",
@@ -16,41 +16,46 @@ export default defineTool({
     const today = todayISO();
     const endOfToday = `${today}T23:59:59Z`;
 
-    const [dueToday, overdue, upcoming] = await Promise.all([
+    const dueTodayRes = await safe(
       supabase
         .from("smart_flashcard_reviews")
         .select("id, card_id, due_at, interval_days")
         .gte("due_at", `${today}T00:00:00Z`)
         .lte("due_at", endOfToday)
-        .order("due_at", { ascending: true })
-        .then((r) => r.data ?? [])
-        .catch(() => []),
+        .order("due_at", { ascending: true }),
+      { data: [] as any[] },
+    );
+    const overdueRes = await safe(
       supabase
         .from("smart_flashcard_reviews")
         .select("id, card_id, due_at, interval_days")
         .lt("due_at", `${today}T00:00:00Z`)
         .order("due_at", { ascending: true })
-        .limit(100)
-        .then((r) => r.data ?? [])
-        .catch(() => []),
+        .limit(100),
+      { data: [] as any[] },
+    );
+    const upcomingRes = await safe(
       supabase
         .from("smart_flashcard_reviews")
         .select("id, card_id, due_at, interval_days")
         .gt("due_at", endOfToday)
         .order("due_at", { ascending: true })
-        .limit(50)
-        .then((r) => r.data ?? [])
-        .catch(() => []),
-    ]);
+        .limit(50),
+      { data: [] as any[] },
+    );
 
+    const dueToday = dueTodayRes.data ?? [];
+    const overdue = overdueRes.data ?? [];
+    const upcoming = upcomingRes.data ?? [];
     const totalNow = dueToday.length + overdue.length;
+
     return ok({
       date: today,
       due_today: dueToday,
       overdue,
       upcoming_queue: upcoming,
       next_review_dates: upcoming.slice(0, 10).map((u: any) => u.due_at),
-      estimated_completion_minutes: Math.round(totalNow * 0.5), // ~30s/card
+      estimated_completion_minutes: Math.round(totalNow * 0.5),
     });
   },
 });
