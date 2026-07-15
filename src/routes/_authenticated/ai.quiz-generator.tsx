@@ -442,3 +442,33 @@ function StatusPill({ status }: { status: string }) {
     </span>
   );
 }
+
+function QuizReadyPanel({ id, payload, onLegacy }: { id: string; payload: QuizPayload; onLegacy: () => void }) {
+  const items = useMemo(() => quizToLearningItems(payload), [payload]);
+  return (
+    <div className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5">
+      <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-brand font-semibold">
+        <Sparkles className="size-3.5" /> Quiz ready · {items.length} questions
+      </div>
+      <p className="mt-2 text-sm">
+        Start a guided Learning Session — Raman will pace, adapt, and coach — or open the classic Quiz Studio.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <LearningLauncher
+          source="quiz"
+          profile="quiz"
+          scopeLabel={payload.title}
+          items={items}
+          label="Start Learning Session"
+          variant="default"
+        />
+        <button onClick={onLegacy} className="text-sm font-semibold text-brand hover:underline">
+          Open in Quiz Studio →
+        </button>
+      </div>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        Quiz id: <span className="font-mono">{id.slice(0, 8)}</span>
+      </p>
+    </div>
+  );
+}
