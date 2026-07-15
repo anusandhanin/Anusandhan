@@ -52,20 +52,13 @@ function Flashcards() {
       <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate — or launch a guided session with Raman.</p>
 
       {isLoading ? (
-        <div className="max-w-xl mx-auto"><SkeletonList rows={3} /></div>
+        <div className="max-w-xl mx-auto"><ContextualLoader preset="flashcards" /></div>
       ) : cards.length === 0 ? (
-        <EmptyState
+        <ContextualEmpty
           icon={Layers}
           title="Your flashcard deck is empty"
-          description="Generate your first AI deck from any note, PYQ, or concept — Raman turns them into spaced-repetition cards in seconds."
-          action={
-            <Link
-              to="/ai/flashcards-studio"
-              className="press inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Sparkles className="size-4" aria-hidden /> Generate flashcards
-            </Link>
-          }
+          description="Generate your first deck from any note, PYQ, or concept — Raman turns them into spaced-repetition cards in seconds."
+          primary={{ label: "Generate flashcards", href: "/ai/flashcards-studio" }}
         />
       ) : (
         <div className="max-w-xl mx-auto">
