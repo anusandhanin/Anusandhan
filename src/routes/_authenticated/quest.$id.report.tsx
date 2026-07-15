@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/quest/$id/report")({
   errorComponent: ({ error, reset }) => (
     <ErrorState kind={classifyError(error)}
       title="Report couldn't load"
-      message={String(error?.message ?? error)}
+      body={String(error?.message ?? error)}
       onRetry={reset} />
   ),
   notFoundComponent: () => <ThemedEmptyState kind="generic" title="Report not found" />,

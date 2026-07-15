@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/quest/$id")({
   errorComponent: ({ error, reset }) => (
     <ErrorState kind={classifyError(error)}
       title="This quest couldn't be opened"
-      message={String(error?.message ?? error)}
+      body={String(error?.message ?? error)}
       onRetry={reset} />
   ),
   notFoundComponent: () => <ThemedEmptyState kind="generic" title="Quest not found" />,

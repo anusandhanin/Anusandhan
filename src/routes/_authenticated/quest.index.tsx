@@ -6,8 +6,6 @@
  */
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-
-import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
 import { Sparkles, Compass, Play, RefreshCw } from "lucide-react";
 import { generateQuest, listQuests } from "@/lib/quest/quest.functions";
