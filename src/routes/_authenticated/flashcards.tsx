@@ -38,16 +38,19 @@ function Flashcards() {
     <AppShell>
       <div className="flex items-start justify-between gap-4 mb-2">
         <h1 className="font-heading text-3xl font-bold">Flashcards</h1>
-        {learningItems.length > 0 ? (
-          <LearningLauncher
-            source="flashcards"
-            profile="flashcards"
-            scopeLabel="Flashcard deck"
-            scopeKind="topic"
-            items={learningItems}
-            label="Start Learning Session"
-          />
-        ) : null}
+        <div className="flex items-center gap-2">
+          {learningItems.length > 0 ? (
+            <LearningLauncher
+              source="flashcards"
+              profile="flashcards"
+              scopeLabel="Flashcard deck"
+              scopeKind="topic"
+              items={learningItems}
+              label="Start Learning Session"
+            />
+          ) : null}
+          <FocusMode />
+        </div>
       </div>
       <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate — or launch a guided session with Raman.</p>
 
