@@ -8,8 +8,16 @@ Categories match `docs/rc1-code-freeze.md` labels:
 
 ## Unreleased
 
-_Add entries here as they merge. Move to a dated section at each
-release cut._
+**consistency**
+- Added universal Focus Mode primitive (`<FocusMode>`,
+  `<FocusModeButton>`, `useFocusMode`) exported from
+  `@/components/learning`. Wraps native browser fullscreen, hides app
+  chrome via a single CSS rule, keyboard shortcuts (F / Esc),
+  accessible (`aria-pressed`, labelled). Reference wiring:
+  `/flashcards`. Per-module chrome customisation, Deep Focus
+  analytics, and Raman suggestions are scheduled for post-RC1
+  (`docs/rc1-future-roadmap.md#focus-mode`).
+
 
 ## v1.0.0-rc1 — Initial release candidate
 
