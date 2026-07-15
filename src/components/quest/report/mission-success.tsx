@@ -92,6 +92,8 @@ export function MissionSuccess({ quest, attempt, roomResults }: Props) {
           tone={summary.accuracyPct >= 75 ? "success" : summary.accuracyPct >= 50 ? "primary" : "warning"} />
         <StatTile label="Est. retention" value={`${Math.round(Math.max(50, summary.accuracyPct - 5))}%`} />
       </div>
+      <RamanJournal quest={quest} results={roomResults} summary={summary} />
+
 
       {summary.weaknesses.length > 0 && (
         <section className="rounded-3xl border border-amber-500/30 bg-amber-500/5 p-5">
