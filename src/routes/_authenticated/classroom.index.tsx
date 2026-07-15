@@ -14,17 +14,20 @@ import { LivingBackground } from "@/components/classroom/living-background";
 import { DailyReflection, WeeklyLearningStory, ClassroomEmptyJourney } from "@/components/classroom/daily-reflection";
 import { readStudyFeatureActivity } from "@/components/classroom/study-feature-workspace";
 import { useEffect, useState } from "react";
+import { useRestoreScroll } from "@/hooks/use-restore-scroll";
+import { COPY } from "@/lib/microcopy";
 
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
   head: () => ({
     meta: [
-      { title: "Classroom — Anusandhan" },
+      { title: `${COPY.terms.classroom} — Anusandhan` },
       { name: "description", content: "Your daily learning command center — what to study, where you left off, what to fix next." },
     ],
   }),
   component: ClassroomDashboard,
 });
+
 
 function ClassroomDashboard() {
   const { user } = useAuth();
