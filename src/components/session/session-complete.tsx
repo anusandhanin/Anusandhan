@@ -47,8 +47,9 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
           <Stat icon={<TrendingUp className="h-4 w-4" />} label="Accuracy" value={`${acc}%`} />
           <Stat icon={<Sparkles className="h-4 w-4" />} label="XP" value={`+${state.xp}`} />
           <Stat icon={<Brain className="h-4 w-4" />} label="Confidence match" value={`${Math.max(0, 100 - illusion)}%`} />
-          <Stat icon={<TrendingUp className="h-4 w-4" />} label="Est. retention" value={`${retention}%`} />
+          <Stat icon={<TrendingUp className="h-4 w-4" />} label="Est. retention (30d)" value={`${retention.long}%`} />
         </dl>
+        <p className="mt-3 text-xs text-muted-foreground">{retention.headline}</p>
 
         {(strongest || weakest) && (
           <div className="mt-5 grid gap-2 sm:grid-cols-2 text-sm">
@@ -57,6 +58,8 @@ export function SessionComplete({ state, nextAction, onNextAction, className }: 
           </div>
         )}
       </div>
+
+      <ConfidenceInsights answers={state.answers} />
 
       {nextAction && (
         <NextActionCard action={nextAction} onTake={onNextAction} />
