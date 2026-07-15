@@ -6,7 +6,8 @@
  * small: room UI comes from the ChallengeRenderer.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useServerFn } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Trophy, Sparkles } from "lucide-react";
 import type { QuestAttempt, QuestDefinition, RoomResult } from "@/lib/quest/types";
 import { finishAttempt, startAttempt, submitRoom } from "@/lib/quest/quest.functions";
