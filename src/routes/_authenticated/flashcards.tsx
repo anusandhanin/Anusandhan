@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw, Layers, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, Layers } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { EmptyState, SkeletonList } from "@/components/ui/state";
 import { LearningLauncher } from "@/components/learning/learning-launcher";
+import { ContextualLoader, ContextualEmpty, SmartNextActions } from "@/components/learning";
 import {
   flashcardsToLearningItems,
   type FlashcardRow,
