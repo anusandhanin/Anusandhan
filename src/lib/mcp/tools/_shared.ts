@@ -1,10 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { ToolContext, ToolResult } from "@lovable.dev/mcp-js";
+import type { ToolContext } from "@lovable.dev/mcp-js";
 
-/**
- * RLS-scoped Supabase client that acts as the signed-in student.
- * Never uses the service role — every query runs under the caller's identity.
- */
 export function supabaseForUser(ctx: ToolContext): SupabaseClient {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
@@ -12,25 +8,33 @@ export function supabaseForUser(ctx: ToolContext): SupabaseClient {
   });
 }
 
-export function requireAuth(ctx: ToolContext): ToolResult | null {
+export function requireAuth(ctx: ToolContext) {
   if (!ctx.isAuthenticated()) {
-    return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+    return { content: [{ type: "text" as const, text: "Not authenticated" }], isError: true };
   }
   return null;
 }
 
-export function ok(structured: Record<string, unknown>, text?: string): ToolResult {
+export function ok(structured: Record<string, unknown>, text?: string) {
   return {
-    content: [{ type: "text", text: text ?? JSON.stringify(structured, null, 2) }],
+    content: [{ type: "text" as const, text: text ?? JSON.stringify(structured, null, 2) }],
     structuredContent: structured,
   };
 }
 
-export function fail(message: string): ToolResult {
-  return { content: [{ type: "text", text: message }], isError: true };
+export function fail(message: string) {
+  return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
-/** Log an MCP tool invocation to learning_events for observability (best-effort). */
+/** Await a Supabase query builder or promise, returning `fallback` on any error. */
+export async function safe<T>(p: PromiseLike<T>, fallback: T): Promise<T> {
+  try {
+    return await p;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function logInvocation(
   ctx: ToolContext,
   toolName: string,
@@ -45,7 +49,7 @@ export async function logInvocation(
       payload: { tool: toolName, input, client_id: ctx.getClientId?.() ?? null },
     });
   } catch {
-    // Never let logging break a tool call.
+    // never let logging break a tool call
   }
 }
 
