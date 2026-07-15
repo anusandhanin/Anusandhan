@@ -1,11 +1,19 @@
 import { Sparkles, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { MockInsight } from "./insight-engine";
+import { SectionHeader, StatTile, type StatTileTrend } from "@/components/system";
+import { COPY } from "@/lib/microcopy";
 
 const MOMENTUM_ICON = {
   improving: TrendingUp,
   declining: TrendingDown,
   steady: Minus,
 } as const;
+
+const MOMENTUM_TREND: Record<keyof typeof MOMENTUM_ICON, StatTileTrend> = {
+  improving: "up",
+  declining: "down",
+  steady: "flat",
+};
 
 export function ReviewSummary({ insight, narrative }: { insight: MockInsight; narrative?: string | null }) {
   const { performance } = insight;
@@ -15,17 +23,23 @@ export function ReviewSummary({ insight, narrative }: { insight: MockInsight; na
       aria-labelledby="review-summary-heading"
       className="rounded-3xl border border-border bg-card p-6"
     >
-      <div className="flex items-center gap-2 mb-3">
-        <Sparkles className="size-4 text-indigo-500" aria-hidden />
-        <h2 id="review-summary-heading" className="font-heading text-base font-semibold tracking-tight">
-          Performance summary
-        </h2>
-      </div>
+      <SectionHeader
+        as="h2"
+        id="review-summary-heading"
+        title={`${COPY.terms.performance} summary`}
+        eyebrow={
+          <span className="inline-flex items-center gap-1">
+            <Sparkles className="size-3.5 text-primary" aria-hidden />
+            {COPY.terms.mock} review
+          </span>
+        }
+        className="mb-4"
+      />
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-        <Stat label="Readiness" value={`${performance.readiness}%`} />
-        <Stat label="Percentile" value={`${performance.predictedPercentile}`} />
-        <Stat label="Consistency" value={`${performance.consistencyScore}`} />
-        <Stat
+        <StatTile label={COPY.terms.readiness} value={`${performance.readiness}%`} />
+        <StatTile label={COPY.terms.percentile} value={performance.predictedPercentile} />
+        <StatTile label="Consistency" value={performance.consistencyScore} />
+        <StatTile
           label="Momentum"
           value={
             <span className="inline-flex items-center gap-1 capitalize">
@@ -33,22 +47,13 @@ export function ReviewSummary({ insight, narrative }: { insight: MockInsight; na
               {performance.momentum}
             </span>
           }
+          trend={MOMENTUM_TREND[performance.momentum]}
         />
       </div>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        {narrative ??
-          defaultNarrative(insight)}
+        {narrative ?? defaultNarrative(insight)}
       </p>
     </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-border/60 bg-background/40 p-3">
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1 font-heading text-lg font-semibold">{value}</div>
-    </div>
   );
 }
 
