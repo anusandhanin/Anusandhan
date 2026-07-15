@@ -196,7 +196,10 @@ export function QuestPlayer({ quest, initialAttempt }: {
               : ramanEncouragement(roomIndex, totalRooms)}
           </p>
         </div>
+        <LivingWorld theme={theme} progress={totalRooms > 0 ? roomsDone / totalRooms : 0} />
+        <LivingProgress theme={theme} total={totalRooms} completed={roomsDone} />
         <QuestMap rooms={rooms} currentIndex={roomIndex} theme={theme} />
+        <QuestIdentityCard quest={quest} />
       </aside>
     </div>
   );
