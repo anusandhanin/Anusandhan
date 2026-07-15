@@ -103,6 +103,8 @@ function QuestHubPage() {
         }
       />
 
+      <DailyJourneyCard onSelect={(mode) => handleGenerate(mode)} disabled={creating} />
+
       <WeeklyMegaQuest />
 
       <section
@@ -124,12 +126,22 @@ function QuestHubPage() {
               placeholder="e.g. Photosynthesis · Fundamental Rights · Kinematics"
             />
           </div>
-          <Button onClick={handleGenerate} disabled={creating} aria-label="Generate quest">
+          <Button onClick={() => handleGenerate(null)} disabled={creating} aria-label="Generate quest">
             <Sparkles className="size-4 mr-1" aria-hidden />
             {creating ? "Weaving your quest…" : "Generate quest"}
           </Button>
         </div>
       </section>
+
+      <ModePicker onSelect={(mode) => handleGenerate(mode)} disabled={creating} />
+
+      <div className="flex justify-end">
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/quest/observatory" aria-label="Open the Observatory">
+            <Telescope className="size-4 mr-1" aria-hidden /> Open Observatory
+          </Link>
+        </Button>
+      </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatTile label="Quests" value={state?.quests.length ?? 0} tone="primary" />
