@@ -1,5 +1,8 @@
 import { Sparkles, Plus, BookOpen, Play, Wand2, BarChart3 } from "lucide-react";
 import type { MockDashboardMetrics } from "./metrics";
+import { COPY } from "@/lib/microcopy";
+import { MOTION } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 
 type Props = {
   examName?: string | null;
