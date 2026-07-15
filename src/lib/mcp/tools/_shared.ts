@@ -27,11 +27,12 @@ export function fail(message: string) {
 }
 
 /** Await a Supabase query builder or promise, returning `fallback` on any error. */
-export async function safe<T>(p: PromiseLike<T>, fallback: T): Promise<T> {
+export async function safe<F>(p: PromiseLike<any>, fallback: F): Promise<{ data: any } & F> {
   try {
-    return await p;
+    const res: any = await p;
+    return { ...(fallback as any), ...(res ?? {}) };
   } catch {
-    return fallback;
+    return fallback as any;
   }
 }
 
