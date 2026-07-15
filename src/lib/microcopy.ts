@@ -107,9 +107,12 @@ export const COPY = {
     pyq: "Previous Year Question",
     revision: "Revision",
     flashcards: "Flashcards",
+    quiz: "Quiz",
+    workspace: "Learning Workspace",
     identity: "Student Identity",
     session: "Study Session",
   },
+
 } as const;
 
 export type CopyKey = typeof COPY;
