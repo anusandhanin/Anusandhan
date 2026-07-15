@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw, Layers, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, SkeletonList } from "@/components/ui/state";
+import { LearningLauncher } from "@/components/learning/learning-launcher";
+import {
+  flashcardsToLearningItems,
+  type FlashcardRow,
+} from "@/lib/session/adapters/flashcards";
 
 export const Route = createFileRoute("/_authenticated/flashcards")({
   head: () => ({ meta: [{ title: "Flashcards — Anusandhan" }] }),
@@ -24,11 +29,27 @@ function Flashcards() {
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = cards[i];
+  const learningItems = useMemo(
+    () => flashcardsToLearningItems((cards ?? []) as FlashcardRow[]),
+    [cards],
+  );
 
   return (
     <AppShell>
-      <h1 className="font-heading text-3xl font-bold mb-2">Flashcards</h1>
-      <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate.</p>
+      <div className="flex items-start justify-between gap-4 mb-2">
+        <h1 className="font-heading text-3xl font-bold">Flashcards</h1>
+        {learningItems.length > 0 ? (
+          <LearningLauncher
+            source="flashcards"
+            profile="flashcards"
+            scopeLabel="Flashcard deck"
+            scopeKind="topic"
+            items={learningItems}
+            label="Start Learning Session"
+          />
+        ) : null}
+      </div>
+      <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate — or launch a guided session with Raman.</p>
 
       {isLoading ? (
         <div className="max-w-xl mx-auto"><SkeletonList rows={3} /></div>
