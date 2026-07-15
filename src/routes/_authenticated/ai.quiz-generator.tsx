@@ -152,11 +152,11 @@ function QuizGeneratorPage() {
       if (inserted.error || !inserted.data) throw inserted.error || new Error("Failed to save quiz");
       return { id: inserted.data.id, payload: quizPayload };
     },
-    onSuccess: ({ id }) => {
+    onSuccess: ({ id, payload }) => {
       qc.invalidateQueries({ queryKey: ["ai-quiz-gens"] });
       qc.invalidateQueries({ queryKey: ["ai-quizzes"] });
-      toast.success("Quiz ready — starting attempt…");
-      navigate({ to: "/ai/quiz-studio", search: { quiz: id, attempt: 1 } as any });
+      toast.success("Quiz ready — choose how you'd like to start.");
+      setReady({ id, payload });
     },
     onError: (err: any) => {
       const fe = friendlyError(err?.code, err?.message);
