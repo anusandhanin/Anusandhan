@@ -73,13 +73,16 @@ export function LearningLauncher({
   const canResume = !!snapshot && snapshot.state.scope.label === scopeLabel && !snapshot.state.completed;
 
   if (canResume && !open) {
+    const total = items.length || snapshot!.state.answers.length;
+    const done = snapshot!.state.answers.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
     return (
       <div className="space-y-2">
         <ContinueWithRaman
-          label={`Continue — ${snapshot!.state.scope.label}`}
-          detail={`Goal: ${snapshot!.state.goal} · ${snapshot!.state.answers.length} answered`}
-          onResume={() => setOpen(true)}
-          onDismiss={() => { clearSnapshot(); setSnapshot(null); }}
+          chapter={snapshot!.state.scope.label}
+          progressPct={pct}
+          estMinutes={Math.max(3, Math.round((total - done) * 0.5))}
+          onContinue={() => setOpen(true)}
         />
         <Button variant="ghost" size="sm" onClick={() => { clearSnapshot(); setSnapshot(null); setOpen(true); }}>
           Start fresh instead
