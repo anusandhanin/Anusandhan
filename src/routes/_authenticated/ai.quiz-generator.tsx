@@ -326,8 +326,10 @@ function QuizGeneratorPage() {
                 {generate.isPending ? "Raman is writing your quiz…" : "Generate quiz"}
               </button>
               <p className="mt-2 text-xs text-muted-foreground">
-                Takes ~10–30s depending on length. The attempt starts automatically when it's ready.
+                Takes ~10–30s depending on length. When ready, you can start a guided Learning Session or open the classic Quiz Studio.
               </p>
+
+              {ready && <QuizReadyPanel id={ready.id} payload={ready.payload} onLegacy={() => navigate({ to: "/ai/quiz-studio", search: { quiz: ready.id, attempt: 1 } as any })} />}
             </>
           )}
 
