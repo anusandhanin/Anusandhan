@@ -17,3 +17,4 @@ export { LearningLauncher, type LaunchSource } from "./learning-launcher";
 export { LearningHeatmap } from "./learning-heatmap";
 export { LearningTimeline } from "./learning-timeline";
 export { StartAsSessionButton } from "./start-as-session-button";
+export { FocusMode, FocusModeButton, useFocusMode } from "./focus-mode";
