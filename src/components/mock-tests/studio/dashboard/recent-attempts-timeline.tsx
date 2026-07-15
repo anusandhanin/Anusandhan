@@ -1,6 +1,9 @@
 import { BarChart3, TrendingUp } from "lucide-react";
 import type { MockTest, MockAttempt } from "@/lib/mock-tests";
 import type { MockDashboardMetrics } from "./metrics";
+import { TimelineItem, ThemedEmptyState } from "@/components/system";
+import { MOTION } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 
 type Props = {
   metrics: MockDashboardMetrics;
@@ -20,49 +23,60 @@ export function RecentAttemptsTimeline({ metrics, onReview, onOpen, onLibrary }:
           <BarChart3 className="size-4 text-muted-foreground" aria-hidden />
         </div>
         {recentAttempts.length ? (
-          <ul className="space-y-2">
+          <ol className="space-y-1">
             {recentAttempts.map((a, i) => {
-              const t = metrics.recentTests.find((x) => x.id === a.testId)
-                ?? metrics.submittedAttempts.find((x) => x.id === a.id)
-                ? metrics.recentTests.find((x) => x.id === a.testId)
-                : undefined;
+              const t = metrics.recentTests.find((x) => x.id === a.testId);
               const prev = recentAttempts[i + 1];
               const delta = prev ? (a.accuracy || 0) - (prev.accuracy || 0) : 0;
+              const tone = delta > 0 ? "success" : delta < 0 ? "danger" : "default";
               return (
-                <li
+                <TimelineItem
                   key={a.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-muted/40 hover:bg-muted motion-safe:transition-colors"
-                >
-                  <button
-                    onClick={() => onReview(a)}
-                    className="text-left min-w-0 flex-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded"
-                  >
-                    <div className="font-medium truncate">{t?.title || "Test"}</div>
-                    <div className="text-xs text-muted-foreground tabular-nums">
-                      {new Date(a.submittedAt || a.startedAt).toLocaleDateString()}
-                    </div>
-                  </button>
-                  <div className="text-right tabular-nums shrink-0">
-                    <div className="font-semibold">
-                      {a.score}/{a.maxScore}
-                    </div>
-                    <div
-                      className={`text-xs inline-flex items-center gap-1 ${
-                        delta > 0 ? "text-emerald-600" : delta < 0 ? "text-rose-600" : "text-muted-foreground"
-                      }`}
-                    >
-                      {delta !== 0 && (
-                        <TrendingUp className={`size-3 ${delta < 0 ? "rotate-180" : ""}`} aria-hidden />
+                  isLast={i === recentAttempts.length - 1}
+                  tone={tone}
+                  title={
+                    <button
+                      onClick={() => onReview(a)}
+                      className={cn(
+                        "text-left hover:text-primary rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors",
+                        MOTION.fast,
                       )}
-                      {a.accuracy}%
-                    </div>
-                  </div>
-                </li>
+                    >
+                      {t?.title || "Test"}
+                    </button>
+                  }
+                  timestamp={new Date(a.submittedAt || a.startedAt).toLocaleDateString()}
+                  description={
+                    <span className="inline-flex items-center gap-2 tabular-nums">
+                      <span className="font-semibold text-foreground">
+                        {a.score}/{a.maxScore}
+                      </span>
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1",
+                          delta > 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : delta < 0
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-muted-foreground",
+                        )}
+                      >
+                        {delta !== 0 && (
+                          <TrendingUp
+                            className={cn("size-3", delta < 0 && "rotate-180")}
+                            aria-hidden
+                          />
+                        )}
+                        {a.accuracy}%
+                      </span>
+                    </span>
+                  }
+                />
               );
             })}
-          </ul>
+          </ol>
         ) : (
-          <p className="text-sm text-muted-foreground">No attempts yet.</p>
+          <ThemedEmptyState kind="mocks" />
         )}
       </div>
 
@@ -71,7 +85,10 @@ export function RecentAttemptsTimeline({ metrics, onReview, onOpen, onLibrary }:
           <h3 className="font-heading font-semibold">Recent mock tests</h3>
           <button
             onClick={onLibrary}
-            className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded"
+            className={cn(
+              "text-xs text-primary font-semibold hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded transition-colors",
+              MOTION.fast,
+            )}
           >
             View all
           </button>
@@ -82,7 +99,10 @@ export function RecentAttemptsTimeline({ metrics, onReview, onOpen, onLibrary }:
               <li key={t.id} className="py-3 flex items-center justify-between gap-3">
                 <button
                   onClick={() => onOpen(t)}
-                  className="text-left min-w-0 flex-1 hover:text-indigo-600 dark:hover:text-indigo-400 motion-safe:transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded"
+                  className={cn(
+                    "text-left min-w-0 flex-1 hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded",
+                    MOTION.fast,
+                  )}
                 >
                   <div className="font-medium truncate">{t.title}</div>
                   <div className="text-xs text-muted-foreground tabular-nums">
@@ -96,7 +116,7 @@ export function RecentAttemptsTimeline({ metrics, onReview, onOpen, onLibrary }:
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No mock tests yet.</p>
+          <ThemedEmptyState kind="mocks" />
         )}
       </div>
     </div>

@@ -16,6 +16,8 @@ import { ContinueShelf } from "./continue-shelf";
 import { RecommendedShelf } from "./recommended-shelf";
 import { LibraryShelf, GridShelf } from "./library-shelf";
 import type { TestCardAction } from "./test-card";
+import { SectionHeader, ThemedEmptyState } from "@/components/system";
+import { COPY } from "@/lib/microcopy";
 
 export type StudioLibraryProps = {
   tests: MockTest[];
@@ -117,22 +119,28 @@ export function StudioLibrary(props: StudioLibraryProps) {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <button aria-label="Back" onClick={onBack} className="p-2 rounded-lg hover:bg-muted shrink-0">
-            <ArrowLeft className="size-4" />
-          </button>
-          <h1 className="truncate font-heading text-xl sm:text-2xl font-semibold tracking-tight">
-            Mock Library
-          </h1>
-        </div>
-        <button
-          onClick={onCreate}
-          className="shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold inline-flex items-center gap-2"
-        >
-          <Plus className="size-4" /> New
-        </button>
-      </div>
+      <SectionHeader
+        as="h1"
+        title={COPY.terms.library}
+        action={
+          <>
+            <button
+              aria-label="Back"
+              onClick={onBack}
+              className="p-2 rounded-lg hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+            </button>
+            <button
+              onClick={onCreate}
+              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Plus className="size-4" aria-hidden /> New {COPY.terms.mock.toLowerCase()}
+            </button>
+          </>
+        }
+      />
+
 
       {/* Sticky search + smart filters */}
       <div className="sticky top-0 z-10 -mx-2 px-2 py-2 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70 space-y-2">
@@ -180,15 +188,13 @@ export function StudioLibrary(props: StudioLibraryProps) {
           attempts={attempts}
           actions={actions}
           emptyNode={
-            <div className="rounded-2xl border border-dashed border-border p-10 text-center bg-muted/20">
-              <p className="text-sm text-muted-foreground">No mocks match your search.</p>
-              <button
-                onClick={onCreate}
-                className="mt-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-              >
-                Generate a new mock →
-              </button>
-            </div>
+            <ThemedEmptyState
+              kind="mocks"
+              title="No mocks match your search"
+              body="Try a different keyword or clear the filter — or generate a fresh mock tailored to you."
+              cta={`Generate a new ${COPY.terms.mock.toLowerCase()}`}
+              onAction={onCreate}
+            />
           }
         />
       ) : (

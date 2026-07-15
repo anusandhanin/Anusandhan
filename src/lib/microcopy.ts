@@ -111,6 +111,14 @@ export const COPY = {
     workspace: "Learning Workspace",
     identity: "Student Identity",
     session: "Study Session",
+    attempt: "Attempt",
+    performance: "Performance",
+    accuracy: "Accuracy",
+    readiness: "Readiness",
+    percentile: "Percentile",
+    analytics: "Analytics",
+    library: "Mock Library",
+    studio: "Mock Test Studio",
   },
 
 } as const;
