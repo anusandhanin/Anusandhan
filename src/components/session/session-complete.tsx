@@ -9,6 +9,7 @@ import { estimateRetention } from "@/lib/session/retention";
 import { NextActionCard } from "./next-action-card";
 import { ConfidenceInsights } from "./confidence-insights";
 import { SessionExport } from "./session-export";
+import { SmartNextActions } from "@/components/learning/smart-next-actions";
 import { cn } from "@/lib/utils";
 
 interface Props {
