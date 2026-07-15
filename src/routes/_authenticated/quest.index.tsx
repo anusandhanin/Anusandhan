@@ -7,7 +7,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
-import { Sparkles, Compass, Play, RefreshCw } from "lucide-react";
+import { Sparkles, Compass, Play, RefreshCw, Telescope } from "lucide-react";
 import { generateQuest, listQuests } from "@/lib/quest/quest.functions";
 import type { QuestAttempt, QuestDefinition } from "@/lib/quest/types";
 import { SectionHeader, StatTile, ThemedEmptyState, ThemedLoader, ErrorState, classifyError } from "@/components/system";
@@ -19,6 +19,9 @@ import { Label } from "@/components/ui/label";
 import { WeeklyMegaQuest } from "@/components/quest/mega/weekly-mega-quest";
 import { CollectionsGrid } from "@/components/quest/collections/collections-grid";
 import { deriveCollections } from "@/lib/quest/collections";
+import { ModePicker } from "@/components/quest/hub/mode-picker";
+import { DailyJourneyCard } from "@/components/quest/daily/daily-journey-card";
+import { recipeFor, type QuestMode } from "@/lib/quest/composer";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/quest/")({

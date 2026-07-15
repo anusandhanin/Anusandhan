@@ -92,6 +92,7 @@ import { Route as AuthenticatedRamanInsightsRouteImport } from './routes/_authen
 import { Route as AuthenticatedRamanHistoryRouteImport } from './routes/_authenticated/raman.history'
 import { Route as AuthenticatedRamanCommandCenterRouteImport } from './routes/_authenticated/raman.command-center'
 import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated/quiz.$id'
+import { Route as AuthenticatedQuestObservatoryRouteImport } from './routes/_authenticated/quest.observatory'
 import { Route as AuthenticatedQuestIdRouteImport } from './routes/_authenticated/quest.$id'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptsConceptIdRouteImport } from './routes/_authenticated/concepts.$conceptId'
@@ -582,6 +583,12 @@ const AuthenticatedQuizIdRoute = AuthenticatedQuizIdRouteImport.update({
   path: '/quiz/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedQuestObservatoryRoute =
+  AuthenticatedQuestObservatoryRouteImport.update({
+    id: '/quest/observatory',
+    path: '/quest/observatory',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedQuestIdRoute = AuthenticatedQuestIdRouteImport.update({
   id: '/quest/$id',
   path: '/quest/$id',
@@ -971,6 +978,7 @@ export interface FileRoutesByFullPath {
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
+  '/quest/observatory': typeof AuthenticatedQuestObservatoryRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
   '/raman/history': typeof AuthenticatedRamanHistoryRoute
@@ -1102,6 +1110,7 @@ export interface FileRoutesByTo {
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
+  '/quest/observatory': typeof AuthenticatedQuestObservatoryRoute
   '/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
   '/raman/history': typeof AuthenticatedRamanHistoryRoute
@@ -1237,6 +1246,7 @@ export interface FileRoutesById {
   '/_authenticated/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
+  '/_authenticated/quest/observatory': typeof AuthenticatedQuestObservatoryRoute
   '/_authenticated/quiz/$id': typeof AuthenticatedQuizIdRoute
   '/_authenticated/raman/command-center': typeof AuthenticatedRamanCommandCenterRoute
   '/_authenticated/raman/history': typeof AuthenticatedRamanHistoryRoute
@@ -1372,6 +1382,7 @@ export interface FileRouteTypes {
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
     | '/quest/$id'
+    | '/quest/observatory'
     | '/quiz/$id'
     | '/raman/command-center'
     | '/raman/history'
@@ -1503,6 +1514,7 @@ export interface FileRouteTypes {
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
     | '/quest/$id'
+    | '/quest/observatory'
     | '/quiz/$id'
     | '/raman/command-center'
     | '/raman/history'
@@ -1637,6 +1649,7 @@ export interface FileRouteTypes {
     | '/_authenticated/concepts/$conceptId'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/quest/$id'
+    | '/_authenticated/quest/observatory'
     | '/_authenticated/quiz/$id'
     | '/_authenticated/raman/command-center'
     | '/_authenticated/raman/history'
@@ -2283,6 +2296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuizIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quest/observatory': {
+      id: '/_authenticated/quest/observatory'
+      path: '/quest/observatory'
+      fullPath: '/quest/observatory'
+      preLoaderRoute: typeof AuthenticatedQuestObservatoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/quest/$id': {
       id: '/_authenticated/quest/$id'
       path: '/quest/$id'
@@ -2849,6 +2869,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConceptTopicRoute: typeof AuthenticatedConceptTopicRoute
   AuthenticatedConceptsConceptIdRoute: typeof AuthenticatedConceptsConceptIdRoute
   AuthenticatedQuestIdRoute: typeof AuthenticatedQuestIdRouteWithChildren
+  AuthenticatedQuestObservatoryRoute: typeof AuthenticatedQuestObservatoryRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedReadNoteIdRoute: typeof AuthenticatedReadNoteIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
@@ -2919,6 +2940,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConceptTopicRoute: AuthenticatedConceptTopicRoute,
   AuthenticatedConceptsConceptIdRoute: AuthenticatedConceptsConceptIdRoute,
   AuthenticatedQuestIdRoute: AuthenticatedQuestIdRouteWithChildren,
+  AuthenticatedQuestObservatoryRoute: AuthenticatedQuestObservatoryRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedReadNoteIdRoute: AuthenticatedReadNoteIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
