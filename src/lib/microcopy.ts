@@ -86,6 +86,30 @@ export const COPY = {
     firstMock: "First mock stamped on your passport",
     courseComplete: "Course completed — congratulations",
   },
+  /**
+   * V8 — Canonical vocabulary. Import `COPY.terms.*` instead of hardcoding
+   * concept names in headers, nav labels, empty states, and toasts.
+   */
+  terms: {
+    raman: "Raman",
+    mentor: "Raman Mentor",
+    tutor: "Raman Tutor",
+    classroom: "Classroom",
+    examHub: "Exam Hub",
+    journey: "Learning Journey",
+    passport: "Academic Passport",
+    locker: "Student Locker",
+    notes: "Study Notes",
+    progress: "Learning Progress",
+    xp: "XP",
+    streak: "Study Streak",
+    mock: "Mock Test",
+    pyq: "Previous Year Question",
+    revision: "Revision",
+    flashcards: "Flashcards",
+    identity: "Student Identity",
+    session: "Study Session",
+  },
 } as const;
 
 export type CopyKey = typeof COPY;
