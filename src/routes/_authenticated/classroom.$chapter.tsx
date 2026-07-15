@@ -63,7 +63,7 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
           <ErrorState
             kind={kind}
             title="Couldn't load this chapter"
-            message={error.message}
+            body={error.message}
             onRetry={() => { reset(); router.invalidate(); }}
           />
         </div>
@@ -74,7 +74,7 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
     <AppShell>
       <div className="max-w-2xl mx-auto p-6">
         <ThemedEmptyState
-          kind="reader"
+          kind="notes"
           title="Chapter not found"
           description="This chapter isn't in your library yet."
           action={<Link to="/classroom" className="underline">Back to Classroom</Link>}
@@ -82,6 +82,7 @@ export const Route = createFileRoute("/_authenticated/classroom/$chapter")({
       </div>
     </AppShell>
   ),
+
 
   component: ChapterWorkspacePage,
 });
