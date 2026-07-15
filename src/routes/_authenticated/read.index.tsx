@@ -5,7 +5,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { BookOpen, Clock, Sparkles } from "lucide-react";
+import { BookOpen, Clock } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
