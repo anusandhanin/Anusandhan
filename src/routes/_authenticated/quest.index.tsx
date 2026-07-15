@@ -61,15 +61,17 @@ function QuestHubPage() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const handleGenerate = async () => {
-    const label = topic.trim() || "Today's revision";
+  const handleGenerate = async (mode: QuestMode | null = null, overrideLabel?: string) => {
+    const recipe = mode ? recipeFor(mode) : null;
+    const label = (overrideLabel ?? topic.trim()) || (recipe ? `${recipe.label} — today's revision` : "Today's revision");
     setCreating(true);
     try {
       const quest = await generate({
         data: {
           sourceKind: "manual",
           sourceLabel: label,
-          difficulty: "balanced",
+          difficulty: recipe?.difficulty ?? "balanced",
+          roomCount: recipe?.roomCount,
         },
       });
       router.navigate({ to: "/quest/$id", params: { id: quest.id } });
