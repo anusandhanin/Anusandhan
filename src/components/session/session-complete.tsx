@@ -5,7 +5,10 @@ import { Trophy, Clock, Target, Sparkles, TrendingUp, Brain } from "lucide-react
 import type { NextAction, SessionState } from "@/lib/session/types";
 import { rollingAccuracy, confidenceIllusion } from "@/lib/session/adaptive";
 import { strongestConcept, weakestConcept } from "@/lib/session/mistake-intelligence";
+import { estimateRetention } from "@/lib/session/retention";
 import { NextActionCard } from "./next-action-card";
+import { ConfidenceInsights } from "./confidence-insights";
+import { SessionExport } from "./session-export";
 import { cn } from "@/lib/utils";
 
 interface Props {
