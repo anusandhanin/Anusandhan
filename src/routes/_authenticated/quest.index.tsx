@@ -16,6 +16,9 @@ import { MOTION } from "@/lib/motion-tokens";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WeeklyMegaQuest } from "@/components/quest/mega/weekly-mega-quest";
+import { CollectionsGrid } from "@/components/quest/collections/collections-grid";
+import { deriveCollections } from "@/lib/quest/collections";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/quest/")({
@@ -94,6 +97,8 @@ function QuestHubPage() {
           </Button>
         }
       />
+
+      <WeeklyMegaQuest />
 
       <section
         className={cn(
