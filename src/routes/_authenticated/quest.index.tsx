@@ -7,7 +7,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
-import { Sparkles, Compass, Play, RefreshCw } from "lucide-react";
+import { Sparkles, Compass, Play, RefreshCw, Telescope } from "lucide-react";
 import { generateQuest, listQuests } from "@/lib/quest/quest.functions";
 import type { QuestAttempt, QuestDefinition } from "@/lib/quest/types";
 import { SectionHeader, StatTile, ThemedEmptyState, ThemedLoader, ErrorState, classifyError } from "@/components/system";
@@ -19,6 +19,9 @@ import { Label } from "@/components/ui/label";
 import { WeeklyMegaQuest } from "@/components/quest/mega/weekly-mega-quest";
 import { CollectionsGrid } from "@/components/quest/collections/collections-grid";
 import { deriveCollections } from "@/lib/quest/collections";
+import { ModePicker } from "@/components/quest/hub/mode-picker";
+import { DailyJourneyCard } from "@/components/quest/daily/daily-journey-card";
+import { recipeFor, type QuestMode } from "@/lib/quest/composer";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/quest/")({
@@ -58,15 +61,17 @@ function QuestHubPage() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const handleGenerate = async () => {
-    const label = topic.trim() || "Today's revision";
+  const handleGenerate = async (mode: QuestMode | null = null, overrideLabel?: string) => {
+    const recipe = mode ? recipeFor(mode) : null;
+    const label = (overrideLabel ?? topic.trim()) || (recipe ? `${recipe.label} — today's revision` : "Today's revision");
     setCreating(true);
     try {
       const quest = await generate({
         data: {
           sourceKind: "manual",
           sourceLabel: label,
-          difficulty: "balanced",
+          difficulty: recipe?.difficulty ?? "balanced",
+          roomCount: recipe?.roomCount,
         },
       });
       router.navigate({ to: "/quest/$id", params: { id: quest.id } });
@@ -98,6 +103,8 @@ function QuestHubPage() {
         }
       />
 
+      <DailyJourneyCard onSelect={(mode) => handleGenerate(mode)} disabled={creating} />
+
       <WeeklyMegaQuest />
 
       <section
@@ -119,12 +126,22 @@ function QuestHubPage() {
               placeholder="e.g. Photosynthesis · Fundamental Rights · Kinematics"
             />
           </div>
-          <Button onClick={handleGenerate} disabled={creating} aria-label="Generate quest">
+          <Button onClick={() => handleGenerate(null)} disabled={creating} aria-label="Generate quest">
             <Sparkles className="size-4 mr-1" aria-hidden />
             {creating ? "Weaving your quest…" : "Generate quest"}
           </Button>
         </div>
       </section>
+
+      <ModePicker onSelect={(mode) => handleGenerate(mode)} disabled={creating} />
+
+      <div className="flex justify-end">
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/quest/observatory" aria-label="Open the Observatory">
+            <Telescope className="size-4 mr-1" aria-hidden /> Open Observatory
+          </Link>
+        </Button>
+      </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatTile label="Quests" value={state?.quests.length ?? 0} tone="primary" />

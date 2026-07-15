@@ -17,6 +17,9 @@ import { themeForSubject } from "@/lib/quest/themes";
 import { ChallengeRenderer } from "./challenges/render";
 import { QuestMap } from "./map/quest-map";
 import { KnowledgeBar } from "./map/knowledge-bar";
+import { LivingProgress } from "./map/living-progress";
+import { LivingWorld } from "./world/living-world";
+import { QuestIdentityCard } from "./dna/quest-identity-card";
 import { ComboFlash } from "./mechanics/combo-flash";
 import { QuestVictory } from "./victory/quest-victory";
 import { SectionHeader, StatTile } from "@/components/system";
@@ -193,7 +196,10 @@ export function QuestPlayer({ quest, initialAttempt }: {
               : ramanEncouragement(roomIndex, totalRooms)}
           </p>
         </div>
+        <LivingWorld theme={theme} progress={totalRooms > 0 ? roomsDone / totalRooms : 0} />
+        <LivingProgress theme={theme} total={totalRooms} completed={roomsDone} />
         <QuestMap rooms={rooms} currentIndex={roomIndex} theme={theme} />
+        <QuestIdentityCard quest={quest} />
       </aside>
     </div>
   );

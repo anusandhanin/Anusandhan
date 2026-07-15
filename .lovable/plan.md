@@ -1,87 +1,82 @@
-# Wave 4 — The Magic Layer
+# Raman Quest V2 — Implementation Plan
 
-Turns Raman Quest from a linear runner into a memorable adventure. Additive only; no breaking changes to the existing engine, schema, or routes. Ships in three passes so each lands verified before the next.
+Massive vision, so I'm proposing a **staged, additive** build on top of the existing engine. Nothing existing is replaced. Each wave ends preview-verified with clean typecheck before the next begins.
 
-## Guardrails
+## Guiding rules
 
-- No route changes. No breaking schema changes. Existing `quest_definitions`, `quest_attempts`, `quest_room_results` stay authoritative.
-- Reuses V8 primitives (`SectionHeader`, `StatTile`, `TimelineItem`, `ThemedEmptyState`, `ThemedLoader`, `ErrorState`, `MOTION`, `COPY.terms`).
-- No new AI model. Reuses `google/gemini-3-flash-preview` behind existing `generateQuestBlueprint`.
-- All new mechanics are visual/logical on top of `RoomResult`; they never gate progress with punishment.
-- Adaptive difficulty and Raman memory reuse existing `user_concept_mastery` and `raman_user_memory` tables.
+- Additive only. No breaking changes to `types.ts`, schema, routes, or existing components.
+- Reuses existing systems: challenge registry, quest map, Raman coach, scoring, collections, mega quest, recovery quest, themes, adaptation.
+- All new AI calls go through `google/gemini-3-flash-preview` via the existing gateway helper. No new models.
+- All new tables via additive migrations. No column drops or type changes.
+- Motion tokens, COPY.terms, shared primitives (`SectionHeader`, `StatTile`, `ErrorState`, `ThemedEmptyState`) reused everywhere.
+- A11y + reduced-motion honoured on every new component.
 
-## Pass A — Living surface (visual + feel)
+## Wave A — Quest DNA + AI Quest Director (foundation)
 
-Delivers items 1, 2, 9, 10, 16, plus the visual half of 3.
+**Purpose:** Every quest has a rich identity; the engine can adapt invisibly using observed signals.
 
-1. **Quest Map** — replace stepper in `quest.$id.tsx` with `<QuestMap />`: vertical trail of node cards (completed ✓, current pulsing, locked fogged, side rooms branched). Pure CSS/SVG, `motion-safe` only. Keyboard: `↑/↓` moves focus, `Enter` opens current room.
-2. **Quest Themes** — `src/lib/quest/themes.ts` maps subject → `{ id, label, icon, accentToken, backdropClass }`. Applied to map background, node glow, and header chip. Uses existing accent tokens; no new colors.
-3. **Raman inter-room bubble** — `<RamanInterlude />` mounts between rooms, reads last `RoomResult`, uses existing `coach.ts` lines + two new tones (`streak`, `mistake`). Auto-dismisses after 4s or on click.
-9. **Chapter Completion Animation** — `<QuestVictory />` overlay: "Knowledge Crystal Restored", theme icon zoom, mastery delta, unlock hint. Replaces plain "Completed" state.
-10. **Living Progress** — swap numeric % for `<KnowledgeBar />` (segmented bar + label "Knowledge Restored 63%").
-16. **End Report redesign** — rebuild `quest.$id.report.tsx` as a scannable "Mission Success" card (stars, StatTile grid, weak concepts chips, next recommended quest CTA). Keeps existing data queries.
+- Extend `QuestBlueprint` metadata (additive fields only): `mission`, `learningObjective`, `prerequisiteConcepts`, `relatedConcepts`, `followUpQuestId`, `ambientStyle`, `coverPromptSeed`.
+- `src/lib/quest/dna.ts` — pure derivation of Quest DNA from blueprint + subject theme; fallback deterministic.
+- `src/lib/quest/director.ts` — pure observer that consumes `RoomResult[] + user history` and emits `DirectorHints` (reorder suggestion, next-room difficulty nudge, insert review room flag, insert bonus room flag). Consumed by `quest-player.tsx` — silent tuning, no UI churn.
+- `src/components/quest/dna/quest-identity-card.tsx` — used on hub + player rail.
+- Extend `generator.server.ts` prompt to return the new metadata (with deterministic fallback).
 
-## Pass B — Mechanics (excitement, no punishment)
+## Wave B — Living Worlds, Reflection, Living Progress, Replay Intelligence
 
-Delivers items 4, 5, 6, 8, 12, and completes 3.
+**Purpose:** Emotional layer — the world reacts, Raman reflects, replay is contextual.
 
-4. **Combo System** — client-side counter in `quest-state`. Correct submit ⇒ combo++, incorrect ⇒ combo=0. Renders `<ComboFlash />` at ×3/×7/×12. Persisted to `quest_attempts.metadata` (existing jsonb).
-5. **Perfect Run** — computed on completion: no hints + 100% first attempt across all rooms ⇒ writes `perfect_run:true` in metadata, unlocks a badge chip in the end report and a Collections entry.
-6. **Secret Rooms** — 12% chance after any core room, seeded by attempt id (deterministic per attempt). New room role `"secret"` with 3 flavors: Bonus XP, Historical Fact, Exam Tip. Skippable, additive XP only.
-8. **Dynamic Difficulty** — new `src/lib/quest/adaptation.ts`: after each room, adjusts the next room's `challengeHints` (time budget, hint availability, item count within existing payload). Reads accuracy/speed/hint signals from `RoomResult`. Never rewrites AI — just tunes existing payload.
-12. **Replay Intelligence** — end report exposes 5 replay CTAs (Speed, Accuracy, Hard Mode, Weak Concepts, Memory Refresh). Each calls existing `generateQuestBlueprint` with a `replayMode` param that biases prompt + adaptation.
-3. **Raman completes** — mistake-aware and streak-aware lines wired through `RamanInterlude`.
+- `src/components/quest/world/living-world.tsx` — per-theme SVG scene with mastery-driven states (fog / bloom / activation). Reduced-motion respected; pure CSS. Slots into `QuestMap` header.
+- `src/lib/quest/reflection.ts` + `src/components/quest/report/raman-journal.tsx` — Raman writes a 3-sentence learning journal at end of quest, using existing `computeMastery` + `RoomResult[]`; deterministic template with optional AI polish (server fn, cached).
+- `src/components/quest/map/living-progress.tsx` — replaces bare % with theme-mapped label ("Artifacts Recovered 7/12").
+- Extend existing `replay.ts` with 6 documented modes (Speed, Accuracy, Weak, Hard, Refresh, Exam Sim) — surfaced from `MissionSuccess`.
 
-## Pass C — Personal + collectable (drives return)
+## Wave C — Adaptive Challenge Composer, Boss Battles v2, Observatory
 
-Delivers items 7, 11, 13, 14, 15.
+**Purpose:** Multiple quest modes, memorable bosses, long-term mastery map.
 
-7. **Smart Boss Battles** — new `boss-mixed` room role. Composes 1 match + 1 timeline + 1 classification + 3 MCQs into a single room via new `<BossArena />` component that reuses existing challenge components in sequence. Scored as one room.
-11. **Collections** — new client page `/quest` "Collections" tab (no new route file — a tab inside `quest.index.tsx`). Reads existing `quest_attempts` to derive badges: Perfect Run, Speed Master (avg < target), No Hint, Accuracy King (≥95%), Revision Hero (3+ recovery quests). Pure derivation, no schema change.
-13. **Weekly Mega Quest** — deterministic weekly seed per user; `quest.index.tsx` shows a "This Week's Mega Quest" hero card. Generated on-demand via existing generator with `scope:'weekly'` (multi-chapter prompt). Cached in `raman_user_memory`.
-14. **Recovery Quest** — new server fn `generateRecoveryQuest({mockAttemptId})` in `quest.functions.ts`. Reads mistakes from `mistakes` table for that attempt, groups by concept, calls `generateQuestBlueprint` with recovery prompt. Entry point: banner on Mock Test result page ("83 mistakes detected — Generate Recovery Quest") + card in `/quest`.
-15. **Raman Memory line** — before quest start, `<RamanContextBubble />` reads `raman_user_memory` and `user_concept_mastery` deltas to produce one line ("Last week you struggled with Electrochemistry. You're much faster today."). Falls back silently when no memory.
+- `src/lib/quest/composer.ts` — pure functions that assemble a quest spec for a chosen mode (Quick Sprint 5m / Focused 15m / Master 30m / Weak Only / PYQ Recovery / Formula Drill / Diagram Drill / Vocab / Timeline / Mixed Revision). Feeds `generateQuestBlueprint`.
+- `src/components/quest/hub/mode-picker.tsx` on `/quest` index.
+- Boss composition: reuse `BossArena` shell; `composer.ts` guarantees mixed interaction types + reflection room + final applied question.
+- `src/routes/_authenticated/quest.observatory.tsx` + `src/components/quest/observatory/star-map.tsx` — mastery-as-constellations view derived from `user_concept_mastery`. Pure SVG, keyboard navigable, static fallback when data sparse.
 
-## Files (new)
+## Wave D — Daily Learning Journey + Deeper Integration
 
-- `src/lib/quest/themes.ts`
-- `src/lib/quest/adaptation.ts`
-- `src/lib/quest/collections.ts`
-- `src/lib/quest/replay.ts`
-- `src/components/quest/map/quest-map.tsx`
-- `src/components/quest/map/quest-node.tsx`
-- `src/components/quest/map/knowledge-bar.tsx`
-- `src/components/quest/interlude/raman-interlude.tsx`
-- `src/components/quest/interlude/raman-context-bubble.tsx`
-- `src/components/quest/mechanics/combo-flash.tsx`
-- `src/components/quest/mechanics/secret-room.tsx`
-- `src/components/quest/boss/boss-arena.tsx`
-- `src/components/quest/victory/quest-victory.tsx`
-- `src/components/quest/report/mission-success.tsx`
-- `src/components/quest/collections/collections-grid.tsx`
-- `src/components/quest/mega/weekly-mega-quest.tsx`
-- `src/components/mock-tests/studio/review/recovery-quest-banner.tsx`
+**Purpose:** Consistent daily loop and cross-surface entry points.
 
-## Files (edited)
+- `src/lib/quest/daily-journey.ts` — derives Morning warm-up / Afternoon mission / Evening refresh from existing learning memory + mastery + time-of-day. No new table; uses `raman_user_memory`.
+- `src/components/quest/daily/daily-journey-card.tsx` on `/quest` and `/classroom/index`.
+- Entry-point cards on Mock Test review, Classroom chapter, Notes page (small footprint, reuse `AppCard`).
+- Weekly Mega Quest: extend existing component with themed weeks (Constitution, Environment, etc.) driven by data file `src/lib/quest/mega-themes.ts`.
 
-- `src/lib/quest/types.ts` — add `QuestTheme`, `secret`/`boss-mixed` roles, `ComboState`, `ReplayMode`.
-- `src/lib/quest/scoring.ts` — combo + perfect-run computation.
-- `src/lib/quest/coach.ts` — streak + mistake tones.
-- `src/lib/quest/generator.server.ts` — accept `replayMode`, `scope:'weekly'|'recovery'`, secret injection.
-- `src/lib/quest/quest.functions.ts` — `generateRecoveryQuest`, `generateWeeklyMegaQuest`.
-- `src/components/quest/quest-player.tsx` — mount Map, Interlude, Combo, Victory, Boss.
-- `src/components/quest/challenges/render.tsx` — register `boss-mixed`.
-- `src/routes/_authenticated/quest.index.tsx` — Collections tab, Weekly Mega Quest hero.
-- `src/routes/_authenticated/quest.$id.tsx` — quest map surface.
-- `src/routes/_authenticated/quest.$id.report.tsx` — Mission Success layout.
-- Mock review route — Recovery Quest banner.
+## Deferred (documented, not built)
 
-## Verification per pass
+Multiplayer, teacher-hosted quests, national events, live cooperative missions — architecture kept modular (`director.ts` + `composer.ts` are pure) so they can plug in later. Cover-image AI generation deferred until asset budget is approved.
 
-Each pass ends with `tsgo` clean and a Playwright screenshot pass on `/quest`, `/quest/$id`, `/quest/$id/report` to confirm no regressions. Console error budget: zero new errors.
+## Verification per wave
 
-## Explicitly deferred
+- `tsgo` clean
+- Preview smoke: `/quest`, `/quest/$id`, `/quest/$id/report`
+- No console errors on happy path
+- Reduced-motion + keyboard pass on each new surface
 
-- Multiplayer / national leaderboards / seasonal events (v1.2).
-- Illustrated animated forest/cave art (still v1.1 — Wave 4 uses tokenized theme accents, not bespoke illustration).
-- New AI models or vision — reuse existing gateway.
+## Technical notes
+
+- No changes to existing schema in Waves A–B. Wave C may add one optional index on `quest_attempts(user_id, completed_at)` if Observatory query needs it — migration only if measured.
+- All server fns authorized via `requireSupabaseAuth`.
+- No new npm packages expected; if any, I'll flag before installing.
+
+**Approve to start with Wave A**, or tell me which waves to drop / reorder.
+---
+
+## Status: Waves A–D core shipped
+
+**Delivered (additive, no schema changes):**
+- `dna.ts`, `director.ts`, `reflection.ts`, `composer.ts`, `daily-journey.ts`, `mega-themes.ts` — pure libs
+- Extended `replay.ts` with Exam Simulation mode
+- `QuestIdentityCard`, `RamanJournal`, `LivingProgress`, `LivingWorld`, `ModePicker`, `DailyJourneyCard`, `StarMap`
+- New route `/quest/observatory`
+- Player rail now shows Living World + Living Progress + Quest Identity
+- Mission Success now includes Raman's learning journal
+- Quest Hub now leads with Daily Journey, mode picker, Observatory link
+
+Typecheck clean.
