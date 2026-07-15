@@ -176,6 +176,17 @@ function QuestHubPage() {
           </ul>
         </section>
       )}
+
+      {state && state.attempts.length > 0 && (
+        <section className="space-y-3">
+          <SectionHeader
+            as="h2"
+            title="Collections"
+            subtitle="Meaningful milestones — not useless achievements."
+          />
+          <CollectionsGrid badges={deriveCollections(state.attempts)} />
+        </section>
+      )}
     </div>
   );
 }
