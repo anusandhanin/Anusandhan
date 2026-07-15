@@ -47,6 +47,8 @@ function QuizGeneratorPage() {
   const [step, setStep] = useState<Step>(0);
   const [settings, setSettings] = useState<QuizSettings>(DEFAULT_SETTINGS);
 
+  const [ready, setReady] = useState<{ id: string; payload: QuizPayload } | null>(null);
+
   // Consume PDF handoff.
   useEffect(() => {
     let cancelled = false;
