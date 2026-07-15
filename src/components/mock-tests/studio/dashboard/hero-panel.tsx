@@ -1,5 +1,8 @@
 import { Sparkles, Plus, BookOpen, Play, Wand2, BarChart3 } from "lucide-react";
 import type { MockDashboardMetrics } from "./metrics";
+import { COPY } from "@/lib/microcopy";
+import { MOTION } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 
 type Props = {
   examName?: string | null;
@@ -21,7 +24,10 @@ export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onCon
     : "Generate exam-grade papers, run them with a real palette and timer, and let Raman review after.";
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-6 sm:p-8 motion-safe:transition-colors">
+    <section className={cn(
+      "relative overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-6 sm:p-8 transition-colors",
+      MOTION.base,
+    )}>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-indigo-500/10 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -right-24 -bottom-32 size-96 rounded-full bg-fuchsia-500/10 blur-3xl" />
@@ -30,7 +36,7 @@ export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onCon
         <div className="max-w-2xl min-w-0">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
             <Sparkles className="size-3.5 text-indigo-300" aria-hidden />
-            Mock Test Studio
+            {COPY.terms.studio}
           </div>
           <h1 className="font-heading text-3xl md:text-4xl font-semibold tracking-tight mt-3 text-balance">
             {headline}
@@ -42,35 +48,55 @@ export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onCon
           {hasContinue && (
             <button
               onClick={onContinue}
-              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/20 motion-safe:transition"
+              aria-label={`Continue ${COPY.terms.mock.toLowerCase()}`}
+              className={cn(
+                "inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300",
+                MOTION.fast,
+              )}
             >
-              <Play className="size-4" aria-hidden /> Continue mock
+              <Play className="size-4" aria-hidden /> Continue {COPY.terms.mock.toLowerCase()}
             </button>
           )}
           <button
             onClick={onCreate}
-            className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 motion-safe:transition"
+            aria-label={`Generate AI ${COPY.terms.mock.toLowerCase()}`}
+            className={cn(
+              "inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+              MOTION.fast,
+            )}
           >
-            <Wand2 className="size-4" aria-hidden /> Generate AI mock
+            <Wand2 className="size-4" aria-hidden /> Generate AI {COPY.terms.mock.toLowerCase()}
           </button>
           <button
             onClick={onPyq}
-            className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 px-5 py-3 rounded-xl font-semibold motion-safe:transition"
+            aria-label={`New ${COPY.terms.pyq} paper`}
+            className={cn(
+              "inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 px-5 py-3 rounded-xl font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+              MOTION.fast,
+            )}
           >
             <Plus className="size-4 text-indigo-600" aria-hidden /> PYQ paper
           </button>
           <button
             onClick={onLibrary}
-            className="inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold motion-safe:transition"
+            aria-label={`Open ${COPY.terms.library}`}
+            className={cn(
+              "inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+              MOTION.fast,
+            )}
           >
-            <BookOpen className="size-4" aria-hidden /> Library
+            <BookOpen className="size-4" aria-hidden /> {COPY.terms.library}
           </button>
           {onAnalytics && (
             <button
               onClick={onAnalytics}
-              className="inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold motion-safe:transition"
+              aria-label={COPY.terms.analytics}
+              className={cn(
+                "inline-flex items-center gap-2 bg-slate-800/70 hover:bg-slate-800 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+                MOTION.fast,
+              )}
             >
-              <BarChart3 className="size-4" aria-hidden /> Analytics
+              <BarChart3 className="size-4" aria-hidden /> {COPY.terms.analytics}
             </button>
           )}
         </div>
@@ -78,3 +104,4 @@ export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onCon
     </section>
   );
 }
+

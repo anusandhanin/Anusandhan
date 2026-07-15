@@ -1,6 +1,7 @@
 import { Activity } from "lucide-react";
 import { ResumeCard } from "@/components/mock-tests/teacher-views";
 import type { MockDashboardMetrics } from "./metrics";
+import { ThemedEmptyState } from "@/components/system";
 
 export function ContinueCard({
   metrics,
@@ -21,9 +22,11 @@ export function ContinueCard({
       {continueAttempt && continueTest ? (
         <ResumeCard test={continueTest} attempt={continueAttempt} onContinue={onContinue} />
       ) : (
-        <div className="text-sm text-muted-foreground py-8 text-center border border-dashed border-border rounded-2xl">
-          No test in progress. Start one to see it here.
-        </div>
+        <ThemedEmptyState
+          kind="mocks"
+          title="Nothing in progress"
+          body="Start a mock and you'll be able to pick it up right here."
+        />
       )}
     </div>
   );
