@@ -35,7 +35,8 @@ const MEDAL_LABEL: Record<QuestMedal, string> = {
 };
 
 function MasteryReportPage() {
-  const { quest, attempt, roomResults } = Route.useLoaderData();
+  const data = Route.useLoaderData() as { quest: import("@/lib/quest/types").QuestDefinition; attempt: import("@/lib/quest/types").QuestAttempt | null; roomResults: RoomResult[] };
+  const { quest, attempt, roomResults } = data;
   const results: RoomResult[] = roomResults;
   const summary = computeQuestSummary(results);
 
