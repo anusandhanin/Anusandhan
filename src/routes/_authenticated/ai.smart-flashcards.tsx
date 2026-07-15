@@ -7,11 +7,14 @@ import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { syncAfter } from "@/lib/sync-events";
+import { useRestoreScroll } from "@/hooks/use-restore-scroll";
+import { COPY } from "@/lib/microcopy";
 
 export const Route = createFileRoute("/_authenticated/ai/smart-flashcards")({
-  head: () => ({ meta: [{ title: "Smart Flashcards — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: `Smart ${COPY.terms.flashcards} — Anusandhan` }] }),
   component: SmartCards,
 });
+
 
 type ReviewStats = { reviewed: number; due: number; mastered: number };
 
