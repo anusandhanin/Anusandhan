@@ -66,3 +66,17 @@ Multiplayer, teacher-hosted quests, national events, live cooperative missions �
 - No new npm packages expected; if any, I'll flag before installing.
 
 **Approve to start with Wave A**, or tell me which waves to drop / reorder.
+---
+
+## Status: Waves A–D core shipped
+
+**Delivered (additive, no schema changes):**
+- `dna.ts`, `director.ts`, `reflection.ts`, `composer.ts`, `daily-journey.ts`, `mega-themes.ts` — pure libs
+- Extended `replay.ts` with Exam Simulation mode
+- `QuestIdentityCard`, `RamanJournal`, `LivingProgress`, `LivingWorld`, `ModePicker`, `DailyJourneyCard`, `StarMap`
+- New route `/quest/observatory`
+- Player rail now shows Living World + Living Progress + Quest Identity
+- Mission Success now includes Raman's learning journal
+- Quest Hub now leads with Daily Journey, mode picker, Observatory link
+
+Typecheck clean.
