@@ -49,6 +49,8 @@ import {
 } from "@/components/reader/adaptive";
 import { useCreateBookmark } from "@/lib/reader-data";
 import { toast } from "sonner";
+import { LearningLauncher } from "@/components/learning/learning-launcher";
+import { readerHeadingsToLearningItems } from "@/lib/session/adapters/reader";
 
 type NoteRow = {
   id: string;
@@ -200,6 +202,20 @@ function ReaderPage() {
     const y = el.getBoundingClientRect().top + window.scrollY - 80;
     window.scrollTo({ top: y, behavior: "smooth" });
   }, []);
+
+  // Session OS: convert existing Reader headings into checkpoint LearningItems.
+  const readerLearningItems = useMemo(
+    () =>
+      note
+        ? readerHeadingsToLearningItems(headings, {
+            noteId,
+            title: note.title,
+            subject: note.subject,
+            topic: note.topic,
+          })
+        : [],
+    [headings, note, noteId],
+  );
 
   /* -------- Phase C: intelligence layer -------- */
   const wordCount = useMemo(
@@ -357,6 +373,16 @@ function ReaderPage() {
                 onReset={readingPrefs.reset}
               />
               {uid && noteId && <BookmarkQuickButton userId={uid} noteId={noteId} />}
+              {readerLearningItems.length > 0 && (
+                <LearningLauncher
+                  source="reader"
+                  profile="reader"
+                  scopeLabel={note?.title ?? "Chapter"}
+                  scopeKind="pdf"
+                  items={readerLearningItems}
+                  label="Guided reading"
+                />
+              )}
               <ToolbarToggle
                 label={rightOpen ? "Hide side panel" : "Show side panel"}
                 onClick={() => setRightOpen((v) => !v)}
