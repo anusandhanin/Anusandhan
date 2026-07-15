@@ -188,15 +188,13 @@ export function StudioLibrary(props: StudioLibraryProps) {
           attempts={attempts}
           actions={actions}
           emptyNode={
-            <div className="rounded-2xl border border-dashed border-border p-10 text-center bg-muted/20">
-              <p className="text-sm text-muted-foreground">No mocks match your search.</p>
-              <button
-                onClick={onCreate}
-                className="mt-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-              >
-                Generate a new mock →
-              </button>
-            </div>
+            <ThemedEmptyState
+              kind="mocks"
+              title="No mocks match your search"
+              body="Try a different keyword or clear the filter — or generate a fresh mock tailored to you."
+              cta={`Generate a new ${COPY.terms.mock.toLowerCase()}`}
+              onAction={onCreate}
+            />
           }
         />
       ) : (
