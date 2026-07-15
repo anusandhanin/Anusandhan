@@ -49,6 +49,8 @@ import {
 } from "@/components/reader/adaptive";
 import { useCreateBookmark } from "@/lib/reader-data";
 import { toast } from "sonner";
+import { LearningLauncher } from "@/components/learning/learning-launcher";
+import { readerHeadingsToLearningItems } from "@/lib/session/adapters/reader";
 
 type NoteRow = {
   id: string;
