@@ -10,6 +10,7 @@ import type {
 import { chooseNextAction } from "./next-action";
 import { nextStep } from "./adaptive";
 import { clusterMistakes, strongestConcept, weakestConcept } from "./mistake-intelligence";
+import { publish as publishBus } from "./learning-bus";
 
 export interface StartOptions {
   goal: SessionGoal;
