@@ -77,13 +77,13 @@ function ReaderIndex() {
         />
 
         {isLoading ? (
-          <LoadingState label="Loading your notes…" />
+          <ContextualLoader preset="reader" />
         ) : notes.length === 0 ? (
-          <EmptyState
+          <ContextualEmpty
             icon={BookOpen}
             title="No notes yet"
-            description="Generate your first note in AI Notes, then come back to read it here."
-            action={<Link to="/ai/notes"><Button><Sparkles className="w-4 h-4 mr-2" />Open AI Notes</Button></Link>}
+            description="Generate your first note, then come back to read it in the distraction-free workspace."
+            primary={{ label: "Open Notes", href: "/ai/notes" }}
           />
         ) : (
           <>
@@ -102,6 +102,8 @@ function ReaderIndex() {
                 </div>
               </Section>
             ))}
+
+            <SmartNextActions className="mt-4" heading="Ways to build on what you've been reading" />
           </>
         )}
       </PageShell>
