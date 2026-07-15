@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw, Layers, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, Layers } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { EmptyState, SkeletonList } from "@/components/ui/state";
 import { LearningLauncher } from "@/components/learning/learning-launcher";
+import { ContextualLoader, ContextualEmpty, SmartNextActions } from "@/components/learning";
 import {
   flashcardsToLearningItems,
   type FlashcardRow,
@@ -52,20 +52,13 @@ function Flashcards() {
       <p className="text-muted-foreground mb-6">Tap a card to flip. Use arrows to navigate — or launch a guided session with Raman.</p>
 
       {isLoading ? (
-        <div className="max-w-xl mx-auto"><SkeletonList rows={3} /></div>
+        <div className="max-w-xl mx-auto"><ContextualLoader preset="flashcards" /></div>
       ) : cards.length === 0 ? (
-        <EmptyState
+        <ContextualEmpty
           icon={Layers}
           title="Your flashcard deck is empty"
-          description="Generate your first AI deck from any note, PYQ, or concept — Raman turns them into spaced-repetition cards in seconds."
-          action={
-            <Link
-              to="/ai/flashcards-studio"
-              className="press inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-brand text-brand-foreground text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Sparkles className="size-4" aria-hidden /> Generate flashcards
-            </Link>
-          }
+          description="Generate your first deck from any note, PYQ, or concept — Raman turns them into spaced-repetition cards in seconds."
+          primary={{ label: "Generate flashcards", href: "/ai/flashcards-studio" }}
         />
       ) : (
         <div className="max-w-xl mx-auto">
@@ -94,6 +87,7 @@ function Flashcards() {
             <button aria-label={flipped ? "Show question" : "Show answer"} onClick={() => setFlipped((f) => !f)} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><RefreshCw className="size-4" /></button>
             <button aria-label="Next card" onClick={() => { setI((x) => Math.min(cards.length - 1, x + 1)); setFlipped(false); }} className="size-12 grid place-items-center rounded-full bg-card border border-border hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition duration-150"><ChevronRight /></button>
           </div>
+          <SmartNextActions className="mt-8" heading="After this deck, here's where to go next" />
         </div>
       )}
     </AppShell>
