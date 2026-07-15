@@ -1,13 +1,18 @@
 /**
  * SessionShell — universal wrapper. Choose Goal → phases → complete.
- * Renders in Focus Mode when a phase is active.
+ * Renders in Focus Mode when a phase is active. Provides SessionContext
+ * to descendants and mounts the inline Raman coach + resume snapshots.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GoalPicker } from "./goal-picker";
 import { FocusMode } from "./focus-mode";
 import { LivingProgress, type MissionStep } from "./living-progress";
 import { SessionComplete } from "./session-complete";
+import { RamanCoachInline } from "./raman-coach-inline";
 import { useSessionController } from "@/lib/session/session-controller";
+import { SessionProvider } from "@/lib/session/session-context";
+import { saveSnapshot, clearSnapshot } from "@/lib/session/session-persistence";
+import { publish } from "@/lib/session/learning-bus";
 import type { SessionGoal, NextAction } from "@/lib/session/types";
 import { policyFor } from "@/lib/session/goals";
 import { Button } from "@/components/ui/button";
