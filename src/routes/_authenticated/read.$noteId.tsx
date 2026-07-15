@@ -203,6 +203,20 @@ function ReaderPage() {
     window.scrollTo({ top: y, behavior: "smooth" });
   }, []);
 
+  // Session OS: convert existing Reader headings into checkpoint LearningItems.
+  const readerLearningItems = useMemo(
+    () =>
+      note
+        ? readerHeadingsToLearningItems(headings, {
+            noteId,
+            title: note.title,
+            subject: note.subject,
+            topic: note.topic,
+          })
+        : [],
+    [headings, note, noteId],
+  );
+
   /* -------- Phase C: intelligence layer -------- */
   const wordCount = useMemo(
     () => (note?.content ? note.content.trim().split(/\s+/).length : 0),
