@@ -96,15 +96,18 @@ export function SessionShell({ scope, defaultGoal, onNextAction, renderLearn, to
   const pct = totalQuestions ? Math.round((answered / totalQuestions) * 100) : Math.min(95, answered * 6);
 
   return (
-    <FocusMode
-      title={scope.label}
-      progressPct={pct}
-      onExit={ctrl.reset}
-    >
-      <div className="space-y-4">
-        <LivingProgress steps={steps} />
-        {renderLearn(ctrl)}
-      </div>
-    </FocusMode>
+    <SessionProvider controller={ctrl}>
+      <FocusMode
+        title={scope.label}
+        progressPct={pct}
+        onExit={ctrl.reset}
+      >
+        <div className="space-y-4">
+          <RamanCoachInline />
+          <LivingProgress steps={steps} />
+          {renderLearn(ctrl)}
+        </div>
+      </FocusMode>
+    </SessionProvider>
   );
 }
