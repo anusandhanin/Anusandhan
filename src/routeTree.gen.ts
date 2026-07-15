@@ -14,6 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RamanRouteImport } from './routes/raman'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as ExamHubRouteImport } from './routes/exam-hub'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -67,6 +68,8 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminConsoleRouteImport } from './routes/_authenticated/admin-console'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
 import { Route as AuthenticatedReadIndexRouteImport } from './routes/_authenticated/read.index'
 import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
@@ -135,6 +138,8 @@ import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBetaRouteImport } from './routes/_authenticated/admin.beta'
 import { Route as AuthenticatedAdminAuthRouteImport } from './routes/_authenticated/admin.auth'
 import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicHooksReferralTickRouteImport } from './routes/api/public/hooks/referral-tick'
 import { Route as ApiPublicHooksPyqReindexRouteImport } from './routes/api/public/hooks/pyq-reindex'
 import { Route as ApiPublicHooksProcessIngestionJobsRouteImport } from './routes/api/public/hooks/process-ingestion-jobs'
@@ -168,6 +173,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
@@ -442,6 +452,18 @@ const AuthenticatedAchievementsRoute =
     id: '/achievements',
     path: '/achievements',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedStudyHubIndexRoute =
   AuthenticatedStudyHubIndexRouteImport.update({
@@ -832,6 +854,17 @@ const AuthenticatedAdminAiHealthRoute =
     path: '/ai-health',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksReferralTickRoute =
   ApiPublicHooksReferralTickRouteImport.update({
     id: '/api/public/hooks/referral-tick',
@@ -896,11 +929,14 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
+  '/mcp': typeof McpRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/raman': typeof AuthenticatedRamanRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
@@ -944,6 +980,8 @@ export interface FileRoutesByFullPath {
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/join/$referralCode': typeof JoinReferralCodeRoute
   '/exam-hub/': typeof ExamHubIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/admin/beta': typeof AuthenticatedAdminBetaRoute
@@ -1030,11 +1068,14 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRouteWithChildren
   '/contact': typeof ContactRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/mcp': typeof McpRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/raman': typeof AuthenticatedRamanIndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
@@ -1077,6 +1118,8 @@ export interface FileRoutesByTo {
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/join/$referralCode': typeof JoinReferralCodeRoute
   '/exam-hub': typeof ExamHubIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/admin/beta': typeof AuthenticatedAdminBetaRoute
@@ -1165,11 +1208,14 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/exam-hub': typeof ExamHubRouteWithChildren
   '/leaderboard': typeof LeaderboardRoute
+  '/mcp': typeof McpRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/raman': typeof RamanRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin-console': typeof AuthenticatedAdminConsoleRoute
@@ -1214,6 +1260,8 @@ export interface FileRoutesById {
   '/exam-hub/$examId': typeof ExamHubExamIdRoute
   '/join/$referralCode': typeof JoinReferralCodeRoute
   '/exam-hub/': typeof ExamHubIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/_authenticated/admin/beta': typeof AuthenticatedAdminBetaRoute
@@ -1303,11 +1351,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/exam-hub'
     | '/leaderboard'
+    | '/mcp'
     | '/pricing'
     | '/privacy'
     | '/raman'
     | '/sitemap.xml'
     | '/terms'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/achievements'
     | '/admin'
     | '/admin-console'
@@ -1351,6 +1402,8 @@ export interface FileRouteTypes {
     | '/exam-hub/$examId'
     | '/join/$referralCode'
     | '/exam-hub/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/ai-health'
     | '/admin/auth'
     | '/admin/beta'
@@ -1437,11 +1490,14 @@ export interface FileRouteTypes {
     | '/categories'
     | '/contact'
     | '/leaderboard'
+    | '/mcp'
     | '/pricing'
     | '/privacy'
     | '/raman'
     | '/sitemap.xml'
     | '/terms'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/achievements'
     | '/admin'
     | '/admin-console'
@@ -1484,6 +1540,8 @@ export interface FileRouteTypes {
     | '/exam-hub/$examId'
     | '/join/$referralCode'
     | '/exam-hub'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/ai-health'
     | '/admin/auth'
     | '/admin/beta'
@@ -1571,11 +1629,14 @@ export interface FileRouteTypes {
     | '/contact'
     | '/exam-hub'
     | '/leaderboard'
+    | '/mcp'
     | '/pricing'
     | '/privacy'
     | '/raman'
     | '/sitemap.xml'
     | '/terms'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/achievements'
     | '/_authenticated/admin'
     | '/_authenticated/admin-console'
@@ -1620,6 +1681,8 @@ export interface FileRouteTypes {
     | '/exam-hub/$examId'
     | '/join/$referralCode'
     | '/exam-hub/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/auth'
     | '/_authenticated/admin/beta'
@@ -1709,12 +1772,17 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   ExamHubRoute: typeof ExamHubRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRoute
+  McpRoute: typeof McpRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   RamanRoute: typeof RamanRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   JoinReferralCodeRoute: typeof JoinReferralCodeRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
@@ -1761,6 +1829,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leaderboard': {
@@ -2133,6 +2208,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/achievements'
       preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/study-hub/': {
       id: '/_authenticated/study-hub/'
@@ -2610,6 +2699,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/referral-tick': {
       id: '/api/public/hooks/referral-tick'
       path: '/api/public/hooks/referral-tick'
@@ -3013,12 +3116,18 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   ExamHubRoute: ExamHubRouteWithChildren,
   LeaderboardRoute: LeaderboardRoute,
+  McpRoute: McpRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   RamanRoute: RamanRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   JoinReferralCodeRoute: JoinReferralCodeRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
