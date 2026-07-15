@@ -16,6 +16,8 @@ import { ContinueShelf } from "./continue-shelf";
 import { RecommendedShelf } from "./recommended-shelf";
 import { LibraryShelf, GridShelf } from "./library-shelf";
 import type { TestCardAction } from "./test-card";
+import { SectionHeader, ThemedEmptyState } from "@/components/system";
+import { COPY } from "@/lib/microcopy";
 
 export type StudioLibraryProps = {
   tests: MockTest[];
