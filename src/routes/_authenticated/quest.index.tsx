@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/quest/")({
   component: QuestHubPage,
   errorComponent: ({ error, reset }) => {
     const kind = classifyError(error);
-    return <ErrorState kind={kind} title="Quest Hub couldn't load" message={String(error?.message ?? error)} onRetry={reset} />;
+    return <ErrorState kind={kind} title="Quest Hub couldn't load" body={String(error?.message ?? error)} onRetry={reset} />;
   },
   notFoundComponent: () => <ThemedEmptyState kind="generic" title="Quest not found" />,
 });
@@ -132,7 +132,7 @@ function QuestHubPage() {
         <ErrorState
           kind={classifyError(err)}
           title="Couldn't load your quests"
-          message={err.message}
+          body={err.message}
           onRetry={refresh}
         />
       )}
