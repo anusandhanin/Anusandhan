@@ -39,7 +39,7 @@ function safeGet(key: string): number | null {
 export function useRestoreScroll<T extends HTMLElement = HTMLDivElement>(
   key: string,
   options: { target?: "element" | "window"; debounceMs?: number } = {},
-): RefObject<T> {
+): RefObject<T | null> {
   const { target = "element", debounceMs = 120 } = options;
   const ref = useRef<T>(null);
 
