@@ -9,8 +9,7 @@ import { BookOpen, Clock, Sparkles } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
-import { LoadingState, EmptyState } from "@/components/ui/state";
-import { Button } from "@/components/ui/button";
+import { ContextualLoader, ContextualEmpty, SmartNextActions } from "@/components/learning";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 
