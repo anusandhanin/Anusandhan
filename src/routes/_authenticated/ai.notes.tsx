@@ -44,12 +44,15 @@ import { recordLearningEvent } from "@/lib/learning-engine";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import { useRestoreScroll } from "@/hooks/use-restore-scroll";
+import { COPY } from "@/lib/microcopy";
 
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
-  head: () => ({ meta: [{ title: "Notes Generator — Anusandhan" }] }),
+  head: () => ({ meta: [{ title: `${COPY.terms.notes} — Anusandhan` }] }),
   component: AINotesPage,
 });
+
 
 type NoteFormat =
   | "short" | "detailed" | "bullets" | "exam" | "concepts"
