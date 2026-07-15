@@ -36,14 +36,7 @@ const MEDAL_LABEL: Record<QuestMedal, string> = {
 
 function MasteryReportPage() {
   const { quest, attempt, roomResults } = Route.useLoaderData();
-  const results: RoomResult[] = roomResults.map((r) => ({
-    accuracyPct: Number(r.accuracy_pct),
-    timeMs: r.time_ms,
-    hintsUsed: r.hints_used,
-    correctItemCount: (r.raw_result as { correctItemCount?: number })?.correctItemCount ?? 0,
-    totalItemCount: (r.raw_result as { totalItemCount?: number })?.totalItemCount ?? 0,
-    conceptKeys: Array.isArray(r.concept_keys) ? r.concept_keys : [],
-  }));
+  const results: RoomResult[] = roomResults;
   const summary = computeQuestSummary(results);
 
   return (
