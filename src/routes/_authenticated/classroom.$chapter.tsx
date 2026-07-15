@@ -7,8 +7,6 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { AppShell } from "@/components/site/app-shell";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { loadTopicWorkspace, unslugifyTopic } from "@/lib/study-hub";
 import {
@@ -19,6 +17,11 @@ import {
 } from "@/lib/study-hubs";
 import { setLastChapter } from "@/lib/classroom-context";
 import { StudyWorkspace, type WorkspaceTab } from "@/components/workspace/study-workspace";
+import { ErrorState, classifyError } from "@/components/system/error-state";
+import { ThemedEmptyState } from "@/components/system/themed-empty-state";
+import { useRestoreScroll } from "@/hooks/use-restore-scroll";
+import { COPY } from "@/lib/microcopy";
+
 
 const STAGES: StudyHubStage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
 function isStage(x: unknown): x is StudyHubStage {
