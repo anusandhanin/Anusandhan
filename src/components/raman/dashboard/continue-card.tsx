@@ -35,8 +35,8 @@ export function ContinueCard() {
     },
   });
   const next = resolveNextAction(ctx, q.data ?? null);
-  const subject = ctx.chapter?.subject ?? ctx.exam?.short_name ?? "Raman";
-  const when = q.data?.updated_at ?? ctx.chapter?.updatedAt ?? null;
+  const subject = ctx.chapter?.stage ?? ctx.exam?.short_name ?? "Raman";
+  const when = q.data?.updated_at ?? (ctx.chapter?.openedAt ? new Date(ctx.chapter.openedAt).toISOString() : null);
 
   return (
     <Link
