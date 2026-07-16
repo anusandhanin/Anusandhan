@@ -71,8 +71,8 @@ async function syncToCloud(next: FocusPreferences): Promise<void> {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     await supabase.from("user_kv_store").upsert(
-      { user_id: data.user.id, key: KV_KEY, value: JSON.parse(JSON.stringify(next)) },
-      { onConflict: "user_id,key" },
+      { user_id: data.user.id, namespace: "focus", key: KV_KEY, value: JSON.parse(JSON.stringify(next)) },
+      { onConflict: "user_id,namespace,key" },
     );
   } catch { /* offline / RLS — local wins */ }
 }
@@ -84,7 +84,7 @@ export async function hydrateFocusPreferences(): Promise<FocusPreferences> {
     const { data: userRes } = await supabase.auth.getUser();
     if (!userRes.user) return safeRead();
     const { data } = await supabase.from("user_kv_store")
-      .select("value").eq("user_id", userRes.user.id).eq("key", KV_KEY).maybeSingle();
+      .select("value").eq("user_id", userRes.user.id).eq("namespace", "focus").eq("key", KV_KEY).maybeSingle();
     if (data?.value) {
       const remote = data.value as unknown as Partial<FocusPreferences>;
       const merged = { ...DEFAULTS, ...remote, reading: { ...DEFAULTS.reading, ...(remote.reading ?? {}) } };
