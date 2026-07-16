@@ -34,7 +34,7 @@ export default defineTool({
     ]);
 
     const scores = (mastery.data ?? []).map((m: any) => Number(m.mastery_score ?? 0));
-    const avgMastery = scores.length ? scores.reduce((a,b)=>a+b,0)/scores.length : 0;
+    const avgMastery = scores.length ? scores.reduce((a: number, b: number) => a + b, 0) / scores.length : 0;
     const readiness = Math.round((avgMastery * 0.6 + Math.min(1,(streak.data?.current_streak ?? 0)/30)*0.4) * 100);
 
     const payload = {
