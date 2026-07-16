@@ -23,7 +23,7 @@ export default defineTool({
 
     const searches: Promise<any>[] = [];
     const kinds: string[] = [];
-    function add(kind: string, p: Promise<any>) { kinds.push(kind); searches.push(safe(p, { data: [] as any[] })); }
+    function add(kind: string, p: PromiseLike<any>) { kinds.push(kind); searches.push(safe(p, { data: [] as any[] })); }
 
     if (wanted.has("notes"))       add("notes",       supabase.from("ai_notes").select("id,title,content,subject,chapter").or(`title.ilike.${like},content.ilike.${like}`).limit(limit));
     if (wanted.has("pdfs"))        add("pdfs",        supabase.from("pdf_documents").select("id,title,description,subject,chapter").or(`title.ilike.${like},description.ilike.${like}`).limit(limit));
