@@ -11,7 +11,7 @@ export default defineTool({
   handler: async (_i, ctx) => {
     const guard = requireAuth(ctx); if (guard) return guard;
     const stop = startTimer();
-    const userId = ctx.getUserId();
+    const userId = ctx.getUserId() ?? "anon";
     const key = cacheKey(userId, "get_student_context");
     const cached = cacheGet<Record<string, unknown>>(key);
     if (cached) return ok(cached, undefined, { tool: "get_student_context", toolVersion: "1.0.0", executionTimeMs: stop(), cacheHit: true });
