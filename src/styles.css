@@ -1747,6 +1747,23 @@ body[data-focus="on"] [data-app-main] {
   padding: 0 !important;
   max-width: none !important;
 }
+/* Focus Engine v2 — profile-aware chrome. Hide recommendations and
+   non-essential surfaces when a profile requests it. */
+body[data-focus="on"] [data-focus-hide],
+body[data-focus="on"][data-focus-profile="reading"] [data-recommendations],
+body[data-focus="on"][data-focus-profile="exam"] [data-recommendations],
+body[data-focus="on"][data-focus-profile="flashcards"] [data-recommendations] {
+  display: none !important;
+}
+/* Reader profile tightens the content column and softens motion. */
+body[data-focus="on"][data-focus-profile="reading"] [data-app-main] {
+  max-width: 72ch !important;
+  margin-inline: auto !important;
+}
+body[data-focus="on"][data-focus-profile="reading"] * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 120ms !important;
+}
 
 
 
