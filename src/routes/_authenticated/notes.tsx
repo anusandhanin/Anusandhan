@@ -6,6 +6,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, ErrorState, SkeletonGrid } from "@/components/ui/state";
 
+import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/notes")({
   head: () => ({ meta: [{ title: "Study Notes — Anusandhan" }] }),
   component: NotesPage,
@@ -25,6 +26,7 @@ function NotesPage() {
 
   return (
     <AppShell>
+      <FloatingFocusButton module="notes" />
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
           <h1 className="font-heading text-3xl font-bold mb-2">Study notes</h1>

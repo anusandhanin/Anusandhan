@@ -36,6 +36,7 @@ import { StudioLibrary } from "@/components/mock-tests/studio/library";
 import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel } from "@/components/mock-tests/studio/review";
 
+import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   // Accept optional context params from the orchestrator so links from
   // Home / Classroom / Exam Hub can deep-link into the right initial view
@@ -197,6 +198,7 @@ export function MockTestStudio() {
 
   return (
     <AppShell>
+      <FloatingFocusButton module="mock" />
       {handoff.banner}
       <div className={dark ? "dark" : ""}>
 

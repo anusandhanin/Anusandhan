@@ -4,6 +4,7 @@ import { BookOpenCheck, Timer } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/ui/state";
+import { FloatingFocusButton } from "@/lib/focus-mode";
 import {
   WorkspaceHero,
   ContextualLoader,
@@ -29,6 +30,7 @@ function QuizzesPage() {
 
   return (
     <AppShell>
+      <FloatingFocusButton module="quiz" />
       <WorkspaceHero
         title="Quizzes"
         context="Timed practice with adaptive difficulty."

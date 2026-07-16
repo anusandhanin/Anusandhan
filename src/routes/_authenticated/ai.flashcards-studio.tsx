@@ -46,6 +46,7 @@ import { recordLearningEvent, bumpChallengeProgress, syncMissionProgress } from 
 import { syncAfter } from "@/lib/sync-events";
 import { reviewSrs, isDue, categorizeCard, CATEGORY_META, type SrsGrade, type SmartCategory } from "@/lib/srs";
 import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@/lib/daily-session";
+import { FloatingFocusButton } from "@/lib/focus-mode";
 import {
   PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
@@ -387,6 +388,7 @@ function FlashcardsStudio() {
   if (view === "stats") {
     return (
       <AppShell>
+      <FloatingFocusButton module="flashcards" />
         <FlashcardsAnalytics onExit={() => setView("library")} />
       </AppShell>
     );
