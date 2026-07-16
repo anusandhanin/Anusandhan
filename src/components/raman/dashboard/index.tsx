@@ -1,124 +1,113 @@
 /**
- * RamanDashboard — the Raman command center.
+ * RamanDashboard — RC3 intelligent workspace.
  *
- * Composed from independent widgets. Each widget is isolated inside
- * <WidgetFrame> so a failure in any single tile shows an inline error
- * with retry instead of crashing the workspace. Non-critical widgets
- * (recent chats, uploads, memory, recommendations, mentor preview)
- * are lazy-loaded to keep the initial paint under a second on warm
- * loads.
+ * One primary mission ("Today's Focus"), one intelligent Continue CTA,
+ * a period-aware Daily Brief, a chronological Learning Timeline, and
+ * a Learning Health score. Everything below the fold is personalized
+ * to persona (new / active / power). Every widget is isolated in an
+ * error boundary so a single failure never takes down the workspace.
  *
- * Personalization is behavior-driven: new users see onboarding-first
- * ordering, active users see Continue Learning + Recommendations,
- * power users see Memory + Mentor preview surfaced higher.
+ * Each screen answers: Where am I? What next? How am I progressing?
  */
 import { lazy, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  Compass, Lightbulb, MessageSquare, FileText, Brain, Crown, Sparkles,
+  Compass, Lightbulb, MessageSquare, FileText, Brain, Sparkles, Activity, History,
 } from "lucide-react";
 import { WidgetFrame } from "./widget-frame";
 import { SmartShortcuts } from "./smart-shortcuts";
-import {
-  WelcomeWidget, ContinueLearningWidget, AIBriefWidget,
-} from "./widgets";
+import { TodaysFocus } from "./todays-focus";
+import { ContinueLearningCTA } from "./continue-learning-cta";
+import { DailyBrief } from "./daily-brief";
 import { useRamanContext } from "@/lib/raman-context";
 
-// Lazy widgets — off critical path.
-const RecentChatsWidget = lazy(() => import("./widgets").then((m) => ({ default: m.RecentChatsWidget })));
-const RecentUploadsWidget = lazy(() => import("./widgets").then((m) => ({ default: m.RecentUploadsWidget })));
-const LearningMemoryWidget = lazy(() => import("./widgets").then((m) => ({ default: m.LearningMemoryWidget })));
-const RecommendationsWidget = lazy(() => import("./widgets").then((m) => ({ default: m.RecommendationsWidget })));
-const MentorPreviewWidget = lazy(() => import("./widgets").then((m) => ({ default: m.MentorPreviewWidget })));
+// Lazy widgets — kept off the critical paint path.
+const LearningTimeline = lazy(() => import("./learning-timeline").then((m) => ({ default: m.LearningTimeline })));
+const RamanRemembers = lazy(() => import("./raman-remembers").then((m) => ({ default: m.RamanRemembers })));
+const MentorInsight = lazy(() => import("./mentor-insight").then((m) => ({ default: m.MentorInsight })));
+const ContextSuggestions = lazy(() => import("./context-suggestions").then((m) => ({ default: m.ContextSuggestions })));
+const LearningHealth = lazy(() => import("./learning-health").then((m) => ({ default: m.LearningHealth })));
 
 type Persona = "new" | "active" | "power";
 
 function usePersona(): Persona {
   const { si } = useRamanContext();
-  const sessions = (si as any)?.performance?.total_sessions ?? 0;
   const streak = si?.performance?.streak?.current ?? 0;
-  if (sessions >= 20 || streak >= 7) return "power";
-  if (sessions >= 3) return "active";
+  const active = (si?.performance?.mastery?.active_concepts ?? 0);
+  if (active >= 20 || streak >= 7) return "power";
+  if (active >= 3 || streak >= 1) return "active";
   return "new";
 }
 
 export function RamanDashboard() {
   const persona = usePersona();
 
-  const order = useMemo(() => {
-    // Critical widgets first; personalization reorders the tail.
-    const base = ["welcome", "continue", "brief", "shortcuts"] as const;
-    const tailByPersona: Record<Persona, string[]> = {
-      new: ["mentorPreview", "recommendations", "uploads", "chats", "memory"],
-      active: ["recommendations", "chats", "uploads", "memory", "mentorPreview"],
-      power: ["memory", "recommendations", "chats", "mentorPreview", "uploads"],
+  // Order the tail by persona. Every item still renders — persona changes
+  // only what's promoted above the fold on the tail row.
+  const tail = useMemo<string[]>(() => {
+    const byPersona: Record<Persona, string[]> = {
+      new: ["mentorInsight", "suggestions", "timeline", "remembers", "health"],
+      active: ["suggestions", "remembers", "timeline", "health", "mentorInsight"],
+      power: ["health", "remembers", "timeline", "mentorInsight", "suggestions"],
     };
-    return [...base, ...tailByPersona[persona]];
+    return byPersona[persona];
   }, [persona]);
 
   return (
     <div className="space-y-5">
-      {order.includes("welcome") && (
-        <WidgetFrame label="Welcome" className="border-0 shadow-none p-0 bg-transparent">
-          <WelcomeWidget />
-        </WidgetFrame>
-      )}
+      {/* Primary mission — single answer to "what should I do next?" */}
+      <WidgetFrame label="Today's Focus" className="border-0 shadow-none p-0 bg-transparent">
+        <TodaysFocus />
+      </WidgetFrame>
 
-      {/* Row: Continue Learning + AI Brief */}
+      {/* One intelligent Continue CTA + Daily Brief */}
       <div className="grid gap-4 md:grid-cols-3">
-        <WidgetFrame label="Continue Learning" icon={MessageSquare} title="Continue learning" className="md:col-span-1">
-          <ContinueLearningWidget />
-        </WidgetFrame>
-        <WidgetFrame label="AI Brief" icon={Sparkles} title="Today's AI brief" className="md:col-span-2">
-          <AIBriefWidget />
+        <div className="md:col-span-1">
+          <WidgetFrame label="Continue Learning" className="border-0 shadow-none p-0 bg-transparent">
+            <ContinueLearningCTA />
+          </WidgetFrame>
+        </div>
+        <WidgetFrame label="Daily Brief" icon={Sparkles} title="Daily brief" className="md:col-span-2">
+          <DailyBrief />
         </WidgetFrame>
       </div>
 
-      <WidgetFrame label="Smart Shortcuts" className="border-0 shadow-none p-0 bg-transparent">
-        <SmartShortcuts />
-      </WidgetFrame>
-
-      {/* Personalized tail — two-column on desktop */}
+      {/* Personalized tail — two-column responsive grid */}
       <div className="grid gap-4 md:grid-cols-2">
-        {order.slice(4).map((key) => {
+        {tail.map((key) => {
           switch (key) {
-            case "recommendations":
+            case "timeline":
               return (
-                <WidgetFrame key={key} label="Recommendations" icon={Lightbulb} title="AI recommendations"
-                  action={<Link to="/raman/insights" className="text-[11px] text-primary hover:underline">More</Link>}
-                >
-                  <RecommendationsWidget />
+                <WidgetFrame key={key} label="Learning Timeline" icon={History} title="Learning timeline" className="md:col-span-2">
+                  <LearningTimeline />
                 </WidgetFrame>
               );
-            case "chats":
+            case "remembers":
               return (
-                <WidgetFrame key={key} label="Recent Chats" icon={MessageSquare} title="Recent chats"
-                  action={<Link to="/raman/history" className="text-[11px] text-primary hover:underline">All chats</Link>}
-                >
-                  <RecentChatsWidget />
-                </WidgetFrame>
-              );
-            case "uploads":
-              return (
-                <WidgetFrame key={key} label="Recent Uploads" icon={FileText} title="Recent uploads"
-                  action={<Link to="/raman/uploads" className="text-[11px] text-primary hover:underline">All uploads</Link>}
-                >
-                  <RecentUploadsWidget />
-                </WidgetFrame>
-              );
-            case "memory":
-              return (
-                <WidgetFrame key={key} label="Learning Memory" icon={Brain} title="Learning memory"
-                  className="md:col-span-2"
+                <WidgetFrame key={key} label="Raman Remembers" icon={Brain} title="Raman remembers"
                   action={<Link to="/raman/memory" className="text-[11px] text-primary hover:underline">Open memory</Link>}
                 >
-                  <LearningMemoryWidget />
+                  <RamanRemembers />
                 </WidgetFrame>
               );
-            case "mentorPreview":
+            case "suggestions":
               return (
-                <WidgetFrame key={key} label="Mentor Preview" className="border-0 shadow-none p-0 bg-transparent md:col-span-2">
-                  <MentorPreviewWidget />
+                <WidgetFrame key={key} label="Suggestions" icon={Lightbulb} title="Suggested next steps">
+                  <ContextSuggestions />
+                </WidgetFrame>
+              );
+            case "health":
+              return (
+                <WidgetFrame key={key} label="Learning Health" icon={Activity} title="Learning health"
+                  action={<Link to="/raman/insights" className="text-[11px] text-primary hover:underline">Insights</Link>}
+                >
+                  <LearningHealth />
+                </WidgetFrame>
+              );
+            case "mentorInsight":
+              return (
+                <WidgetFrame key={key} label="Mentor Insight" className="border-0 shadow-none p-0 bg-transparent md:col-span-2">
+                  <MentorInsight />
                 </WidgetFrame>
               );
             default:
@@ -126,6 +115,11 @@ export function RamanDashboard() {
           }
         })}
       </div>
+
+      {/* Shortcuts stay at the bottom — discoverable, not the main CTA. */}
+      <WidgetFrame label="Shortcuts" icon={Compass} title="Shortcuts">
+        <SmartShortcuts />
+      </WidgetFrame>
     </div>
   );
 }
