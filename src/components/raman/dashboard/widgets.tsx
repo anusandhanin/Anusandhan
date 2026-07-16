@@ -280,7 +280,7 @@ export function LearningMemoryWidget() {
   const { si } = useRamanContext();
   const mastered = (si?.mastery?.strong ?? []).slice(0, 3);
   const revise = (si?.mastery?.weak ?? []).slice(0, 3);
-  const learning = (si?.mastery?.emerging ?? []).slice(0, 3);
+  const learning = (si?.mastery?.recently_improved ?? []).slice(0, 3);
   const empty = !mastered.length && !revise.length && !learning.length;
   if (empty) {
     return <WidgetEmpty
