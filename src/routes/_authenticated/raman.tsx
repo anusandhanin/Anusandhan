@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { EmbeddedProvider } from "@/lib/embedded-context";
 import { useRamanContext } from "@/lib/raman-context";
+import { SectionErrorBoundary } from "@/components/ui/section-error-boundary";
 import {
   LayoutDashboard, Sparkles, Compass, History, Brain, UploadCloud,
   CalendarRange, Lightbulb, GraduationCap, BookOpen, Flame,
@@ -107,7 +108,9 @@ function RamanWorkspace() {
         <div className="min-w-0 space-y-4">
           <ContextStrip />
           <TabBar pathname={pathname} />
-          <Outlet />
+          <SectionErrorBoundary label="Raman workspace">
+            <Outlet />
+          </SectionErrorBoundary>
         </div>
       </EmbeddedProvider>
     </AppShell>
