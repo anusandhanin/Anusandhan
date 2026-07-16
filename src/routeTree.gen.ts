@@ -82,6 +82,7 @@ import { Route as AuthenticatedStudyTestStudioRouteImport } from './routes/_auth
 import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenticated/study-hub.new'
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
+import { Route as AuthenticatedSettingsFocusRouteImport } from './routes/_authenticated/settings.focus'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedReadNoteIdRouteImport } from './routes/_authenticated/read.$noteId'
 import { Route as AuthenticatedRamanUploadsRouteImport } from './routes/_authenticated/raman.uploads'
@@ -529,6 +530,12 @@ const AuthenticatedSettingsNotificationsRoute =
   AuthenticatedSettingsNotificationsRouteImport.update({
     id: '/settings/notifications',
     path: '/settings/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsFocusRoute =
+  AuthenticatedSettingsFocusRouteImport.update({
+    id: '/settings/focus',
+    path: '/settings/focus',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedRevisionPackIdRoute =
@@ -1038,6 +1045,7 @@ export interface FileRoutesByFullPath {
   '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
@@ -1176,6 +1184,7 @@ export interface FileRoutesByTo {
   '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
@@ -1318,6 +1327,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/_authenticated/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/_authenticated/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/_authenticated/study-hub/new': typeof AuthenticatedStudyHubNewRoute
@@ -1460,6 +1470,7 @@ export interface FileRouteTypes {
     | '/raman/uploads'
     | '/read/$noteId'
     | '/revision-pack/$id'
+    | '/settings/focus'
     | '/settings/notifications'
     | '/study-hub/$topic'
     | '/study-hub/new'
@@ -1598,6 +1609,7 @@ export interface FileRouteTypes {
     | '/raman/uploads'
     | '/read/$noteId'
     | '/revision-pack/$id'
+    | '/settings/focus'
     | '/settings/notifications'
     | '/study-hub/$topic'
     | '/study-hub/new'
@@ -1739,6 +1751,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/uploads'
     | '/_authenticated/read/$noteId'
     | '/_authenticated/revision-pack/$id'
+    | '/_authenticated/settings/focus'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/study-hub/$topic'
     | '/_authenticated/study-hub/new'
@@ -2305,6 +2318,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/notifications'
       fullPath: '/settings/notifications'
       preLoaderRoute: typeof AuthenticatedSettingsNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/focus': {
+      id: '/_authenticated/settings/focus'
+      path: '/settings/focus'
+      fullPath: '/settings/focus'
+      preLoaderRoute: typeof AuthenticatedSettingsFocusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revision-pack/$id': {
@@ -2996,6 +3016,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedReadNoteIdRoute: typeof AuthenticatedReadNoteIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
+  AuthenticatedSettingsFocusRoute: typeof AuthenticatedSettingsFocusRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
   AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
@@ -3068,6 +3089,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedReadNoteIdRoute: AuthenticatedReadNoteIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
+  AuthenticatedSettingsFocusRoute: AuthenticatedSettingsFocusRoute,
   AuthenticatedSettingsNotificationsRoute:
     AuthenticatedSettingsNotificationsRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
