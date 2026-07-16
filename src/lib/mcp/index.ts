@@ -31,6 +31,9 @@ import { searchResourcesTool, getResourceTool, listResourcesTool } from "./tools
 import { describeToolTool, describePlatformTool, describeSchemaTool, describeCapabilitiesTool } from "./tools/describe";
 import { saveLearningSessionTool, restoreLearningSessionTool, listSavedSessionsTool } from "./tools/session-persistence";
 import { predictLearningOutcomeTool, estimateReadinessTool, estimateCompletionTimeTool, detectLearningRiskTool } from "./tools/adaptive-intelligence";
+// v1.0 RC — production hardening
+import { healthCheckTool, systemStatisticsTool } from "./tools/platform-health";
+import { toolCatalogTool, workflowDocsTool } from "./tools/catalog";
 
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
