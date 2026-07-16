@@ -134,5 +134,10 @@ export default defineMcp({
     updateAgentMemoryTool,
     // Composite
     batchTool,
+    // Platform (v1.0 RC)
+    healthCheckTool,
+    systemStatisticsTool,
+    toolCatalogTool,
+    workflowDocsTool,
   ],
 });
