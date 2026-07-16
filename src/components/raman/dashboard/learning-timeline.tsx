@@ -63,7 +63,7 @@ export function LearningTimeline() {
       when: c.updated_at,
       kind: "chat",
       title: c.title || "Untitled conversation",
-      subtitle: c.subject ?? undefined,
+      subtitle: undefined,
       href: "/raman/tutor",
       search: { session: c.id },
     });

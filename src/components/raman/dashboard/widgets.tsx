@@ -217,7 +217,7 @@ export function RecentChatsWidget() {
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium truncate">{r.title || "Untitled"}</div>
               <div className="text-[11px] text-muted-foreground truncate">
-                {r.subject ? `${r.subject} · ` : ""}{new Date(r.updated_at).toLocaleDateString()}
+                {new Date(r.updated_at).toLocaleDateString()}
               </div>
             </div>
             <ArrowRight className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition" />
@@ -265,7 +265,7 @@ export function RecentUploadsWidget() {
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium truncate">{r.title || r.file_name}</div>
               <div className="text-[11px] text-muted-foreground truncate">
-                {r.subject ? `${r.subject} · ` : ""}{new Date(r.updated_at).toLocaleDateString()}
+                {new Date(r.updated_at).toLocaleDateString()}
               </div>
             </div>
           </Link>
