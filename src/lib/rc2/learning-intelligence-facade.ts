@@ -4,26 +4,39 @@
  */
 
 import type { LearningHealth } from "./types";
-import { qualityDashboard } from "@/lib/learning-effectiveness";
-import { computePersonalizationBiases } from "@/lib/learning-effectiveness";
+import {
+  allCapabilityEffectiveness,
+  computePersonalizationBiases,
+  listObservations,
+} from "@/lib/learning-effectiveness";
 
 function clamp01(n: number) { return Math.max(0, Math.min(1, n)); }
+function avg(nums: number[]) { return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0; }
 
 /**
- * Compute unified Learning Health. Uses the LEF quality dashboard as
- * the primary evidence source; degrades gracefully when data is thin.
+ * Compute unified Learning Health. Uses LEF capability scores +
+ * observation stream; degrades gracefully when data is thin.
  */
 export function computeLearningHealth(userId: string): LearningHealth {
-  const dash = qualityDashboard(userId);
+  const caps = allCapabilityEffectiveness(userId);
+  const obs = listObservations(userId);
   const bias = computePersonalizationBiases(userId);
 
-  const c = dash.overall.components ?? {};
-  const retention = clamp01(c.retention ?? 0);
-  const mastery = clamp01(c.mastery ?? 0);
-  const engagement = clamp01(c.engagement ?? 0);
-  const completion = clamp01(c.completion ?? 0);
+  const meanScore = avg(caps.map((c) => c.score.overall));
+  const meanConfidence = avg(caps.map((c) => c.score.confidence));
+  const componentAvg = (metric: string) =>
+    avg(
+      caps
+        .map((c) => (c.averageContribution as Record<string, number | undefined>)[metric])
+        .filter((v): v is number => typeof v === "number"),
+    );
+
+  const retention = clamp01(componentAvg("retention") || meanScore);
+  const mastery = clamp01(componentAvg("mastery") || meanScore);
+  const engagement = clamp01(componentAvg("engagement"));
+  const completion = clamp01(componentAvg("completion"));
   const focus = clamp01((engagement + completion) / 2);
-  const consistency = clamp01(dash.overall.sample ? Math.log10(1 + dash.overall.sample) / 2 : 0);
+  const consistency = clamp01(obs.length ? Math.log10(1 + obs.length) / 2 : 0);
   const readiness = clamp01(0.4 * mastery + 0.3 * retention + 0.2 * completion + 0.1 * focus);
 
   const rationale: string[] = [];
@@ -36,10 +49,10 @@ export function computeLearningHealth(userId: string): LearningHealth {
     retention,
     focus,
     consistency,
-    masteryVelocity: mastery * 5, // rough concepts/week scaling
+    masteryVelocity: mastery * 5,
     readiness,
     rationale,
-    confidence: clamp01(dash.overall.confidence),
+    confidence: clamp01(meanConfidence),
     updatedAt: new Date().toISOString(),
   };
 }
