@@ -56,6 +56,7 @@ import { indexPdfChunks } from "@/lib/pdf-search.functions";
 import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
 import { addBookmark } from "@/lib/bookmarks";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
+import { FloatingFocusButton } from "@/lib/focus-mode";
 
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
@@ -711,6 +712,7 @@ function PdfTeacher() {
   if (!pdf) {
     return (
       <AppShell>
+      <FloatingFocusButton module="pdf" />
         <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
           <div className="mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
             <BookOpen className="h-8 w-8" />

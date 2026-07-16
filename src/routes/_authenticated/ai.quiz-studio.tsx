@@ -25,6 +25,7 @@ import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
 } from "@/components/ui/page-primitives";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import { FloatingFocusButton } from "@/lib/focus-mode";
 
 type StudioSearch = {
   view: "library" | "analytics" | "history";
@@ -171,6 +172,7 @@ function QuizStudioPage() {
 
   return (
     <AppShell>
+      <FloatingFocusButton module="quiz" />
       <PageShell>
         <PageHeader
           eyebrow="Quiz Studio"

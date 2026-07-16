@@ -46,6 +46,7 @@ import { Input } from "@/components/ui/input";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
+import { FloatingFocusButton } from "@/lib/focus-mode";
 
 
 export const Route = createFileRoute("/_authenticated/ai/notes")({
@@ -679,6 +680,7 @@ function AINotesPage() {
 
   return (
     <AppShell>
+      <FloatingFocusButton module="notes" />
       <div className="print:block">
         {/* Sidebar (drawer only) */}
         <aside className={`fixed inset-y-0 left-0 z-40 w-[300px] bg-card border-r border-border p-3 flex flex-col overflow-y-auto ${sidebarOpen ? "" : "hidden"} print:hidden`}>

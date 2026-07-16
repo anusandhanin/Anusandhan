@@ -16,6 +16,7 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { toast } from "sonner";
 import { buildMindMapPDF } from "@/lib/pdf";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import { FloatingFocusButton } from "@/lib/focus-mode";
 
 export const Route = createFileRoute("/_authenticated/ai/mind-maps")({
   head: () => ({ meta: [{ title: "Mind Maps Studio — Anusandhan" }] }),
@@ -297,6 +298,7 @@ function MindMapsStudio() {
 
   return (
     <AppShell>
+      <FloatingFocusButton module="mindmap" />
       {handoff.banner}
       <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
