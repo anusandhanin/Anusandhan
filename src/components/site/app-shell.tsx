@@ -81,6 +81,8 @@ import { useIsEmbedded } from "@/lib/embedded-context";
 import { ContextualIntelligencePanel, useContextPanelTitle } from "@/components/context-panel/contextual-intelligence-panel";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { PanelRightOpen } from "lucide-react";
+import { FloatingRamanAssistant } from "@/components/raman-everywhere";
+import { publishContext } from "@/lib/raman-everywhere";
 
 export function AppShell({
   children,
@@ -102,6 +104,17 @@ export function AppShell({
 
 
   useEffect(() => {
+    const surface =
+      pathname.startsWith("/classroom") ? "classroom"
+      : pathname.startsWith("/reader") || pathname.startsWith("/read") ? "reader"
+      : pathname.startsWith("/exam-hub") ? "exam-hub"
+      : pathname.startsWith("/mock") ? "mock"
+      : pathname.startsWith("/pyq") ? "pyqs"
+      : pathname.startsWith("/raman") ? "raman"
+      : pathname === "/" || pathname.startsWith("/dashboard") ? "home"
+      : "other";
+    publishContext({ surface, pathname });
+
     console.info("[P0][AppShell] mount", {
       href: window.location.href,
       pathname,
@@ -240,6 +253,7 @@ export function AppShell({
 
       <AIDebugPanel />
       <FeedbackLauncher />
+      {user ? <FloatingRamanAssistant /> : null}
     </div>
   );
 }
