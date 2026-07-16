@@ -71,7 +71,7 @@ async function syncToCloud(next: FocusPreferences): Promise<void> {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     await supabase.from("user_kv_store").upsert(
-      { user_id: data.user.id, key: KV_KEY, value: next as unknown as Record<string, unknown> },
+      { user_id: data.user.id, key: KV_KEY, value: JSON.parse(JSON.stringify(next)) },
       { onConflict: "user_id,key" },
     );
   } catch { /* offline / RLS — local wins */ }
