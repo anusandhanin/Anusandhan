@@ -12,10 +12,42 @@
   "mcp": {
     "server": {
       "name": "anusandhan-mcp",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "title": "Anusandhan"
     },
     "tools": [
+      {
+        "name": "get_capabilities",
+        "title": "Discover MCP capabilities",
+        "description": "List every capability the Anusandhan MCP server exposes, the tools that back it, and supported parameters. Useful for AI clients to plan multi-step workflows.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_student_context",
+        "title": "Get canonical student context",
+        "description": "Return the signed-in student's full context: current exam, subjects, active classroom/chapter, today's mission, streak, weak concepts, revision due, current study plan, last session, mastery summary, and readiness score. Canonical context provider for AI agents.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
       {
         "name": "whoami",
         "title": "Who am I",
@@ -368,6 +400,363 @@
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
           "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_job",
+        "title": "Create a long-running agent job",
+        "description": "Queue a long-running Anusandhan job. Reuses the existing agent_jobs infrastructure — the worker picks it up and updates progress. Poll with `get_job_status` or list via `list_jobs`.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "job_type": {
+              "type": "string",
+              "enum": [
+                "mock_generation",
+                "quiz_generation",
+                "raman_document_analysis",
+                "flashcard_generation",
+                "knowledge_extraction",
+                "analytics_computation"
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object",
+              "additionalProperties": {},
+              "default": {}
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10,
+              "default": 5
+            }
+          },
+          "required": [
+            "job_type"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_job_status",
+        "title": "Get job status",
+        "description": "Return status, progress, current step, ETA, result, and error for one agent job owned by the caller.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_jobs",
+        "title": "List agent jobs",
+        "description": "List the caller's recent agent jobs, optionally filtered by status or type.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "completed",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "job_type": {
+              "type": "string",
+              "enum": [
+                "mock_generation",
+                "quiz_generation",
+                "raman_document_analysis",
+                "flashcard_generation",
+                "knowledge_extraction",
+                "analytics_computation"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "cancel_job",
+        "title": "Cancel a job",
+        "description": "Request cancellation of a queued or running agent job owned by the caller.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "job_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_notifications",
+        "title": "List notifications",
+        "description": "List the student's active notifications (mock ready, quiz completed, revision due, study reminder, Raman finished, upload processed). Reuses exam_notifications.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "category": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "dismiss_notification",
+        "title": "Dismiss a notification",
+        "description": "Mark a notification as dismissed for the signed-in student (logged as a learning_event; underlying notification remains readable by other users).",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "notification_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "notification_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "search_concepts",
+        "title": "Search knowledge graph concepts",
+        "description": "Search the Anusandhan Learning Knowledge Graph by keyword. Returns concepts with the caller's mastery when known.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "subject": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_concept",
+        "title": "Get a concept",
+        "description": "Fetch a single concept with the caller's mastery, prerequisites, and revision status.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "concept_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "concept_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_related_concepts",
+        "title": "Get related concepts",
+        "description": "Return concepts related to the given concept via the knowledge graph (prerequisites, successors, siblings).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "concept_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          "required": [
+            "concept_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_agent_memory",
+        "title": "Get agent memory",
+        "description": "Return persistent Raman/learning memory for the signed-in student: goals, preferences, recent conversations, current subject, active mock, active revision.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_agent_memory",
+        "title": "Update agent memory",
+        "description": "Merge keys into the student's persistent agent memory (goals, preferences, active_mock, active_revision, last_conversations). Namespaced to `agent_memory` in user_kv_store.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "updates": {
+              "type": "object",
+              "additionalProperties": {},
+              "description": "Object of key → value pairs to merge into agent memory."
+            }
+          },
+          "required": [
+            "updates"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "batch",
+        "title": "Batched MCP operations",
+        "description": "Execute several MCP tool calls in one request. Preserves OAuth + RLS. Results are returned in input order; a failing op does not abort the batch.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "operations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string"
+                  },
+                  "input": {
+                    "type": "object",
+                    "additionalProperties": {},
+                    "default": {}
+                  }
+                },
+                "required": [
+                  "tool"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 10
+            }
+          },
+          "required": [
+            "operations"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
       }
