@@ -18,23 +18,39 @@ import { listNotificationsTool, dismissNotificationTool } from "./tools/notifica
 import { searchConceptsTool, getConceptTool, getRelatedConceptsTool } from "./tools/knowledge-graph";
 import { getAgentMemoryTool, updateAgentMemoryTool } from "./tools/agent-memory";
 import batchTool from "./tools/batch";
+// vNext
+import executeLearningWorkflowTool from "./tools/execute-learning-workflow";
+import { createLearningGoalTool, updateLearningGoalTool, completeLearningGoalTool, listLearningGoalsTool, deleteLearningGoalTool } from "./tools/learning-goals";
+import delegateToSpecialistTool from "./tools/delegate-to-specialist";
+import getLearningTimelineTool from "./tools/get-learning-timeline";
+import { getPrerequisitesTool, getDependentsTool, getLearningPathTool, getConceptClusterTool, getConceptRelationshipsTool, searchLearningGraphTool } from "./tools/kg-traversal";
+import { recommendNextActionTool, recommendRevisionTool, recommendMockTool, recommendResourcesTool, recommendLearningPathTool } from "./tools/recommendations";
+import executeLearningRequestTool from "./tools/execute-learning-request";
+import semanticSearchTool from "./tools/semantic-search";
+import { searchResourcesTool, getResourceTool, listResourcesTool } from "./tools/resources";
+import { describeToolTool, describePlatformTool, describeSchemaTool, describeCapabilitiesTool } from "./tools/describe";
+import { saveLearningSessionTool, restoreLearningSessionTool, listSavedSessionsTool } from "./tools/session-persistence";
+import { predictLearningOutcomeTool, estimateReadinessTool, estimateCompletionTimeTool, detectLearningRiskTool } from "./tools/adaptive-intelligence";
 
-// OAuth issuer must be the direct Supabase host (not the .lovable.cloud proxy).
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
 export default defineMcp({
   name: "anusandhan-mcp",
   title: "Anusandhan",
-  version: "1.0.0",
+  version: "2.0.0",
   instructions:
     "Anusandhan is an AI-native Learning Operating System. All tools act as the signed-in student under Row Level Security. " +
-    "Start with `get_capabilities` to discover surface area and `get_student_context` for canonical context. " +
-    "Use `get_daily_mission`, `continue_study_session`, `ask_raman`, `generate_quiz`, `generate_mock_test`, " +
-    "`get_flashcards`, `get_revision_schedule`, `search_notes`, `get_weak_topics`, and `get_learning_analytics` for daily flows. " +
-    "Long-running work: `create_job` + `get_job_status`/`list_jobs`/`cancel_job`. " +
-    "Knowledge graph: `search_concepts`, `get_concept`, `get_related_concepts`. " +
-    "Memory: `get_agent_memory`, `update_agent_memory`. Notifications: `list_notifications`, `dismiss_notification`. " +
-    "Composite: `batch`. Every response carries a `metadata` block (requestId, timestamps, versions).",
+    "Start with `describe_capabilities` or `get_capabilities` to discover tools and `get_student_context` for canonical context. " +
+    "Prefer high-level orchestration: `execute_learning_request` for plain-language input, `execute_learning_workflow` for named flows " +
+    "(daily_study, revision_session, mock_preparation, chapter_completion, weak_topic_recovery, exam_sprint, practice_session, flashcard_revision, raman_guided_study, full_learning_cycle), " +
+    "and `delegate_to_specialist` to route to internal agents. " +
+    "Recommendations: `recommend_next_action`, `recommend_revision`, `recommend_mock`, `recommend_resources`, `recommend_learning_path`. " +
+    "Knowledge graph traversal: `search_learning_graph`, `get_prerequisites`, `get_dependents`, `get_learning_path`, `get_concept_cluster`, `get_concept_relationships`. " +
+    "Adaptive intelligence: `predict_learning_outcome`, `estimate_readiness`, `estimate_completion_time`, `detect_learning_risk`. " +
+    "Goals: `create_learning_goal`, `update_learning_goal`, `complete_learning_goal`, `list_learning_goals`, `delete_learning_goal`. " +
+    "Sessions: `save_learning_session`, `restore_learning_session`, `list_saved_sessions`. " +
+    "Timeline: `get_learning_timeline`. Semantic search: `semantic_search`. Resources: `search_resources`, `get_resource`, `list_resources`. " +
+    "Composite: `batch`. Every response carries a `metadata` block (requestId, versions, executionTime).",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
@@ -42,9 +58,17 @@ export default defineMcp({
   tools: [
     // Discovery + context
     getCapabilitiesTool,
+    describePlatformTool,
+    describeCapabilitiesTool,
+    describeToolTool,
+    describeSchemaTool,
     getStudentContextTool,
     whoamiTool,
     listRecentLearningEventsTool,
+    // Orchestration
+    executeLearningRequestTool,
+    executeLearningWorkflowTool,
+    delegateToSpecialistTool,
     // Daily flows
     getDailyMissionTool,
     continueStudySessionTool,
@@ -56,6 +80,17 @@ export default defineMcp({
     searchNotesTool,
     getWeakTopicsTool,
     getLearningAnalyticsTool,
+    // Recommendations
+    recommendNextActionTool,
+    recommendRevisionTool,
+    recommendMockTool,
+    recommendResourcesTool,
+    recommendLearningPathTool,
+    // Adaptive intelligence
+    predictLearningOutcomeTool,
+    estimateReadinessTool,
+    estimateCompletionTimeTool,
+    detectLearningRiskTool,
     // Jobs
     createJobTool,
     getJobStatusTool,
@@ -64,10 +99,33 @@ export default defineMcp({
     // Notifications
     listNotificationsTool,
     dismissNotificationTool,
+    // Timeline
+    getLearningTimelineTool,
     // Knowledge graph
     searchConceptsTool,
     getConceptTool,
     getRelatedConceptsTool,
+    searchLearningGraphTool,
+    getPrerequisitesTool,
+    getDependentsTool,
+    getLearningPathTool,
+    getConceptClusterTool,
+    getConceptRelationshipsTool,
+    // Resources
+    semanticSearchTool,
+    searchResourcesTool,
+    getResourceTool,
+    listResourcesTool,
+    // Goals
+    createLearningGoalTool,
+    updateLearningGoalTool,
+    completeLearningGoalTool,
+    listLearningGoalsTool,
+    deleteLearningGoalTool,
+    // Sessions
+    saveLearningSessionTool,
+    restoreLearningSessionTool,
+    listSavedSessionsTool,
     // Agent memory
     getAgentMemoryTool,
     updateAgentMemoryTool,
