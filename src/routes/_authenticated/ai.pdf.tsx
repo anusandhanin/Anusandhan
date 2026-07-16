@@ -56,8 +56,8 @@ import { indexPdfChunks } from "@/lib/pdf-search.functions";
 import { writeSeed, type HandoffAction } from "@/lib/pdf-handoff";
 import { addBookmark } from "@/lib/bookmarks";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
-import { FloatingFocusButton } from "@/lib/focus-mode";
 
+import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/pdf")({
   ssr: false, // react-pdf / pdfjs-dist use DOMMatrix — browser only.
   head: () => ({ meta: [{ title: "PDF Teacher — Anusandhan" }] }),

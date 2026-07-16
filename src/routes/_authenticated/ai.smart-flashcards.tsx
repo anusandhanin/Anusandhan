@@ -9,8 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { syncAfter } from "@/lib/sync-events";
 import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
-import { FloatingFocusButton } from "@/lib/focus-mode";
 
+import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/smart-flashcards")({
   head: () => ({ meta: [{ title: `Smart ${COPY.terms.flashcards} — Anusandhan` }] }),
   component: SmartCards,

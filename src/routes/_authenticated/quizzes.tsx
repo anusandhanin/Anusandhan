@@ -4,8 +4,8 @@ import { BookOpenCheck, Timer } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/ui/state";
-import {
 import { FloatingFocusButton } from "@/lib/focus-mode";
+import {
   WorkspaceHero,
   ContextualLoader,
   ContextualEmpty,

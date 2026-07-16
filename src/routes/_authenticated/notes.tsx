@@ -5,8 +5,8 @@ import { Search, NotebookPen, Plus, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, ErrorState, SkeletonGrid } from "@/components/ui/state";
-import { FloatingFocusButton } from "@/lib/focus-mode";
 
+import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/notes")({
   head: () => ({ meta: [{ title: "Study Notes — Anusandhan" }] }),
   component: NotesPage,

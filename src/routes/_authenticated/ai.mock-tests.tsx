@@ -35,8 +35,8 @@ import { GeneratorShell } from "@/components/mock-tests/studio/generator/generat
 import { StudioLibrary } from "@/components/mock-tests/studio/library";
 import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel } from "@/components/mock-tests/studio/review";
-import { FloatingFocusButton } from "@/lib/focus-mode";
 
+import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
   // Accept optional context params from the orchestrator so links from
   // Home / Classroom / Exam Hub can deep-link into the right initial view
