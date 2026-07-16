@@ -204,3 +204,66 @@ export function cacheSet(key: string, value: unknown, ttlSeconds = 60) {
 export function invalidateUser(userId: string) {
   for (const k of memoryCache.keys()) if (k.startsWith(`${userId}:`)) memoryCache.delete(k);
 }
+
+// ---------------------------------------------------------------------------
+// Reliability helpers — retry, timeout, request-dedup, circuit breaker,
+// idempotency. Additive: existing tools don't have to adopt.
+// ---------------------------------------------------------------------------
+export async function withTimeout<T>(p: Promise<T>, ms: number, label = "op"): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const timer = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error(`${label} timeout after ${ms}ms`)), ms); });
+  try { return await Promise.race([p, timer]); } finally { if (t) clearTimeout(t); }
+}
+
+export async function withRetry<T>(fn: () => Promise<T>, opts: { attempts?: number; baseMs?: number } = {}): Promise<T> {
+  const attempts = opts.attempts ?? 3; const baseMs = opts.baseMs ?? 150;
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try { return await fn(); }
+    catch (e) { lastErr = e; if (i < attempts - 1) await new Promise((r) => setTimeout(r, baseMs * Math.pow(2, i))); }
+  }
+  throw lastErr;
+}
+
+// In-flight de-duplication: identical concurrent calls share one promise.
+const inflight = new Map<string, Promise<unknown>>();
+export function dedupe<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const existing = inflight.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+  const p = fn().finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+// Simple circuit breaker per key.
+type Breaker = { failures: number; openedAt: number };
+const breakers = new Map<string, Breaker>();
+export function breakerAllow(key: string, cooldownMs = 30_000, threshold = 5): boolean {
+  const b = breakers.get(key); if (!b) return true;
+  if (b.failures < threshold) return true;
+  if (Date.now() - b.openedAt > cooldownMs) { breakers.delete(key); return true; }
+  return false;
+}
+export function breakerRecord(key: string, ok: boolean) {
+  const b = breakers.get(key) ?? { failures: 0, openedAt: 0 };
+  if (ok) { breakers.delete(key); return; }
+  b.failures++; if (b.failures >= 5 && b.openedAt === 0) b.openedAt = Date.now();
+  breakers.set(key, b);
+}
+
+// Idempotency: cache a write result for a client-provided key.
+export function idempotent<T>(key: string, ttlSeconds: number, fn: () => Promise<T>): Promise<T> {
+  const hit = cacheGet<T>(`idem:${key}`);
+  if (hit) return Promise.resolve(hit);
+  return fn().then((v) => { cacheSet(`idem:${key}`, v, ttlSeconds); return v; });
+}
+
+// Runtime stats — surfaced by system_statistics/health_check.
+export function runtimeStats() {
+  return {
+    cacheSize: memoryCache.size,
+    inflight: inflight.size,
+    openBreakers: [...breakers.values()].filter((b) => b.openedAt > 0).length,
+  };
+}
+

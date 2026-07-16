@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "anusandhan-mcp",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "title": "Anusandhan"
     },
     "tools": [
@@ -1764,6 +1764,88 @@
           "required": [
             "operations"
           ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "health_check",
+        "title": "Platform health check",
+        "description": "Return a machine-readable health snapshot: server status, manifest version, OAuth, database, cache, uptime and build version. Safe to call unauthenticated for the server portion; per-user checks require auth.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "system_statistics",
+        "title": "Platform statistics",
+        "description": "Aggregate telemetry the caller can see (per-user, RLS-scoped): MCP call counts by tool, workflows executed, average latency, cache/breaker state. Includes global runtime stats where safe.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "windowDays": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 7
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "tool_catalog",
+        "title": "Categorised MCP tool catalog",
+        "description": "Return all registered MCP tools grouped by category with stability, version, latency hints, read/write flag, and related tools. Optional filter by category.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string"
+            },
+            "includeSchemas": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "workflow_docs",
+        "title": "Workflow documentation",
+        "description": "Documentation for every orchestrated Anusandhan workflow: description, execution graph (tools invoked), expected duration, and outputs.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "workflow": {
+              "type": "string"
+            }
+          },
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
         },
