@@ -36,10 +36,10 @@ const tabs: Tab[] = [
     match: ["/exam-hub", "/exam-studio", "/pyqs", "/ai/mock-tests", "/comparator", "/compete", "/career", "/leaderboard"],
   },
   {
-    to: "/mentor",
+    to: "/raman",
     label: "Raman",
     icon: Brain,
-    match: ["/mentor", "/raman", "/ai/nova"],
+    match: ["/raman", "/mentor", "/ai/nova"],
   },
   {
     to: "/profile",
