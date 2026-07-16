@@ -40,7 +40,7 @@ const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unse
 export default defineMcp({
   name: "anusandhan-mcp",
   title: "Anusandhan",
-  version: "2.0.0",
+  version: "2.1.0",
   instructions:
     "Anusandhan is an AI-native Learning Operating System. All tools act as the signed-in student under Row Level Security. " +
     "Start with `describe_capabilities` or `get_capabilities` to discover tools and `get_student_context` for canonical context. " +
