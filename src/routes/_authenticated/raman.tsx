@@ -108,7 +108,9 @@ function RamanWorkspace() {
         <div className="min-w-0 space-y-4">
           <ContextStrip />
           <TabBar pathname={pathname} />
-          <Outlet />
+          <SectionErrorBoundary label="Raman workspace">
+            <Outlet />
+          </SectionErrorBoundary>
         </div>
       </EmbeddedProvider>
     </AppShell>
