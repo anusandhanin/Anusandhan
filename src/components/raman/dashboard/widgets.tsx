@@ -186,7 +186,7 @@ export function RecentChatsWidget() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("nova_sessions")
-        .select("id, title, updated_at, subject")
+        .select("id, title, updated_at")
         .order("updated_at", { ascending: false })
         .limit(5);
       if (error) throw error;
