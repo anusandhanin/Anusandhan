@@ -253,6 +253,7 @@ export function AppShell({
 
       <AIDebugPanel />
       <FeedbackLauncher />
+      {user ? <FloatingRamanAssistant /> : null}
     </div>
   );
 }
