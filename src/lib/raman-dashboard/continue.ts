@@ -41,7 +41,7 @@ export function resolveNextAction(
       kind: "chapter",
       title: `Continue ${ctx.chapter.label}`,
       subtitle: "Resume the chapter you're reading",
-      href: ctx.chapter.href ?? "/raman/tutor",
+      href: `/classroom/${ctx.chapter.slug}`,
     };
   }
   const overdue = ctx.si?.revision?.overdue?.[0];
@@ -59,7 +59,7 @@ export function resolveNextAction(
       kind: "quiz",
       title: rec.title,
       subtitle: rec.reason ?? "Recommended next step",
-      href: rec.href ?? "/raman/tutor",
+      href: rec.cta?.to ?? "/raman/tutor",
     };
   }
   return {
@@ -69,3 +69,4 @@ export function resolveNextAction(
     href: "/raman/tutor",
   };
 }
+

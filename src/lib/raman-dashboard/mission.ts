@@ -63,9 +63,9 @@ export function generateTodaysFocus(ctx: RamanContextSnapshot): FocusMission {
     rationale = "Today's revision keeps your spaced-repetition curve honest.";
   } else if (chapter?.label) {
     headline = `Finish ${chapter.label}`;
-    tasks.push({ id: `chapter-${chapter.chapter_id ?? "current"}`, title: `Continue ${chapter.label}`, minutes: 30, reason: "In progress" });
+    tasks.push({ id: `chapter-${chapter.slug}`, title: `Continue ${chapter.label}`, minutes: 30, reason: "In progress" });
     rationale = `You're mid-way through ${chapter.label}. Finishing it beats starting something new.`;
-    href = chapter.href ?? "/raman/tutor";
+    href = `/classroom/${chapter.slug}`;
   } else if (rec?.title) {
     headline = rec.title;
     tasks.push({ id: rec.id ?? "rec", title: rec.title, minutes: rec.estimated_minutes ?? 20, reason: rec.reason ?? undefined });
@@ -83,9 +83,10 @@ export function generateTodaysFocus(ctx: RamanContextSnapshot): FocusMission {
   } else if (!tasks.some((t) => /pyq|quiz|practice/i.test(t.title))) {
     tasks.push({ id: "pyq", title: "Attempt 10 PYQs", minutes: 15, reason: "Practice" });
   }
-  if ((si?.performance?.mock_history?.length ?? 0) > 0) {
+  if (((si?.performance as any)?.mock_history?.length ?? 0) > 0) {
     tasks.push({ id: "mock-review", title: "Review one mock question you missed", minutes: 13, reason: "Reflect" });
   }
+
 
   const total_minutes = tasks.reduce((n, t) => n + t.minutes, 0);
   return { headline, tasks, total_minutes, primary_href: href, cta_label: cta, rationale };
