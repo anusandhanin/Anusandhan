@@ -453,7 +453,7 @@ function MiniStat({
   icon: React.ReactNode; label: string; value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border/60 bg-card p-3">
+    <div className="rounded-2xl bg-canvas-bg-alt/50 p-3">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {icon}<span>{label}</span>
       </div>
