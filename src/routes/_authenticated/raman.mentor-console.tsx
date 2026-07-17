@@ -226,6 +226,8 @@ function MentorConsolePage() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
