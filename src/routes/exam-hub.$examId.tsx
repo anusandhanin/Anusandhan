@@ -243,14 +243,25 @@ function DashboardSection({ exam }: { exam: ExamInfo }) {
 function OverviewSection({ exam }: { exam: ExamInfo }) {
   return (
     <div className="grid lg:grid-cols-2 gap-6">
-      <Card icon={ClipboardList} title="Exam Pattern"><p className="text-sm leading-relaxed">{exam.pattern}</p></Card>
-      <Card icon={GraduationCap} title="Selection"><p className="text-sm leading-relaxed">{exam.selection}</p></Card>
-      <Card icon={Calendar} title="Important Dates"><p className="text-sm leading-relaxed">{exam.importantDates}</p></Card>
+      <Card icon={ClipboardList} title="Exam Pattern">
+        <p className="text-sm leading-relaxed text-canvas-ink/85">{exam.pattern}</p>
+      </Card>
+      <Card icon={GraduationCap} title="Selection">
+        <p className="text-sm leading-relaxed text-canvas-ink/85">{exam.selection}</p>
+      </Card>
+      <Card icon={Calendar} title="Important Dates">
+        <p className="text-sm leading-relaxed text-canvas-ink/85">{exam.importantDates}</p>
+      </Card>
       <Card icon={Target} title="Preparation Strategy" className="lg:col-span-2">
         <ol className="grid md:grid-cols-2 gap-3 text-sm">
           {exam.strategy.map((s, i) => (
-            <li key={s} className="flex gap-3 rounded-2xl border border-border p-4 bg-muted/30">
-              <span className="size-7 rounded-full bg-primary text-primary-foreground text-xs font-bold grid place-items-center shrink-0">{i + 1}</span>
+            <li
+              key={s}
+              className="flex gap-3 rounded-2xl bg-canvas-bg-alt/60 p-4 text-canvas-ink/85"
+            >
+              <span className="size-7 rounded-full bg-canvas-ink text-canvas-bg text-xs font-semibold grid place-items-center shrink-0">
+                {i + 1}
+              </span>
               <span className="leading-relaxed">{s}</span>
             </li>
           ))}
