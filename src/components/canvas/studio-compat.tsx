@@ -12,7 +12,12 @@
  */
 import { ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { forwardRef, type ReactNode, type ComponentPropsWithoutRef, type ComponentType } from "react";
+import {
+  forwardRef,
+  type ReactNode,
+  type ComponentPropsWithoutRef,
+  type ComponentType,
+} from "react";
 import { PageCanvas } from "./page";
 import { PageHero } from "./hero";
 import { Section as CanvasSection } from "./section";
@@ -59,9 +64,7 @@ export function PageHeader({
         title={title}
         description={subtitle}
       />
-      {actions && (
-        <div className="shrink-0 flex items-center gap-2 pb-4">{actions}</div>
-      )}
+      {actions && <div className="shrink-0 flex items-center gap-2 pb-4">{actions}</div>}
     </div>
   );
 }
@@ -96,9 +99,7 @@ export function Section({
       aside={action}
       className={className}
     >
-      {typeof title !== "string" && title ? (
-        <Heading className="mb-4">{title}</Heading>
-      ) : null}
+      {typeof title !== "string" && title ? <Heading className="mb-4">{title}</Heading> : null}
       {body}
     </CanvasSection>
   );
@@ -119,10 +120,7 @@ type PrimaryActionBase = {
 export const PrimaryAction = forwardRef<
   HTMLButtonElement,
   PrimaryActionBase & ComponentPropsWithoutRef<"button">
->(function PrimaryAction(
-  { children, loading, icon, className = "", disabled, ...rest },
-  ref,
-) {
+>(function PrimaryAction({ children, loading, icon, className = "", disabled, ...rest }, ref) {
   return (
     <PrimaryButton
       // @ts-expect-error: forwarded button props
@@ -157,11 +155,7 @@ export function PrimaryActionLink({
     "to" | "className" | "children"
   >) {
   return (
-    <Link
-      to={to}
-      className={`mk-btn-primary mk-press focus-ring-fx ${className}`}
-      {...rest}
-    >
+    <Link to={to} className={`mk-btn-primary mk-press focus-ring-fx ${className}`} {...rest}>
       <span className="inline-flex items-center gap-2">
         {icon}
         <span>{children}</span>
@@ -261,9 +255,7 @@ export function ListRow({
         <div className="text-[15px] font-medium truncate text-canvas-ink">{title}</div>
         {meta && <Caption className="mt-0.5 truncate block">{meta}</Caption>}
       </div>
-      {trailing && (
-        <div className="shrink-0 text-sm text-canvas-ink/70">{trailing}</div>
-      )}
+      {trailing && <div className="shrink-0 text-sm text-canvas-ink/70">{trailing}</div>}
       <ChevronRight className="size-4 text-canvas-ink/40 shrink-0" aria-hidden />
     </>
   );
@@ -279,11 +271,7 @@ export function ListRow({
     );
   }
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${cls} w-full text-left min-h-11`}
-    >
+    <button type="button" onClick={onClick} className={`${cls} w-full text-left min-h-11`}>
       {inner}
     </button>
   );
@@ -337,9 +325,7 @@ export function EmptyState({
         }
       />
       {typeof description !== "string" && description ? (
-        <Body className="mx-auto max-w-md text-center text-canvas-ink/70">
-          {description}
-        </Body>
+        <Body className="mx-auto max-w-md text-center text-canvas-ink/70">{description}</Body>
       ) : null}
     </div>
   );
