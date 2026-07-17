@@ -23,6 +23,16 @@ export function periodOfDay(now = new Date()): "morning" | "afternoon" | "night"
   return "night";
 }
 
+/** Short calm sub-headline that changes with the time of day. */
+export function heroSubcopy(now = new Date()): string {
+  const h = now.getHours();
+  if (h < 5)  return "Finish strong for today.";
+  if (h < 12) return "Ready to make progress today?";
+  if (h < 17) return "Pick up where you left off.";
+  if (h < 22) return "One more session will keep your streak alive.";
+  return "Finish strong for today.";
+}
+
 /** Turn "on track" percentage into a mentor sentence. */
 export function onTrackLine(pct: number): string {
   if (pct >= 90) return `You're ${pct}% on track — excellent pace.`;
