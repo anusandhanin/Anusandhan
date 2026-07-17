@@ -1,110 +1,108 @@
-# V4 — Capability Registry
+# V4 Capability Registry — Canonical Source of Truth
 
-Every capability MUST be registered in `src/lib/learning-capabilities/` via `registerLearningCapability(...)`. Consumers (Home, Search, Recommendations, Raman, Classroom, Exam Hub) read from the registry — never from feature modules directly.
+Every learning capability in Anusandhan is described by one row in this
+registry. Nothing may reach Home, Search, Raman, Continue Learning, or
+Recommendations unless it is registered here. A route without a capability
+is a bug.
 
-## Descriptor shape (already defined in `capability.ts`)
+## Owner Surfaces (exactly five)
 
-`id · title · description · icon · workspace · supportedIntents · entryPoints · exitActions · dependencies · featureFlags · permissions · launch · resume · recommend · analytics · searchIntents`
+`home` · `classroom` · `exam-hub` · `raman` · `profile`
 
-V4 extends the runtime contract with three additional runtime fields tracked in `user_kv_store` (no schema change):
+Every capability picks exactly one. Launch surfaces are unlimited.
 
-- `recentlyUsed: string[]` — last N capability ids per user
-- `pinned: string[]` — user-pinned capability ids
-- `visibility: "public" | "beta" | "premium" | "admin"`
+## Capability record — required fields
 
-## The full registry (target state, 39 capabilities)
+Each capability must document all of the following before it is wired.
+Fields marked `⚠︎` are load-bearing for Discovery/Search/Raman.
 
-Grouped by **owner surface**. `Ownership` = the surface where the capability lives full-screen. `Entry points` = every other surface that can launch it (Home cards, Search results, Raman actions, contextual completion screens).
+| Field | Description |
+| --- | --- |
+| `id` ⚠︎ | Stable slug, kebab-case. Never renamed. Foreign key everywhere. |
+| `name` | Display name shown to students. |
+| `description` | 1–2 sentence purpose statement. |
+| `primaryPurpose` | Single verb-led sentence: "Turn a chapter into flashcards." |
+| `ownerSurface` ⚠︎ | One of the five owner surfaces. |
+| `launchSurfaces` | Surfaces where entry chips/CTAs may appear. |
+| `entryRoutes` | All `createFileRoute` paths that mount this capability today. |
+| `databaseTables` | Tables read/written (public schema only). |
+| `apis` | Server functions / API routes called. |
+| `aiAgents` | Named Raman/Lovable AI agents used (or `none`). |
+| `inputs` | Artifacts consumed (chapter, PDF, notes, quiz-attempt…). |
+| `outputs` | Artifacts produced (flashcard-deck, mock-attempt, mind-map…). |
+| `relatedCapabilities` | Sibling capabilities Raman may chain to. |
+| `searchKeywords` ⚠︎ | Terms, aliases, hindi/english variants. |
+| `audience` | `user` \| `admin` \| `internal`. |
+| `currentDiscoverability` | `primary` \| `secondary` \| `hidden` \| `orphan`. |
+| `mergeTarget` | Capability id absorbing this one (or `self`). |
+| `deprecation` | `active` \| `deprecating` \| `removed`. |
+| `featureFlag` | Flag key gating rollout (or `always-on`). |
+| `analyticsEvents` | Emitted event names. |
+| `permissions` | Roles / entitlements required (`free`, `premium`, `admin`). |
 
-### Classroom — Learn
+## Registry (39 capabilities)
 
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `reader` | Reader | `/classroom/reader` | `/read`, `/ai/pdf` | home, classroom, raman, search, notification |
-| `notes` | Notes | `/classroom/notes` | `/notes`, `/ai/notes` | home, classroom, raman, search, reader |
-| `bookmarks` | Bookmarks | `/classroom/bookmarks` | `/bookmarks`, `/exam-hub/bookmarks` | classroom, search, profile |
-| `highlights` | Highlights | `/classroom/highlights` | reader/reader-highlights | classroom, reader, search |
-| `library` | Library | `/classroom/library` | `/library` | classroom, search |
-| `uploads` | Uploads | `/classroom/uploads` | `/raman/uploads` | classroom, raman, reader |
+Full field tables live in `src/lib/learning-capabilities/registry/records/`
+once Phase 1 lands (documentation-only until then). The list below is the
+canonical inventory grouped by owner surface. `→` marks a merge target.
 
-### Classroom — Understand
+### Home (`home`)
+- `home-dashboard` — Today's hero, adaptive next step.
+- `universal-search` — Search across every capability + artifact.
+- `continue-learning` — Resume by last capability + artifact.
+- `daily-mission` — One-mission-per-day surface.
+- `notifications-inbox` — Exam alerts + system messages.
 
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `raman-tutor` | Tutor | `/raman/tutor` | `/ai/tutor`, `/ai/nova` | home, classroom, raman, search, reader |
-| `doubt-solver` | Doubt Solver | `/classroom/doubt-solver` | `/ai/doubt-solver` | classroom, raman, reader, completion |
-| `mind-maps` | Mind Maps | `/classroom/mind-maps` | `/ai/mind-maps` | classroom, raman, reader, completion |
-| `infographics` | Infographics | `/classroom/infographics` | `/ai/infographics` | classroom, raman, notes, completion |
-| `knowledge-graph` | Knowledge Graph | `/classroom/knowledge-graph` | `/knowledge-graph` | classroom, raman, search |
-| `concept-pages` | Concept Pages | `/concept/$topic` (unchanged) | `/concepts/$id` alias | classroom, raman, search, reader |
-| `learning-memory` | Learning Memory | `/raman/memory` | — | raman, classroom, profile |
+### Classroom (`classroom`)
+- `chapter-reader` — Structured chapter/lesson reading.
+- `pdf-reader` — Uploaded PDF reading + annotation.
+- `notes` (merges `ai-notes`, `study-notes`) — Notebook artifacts.
+- `flashcards` (merges `ai-flashcards`, `smart-flashcards`) — Spaced review.
+- `quizzes` (merges `ai-quizzes`, `quick-quiz`) — Formative practice.
+- `mind-maps` — Concept diagramming.
+- `whiteboard` — Freeform working canvas.
+- `concept-pages` — One node in the learning graph.
+- `mistake-book` — Ranked misconceptions.
+- `revision` — Spaced revision queue.
+- `revision-calendar` — Time-based revision scheduling.
+- `study-planner` (merges `nova-goals`, `study-plans`) — Weekly plan.
+- `study-sessions` — Continuous session shell (RC6).
+- `resources` — Reference library per chapter.
+- `assignments` — Teacher/self-assigned tasks.
 
-### Classroom — Practice
+### Exam Hub (`exam-hub`)
+- `exam-selector` — Primary/secondary exam picker.
+- `exam-intelligence` — PYQ weights, cutoffs, notifications.
+- `mock-tests` — Full-length + sectional runtime.
+- `mock-review` — Attempt review + weakness map.
+- `pyq-explorer` — Previous year question browser.
+- `pyq-practice` — Timed PYQ practice.
+- `exam-roadmap` — Phase-based prep milestones.
+- `readiness-forecast` — Predicted readiness band.
+- `current-affairs` — Time-boxed news + weekly digest.
 
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `flashcards` | Flashcards | `/classroom/flashcards` | `/flashcards`, `/ai/flashcards-studio`, `/ai/smart-flashcards` | home, classroom, raman, search, completion |
-| `quiz` | Quiz | `/classroom/quiz` | `/quizzes`, `/quiz/$id`, `/ai/quiz-generator`, `/ai/quiz-studio` | home, classroom, raman, search, completion |
-| `mistake-book` | Mistake Book | `/classroom/mistakes` | `/mistake-book` | home, classroom, raman |
-| `practice-sessions` | Practice Sessions | `/classroom/practice` | `/study-hub` (as intent) | classroom, raman |
+### Raman (`raman`)
+- `raman-tutor` — Grounded Q&A over a chapter/PDF.
+- `raman-mentor` (premium) — Long-horizon coaching.
+- `raman-memory` — Cross-session memory panel.
+- `raman-uploads` — Ingesting user artifacts for Raman.
+- `raman-command-center` — Workspace for multi-agent tasks.
 
-### Classroom — Revise
+### Profile (`profile`)
+- `learner-stats` — XP, streaks, mastery.
+- `achievements` — Badges + milestones.
+- `community` (merges `communities`, `leaderboards`, `ambassador`) — Social layer.
+- `referrals` — Invite + reward tracking.
+- `billing` — Premium plan management.
+- `account-settings` — Profile, privacy, notifications.
+- `admin-console` — Internal-only control plane.
 
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `revision` | Revision Studio | `/classroom/revision` | `/ai/revision-studio`, `/revision-pack/$id` | home, classroom, raman, completion |
-| `spaced-repetition` | Spaced Repetition | (mode of `revision`) | — | classroom, raman |
-| `timeline` | Timeline | `/classroom/timeline` | `/timeline`, `/journey` | classroom, profile |
-| `weekly-review` | Weekly Review | `/classroom/weekly-review` | `/weekly-report` | home, classroom, profile |
-| `study-planner` | Study Planner | `/classroom/planner` | `/planner`, `/raman/planner`, `/ai/study-planner` | home, classroom, raman, exam-hub |
+## Enforcement
 
-### Exam Hub
-
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `exam-overview` | Overview | `/exam-hub` | `/dashboard`, `/exam-hub/$examId` | home, exam-hub |
-| `syllabus` | Syllabus | `/exam-hub/syllabus` | classroom.features/syllabus | exam-hub, classroom, raman |
-| `current-affairs` | Current Affairs | `/exam-hub/current-affairs` | — | home, exam-hub, raman |
-| `pyqs` | PYQs | `/exam-hub/pyqs` | `/pyqs`, `/pyqs/session/$id` | home, exam-hub, classroom, raman, search |
-| `mock-tests` | Mock Tests | `/exam-hub/mocks` | `/ai/mock-tests`, `/exam-studio` (creation mode) | home, exam-hub, raman, completion |
-| `exam-analytics` | Analytics | `/exam-hub/analytics` | `/analytics`, `/performance`, `/progress` | exam-hub, profile |
-| `exam-resources` | Resources | `/exam-hub/resources` | `/library` (exam-scoped) | exam-hub |
-| `cutoffs` | Cutoffs | `/exam-hub/cutoffs` | exam-hub panels | exam-hub |
-| `vacancies` | Vacancies | `/exam-hub/vacancies` | exam-hub panels | exam-hub |
-| `eligibility` | Eligibility | `/exam-hub/eligibility` | exam-hub panels | exam-hub |
-| `readiness` | Readiness | `/exam-hub/readiness` | exam-hub panels | home, exam-hub |
-| `exam-architect` | Exam Architect | `/exam-hub/architect` | `/exam-studio` | exam-hub (creation) |
-
-### Raman
-
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `raman` | Raman (orchestrator) | `/raman` | `/raman/command-center` | everywhere via floating assistant |
-| `raman-mentor` | Mentor (premium) | `/raman/mentor` | `/mentor`, `/raman/mentor-*` | raman, profile |
-| `raman-history` | History | `/raman/history` | — | raman, profile |
-| `raman-insights` | Insights | `/raman/insights` | — | raman, home |
-
-### Profile / Community
-
-| Id | Title | Owner route | Merges | Entry points |
-|----|-------|-------------|--------|--------------|
-| `progress` | Progress | `/profile/progress` | `/progress`, `/performance` | profile, home |
-| `achievements` | Achievements | `/profile/achievements` | `/achievements`, `/badges`, `/certificates`, `/gamification` | profile |
-| `quest` | Quest (visualiser) | `/profile/quest` | `/quest`, `/quest/observatory`, `/challenges` | profile — progress is ambient |
-| `community` | Community | `/profile/community` | `/community`, `/community/*`, `/leaderboard`, `/compete`, `/comparator` | profile |
-| `referrals` | Referrals | `/profile/referrals` | `/referrals` | profile |
-| `career` | Career | `/profile/career` | `/career` | profile |
-| `settings` | Settings | `/profile/settings` | `/settings/*` | profile |
-| `billing` | Billing | `/profile/billing` | `/billing` | profile |
-
-### Ambient / cross-surface
-
-`daily-mission`, `continue-learning`, `notifications`, `universal-search`, `focus-mode`, `learning-launcher` — no owner route; rendered as widgets on Home / AppShell.
-
-## Enforcement rules
-
-1. A capability without a registered descriptor is **invisible** to Home, Search, Raman and recommendations.
-2. `launch(payload)` is the only sanctioned way to enter a capability from another surface — features may never hard-code cross-links to each other.
-3. Duplicate legacy routes remain reachable but **redirect** to the owner route (see `03-migration-plan.md`); the *capability* is single-source.
-4. `entryPoints` is authoritative: Home / Search / Raman iterate the registry, filter by entry point, and render — no hand-maintained menus.
-5. Every capability MUST implement at least one of `recommend` / `analytics` / `searchIntents` so it can be discovered proactively.
+- CI check (`scripts/check-capability-registry.ts`, Phase 1) fails the
+  build when a route file exists without a matching `entryRoutes` entry.
+- Search, Discovery, Recommendations, and Raman resolvers import from
+  `src/lib/learning-capabilities/registry` — direct route strings are a
+  lint error under `no-restricted-syntax`.
+- Deprecating a capability requires setting `deprecation: "deprecating"`
+  and populating `mergeTarget` before any route is removed.
