@@ -18,10 +18,7 @@ import {
   Heading,
 } from "@/components/canvas";
 import { SeasonBanner } from "@/components/growth/SeasonBanner";
-import {
-  emitGrowthEvent,
-  GROWTH_EVENTS,
-} from "@/integrations/analytics/growth-events";
+import { emitGrowthEvent, GROWTH_EVENTS } from "@/integrations/analytics/growth-events";
 import { getMyCommunities } from "@/lib/community.functions";
 import { getLeaderboard, getReferralDashboard } from "@/lib/referrals.functions";
 import { getActiveSeason } from "@/lib/seasons.functions";
@@ -109,7 +106,11 @@ function CommunityOverviewPage() {
 
         <Section eyebrow="Snapshot">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Metric label="Qualified referrals" value={String(progress?.qualified ?? 0)} icon={Users} />
+            <Metric
+              label="Qualified referrals"
+              value={String(progress?.qualified ?? 0)}
+              icon={Users}
+            />
             <Metric label="Ambassador level" value={currentLevel} icon={Award} />
             <Metric label="Communities" value={String(mine.data?.length ?? 0)} icon={Building2} />
             <Metric label="Global rank" value={rank ? `#${rank}` : "—"} icon={Trophy} />
@@ -118,16 +119,15 @@ function CommunityOverviewPage() {
 
         <Section title="Your communities">
           <Body className="text-canvas-ink/65">
-            Auto-derived from your profile. Update institution, city and state in
-            Profile to join more.
+            Auto-derived from your profile. Update institution, city and state in Profile to join
+            more.
           </Body>
           {mine.isLoading ? (
             <CanvasSkeletonGrid tiles={3} />
           ) : mine.data && mine.data.length > 0 ? (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
               {mine.data.map((c) => {
-                const Icon =
-                  c.kind === "city" || c.kind === "state" ? MapPin : Building2;
+                const Icon = c.kind === "city" || c.kind === "state" ? MapPin : Building2;
                 return (
                   <li key={c.id}>
                     <Surface tone="tinted" className="h-full">
@@ -167,9 +167,24 @@ function CommunityOverviewPage() {
 
         <Section title="Quick links">
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
-            <QuickLink to="/referrals" title="Invite friends" description="Share your referral link and track progress." icon={Sparkles} />
-            <QuickLink to="/community/ambassadors" title="Ambassadors" description="Levels, perks and how to progress." icon={Award} />
-            <QuickLink to="/community/leaderboards" title="Leaderboards" description="Global and seasonal rankings." icon={Trophy} />
+            <QuickLink
+              to="/referrals"
+              title="Invite friends"
+              description="Share your referral link and track progress."
+              icon={Sparkles}
+            />
+            <QuickLink
+              to="/community/ambassadors"
+              title="Ambassadors"
+              description="Levels, perks and how to progress."
+              icon={Award}
+            />
+            <QuickLink
+              to="/community/leaderboards"
+              title="Leaderboards"
+              description="Global and seasonal rankings."
+              icon={Trophy}
+            />
           </ul>
         </Section>
       </PageCanvas>
@@ -201,7 +216,9 @@ function QuickLink({
             </div>
             <div className="min-w-0">
               <div className="font-heading text-[15px] font-semibold text-canvas-ink">{title}</div>
-              <Caption as="p" className="mt-0.5">{description}</Caption>
+              <Caption as="p" className="mt-0.5">
+                {description}
+              </Caption>
             </div>
           </div>
         </Surface>

@@ -22,8 +22,7 @@ export const Route = createFileRoute("/_authenticated/community/leaderboards")({
       { title: "Leaderboards — Community" },
       {
         name: "description",
-        content:
-          "Global and seasonal ambassador leaderboards. See how your community ranks.",
+        content: "Global and seasonal ambassador leaderboards. See how your community ranks.",
       },
     ],
   }),

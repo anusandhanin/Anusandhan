@@ -78,7 +78,10 @@ function AmbassadorsPage() {
                             <ul className="mt-3 space-y-1.5 text-[13px] leading-[1.5] text-canvas-ink/80">
                               {lvl.perks.slice(0, 4).map((p) => (
                                 <li key={p} className="flex items-start gap-1.5">
-                                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-a-emerald-ink" aria-hidden />
+                                  <Check
+                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-a-emerald-ink"
+                                    aria-hidden
+                                  />
                                   <span>{p}</span>
                                 </li>
                               ))}

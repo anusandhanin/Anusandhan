@@ -85,15 +85,19 @@ function CommunityDetailPage() {
         <Section eyebrow="Snapshot">
           <div className="grid gap-3 sm:grid-cols-3">
             <Metric label="Members" value={String(c.memberCount)} icon={Users} />
-            <Metric label="Qualified referrals" value={String(c.qualifiedReferrals)} icon={Trophy} />
+            <Metric
+              label="Qualified referrals"
+              value={String(c.qualifiedReferrals)}
+              icon={Trophy}
+            />
             <Metric label="Kind" value={c.kind} icon={Icon} />
           </div>
         </Section>
         <Section title="About this community">
           <Surface tone="tinted">
             <Body>
-              Anusandhan communities are automatically derived from your profile.
-              Update your institution, city and state in{" "}
+              Anusandhan communities are automatically derived from your profile. Update your
+              institution, city and state in{" "}
               <Link to="/profile" className="text-a-blue hover:underline">
                 Profile
               </Link>{" "}
