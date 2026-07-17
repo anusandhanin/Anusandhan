@@ -103,26 +103,33 @@ function ExamWorkspace() {
 
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh bg-canvas-bg text-canvas-ink">
       <SiteHeader />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <ExamHubShell
           examId={exam.id}
           examName={exam.name}
           examSubtitle={exam.fullName}
           section={section}
         >
-          <div className="mb-6">
-            <Link to="/exam-hub" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
+          <div className="mb-8">
+            <Link
+              to="/exam-hub"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-canvas-ink/60 hover:text-canvas-ink transition"
+            >
               ← All exams
             </Link>
-            <div className="mt-2 flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
+            <div className="mt-3 flex items-center gap-3">
+              <div className="grid size-10 place-items-center rounded-xl bg-canvas-bg-alt text-canvas-ink">
                 <sectionMeta.icon className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-[11px] uppercase tracking-widest font-bold text-primary">{sectionMeta.label}</div>
-                <h1 className="font-heading text-2xl sm:text-3xl font-bold text-foreground">{exam.name}</h1>
+                <div className="text-[11px] uppercase tracking-[0.2em] font-semibold text-canvas-ink/60">
+                  {sectionMeta.label}
+                </div>
+                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-canvas-ink">
+                  {exam.name}
+                </h1>
               </div>
             </div>
           </div>
