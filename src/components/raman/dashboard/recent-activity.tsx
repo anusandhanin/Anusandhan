@@ -3,7 +3,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { MessageSquare, FileText, TrendingUp } from "lucide-react";
+// icons intentionally omitted — text hierarchy carries the row
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
