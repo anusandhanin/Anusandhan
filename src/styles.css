@@ -1783,9 +1783,11 @@ body[data-focus="on"][data-focus-profile="reading"] * {
 .reader-hl-flash  { outline: 2px solid var(--brand, #6366f1); outline-offset: 2px; }
 
 /* ============================================================
-   Marketing Redesign v2 — Anusandhan visual identity
-   Warm-white surfaces, section accent colors, playful premium.
+   Anusandhan Canvas — global visual language (RC1)
+   The Home page's warm identity, promoted from "marketing-only"
+   into the source of truth for every authenticated page.
    ============================================================ */
+
 :root {
   --warm-bg: oklch(0.985 0.012 85);
   --warm-bg-2: oklch(0.97 0.02 82);
