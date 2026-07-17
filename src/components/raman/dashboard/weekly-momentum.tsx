@@ -47,17 +47,20 @@ export function WeeklyMomentum() {
     >
       {days.map((d) => (
         <div key={d.key} className="flex flex-1 flex-col items-center gap-1.5">
-          <span className={`text-[10px] font-semibold uppercase tracking-widest ${d.isToday ? "text-foreground" : "text-muted-foreground"}`}>
+          <span
+            aria-hidden="true"
+            className={`text-[10px] font-semibold uppercase tracking-widest ${d.isToday ? "text-foreground" : "text-transparent"}`}
+          >
             {LABELS[d.dow]}
           </span>
           <span
-            aria-label={d.state === "done" ? "Studied" : d.state === "today" ? "Today, in progress" : "No study"}
+            aria-label={`${LABELS[d.dow]} — ${d.state === "done" ? "studied" : d.state === "today" ? "today, in progress" : "no study"}`}
             className={
               d.state === "done"
                 ? "size-2 rounded-full bg-foreground"
                 : d.state === "today"
                   ? "size-2.5 rounded-full bg-foreground ring-2 ring-foreground/20"
-                  : "size-2 rounded-full bg-muted"
+                  : "size-1.5 rounded-full bg-muted"
             }
           />
         </div>

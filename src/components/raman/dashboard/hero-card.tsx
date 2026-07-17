@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
 import { generateTodaysFocus } from "@/lib/raman-dashboard/mission";
 import { resolveNextAction } from "@/lib/raman-dashboard/continue";
-import { firstName, greetingFor } from "@/lib/raman-dashboard/voice";
+import { firstName, greetingFor, heroSubcopy } from "@/lib/raman-dashboard/voice";
 import { supabase } from "@/integrations/supabase/client";
 
 export function HeroCard() {
@@ -54,7 +54,7 @@ export function HeroCard() {
         {complete ? "Today's mission complete." : mission.headline}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {complete ? "Excellent work. Rest, or stretch a little further." : "Ready to continue where you left off?"}
+        {complete ? "Want to revise a weak topic, or relax until tomorrow?" : heroSubcopy()}
       </p>
 
       {/* The single dominant progress bar on the dashboard */}
