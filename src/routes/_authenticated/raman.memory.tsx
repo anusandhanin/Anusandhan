@@ -9,6 +9,7 @@ import {
   Brain, GraduationCap, BookOpen, Flame, Target, Plus, Pin, PinOff,
   Trash2, Pencil, Check, X, Sparkles, Info,
 } from "lucide-react";
+import { PageCanvas, PageHero, Section, Surface, EmptyState } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/raman/memory")({
   head: () => ({ meta: [{ title: "Raman Memory — Anusandhan" }] }),
