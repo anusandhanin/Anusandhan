@@ -32,34 +32,34 @@ export function StudyContextHeader({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur",
+        "sticky top-0 z-30 border-b border-canvas-hairline bg-canvas-bg/95 backdrop-blur",
         className,
       )}
     >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-10">
-        <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+        <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-canvas-bg-alt text-canvas-ink">
           <GraduationCap className="size-4" />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 font-bold uppercase tracking-wider text-primary">
+            <span className="rounded-full bg-canvas-bg-alt px-2 py-0.5 font-semibold uppercase tracking-wide text-canvas-ink">
               {ctx.examName ?? ctx.examId}
             </span>
             {ctx.subject && (
               <>
-                <span className="text-muted-foreground">›</span>
-                <span className="font-semibold text-foreground">{ctx.subject}</span>
+                <span className="text-canvas-ink/50">›</span>
+                <span className="font-semibold text-canvas-ink">{ctx.subject}</span>
               </>
             )}
             {ctx.chapter && (
               <>
-                <span className="text-muted-foreground">›</span>
-                <span className="font-semibold text-foreground">{ctx.chapter}</span>
+                <span className="text-canvas-ink/50">›</span>
+                <span className="font-semibold text-canvas-ink">{ctx.chapter}</span>
               </>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+          <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11px] text-canvas-ink/60">
             <span className="inline-flex items-center gap-1">
               <BookOpen className="size-3" /> {ctx.chapterMastery}% chapter
             </span>
@@ -82,10 +82,12 @@ export function StudyContextHeader({ className }: { className?: string }) {
               <Link key={t.tool} to={t.to} onClick={() => ctx.setActiveTool(t.tool)}>
                 <Button
                   size="sm"
-                  variant={active ? "secondary" : "ghost"}
+                  variant="ghost"
                   className={cn(
-                    "h-8 rounded-full px-2.5 text-[11px] font-semibold",
-                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                    "h-8 rounded-full px-2.5 text-[11px] font-medium",
+                    active
+                      ? "bg-canvas-bg-alt text-canvas-ink"
+                      : "text-canvas-ink/60 hover:text-canvas-ink hover:bg-canvas-bg-alt/70",
                   )}
                 >
                   <t.icon className="mr-1 size-3.5" /> {t.label}
@@ -94,7 +96,10 @@ export function StudyContextHeader({ className }: { className?: string }) {
             );
           })}
           <Link to="/exam-hub">
-            <Button size="sm" className="ml-1 h-8 rounded-full text-[11px]">
+            <Button
+              size="sm"
+              className="ml-1 h-8 rounded-full bg-canvas-ink text-canvas-bg text-[11px] hover:bg-canvas-ink/90"
+            >
               <Rocket className="mr-1 size-3.5" /> Switch exam
             </Button>
           </Link>
