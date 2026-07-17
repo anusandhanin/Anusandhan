@@ -27,3 +27,5 @@ export {
   recentMemory,
 } from "./context-broadcast";
 export { orchestrate, type OrchestrationResult, type OrchestrateInput } from "./orchestrator";
+export { RC8Provider, useOrchestration } from "./react";
+export { onRC8Event, logRC8, rc8Track, type RC8Event, type RC8EventName } from "./telemetry";
