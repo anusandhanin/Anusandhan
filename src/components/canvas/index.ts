@@ -14,3 +14,5 @@ export { Chip, type ChipTone } from "./chip";
 export { SoftDivider } from "./divider";
 export { EmptyState } from "./empty-state";
 export { Display, Heading, Body, Caption } from "./type";
+export { CanvasSkeleton, CanvasSkeletonList, CanvasSkeletonGrid } from "./skeleton";
+

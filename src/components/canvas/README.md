@@ -47,3 +47,43 @@ Defined in `src/styles.css` under "Anusandhan Canvas". Semantic aliases:
 `--color-a-lime`, `--color-a-orange`, `--color-a-cyan`, `--color-a-blue`,
 `--color-a-coral`, `--color-a-yellow`, `--color-a-emerald`,
 `--color-a-indigo`, `--color-a-lavender`.
+
+## Canonical primitives (RC4)
+
+The design system is closed. New authenticated pages compose only from:
+
+`PageCanvas` · `PageHero` · `Section` · `Surface` · `ActionCard` ·
+`PrimaryButton` · `GhostButton` · `Chip` · `Eyebrow` · `SoftDivider` ·
+`EmptyState` · `CanvasSkeleton` / `CanvasSkeletonList` / `CanvasSkeletonGrid` ·
+`Display` · `Heading` · `Body` · `Caption`.
+
+New primitives require explicit justification. Legacy imports below are
+**deprecated** and will be removed once every route migrates:
+
+- `@/components/ui/page-primitives` — `PageShell`, `PageHeader`, `Section`,
+  `PrimaryAction*`, `SecondaryAction`, `Disclosure`, `ListRow`, `EmptyState`
+- `@/components/app/ui` — every `App*` primitive
+- `@/components/ui/card` for chrome — replace with `Surface` / `ActionCard`
+- ad-hoc `text-2xl font-bold`, `font-heading`, `text-muted-foreground` on
+  authenticated page bodies — replace with `Display` / `Heading` / `Body` /
+  `Caption`
+
+## Motion vocabulary
+
+- Duration ≤ 250ms.
+- Easing: `ease-out` for enter, `ease-in` for exit.
+- Only three transforms: fade, soft scale (0.98 → 1), gentle slide (≤ 8px).
+- No bounce, no spring overshoot.
+- Every animation must respect `motion-reduce:animate-none` /
+  `motion-reduce:transition-none`.
+
+## Spacing rhythm
+
+Only the 8-point ladder: `2 / 4 / 6 / 8 / 12` (Tailwind units → 8 / 16 / 24 /
+32 / 48 px). No arbitrary values on page chrome.
+
+## Loading & empty states
+
+- Loading → `<CanvasSkeleton*>`. Never a page-body spinner.
+- Empty → `<EmptyState>`. Warm, human, actionable. Never "No data available."
+

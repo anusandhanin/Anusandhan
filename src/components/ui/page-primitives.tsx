@@ -4,11 +4,19 @@ import { forwardRef, type ReactNode, type ComponentPropsWithoutRef } from "react
 import { cn } from "@/lib/utils";
 
 /**
- * Global design primitives — Phase 14 Production.
+ * @deprecated Legacy page primitives (Phase 14). Superseded by
+ * `@/components/canvas` (RC3 Visual Language):
  *
- * Every page in the redesigned surfaces (Dashboard, AI Notes, Forms) uses
- * these to guarantee the same rhythm: Header → PrimaryAction → Content →
- * Secondary. No page invents its own layout.
+ *   PageShell     → <PageCanvas>
+ *   PageHeader    → <PageHero>
+ *   Section       → <Section>          (canvas variant)
+ *   PrimaryAction / PrimaryActionLink   → <PrimaryButton>
+ *   SecondaryAction                     → <GhostButton>
+ *   EmptyState                          → <EmptyState>            (canvas)
+ *   Disclosure / ListRow                → compose from <Surface>
+ *
+ * Existing consumers keep rendering. New authenticated pages MUST NOT
+ * import from this file. See `src/components/canvas/README.md`.
  */
 
 /* ------------------------------------------------------------------ */

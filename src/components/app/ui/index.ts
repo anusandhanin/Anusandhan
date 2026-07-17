@@ -1,15 +1,22 @@
 /**
- * App design system — Phase 3.
+ * @deprecated Legacy "App*" primitive barrel — superseded by
+ * `@/components/canvas` (RC3 Visual Language).
  *
- * Canonical primitive surface for the authenticated workspace. Every app
- * page should import from here rather than reaching directly into
- * `@/components/ui/*` for surfaces, toolbars and states. Existing shadcn
- * primitives that already fit are re-exported under `App*` aliases so
- * consumers get a single, discoverable import path without a rewrite.
+ * Do NOT import from here in new code. Every entry below has a canonical
+ * replacement in the canvas system:
  *
- * Zero visual regression for current pages: existing consumers keep
- * importing from `@/components/ui/*` and continue rendering identically.
- * New / migrated pages consume this barrel.
+ *   AppCard / AppMetricCard / AppPanel  → <Surface> or <ActionCard>
+ *   AppSection / AppPageShell            → <Section> / <PageCanvas>
+ *   AppPageHeader                        → <PageHero>
+ *   AppPrimaryButton / AppPrimaryLink    → <PrimaryButton>
+ *   AppSecondaryLink                     → <GhostButton>
+ *   AppEmptyState                        → <EmptyState>
+ *   AppLoadingState                      → <CanvasSkeleton>
+ *   AppStatGrid                          → grid of <Surface tone="tinted">
+ *   AppBadge                             → <Chip>
+ *
+ * Existing consumers keep rendering. New pages MUST compose from
+ * `@/components/canvas`. See `src/components/canvas/README.md`.
  */
 
 // Additive premium primitives
