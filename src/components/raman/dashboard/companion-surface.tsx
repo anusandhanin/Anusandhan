@@ -7,7 +7,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BookOpen, Target, RefreshCw, type LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
@@ -28,7 +28,6 @@ function daysSince(iso?: string | null): number | null {
 
 type Row = {
   key: string;
-  icon: LucideIcon;
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -38,25 +37,23 @@ type Row = {
 };
 
 function CompanionRow({ row }: { row: Row }) {
-  const Icon = row.icon;
   return (
     <Link
       to={row.href}
       search={row.search as any}
-      className="group flex items-center gap-4 rounded-xl px-2 py-4 -mx-2 hover:bg-muted/50 transition"
+      className="group flex items-center gap-4 py-4 transition"
       aria-label={row.ariaLabel}
     >
-      <div className="size-10 rounded-xl bg-muted grid place-items-center shrink-0">
-        <Icon className="size-5 text-foreground" aria-hidden="true" />
-      </div>
       <div className="min-w-0 flex-1">
         <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
           {row.eyebrow}
         </div>
-        <div className="mt-0.5 text-sm font-semibold truncate">{row.title}</div>
+        <div className="mt-1 text-sm font-semibold truncate group-hover:underline underline-offset-4 decoration-foreground/30">
+          {row.title}
+        </div>
         <div className="text-xs text-muted-foreground truncate">{row.subtitle}</div>
       </div>
-      <ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+      <ArrowRight className="size-4 text-muted-foreground shrink-0 transition group-hover:translate-x-0.5 group-hover:text-foreground" />
     </Link>
   );
 }
