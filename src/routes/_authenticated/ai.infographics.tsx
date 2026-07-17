@@ -12,6 +12,7 @@ import {
   ChevronRight, Check, Heart, Bookmark, ArrowRight, MousePointer2,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
@@ -350,6 +351,7 @@ function InfographicsStudio() {
 
   return (
     <AppShell>
+      <PageCanvas>
       {view === "library" && (
         <Library
           stats={stats}
@@ -408,6 +410,7 @@ function InfographicsStudio() {
           { key: "mind", icon: "🗺", label: "Mind map", sub: "Visualize connections", to: "/ai/mind-maps" },
         ]}
       />
+          </PageCanvas>
     </AppShell>
   );
 }

@@ -6,6 +6,7 @@ import {
   BarChart3, Clock, BookOpen, Layers, Network, Image as ImageIcon, FileText,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   ACHIEVEMENTS, DAILY_CHALLENGES, WEEKLY_CHALLENGES, TIER_STYLES,
   loadGame, saveGame, recordLogin, recordActivity, checkAchievements,
@@ -85,6 +86,7 @@ function GamificationHub() {
 
   return (
     <AppShell>
+      <PageCanvas>
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white p-6 sm:p-8 mb-6">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, white 1px, transparent 1px), radial-gradient(circle at 80% 70%, white 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
@@ -123,6 +125,7 @@ function GamificationHub() {
       {tab === "profile" && <ProfileDashboard state={state} level={level} />}
 
       {unlockBurst && <UnlockBurst ach={unlockBurst} onClose={() => setUnlockBurst(null)} />}
+          </PageCanvas>
     </AppShell>
   );
 }

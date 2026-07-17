@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { GitCompare, Lightbulb, BookOpen, Zap } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -68,6 +69,7 @@ function ComparatorPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <PageHeader
           eyebrow="Intelligence Suite"
@@ -124,6 +126,7 @@ function ComparatorPage() {
 
         {result && <ComparisonView r={result} />}
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

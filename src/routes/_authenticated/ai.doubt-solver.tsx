@@ -4,6 +4,7 @@ import {
   Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { CitationsPanel } from "@/components/ai/citations-panel";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
@@ -155,6 +156,7 @@ function DoubtSolver() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="grid lg:grid-cols-[260px_1fr] gap-4 -mt-2">
         {/* Sidebar */}
         <aside className={`${sidebarOpen ? "fixed inset-0 z-40 bg-background p-4" : "hidden"} lg:relative lg:block lg:inset-auto lg:p-0`}>
@@ -297,6 +299,7 @@ function DoubtSolver() {
           </div>
         </section>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

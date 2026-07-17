@@ -8,6 +8,7 @@ import {
   BookOpen, GraduationCap, Zap, Brain, Route as RouteIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -294,6 +295,7 @@ function LearningMapPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
         {/* header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -561,6 +563,7 @@ function LearningMapPage() {
           </div>
         </div>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

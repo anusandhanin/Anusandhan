@@ -11,6 +11,7 @@ import {
   Brain, ArrowRight, Play,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { useLearningEngine } from "@/lib/learning-engine";
 import {
@@ -107,6 +108,7 @@ function PlannerBrain() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <PageHeader
           eyebrow="Planner"
@@ -204,6 +206,7 @@ function PlannerBrain() {
           )}
         </Disclosure>
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

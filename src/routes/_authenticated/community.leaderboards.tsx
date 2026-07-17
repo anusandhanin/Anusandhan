@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Trophy } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   AppCard,
   AppEmptyState,
@@ -41,6 +42,7 @@ function LeaderboardsPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <AppPageHeader title="Leaderboards" subtitle="Track ambassador performance across seasons." />
       <AppSection>
         <Tabs value={period} onValueChange={(v) => setPeriod(v as Period)}>
@@ -84,6 +86,7 @@ function LeaderboardsPage() {
           </AppCard>
         )}
       </AppSection>
+          </PageCanvas>
     </AppShell>
   );
 }

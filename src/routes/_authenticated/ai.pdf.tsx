@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -1051,6 +1052,7 @@ function PdfTeacher() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="relative h-[calc(100dvh-8rem)] overflow-hidden rounded-2xl border border-border/60">
         {/* Reader — full width, always visible */}
         <div className="h-full min-h-0">{readerPanel}</div>
@@ -1106,6 +1108,7 @@ function PdfTeacher() {
         currentPage={page}
         onJumpToPage={(p) => { gotoPage(p); setMobileTab("read"); }}
       />
+          </PageCanvas>
     </AppShell>
 
   );

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   AppButton,
   AppCard,
@@ -89,6 +90,7 @@ function ReferralsPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         <AppPageHeader
           title="Invite friends"
@@ -109,6 +111,7 @@ function ReferralsPage() {
           />
         )}
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

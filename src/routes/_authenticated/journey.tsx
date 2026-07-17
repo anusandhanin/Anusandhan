@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -159,6 +160,7 @@ function JourneyPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="p-6 lg:p-10 max-w-5xl mx-auto space-y-8">
         <header className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -273,6 +275,7 @@ function JourneyPage() {
           </Link>
         </div>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

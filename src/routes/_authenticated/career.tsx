@@ -22,6 +22,7 @@ import {
   Star,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -126,6 +127,7 @@ function CareerPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -278,6 +280,7 @@ function CareerPage() {
           onClose={() => setSelected(null)}
         />
       )}
+          </PageCanvas>
     </AppShell>
   );
 }

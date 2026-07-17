@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Award, Check } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   AppCard,
   AppPageHeader,
@@ -37,6 +38,7 @@ function AmbassadorsPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <AppPageHeader
         title="Student Ambassadors"
         subtitle="Grow with your peers and unlock recognition, perks and rewards."
@@ -90,6 +92,7 @@ function AmbassadorsPage() {
           </div>
         )}
       </AppSection>
+          </PageCanvas>
     </AppShell>
   );
 }

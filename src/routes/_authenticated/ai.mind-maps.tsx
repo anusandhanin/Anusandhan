@@ -11,6 +11,7 @@ import {
   Edit3, X, Move, ZoomIn as ZoomInIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
@@ -298,6 +299,7 @@ function MindMapsStudio() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <FloatingFocusButton module="mindmap" />
       {handoff.banner}
       <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
@@ -357,6 +359,7 @@ function MindMapsStudio() {
           { key: "tutor", icon: "💬", label: "Ask Raman", sub: "Explain a branch", to: "/ai/nova" },
         ]}
       />
+          </PageCanvas>
     </AppShell>
   );
 }

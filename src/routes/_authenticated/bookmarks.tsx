@@ -6,6 +6,7 @@ import {
   LayoutGrid, List, Trash2, Tag, X, Clock, Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import {
@@ -91,6 +92,7 @@ function Bookmarks() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <header className="mb-6 flex items-center gap-3">
         <div className="size-12 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center shadow-lg">
           <BookmarkIcon className="size-6" />
@@ -201,6 +203,7 @@ function Bookmarks() {
           )}
         </section>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

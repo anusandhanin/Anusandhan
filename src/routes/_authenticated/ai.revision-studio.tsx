@@ -7,6 +7,7 @@ import {
   Timer, Shuffle, Loader2, ChevronRight, ArrowLeft, Brain,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   PageShell, PageHeader,
 } from "@/components/ui/page-primitives";
@@ -147,6 +148,7 @@ function RevisionStudioPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <button
           type="button"
@@ -360,6 +362,7 @@ function RevisionStudioPage() {
           </section>
         ) : null}
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

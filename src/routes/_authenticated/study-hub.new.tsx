@@ -5,6 +5,7 @@ import {
   Layers, Sparkles, Target, Upload, Wand2, X,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -127,6 +128,7 @@ function StudyHubIntake() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <div className="mb-4">
           <Link to="/study-hub"><Button variant="ghost" size="sm"><ArrowLeft className="w-4 h-4 mr-1" />Study Hub</Button></Link>
@@ -276,6 +278,7 @@ function StudyHubIntake() {
           </div>
         </Section>
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

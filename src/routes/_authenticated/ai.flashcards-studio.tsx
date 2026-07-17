@@ -14,6 +14,7 @@ import {
   Type, FileQuestion, Filter, ArrowUpDown, Menu, BarChart3,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { RamanCardActions } from "@/components/ai/flashcards/raman-card-actions";
 import { SourceBadge } from "@/components/ai/flashcards/source-badge";
@@ -1706,6 +1707,7 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
 
   return (
     <AppShell>
+      <PageCanvas>
       <header className="flex items-center justify-between gap-3 mb-4">
         <button onClick={onExit} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" /> Exit session
@@ -1794,6 +1796,7 @@ function DailySessionMode({ plan, onExit }: { plan: DailySessionPlan; onExit: ()
           </div>
         );
       })()}
+          </PageCanvas>
     </AppShell>
   );
 }
