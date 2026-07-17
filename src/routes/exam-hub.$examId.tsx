@@ -293,10 +293,11 @@ function SyllabusSection({ exam }: { exam: ExamInfo }) {
 
 function EmbeddedSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-border/70 bg-card overflow-hidden">
-      <div className="px-5 py-3 border-b border-border/60 flex items-center gap-2">
-        <div className="text-[11px] uppercase tracking-widest font-bold text-muted-foreground">{title}</div>
-        <span className="text-[10px] text-muted-foreground/70">· embedded workspace</span>
+    <div className="rounded-[24px] bg-canvas-bg-alt/60 overflow-hidden">
+      <div className="px-5 py-3 flex items-center gap-2">
+        <div className="text-[11px] uppercase tracking-[0.2em] font-semibold text-canvas-ink/60">
+          {title}
+        </div>
       </div>
       <div className="p-2 sm:p-4">
         <EmbeddedProvider>
