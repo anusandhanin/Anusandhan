@@ -54,7 +54,8 @@ export function FloatingRamanAssistant() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Raman assistant"
-        className="fixed bottom-24 lg:bottom-6 right-4 z-40 grid size-12 place-items-center rounded-full bg-foreground text-background shadow-lg hover:opacity-90 transition"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + var(--raman-fab-offset, 5.5rem))" }}
+        className="raman-fab fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-foreground text-background shadow-lg hover:opacity-90 transition"
       >
         <Sparkles className="size-5" />
       </button>
@@ -64,7 +65,11 @@ export function FloatingRamanAssistant() {
   const anchor = ctx.selection || ctx.concept?.title || ctx.chapter?.title || ctx.document?.title || ctx.subject || ctx.exam;
 
   return (
-    <div className="fixed bottom-24 lg:bottom-6 right-4 z-50 w-[min(380px,92vw)] max-h-[70vh] rounded-2xl border border-border/60 bg-card shadow-2xl flex flex-col overflow-hidden">
+    <div
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + var(--raman-fab-offset, 5.5rem))" }}
+      className="raman-fab fixed right-4 z-50 w-[min(380px,92vw)] max-h-[70vh] rounded-2xl border border-border/60 bg-card shadow-2xl flex flex-col overflow-hidden"
+    >
+
       <header className="flex items-center gap-2 px-3 py-2 border-b border-border/60">
         <Sparkles className="size-4 text-primary" />
         <div className="flex-1 min-w-0">
