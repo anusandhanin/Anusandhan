@@ -7,7 +7,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BookOpen, Target, RefreshCw, type LucideIcon } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
@@ -28,7 +28,6 @@ function daysSince(iso?: string | null): number | null {
 
 type Row = {
   key: string;
-  icon: LucideIcon;
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -38,25 +37,23 @@ type Row = {
 };
 
 function CompanionRow({ row }: { row: Row }) {
-  const Icon = row.icon;
   return (
     <Link
       to={row.href}
       search={row.search as any}
-      className="group flex items-center gap-4 rounded-xl px-2 py-4 -mx-2 hover:bg-muted/50 transition"
+      className="group flex items-center gap-4 py-4 transition"
       aria-label={row.ariaLabel}
     >
-      <div className="size-10 rounded-xl bg-muted grid place-items-center shrink-0">
-        <Icon className="size-5 text-foreground" aria-hidden="true" />
-      </div>
       <div className="min-w-0 flex-1">
         <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
           {row.eyebrow}
         </div>
-        <div className="mt-0.5 text-sm font-semibold truncate">{row.title}</div>
+        <div className="mt-1 text-sm font-semibold truncate group-hover:underline underline-offset-4 decoration-foreground/30">
+          {row.title}
+        </div>
         <div className="text-xs text-muted-foreground truncate">{row.subtitle}</div>
       </div>
-      <ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+      <ArrowRight className="size-4 text-muted-foreground shrink-0 transition group-hover:translate-x-0.5 group-hover:text-foreground" />
     </Link>
   );
 }
@@ -87,7 +84,6 @@ export function CompanionSurface() {
   const when = q.data?.updated_at ?? (ctx.chapter?.openedAt ? new Date(ctx.chapter.openedAt).toISOString() : null);
   rows.push({
     key: "continue",
-    icon: BookOpen,
     eyebrow: "Continue",
     title: next.title,
     subtitle: when ? `Last studied ${timeAgo(when)}` : next.subtitle ?? "Pick up where you left off",
@@ -102,7 +98,6 @@ export function CompanionSurface() {
     const rec = ctx.si?.recommendations?.[0];
     rows.push({
       key: "exam",
-      icon: Target,
       eyebrow: "Current exam",
       title: `${ctx.exam.short_name ?? ctx.exam.name} · ${readiness}% ready`,
       subtitle: rec?.title ?? "Attempt a mock to set a baseline",
@@ -111,7 +106,7 @@ export function CompanionSurface() {
     });
   }
 
-  // Suggested revision
+  // Revision
   const overdue = ctx.si?.revision?.overdue?.[0];
   const weak = ctx.si?.mastery?.weak?.[0];
   const item = overdue ?? weak;
@@ -119,12 +114,11 @@ export function CompanionSurface() {
     const days = daysSince(item.last_practiced_at);
     rows.push({
       key: "revision",
-      icon: RefreshCw,
-      eyebrow: "Suggested revision",
+      eyebrow: "Revision",
       title: `Revise ${item.title}`,
       subtitle: overdue && days
         ? `Not revised for ${days} day${days === 1 ? "" : "s"}`
-        : "Accuracy could use a short pass",
+        : "A short pass will help",
       href: "/raman/tutor",
       ariaLabel: `Revise ${item.title}`,
     });

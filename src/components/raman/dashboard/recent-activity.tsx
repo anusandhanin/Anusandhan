@@ -3,7 +3,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { MessageSquare, FileText, TrendingUp } from "lucide-react";
+// icons intentionally omitted — text hierarchy carries the row
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
@@ -69,23 +69,19 @@ export function RecentActivity() {
   return (
     <ul className="divide-y divide-border/60">
       {top.map((r) => {
-        const Icon = r.kind === "chat" ? MessageSquare : r.kind === "upload" ? FileText : TrendingUp;
         const body = (
-          <div className="flex items-start gap-3 py-3">
-            <Icon className="mt-0.5 size-4 text-muted-foreground shrink-0" aria-hidden="true" />
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-medium truncate">{r.title}</div>
-              <div className="text-[11px] text-muted-foreground truncate">
-                {r.subtitle ? `${r.subtitle} · ` : ""}{timeAgo(r.when)}
-              </div>
+          <div className="py-3">
+            <div className="text-sm font-medium truncate">{r.title}</div>
+            <div className="text-[11px] text-muted-foreground truncate">
+              {r.subtitle ? `${r.subtitle} · ` : ""}{timeAgo(r.when)}
             </div>
           </div>
         );
         return (
-          <li key={r.id} className="first:[&>*]:pt-0 last:[&>*]:pb-0">
+          <li key={r.id}>
             {r.href
-              ? <Link to={r.href} search={r.search as any} className="block rounded-lg -mx-2 px-2 hover:bg-muted/50 transition">{body}</Link>
-              : <div className="px-2">{body}</div>}
+              ? <Link to={r.href} search={r.search as any} className="block transition hover:opacity-80">{body}</Link>
+              : body}
           </li>
         );
       })}
