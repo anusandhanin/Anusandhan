@@ -204,16 +204,14 @@ function UploadsPage() {
   const openKnow = openId ? knowledgeByDoc.get(openId) : undefined;
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-border/60 bg-card p-5">
-        <div className="flex items-center gap-2 mb-1">
-          <UploadCloud className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Your uploads</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Raman reads every upload once — extracting structure, concepts, and questions. Cards update live as processing completes.
-        </p>
-      </div>
+    <PageCanvas>
+      <PageHero
+        eyebrow="Raman uploads"
+        title="Your uploads"
+        description="Raman reads every upload once — extracting structure, concepts, and questions. Cards update live as processing completes."
+      />
+      <div className="mt-8 space-y-4">
+
 
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
