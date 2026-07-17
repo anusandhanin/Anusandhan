@@ -11,6 +11,7 @@ import {
   Loader2, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Sparkles, X, BookOpen,
   BarChart3, Layers, HelpCircle,
 } from "lucide-react";
+import { PageCanvas, PageHero } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/raman/uploads")({
   head: () => ({ meta: [{ title: "Raman Uploads — Anusandhan" }] }),
