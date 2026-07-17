@@ -407,10 +407,7 @@ export function ProgressReport() {
         </Section>
 
         {/* 7. Raman Reflection */}
-        <section
-          aria-label="Raman's reflection"
-          className="rounded-2xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-4 sm:p-5 flex gap-3"
-        >
+        <Surface tone="tinted" aria-label="Raman's reflection" className="flex gap-3">
           <div className="size-9 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-sm" aria-hidden>
             <GraduationCap className="size-4" />
           </div>
@@ -420,7 +417,7 @@ export function ProgressReport() {
             </div>
             <p className="mt-1 text-sm text-foreground leading-relaxed">{reflection}</p>
           </div>
-        </section>
+        </Surface>
 
         {/* 8. Single Recommendation */}
         <Section title="What to do next">
@@ -428,9 +425,9 @@ export function ProgressReport() {
             <p className="text-sm text-muted-foreground min-w-0">
               One focused step is better than five open tabs.
             </p>
-            <PrimaryActionLink to={nextStep.to} size="lg" icon={<PlayCircle className="size-4" aria-hidden />}>
-              {nextStep.label}
-            </PrimaryActionLink>
+            <PrimaryButton to={nextStep.to}>
+              <PlayCircle className="size-4" aria-hidden /> {nextStep.label}
+            </PrimaryButton>
           </div>
           {/* A quiet secondary path — never a competing CTA. */}
           <div className="mt-2">
@@ -442,7 +439,8 @@ export function ProgressReport() {
             />
           </div>
         </Section>
-      </PageShell>
+        </div>
+      </PageCanvas>
     </AppShell>
   );
 }
