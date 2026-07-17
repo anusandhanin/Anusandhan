@@ -128,12 +128,11 @@ export function HeroCard() {
         </div>
       }
       primary={
-        <PrimaryButton
-          to={ctaHref}
-          onClick={() => rc8Track.accepted(primary.reason, primary.id)}
-        >
-          <Play className="size-4" aria-hidden="true" /> {ctaLabel}
-        </PrimaryButton>
+        <span onClickCapture={() => rc8Track.accepted(primary.reason, primary.id)}>
+          <PrimaryButton to={ctaHref}>
+            <Play className="size-4" aria-hidden="true" /> {ctaLabel}
+          </PrimaryButton>
+        </span>
       }
     />
   );
