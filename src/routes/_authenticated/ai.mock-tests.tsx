@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   EXAM_TEMPLATES, QTYPE_META, generateMockTest, scoreAttempt,
   hydrateQuestionFromAI,
