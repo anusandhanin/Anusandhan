@@ -169,44 +169,68 @@ function ExamWorkspace() {
 function DashboardSection({ exam }: { exam: ExamInfo }) {
   const { exam: dbExam } = useSelectedExam();
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
+      {/* Hero — exam + readiness identity */}
       <ExamDashboardHero exam={exam} />
 
-      <div className="flex flex-wrap gap-2">
-        <Link to="/classroom" className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:brightness-110 transition">
-          Start preparing <ArrowRight className="size-4" />
+      {/* Primary action — one CTA, two supporting links */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          to="/classroom"
+          className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-canvas-ink text-canvas-bg text-sm font-semibold hover:bg-canvas-ink/90 transition"
+        >
+          Start today's prep <ArrowRight className="size-4" />
         </Link>
-        <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "syllabus" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
+        <Link
+          to="/exam-hub/$examId"
+          params={{ examId: exam.id }}
+          search={{ section: "syllabus" }}
+          className="inline-flex items-center gap-2 h-12 px-5 rounded-full text-sm font-medium text-canvas-ink hover:bg-canvas-bg-alt/70 transition"
+        >
           View syllabus
         </Link>
-        <Link to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: "roadmap" }} className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-card border border-border text-sm font-semibold hover:bg-muted transition">
+        <Link
+          to="/exam-hub/$examId"
+          params={{ examId: exam.id }}
+          search={{ section: "roadmap" }}
+          className="inline-flex items-center gap-2 h-12 px-5 rounded-full text-sm font-medium text-canvas-ink hover:bg-canvas-bg-alt/70 transition"
+        >
           See roadmap
         </Link>
       </div>
 
-      <MockTestsHeroCard variant="exam-hub" context={{ examId: exam.id, examName: exam.fullName }} />
-
+      {/* Readiness + today's mission — the workspace itself */}
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <ExamReadinessDashboard syllabus={exam.syllabusOutline} />
         <TodaysMission exam={exam} />
       </div>
 
+      {/* Projection — where you're heading */}
       <ReadinessProjectionPanel examDbId={dbExam?.id ?? null} />
 
+      {/* Weak areas + insights — supporting context */}
       <AiInsightsPanel exam={exam} />
 
+      {/* Upcoming mock — one row */}
+      <MockTestsHeroCard variant="exam-hub" context={{ examId: exam.id, examName: exam.fullName }} />
 
-
+      {/* Quiet section shortcuts — bottom of the story */}
       <section className="grid md:grid-cols-3 gap-3">
-        {(["pyqs","mocks","current-affairs"] as ExamSection[]).map((id) => {
+        {(["pyqs", "mocks", "current-affairs"] as ExamSection[]).map((id) => {
           const meta = EXAM_SECTIONS.find((s) => s.id === id)!;
           return (
-            <Link key={id} to="/exam-hub/$examId" params={{ examId: exam.id }} search={{ section: id }}
-                  className="rounded-2xl border border-border/60 bg-card p-4 hover:border-primary/40 transition">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                <meta.icon className="size-3.5 text-primary" />{meta.label}
+            <Link
+              key={id}
+              to="/exam-hub/$examId"
+              params={{ examId: exam.id }}
+              search={{ section: id }}
+              className="mk-lift rounded-2xl px-5 py-4 hover:bg-canvas-bg-alt/70 transition-colors"
+            >
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/60">
+                <meta.icon className="size-3.5" />
+                {meta.label}
               </div>
-              <div className="mt-2 text-sm text-foreground font-medium">Jump in →</div>
+              <div className="mt-2 text-sm text-canvas-ink font-medium">Jump in →</div>
             </Link>
           );
         })}
