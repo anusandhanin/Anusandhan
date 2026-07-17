@@ -226,6 +226,5 @@ function MemoryPage() {
   );
 }
 
-// Silence unused imports
-void Section; void Surface; void EmptyState; void Brain;
+
 
