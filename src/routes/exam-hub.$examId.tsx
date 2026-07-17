@@ -345,20 +345,34 @@ function useSyncGlobalExam(catalogExam: ExamInfo) {
 
 function Fact({ icon: Icon, label, value }: { icon: typeof Users; label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-card border border-border/70 p-4">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-        <Icon className="size-3.5" />{label}
+    <div className="rounded-2xl bg-canvas-bg-alt/60 p-4">
+      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/60">
+        <Icon className="size-3.5" />
+        {label}
       </div>
-      <div className="mt-2 text-sm text-foreground leading-snug">{value}</div>
+      <div className="mt-2 text-sm text-canvas-ink leading-snug">{value}</div>
     </div>
   );
 }
 
-function Card({ icon: Icon, title, children, className = "" }: { icon: typeof Users; title: string; children: React.ReactNode; className?: string }) {
+function Card({
+  icon: Icon,
+  title,
+  children,
+  className = "",
+}: {
+  icon: typeof Users;
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className={`rounded-3xl bg-card border border-border/70 p-6 ${className}`}>
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-        <Icon className="size-3.5 text-primary" />{title}
+    <div
+      className={`rounded-[28px] bg-white/80 backdrop-blur-sm ring-1 ring-canvas-hairline shadow-[0_1px_2px_oklch(0_0_0/0.04)] p-6 sm:p-8 ${className}`}
+    >
+      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-canvas-ink/60">
+        <Icon className="size-3.5" />
+        {title}
       </div>
       <div className="mt-3">{children}</div>
     </div>
