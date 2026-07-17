@@ -42,7 +42,11 @@ const ProgressReport       = lazy(() => import("@/routes/_authenticated/analytic
 const NotificationSettings = lazy(() => import("@/routes/_authenticated/settings.notifications").then((m) => ({ default: m.NotificationSettings })));
 
 function EmbeddedFallback() {
-  return <div className="rounded-2xl border border-border/60 bg-muted/30 p-8 text-center text-sm text-muted-foreground">Loading workspace…</div>;
+  return (
+    <div className="rounded-2xl bg-canvas-bg-alt/60 p-8 text-center text-sm text-canvas-ink/60">
+      Loading workspace…
+    </div>
+  );
 }
 
 export const Route = createFileRoute("/exam-hub/$examId")({
