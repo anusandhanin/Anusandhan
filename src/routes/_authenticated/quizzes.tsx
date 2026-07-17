@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Timer } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/ui/state";
 import { FloatingFocusButton } from "@/lib/focus-mode";
@@ -30,6 +31,7 @@ function QuizzesPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <FloatingFocusButton module="quiz" />
       <WorkspaceHero
         title="Quizzes"
@@ -84,6 +86,7 @@ function QuizzesPage() {
           />
         </>
       )}
+          </PageCanvas>
     </AppShell>
   );
 }

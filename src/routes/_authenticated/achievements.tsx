@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Medal, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { PageCanvas, PageHero, Section, Surface, Chip } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/achievements")({
   head: () => ({ meta: [{ title: "Achievements — Anusandhan" }] }),
@@ -37,48 +38,45 @@ function Achievements() {
 
   return (
     <AppShell>
-      <header className="mb-6 flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <div className="size-12 rounded-2xl bg-brand-soft text-brand grid place-items-center">
-            <Medal className="size-6" />
-          </div>
-          <div>
-            <h1 className="font-heading text-3xl font-bold">Achievements</h1>
-            <p className="text-muted-foreground text-sm">Long-term milestones that prove your progress.</p>
-          </div>
-        </div>
-        <div className="px-4 py-2 bg-card border border-border rounded-xl">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Unlocked</div>
-          <div className="font-heading text-2xl font-bold">{completed} / {achievements.length}</div>
-        </div>
-      </header>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Milestones"
+          title="Achievements"
+          description="Long-term milestones that quietly prove your progress."
+          meta={<Chip>{completed} of {achievements.length} unlocked</Chip>}
+        />
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {achievements.map((a) => {
-          const m = map.get(a.id);
-          const done = !!m?.completed_at;
-          const pct = Math.min(100, Math.round(((m?.progress ?? 0) / a.target_value) * 100));
-          return (
-            <div key={a.id} className={`bg-card border rounded-3xl p-5 transition ${done ? "border-success/50 shadow-md" : "border-border"}`}>
-              <div className="flex items-start justify-between mb-3">
-                <div className={`size-12 rounded-2xl grid place-items-center text-2xl ${done ? "bg-success/15" : "bg-surface"}`}>
-                  {a.icon || "🏆"}
-                </div>
-                {done && <CheckCircle2 className="size-5 text-success" />}
-              </div>
-              <h3 className="font-heading font-bold">{a.name}</h3>
-              <p className="text-xs text-muted-foreground mt-1 mb-3 min-h-[2rem]">{a.description}</p>
-              <div className="h-1.5 bg-surface rounded-full overflow-hidden mb-2">
-                <div className={`h-full transition-all ${done ? "bg-success" : "bg-brand"}`} style={{ width: `${pct}%` }} />
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground font-semibold">{m?.progress ?? 0}/{a.target_value}</span>
-                <span className="text-brand font-bold">+{a.xp_reward} XP</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+        <Section className="mt-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {achievements.map((a) => {
+              const m = map.get(a.id);
+              const done = !!m?.completed_at;
+              const pct = Math.min(100, Math.round(((m?.progress ?? 0) / a.target_value) * 100));
+              return (
+                <Surface key={a.id} tone="tinted" className="space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div className="size-12 rounded-2xl bg-canvas-bg/70 grid place-items-center text-2xl">
+                      {a.icon || "🏆"}
+                    </div>
+                    {done && <CheckCircle2 className="size-5 text-canvas-ink/70" />}
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-semibold text-canvas-ink">{a.name}</h3>
+                    <p className="text-xs text-canvas-ink/60 mt-1 min-h-[2rem]">{a.description}</p>
+                  </div>
+                  <div className="h-1 bg-canvas-bg/60 rounded-full overflow-hidden">
+                    <div className="h-full bg-canvas-ink/70 transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="flex justify-between text-xs text-canvas-ink/60">
+                    <span>{m?.progress ?? 0}/{a.target_value}</span>
+                    <span>+{a.xp_reward} XP</span>
+                  </div>
+                </Surface>
+              );
+            })}
+          </div>
+        </Section>
+      </PageCanvas>
     </AppShell>
   );
 }

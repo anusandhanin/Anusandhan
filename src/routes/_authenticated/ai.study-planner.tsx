@@ -13,6 +13,7 @@ import {
   Coffee, FlaskConical, Repeat, Zap, GraduationCap, ListChecks, Filter,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
@@ -368,6 +369,7 @@ export function StudyPlannerStudio() {
 
   return (
     <AppShell>
+      <PageCanvas>
       {/* Header */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between mb-6">
         <div className="flex min-w-0 items-center gap-3">
@@ -521,6 +523,7 @@ export function StudyPlannerStudio() {
           </div>
         </section>
       )}
+          </PageCanvas>
     </AppShell>
   );
 }

@@ -7,6 +7,7 @@ import {
   CalendarCheck, TrendingUp, ArrowRight, Bot, Compass, Plus,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { DailyBriefing } from "@/components/site/daily-briefing";
 import { NextBestAction } from "@/components/site/next-best-action";
 import { ContinueLearningCard } from "@/components/site/continue-learning-card";
@@ -239,6 +240,7 @@ function Dashboard() {
 
   return (
     <AppShell>
+      <PageCanvas>
       {/* ── Desktop (lg+) — 12-col modular workspace ── */}
       <div className="hidden lg:block">
         <DesktopDashboard
@@ -420,6 +422,7 @@ function Dashboard() {
         </Disclosure>
       </PageShell>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

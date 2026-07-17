@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { NotebookPage } from "@/components/ai/notebook-page";
 import { NotebookMarkdown } from "@/components/ai/notebook-markdown";
@@ -680,6 +681,7 @@ function AINotesPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <FloatingFocusButton module="notes" />
       <div className="print:block">
         {/* Sidebar (drawer only) */}
@@ -1142,6 +1144,7 @@ function AINotesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+          </PageCanvas>
     </AppShell>
   );
 }

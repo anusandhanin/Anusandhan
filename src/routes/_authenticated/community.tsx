@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect } from "react";
 import { Award, Building2, MapPin, Sparkles, Trophy, Users } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   AppButton,
   AppCard,
@@ -69,6 +70,7 @@ function CommunityOverviewPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <AppPageHeader
         title="Community"
         subtitle="Your institution, city and state communities — all in one place."
@@ -166,6 +168,7 @@ function CommunityOverviewPage() {
           <QuickLink to="/community/leaderboards" title="Leaderboards" description="Global and seasonal rankings." icon={Trophy} />
         </div>
       </AppSection>
+          </PageCanvas>
     </AppShell>
   );
 }

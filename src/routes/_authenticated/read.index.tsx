@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { BookOpen, Clock } from "lucide-react";
 
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
 import { ContextualLoader, ContextualEmpty, SmartNextActions } from "@/components/learning";
 import { useAuth } from "@/lib/auth";
@@ -69,6 +70,7 @@ function ReaderIndex() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <PageHeader
           eyebrow="Classroom"
@@ -107,6 +109,7 @@ function ReaderIndex() {
           </>
         )}
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

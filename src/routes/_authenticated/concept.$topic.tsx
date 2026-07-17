@@ -16,6 +16,7 @@ import {
   Target, Clock, Layers,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -130,6 +131,7 @@ function ConceptPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <div className="flex items-center justify-between">
           <Button asChild variant="ghost" size="sm">
@@ -231,6 +233,7 @@ function ConceptPage() {
           </Card>
         </Section>
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

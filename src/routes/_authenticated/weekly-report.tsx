@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, TrendingUp, TrendingDown, Target, Layers, AlertTriangle, Clock, Trophy } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ function WeeklyReportPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="p-6 lg:p-10 max-w-5xl mx-auto space-y-6">
         <header className="space-y-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -50,6 +52,7 @@ function WeeklyReportPage() {
 
         {isLoading || !data ? <LoadingState label="Building your weekly story…" /> : <ReportView r={data} />}
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

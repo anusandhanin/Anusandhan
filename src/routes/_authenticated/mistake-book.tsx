@@ -7,6 +7,7 @@ import {
   Layers, FileText, Play, Archive, X, ArrowRight, ArrowLeft, Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -171,6 +172,7 @@ function MistakeBookPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <PageHeader
           eyebrow="Intelligence Suite"
@@ -282,6 +284,7 @@ function MistakeBookPage() {
           />
         )}
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

@@ -9,6 +9,7 @@ import {
   Share2, Plus, ArrowUp, ArrowDown,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import {
   collectWrongQuestions, loadWrongOverlay, saveWrongOverlay,
@@ -67,6 +68,7 @@ function CompetePage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="space-y-6">
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
@@ -101,6 +103,7 @@ function CompetePage() {
         {tab === "rewards" && <RewardsCenter game={game} rewards={rewards} lvlPct={lvlPct} lvl={lvl} />}
         {tab === "history" && <HistoryView tests={tests} attempts={attempts} onChange={refresh} />}
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

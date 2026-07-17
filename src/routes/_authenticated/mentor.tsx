@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { MarkdownView } from "@/components/ai/markdown-view";
 import { InteractiveMessage } from "@/components/ai/interactive-message";
 import {
@@ -806,6 +807,7 @@ export function MentorPage() {
   const [tab, setTab] = useState<Tab>("mentor");
   return (
     <AppShell>
+      <PageCanvas>
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
@@ -850,6 +852,7 @@ export function MentorPage() {
           </SectionErrorBoundary>
         </div>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

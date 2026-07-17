@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas, PageHero, Section, Chip } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/changelog")({
   head: () => ({
@@ -31,41 +31,33 @@ const ENTRIES: Entry[] = [
     body: "Raman now remembers your journey and you can browse it as a timeline." },
 ];
 
-const KIND_STYLE: Record<Entry["kind"], string> = {
-  feature: "bg-brand text-brand-foreground",
-  improvement: "bg-emerald-500/15 text-emerald-500",
-  fix: "bg-amber-500/15 text-amber-600",
-};
-
 function Changelog() {
   return (
     <AppShell>
-      <div className="mx-auto max-w-2xl space-y-8">
-        <header className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <Sparkles className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">What's new</h1>
-            <p className="text-sm text-muted-foreground">The latest updates shipped to Anusandhan.</p>
-          </div>
-        </header>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Release notes"
+          title="What's new"
+          description="The latest updates shipped to Anusandhan."
+        />
 
-        <ol className="relative space-y-6 border-l border-border pl-6">
-          {ENTRIES.map((e) => (
-            <li key={e.version} className="relative">
-              <span className="absolute -left-[27px] top-1.5 grid size-3 place-items-center rounded-full bg-brand ring-4 ring-background" />
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span className={`rounded-full px-2 py-0.5 font-semibold capitalize ${KIND_STYLE[e.kind]}`}>{e.kind}</span>
-                <span className="font-mono">v{e.version}</span>
-                <span>· {new Date(e.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span>
-              </div>
-              <h2 className="mt-1 text-lg font-semibold">{e.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{e.body}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
+        <Section className="mt-8">
+          <ol className="relative space-y-6 border-l border-canvas-ink/10 pl-6">
+            {ENTRIES.map((e) => (
+              <li key={e.version} className="relative">
+                <span className="absolute -left-[27px] top-2 grid size-3 place-items-center rounded-full bg-canvas-ink/70 ring-4 ring-canvas-bg" />
+                <div className="flex flex-wrap items-center gap-2 text-xs text-canvas-ink/60">
+                  <Chip>{e.kind}</Chip>
+                  <span className="font-mono">v{e.version}</span>
+                  <span>· {new Date(e.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span>
+                </div>
+                <h2 className="mt-2 text-lg font-semibold text-canvas-ink">{e.title}</h2>
+                <p className="mt-1 text-sm text-canvas-ink/70 max-w-2xl">{e.body}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      </PageCanvas>
     </AppShell>
   );
 }

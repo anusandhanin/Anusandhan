@@ -35,6 +35,7 @@ import {
   Coffee,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -961,6 +962,7 @@ function AITutor() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="flex h-[calc(100vh-7rem)] gap-3">
         {/* Sidebar */}
         {sidebarOpen && <button type="button" aria-label="Close chat history" className="fixed inset-0 z-20 bg-background/55 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />}
@@ -1463,6 +1465,7 @@ function AITutor() {
           </div>
         </section>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

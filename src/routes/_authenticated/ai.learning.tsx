@@ -8,6 +8,7 @@ import {
   Activity, Timer, ArrowRight, Filter, ChevronRight, Flame,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { getLearningHub, getMistakeBook, type LearningHubData } from "@/lib/learning-engine.functions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -42,10 +43,12 @@ function LearningHubPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-10 space-y-8">
         <Header />
         {isLoading || !data ? <HubSkeleton /> : <HubBody data={data} />}
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

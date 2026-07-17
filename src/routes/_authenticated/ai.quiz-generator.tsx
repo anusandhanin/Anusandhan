@@ -7,6 +7,7 @@ import {
   Timer, ListChecks, Gauge, Languages, Percent, Shuffle,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { SourcePicker } from "@/components/quiz/source-picker";
@@ -181,6 +182,7 @@ function QuizGeneratorPage() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <header className="mb-6">
         <div className="flex items-center gap-3">
           <div className="size-12 rounded-2xl bg-brand-soft text-brand grid place-items-center">
@@ -363,6 +365,7 @@ function QuizGeneratorPage() {
           </div>
         </aside>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

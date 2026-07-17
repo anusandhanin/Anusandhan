@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Brain, Sparkles, ThumbsUp, ThumbsDown, RotateCw, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { syncAfter } from "@/lib/sync-events";
@@ -105,6 +106,7 @@ function SmartCards() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <FloatingFocusButton module="flashcards" />
       <header className="mb-6 flex items-center gap-3">
         <div className="size-12 rounded-2xl bg-brand-soft text-brand grid place-items-center">
@@ -175,6 +177,7 @@ function SmartCards() {
           <strong>Coming soon:</strong> AI will auto-generate flashcards from your notes and tune review intervals based on memory science.
         </p>
       </div>
+          </PageCanvas>
     </AppShell>
   );
 }

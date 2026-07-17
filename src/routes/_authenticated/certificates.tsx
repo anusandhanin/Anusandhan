@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { buildCertificatePDF } from "@/lib/pdf";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { loadGame, ACHIEVEMENTS } from "@/lib/gamification";
@@ -96,6 +97,7 @@ function Certificates() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <header className="mb-6 flex items-center gap-3">
         <div className="size-14 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 grid place-items-center">
           <Trophy className="size-7" />
@@ -171,6 +173,7 @@ function Certificates() {
       )}
 
       {preview && <PreviewModal cert={preview} onClose={() => setPreview(null)} />}
+          </PageCanvas>
     </AppShell>
   );
 }

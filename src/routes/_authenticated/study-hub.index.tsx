@@ -6,6 +6,7 @@ import {
   Plus, ArrowRight, Clock, Compass,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -65,6 +66,7 @@ function StudyHubIndex() {
 
   return (
     <AppShell>
+      <PageCanvas>
       <PageShell>
         <PageHeader
           title="Study Hub"
@@ -173,6 +175,7 @@ function StudyHubIndex() {
           )}
         </Section>
       </PageShell>
+          </PageCanvas>
     </AppShell>
   );
 }

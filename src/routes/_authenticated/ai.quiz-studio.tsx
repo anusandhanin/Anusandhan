@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { AttemptRunner } from "@/components/quiz/attempt-runner";
@@ -707,6 +708,7 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
 
   return (
     <AppShell>
+      <PageCanvas>
       <button onClick={onBack} className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-surface hover:text-foreground">
         <ArrowLeft className="size-4" /> Back to Studio
       </button>
@@ -738,6 +740,7 @@ function ResultsShell({ quiz, attemptId, onBack, onRetake }: {
         </>
       )}
 
+          </PageCanvas>
     </AppShell>
   );
 }
