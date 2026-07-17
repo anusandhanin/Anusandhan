@@ -26,7 +26,7 @@ export function StatsMini() {
   const consistency = longest > 0 ? Math.round(Math.min(100, (streak / Math.max(longest, 7)) * 100)) : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+    <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
       <Tile label="Mastery" value={`${Math.round(mastery?.avg_score ?? 0)}%`} hint={`${mastery?.mastered ?? 0} mastered`} />
       <Tile label="Sessions" value={String(p?.pyq?.sessions ?? 0)} hint="PYQ" />
       <Tile label="Flashcards" value={String(mastery?.active_concepts ?? 0)} hint="active" />
