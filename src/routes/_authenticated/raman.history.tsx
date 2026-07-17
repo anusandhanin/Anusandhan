@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import {
-  History, Search, Pin, PinOff, Trash2, Pencil, MessageSquare, Check, X,
+  Search, Pin, PinOff, Trash2, Pencil, MessageSquare, Check, X, Sparkles,
 } from "lucide-react";
+import { PageCanvas, PageHero, Section, PrimaryButton, EmptyState } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/raman/history")({
   head: () => ({ meta: [{ title: "Raman History — Anusandhan" }] }),
