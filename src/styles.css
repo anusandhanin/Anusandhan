@@ -1831,7 +1831,15 @@ body[data-focus="on"][data-focus-profile="reading"] * {
   --color-a-emerald: var(--a-emerald);
   --color-a-indigo: var(--a-indigo);
   --color-a-lavender: var(--a-lavender);
+
+  /* Semantic canvas aliases — page code uses these, never mk-* directly. */
+  --color-canvas-bg: var(--warm-bg);
+  --color-canvas-bg-alt: var(--warm-bg-2);
+  --color-canvas-ink: var(--warm-ink);
+  --color-canvas-ink-soft: color-mix(in oklab, var(--warm-ink) 60%, transparent);
+  --color-canvas-hairline: color-mix(in oklab, var(--warm-ink) 12%, transparent);
 }
+
 
 @utility mk-card {
   background-color: oklch(1 0 0);
