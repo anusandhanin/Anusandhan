@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
 import {
   EXAM_TEMPLATES, QTYPE_META, generateMockTest, scoreAttempt,
   hydrateQuestionFromAI,
@@ -200,6 +201,7 @@ export function MockTestStudio() {
     <AppShell>
       <FloatingFocusButton module="mock" />
       {handoff.banner}
+      <PageCanvas>
       <div className={dark ? "dark" : ""}>
 
         <div className="dark:bg-slate-950 dark:text-slate-100 -mx-2 px-2 rounded-3xl transition-colors">
@@ -445,6 +447,7 @@ export function MockTestStudio() {
           )}
         </div>
       </div>
+      </PageCanvas>
     </AppShell>
   );
 }

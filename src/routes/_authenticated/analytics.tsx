@@ -7,9 +7,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
-import {
-  PageShell, Section, PrimaryActionLink, ListRow,
-} from "@/components/ui/page-primitives";
+import { PageCanvas, PageHero, Section, Surface, PrimaryButton } from "@/components/canvas";
+import { ListRow } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
@@ -268,18 +267,13 @@ export function ProgressReport() {
 
   return (
     <AppShell>
-      <PageShell>
-        <div className="pt-1">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
-            Weekly report
-          </p>
-          <h1 className="mt-1 font-heading text-2xl sm:text-3xl font-semibold text-foreground">
-            Your progress this week
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            A note from Raman on what you improved, what still needs work, and what to try next.
-          </p>
-        </div>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Weekly report"
+          title="Your progress this week"
+          description="A note from Raman on what you improved, what still needs work, and what to try next."
+        />
+        <div className="space-y-10">
 
         {/* 1. Learning Journey */}
         <Section title="Learning journey">
@@ -317,7 +311,7 @@ export function ProgressReport() {
                 if (!list.length) return null;
                 const meta = MASTERY_META[level];
                 return (
-                  <div key={level} className="rounded-2xl border border-border/60 bg-card p-4">
+                  <div key={level} className="rounded-2xl bg-canvas-bg-alt/50 p-4">
                     <div className={`text-[11px] uppercase tracking-widest font-bold ${meta.tone}`}>
                       {meta.label} · {list.length}
                     </div>
@@ -342,7 +336,7 @@ export function ProgressReport() {
             {highlights.map((h) => (
               <li
                 key={h.title}
-                className="rounded-2xl border border-border/60 bg-card p-4 flex gap-3"
+                className="rounded-2xl bg-canvas-bg-alt/50 p-4 flex gap-3"
               >
                 <div className={`size-9 rounded-2xl grid place-items-center shrink-0 ${h.positive ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300"}`} aria-hidden>
                   {h.icon}
@@ -369,9 +363,9 @@ export function ProgressReport() {
                 ? `About ${revisionCount} topics could use a quick review.`
                 : "You're up to date. Keep it warm with a light session."}
             </p>
-            <PrimaryActionLink to="/ai/smart-flashcards" icon={<RefreshCw className="size-4" aria-hidden />}>
-              Start revision
-            </PrimaryActionLink>
+            <PrimaryButton to="/ai/smart-flashcards">
+              <RefreshCw className="size-4" aria-hidden /> Start revision
+            </PrimaryButton>
           </div>
         </Section>
 
@@ -413,10 +407,7 @@ export function ProgressReport() {
         </Section>
 
         {/* 7. Raman Reflection */}
-        <section
-          aria-label="Raman's reflection"
-          className="rounded-2xl border border-border/70 bg-gradient-to-br from-indigo-50 via-card to-violet-50/60 dark:from-indigo-950/40 dark:via-card dark:to-violet-950/30 p-4 sm:p-5 flex gap-3"
-        >
+        <Surface tone="tinted" aria-label="Raman's reflection" className="flex gap-3">
           <div className="size-9 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-sm" aria-hidden>
             <GraduationCap className="size-4" />
           </div>
@@ -426,7 +417,7 @@ export function ProgressReport() {
             </div>
             <p className="mt-1 text-sm text-foreground leading-relaxed">{reflection}</p>
           </div>
-        </section>
+        </Surface>
 
         {/* 8. Single Recommendation */}
         <Section title="What to do next">
@@ -434,9 +425,9 @@ export function ProgressReport() {
             <p className="text-sm text-muted-foreground min-w-0">
               One focused step is better than five open tabs.
             </p>
-            <PrimaryActionLink to={nextStep.to} size="lg" icon={<PlayCircle className="size-4" aria-hidden />}>
-              {nextStep.label}
-            </PrimaryActionLink>
+            <PrimaryButton to={nextStep.to}>
+              <PlayCircle className="size-4" aria-hidden /> {nextStep.label}
+            </PrimaryButton>
           </div>
           {/* A quiet secondary path — never a competing CTA. */}
           <div className="mt-2">
@@ -448,7 +439,8 @@ export function ProgressReport() {
             />
           </div>
         </Section>
-      </PageShell>
+        </div>
+      </PageCanvas>
     </AppShell>
   );
 }
@@ -461,7 +453,7 @@ function MiniStat({
   icon: React.ReactNode; label: string; value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border/60 bg-card p-3">
+    <div className="rounded-2xl bg-canvas-bg-alt/50 p-3">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {icon}<span>{label}</span>
       </div>
