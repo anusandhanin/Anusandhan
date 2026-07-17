@@ -71,18 +71,25 @@ export const Route = createFileRoute("/exam-hub/$examId")({
     };
   },
   notFoundComponent: () => (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh bg-canvas-bg text-canvas-ink">
       <SiteHeader />
       <div className="max-w-3xl mx-auto px-6 py-24 text-center">
         <h1 className="font-heading text-3xl font-bold">Exam not found</h1>
-        <p className="mt-3 text-muted-foreground">We couldn't find that exam.</p>
-        <Link to="/exam-hub" className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold">Back to Exam Hub <ArrowRight className="size-4" /></Link>
+        <p className="mt-3 text-canvas-ink/60">We couldn't find that exam.</p>
+        <Link
+          to="/exam-hub"
+          className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-canvas-ink text-canvas-bg text-sm font-semibold hover:bg-canvas-ink/90 transition"
+        >
+          Back to Exam Hub <ArrowRight className="size-4" />
+        </Link>
       </div>
       <Footer />
     </div>
   ),
   errorComponent: ({ error }) => (
-    <div className="min-h-dvh grid place-items-center px-6"><p className="text-muted-foreground">{error.message}</p></div>
+    <div className="min-h-dvh grid place-items-center px-6 bg-canvas-bg text-canvas-ink">
+      <p className="text-canvas-ink/60">{error.message}</p>
+    </div>
   ),
   component: ExamWorkspace,
 });
