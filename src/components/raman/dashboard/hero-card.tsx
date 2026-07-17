@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
 import { generateTodaysFocus } from "@/lib/raman-dashboard/mission";
 import { resolveNextAction } from "@/lib/raman-dashboard/continue";
-import { firstName, greetingFor } from "@/lib/raman-dashboard/voice";
+import { firstName, greetingFor, heroSubcopy } from "@/lib/raman-dashboard/voice";
 import { supabase } from "@/integrations/supabase/client";
 
 export function HeroCard() {
