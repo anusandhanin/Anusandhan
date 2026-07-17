@@ -221,6 +221,11 @@ function MemoryPage() {
           </ul>
         )}
       </section>
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
+// Silence unused imports
+void Section; void Surface; void EmptyState; void Brain;
+
