@@ -131,20 +131,21 @@ export function WeeklyLearningStory() {
   return (
     <section
       aria-labelledby="weekly-story-heading"
-      className="motion-fx-rise rounded-3xl border border-border/70 bg-gradient-to-br from-card/80 to-brand-soft/40 p-5 shadow-soft backdrop-blur-sm"
+      className="rounded-[24px] bg-canvas-bg-alt/60 p-5 sm:p-6"
     >
       <header className="flex items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-full bg-brand/10 text-brand">
-          <TrendingUp className="size-4" aria-hidden />
-        </span>
+        <TrendingUp className="size-4 text-canvas-ink/60" aria-hidden />
         <div>
-          <h2 id="weekly-story-heading" className="font-heading text-base font-black">
+          <h2
+            id="weekly-story-heading"
+            className="font-heading text-base font-semibold text-canvas-ink"
+          >
             Your weekly learning story
           </h2>
-          <p className="text-xs text-muted-foreground">A short narrative from your last 7 days.</p>
+          <p className="text-xs text-canvas-ink/60">A short narrative from your last 7 days.</p>
         </div>
       </header>
-      <p className="mt-3 text-sm leading-relaxed text-foreground/90">{narrative}</p>
+      <p className="mt-3 text-sm leading-relaxed text-canvas-ink/85">{narrative}</p>
     </section>
   );
 }
@@ -153,15 +154,41 @@ export function WeeklyLearningStory() {
 export function ClassroomEmptyJourney({ hasAnyActivity }: { hasAnyActivity: boolean }) {
   if (hasAnyActivity) return null;
   return (
-    <section className="motion-fx-fade rounded-3xl border border-dashed border-border bg-card/60 p-6 text-center shadow-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand">Welcome to your Classroom</p>
-      <h2 className="mt-1 font-heading text-xl font-black">Let's build your learning workspace together</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Pick a first step — every action starts a personalized journey.</p>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <Link to="/ai/notes" className="press inline-flex h-9 items-center gap-1 rounded-full bg-brand px-3 text-xs font-bold text-brand-foreground">Generate Notes</Link>
-        <Link to="/ai/quiz-generator" className="press inline-flex h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-semibold">Take a Quiz</Link>
-        <Link to="/ai/smart-flashcards" className="press inline-flex h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-semibold">Create Flashcards</Link>
-        <Link to="/raman" className="press inline-flex h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-semibold">Ask Raman</Link>
+    <section className="rounded-[24px] bg-canvas-bg-alt/60 p-6 sm:p-8 text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-canvas-ink/60">
+        Welcome to your Classroom
+      </p>
+      <h2 className="mt-1 font-heading text-xl font-semibold text-canvas-ink">
+        Let's build your learning workspace together
+      </h2>
+      <p className="mt-1 text-sm text-canvas-ink/70">
+        Pick a first step — every action starts a personal learning journey.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <Link
+          to="/ai/notes"
+          className="inline-flex h-9 items-center gap-1 rounded-full bg-canvas-ink px-4 text-xs font-semibold text-canvas-bg hover:bg-canvas-ink/90 transition"
+        >
+          Generate notes
+        </Link>
+        <Link
+          to="/ai/quiz-generator"
+          className="inline-flex h-9 items-center gap-1 rounded-full px-4 text-xs font-medium text-canvas-ink hover:bg-canvas-bg-alt/70 transition"
+        >
+          Take a quiz
+        </Link>
+        <Link
+          to="/ai/smart-flashcards"
+          className="inline-flex h-9 items-center gap-1 rounded-full px-4 text-xs font-medium text-canvas-ink hover:bg-canvas-bg-alt/70 transition"
+        >
+          Create flashcards
+        </Link>
+        <Link
+          to="/raman"
+          className="inline-flex h-9 items-center gap-1 rounded-full px-4 text-xs font-medium text-canvas-ink hover:bg-canvas-bg-alt/70 transition"
+        >
+          Ask Raman
+        </Link>
       </div>
     </section>
   );
