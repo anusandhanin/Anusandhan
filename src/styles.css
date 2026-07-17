@@ -73,6 +73,11 @@
 :root {
   --radius: 0.875rem;
 
+  /* Floating Raman assistant offset from viewport bottom.
+     Overridden on desktop breakpoint below to clear docked chrome. */
+  --raman-fab-offset: 6rem;
+
+
   /* Calm, near-white surfaces */
   --background: oklch(0.995 0.002 240);
   --foreground: oklch(0.22 0.02 250);
@@ -2101,4 +2106,9 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .motion-fx-fade, .motion-fx-rise, .motion-fx-pop { animation: none !important; }
   .interactive-fx { transition: none !important; }
+}
+
+/* Floating Raman assistant clears docked chrome on desktop. */
+@media (min-width: 1024px) {
+  :root { --raman-fab-offset: 1.5rem; }
 }

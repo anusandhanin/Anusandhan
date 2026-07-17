@@ -41,10 +41,11 @@ export function WeeklyMomentum() {
 
   return (
     <div
-      className="flex items-center justify-between gap-2 rounded-2xl border border-border/60 bg-card px-4 py-3 shadow-sm"
+      className="flex items-center justify-between gap-2 py-1"
       aria-label="This week's momentum"
       role="group"
     >
+
       {days.map((d) => (
         <div key={d.key} className="flex flex-1 flex-col items-center gap-1.5">
           <span

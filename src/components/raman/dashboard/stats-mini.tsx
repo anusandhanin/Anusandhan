@@ -6,7 +6,7 @@ import { useRamanContext } from "@/lib/raman-context";
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card p-3">
+    <div>
       <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </div>
@@ -15,6 +15,7 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
     </div>
   );
 }
+
 
 export function StatsMini() {
   const { si } = useRamanContext();
@@ -25,7 +26,7 @@ export function StatsMini() {
   const consistency = longest > 0 ? Math.round(Math.min(100, (streak / Math.max(longest, 7)) * 100)) : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+    <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
       <Tile label="Mastery" value={`${Math.round(mastery?.avg_score ?? 0)}%`} hint={`${mastery?.mastered ?? 0} mastered`} />
       <Tile label="Sessions" value={String(p?.pyq?.sessions ?? 0)} hint="PYQ" />
       <Tile label="Flashcards" value={String(mastery?.active_concepts ?? 0)} hint="active" />
