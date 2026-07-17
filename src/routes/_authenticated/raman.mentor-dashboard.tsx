@@ -19,6 +19,7 @@ import {
   type InterventionPlaybook,
   type MentorDashboard,
 } from "@/lib/raman-mentor";
+import { PageCanvas, PageHero } from "@/components/canvas";
 
 export const Route = createFileRoute(
   "/_authenticated/raman/mentor-dashboard",
