@@ -4,22 +4,21 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect } from "react";
 import { Award, Building2, MapPin, Sparkles, Trophy, Users } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
-import { PageCanvas } from "@/components/canvas";
 import {
-  AppButton,
-  AppCard,
-  AppEmptyState,
-  AppMetricCard,
-  AppPageHeader,
-  AppSection,
-  AppSkeleton,
-  AppStatGrid,
-} from "@/components/app/ui";
+  PageCanvas,
+  PageHero,
+  Section,
+  Surface,
+  EmptyState,
+  PrimaryButton,
+  CanvasSkeleton,
+  CanvasSkeletonGrid,
+  Caption,
+  Body,
+  Heading,
+} from "@/components/canvas";
 import { SeasonBanner } from "@/components/growth/SeasonBanner";
-import {
-  emitGrowthEvent,
-  GROWTH_EVENTS,
-} from "@/integrations/analytics/growth-events";
+import { emitGrowthEvent, GROWTH_EVENTS } from "@/integrations/analytics/growth-events";
 import { getMyCommunities } from "@/lib/community.functions";
 import { getLeaderboard, getReferralDashboard } from "@/lib/referrals.functions";
 import { getActiveSeason } from "@/lib/seasons.functions";
@@ -37,6 +36,28 @@ export const Route = createFileRoute("/_authenticated/community")({
   }),
   component: CommunityOverviewPage,
 });
+
+function Metric({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon: typeof Users;
+}) {
+  return (
+    <Surface tone="tinted" className="flex items-start gap-3">
+      <div className="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-canvas-ink/70">
+        <Icon className="h-4 w-4" aria-hidden />
+      </div>
+      <div className="min-w-0">
+        <Caption as="div">{label}</Caption>
+        <Heading className="mt-0.5 !text-[1.35rem]">{value}</Heading>
+      </div>
+    </Surface>
+  );
+}
 
 function CommunityOverviewPage() {
   const fetchMine = useServerFn(getMyCommunities);
@@ -71,104 +92,102 @@ function CommunityOverviewPage() {
   return (
     <AppShell>
       <PageCanvas>
-      <AppPageHeader
-        title="Community"
-        subtitle="Your institution, city and state communities — all in one place."
-      />
+        <PageHero
+          eyebrow="Community"
+          title="Your circles"
+          description="Your institution, city and state communities — all in one place."
+        />
 
-      {season.data ? (
-        <AppSection>
-          <SeasonBanner season={season.data} />
-        </AppSection>
-      ) : null}
+        {season.data ? (
+          <Section>
+            <SeasonBanner season={season.data} />
+          </Section>
+        ) : null}
 
-
-      <AppSection>
-        <AppStatGrid>
-          <AppMetricCard
-            label="Qualified referrals"
-            value={String(progress?.qualified ?? 0)}
-            icon={<Users className="h-4 w-4" />}
-          />
-          <AppMetricCard
-            label="Ambassador level"
-            value={currentLevel}
-            icon={<Award className="h-4 w-4" />}
-          />
-          <AppMetricCard
-            label="Communities"
-            value={String(mine.data?.length ?? 0)}
-            icon={<Building2 className="h-4 w-4" />}
-          />
-          <AppMetricCard
-            label="Global rank"
-            value={rank ? `#${rank}` : "—"}
-            icon={<Trophy className="h-4 w-4" />}
-          />
-        </AppStatGrid>
-      </AppSection>
-
-      <AppSection title="Your communities">
-        <p className="-mt-3 text-sm text-muted-foreground">
-          Auto-derived from your profile. Update institution, city and state in
-          Profile to join more.
-        </p>
-        {mine.isLoading ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <AppSkeleton className="h-24" />
-            <AppSkeleton className="h-24" />
+        <Section eyebrow="Snapshot">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Metric
+              label="Qualified referrals"
+              value={String(progress?.qualified ?? 0)}
+              icon={Users}
+            />
+            <Metric label="Ambassador level" value={currentLevel} icon={Award} />
+            <Metric label="Communities" value={String(mine.data?.length ?? 0)} icon={Building2} />
+            <Metric label="Global rank" value={rank ? `#${rank}` : "—"} icon={Trophy} />
           </div>
-        ) : mine.data && mine.data.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {mine.data.map((c) => {
-              const Icon =
-                c.kind === "city" || c.kind === "state" ? MapPin : Building2;
-              return (
-                <AppCard key={c.id} className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-md bg-muted p-2 text-muted-foreground">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        {c.kind}
+        </Section>
+
+        <Section title="Your communities">
+          <Body className="text-canvas-ink/65">
+            Auto-derived from your profile. Update institution, city and state in Profile to join
+            more.
+          </Body>
+          {mine.isLoading ? (
+            <CanvasSkeletonGrid tiles={3} />
+          ) : mine.data && mine.data.length > 0 ? (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
+              {mine.data.map((c) => {
+                const Icon = c.kind === "city" || c.kind === "state" ? MapPin : Building2;
+                return (
+                  <li key={c.id}>
+                    <Surface tone="tinted" className="h-full">
+                      <div className="flex items-start gap-3">
+                        <div className="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-canvas-ink/70">
+                          <Icon className="h-4 w-4" aria-hidden />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <Caption as="div" className="uppercase tracking-wide">
+                            {c.kind}
+                          </Caption>
+                          <div className="truncate font-heading text-[15px] font-semibold text-canvas-ink">
+                            {c.name}
+                          </div>
+                          <Link
+                            to="/community/$slug"
+                            params={{ slug: c.slug }}
+                            className="mt-2 inline-block text-[13px] font-medium text-a-blue hover:underline"
+                          >
+                            View community →
+                          </Link>
+                        </div>
                       </div>
-                      <div className="truncate text-sm font-medium">{c.name}</div>
-                      <Link
-                        to="/community/$slug"
-                        params={{ slug: c.slug }}
-                        className="mt-2 inline-block text-xs text-primary hover:underline"
-                      >
-                        View community →
-                      </Link>
-                    </div>
-                  </div>
-                </AppCard>
-              );
-            })}
-          </div>
-        ) : (
-          <AppEmptyState
-            icon={<Building2 className="h-6 w-6" />}
-            title="No communities yet"
-            description="Add your institution, city and state in your profile to join your communities automatically."
-            primaryAction={
-              <Link to="/profile">
-                <AppButton size="sm">Edit profile</AppButton>
-              </Link>
-            }
-          />
-        )}
-      </AppSection>
+                    </Surface>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState
+              title="No communities yet"
+              description="Add your institution, city and state in your profile to join your communities automatically."
+              action={<PrimaryButton to="/profile">Edit profile</PrimaryButton>}
+            />
+          )}
+        </Section>
 
-      <AppSection title="Quick links">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <QuickLink to="/referrals" title="Invite friends" description="Share your referral link and track progress." icon={Sparkles} />
-          <QuickLink to="/community/ambassadors" title="Ambassadors" description="Levels, perks and how to progress." icon={Award} />
-          <QuickLink to="/community/leaderboards" title="Leaderboards" description="Global and seasonal rankings." icon={Trophy} />
-        </div>
-      </AppSection>
-          </PageCanvas>
+        <Section title="Quick links">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
+            <QuickLink
+              to="/referrals"
+              title="Invite friends"
+              description="Share your referral link and track progress."
+              icon={Sparkles}
+            />
+            <QuickLink
+              to="/community/ambassadors"
+              title="Ambassadors"
+              description="Levels, perks and how to progress."
+              icon={Award}
+            />
+            <QuickLink
+              to="/community/leaderboards"
+              title="Leaderboards"
+              description="Global and seasonal rankings."
+              icon={Trophy}
+            />
+          </ul>
+        </Section>
+      </PageCanvas>
     </AppShell>
   );
 }
@@ -185,18 +204,28 @@ function QuickLink({
   icon: typeof Sparkles;
 }) {
   return (
-    <Link to={to} className="block">
-      <AppCard className="p-4 transition hover:border-primary/40">
-        <div className="flex items-start gap-3">
-          <div className="rounded-md bg-primary/10 p-2 text-primary">
-            <Icon className="h-4 w-4" />
+    <li>
+      <Link
+        to={to}
+        className="block rounded-[24px] transition motion-reduce:transition-none hover:bg-canvas-bg-alt/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-a-blue/60"
+      >
+        <Surface tone="tinted" className="h-full">
+          <div className="flex items-start gap-3">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-a-blue/15 text-a-blue">
+              <Icon className="h-4 w-4" aria-hidden />
+            </div>
+            <div className="min-w-0">
+              <div className="font-heading text-[15px] font-semibold text-canvas-ink">{title}</div>
+              <Caption as="p" className="mt-0.5">
+                {description}
+              </Caption>
+            </div>
           </div>
-          <div>
-            <div className="text-sm font-medium">{title}</div>
-            <div className="text-xs text-muted-foreground">{description}</div>
-          </div>
-        </div>
-      </AppCard>
-    </Link>
+        </Surface>
+      </Link>
+    </li>
   );
 }
+
+// Keep for future skeleton use; ensures tree-shakers keep import when needed.
+void CanvasSkeleton;

@@ -4,13 +4,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { Building2, MapPin, Trophy, Users } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import {
-  AppCard,
-  AppMetricCard,
-  AppPageHeader,
-  AppSection,
-  AppSkeleton,
-  AppStatGrid,
-} from "@/components/app/ui";
+  PageCanvas,
+  PageHero,
+  Section,
+  Surface,
+  Body,
+  Caption,
+  Heading,
+  CanvasSkeleton,
+} from "@/components/canvas";
 import { getCommunityBySlug } from "@/lib/community.functions";
 
 export const Route = createFileRoute("/_authenticated/community/$slug")({
@@ -27,6 +29,28 @@ export const Route = createFileRoute("/_authenticated/community/$slug")({
   notFoundComponent: NotFoundPage,
 });
 
+function Metric({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon: typeof Users;
+}) {
+  return (
+    <Surface tone="tinted" className="flex items-start gap-3">
+      <div className="grid h-9 w-9 place-items-center rounded-full bg-white/70 text-canvas-ink/70">
+        <Icon className="h-4 w-4" aria-hidden />
+      </div>
+      <div className="min-w-0">
+        <Caption as="div">{label}</Caption>
+        <Heading className="mt-0.5 !text-[1.35rem]">{value}</Heading>
+      </div>
+    </Surface>
+  );
+}
+
 function CommunityDetailPage() {
   const { slug } = Route.useParams();
   const fetchCommunity = useServerFn(getCommunityBySlug);
@@ -38,7 +62,9 @@ function CommunityDetailPage() {
   if (q.isLoading) {
     return (
       <AppShell>
-        <AppSkeleton className="h-40" />
+        <PageCanvas>
+          <CanvasSkeleton className="h-40 mt-12" />
+        </PageCanvas>
       </AppShell>
     );
   }
@@ -51,39 +77,35 @@ function CommunityDetailPage() {
 
   return (
     <AppShell>
-      <AppPageHeader
-        title={c.name}
-        subtitle={`${c.kind.charAt(0).toUpperCase() + c.kind.slice(1)} community`}
-      />
-      <AppSection>
-        <AppStatGrid>
-          <AppMetricCard
-            label="Members"
-            value={String(c.memberCount)}
-            icon={<Users className="h-4 w-4" />}
-          />
-          <AppMetricCard
-            label="Qualified referrals"
-            value={String(c.qualifiedReferrals)}
-            icon={<Trophy className="h-4 w-4" />}
-          />
-          <AppMetricCard
-            label="Kind"
-            value={c.kind}
-            icon={<Icon className="h-4 w-4" />}
-          />
-        </AppStatGrid>
-      </AppSection>
-      <AppSection title="About this community">
-        <AppCard className="p-4 text-sm text-muted-foreground">
-          Anusandhan communities are automatically derived from your profile.
-          Update your institution, city and state in{" "}
-          <Link to="/profile" className="text-primary hover:underline">
-            Profile
-          </Link>{" "}
-          to appear here.
-        </AppCard>
-      </AppSection>
+      <PageCanvas>
+        <PageHero
+          eyebrow={`${c.kind.charAt(0).toUpperCase() + c.kind.slice(1)} community`}
+          title={c.name}
+        />
+        <Section eyebrow="Snapshot">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Metric label="Members" value={String(c.memberCount)} icon={Users} />
+            <Metric
+              label="Qualified referrals"
+              value={String(c.qualifiedReferrals)}
+              icon={Trophy}
+            />
+            <Metric label="Kind" value={c.kind} icon={Icon} />
+          </div>
+        </Section>
+        <Section title="About this community">
+          <Surface tone="tinted">
+            <Body>
+              Anusandhan communities are automatically derived from your profile. Update your
+              institution, city and state in{" "}
+              <Link to="/profile" className="text-a-blue hover:underline">
+                Profile
+              </Link>{" "}
+              to appear here.
+            </Body>
+          </Surface>
+        </Section>
+      </PageCanvas>
     </AppShell>
   );
 }
@@ -91,10 +113,13 @@ function CommunityDetailPage() {
 function NotFoundPage() {
   return (
     <AppShell>
-      <AppPageHeader
-        title="Community not found"
-        subtitle="This community doesn't exist yet."
-      />
+      <PageCanvas>
+        <PageHero
+          eyebrow="Community"
+          title="Community not found"
+          description="This community doesn't exist yet."
+        />
+      </PageCanvas>
     </AppShell>
   );
 }
