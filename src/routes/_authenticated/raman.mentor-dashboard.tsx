@@ -301,6 +301,8 @@ function MentorDashboardPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
