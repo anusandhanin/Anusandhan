@@ -267,18 +267,13 @@ export function ProgressReport() {
 
   return (
     <AppShell>
-      <PageShell>
-        <div className="pt-1">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
-            Weekly report
-          </p>
-          <h1 className="mt-1 font-heading text-2xl sm:text-3xl font-semibold text-foreground">
-            Your progress this week
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            A note from Raman on what you improved, what still needs work, and what to try next.
-          </p>
-        </div>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Weekly report"
+          title="Your progress this week"
+          description="A note from Raman on what you improved, what still needs work, and what to try next."
+        />
+        <div className="space-y-10">
 
         {/* 1. Learning Journey */}
         <Section title="Learning journey">
