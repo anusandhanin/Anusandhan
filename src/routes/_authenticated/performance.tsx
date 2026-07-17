@@ -93,7 +93,8 @@ function PerformancePage() {
         <ReadinessBreakdown snapshot={snap.data} />
 
         <ActivityTimeline timeline={timeline ?? []} />
-      </div>
+        </div>
+      </PageCanvas>
     </AppShell>
   );
 }
