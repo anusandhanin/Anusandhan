@@ -1,58 +1,67 @@
-# Anusandhan Visual Language RC2 — Rollout Plan
+# RC7 — Experience Layer & Workflow Completion
 
-Phases 1 (tokens/primitives) and 2 (Dashboard reference) are already shipped in `src/components/canvas/*` and `src/styles.css`. RC2 is about propagating that DNA across the remaining authenticated surfaces — no new primitives, no per-page reinvention.
+RC7 is not a migration release. It is an **audit + targeted refinement** pass focused on end-to-end learning journeys. To keep scope shippable and reviewable, I'll structure it as **one audit document + six focused improvement passes**, each with concrete, bounded changes.
 
-## Ground rules (apply to every phase)
+## Approach
 
-- Compose only from `@/components/canvas` — `PageCanvas`, `PageHero`, `Section`, `Surface`, `ActionCard`, `PrimaryButton`, `GhostButton`, `Eyebrow`, `Chip`, `SoftDivider`, `EmptyState`, `Display`/`Heading`/`Body`/`Caption`.
-- Ban on authenticated chrome: `@/components/ui/card`, hand-rolled borders/shadows, `bg-background`/`bg-card`, hex/tw color literals, ad-hoc heading sizes, AI-marketing words (Smart / AI-Powered / Adaptive / Recommended).
-- One `PrimaryButton` per screen. Everything else `GhostButton` or plain link.
-- Motion ≤ 250ms, fade/scale/slide only, respect `prefers-reduced-motion`.
-- Story order per page: Hero → Primary workspace → Supporting context → History → Reflection → Analytics.
-- No new features, no logic changes — chrome/composition only.
+Rather than sweeping every route, I will:
+1. Produce a written **Workflow Audit** at `docs/rc7-experience-audit.md` covering all six experiences with a friction report and intentional exceptions.
+2. Land **targeted improvements** in the seams *between* pages — the places friction actually lives — using primitives that already exist (WorkspaceHistory, ExperienceHistory, context-bus, mission engine, completion-screen, etc.).
+3. Add a small **shared continuity layer** (`src/lib/rc7/continuity.ts`) that unifies "where was I / what's next" across Classroom, Raman, Exam Hub, Mock, and Revision, so return-visits feel effortless without rewriting each workspace.
 
-## Phase 3 — Classroom (next turn)
+## Deliverables
 
-Files: `src/routes/_authenticated/classroom.*`, `src/components/classroom/**`.
+### 1. Workflow Audit — `docs/rc7-experience-audit.md`
+For each of the 6 experiences:
+- Journey map (as shipped today)
+- Friction points found
+- Fixes applied in this release
+- Intentional exceptions (custom workspace shells) with rationale
 
-- Wrap the classroom shell + chapter view in `PageCanvas` + `PageHero` (eyebrow = subject, title = chapter, one `PrimaryButton` = "Continue reading").
-- Collapse the current tool grid (`quick-actions-panel`, `resources-panel`, `analytics-panel`, `achievements-panel`) into `Section` blocks — lesson content dominates; panels become supporting sections beneath, not sidebars.
-- Replace `Card`/border wrappers in `continue-learning-card`, `study-context-header`, `living-background` with `Surface`; use `ActionCard` only for the single "resume lesson" surface.
-- Verify: `rg` for banned tokens in `src/components/classroom` and `src/routes/_authenticated/classroom*`; Playwright screenshot at 1280px.
+### 2. Shared Continuity Layer — `src/lib/rc7/`
+- `continuity.ts` — single "resume" record per user: `{ lastChapter, lastConversation, lastMock, lastReaderPos, lastStudio, updatedAt }`. Wraps existing workspace/experience history stores; does not duplicate them.
+- `next-step.ts` — deterministic "what should I do next?" resolver consuming mission engine + continuity + readiness signals.
+- `completion.ts` — shared vocabulary for satisfying endings ("Chapter finished", "Mock completed", "Raman remembered this") — replaces generic "Success/Done" strings.
+- `index.ts` — public surface.
 
-## Phase 4 — Exam Hub
+### 3. Home → Continuity Wiring
+- HeroCard's primary CTA reads from `next-step.ts` instead of hard-coded Mission.
+- CompanionSurface "Continue" row hydrates from `continuity.ts` (chapter, mock, or conversation — whichever is freshest).
 
-Files: `src/routes/exam-hub.tsx`, `src/components/exam-hub/**`, `src/components/exam/exam-context-bridge.tsx`.
+### 4. Transition Polish (targeted)
+- Classroom → Raman: preserve chapter context via existing context-bus (verify wiring, add fallback).
+- Mock → Review → Revision: single "Next" CTA using `next-step.ts` on mock completion screen.
+- Studio → Classroom: "Send to Classroom" action already exists in some studios — standardize label + toast copy via `completion.ts`.
 
-Reading order: Exam → Readiness → Next milestone → Roadmap → Weak areas → Upcoming mock → Progress. Charts move below the fold as supporting `Section`s. Hero = exam + readiness line + one `PrimaryButton` ("Start today's prep").
+### 5. Completion State Vocabulary
+- Sweep `session-complete.tsx`, `completion-screen.tsx`, `focus-completion-summary.tsx`, mock results screen, and revision completion for generic "Success/Done/Completed" — replace with `completion.ts` phrasing.
 
-## Phase 5 — Raman (mentor surfaces beyond dashboard)
+### 6. Error Recovery Baseline
+- Confirm every workflow endpoint uses `error-boundary.tsx` / `error-state.tsx` with "what happened / what was saved / what to do next" copy. Fix the top 3 offenders identified in audit.
 
-Files: `src/routes/_authenticated/raman.tutor.tsx`, `raman.mentor.tsx`, `raman.planner.tsx`, `raman.insights.tsx`, `raman.$.tsx`; `src/components/raman/context-panel.tsx`, `src/components/raman/suggested-actions.tsx`, `src/components/raman-everywhere/**`.
+### 7. Navigation Sanity
+- Verify Raman FAB, mobile bottom nav, and desktop breadcrumbs never lose the current chapter/conversation on route change. Fix any gaps found.
 
-Conversation dominates: transcript is the workspace, context/actions become quiet `Surface`s. Strip AI branding chrome. Keep tab bar already migrated in `raman.tsx` shell.
+## Explicitly Out of Scope (this release)
 
-## Phase 6 — Profile
+- Rewriting Reader, PDF Workspace, Mock Runtime, Quiz Runtime, PYQ Runtime, Whiteboard, Knowledge Graph, Raman Command Center — these are the **documented intentional exceptions** (immersion > canvas).
+- Performance benchmarking beyond what's already instrumented via `telemetry.ts`.
+- Full a11y re-audit (already done in RC5); this pass only fixes issues surfaced by the workflow walkthroughs.
+- Mobile redesign — verify existing responsive behavior on the six journeys; fix breakages, not aesthetics.
 
-Files: `src/routes/_authenticated/` profile-adjacent (`achievements.tsx`, `billing.tsx`, `changelog.tsx`), `src/components/profile/**`.
+## Acceptance
 
-Order: Learning Journey → Achievements → Mastery → Reflection → Settings. Settings recedes to a small final `Section`. `ambient-atmosphere` / `living-activity-ticker` re-skinned to canvas surfaces.
+- `docs/rc7-experience-audit.md` documents all 6 journeys, friction found, and fixes shipped.
+- `src/lib/rc7/*` compiles, is covered by types, and is consumed by Home + Mock completion.
+- Completion vocabulary standardized across the five completion surfaces listed.
+- Typecheck + lint clean.
+- No route file added or removed; no visual-language regressions.
 
-## Phase 7 — Everything else, one page per turn
+## Technical Notes
 
-Library, Notes, Flashcards, Mock Studio, Resources, Analytics, Settings. Each turn: pick one route, replace chrome with canvas primitives, verify with `rg` + a screenshot. No new components introduced.
+- Continuity persistence reuses `cloud-kv` (same pattern as `workspace-persistence.ts`) — no new storage layer.
+- `next-step.ts` is deterministic and side-effect-free so it can run in loaders, SSR, and unit tests without mocks.
+- `completion.ts` exports a small enum + copy map; components import strings, not free-form text.
+- No changes to `eslint.config.js` allow-list — RC7 doesn't migrate routes.
 
-## Verification harness (run after every phase)
-
-```
-rg -n "from \"@/components/ui/card\"|bg-card|bg-background|border-border|shadow-\[|shadow-lg|shadow-xl|#[0-9a-fA-F]{3,8}" src/components/<area> src/routes/<area>
-```
-Plus a Playwright screenshot of the migrated route and the Home page side-by-side, and `tsgo --noEmit`.
-
-## Technical notes
-
-- Do not touch `src/integrations/supabase/*`, `src/routeTree.gen.ts`, `.env`, `supabase/config.toml`.
-- Do not add new tokens to `src/styles.css` unless a phase surfaces a gap; if it does, promote the token before using it in a page.
-- Loaders/data hooks stay untouched — this is chrome/composition only.
-
-Confirm and I'll start Phase 3 (Classroom) in the next turn.
+After you approve, I'll ship this in one pass and report back with the audit doc + friction report inline.
