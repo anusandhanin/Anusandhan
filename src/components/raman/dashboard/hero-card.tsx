@@ -52,7 +52,8 @@ export function HeroCard() {
         {complete ? "Today's mission complete." : mission.headline}
       </h1>
 
-      <div className="mt-6">
+      <div className="mt-8 sm:mt-10">
+
         <div className="flex items-baseline justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             Today's goal
