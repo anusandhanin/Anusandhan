@@ -106,5 +106,67 @@ export default tseslint.config(
       ],
     },
   },
+
+  // --- Visual Language v1.0 governance -----------------------------------
+  // Authenticated pages MUST compose from `@/components/canvas`.
+  // Deprecated primitive barrels are blocked in `src/routes/_authenticated/**`.
+  // A narrow allow-list covers files pending migration; new files must not
+  // be added to it — every new authenticated page starts on the canvas.
+  {
+    files: ["src/routes/_authenticated/**/*.{ts,tsx}"],
+    ignores: [
+      // Legacy consumers scheduled for migration (RC5 sweep). Do NOT extend.
+      "src/routes/_authenticated/admin.referrals.tsx",
+      "src/routes/_authenticated/ai.flashcards-studio.tsx",
+      "src/routes/_authenticated/ai.notes.tsx",
+      "src/routes/_authenticated/ai.quiz-studio.tsx",
+      "src/routes/_authenticated/ai.revision-studio.tsx",
+      "src/routes/_authenticated/analytics.tsx",
+      "src/routes/_authenticated/community.$slug.tsx",
+      "src/routes/_authenticated/community.ambassadors.tsx",
+      "src/routes/_authenticated/community.leaderboards.tsx",
+      "src/routes/_authenticated/community.tsx",
+      "src/routes/_authenticated/comparator.tsx",
+      "src/routes/_authenticated/concept.$topic.tsx",
+      "src/routes/_authenticated/dashboard.tsx",
+      "src/routes/_authenticated/exam-studio.$exam.tsx",
+      "src/routes/_authenticated/exam-studio.tsx",
+      "src/routes/_authenticated/library.tsx",
+      "src/routes/_authenticated/mistake-book.tsx",
+      "src/routes/_authenticated/planner.tsx",
+      "src/routes/_authenticated/read.index.tsx",
+      "src/routes/_authenticated/referrals.tsx",
+      "src/routes/_authenticated/study-hub.$topic.tsx",
+      "src/routes/_authenticated/study-hub.index.tsx",
+      "src/routes/_authenticated/study-hub.new.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package.",
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                "@/components/app/ui",
+                "@/components/app/ui/*",
+                "@/components/ui/page-primitives",
+              ],
+              message:
+                "Deprecated. Compose authenticated pages from `@/components/canvas` (PageCanvas, PageHero, Section, Surface, ActionCard, PrimaryButton, GhostButton, Chip, EmptyState, CanvasSkeleton, Display/Heading/Body/Caption). See src/components/canvas/README.md.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   eslintPluginPrettier,
 );
+
