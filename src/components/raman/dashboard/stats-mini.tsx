@@ -1,16 +1,14 @@
 /**
- * StatsMini — small cards. Mastery · Sessions · Flashcards · Accuracy · Consistency.
- * Just tabular numbers, no bars, no gradients.
+ * StatsMini — small tiled numbers on the warm canvas. No bars, no gradients.
  */
+import { Caption } from "@/components/canvas";
 import { useRamanContext } from "@/lib/raman-context";
 
 function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-        {label}
-      </div>
-      <div className="mt-1 text-base font-heading font-bold tabular-nums">{value}</div>
+      <Caption className="uppercase tracking-[0.14em] font-semibold">{label}</Caption>
+      <div className="mt-1 text-base font-heading font-bold tabular-nums text-canvas-ink">{value}</div>
     </div>
   );
 }

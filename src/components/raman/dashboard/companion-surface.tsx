@@ -1,13 +1,12 @@
 /**
- * CompanionSurface — the single contextual companion.
- *
- * Merges Continue · Current exam · Suggested revision into one
- * flowing list of clickable rows. No nested cards, no per-row
- * borders — dividers and whitespace only.
+ * CompanionSurface — the single contextual companion, on the warm canvas.
+ * Merges Continue · Current exam · Revision into one flowing list.
+ * No borders, no per-row cards — whitespace and typography carry it.
  */
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import { Caption } from "@/components/canvas";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
@@ -45,15 +44,13 @@ function CompanionRow({ row }: { row: Row }) {
       aria-label={row.ariaLabel}
     >
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          {row.eyebrow}
-        </div>
-        <div className="mt-1 text-sm font-semibold truncate group-hover:underline underline-offset-4 decoration-foreground/30">
+        <Caption className="uppercase tracking-[0.14em] font-semibold">{row.eyebrow}</Caption>
+        <div className="mt-1 text-[15px] font-semibold text-canvas-ink truncate group-hover:underline underline-offset-4 decoration-canvas-ink/30">
           {row.title}
         </div>
-        <div className="text-xs text-muted-foreground truncate">{row.subtitle}</div>
+        <Caption className="block truncate">{row.subtitle}</Caption>
       </div>
-      <ArrowRight className="size-4 text-muted-foreground shrink-0 transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+      <ArrowRight className="size-4 text-canvas-ink/50 shrink-0 transition group-hover:translate-x-0.5 group-hover:text-canvas-ink" />
     </Link>
   );
 }
@@ -79,7 +76,6 @@ export function CompanionSurface() {
 
   const rows: Row[] = [];
 
-  // Continue
   const next = resolveNextAction(ctx, q.data ?? null);
   const when = q.data?.updated_at ?? (ctx.chapter?.openedAt ? new Date(ctx.chapter.openedAt).toISOString() : null);
   rows.push({
@@ -92,7 +88,6 @@ export function CompanionSurface() {
     ariaLabel: `Continue: ${next.title}`,
   });
 
-  // Exam
   if (ctx.exam) {
     const readiness = Math.round(ctx.si?.performance?.exam_readiness ?? 0);
     const rec = ctx.si?.recommendations?.[0];
@@ -106,7 +101,6 @@ export function CompanionSurface() {
     });
   }
 
-  // Revision
   const overdue = ctx.si?.revision?.overdue?.[0];
   const weak = ctx.si?.mastery?.weak?.[0];
   const item = overdue ?? weak;
@@ -125,7 +119,7 @@ export function CompanionSurface() {
   }
 
   return (
-    <div className="divide-y divide-border/60">
+    <div className="divide-y divide-canvas-hairline">
       {rows.map((r) => <CompanionRow key={r.key} row={r} />)}
     </div>
   );

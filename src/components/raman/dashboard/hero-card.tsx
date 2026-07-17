@@ -1,14 +1,13 @@
 /**
- * HeroCard — the anchor of the workspace.
+ * HeroCard — the anchor of the workspace, built on canvas primitives.
  *
- * Only four things: today's mission, progress, time remaining,
- * and the single primary CTA (Continue Learning). No greeting,
- * no chips, no secondary buttons. Borderless — spacing carries
- * hierarchy, not a card outline.
+ * Only four things: today's mission, progress, time remaining, and the
+ * single primary CTA. Borderless, warm, typographically confident —
+ * matches the Home page hero shape.
  */
-import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Play } from "lucide-react";
+import { PageHero, PrimaryButton, Caption } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
 import { generateTodaysFocus } from "@/lib/raman-dashboard/mission";
@@ -43,45 +42,39 @@ export function HeroCard() {
   const complete = pct >= 100;
 
   const ctaHref = complete ? "/raman/tutor" : next.href;
-  const ctaSearch = complete ? undefined : (next.search as any);
+  const ctaSearch = complete ? undefined : next.search;
   const ctaLabel = complete ? "Revise a weak concept" : "Continue Learning";
 
   return (
-    <section aria-label="Today's mission" className="pt-8 sm:pt-16">
-      <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight">
-        {complete ? "Today's mission complete." : mission.headline}
-      </h1>
-
-      <div className="mt-8 sm:mt-10">
-
-        <div className="flex items-baseline justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-            Today's goal
-          </span>
-          <span className="text-sm font-semibold tabular-nums">{pct}%</span>
+    <PageHero
+      eyebrow="Today's mission"
+      title={complete ? "Today's mission complete." : mission.headline}
+      meta={
+        <div className="max-w-md">
+          <div className="flex items-baseline justify-between">
+            <Caption className="uppercase tracking-[0.14em] font-semibold">
+              Today's goal
+            </Caption>
+            <span className="text-sm font-semibold tabular-nums text-canvas-ink">{pct}%</span>
+          </div>
+          <div className="mt-2 h-1.5 rounded-full bg-canvas-hairline overflow-hidden">
+            <div
+              className="h-full bg-canvas-ink rounded-full transition-[width] duration-500"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <Caption className="mt-2 block tabular-nums">
+            {complete
+              ? `${done} of ${target} min · goal reached`
+              : `${done} of ${target} min · ${remaining} min remaining`}
+          </Caption>
         </div>
-        <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-          <div
-            className="h-full bg-foreground rounded-full transition-[width] duration-500"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <div className="mt-2 text-xs text-muted-foreground tabular-nums">
-          {complete
-            ? `${done} of ${target} min · goal reached`
-            : `${done} of ${target} min · ${remaining} min remaining`}
-        </div>
-      </div>
-
-      <div className="mt-6">
-        <Link
-          to={ctaHref}
-          search={ctaSearch}
-          className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition hover:opacity-90 motion-safe:active:scale-[0.98]"
-        >
+      }
+      primary={
+        <PrimaryButton to={ctaHref} search={ctaSearch as any}>
           <Play className="size-4" aria-hidden="true" /> {ctaLabel}
-        </Link>
-      </div>
-    </section>
+        </PrimaryButton>
+      }
+    />
   );
 }

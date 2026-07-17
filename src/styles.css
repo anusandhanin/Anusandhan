@@ -1783,9 +1783,11 @@ body[data-focus="on"][data-focus-profile="reading"] * {
 .reader-hl-flash  { outline: 2px solid var(--brand, #6366f1); outline-offset: 2px; }
 
 /* ============================================================
-   Marketing Redesign v2 — Anusandhan visual identity
-   Warm-white surfaces, section accent colors, playful premium.
+   Anusandhan Canvas — global visual language (RC1)
+   The Home page's warm identity, promoted from "marketing-only"
+   into the source of truth for every authenticated page.
    ============================================================ */
+
 :root {
   --warm-bg: oklch(0.985 0.012 85);
   --warm-bg-2: oklch(0.97 0.02 82);
@@ -1829,7 +1831,15 @@ body[data-focus="on"][data-focus-profile="reading"] * {
   --color-a-emerald: var(--a-emerald);
   --color-a-indigo: var(--a-indigo);
   --color-a-lavender: var(--a-lavender);
+
+  /* Semantic canvas aliases — page code uses these, never mk-* directly. */
+  --color-canvas-bg: var(--warm-bg);
+  --color-canvas-bg-alt: var(--warm-bg-2);
+  --color-canvas-ink: var(--warm-ink);
+  --color-canvas-ink-soft: color-mix(in oklab, var(--warm-ink) 60%, transparent);
+  --color-canvas-hairline: color-mix(in oklab, var(--warm-ink) 12%, transparent);
 }
+
 
 @utility mk-card {
   background-color: oklch(1 0 0);

@@ -66,11 +66,14 @@ const ContextStrip = memo(function ContextStrip() {
   );
 });
 
-const TabBar = memo(function TabBar({ pathname }: { pathname: string }) {
+const TabBar = memo(function TabBar({ pathname, onDashboard }: { pathname: string; onDashboard: boolean }) {
   const isActive = (to: string) =>
     to === "/raman" ? pathname === "/raman" || pathname === "/raman/" : pathname.startsWith(to);
   return (
-    <nav aria-label="Raman sections" className="flex gap-1 overflow-x-auto border-b border-border/60 pb-1 -mx-1 px-1">
+    <nav
+      aria-label="Raman sections"
+      className={`flex gap-1 overflow-x-auto -mx-1 px-1 ${onDashboard ? "" : "pb-1 border-b border-canvas-hairline"}`}
+    >
       {TABS.map((t) => {
         const Icon = t.icon;
         const active = isActive(t.to);
@@ -79,16 +82,16 @@ const TabBar = memo(function TabBar({ pathname }: { pathname: string }) {
             key={t.to}
             to={t.to}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-t-lg px-3 py-2 text-sm font-medium transition ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition ${
               active
-                ? "bg-primary/10 text-primary border-b-2 border-primary"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border-b-2 border-transparent"
+                ? "bg-canvas-ink text-canvas-bg"
+                : "text-canvas-ink/70 hover:text-canvas-ink hover:bg-canvas-bg-alt/70"
             }`}
           >
             <Icon className="size-4" aria-hidden="true" />
             {t.label}
             {t.badge && (
-              <span className="ml-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+              <span className="ml-1 rounded-full bg-a-yellow/40 px-1.5 py-0.5 text-[10px] font-semibold text-a-yellow-ink">
                 {t.badge}
               </span>
             )}
@@ -99,6 +102,7 @@ const TabBar = memo(function TabBar({ pathname }: { pathname: string }) {
   );
 });
 
+
 function RamanWorkspace() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onDashboard = pathname === "/raman" || pathname === "/raman/";
@@ -108,7 +112,7 @@ function RamanWorkspace() {
       <EmbeddedProvider>
         <div className="min-w-0 space-y-4">
           {!onDashboard && <ContextStrip />}
-          <TabBar pathname={pathname} />
+          <TabBar pathname={pathname} onDashboard={onDashboard} />
           <SectionErrorBoundary label="Raman workspace">
             <Outlet />
           </SectionErrorBoundary>

@@ -1,107 +1,145 @@
-## Wave 2–4 — Session OS Integration & Learning Intelligence
 
-Additive integration of the existing Session Kernel across the platform. No route removals, no schema changes, no provider swaps, no redesign of existing surfaces. Everything wraps or observes what already ships.
+## Visual Language RC1 — Rollout Plan
 
-### Scope map (phases → deliverables)
+The Home page (public `/` + authenticated home) already carries the warm
+visual DNA: `--warm-bg`, `--warm-ink`, section accents `--a-*`, and the
+`mk-*` utilities (`mk-container`, `mk-section`, `mk-headline`, `mk-h1/h2`,
+`mk-btn-primary`, `mk-btn-ghost`, `mk-eyebrow`, `mk-lift`, `mk-press`,
+`--marketing-radius`, `--mk-shadow-*`). Today only marketing pages use them.
+The Dashboard and every authenticated surface use a separate cool token set
+(`--background`, shadcn `card`, tight borders). That is the drift.
 
-**A. Universal Session Integration** — Add opt-in "Start as Learning Session" entry points on Quiz, Flashcards, Reader Practice, PYQs, Mock Tests, Chapter Practice, Revision, Daily Mission. Each feature only supplies items; `SessionShell` owns progress/confidence/mistakes/adaptation/completion/next-action.
+The fix is **not** more CSS on Dashboard. The fix is one shared canvas
+language and a small set of primitives every page composes from.
 
-**B. SessionProvider** — New React context (`src/lib/session/session-context.tsx`) wrapping `useSessionController`. Exposes goal, phase, elapsed, XP, mistake clusters, current concept, progress, confidence, recommended action. Mounted inside `SessionShell` so any descendant reads state without prop-drilling. Existing `renderLearn(ctrl)` prop stays as fallback.
+### Phase 1 — Extract Home DNA into a shared canvas system
 
-**C. Unified `LearningItem` contract** — New `src/lib/session/learning-item.ts` with the canonical interface plus adapters:
-- `fromQuizQuestion`, `fromPyqQuestion`, `fromFlashcard`, `fromGeneratedQuestion`, `fromMockQuestion`.
-Adapters are pure and additive; existing question types remain untouched.
+1. **Unify the two "Homes."** Diff public `/` (`src/routes/index.tsx` +
+   `src/components/marketing/*`) against the authenticated home surface
+   (`src/components/home/*`). Fold any drift into the marketing tokens —
+   marketing is the source. No new tokens if `mk-*` / `--warm-*` /
+   `--a-*` already cover it.
 
-**D. Test Studio** — New route `/study/test-studio` (does NOT touch existing Mock Studio). Builder UI (count, difficulty, adaptive toggle, types, concept/topic filters, PYQ-only, exam-only, timer, negative marking, review mode, preset save via `user_kv_store`). Launches a session via `SessionShell`.
+2. **Promote the tokens out of the "Marketing" bucket.** In
+   `src/styles.css`, rename the "Marketing Redesign v2" section to
+   "Anusandhan canvas — global visual language" and add semantic aliases
+   so page code never types `mk-*`:
 
-**E. Learning Heatmap** — `src/components/learning/learning-heatmap.tsx`, states: fresh/learning/stable/weak/critical/mastered. Pure derivation from existing `user_concept_mastery` — no new calc engine. Mounted on Subjects, Chapters, Exam Dashboard, Concept pages, Profile via lightweight embed points.
+   ```css
+   --canvas-bg: var(--warm-bg);
+   --canvas-bg-alt: var(--warm-bg-2);
+   --canvas-ink: var(--warm-ink);
+   --canvas-radius: var(--marketing-radius);        /* 28px */
+   --canvas-radius-lg: var(--marketing-radius-lg);  /* 36px */
+   --canvas-shadow-soft: var(--mk-shadow-2);
+   --canvas-shadow-lift: var(--mk-shadow-4);
+   ```
 
-**F. Learning Timeline** — `src/components/learning/learning-timeline.tsx` reading existing `learning_events`. Chronological, filterable, searchable, clickable. Mounted on dashboard + profile.
+   Add `@theme inline` entries so `bg-canvas-bg`, `text-canvas-ink`, etc.
+   become real Tailwind utilities. Keep the old `mk-*` names as aliases —
+   nothing in marketing breaks.
 
-**G. Confidence Intelligence** — Extend `mistake-intelligence.ts` + new `confidence-intelligence.ts` to compute the 2×2 (correct/wrong × high/low) and derive Illusion of Competence / False Confidence / Lucky Guess / Low-Confidence Mastery. Surfaced in `SessionComplete` and a small `ConfidenceInsights` panel.
+3. **Build one primitives folder: `src/components/canvas/`.** These are
+   the *only* building blocks authenticated pages may use for chrome.
 
-**H. Proactive Raman Coach** — `src/lib/session/coach-signals.ts` (pure) emits nudges from controller state: rushing, repeat concept, long session, break, PYQ-ready, yesterday's mistakes. Rendered by a new `RamanCoachInline` component, rate-limited via `user_kv_store`.
+   ```text
+   src/components/canvas/
+     page.tsx           <PageCanvas>       warm bg + generous top spacing
+     section.tsx        <Section>          8/16/24 rhythm, optional eyebrow + title
+     hero.tsx           <PageHero>         eyebrow · display title · sub · one CTA
+     surface.tsx        <Surface>          borderless "one canvas" wrapper (opt tint)
+     card.tsx           <ActionCard>       the RARE bordered card (primary actions only)
+     button.tsx         <PrimaryButton> <GhostButton>   wraps mk-btn-primary / mk-btn-ghost
+     eyebrow.tsx        <Eyebrow>          uppercase caption chip
+     chip.tsx           <Chip tone="lime|orange|cyan|blue|coral|yellow|emerald">
+     divider.tsx        <SoftDivider>      hairline OR pure whitespace helper
+     empty-state.tsx    <EmptyState>       warm, illustrated, encouraging copy
+     type.tsx           <Display> <Heading> <Body> <Caption>   the ONLY four levels
+     index.ts
+   ```
 
-**I. Session Resume** — `src/lib/session/session-persistence.ts`: snapshot controller state (question index, goal, elapsed, scroll, weak concepts, mistakes, confidence) to `user_kv_store` on every phase change; `ContinueWithRaman` reads it and rehydrates.
+   Every primitive uses the shared tokens — no hardcoded colors, no
+   shadcn `Card`, no `border border-border/60` boxes.
 
-**J. Smart Completion** — Extend `SessionComplete` with Retention Prediction, Confidence Match, Strongest/Weakest, Review Suggestions, Today's Learning Journey (from timeline), Export Summary (markdown blob), Share Achievement (Web Share API).
+4. **Document the four commandments** in
+   `src/components/canvas/README.md`:
+   - Warm canvas background, never `bg-background`/`bg-card` on chrome.
+   - Whitespace before borders. Borders only inside `<ActionCard>`.
+   - One primary CTA per screen (`<PrimaryButton>`).
+   - Four type levels only. No new heading utilities in page code.
 
-**K. Adaptive Difficulty v2** — Extend `adaptive.ts` with signals: confidence, time-per-Q, retries, hint usage, skip rate. Progression Easy→Medium→Wrong→Reinforce→Medium→Hard→PYQ→Exam. Pure, backward-compatible signature via optional args.
+### Phase 2 — Dashboard as reference implementation
 
-**L. Mistake Intelligence v2** — Extend clustering with misconception labels (heuristic + optional AI enrich via existing `google/gemini-3-flash-preview` server fn). Each cluster links to Notes/Flashcards/Mind Map/Raman/Revision through existing routes.
+Rebuild `src/components/raman/dashboard/**` **using only canvas
+primitives**. No structural changes — same sections, same data, same
+reading order established in RC5. Only the chrome changes.
 
-**M. Cross-Feature Intelligence Bus** — `src/lib/session/learning-bus.ts` — thin pub/sub over existing `raman_analytics_events`. Session completion emits `weak_concept_detected` → subscribers in Reader, Flashcards, Mind Map, Revision, Mock react (highlight, promote, schedule). No new tables.
+- `index.tsx` → wrap in `<PageCanvas>`, use `<Section eyebrow="…">` for
+  Mission / Companion / Today / This week / Recent / Statistics. Delete
+  the hand-rolled `Section` component and the `space-y-10` shell.
+- `hero-card.tsx` → `<PageHero>` with mission line, progress, remaining
+  time, single `<PrimaryButton>Continue</PrimaryButton>`. Drops
+  `bg-card`, drops the border, sits directly on the warm canvas.
+- `mission-checklist.tsx`, `companion-surface.tsx`,
+  `recent-activity.tsx`, `weekly-momentum.tsx`, `stats-mini.tsx`,
+  `daily-reflection.tsx` → replace `rounded-2xl border … bg-card`
+  wrappers with `<Surface>` (borderless) or nothing at all; use
+  `<Chip>` for streak/tag pills; typography via `<Heading>` /
+  `<Body>` / `<Caption>` only.
+- `src/routes/_authenticated/raman.tsx` → the workspace shell adopts the
+  warm canvas background so Dashboard doesn't fight the AppShell. Tab
+  bar restyled to sit on canvas (no card border).
 
-**N. Daily Mission Integration** — Session events increment existing Today's Mission counters via existing `learning_events`. Live progress in `TodaysMission` component.
+### Phase 3 — Validate
 
-**O. Achievement Layer** — Map session outcomes to existing achievements/XP events. Add recovery/consistency/mastery/revision/speed/accuracy/persistence recognisers. No streak pressure copy.
+- Screenshot `/` and `/raman` side by side via Playwright at 1280×1800;
+  attach both PNGs and confirm shared rhythm (background, type scale,
+  spacing, CTA style, no card-in-card).
+- Grep the Dashboard tree for regressions: `border-border`, `bg-card`,
+  `bg-background`, `rounded-2xl border`, `shadow-` on chrome elements,
+  raw hex/`text-white`/`bg-black` — all must be zero inside
+  `src/components/raman/dashboard/**`.
+- `tsgo --noEmit` clean.
+- Sanity: `mk-*` utilities still resolve (marketing pages unchanged).
 
-**P. Analytics** — Emit missing metrics (question latency, retries, focus time, adaptive changes, next-action acceptance) via existing `raman_analytics_events`. Dedupe with existing emitters.
+### Phase 4 — Later, one page per turn
 
-**Q. Performance** — Lazy-load heavy children in `SessionShell` (charts, mind maps, reports) via `React.lazy` + `Suspense`. Memoize derived state in controller. Verify no rerender storm.
+Once Dashboard is the proven reference, migrate in this order — each in
+its own turn, each using **only** canvas primitives, no page-specific
+chrome:
 
-**R. Design** — Reuse existing tokens, motion, spacing, typography. Respect `prefers-reduced-motion`. No visual imitation of external products.
+Classroom → Exam Hub → Raman (Tutor/Mentor/Insights sub-pages) →
+Profile → Library → Notes → Flashcards → Mock Studio → Resources →
+Analytics → Settings.
 
-### Files (new)
+Not in scope for this turn. Do not touch those pages yet.
 
-```
-src/lib/session/
-  session-context.tsx          # B
-  learning-item.ts             # C
-  adapters/{quiz,pyq,flashcard,generated,mock}.ts  # C
-  confidence-intelligence.ts   # G
-  coach-signals.ts             # H
-  session-persistence.ts       # I
-  learning-bus.ts              # M
-  retention.ts                 # J
+### Non-negotiables (encoded in the primitives, not in prose)
 
-src/components/session/
-  raman-coach-inline.tsx       # H
-  confidence-insights.tsx      # G
-  session-export.tsx           # J
+- No `src/components/ui/card` on authenticated chrome.
+- No new `border … bg-card` wrappers outside `<ActionCard>`.
+- No purple/indigo gradient dominance. Accents from `--a-*` only.
+- No AI-marketing words ("Smart", "AI-Powered", "Recommended") in copy.
+- Motion ≤ 250ms, via existing `motion-fx-*` / `mk-press` / `mk-lift`.
 
-src/components/learning/
-  learning-heatmap.tsx         # E
-  learning-timeline.tsx        # F
-  start-as-session-button.tsx  # A (universal opt-in CTA)
+### Files this turn will touch
 
-src/routes/_authenticated/
-  study.test-studio.tsx        # D
-  study.test-studio.run.$id.tsx
-  study.test-studio.review.$id.tsx
-```
+Add:
+- `src/components/canvas/{page,section,hero,surface,card,button,eyebrow,chip,divider,empty-state,type,index}.tsx`
+- `src/components/canvas/README.md`
 
-### Files (edited, additive only)
+Edit:
+- `src/styles.css` — add canvas token aliases + `@theme inline` entries;
+  section rename comment. No existing tokens changed.
+- `src/components/raman/dashboard/index.tsx`
+- `src/components/raman/dashboard/hero-card.tsx`
+- `src/components/raman/dashboard/mission-checklist.tsx`
+- `src/components/raman/dashboard/companion-surface.tsx`
+- `src/components/raman/dashboard/recent-activity.tsx`
+- `src/components/raman/dashboard/weekly-momentum.tsx`
+- `src/components/raman/dashboard/stats-mini.tsx`
+- `src/components/raman/dashboard/daily-reflection.tsx`
+- `src/routes/_authenticated/raman.tsx` — warm canvas + tab bar restyle.
 
-- `src/components/session/session-shell.tsx` — wrap children in `SessionProvider`, lazy-load heavy panes, mount `RamanCoachInline`, persist snapshots.
-- `src/components/session/session-complete.tsx` — add J panels.
-- `src/lib/session/adaptive.ts` — K signals (optional args).
-- `src/lib/session/mistake-intelligence.ts` — L labels.
-- `src/lib/session/session-controller.ts` — expose persistence hooks, latency/retry tracking, memoization.
-- Existing feature entry points (Quiz, Flashcards, Reader, PYQ, Mock, Chapter Practice, Revision, Daily Mission) — add `<StartAsSessionButton items={…} scope={…} />` alongside existing CTAs. Zero removal of current flows.
-- Dashboard / Subjects / Chapters / Exam Dashboard / Profile — mount `<LearningHeatmap>` + `<LearningTimeline>` in existing slots.
-
-### Guardrails
-
-- No edits to `src/integrations/supabase/*`, `src/routeTree.gen.ts`, `.env`, `supabase/config.toml`.
-- No new tables. Reuse: `learning_sessions`, `learning_events`, `mistakes`, `answer_confidence`, `user_concept_mastery`, `concept_edges`, `raman_user_memory`, `raman_analytics_events`, `user_streaks`, `xp_events`, `user_kv_store`.
-- All AI via existing Lovable AI Gateway + `google/gemini-3-flash-preview`; no new provider.
-- All new UI behind opt-in CTAs or feature flags in `user_kv_store`; existing routes render identically when the flag is off.
-- Typecheck (`tsgo`) must stay clean; no runtime errors on happy path.
-
-### Explicitly deferred
-
-Multiplayer, teacher hosting, offline mode, native mobile widgets, voice Raman, cross-device handoff. Architecture leaves seams (bus, provider, item contract) so these slot in later.
-
-### Execution order
-
-1. C (LearningItem) → B (Provider) → refactor SessionShell to use both.
-2. K, L, G extensions (pure logic, no UI churn).
-3. I persistence + resume, H coach signals.
-4. A universal CTAs across features.
-5. D Test Studio.
-6. E Heatmap, F Timeline, N Daily Mission wiring.
-7. J Smart Completion, M Bus, O Achievements, P Analytics.
-8. Q perf pass + R design/a11y audit + `tsgo`.
-
-Approve to proceed, or tell me which phases to drop / reorder and I'll revise.
+Verify: `tsgo --noEmit` + Playwright side-by-side screenshots of `/` and
+`/raman`.
