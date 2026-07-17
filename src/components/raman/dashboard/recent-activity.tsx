@@ -7,7 +7,7 @@ import { MessageSquare, FileText, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
-import { WidgetEmpty } from "./widget-frame";
+
 
 type Row = {
   id: string; when: string; kind: "chat" | "upload" | "mastery";
@@ -64,9 +64,7 @@ export function RecentActivity() {
   if (chats.isLoading || uploads.isLoading) {
     return <div className="h-24 animate-pulse rounded bg-muted" />;
   }
-  if (!top.length) {
-    return <WidgetEmpty title="Nothing yet" body="Your recent chapters, chats and quizzes will appear here." />;
-  }
+  if (!top.length) return null;
 
   return (
     <ul className="divide-y divide-border/60">

@@ -42,6 +42,7 @@ export function HeroCard() {
 
   const name = firstName(user);
   const greeting = greetingFor(name).replace(/\.$/, "");
+  const complete = pct >= 100;
 
   return (
     <section
@@ -50,10 +51,10 @@ export function HeroCard() {
     >
       <p className="text-sm text-muted-foreground">{greeting}</p>
       <h1 className="mt-1 font-heading text-2xl sm:text-3xl font-bold tracking-tight">
-        {mission.headline}
+        {complete ? "Today's mission complete." : mission.headline}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Ready to continue where you left off?
+        {complete ? "Excellent work. Rest, or stretch a little further." : "Ready to continue where you left off?"}
       </p>
 
       {/* The single dominant progress bar on the dashboard */}
@@ -72,24 +73,35 @@ export function HeroCard() {
         </div>
         <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
           <span>{done} of {target} min</span>
-          <span>Est. {mission.total_minutes} min remaining</span>
+          {!complete && <span>Est. {mission.total_minutes} min remaining</span>}
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Link
-          to={next.href}
-          search={next.search as any}
-          className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition hover:opacity-90 motion-safe:active:scale-[0.98]"
-        >
-          <Play className="size-4" aria-hidden="true" /> Continue Learning
-        </Link>
-        <Link
-          to="/raman/planner"
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted/50 transition"
-        >
-          <CalendarDays className="size-4" aria-hidden="true" /> View today's plan
-        </Link>
+        {complete ? (
+          <Link
+            to="/raman/tutor"
+            className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition hover:opacity-90 motion-safe:active:scale-[0.98]"
+          >
+            <Play className="size-4" aria-hidden="true" /> Revise a weak concept
+          </Link>
+        ) : (
+          <>
+            <Link
+              to={next.href}
+              search={next.search as any}
+              className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition hover:opacity-90 motion-safe:active:scale-[0.98]"
+            >
+              <Play className="size-4" aria-hidden="true" /> Continue Learning
+            </Link>
+            <Link
+              to="/raman/planner"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted/50 transition"
+            >
+              <CalendarDays className="size-4" aria-hidden="true" /> View today's plan
+            </Link>
+          </>
+        )}
       </div>
     </section>
   );
