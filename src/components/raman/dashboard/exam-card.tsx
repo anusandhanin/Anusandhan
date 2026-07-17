@@ -8,6 +8,7 @@ import { useRamanContext } from "@/lib/raman-context";
 export function ExamCard() {
   const ctx = useRamanContext();
   const exam = ctx.exam;
+  if (!exam) return null;
   const readiness = Math.round(ctx.si?.performance?.exam_readiness ?? 0);
   const rec = ctx.si?.recommendations?.[0];
   const milestone = rec?.title ?? "Attempt a mock to set a baseline";
