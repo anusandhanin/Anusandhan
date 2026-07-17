@@ -6,7 +6,7 @@ import { useRamanContext } from "@/lib/raman-context";
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card p-3">
+    <div>
       <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </div>
@@ -15,6 +15,7 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
     </div>
   );
 }
+
 
 export function StatsMini() {
   const { si } = useRamanContext();
