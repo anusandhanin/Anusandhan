@@ -363,9 +363,9 @@ export function ProgressReport() {
                 ? `About ${revisionCount} topics could use a quick review.`
                 : "You're up to date. Keep it warm with a light session."}
             </p>
-            <PrimaryActionLink to="/ai/smart-flashcards" icon={<RefreshCw className="size-4" aria-hidden />}>
-              Start revision
-            </PrimaryActionLink>
+            <PrimaryButton to="/ai/smart-flashcards">
+              <RefreshCw className="size-4" aria-hidden /> Start revision
+            </PrimaryButton>
           </div>
         </Section>
 
