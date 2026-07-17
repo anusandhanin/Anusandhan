@@ -8,7 +8,7 @@
  */
 
 import type { Capability } from "../model";
-import { getCapability, listCapabilities } from "../registry";
+import { getCapability, listCapabilities } from "../registry/index";
 
 export type RouteClassification =
   | "primary"

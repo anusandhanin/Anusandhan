@@ -13,7 +13,7 @@
  */
 
 import type { Capability } from "../model";
-import { listCapabilities } from "../registry";
+import { listCapabilities } from "../registry/index";
 
 export interface DiscoveryContext {
   userId: string;

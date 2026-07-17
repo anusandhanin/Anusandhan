@@ -8,7 +8,7 @@
  */
 
 import type { ArtifactKind } from "../model";
-import { getCapability } from "../registry";
+import { getCapability } from "../registry/index";
 
 export interface OrchestrationStep {
   capabilityId: string;

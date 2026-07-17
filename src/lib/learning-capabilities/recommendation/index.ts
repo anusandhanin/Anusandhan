@@ -8,7 +8,7 @@
  */
 
 import type { ArtifactKind } from "../model";
-import { listCapabilities } from "../registry";
+import { listCapabilities } from "../registry/index";
 
 export interface CapabilitySignals {
   capabilityId: string;

@@ -7,7 +7,7 @@
  */
 
 import type { Capability, Entitlement } from "../model";
-import { getCapability } from "../registry";
+import { getCapability } from "../registry/index";
 
 export interface UserPermissions {
   entitlements: Entitlement[];

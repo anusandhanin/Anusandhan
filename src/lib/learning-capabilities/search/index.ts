@@ -6,7 +6,7 @@
  * and a launch action. Consumers query `searchCapabilities()`.
  */
 
-import { listCapabilities } from "../registry";
+import { listCapabilities } from "../registry/index";
 import type { ArtifactKind } from "../model";
 
 export interface SearchContribution {
