@@ -4,18 +4,16 @@
  */
 import { useRamanContext } from "@/lib/raman-context";
 
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </div>
       <div className="mt-1 text-base font-heading font-bold tabular-nums">{value}</div>
-      {hint && <div className="text-[10px] text-muted-foreground truncate">{hint}</div>}
     </div>
   );
 }
-
 
 export function StatsMini() {
   const { si } = useRamanContext();
@@ -27,11 +25,11 @@ export function StatsMini() {
 
   return (
     <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-      <Tile label="Mastery" value={`${Math.round(mastery?.avg_score ?? 0)}%`} hint={`${mastery?.mastered ?? 0} mastered`} />
-      <Tile label="Sessions" value={String(p?.pyq?.sessions ?? 0)} hint="PYQ" />
-      <Tile label="Flashcards" value={String(mastery?.active_concepts ?? 0)} hint="active" />
-      <Tile label="Accuracy" value={`${Math.round(p?.overall_accuracy ?? 0)}%`} hint="overall" />
-      <Tile label="Consistency" value={`${consistency}%`} hint={`${streak}d streak`} />
+      <Tile label="Mastery" value={`${Math.round(mastery?.avg_score ?? 0)}%`} />
+      <Tile label="Sessions" value={String(p?.pyq?.sessions ?? 0)} />
+      <Tile label="Flashcards" value={String(mastery?.active_concepts ?? 0)} />
+      <Tile label="Accuracy" value={`${Math.round(p?.overall_accuracy ?? 0)}%`} />
+      <Tile label="Consistency" value={`${consistency}%`} />
     </div>
   );
 }
