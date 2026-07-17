@@ -101,12 +101,13 @@ const TabBar = memo(function TabBar({ pathname }: { pathname: string }) {
 
 function RamanWorkspace() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const onDashboard = pathname === "/raman" || pathname === "/raman/";
 
   return (
     <AppShell>
       <EmbeddedProvider>
         <div className="min-w-0 space-y-4">
-          <ContextStrip />
+          {!onDashboard && <ContextStrip />}
           <TabBar pathname={pathname} />
           <SectionErrorBoundary label="Raman workspace">
             <Outlet />
@@ -116,3 +117,4 @@ function RamanWorkspace() {
     </AppShell>
   );
 }
+
