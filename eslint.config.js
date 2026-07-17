@@ -117,10 +117,6 @@ export default tseslint.config(
     ignores: [
       // Legacy consumers scheduled for migration (RC5 sweep). Do NOT extend.
       "src/routes/_authenticated/admin.referrals.tsx",
-      "src/routes/_authenticated/ai.flashcards-studio.tsx",
-      "src/routes/_authenticated/ai.notes.tsx",
-      "src/routes/_authenticated/ai.quiz-studio.tsx",
-      "src/routes/_authenticated/ai.revision-studio.tsx",
       "src/routes/_authenticated/analytics.tsx",
       "src/routes/_authenticated/comparator.tsx",
       "src/routes/_authenticated/concept.$topic.tsx",
