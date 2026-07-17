@@ -93,13 +93,14 @@ function MentorConsolePage() {
   const { readiness, weak_topics, interventions, burnout, motivation, calendar } = cycle;
 
   return (
-    <div className="p-6 space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Raman Mentor Console</h1>
-        <p className="text-sm text-muted-foreground">
-          One-shot orchestration across every mentor subsystem.
-        </p>
-      </header>
+    <PageCanvas>
+      <PageHero
+        eyebrow="Raman mentor"
+        title="Mentor console"
+        description="One-shot orchestration across every mentor subsystem."
+      />
+      <div className="mt-8 space-y-6">
+
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
