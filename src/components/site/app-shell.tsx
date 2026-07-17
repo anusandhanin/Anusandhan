@@ -83,6 +83,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { PanelRightOpen } from "lucide-react";
 import { FloatingRamanAssistant } from "@/components/raman-everywhere";
 import { publishContext } from "@/lib/raman-everywhere";
+import { RC8Provider } from "@/lib/rc8";
+
 
 export function AppShell({
   children,
@@ -151,7 +153,9 @@ export function AppShell({
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
   return (
+    <RC8Provider>
     <div className="min-h-dvh bg-surface overflow-x-hidden">
+
 
       {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
       <div className="hidden lg:block print:hidden">
@@ -255,5 +259,6 @@ export function AppShell({
       <FeedbackLauncher />
       {user ? <FloatingRamanAssistant /> : null}
     </div>
+    </RC8Provider>
   );
 }
