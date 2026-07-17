@@ -112,7 +112,7 @@ function RamanWorkspace() {
       <EmbeddedProvider>
         <div className="min-w-0 space-y-4">
           {!onDashboard && <ContextStrip />}
-          <TabBar pathname={pathname} />
+          <TabBar pathname={pathname} onDashboard={onDashboard} />
           <SectionErrorBoundary label="Raman workspace">
             <Outlet />
           </SectionErrorBoundary>
