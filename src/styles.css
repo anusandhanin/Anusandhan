@@ -2107,3 +2107,8 @@ html { scroll-behavior: smooth; }
   .motion-fx-fade, .motion-fx-rise, .motion-fx-pop { animation: none !important; }
   .interactive-fx { transition: none !important; }
 }
+
+/* Floating Raman assistant clears docked chrome on desktop. */
+@media (min-width: 1024px) {
+  :root { --raman-fab-offset: 1.5rem; }
+}
