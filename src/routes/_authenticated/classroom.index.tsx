@@ -168,53 +168,55 @@ function ClassroomDashboard() {
   return (
     <AppShell>
       <div className="-mx-4 sm:-mx-6 lg:-mx-8 -my-4 sm:-my-6 min-h-[calc(100dvh-4rem)] bg-canvas-bg text-canvas-ink">
-        <div className="mx-auto w-full max-w-[720px] px-5 sm:px-8 pb-32 pt-12 sm:pt-20">
+        <div className="mx-auto w-full max-w-[760px] px-5 sm:px-8 pb-24 pt-14 sm:pt-24">
           {/* Hero — one question, one answer, one action. */}
           {focus ? (
             <header>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-canvas-ink/45">
-                Today's focus
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/45">
+                Today's Focus
               </div>
               <h1
                 style={SERIF}
-                className="mt-5 text-[44px] leading-[1.05] sm:text-[60px] text-canvas-ink"
+                className="mt-6 text-[46px] leading-[1.03] sm:text-[64px] text-canvas-ink text-balance"
               >
                 {focus.title}
               </h1>
-              <p className="mt-5 text-[15px] leading-relaxed text-canvas-ink/70">
+              <p className="mt-6 text-[16px] leading-[1.6] text-canvas-ink/70">
                 {focus.reason}
-                <span className="block text-canvas-ink/45">{focus.meta}</span>
               </p>
-              <div className="mt-8">
+              <p className="mt-2 text-[14px] text-canvas-ink/45">
+                {focus.meta}
+              </p>
+              <div className="mt-10">
                 <Link
                   to={focus.to as any}
                   params={focus.params as any}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-canvas-ink px-6 text-[14px] font-semibold text-canvas-bg transition hover:bg-canvas-ink/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-canvas-ink/30"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-canvas-ink px-7 text-[15px] font-semibold text-canvas-bg transition-colors duration-200 hover:bg-canvas-ink/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-canvas-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-bg"
                 >
-                  Continue Learning
+                  Continue Studying
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
             </header>
           ) : (
             <header>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-canvas-ink/45">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/45">
                 {COPY.terms.classroom}
               </div>
               <h1
                 style={SERIF}
-                className="mt-5 text-[44px] leading-[1.05] sm:text-[60px] text-canvas-ink"
+                className="mt-6 text-[46px] leading-[1.03] sm:text-[64px] text-canvas-ink text-balance"
               >
                 Open your notebook.
               </h1>
-              <p className="mt-5 max-w-[52ch] text-[15px] leading-relaxed text-canvas-ink/70">
-                Choose a chapter — the reading room, notebook and practice desk
-                open with it.
+              <p className="mt-6 max-w-[52ch] text-[16px] leading-[1.6] text-canvas-ink/70">
+                Choose a chapter to begin. Your reading room, notebook, and
+                practice desk will open with it.
               </p>
-              <div className="mt-8">
+              <div className="mt-10">
                 <Link
                   to="/exam-hub"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-canvas-ink px-6 text-[14px] font-semibold text-canvas-bg transition hover:bg-canvas-ink/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-canvas-ink/30"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-canvas-ink px-7 text-[15px] font-semibold text-canvas-bg transition-colors duration-200 hover:bg-canvas-ink/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-canvas-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-bg"
                 >
                   Choose a chapter
                   <ArrowRight className="size-4" aria-hidden />
@@ -223,21 +225,13 @@ function ClassroomDashboard() {
             </header>
           )}
 
-          {/* Continue Learning — a quiet list. No cards, no metrics. */}
+          {/* Worth revisiting — quiet handwritten notes, no cards, no metrics. */}
           {weakTopics.length > 0 && (
-            <section aria-label="Continue Learning" className="mt-20">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-canvas-ink/55">
-                  Continue Learning
-                </h2>
-                <Link
-                  to="/exam-hub"
-                  className="text-[13px] text-canvas-ink/55 underline-offset-4 hover:text-canvas-ink hover:underline"
-                >
-                  See all
-                </Link>
-              </div>
-              <ul className="mt-4">
+            <section aria-label="Worth revisiting" className="mt-24">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/45">
+                Worth revisiting
+              </h2>
+              <ul className="mt-6">
                 {weakTopics.map((t, i) => {
                   const when = relativeDay((t as any).lastStudiedAt);
                   const hint = when
@@ -246,26 +240,17 @@ function ClassroomDashboard() {
                       ? "Worth another pass"
                       : "Return when you're ready";
                   return (
-                    <li
-                      key={t.key}
-                      className={i > 0 ? "border-t border-canvas-ink/[0.07]" : ""}
-                    >
+                    <li key={t.key}>
                       <a
                         href={`/classroom/${encodeURIComponent(t.key)}`}
-                        className="group -mx-2 flex items-center justify-between gap-4 rounded-lg px-2 py-4 transition-colors hover:bg-canvas-ink/[0.03]"
+                        className="group -mx-2 block rounded-lg px-2 py-4 transition-colors duration-150 hover:bg-canvas-ink/[0.03] focus:outline-none focus-visible:bg-canvas-ink/[0.04]"
                       >
-                        <span className="min-w-0">
-                          <span className="block truncate text-[15px] text-canvas-ink">
-                            {t.label}
-                          </span>
-                          <span className="mt-0.5 block text-[13px] text-canvas-ink/50">
-                            {hint}
-                          </span>
+                        <span className="block text-[16px] text-canvas-ink group-hover:text-canvas-ink">
+                          {t.label}
                         </span>
-                        <ArrowRight
-                          className="size-4 shrink-0 text-canvas-ink/30 transition-transform group-hover:translate-x-0.5 group-hover:text-canvas-ink/60"
-                          aria-hidden
-                        />
+                        <span className="mt-1 block text-[13px] text-canvas-ink/50">
+                          {hint}
+                        </span>
                       </a>
                     </li>
                   );
@@ -276,7 +261,7 @@ function ClassroomDashboard() {
 
           {/* Empty state — only when there is truly nothing yet. */}
           {!hasActivity && !focus && (
-            <div className="mt-16">
+            <div className="mt-20">
               <ClassroomEmptyJourney hasAnyActivity={false} />
             </div>
           )}
@@ -284,25 +269,34 @@ function ClassroomDashboard() {
           {/* This week — a single sentence. Detail is a click away. */}
           {hasActivity && weeklySentence && (
             <details className="group mt-24 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-2 text-[14px] text-canvas-ink/70 transition-colors hover:text-canvas-ink">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-2 transition-colors duration-150 hover:text-canvas-ink">
                 <span className="min-w-0">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-canvas-ink/45">
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/45">
                     This week
                   </span>
-                  <span className="mt-1 block text-[15px] text-canvas-ink/75">
+                  <span className="mt-2 block text-[15px] text-canvas-ink/75">
                     {weeklySentence}
                   </span>
                 </span>
                 <ChevronDown
-                  className="size-4 shrink-0 text-canvas-ink/40 transition-transform group-open:rotate-180"
+                  className="size-4 shrink-0 text-canvas-ink/40 transition-transform duration-200 group-open:rotate-180"
                   aria-hidden
                 />
               </summary>
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div className="mt-8 grid gap-8 md:grid-cols-2">
                 <DailyReflection />
                 <WeeklyLearningStory />
               </div>
             </details>
+          )}
+
+          {/* Graceful ending — emotional closure. */}
+          {hasActivity && (
+            <p className="mt-32 text-center text-[13px] leading-[1.7] text-canvas-ink/40">
+              You're all set for today.
+              <br />
+              Come back after your next study session to continue.
+            </p>
           )}
         </div>
       </div>
