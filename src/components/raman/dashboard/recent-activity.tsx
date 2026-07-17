@@ -7,7 +7,7 @@ import { MessageSquare, FileText, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
-import { WidgetEmpty } from "./widget-frame";
+
 
 type Row = {
   id: string; when: string; kind: "chat" | "upload" | "mastery";
