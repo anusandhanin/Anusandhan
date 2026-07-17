@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Award, Zap, TrendingUp, Lock } from "lucide-react";
+import { TrendingUp, Lock, Zap } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { PageCanvas, PageHero, Section, Surface, Eyebrow } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/badges")({
   head: () => ({ meta: [{ title: "Badges & XP — Anusandhan" }] }),
@@ -45,12 +46,8 @@ function BadgesPage() {
     queryKey: ["xp-events", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("xp_events")
-        .select("*")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
+      const { data, error } = await supabase.from("xp_events").select("*")
+        .eq("user_id", user!.id).order("created_at", { ascending: false }).limit(10);
       if (error) throw error;
       return data;
     },
@@ -60,79 +57,77 @@ function BadgesPage() {
   const nextLevelXp = (xp?.level ?? 1) * 1000;
   const pct = Math.min(100, Math.round(((xp?.total_xp ?? 0) % 1000) / 10));
 
-  const tierColors: Record<string, string> = {
-    bronze: "from-amber-700 to-amber-500",
-    silver: "from-slate-400 to-slate-200",
-    gold: "from-yellow-500 to-amber-300",
-    platinum: "from-indigo-400 to-purple-300",
-  };
-
   return (
     <AppShell>
-      <header className="mb-6 flex items-center gap-3">
-        <div className="size-12 rounded-2xl bg-brand-soft text-brand grid place-items-center">
-          <Award className="size-6" />
-        </div>
-        <div>
-          <h1 className="font-heading text-3xl font-bold">Badges & XP</h1>
-          <p className="text-muted-foreground text-sm">Level up by learning consistently.</p>
-        </div>
-      </header>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Recognition"
+          title="Badges & XP"
+          description="Level up by learning consistently. Small wins, real progress."
+        />
 
-      <div className="grid lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 bg-foreground text-background rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="text-xs uppercase tracking-widest opacity-70 font-semibold">Level</div>
-              <div className="font-heading text-5xl font-bold">{xp?.level ?? 1}</div>
-            </div>
-            <div className="size-16 rounded-2xl bg-background/15 grid place-items-center">
-              <Zap className="size-8" />
-            </div>
-          </div>
-          <div className="flex justify-between text-xs mb-2 opacity-80">
-            <span>{xp?.total_xp ?? 0} XP</span>
-            <span>{nextLevelXp} XP</span>
-          </div>
-          <div className="h-3 bg-background/20 rounded-full overflow-hidden">
-            <div className="h-full bg-background transition-all" style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-        <div className="bg-card border border-border rounded-3xl p-6">
-          <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="size-4 text-brand" />
-            <h3 className="font-heading font-bold">Recent XP</h3>
-          </div>
-          <div className="space-y-2">
-            {events.slice(0, 5).map((e) => (
-              <div key={e.id} className="flex justify-between text-sm">
-                <span className="text-muted-foreground truncate">{e.reason}</span>
-                <span className="font-bold text-brand">+{e.amount}</span>
+        <Section className="mt-8">
+          <div className="grid lg:grid-cols-3 gap-4">
+            <Surface tone="tinted" className="lg:col-span-2 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Eyebrow>Current level</Eyebrow>
+                  <div className="font-heading text-5xl font-bold mt-1 text-canvas-ink">{xp?.level ?? 1}</div>
+                </div>
+                <div className="size-14 rounded-2xl bg-canvas-bg/60 grid place-items-center">
+                  <Zap className="size-7 text-canvas-ink/70" />
+                </div>
               </div>
-            ))}
-            {!events.length && <div className="text-xs text-muted-foreground">Complete quizzes to earn XP.</div>}
+              <div className="flex justify-between text-xs text-canvas-ink/60">
+                <span>{xp?.total_xp ?? 0} XP</span>
+                <span>{nextLevelXp} XP</span>
+              </div>
+              <div className="h-2 bg-canvas-bg/60 rounded-full overflow-hidden">
+                <div className="h-full bg-canvas-ink/70 transition-all" style={{ width: `${pct}%` }} />
+              </div>
+            </Surface>
+            <Surface tone="tinted" className="space-y-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="size-4 text-canvas-ink/60" />
+                <Eyebrow>Recent XP</Eyebrow>
+              </div>
+              <div className="space-y-2">
+                {events.slice(0, 5).map((e) => (
+                  <div key={e.id} className="flex justify-between text-sm">
+                    <span className="text-canvas-ink/70 truncate">{e.reason}</span>
+                    <span className="font-semibold text-canvas-ink">+{e.amount}</span>
+                  </div>
+                ))}
+                {!events.length && <div className="text-xs text-canvas-ink/50">Complete quizzes to earn XP.</div>}
+              </div>
+            </Surface>
           </div>
-        </div>
-      </div>
+        </Section>
 
-      <h2 className="font-heading text-xl font-bold mb-3">Badge collection</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {badges.map((b) => {
-          const earned = earnedIds.has(b.id);
-          return (
-            <div key={b.id} className={`bg-card border rounded-3xl p-5 text-center relative overflow-hidden ${earned ? "border-brand/40 shadow-md" : "border-border"}`}>
-              {!earned && <div className="absolute inset-0 bg-card/60 backdrop-blur-sm grid place-items-center"><Lock className="size-6 text-muted-foreground" /></div>}
-              <div className={`size-20 mx-auto rounded-full bg-gradient-to-br ${tierColors[b.tier] || tierColors.bronze} grid place-items-center text-4xl mb-3 shadow-inner`}>
-                {b.icon || "🏅"}
-              </div>
-              <div className="font-heading font-bold text-sm">{b.name}</div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1">{b.tier}</div>
-              <p className="text-xs text-muted-foreground mt-2 min-h-[2rem]">{b.description}</p>
-              <div className="text-xs font-bold text-brand mt-2">+{b.xp_reward} XP</div>
-            </div>
-          );
-        })}
-      </div>
+        <Section className="mt-10" eyebrow="Badge collection">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {badges.map((b) => {
+              const earned = earnedIds.has(b.id);
+              return (
+                <Surface key={b.id} tone="tinted" className={`text-center relative overflow-hidden ${earned ? "" : "opacity-70"}`}>
+                  {!earned && (
+                    <div className="absolute inset-0 bg-canvas-bg/40 backdrop-blur-[2px] grid place-items-center rounded-[inherit]">
+                      <Lock className="size-5 text-canvas-ink/50" />
+                    </div>
+                  )}
+                  <div className="size-16 mx-auto rounded-full bg-canvas-bg/70 grid place-items-center text-3xl mb-3">
+                    {b.icon || "🏅"}
+                  </div>
+                  <div className="font-heading font-semibold text-sm text-canvas-ink">{b.name}</div>
+                  <div className="text-[10px] uppercase tracking-wider text-canvas-ink/50 mt-1">{b.tier}</div>
+                  <p className="text-xs text-canvas-ink/60 mt-2 min-h-[2rem]">{b.description}</p>
+                  <div className="text-xs font-semibold text-canvas-ink mt-2">+{b.xp_reward} XP</div>
+                </Surface>
+              );
+            })}
+          </div>
+        </Section>
+      </PageCanvas>
     </AppShell>
   );
 }
