@@ -1,74 +1,90 @@
-# V4 — Migration Plan
+# V4 Migration Plan — Matrix + Phases
 
-Zero-loss migration in six phases. Each phase is independently shippable; the app is fully functional after every phase.
+Nothing is deleted until every dependency has migrated. Every change
+ships behind a feature flag with an explicit rollback path.
 
-## Phase 0 — Foundations (docs only, no UI change) ✅ this PR
+## Migration matrix (per route)
 
-- `docs/v4/00-master.md`, `01-capability-registry.md`, `02-navigation-audit.md`, `03-migration-plan.md`.
-- No code changes. Approval gate before Phase 1.
+Every legacy route follows the same row shape. The full matrix is
+generated from `src/lib/learning-capabilities/migration/plan.ts`; a
+representative sample is below.
 
-## Phase 1 — Populate the registry
+```text
+Current Route          Capability          Owner Surface   Future Entry Points                     Phase   Feature Flag             Removal Strategy                          Rollback
+--------------------   -----------------   -------------   -------------------------------------   -----   ----------------------   ---------------------------------------   -----------------
+/dashboard             home-dashboard      home            /home                                   P2      v4.home.dashboard        Redirect for 2 releases → delete file     Flip flag off; keep legacy component
+/ai/notes              notes               classroom       /classroom/notes                        P4      v4.classroom.notes       Redirect after Classroom UI ships         Flip flag; classroom falls back to old ai.notes
+/ai/flashcards         flashcards          classroom       /classroom/flashcards                   P4      v4.classroom.flashcards  Redirect after Classroom UI ships         Flip flag off
+/ai/quiz               quizzes             classroom       /classroom/quizzes                      P4      v4.classroom.quizzes     Redirect after Classroom UI ships         Flip flag off
+/mentor                raman-mentor        raman           /raman/mentor                           P5      v4.raman.mentor          Redirect after Raman routing lands        Flip flag off
+/nova/*                raman-tutor         raman           /raman + intent payload                 P5      v4.raman.tutor           Redirect after Raman routing lands        Flip flag off
+/pdf/$id               pdf-reader          classroom       /classroom/reader/$id                   P4      v4.classroom.reader      Redirect after reader canvas lands        Flip flag off
+/mock/$id              mock-tests          exam-hub        /exam-hub/mock/$id                      P4      v4.examhub.mock          Redirect after exam-hub shell lands       Flip flag off
+/community/*           community           profile         /profile/community/*                    P4      v4.profile.community     Redirect after profile shell lands        Flip flag off
+/settings              account-settings    profile         /profile/settings                       P4      v4.profile.settings      Redirect after profile shell lands        Flip flag off
+```
 
-Goal: every capability in `01-capability-registry.md` has a `LearningCapability` descriptor registered via `bootstrapLearningCapabilityRegistry`.
+Rules for every row:
+- **Future entry points** may include multiple surfaces (Home suggestion,
+  Search result, Raman action). They all resolve through the registry.
+- **Feature flag** must exist in `beta_remote_config` before the row is
+  active. Default = off.
+- **Removal strategy** never deletes a route file until (a) redirect has
+  been live for at least two releases and (b) telemetry shows <0.5%
+  traffic hitting the legacy URL.
+- **Rollback** is always: flip the flag off. If the flag is off, the
+  legacy route continues to render as before.
 
-- Add adapter files under `src/lib/learning-capabilities/adapters/` — one per capability id, mirroring the existing `mock-tests.ts` pattern.
-- Wire them into `adapters/index.ts` so `import "@/lib/learning-capabilities"` self-bootstraps.
-- Each adapter provides `id · title · workspace · entryPoints · searchIntents · launch` at minimum; `recommend` and `analytics` are added incrementally.
-- **No route changes.** Existing pages keep working. Registry is now the source of truth even though surfaces still hand-render menus.
+## Phases
 
-Acceptance: `learningCapabilityRegistry.list().length >= 39`; unit test asserts every capability id in this document is present.
+### Phase 0 — Foundation (this PR, no runtime change)
+- Ship `docs/v4/` (registry, audit, plan).
+- Ship `src/lib/learning-capabilities/*` infrastructure directories with
+  contracts, no adapters, no UI. Nothing consumes them yet.
+- Add ESLint rule reserving `src/lib/learning-capabilities/adapters/`
+  for future work.
 
-## Phase 2 — Aliases (redirect-only)
+### Phase 1 — Populate registry (adapters, still no UI change)
+- Write one adapter per capability under `adapters/`.
+- Wire adapters into `registry/index.ts`.
+- CI check: every route file has a matching `entryRoutes` entry.
+- Feature flag: `v4.registry.enabled` (default off — reads still fall
+  back to legacy helpers).
 
-Goal: every legacy duplicate route becomes a redirect to its owner route, so bookmarks and external links keep working.
+### Phase 2 — Home + Continue Learning consume the registry
+- Home Hero + Continue Learning read via
+  `discovery/next-step.ts`, backed by the registry.
+- Legacy `/dashboard` redirects to `/home` behind
+  `v4.home.dashboard`.
 
-- Convert each row in the "To be merged → alias" table of `02-navigation-audit.md` into a route file that renders `<Navigate to={ownerRoute} replace />` and preserves query/params.
-- Do not remove the target owner routes; do not delete component code — imports move with the alias.
-- Add a telemetry event `route.aliased` so we can watch adoption before eventual removal.
+### Phase 3 — Universal Search
+- `search/index.ts` builds the searchable index from the registry.
+- `⌘K` palette surfaces capabilities + artifacts.
+- Search returns capabilities, never route strings.
 
-Acceptance: hitting any legacy URL lands on the owner surface with equivalent context.
+### Phase 4 — Consolidated primary surfaces (Classroom / Exam Hub / Profile)
+- Rebuild Classroom, Exam Hub, and Profile shells around registry
+  launchers. Legacy `/ai/*`, `/mock/*`, `/community/*`, `/settings`
+  redirect behind their per-capability flags.
 
-## Phase 3 — Universal Search + Home discovery
+### Phase 5 — Raman orchestration
+- Raman calls capability launchers, never `navigate('/...')`.
+- Multi-step chains (Reader → Notes → Mind Map → Flashcards → Quiz)
+  execute through `orchestration/plan-runner.ts`.
 
-Goal: the student finds every registered capability without knowing its route.
+### Phase 6 — Cleanup
+- Delete deprecated route files after two clean releases.
+- Remove legacy helpers left behind fallback paths.
+- Flip every `v4.*` flag to always-on and remove them.
 
-- Global `⌘K` `<UniversalSearch />` reads `learningCapabilityRegistry.list()`, matches on `title + searchIntents()`, and calls `capability.launch(payload)`.
-- Home reads the registry to render **Continue**, **Today's Mission**, **Revision Due**, **Weak Topics**, **Recently Used**, **Pinned**, **Raman Suggestions** — all derived from `recommend()` / `analytics()` / `recentlyUsed`.
-- Every completion screen renders `capability.postCompletionActions` as next-step chips.
-- Kill hand-coded feature lists on Home/Classroom/Exam-Hub. Menus iterate the registry filtered by `entryPoints`.
+## Success criteria (blocking Phase 1)
 
-Acceptance: navigating from Home / Search / Raman reaches all 39 capabilities; no menu item is hard-coded.
-
-## Phase 4 — Primary destination consolidation
-
-Now-safe UI work, one destination per PR:
-
-- **Classroom**: five tabs (Learn / Understand / Practice / Revise / Resources) rendered from registry, filtered by `workspace === "classroom"`.
-- **Exam Hub**: seven tabs from registry `workspace === "exam-hub"`.
-- **Raman**: single orchestration surface; sub-routes become in-app panels. Retain `/raman/mentor` premium page.
-- **Profile**: absorbs Community, Achievements, Progress, Referrals, Career, Settings, Billing as sub-tabs.
-- Remove Community from primary nav; add Search to primary nav (mobile bottom nav + desktop header).
-
-Old routes remain as aliases from Phase 2.
-
-## Phase 5 — Raman orchestration
-
-- Raman's `ramanDo(intent)` composes capabilities via `capability.launch` — the "adsorption" example (Reader → Notes → Mind Map → Flashcards → Quiz → Revision → Quest → Memory) runs without page navigation.
-- Every capability publishes `capability-completed` events; Raman chains the next via `exitActions` / `postCompletionActions`.
-- Floating assistant becomes the app-wide Raman entry point.
-
-## Phase 6 — Ambient Quest + cleanup
-
-- Every learning event contributes to Quest through the existing `quest_*` tables — no explicit "open Quest" step.
-- `/quest` becomes a visualiser only; challenges surface through Profile.
-- After 30 days of alias telemetry showing < 1% traffic on a legacy route, that route file may be removed. (Not before.)
-
-## Guardrails (apply to every phase)
-
-- Do not touch: auth, RLS, migrations, existing APIs, feature flags, telemetry pipelines, AI provider wiring, admin routes, `src/integrations/**` generated files.
-- Every PR: typecheck clean, no removed capability, redirect coverage test for aliased routes, registry snapshot test.
-- Admin remains at `/admin/*` and is never surfaced to students.
-
-## Rollback
-
-Each phase is guarded by a single feature flag (`v4.registry`, `v4.aliases`, `v4.search`, `v4.classroom`, `v4.examhub`, `v4.raman`, `v4.profile`). Disabling a flag reverts that surface to the pre-V4 rendering path; underlying routes and data are unchanged.
+- Every one of the 115+ routes maps to a capability in the registry.
+- Every capability has exactly one owner surface.
+- Every capability has defined launch points.
+- Every capability is searchable (has `searchKeywords`).
+- Raman references capabilities only, never routes.
+- Home, Continue Learning, Search, and contextual actions all consume
+  the same registry.
+- No existing functionality is removed.
+- Every migration step ships behind a flag with a defined rollback.

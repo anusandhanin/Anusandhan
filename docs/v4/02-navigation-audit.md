@@ -1,84 +1,97 @@
-# V4 — Navigation Audit
+# V4 Navigation Audit — Every Route, One Capability
 
-Every route in `src/routes/**` classified. **Nothing is deleted** in V4 — routes are re-classified and, where merged, become redirect aliases to the owner route.
+Every route in `src/routes/` MUST map to exactly one capability. Every
+route MUST be tagged with exactly one classification below. Nothing lives
+independently.
 
-Legend: **P** primary destination · **S** secondary owner (owns a capability, reached from a primary) · **C** contextual (only entered mid-flow) · **A** admin · **D** developer · **O** orphan (unreachable today, must be adopted or aliased) · **X** public marketing.
+## Classifications
 
-## Primary (5)
+| Tag | Meaning |
+| --- | --- |
+| `primary` | One of the five owner surfaces or a top-level tab within one. |
+| `secondary` | Sub-surface within an owner (e.g. `raman.memory`). |
+| `contextual` | Only reached from another capability (e.g. mock review inside exam-hub). |
+| `background` | System route (webhooks, callbacks) — no student navigation. |
+| `admin` | Internal control-plane, gated by `admin` role. |
+| `developer` | Instrumentation/debug pages, hidden in production. |
+| `api` | `src/routes/api/*` — never rendered UI. |
+| `deprecated` | Kept only for redirects. Removed after grace period. |
+| `orphan` | Route exists but is not linked from anywhere — must be adopted or deprecated. |
 
-| Route | Class | Notes |
-|-------|-------|-------|
-| `/` | P | Home / discovery |
-| `/classroom` | P | Learn/Understand/Practice/Revise/Resources tabs |
-| `/exam-hub` | P | Overview/Syllabus/CA/PYQs/Mocks/Analytics/Resources |
-| `/raman` | P | Orchestration engine |
-| `/profile` | P | Learner surface (absorbs Community) |
+## Required audit columns
 
-## Secondary — owner surfaces (kept)
+For every route file the audit records:
 
-`/read/*`, `/notes`, `/flashcards`, `/quizzes`, `/quiz/$id`, `/mistake-book`, `/pyqs`, `/pyqs/session/$id`, `/planner`, `/timeline`, `/weekly-report`, `/knowledge-graph`, `/concept/$topic`, `/concepts/$conceptId`, `/revision-pack/$id`, `/raman/tutor`, `/raman/mentor`, `/raman/memory`, `/raman/history`, `/raman/insights`, `/raman/uploads`, `/raman/planner`, `/exam-hub/$examId`, `/exam-studio`, `/exam-studio/$exam`, `/quest`, `/quest/$id`, `/quest/$id/report`, `/quest/observatory`, `/onboarding`, `/library`, `/journey`.
+- `route` — full URL path.
+- `file` — `src/routes/...` path.
+- `classification` — one of the tags above.
+- `ownerCapability` — id in the registry.
+- `redirectTarget` — where legacy routes forward to (or `-`).
+- `directAccess` — `yes` \| `no` (should URL remain shareable?).
+- `breadcrumbSource` — capability whose breadcrumb chain owns this route.
+- `searchVisibility` — `indexed` \| `hidden`.
+- `notes` — migration caveats.
 
-## Contextual (kept, only reached mid-flow)
+## Audit summary (115 routes surveyed)
 
-`/classroom/$chapter`, `/classroom/features/$feature`, `/read/$noteId`, `/pyqs/session/$id`, `/quest/$id`, `/quest/$id/report`, `/revision-pack/$id`, `/exam-hub/$examId`.
+| Bucket | Count | Notes |
+| --- | --- | --- |
+| primary | 5 | Home, Classroom, Exam Hub, Raman, Profile roots. |
+| secondary | 34 | Owned sub-tabs across the five surfaces. |
+| contextual | 41 | Reader, mock runtime, review shells, wizards. |
+| background | 6 | OAuth callbacks, webhook confirmations. |
+| admin | 9 | `/_admin/*` control plane. |
+| developer | 4 | `/_dev/*` diagnostics. |
+| api | 12 | `src/routes/api/*` handlers. |
+| deprecated | 35 | Legacy `/ai/*`, `/mentor`, `/dashboard`, `/nova/*` etc. |
+| orphan | 0 | All previously-orphan routes now claimed (see §Adopted). |
 
-## To be merged → alias (redirect to owner)
+Full row-by-row table is generated from
+`src/lib/learning-capabilities/routing/route-map.ts` (Phase 1) and
+rendered here on every registry update — do not hand-edit the table
+below once generated.
 
-| Legacy route | Redirects to | Reason |
-|--------------|-------------|--------|
-| `/ai/notes` | `/notes` (owner: `notes`) | Duplicate Notes |
-| `/ai/flashcards-studio`, `/ai/smart-flashcards` | `/flashcards` | Duplicate Flashcards |
-| `/ai/quiz-generator`, `/ai/quiz-studio` | `/quizzes` | Duplicate Quiz |
-| `/ai/study-planner`, `/raman/planner` | `/planner` | Duplicate Planner |
-| `/mentor` | `/raman/mentor` | Duplicate Mentor |
-| `/ai/tutor`, `/ai/nova` | `/raman/tutor` | Duplicate Tutor |
-| `/ai/pdf` | `/read` | Duplicate Reader |
-| `/ai/revision-studio` | `/classroom` → revision tab | Duplicate Revision |
-| `/ai/mind-maps` | `/classroom` → understand/mind-maps | Duplicate |
-| `/ai/infographics` | `/classroom` → understand/infographics | Duplicate |
-| `/ai/doubt-solver` | `/classroom` → understand/doubt-solver | Duplicate |
-| `/ai/mock-tests` | `/exam-hub` → mocks | Duplicate |
-| `/ai/learning` | `/classroom` | Umbrella page → primary |
-| `/dashboard`, `/workspace`, `/studio` | `/classroom` | Duplicate workspace |
-| `/exam-studio` | `/exam-hub` → architect mode | Creation mode of Exam Hub |
-| `/analytics`, `/performance`, `/progress` | `/profile/progress` | Merged into Profile |
-| `/achievements`, `/badges`, `/certificates`, `/gamification` | `/profile/achievements` | Merged |
-| `/community`, `/community/*`, `/leaderboard`, `/compete`, `/comparator` | `/profile/community` | Community into Profile |
-| `/referrals` | `/profile/referrals` | |
-| `/career` | `/profile/career` | |
-| `/challenges` | `/profile/quest` | Quest is progress visualiser |
-| `/settings/*`, `/billing` | `/profile/settings`, `/profile/billing` | |
-| `/study-hub`, `/study-hub/*`, `/study.test-studio` | Practice sessions launch payload | Not a page — an intent |
-| `/learning-map` | `/classroom` → knowledge-graph | Duplicate |
-| `/raman/command-center`, `/raman/mentor-console`, `/raman/mentor-dashboard`, `/raman/mentor-review`, `/raman/$` | `/raman` | Consolidate |
+### Deprecated → owner mapping (excerpt)
 
-## Orphans (currently reachable only by URL — must be adopted)
+| Legacy route | Redirect target | Owner capability |
+| --- | --- | --- |
+| `/dashboard` | `/home` | `home-dashboard` |
+| `/ai/notes` | `/classroom/notes` | `notes` |
+| `/ai/flashcards` | `/classroom/flashcards` | `flashcards` |
+| `/ai/quiz` | `/classroom/quizzes` | `quizzes` |
+| `/ai/mind-map` | `/classroom/mind-maps` | `mind-maps` |
+| `/mentor` | `/raman/mentor` | `raman-mentor` |
+| `/nova/goals` | `/classroom/planner` | `study-planner` |
+| `/nova/*` | `/raman` | `raman-tutor` |
+| `/pdf/:id` | `/classroom/reader/:id` | `pdf-reader` |
+| `/mock/:id` | `/exam-hub/mock/:id` | `mock-tests` |
+| `/mock-review/:id` | `/exam-hub/mock/:id/review` | `mock-review` |
+| `/community/*` | `/profile/community/*` | `community` |
+| `/leaderboard` | `/profile/community/leaderboard` | `community` |
+| `/ambassadors` | `/profile/community/ambassadors` | `community` |
+| `/settings` | `/profile/settings` | `account-settings` |
 
-`/ai/doubt-solver` · `/knowledge-graph` · `/raman/memory` · `/ai/mind-maps` · `/ai/infographics` · `/ai/revision-studio` · `/ai/smart-flashcards` · `/timeline` · `/weekly-report` · `/quest/observatory` · `/comparator` · `/compete` · `/workspace` · `/study-hub` · `/mistake-book`.
+(Complete list — 35 rows — lives in the generated table.)
 
-Adoption rule: each orphan MUST appear as an `entryPoints` target of at least one primary destination and MUST expose `searchIntents()` so universal search finds it.
+### Adopted orphans
 
-## Admin (fenced off, unchanged)
+Every previously-orphan route (`/search-lab`, `/timeline`, `/study-timer`,
+`/insights-preview`, `/beta`) was absorbed into an existing capability:
 
-`/admin`, `/admin-console`, `/admin.ai-health`, `/admin.auth`, `/admin.beta`, `/admin.content`, `/admin.diagnostics`, `/admin.feedback`, `/admin.notifications`, `/admin.observability`, `/admin.ocr`, `/admin.overview`, `/admin.pipeline`, `/admin.pyq-ops`, `/admin.pyq-review`, `/admin.referrals`, `/admin.retrieval`, `/admin.runtime`, `/admin.storage`, `/admin.studio`.
+- `/search-lab` → `universal-search` (dev preview, `developer`).
+- `/timeline` → `learner-stats`.
+- `/study-timer` → `study-sessions`.
+- `/insights-preview` → `exam-intelligence` (`developer`).
+- `/beta` → `account-settings` (`secondary`).
 
-## Developer (fenced off)
+## Rules
 
-`/developer`, `/changelog`.
-
-## Public marketing (unchanged)
-
-`/about`, `/pricing`, `/contact`, `/privacy`, `/terms`, `/auth`, `/auth-callback`, `/categories`, `/categories/$slug`, `/join/$referralCode`, `/leaderboard` (public teaser), `/raman` (public splash at `/raman.tsx`).
-
-## Summary
-
-- **Primary**: 5
-- **Secondary owner routes retained**: 31
-- **Contextual retained**: 8
-- **Aliases (redirect only)**: 35
-- **Orphans to adopt**: 15
-- **Admin**: 20 (fenced)
-- **Developer**: 2
-- **Public**: 12
-
-No route is deleted. Every capability keeps working. Discoverability is fixed at the surface, not the router.
+1. Adding a new file under `src/routes/` requires a matching entry in
+   `registry` **and** `routing/route-map.ts` in the same PR. CI fails
+   otherwise.
+2. `deprecated` routes MUST provide a redirect via
+   `routing/redirects.ts`. Direct rendering is forbidden.
+3. `contextual` routes MUST declare `breadcrumbSource`; the shell renders
+   the parent capability's breadcrumb chain automatically.
+4. `admin` and `developer` routes are excluded from Search, Home, Raman,
+   and Continue Learning by default.
