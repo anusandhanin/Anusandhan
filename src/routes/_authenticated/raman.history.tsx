@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import {
-  History, Search, Pin, PinOff, Trash2, Pencil, MessageSquare, Check, X,
+  Search, Pin, PinOff, Trash2, Pencil, MessageSquare, Check, X, Sparkles,
 } from "lucide-react";
+import { PageCanvas, PageHero, Section, PrimaryButton, EmptyState } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/raman/history")({
   head: () => ({ meta: [{ title: "Raman History — Anusandhan" }] }),
@@ -100,8 +101,8 @@ function HistoryPage() {
     const isEditing = editingId === s.id;
     const isPinned = pins.has(s.id);
     return (
-      <li className="group flex items-center gap-2 rounded-xl border border-border/60 bg-card px-3 py-2 hover:border-primary/40 transition">
-        <MessageSquare className="size-4 text-primary shrink-0" />
+      <li className="group flex items-center gap-2 rounded-2xl bg-canvas-bg-alt/50 hover:bg-canvas-bg-alt px-4 py-3 transition">
+        <MessageSquare className="size-4 text-canvas-ink/50 shrink-0" />
         <div className="flex-1 min-w-0">
           {isEditing ? (
             <div className="flex items-center gap-1">
@@ -113,35 +114,35 @@ function HistoryPage() {
                   if (e.key === "Enter") { renameM.mutate({ id: s.id, title: editingTitle.trim() || s.title }); setEditingId(null); }
                   if (e.key === "Escape") setEditingId(null);
                 }}
-                className="flex-1 rounded-md border border-border bg-background px-2 py-1 text-sm"
+                className="flex-1 rounded-md bg-canvas-bg px-2 py-1 text-sm outline-none"
               />
               <button
                 onClick={() => { renameM.mutate({ id: s.id, title: editingTitle.trim() || s.title }); setEditingId(null); }}
-                className="p-1 rounded hover:bg-muted text-primary" title="Save"
+                className="p-1 rounded hover:bg-canvas-bg text-canvas-ink" title="Save"
               ><Check className="size-3.5" /></button>
-              <button onClick={() => setEditingId(null)} className="p-1 rounded hover:bg-muted" title="Cancel">
+              <button onClick={() => setEditingId(null)} className="p-1 rounded hover:bg-canvas-bg" title="Cancel">
                 <X className="size-3.5" />
               </button>
             </div>
           ) : (
             <Link to="/raman/tutor" search={{ session: s.id } as any} className="block">
-              <div className="text-sm font-medium truncate">{s.title}</div>
-              <div className="text-[11px] text-muted-foreground">{new Date(s.updated_at).toLocaleString()}</div>
+              <div className="text-sm font-medium truncate text-canvas-ink">{s.title}</div>
+              <div className="text-[11px] text-canvas-ink/50 mt-0.5">{new Date(s.updated_at).toLocaleString()}</div>
             </Link>
           )}
         </div>
         {!isEditing && (
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
-            <button onClick={() => togglePin(s.id)} className="p-1.5 rounded hover:bg-muted" title={isPinned ? "Unpin" : "Pin"}>
+            <button onClick={() => togglePin(s.id)} className="p-1.5 rounded hover:bg-canvas-bg" title={isPinned ? "Unpin" : "Pin"}>
               {isPinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
             </button>
             <button
               onClick={() => { setEditingId(s.id); setEditingTitle(s.title); }}
-              className="p-1.5 rounded hover:bg-muted" title="Rename"
+              className="p-1.5 rounded hover:bg-canvas-bg" title="Rename"
             ><Pencil className="size-3.5" /></button>
             <button
               onClick={() => { if (confirm("Delete this conversation?")) deleteM.mutate(s.id); }}
-              className="p-1.5 rounded hover:bg-muted text-rose-500" title="Delete"
+              className="p-1.5 rounded hover:bg-canvas-bg text-a-coral-ink" title="Delete"
             ><Trash2 className="size-3.5" /></button>
           </div>
         )}
@@ -150,54 +151,52 @@ function HistoryPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-border/60 bg-card p-5">
-        <div className="flex items-center gap-2 mb-1">
-          <History className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Conversation history</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">Search, resume, pin, rename, or delete any past chat with Raman.</p>
-      </div>
+    <PageCanvas>
+      <PageHero
+        eyebrow="Raman"
+        title="Conversation history"
+        description="Search, resume, pin, rename, or delete any past chat with Raman."
+        primary={
+          <PrimaryButton to="/raman/tutor">
+            <Sparkles className="size-4" /> Start a new chat
+          </PrimaryButton>
+        }
+      />
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <div className="relative mt-4">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-canvas-ink/40" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search conversations…"
-          className="w-full rounded-xl border border-border bg-background pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full rounded-full bg-canvas-bg-alt/60 pl-11 pr-4 py-3 text-sm text-canvas-ink placeholder:text-canvas-ink/40 focus:outline-none focus:bg-canvas-bg-alt"
         />
       </div>
 
       {sessionsQ.isLoading ? (
-        <div className="text-sm text-muted-foreground">Loading…</div>
+        <p className="mt-6 text-sm text-canvas-ink/60">Loading…</p>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border/60 p-8 text-center">
-          <p className="text-sm text-muted-foreground mb-3">
-            {q ? "No conversations match." : "No conversations yet."}
-          </p>
-          <Link to="/raman/tutor" className="text-sm text-primary hover:underline">Start one →</Link>
-        </div>
+        <EmptyState
+          title={q ? "No conversations match" : "No conversations yet"}
+          description={q ? "Try a different search term." : "Start a chat with Raman and it will appear here."}
+          action={<PrimaryButton to="/raman/tutor">Start a chat</PrimaryButton>}
+        />
       ) : (
-        <div className="space-y-6">
+        <div className="mt-8 space-y-10">
           {pinned.length > 0 && (
-            <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
-                <Pin className="size-3" /> Pinned
-              </h3>
-              <ul className="space-y-1.5">{pinned.map((s) => <SessionRow key={s.id} s={s} />)}</ul>
-            </section>
+            <Section eyebrow="Pinned">
+              <ul className="space-y-2">{pinned.map((s) => <SessionRow key={s.id} s={s} />)}</ul>
+            </Section>
           )}
           {(Object.entries(groups) as [string, Session[]][]).map(([label, list]) =>
             list.length === 0 ? null : (
-              <section key={label}>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{label}</h3>
-                <ul className="space-y-1.5">{list.map((s) => <SessionRow key={s.id} s={s} />)}</ul>
-              </section>
+              <Section key={label} eyebrow={label}>
+                <ul className="space-y-2">{list.map((s) => <SessionRow key={s.id} s={s} />)}</ul>
+              </Section>
             )
           )}
         </div>
       )}
-    </div>
+    </PageCanvas>
   );
 }

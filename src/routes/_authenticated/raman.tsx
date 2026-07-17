@@ -45,20 +45,20 @@ const ContextStrip = memo(function ContextStrip() {
   const hasContext = !!exam || !!chapter || streak > 0;
   if (!hasContext) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-card px-3 py-2 text-xs">
-      <span className="font-semibold text-muted-foreground uppercase tracking-wide">Raman knows</span>
+    <div className="flex flex-wrap items-center gap-2 rounded-full bg-canvas-bg-alt/60 px-4 py-2 text-xs">
+      <span className="font-semibold text-canvas-ink/60 uppercase tracking-[0.14em]">Raman knows</span>
       {exam && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5">
+        <span className="inline-flex items-center gap-1 rounded-full bg-a-blue/15 text-a-blue px-2 py-0.5 font-medium">
           <GraduationCap className="size-3" aria-hidden="true" /> {exam.short_name ?? exam.name}
         </span>
       )}
       {chapter?.label && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+        <span className="inline-flex items-center gap-1 rounded-full bg-canvas-bg px-2 py-0.5 font-medium text-canvas-ink/75">
           <BookOpen className="size-3" aria-hidden="true" /> {chapter.label}
         </span>
       )}
       {streak > 0 && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5">
+        <span className="inline-flex items-center gap-1 rounded-full bg-a-orange/25 text-a-orange-ink px-2 py-0.5 font-medium">
           <Flame className="size-3" aria-hidden="true" /> {streak}-day streak
         </span>
       )}
