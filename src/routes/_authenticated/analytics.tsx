@@ -311,7 +311,7 @@ export function ProgressReport() {
                 if (!list.length) return null;
                 const meta = MASTERY_META[level];
                 return (
-                  <div key={level} className="rounded-2xl border border-border/60 bg-card p-4">
+                  <div key={level} className="rounded-2xl bg-canvas-bg-alt/50 p-4">
                     <div className={`text-[11px] uppercase tracking-widest font-bold ${meta.tone}`}>
                       {meta.label} · {list.length}
                     </div>
@@ -336,7 +336,7 @@ export function ProgressReport() {
             {highlights.map((h) => (
               <li
                 key={h.title}
-                className="rounded-2xl border border-border/60 bg-card p-4 flex gap-3"
+                className="rounded-2xl bg-canvas-bg-alt/50 p-4 flex gap-3"
               >
                 <div className={`size-9 rounded-2xl grid place-items-center shrink-0 ${h.positive ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300"}`} aria-hidden>
                   {h.icon}
