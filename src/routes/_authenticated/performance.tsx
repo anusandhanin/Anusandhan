@@ -58,19 +58,19 @@ function PerformancePage() {
 
   return (
     <AppShell>
-      <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
-        <header className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-2">
-              <BarChart3 className="h-8 w-8 text-primary" /> Performance Intelligence
-            </h1>
-            <p className="text-muted-foreground">How prepared you are, where you're stuck, and exactly what to do next.</p>
-          </div>
-          <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm"><Link to="/pyqs"><Zap className="h-4 w-4 mr-1" /> PYQ session</Link></Button>
-            <Button asChild size="sm"><Link to="/ai/nova"><Sparkles className="h-4 w-4 mr-1" /> Ask Raman</Link></Button>
-          </div>
-        </header>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Performance intelligence"
+          title="How prepared are you?"
+          description="Where you're stuck, where you're strong, and exactly what to do next."
+          primary={
+            <div className="flex gap-2">
+              <PrimaryButton to="/ai/nova"><Sparkles className="h-4 w-4" /> Ask Raman</PrimaryButton>
+              <GhostButton to="/pyqs"><Zap className="h-4 w-4" /> PYQ session</GhostButton>
+            </div>
+          }
+        />
+        <div className="space-y-6">
 
         <Hero snapshot={snap.data} loading={snap.isLoading} exam={profile?.exam?.name} targetYear={profile?.prefs?.target_year ?? null} />
 
