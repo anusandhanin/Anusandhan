@@ -1,7 +1,8 @@
-// Contextual quick actions that appear near Raman conversations —
-// every action wires directly into an existing workspace surface so
-// students never have to leave Raman to act on a suggestion.
+// Contextual quick actions near Raman conversations — each action wires
+// directly into an existing workspace surface. Chrome uses the canvas
+// language so nothing competes with the transcript.
 import { useRamanContext } from "@/lib/raman-context";
+import { Eyebrow } from "@/components/canvas";
 import {
   FileText, Sparkles, BookOpen, Brain, Network, GraduationCap,
   ArrowRight, RefreshCw,
@@ -30,9 +31,7 @@ export function RamanSuggestedActions() {
 
   return (
     <div className="space-y-2">
-      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        Quick actions
-      </div>
+      <Eyebrow>Quick actions</Eyebrow>
       <div className="flex flex-wrap gap-1.5">
         {actions.map((a) => {
           const Icon = a.icon;
@@ -40,10 +39,10 @@ export function RamanSuggestedActions() {
             <a
               key={a.to + a.label}
               href={a.to}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 backdrop-blur px-3 py-1 text-xs font-medium text-foreground/80 hover:bg-primary/10 hover:text-primary hover:border-primary/40 transition"
+              className="inline-flex items-center gap-1.5 rounded-full bg-canvas-bg-alt/60 px-3 py-1.5 text-xs font-medium text-canvas-ink/80 hover:bg-canvas-ink hover:text-canvas-bg transition"
             >
               <Icon className="size-3" /> {a.label}
-              <ArrowRight className="size-3 opacity-50" />
+              <ArrowRight className="size-3 opacity-60" />
             </a>
           );
         })}
