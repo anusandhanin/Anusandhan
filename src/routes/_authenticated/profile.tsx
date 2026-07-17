@@ -205,11 +205,12 @@ function ProfilePage() {
 
   return (
     <AppShell>
-      {/* ambient background: campus blueprint + time-of-day atmosphere */}
-      <CampusBackdrop />
-      <AmbientAtmosphere />
+      {/* warm canvas continues the Home experience under the identity portal */}
+      <div className="-mx-4 sm:-mx-6 lg:-mx-8 -my-4 sm:-my-6 min-h-[calc(100dvh-4rem)] bg-canvas-bg text-canvas-ink">
+        <CampusBackdrop />
+        <AmbientAtmosphere />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+        <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 space-y-10">
 
         {/* ============ HERO: Full-width Student ID ============ */}
         <IdCardHero
@@ -394,17 +395,18 @@ function ProfilePage() {
         </section>
 
 
-        {/* ============ Sign out footer ============ */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-4 pt-2">
-          <p className="text-[11px] text-muted-foreground">
-            Anusandhan · Student Identity Portal v2.0 · Issued {formatDate(issueDate)} · Valid through {formatDate(expiryDate)}
+        {/* ============ Sign out footer — quiet, final ============ */}
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-4 pt-6">
+          <p className="text-[11px] text-canvas-ink/50">
+            Anusandhan · Student Identity Portal · Issued {formatDate(issueDate)} · Valid through {formatDate(expiryDate)}
           </p>
           <button
             onClick={async () => { await signOut(); navigate({ to: "/" }); }}
-            className="h-11 px-5 rounded-2xl border border-destructive/30 bg-destructive/5 text-destructive font-semibold flex items-center justify-center gap-2 active:scale-[0.99] transition"
+            className="h-11 px-5 rounded-full bg-canvas-bg-alt/60 text-canvas-ink/80 hover:text-a-coral-ink hover:bg-a-coral/15 font-medium flex items-center justify-center gap-2 transition"
           >
             <LogOut className="size-4" /> Log out
           </button>
+        </div>
         </div>
       </div>
     </AppShell>
@@ -414,22 +416,16 @@ function ProfilePage() {
 /* =========================== BACKDROP =========================== */
 
 function CampusBackdrop() {
+  // Warm-canvas ambient wash — same warmth as Home, no visible grid or borders.
   return (
-    <>
-      <div className="pointer-events-none fixed inset-0 -z-10 opacity-70"
-        style={{
-          background:
-            "radial-gradient(60% 40% at 20% 0%, oklch(0.35 0.05 260 / 0.18) 0%, transparent 60%)," +
-            "radial-gradient(50% 40% at 90% 10%, oklch(0.4 0.06 280 / 0.14) 0%, transparent 60%)",
-        }} />
-      <div className="pointer-events-none fixed inset-0 -z-10 opacity-[0.05]"
-        style={{
-          backgroundImage:
-            "linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-          color: "hsl(var(--foreground))",
-        }} />
-    </>
+    <div
+      className="pointer-events-none fixed inset-0 -z-10"
+      style={{
+        background:
+          "radial-gradient(60% 40% at 20% 0%, color-mix(in oklab, var(--a-orange) 12%, transparent) 0%, transparent 60%)," +
+          "radial-gradient(50% 40% at 90% 10%, color-mix(in oklab, var(--a-lavender) 14%, transparent) 0%, transparent 60%)",
+      }}
+    />
   );
 }
 

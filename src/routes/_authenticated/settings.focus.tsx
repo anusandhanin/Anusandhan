@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Focus } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { PageCanvas, PageHero, Section, Surface, GhostButton } from "@/components/canvas";
 import {
   focusPreferences, hydrateFocusPreferences,
   listFocusProfiles, type FocusModule,
@@ -43,124 +42,124 @@ function FocusSettings() {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-3xl px-4 py-8 space-y-8">
-        <header className="flex items-center gap-3">
-          <Focus className="h-6 w-6 text-primary" aria-hidden />
-          <div>
-            <h1 className="text-2xl font-semibold">Focus Mode</h1>
-            <p className="text-sm text-muted-foreground">
-              A calm, distraction-free surface for every learning module.
-            </p>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Settings"
+          title="Focus Mode"
+          description="A calm, distraction-free surface for every learning module."
+        />
+
+        <main className="mt-8 space-y-10">
+          <Section eyebrow="Always enter Focus Mode">
+            <Surface tone="tinted" className="space-y-3">
+              <p className="text-sm text-canvas-ink/65">
+                Selected modules will start in Focus Mode automatically. You can still exit with Esc.
+              </p>
+              <ul className="space-y-1">
+                {AUTO_ENTER_MODULES.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between py-2">
+                    <Label htmlFor={`ae-${m.id}`} className="text-sm text-canvas-ink">{m.label}</Label>
+                    <Switch
+                      id={`ae-${m.id}`}
+                      checked={!!prefs.autoEnter[m.id]}
+                      onCheckedChange={(v) => {
+                        focusPreferences.setAutoEnter(m.id, v);
+                        setPrefs(focusPreferences.get());
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Surface>
+          </Section>
+
+          <Section eyebrow="Engine">
+            <Surface tone="tinted" className="space-y-1">
+              <Row label="Show 3…2…1 countdown before auto-entry"
+                   checked={prefs.autoEntryCountdown}
+                   onChange={(v) => patch({ autoEntryCountdown: v })} />
+              <Row label="Remember panel layout per module"
+                   checked={prefs.rememberLayout}
+                   onChange={(v) => patch({ rememberLayout: v })} />
+              <Row label="Show completion summary after each session"
+                   checked={prefs.showCompletionSummary}
+                   onChange={(v) => patch({ showCompletionSummary: v })} />
+              <Row label="Show session goals prompt"
+                   checked={prefs.showSessionGoals}
+                   onChange={(v) => patch({ showSessionGoals: v })} />
+              <Row label="Queue notifications during Focus Mode"
+                   checked={prefs.queueNotifications}
+                   onChange={(v) => patch({ queueNotifications: v })} />
+              <Row label="Enable ambient sounds (coming soon)"
+                   checked={prefs.ambientSounds}
+                   onChange={(v) => patch({ ambientSounds: v })} />
+            </Surface>
+          </Section>
+
+          <Section eyebrow="Reading defaults">
+            <Surface tone="tinted" className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <label className="text-sm space-y-1">
+                  <span className="block text-xs text-canvas-ink/60 uppercase tracking-wide">Theme</span>
+                  <select
+                    value={prefs.reading.theme}
+                    onChange={(e) => patch({ reading: { ...prefs.reading, theme: e.target.value as "paper" | "dark" | "sepia" } })}
+                    className="w-full rounded-lg bg-canvas-bg px-3 py-2 text-canvas-ink"
+                  >
+                    <option value="paper">Paper</option>
+                    <option value="dark">Dark</option>
+                    <option value="sepia">Sepia</option>
+                  </select>
+                </label>
+                <label className="text-sm space-y-1">
+                  <span className="block text-xs text-canvas-ink/60 uppercase tracking-wide">Width</span>
+                  <select
+                    value={prefs.reading.width}
+                    onChange={(e) => patch({ reading: { ...prefs.reading, width: e.target.value as "narrow" | "comfortable" | "wide" } })}
+                    className="w-full rounded-lg bg-canvas-bg px-3 py-2 text-canvas-ink"
+                  >
+                    <option value="narrow">Narrow</option>
+                    <option value="comfortable">Comfortable</option>
+                    <option value="wide">Wide</option>
+                  </select>
+                </label>
+              </div>
+              <Row label="Reading ruler"
+                   checked={prefs.reading.ruler}
+                   onChange={(v) => patch({ reading: { ...prefs.reading, ruler: v } })} />
+              <Row label="Hide images"
+                   checked={prefs.reading.hideImages}
+                   onChange={(v) => patch({ reading: { ...prefs.reading, hideImages: v } })} />
+              <Row label="Focus current paragraph"
+                   checked={prefs.reading.focusParagraph}
+                   onChange={(v) => patch({ reading: { ...prefs.reading, focusParagraph: v } })} />
+            </Surface>
+          </Section>
+
+          <Section eyebrow="Registered profiles">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {listFocusProfiles().map((p) => (
+                <li key={p.id} className="rounded-2xl bg-canvas-bg-alt/50 px-4 py-3">
+                  <p className="text-sm font-medium text-canvas-ink">{p.label}</p>
+                  <p className="text-[11px] text-canvas-ink/55 mt-0.5">
+                    notif: {p.notificationPolicy} · anim: {p.animations}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <DeepFocusStatsCard />
+          <FocusSessionTimeline />
+
+          <div className="flex justify-end pt-4">
+            <GhostButton onClick={() => {
+              setPrefs(focusPreferences.reset());
+              toast.success("Focus preferences reset");
+            }}>Reset to defaults</GhostButton>
           </div>
-        </header>
-
-        <section aria-labelledby="auto-enter" className="rounded-2xl border bg-card p-4 space-y-3">
-          <h2 id="auto-enter" className="text-sm font-semibold">Always enter Focus Mode</h2>
-          <p className="text-xs text-muted-foreground">
-            Selected modules will start in Focus Mode automatically. You can still exit with Esc.
-          </p>
-          <ul className="divide-y">
-            {AUTO_ENTER_MODULES.map((m) => (
-              <li key={m.id} className="flex items-center justify-between py-2">
-                <Label htmlFor={`ae-${m.id}`} className="text-sm">{m.label}</Label>
-                <Switch
-                  id={`ae-${m.id}`}
-                  checked={!!prefs.autoEnter[m.id]}
-                  onCheckedChange={(v) => {
-                    focusPreferences.setAutoEnter(m.id, v);
-                    setPrefs(focusPreferences.get());
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="engine" className="rounded-2xl border bg-card p-4 space-y-3">
-          <h2 id="engine" className="text-sm font-semibold">Engine</h2>
-          <Row label="Show 3…2…1 countdown before auto-entry"
-               checked={prefs.autoEntryCountdown}
-               onChange={(v) => patch({ autoEntryCountdown: v })} />
-          <Row label="Remember panel layout per module"
-               checked={prefs.rememberLayout}
-               onChange={(v) => patch({ rememberLayout: v })} />
-          <Row label="Show completion summary after each session"
-               checked={prefs.showCompletionSummary}
-               onChange={(v) => patch({ showCompletionSummary: v })} />
-          <Row label="Show session goals prompt"
-               checked={prefs.showSessionGoals}
-               onChange={(v) => patch({ showSessionGoals: v })} />
-          <Row label="Queue notifications during Focus Mode"
-               checked={prefs.queueNotifications}
-               onChange={(v) => patch({ queueNotifications: v })} />
-          <Row label="Enable ambient sounds (coming soon)"
-               checked={prefs.ambientSounds}
-               onChange={(v) => patch({ ambientSounds: v })} />
-        </section>
-
-        <section aria-labelledby="reading" className="rounded-2xl border bg-card p-4 space-y-3">
-          <h2 id="reading" className="text-sm font-semibold">Reading defaults</h2>
-          <div className="grid grid-cols-2 gap-4">
-            <label className="text-sm space-y-1">
-              <span className="block text-xs text-muted-foreground">Theme</span>
-              <select
-                value={prefs.reading.theme}
-                onChange={(e) => patch({ reading: { ...prefs.reading, theme: e.target.value as "paper" | "dark" | "sepia" } })}
-                className="w-full rounded-md border bg-background px-2 py-1"
-              >
-                <option value="paper">Paper</option>
-                <option value="dark">Dark</option>
-                <option value="sepia">Sepia</option>
-              </select>
-            </label>
-            <label className="text-sm space-y-1">
-              <span className="block text-xs text-muted-foreground">Width</span>
-              <select
-                value={prefs.reading.width}
-                onChange={(e) => patch({ reading: { ...prefs.reading, width: e.target.value as "narrow" | "comfortable" | "wide" } })}
-                className="w-full rounded-md border bg-background px-2 py-1"
-              >
-                <option value="narrow">Narrow</option>
-                <option value="comfortable">Comfortable</option>
-                <option value="wide">Wide</option>
-              </select>
-            </label>
-          </div>
-          <Row label="Reading ruler"
-               checked={prefs.reading.ruler}
-               onChange={(v) => patch({ reading: { ...prefs.reading, ruler: v } })} />
-          <Row label="Hide images"
-               checked={prefs.reading.hideImages}
-               onChange={(v) => patch({ reading: { ...prefs.reading, hideImages: v } })} />
-          <Row label="Focus current paragraph"
-               checked={prefs.reading.focusParagraph}
-               onChange={(v) => patch({ reading: { ...prefs.reading, focusParagraph: v } })} />
-        </section>
-
-        <section aria-labelledby="profiles" className="rounded-2xl border bg-card p-4">
-          <h2 id="profiles" className="text-sm font-semibold mb-2">Registered profiles</h2>
-          <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {listFocusProfiles().map((p) => (
-              <li key={p.id} className="rounded-md border bg-background px-3 py-2">
-                <p className="text-sm font-medium">{p.label}</p>
-                <p className="text-[11px] text-muted-foreground">
-                  notif: {p.notificationPolicy} · anim: {p.animations}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <DeepFocusStatsCard />
-        <FocusSessionTimeline />
-
-        <div className="flex justify-end">
-          <Button variant="ghost" onClick={() => {
-            setPrefs(focusPreferences.reset());
-            toast.success("Focus preferences reset");
-          }}>Reset to defaults</Button>
-        </div>
-      </main>
+        </main>
+      </PageCanvas>
     </AppShell>
   );
 }
