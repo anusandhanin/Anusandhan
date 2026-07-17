@@ -331,9 +331,11 @@ function UploadsPage() {
           onReprocess={() => reprocess(openDoc.id)}
         />
       )}
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
 
 function DocumentDrawer({
   doc, knowledge, onClose, onReprocess,
