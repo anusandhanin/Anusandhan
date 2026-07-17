@@ -131,14 +131,12 @@ function ClassroomDashboard() {
             >
               <ul className="grid gap-3 sm:grid-cols-2">
                 {weakTopics.map((t) => (
-                  <li key={t.id ?? t.slug ?? t.name}>
+                  <li key={t.key}>
                     <a
-                      href={`/classroom/${t.slug ?? ""}`}
+                      href={`/classroom/${encodeURIComponent(t.key)}`}
                       className="mk-lift block rounded-2xl px-5 py-4 hover:bg-canvas-bg-alt/70 transition-colors"
                     >
-                      <div className="font-medium text-canvas-ink">
-                        {t.name ?? t.label ?? t.slug}
-                      </div>
+                      <div className="font-medium text-canvas-ink">{t.label}</div>
                       <div className="text-[12px] text-canvas-ink/60 mt-1">
                         {Math.round(((t.mastery ?? t.avgAccuracy ?? 0) as number) * 100)}
                         % mastery
