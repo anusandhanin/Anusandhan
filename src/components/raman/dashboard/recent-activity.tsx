@@ -1,13 +1,13 @@
 /**
- * RecentActivity — max four compact rows. No timeline rail, no icons rail.
+ * RecentActivity — up to four compact rows on the warm canvas.
+ * No timeline rail, no icons — text hierarchy carries the row.
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-// icons intentionally omitted — text hierarchy carries the row
+import { Caption } from "@/components/canvas";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
-
 
 type Row = {
   id: string; when: string; kind: "chat" | "upload" | "mastery";
@@ -62,19 +62,19 @@ export function RecentActivity() {
   const top = rows.slice(0, 4);
 
   if (chats.isLoading || uploads.isLoading) {
-    return <div className="h-24 animate-pulse rounded bg-muted" />;
+    return <div className="h-24 animate-pulse rounded bg-canvas-bg-alt" />;
   }
   if (!top.length) return null;
 
   return (
-    <ul className="divide-y divide-border/60">
+    <ul className="divide-y divide-canvas-hairline">
       {top.map((r) => {
         const body = (
           <div className="py-3">
-            <div className="text-sm font-medium truncate">{r.title}</div>
-            <div className="text-[11px] text-muted-foreground truncate">
+            <div className="text-[15px] font-medium text-canvas-ink truncate">{r.title}</div>
+            <Caption className="block truncate">
               {r.subtitle ? `${r.subtitle} · ` : ""}{timeAgo(r.when)}
-            </div>
+            </Caption>
           </div>
         );
         return (
