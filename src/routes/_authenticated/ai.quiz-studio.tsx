@@ -24,7 +24,7 @@ import {
 } from "@/lib/quiz-to-assets";
 import {
   PageShell, PageHeader, Section as UiSection, Disclosure, ListRow, PrimaryActionLink,
-} from "@/components/ui/page-primitives";
+} from "@/components/canvas/studio-compat";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";

@@ -10,7 +10,7 @@ import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
 import {
   PageShell, PageHeader,
-} from "@/components/ui/page-primitives";
+} from "@/components/canvas/studio-compat";
 import { useAuth } from "@/lib/auth";
 import { useSelectedExam, useExamProfile } from "@/lib/exam-context";
 import {

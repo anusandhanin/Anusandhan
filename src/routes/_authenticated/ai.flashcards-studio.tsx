@@ -50,7 +50,7 @@ import { buildDailySession, resolveDailyMinutes, type DailySessionPlan } from "@
 import { FloatingFocusButton } from "@/lib/focus-mode";
 import {
   PageShell, PageHeader, Section, Disclosure, ListRow, PrimaryAction, PrimaryActionLink,
-} from "@/components/ui/page-primitives";
+} from "@/components/canvas/studio-compat";
 
 export const Route = createFileRoute("/_authenticated/ai/flashcards-studio")({
   head: () => ({ meta: [{ title: "Flashcards Studio — Anusandhan" }] }),
