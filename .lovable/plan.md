@@ -1,145 +1,58 @@
+# Anusandhan Visual Language RC2 — Rollout Plan
 
-## Visual Language RC1 — Rollout Plan
+Phases 1 (tokens/primitives) and 2 (Dashboard reference) are already shipped in `src/components/canvas/*` and `src/styles.css`. RC2 is about propagating that DNA across the remaining authenticated surfaces — no new primitives, no per-page reinvention.
 
-The Home page (public `/` + authenticated home) already carries the warm
-visual DNA: `--warm-bg`, `--warm-ink`, section accents `--a-*`, and the
-`mk-*` utilities (`mk-container`, `mk-section`, `mk-headline`, `mk-h1/h2`,
-`mk-btn-primary`, `mk-btn-ghost`, `mk-eyebrow`, `mk-lift`, `mk-press`,
-`--marketing-radius`, `--mk-shadow-*`). Today only marketing pages use them.
-The Dashboard and every authenticated surface use a separate cool token set
-(`--background`, shadcn `card`, tight borders). That is the drift.
+## Ground rules (apply to every phase)
 
-The fix is **not** more CSS on Dashboard. The fix is one shared canvas
-language and a small set of primitives every page composes from.
+- Compose only from `@/components/canvas` — `PageCanvas`, `PageHero`, `Section`, `Surface`, `ActionCard`, `PrimaryButton`, `GhostButton`, `Eyebrow`, `Chip`, `SoftDivider`, `EmptyState`, `Display`/`Heading`/`Body`/`Caption`.
+- Ban on authenticated chrome: `@/components/ui/card`, hand-rolled borders/shadows, `bg-background`/`bg-card`, hex/tw color literals, ad-hoc heading sizes, AI-marketing words (Smart / AI-Powered / Adaptive / Recommended).
+- One `PrimaryButton` per screen. Everything else `GhostButton` or plain link.
+- Motion ≤ 250ms, fade/scale/slide only, respect `prefers-reduced-motion`.
+- Story order per page: Hero → Primary workspace → Supporting context → History → Reflection → Analytics.
+- No new features, no logic changes — chrome/composition only.
 
-### Phase 1 — Extract Home DNA into a shared canvas system
+## Phase 3 — Classroom (next turn)
 
-1. **Unify the two "Homes."** Diff public `/` (`src/routes/index.tsx` +
-   `src/components/marketing/*`) against the authenticated home surface
-   (`src/components/home/*`). Fold any drift into the marketing tokens —
-   marketing is the source. No new tokens if `mk-*` / `--warm-*` /
-   `--a-*` already cover it.
+Files: `src/routes/_authenticated/classroom.*`, `src/components/classroom/**`.
 
-2. **Promote the tokens out of the "Marketing" bucket.** In
-   `src/styles.css`, rename the "Marketing Redesign v2" section to
-   "Anusandhan canvas — global visual language" and add semantic aliases
-   so page code never types `mk-*`:
+- Wrap the classroom shell + chapter view in `PageCanvas` + `PageHero` (eyebrow = subject, title = chapter, one `PrimaryButton` = "Continue reading").
+- Collapse the current tool grid (`quick-actions-panel`, `resources-panel`, `analytics-panel`, `achievements-panel`) into `Section` blocks — lesson content dominates; panels become supporting sections beneath, not sidebars.
+- Replace `Card`/border wrappers in `continue-learning-card`, `study-context-header`, `living-background` with `Surface`; use `ActionCard` only for the single "resume lesson" surface.
+- Verify: `rg` for banned tokens in `src/components/classroom` and `src/routes/_authenticated/classroom*`; Playwright screenshot at 1280px.
 
-   ```css
-   --canvas-bg: var(--warm-bg);
-   --canvas-bg-alt: var(--warm-bg-2);
-   --canvas-ink: var(--warm-ink);
-   --canvas-radius: var(--marketing-radius);        /* 28px */
-   --canvas-radius-lg: var(--marketing-radius-lg);  /* 36px */
-   --canvas-shadow-soft: var(--mk-shadow-2);
-   --canvas-shadow-lift: var(--mk-shadow-4);
-   ```
+## Phase 4 — Exam Hub
 
-   Add `@theme inline` entries so `bg-canvas-bg`, `text-canvas-ink`, etc.
-   become real Tailwind utilities. Keep the old `mk-*` names as aliases —
-   nothing in marketing breaks.
+Files: `src/routes/exam-hub.tsx`, `src/components/exam-hub/**`, `src/components/exam/exam-context-bridge.tsx`.
 
-3. **Build one primitives folder: `src/components/canvas/`.** These are
-   the *only* building blocks authenticated pages may use for chrome.
+Reading order: Exam → Readiness → Next milestone → Roadmap → Weak areas → Upcoming mock → Progress. Charts move below the fold as supporting `Section`s. Hero = exam + readiness line + one `PrimaryButton` ("Start today's prep").
 
-   ```text
-   src/components/canvas/
-     page.tsx           <PageCanvas>       warm bg + generous top spacing
-     section.tsx        <Section>          8/16/24 rhythm, optional eyebrow + title
-     hero.tsx           <PageHero>         eyebrow · display title · sub · one CTA
-     surface.tsx        <Surface>          borderless "one canvas" wrapper (opt tint)
-     card.tsx           <ActionCard>       the RARE bordered card (primary actions only)
-     button.tsx         <PrimaryButton> <GhostButton>   wraps mk-btn-primary / mk-btn-ghost
-     eyebrow.tsx        <Eyebrow>          uppercase caption chip
-     chip.tsx           <Chip tone="lime|orange|cyan|blue|coral|yellow|emerald">
-     divider.tsx        <SoftDivider>      hairline OR pure whitespace helper
-     empty-state.tsx    <EmptyState>       warm, illustrated, encouraging copy
-     type.tsx           <Display> <Heading> <Body> <Caption>   the ONLY four levels
-     index.ts
-   ```
+## Phase 5 — Raman (mentor surfaces beyond dashboard)
 
-   Every primitive uses the shared tokens — no hardcoded colors, no
-   shadcn `Card`, no `border border-border/60` boxes.
+Files: `src/routes/_authenticated/raman.tutor.tsx`, `raman.mentor.tsx`, `raman.planner.tsx`, `raman.insights.tsx`, `raman.$.tsx`; `src/components/raman/context-panel.tsx`, `src/components/raman/suggested-actions.tsx`, `src/components/raman-everywhere/**`.
 
-4. **Document the four commandments** in
-   `src/components/canvas/README.md`:
-   - Warm canvas background, never `bg-background`/`bg-card` on chrome.
-   - Whitespace before borders. Borders only inside `<ActionCard>`.
-   - One primary CTA per screen (`<PrimaryButton>`).
-   - Four type levels only. No new heading utilities in page code.
+Conversation dominates: transcript is the workspace, context/actions become quiet `Surface`s. Strip AI branding chrome. Keep tab bar already migrated in `raman.tsx` shell.
 
-### Phase 2 — Dashboard as reference implementation
+## Phase 6 — Profile
 
-Rebuild `src/components/raman/dashboard/**` **using only canvas
-primitives**. No structural changes — same sections, same data, same
-reading order established in RC5. Only the chrome changes.
+Files: `src/routes/_authenticated/` profile-adjacent (`achievements.tsx`, `billing.tsx`, `changelog.tsx`), `src/components/profile/**`.
 
-- `index.tsx` → wrap in `<PageCanvas>`, use `<Section eyebrow="…">` for
-  Mission / Companion / Today / This week / Recent / Statistics. Delete
-  the hand-rolled `Section` component and the `space-y-10` shell.
-- `hero-card.tsx` → `<PageHero>` with mission line, progress, remaining
-  time, single `<PrimaryButton>Continue</PrimaryButton>`. Drops
-  `bg-card`, drops the border, sits directly on the warm canvas.
-- `mission-checklist.tsx`, `companion-surface.tsx`,
-  `recent-activity.tsx`, `weekly-momentum.tsx`, `stats-mini.tsx`,
-  `daily-reflection.tsx` → replace `rounded-2xl border … bg-card`
-  wrappers with `<Surface>` (borderless) or nothing at all; use
-  `<Chip>` for streak/tag pills; typography via `<Heading>` /
-  `<Body>` / `<Caption>` only.
-- `src/routes/_authenticated/raman.tsx` → the workspace shell adopts the
-  warm canvas background so Dashboard doesn't fight the AppShell. Tab
-  bar restyled to sit on canvas (no card border).
+Order: Learning Journey → Achievements → Mastery → Reflection → Settings. Settings recedes to a small final `Section`. `ambient-atmosphere` / `living-activity-ticker` re-skinned to canvas surfaces.
 
-### Phase 3 — Validate
+## Phase 7 — Everything else, one page per turn
 
-- Screenshot `/` and `/raman` side by side via Playwright at 1280×1800;
-  attach both PNGs and confirm shared rhythm (background, type scale,
-  spacing, CTA style, no card-in-card).
-- Grep the Dashboard tree for regressions: `border-border`, `bg-card`,
-  `bg-background`, `rounded-2xl border`, `shadow-` on chrome elements,
-  raw hex/`text-white`/`bg-black` — all must be zero inside
-  `src/components/raman/dashboard/**`.
-- `tsgo --noEmit` clean.
-- Sanity: `mk-*` utilities still resolve (marketing pages unchanged).
+Library, Notes, Flashcards, Mock Studio, Resources, Analytics, Settings. Each turn: pick one route, replace chrome with canvas primitives, verify with `rg` + a screenshot. No new components introduced.
 
-### Phase 4 — Later, one page per turn
+## Verification harness (run after every phase)
 
-Once Dashboard is the proven reference, migrate in this order — each in
-its own turn, each using **only** canvas primitives, no page-specific
-chrome:
+```
+rg -n "from \"@/components/ui/card\"|bg-card|bg-background|border-border|shadow-\[|shadow-lg|shadow-xl|#[0-9a-fA-F]{3,8}" src/components/<area> src/routes/<area>
+```
+Plus a Playwright screenshot of the migrated route and the Home page side-by-side, and `tsgo --noEmit`.
 
-Classroom → Exam Hub → Raman (Tutor/Mentor/Insights sub-pages) →
-Profile → Library → Notes → Flashcards → Mock Studio → Resources →
-Analytics → Settings.
+## Technical notes
 
-Not in scope for this turn. Do not touch those pages yet.
+- Do not touch `src/integrations/supabase/*`, `src/routeTree.gen.ts`, `.env`, `supabase/config.toml`.
+- Do not add new tokens to `src/styles.css` unless a phase surfaces a gap; if it does, promote the token before using it in a page.
+- Loaders/data hooks stay untouched — this is chrome/composition only.
 
-### Non-negotiables (encoded in the primitives, not in prose)
-
-- No `src/components/ui/card` on authenticated chrome.
-- No new `border … bg-card` wrappers outside `<ActionCard>`.
-- No purple/indigo gradient dominance. Accents from `--a-*` only.
-- No AI-marketing words ("Smart", "AI-Powered", "Recommended") in copy.
-- Motion ≤ 250ms, via existing `motion-fx-*` / `mk-press` / `mk-lift`.
-
-### Files this turn will touch
-
-Add:
-- `src/components/canvas/{page,section,hero,surface,card,button,eyebrow,chip,divider,empty-state,type,index}.tsx`
-- `src/components/canvas/README.md`
-
-Edit:
-- `src/styles.css` — add canvas token aliases + `@theme inline` entries;
-  section rename comment. No existing tokens changed.
-- `src/components/raman/dashboard/index.tsx`
-- `src/components/raman/dashboard/hero-card.tsx`
-- `src/components/raman/dashboard/mission-checklist.tsx`
-- `src/components/raman/dashboard/companion-surface.tsx`
-- `src/components/raman/dashboard/recent-activity.tsx`
-- `src/components/raman/dashboard/weekly-momentum.tsx`
-- `src/components/raman/dashboard/stats-mini.tsx`
-- `src/components/raman/dashboard/daily-reflection.tsx`
-- `src/routes/_authenticated/raman.tsx` — warm canvas + tab bar restyle.
-
-Verify: `tsgo --noEmit` + Playwright side-by-side screenshots of `/` and
-`/raman`.
+Confirm and I'll start Phase 3 (Classroom) in the next turn.
