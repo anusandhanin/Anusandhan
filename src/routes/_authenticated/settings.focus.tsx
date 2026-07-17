@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Focus } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { PageCanvas, PageHero, Section, Surface, GhostButton } from "@/components/canvas";
 import {
   focusPreferences, hydrateFocusPreferences,
   listFocusProfiles, type FocusModule,
