@@ -14,6 +14,7 @@ import {
   type MonthlyReview,
   type WeeklyReview,
 } from "@/lib/raman-mentor";
+import { PageCanvas, PageHero } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/raman/mentor-review")({
   head: () => ({
@@ -55,14 +56,13 @@ function MentorReviewPage() {
   const [tab, setTab] = useState<"weekly" | "monthly">("weekly");
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Mentor Review</h1>
-        <p className="text-sm text-muted-foreground">
-          Evidence-backed weekly and monthly summaries.
-        </p>
-      </header>
-
+    <PageCanvas>
+      <PageHero
+        eyebrow="Raman mentor"
+        title="Mentor review"
+        description="Evidence-backed weekly and monthly summaries."
+      />
+      <div className="mt-8">
       <Tabs value={tab} onValueChange={(v) => setTab(v as "weekly" | "monthly")}>
         <TabsList>
           <TabsTrigger value="weekly">Weekly</TabsTrigger>
@@ -76,9 +76,11 @@ function MentorReviewPage() {
           <MonthlyView review={monthly} />
         </TabsContent>
       </Tabs>
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
 
 function WeeklyView({ review }: { review: WeeklyReview }) {
   return (

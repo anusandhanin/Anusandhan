@@ -9,6 +9,7 @@ import {
   Brain, GraduationCap, BookOpen, Flame, Target, Plus, Pin, PinOff,
   Trash2, Pencil, Check, X, Sparkles, Info,
 } from "lucide-react";
+import { PageCanvas, PageHero, Section, Surface, EmptyState } from "@/components/canvas";
 
 export const Route = createFileRoute("/_authenticated/raman/memory")({
   head: () => ({ meta: [{ title: "Raman Memory — Anusandhan" }] }),
@@ -96,17 +97,14 @@ function MemoryPage() {
   const items = memoryQ.data ?? [];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="rounded-2xl border border-border/60 bg-card p-5">
-        <div className="flex items-center gap-2 mb-1">
-          <Brain className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">What Raman remembers about you</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Everything Raman knows, out in the open. Derived facts come from your activity. Personal notes are yours to control.
-        </p>
-      </div>
+    <PageCanvas>
+      <PageHero
+        eyebrow="Raman memory"
+        title="What Raman remembers about you"
+        description="Everything Raman knows, out in the open. Derived facts come from your activity. Personal notes are yours to control."
+      />
+      <div className="mt-8 space-y-8">
+
 
       {/* Learned Automatically */}
       <section>
@@ -223,6 +221,10 @@ function MemoryPage() {
           </ul>
         )}
       </section>
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
+
+

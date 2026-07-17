@@ -19,6 +19,7 @@ import {
   type InterventionPlaybook,
   type MentorDashboard,
 } from "@/lib/raman-mentor";
+import { PageCanvas, PageHero } from "@/components/canvas";
 
 export const Route = createFileRoute(
   "/_authenticated/raman/mentor-dashboard",
@@ -57,20 +58,19 @@ function MentorDashboardPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Raman Mentor
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Live coaching view — {new Date(dashboard.generated_at).toLocaleString()}
-          </p>
+    <PageCanvas>
+      <PageHero
+        eyebrow="Raman mentor"
+        title="Mentor dashboard"
+        description={`Live coaching view — updated ${new Date(dashboard.generated_at).toLocaleString()}`}
+      />
+      <div className="mt-8 space-y-4">
+        <div className="flex justify-end">
+          <Badge variant="secondary" className="uppercase">
+            {dashboard.today.momentum} momentum
+          </Badge>
         </div>
-        <Badge variant="secondary" className="uppercase">
-          {dashboard.today.momentum} momentum
-        </Badge>
-      </header>
+
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
@@ -301,6 +301,8 @@ function MentorDashboardPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </PageCanvas>
   );
 }
+
