@@ -20,7 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { LoadingState, EmptyState } from "@/components/ui/state";
-import { PageShell, PageHeader, Section } from "@/components/ui/page-primitives";
+import { Section } from "@/components/ui/page-primitives";
+import { PageCanvas, PageHero, PrimaryButton } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { listStudyHubs, useStudyHubs, type StudyHub } from "@/lib/study-hubs";
@@ -85,7 +86,7 @@ export function LibraryPage() {
   const [q, setQ] = useState("");
 
   if (isLoading || !data) {
-    return <AppShell><PageShell><LoadingState label="Opening your Library…" /></PageShell></AppShell>;
+    return <AppShell><PageCanvas><LoadingState label="Opening your Library…" /></PageCanvas></AppShell>;
   }
 
   const totals = {
@@ -101,13 +102,15 @@ export function LibraryPage() {
 
   return (
     <AppShell>
-      <PageShell>
-        <PageHeader
+      <PageCanvas>
+        <PageHero
           eyebrow="Library"
           title="Your academic second brain"
-          subtitle="Every hub, note, flashcard, mind map, quiz and mistake — in one place."
-          actions={
-            <Link to="/study-hub/new"><Button><Sparkles className="w-4 h-4 mr-2" />Start a chapter</Button></Link>
+          description="Every hub, note, flashcard, mind map, quiz and mistake — in one place."
+          primary={
+            <PrimaryButton to="/study-hub/new">
+              <Sparkles className="w-4 h-4" /> Start a chapter
+            </PrimaryButton>
           }
         />
 
@@ -213,7 +216,7 @@ export function LibraryPage() {
           </TabsContent>
         </Tabs>
 
-      </PageShell>
+      </PageCanvas>
     </AppShell>
   );
 }
