@@ -7,9 +7,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
-import {
-  PageShell, Section, PrimaryActionLink, ListRow,
-} from "@/components/ui/page-primitives";
+import { PageCanvas, PageHero, Section, Surface, PrimaryButton } from "@/components/canvas";
+import { ListRow } from "@/components/ui/page-primitives";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLearningEngine } from "@/lib/learning-engine";
