@@ -91,84 +91,86 @@ export function NotificationSettings() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-2xl space-y-6">
-        <header className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <Bell className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">Notifications</h1>
-            <p className="text-sm text-muted-foreground">Choose what you want to hear from Anusandhan.</p>
-          </div>
-        </header>
+      <PageCanvas>
+        <PageHero
+          eyebrow="Settings"
+          title="Notifications"
+          description="Choose what you want to hear from Anusandhan — nothing more."
+        />
 
-        {isLoading ? (
-          <div className="flex justify-center py-12"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
-        ) : (
-          <>
-            <section className="rounded-2xl border border-border bg-card divide-y divide-border">
-              {REMINDER_ROWS.map((row) => (
-                <div key={row.key} className="flex items-start justify-between gap-4 p-4">
-                  <div className="min-w-0">
-                    <Label htmlFor={row.key} className="font-medium">{row.label}</Label>
-                    <p className="text-xs text-muted-foreground">{row.hint}</p>
+        <div className="mt-8 space-y-10">
+          {isLoading ? (
+            <div className="flex justify-center py-12"><Loader2 className="size-5 animate-spin text-canvas-ink/50" /></div>
+          ) : (
+            <>
+              <Section eyebrow="Reminders">
+                <Surface tone="tinted" className="divide-y divide-canvas-hairline/40">
+                  {REMINDER_ROWS.map((row) => (
+                    <div key={row.key} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                      <div className="min-w-0">
+                        <Label htmlFor={row.key} className="font-medium text-canvas-ink">{row.label}</Label>
+                        <p className="text-xs text-canvas-ink/60 mt-0.5">{row.hint}</p>
+                      </div>
+                      <Switch
+                        id={row.key}
+                        checked={prefs[row.key] as boolean}
+                        onCheckedChange={(v) => setPrefs((p) => ({ ...p, [row.key]: v }))}
+                      />
+                    </div>
+                  ))}
+                </Surface>
+              </Section>
+
+              <Section eyebrow="Channels">
+                <Surface tone="tinted" className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="ch-email" className="text-canvas-ink">Email</Label>
+                    <Switch id="ch-email" checked={prefs.channel_email} onCheckedChange={(v) => setPrefs((p) => ({ ...p, channel_email: v }))} />
                   </div>
-                  <Switch
-                    id={row.key}
-                    checked={prefs[row.key] as boolean}
-                    onCheckedChange={(v) => setPrefs((p) => ({ ...p, [row.key]: v }))}
-                  />
-                </div>
-              ))}
-            </section>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="ch-push" className="text-canvas-ink">In-app / push</Label>
+                    <Switch id="ch-push" checked={prefs.channel_push} onCheckedChange={(v) => setPrefs((p) => ({ ...p, channel_push: v }))} />
+                  </div>
+                </Surface>
+              </Section>
 
-            <section className="rounded-2xl border border-border bg-card p-4 space-y-4">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Channels</h2>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="ch-email">Email</Label>
-                <Switch id="ch-email" checked={prefs.channel_email} onCheckedChange={(v) => setPrefs((p) => ({ ...p, channel_email: v }))} />
-              </div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="ch-push">In-app / push</Label>
-                <Switch id="ch-push" checked={prefs.channel_push} onCheckedChange={(v) => setPrefs((p) => ({ ...p, channel_push: v }))} />
-              </div>
-            </section>
+              <Section eyebrow="Quiet hours">
+                <Surface tone="tinted" className="space-y-3">
+                  <p className="text-xs text-canvas-ink/60">Nothing between these hours in your local time.</p>
+                  <div className="grid grid-cols-2 gap-4">
+                    <label className="text-sm text-canvas-ink">
+                      From
+                      <select
+                        className="mt-1 w-full rounded-lg bg-canvas-bg px-3 py-2 text-sm text-canvas-ink"
+                        value={prefs.quiet_hours_start}
+                        onChange={(e) => setPrefs((p) => ({ ...p, quiet_hours_start: Number(e.target.value) }))}
+                      >
+                        {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, "0")}:00</option>)}
+                      </select>
+                    </label>
+                    <label className="text-sm text-canvas-ink">
+                      To
+                      <select
+                        className="mt-1 w-full rounded-lg bg-canvas-bg px-3 py-2 text-sm text-canvas-ink"
+                        value={prefs.quiet_hours_end}
+                        onChange={(e) => setPrefs((p) => ({ ...p, quiet_hours_end: Number(e.target.value) }))}
+                      >
+                        {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, "0")}:00</option>)}
+                      </select>
+                    </label>
+                  </div>
+                </Surface>
+              </Section>
 
-            <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Quiet hours</h2>
-              <p className="text-xs text-muted-foreground">Nothing between these hours in your local time.</p>
-              <div className="grid grid-cols-2 gap-4">
-                <label className="text-sm">
-                  From
-                  <select
-                    className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
-                    value={prefs.quiet_hours_start}
-                    onChange={(e) => setPrefs((p) => ({ ...p, quiet_hours_start: Number(e.target.value) }))}
-                  >
-                    {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, "0")}:00</option>)}
-                  </select>
-                </label>
-                <label className="text-sm">
-                  To
-                  <select
-                    className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
-                    value={prefs.quiet_hours_end}
-                    onChange={(e) => setPrefs((p) => ({ ...p, quiet_hours_end: Number(e.target.value) }))}
-                  >
-                    {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, "0")}:00</option>)}
-                  </select>
-                </label>
+              <div className="flex justify-end pt-2">
+                <PrimaryButton onClick={() => save.mutate(prefs)} disabled={save.isPending}>
+                  {save.isPending ? <Loader2 className="size-4 animate-spin" /> : "Save preferences"}
+                </PrimaryButton>
               </div>
-            </section>
-
-            <div className="flex justify-end">
-              <Button onClick={() => save.mutate(prefs)} disabled={save.isPending}>
-                {save.isPending ? <Loader2 className="size-4 animate-spin" /> : "Save preferences"}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
+            </>
+          )}
+        </div>
+      </PageCanvas>
     </AppShell>
   );
 }
