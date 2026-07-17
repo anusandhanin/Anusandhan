@@ -447,6 +447,7 @@ export function MockTestStudio() {
           )}
         </div>
       </div>
+      </PageCanvas>
     </AppShell>
   );
 }
