@@ -89,25 +89,27 @@ export function ContinueLearningCard() {
   return (
     <section
       aria-label="Continue learning"
-      className="mt-4 rounded-3xl border border-brand/30 bg-brand-soft/40 p-4"
+      className="rounded-[28px] bg-white/80 backdrop-blur-sm ring-1 ring-canvas-hairline shadow-[0_1px_2px_oklch(0_0_0/0.04)] p-6 sm:p-8"
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-background text-brand">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="flex min-w-0 items-start gap-4">
+          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-canvas-bg-alt text-canvas-ink">
             <Icon className="size-5" aria-hidden />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-brand">
-              <Sparkles className="size-3" aria-hidden /> Continue learning
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-canvas-ink/60">
+              Continue learning
             </div>
-            <h2 className="mt-0.5 truncate font-heading text-base font-black sm:text-lg">{headline}</h2>
-            <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground sm:text-sm">{reason}</p>
+            <h2 className="mt-1 truncate font-heading text-lg font-semibold text-canvas-ink sm:text-xl">
+              {headline}
+            </h2>
+            <p className="mt-1 line-clamp-2 text-sm text-canvas-ink/70">{reason}</p>
           </div>
         </div>
         <Link
           to={"/classroom/features/$feature" as any}
           params={{ feature: feature.slug } as any}
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-brand-foreground transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-canvas-ink px-5 text-sm font-semibold text-canvas-bg transition hover:bg-canvas-ink/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-canvas-ink/30"
         >
           {cta} <ArrowRight className="size-4" aria-hidden />
         </Link>
