@@ -405,21 +405,21 @@ function AskRaman() {
 
           {/* Main */}
           <section className="min-w-0" aria-label="Ask Raman">
-            <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-4 sm:flex sm:justify-between">
+            <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-6 sm:flex sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
-                <button className="lg:hidden size-9 shrink-0 grid place-items-center rounded-full bg-muted" onClick={() => setSidebarOpen(true)} aria-label="Open history">
+                <button className="lg:hidden size-9 shrink-0 grid place-items-center rounded-full bg-muted transition hover:bg-muted/70" onClick={() => setSidebarOpen(true)} aria-label="Open history">
                   <HistoryIcon className="size-4" />
                 </button>
-                <div className="size-12 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center shadow-lg">
-                  <Lightbulb className="size-6" />
+                <div className="size-11 shrink-0 rounded-2xl bg-brand-soft text-brand grid place-items-center">
+                  <Lightbulb className="size-5" />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="font-heading text-2xl font-bold truncate">Ask Raman</h1>
-                  <p className="text-xs text-muted-foreground truncate">Your always-on learning assistant.</p>
+                  <h1 className="font-heading text-[22px] leading-tight font-semibold tracking-tight truncate">Ask Raman</h1>
+                  <p className="text-[13px] text-muted-foreground truncate">Your calm study companion — snap, speak, or type.</p>
                 </div>
               </div>
-              <button onClick={newThread} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-muted hover:bg-brand-soft hover:text-brand">
-                <Plus className="size-3.5" /> New
+              <button onClick={newThread} className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-muted hover:bg-brand-soft hover:text-brand transition">
+                <Plus className="size-3.5" /> New question
               </button>
             </header>
 
