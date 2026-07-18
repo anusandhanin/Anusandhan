@@ -44,6 +44,16 @@ import type { Flashcard, Confidence } from "@/lib/flashcards";
 import { cardAnswer, cardTitle } from "./content";
 import { useFlashcards } from "./hooks";
 import { GenerateSheet, type GenerateSource } from "./generate-sheet";
+import {
+  buildIntelligentSession,
+  computeReflection,
+  deriveRibbon,
+  findRelated,
+  StruggleTracker,
+  type Reflection,
+  type SessionPlan,
+  type StruggleSignal,
+} from "@/lib/flashcards/v4";
 
 /* ────────────────────────────────────────────────────────────────
  * Palette — locked to the reference. Warm off-white, pastel cyan,
