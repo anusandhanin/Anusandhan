@@ -260,7 +260,7 @@ export function StateCard({
         : "inline-flex h-9 items-center gap-2 rounded-md border border-border/60 bg-background px-3 text-sm hover:bg-muted";
     if (a.to) {
       return (
-        <Link to={a.to} className={cls}>
+        <Link to={a.to as never} className={cls}>
           {a.label}
           {variant === "primary" && <ArrowUpRight className="size-3.5" />}
         </Link>
