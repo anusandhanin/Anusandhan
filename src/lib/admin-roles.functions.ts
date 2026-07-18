@@ -27,7 +27,6 @@ import {
   ROLE_ORDER,
   canRevoke,
   grantableRoles,
-  cachedCan,
 } from "@/lib/authz/permissions";
 import {
   type AuthzContext,
