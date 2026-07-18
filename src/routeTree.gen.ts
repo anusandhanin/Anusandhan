@@ -64,6 +64,7 @@ import { Route as AuthenticatedCareerRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedBookmarksRouteImport } from './routes/_authenticated/bookmarks'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
+import { Route as AuthenticatedAskRamanRouteImport } from './routes/_authenticated/ask-raman'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAdminConsoleRouteImport } from './routes/_authenticated/admin-console'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -437,6 +438,11 @@ const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
 const AuthenticatedBadgesRoute = AuthenticatedBadgesRouteImport.update({
   id: '/badges',
   path: '/badges',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAskRamanRoute = AuthenticatedAskRamanRouteImport.update({
+  id: '/ask-raman',
+  path: '/ask-raman',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
@@ -994,6 +1000,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
+  '/ask-raman': typeof AuthenticatedAskRamanRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
@@ -1140,6 +1147,7 @@ export interface FileRoutesByTo {
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
+  '/ask-raman': typeof AuthenticatedAskRamanRoute
   '/badges': typeof AuthenticatedBadgesRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/bookmarks': typeof AuthenticatedBookmarksRoute
@@ -1288,6 +1296,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
+  '/_authenticated/ask-raman': typeof AuthenticatedAskRamanRoute
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/bookmarks': typeof AuthenticatedBookmarksRoute
@@ -1439,6 +1448,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin-console'
     | '/analytics'
+    | '/ask-raman'
     | '/badges'
     | '/billing'
     | '/bookmarks'
@@ -1585,6 +1595,7 @@ export interface FileRouteTypes {
     | '/achievements'
     | '/admin-console'
     | '/analytics'
+    | '/ask-raman'
     | '/badges'
     | '/billing'
     | '/bookmarks'
@@ -1732,6 +1743,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/admin-console'
     | '/_authenticated/analytics'
+    | '/_authenticated/ask-raman'
     | '/_authenticated/badges'
     | '/_authenticated/billing'
     | '/_authenticated/bookmarks'
@@ -2278,6 +2290,13 @@ declare module '@tanstack/react-router' {
       path: '/badges'
       fullPath: '/badges'
       preLoaderRoute: typeof AuthenticatedBadgesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ask-raman': {
+      id: '/_authenticated/ask-raman'
+      path: '/ask-raman'
+      fullPath: '/ask-raman'
+      preLoaderRoute: typeof AuthenticatedAskRamanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/analytics': {
@@ -3104,6 +3123,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAdminConsoleRoute: typeof AuthenticatedAdminConsoleRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
+  AuthenticatedAskRamanRoute: typeof AuthenticatedAskRamanRoute
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedBookmarksRoute: typeof AuthenticatedBookmarksRoute
@@ -3178,6 +3198,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAdminConsoleRoute: AuthenticatedAdminConsoleRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
+  AuthenticatedAskRamanRoute: AuthenticatedAskRamanRoute,
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedBookmarksRoute: AuthenticatedBookmarksRoute,
