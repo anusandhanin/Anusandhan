@@ -537,31 +537,45 @@ function AskRaman() {
               </div>
             )}
 
-            {/* Composer */}
-            <div className="mt-3 bg-card border border-border rounded-3xl p-3">
+            {/* Composer — the hero */}
+            <div className="mt-4 bg-card border border-border/70 rounded-3xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] focus-within:border-brand/50 focus-within:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-10px_rgba(59,130,246,0.18)] transition">
               {files.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-2">
+                <div className="flex flex-wrap gap-1.5 mb-3">
                   {files.map((f, i) => (
-                    <span key={i} className="text-[10px] px-2 py-1 rounded-full bg-muted flex items-center gap-1">
-                      📎 {f.name}
-                      <button onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}><X className="size-3" /></button>
+                    <span key={i} className="text-[11px] px-2.5 py-1 rounded-full bg-muted flex items-center gap-1.5">
+                      <Paperclip className="size-3" /> {f.name}
+                      <button onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`} className="ml-0.5 opacity-60 hover:opacity-100"><X className="size-3" /></button>
                     </span>
                   ))}
                 </div>
               )}
-              <div className="flex items-end gap-2">
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
+                onPaste={(e) => {
+                  const items = Array.from(e.clipboardData?.files ?? []);
+                  if (items.length) { e.preventDefault(); handleFileAdd(e.clipboardData!.files); }
+                }}
+                rows={2}
+                aria-label="Ask Raman a question"
+                placeholder={PLACEHOLDERS[placeholderIdx]}
+                className="w-full resize-none bg-transparent outline-none text-[15px] leading-relaxed placeholder:text-muted-foreground/70 min-h-[56px] max-h-40"
+              />
+              <div className="mt-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => setCameraOpen(true)}
-                    className="size-9 grid place-items-center rounded-xl hover:bg-muted"
+                    className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-xl text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground transition"
                     aria-label="Take a photo"
                     title="Take a photo"
                   >
-                    <Camera className="size-4" />
+                    <Camera className="size-4" /> <span className="hidden sm:inline">Photo</span>
                   </button>
-                  <label className="size-9 grid place-items-center rounded-xl hover:bg-muted cursor-pointer" aria-label="Attach file" title="Attach file">
-                    <Paperclip className="size-4" />
+                  <label className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-xl text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer" aria-label="Attach file" title="Attach image or PDF">
+                    <Paperclip className="size-4" /> <span className="hidden sm:inline">Attach</span>
                     <input type="file" multiple className="hidden"
                       accept={ASK_RAMAN_ACCEPT}
                       onChange={(e) => handleFileAdd(e.target.files)} />
@@ -569,29 +583,22 @@ function AskRaman() {
                   <button
                     type="button"
                     onClick={startVoice}
-                    className={`size-9 grid place-items-center rounded-xl hover:bg-muted ${listening ? "text-brand animate-pulse" : ""}`}
+                    className={`h-9 px-2.5 inline-flex items-center gap-1.5 rounded-xl text-[12px] transition ${listening ? "bg-red-50 text-red-600 dark:bg-red-500/10" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
                     aria-label={listening ? "Stop voice input" : "Start voice input"}
                     aria-pressed={listening}
                     title="Voice input"
                   >
-                    <Mic className="size-4" />
+                    <Mic className={`size-4 ${listening ? "animate-pulse" : ""}`} /> <span className="hidden sm:inline">{listening ? "Listening" : "Voice"}</span>
                   </button>
                 </div>
-                <textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-                  rows={1}
-                  aria-label="Ask Raman a question"
-                  placeholder={PLACEHOLDERS[placeholderIdx]}
-                  className="flex-1 min-w-0 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
-                />
-                <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
-                  aria-label="Send question to Raman"
-                  className="size-10 shrink-0 grid place-items-center rounded-xl bg-brand text-brand-foreground disabled:opacity-40">
-                  <Send className="size-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <span className="hidden sm:inline text-[11px] text-muted-foreground">Enter to send · Shift + Enter for a new line</span>
+                  <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
+                    aria-label="Send question to Raman"
+                    className="h-10 px-4 inline-flex items-center gap-1.5 rounded-xl bg-brand text-brand-foreground text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 transition">
+                    <Send className="size-4" /> Ask
+                  </button>
+                </div>
               </div>
             </div>
 
