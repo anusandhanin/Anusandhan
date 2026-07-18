@@ -391,6 +391,9 @@ function TopBar(props: {
 
 function SplitStage(props: {
   card: Flashcard;
+  all: Flashcard[];
+  upcoming: Flashcard[];
+  plan: SessionPlan;
   flipped: boolean;
   direction: 1 | -1;
   reviewed: number;
@@ -403,9 +406,11 @@ function SplitStage(props: {
   onRamanToggle: () => void;
   onTestAgain: () => void;
 }) {
+  const related = useMemo(() => findRelated(props.all, props.card), [props.all, props.card]);
   return (
-    <div className="mt-8 lg:mt-14 grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-center">
+    <div className="mt-8 lg:mt-14 grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start">
       <div className="min-w-0">
+        <ContextHeader card={props.card} />
         <CardStage
           card={props.card}
           flipped={props.flipped}
@@ -414,6 +419,7 @@ function SplitStage(props: {
           ramanOpen={props.ramanOpen}
           onRamanToggle={props.onRamanToggle}
           onTestAgain={props.onTestAgain}
+          related={related}
         />
         <RatingRow
           disabled={!props.flipped}
