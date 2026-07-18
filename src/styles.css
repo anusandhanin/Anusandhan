@@ -1628,8 +1628,11 @@
     box-shadow: 0 24px 60px -30px rgba(15, 23, 42, 0.28);
   }
 }
+/* ambient-glow is intentionally neutralized per Experience System v1
+   (docs/experience-system.md). No glowing effects anywhere in the app.
+   Kept as a no-op utility so existing className references compile. */
 @utility ambient-glow {
-  animation: ambient-glow 6s ease-in-out infinite;
+  animation: none;
 }
 @utility progress-live {
   position: relative;
