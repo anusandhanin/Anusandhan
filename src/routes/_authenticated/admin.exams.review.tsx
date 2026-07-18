@@ -228,7 +228,7 @@ function PyqReviewPage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Link to="/admin/pipeline">
+            <Link to="/admin/content/review">
               <Button variant="outline" size="sm">
                 <FileText className="size-3.5 mr-1.5" />
                 Ingestion Pipeline

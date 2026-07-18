@@ -139,7 +139,7 @@ function ContentOpsPage() {
               and editorial workflow.
             </p>
           </div>
-          <Link to="/admin/studio">
+          <Link to="/admin/content/draft">
             <Button variant="outline" size="sm">
               Admin Studio
             </Button>

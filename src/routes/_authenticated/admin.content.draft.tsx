@@ -205,7 +205,7 @@ function AdminStudioPage() {
               icon={<Activity className="size-4" />}
               title="AI Health"
               desc="Provider status, retry, cost."
-              to="/admin/ai-health"
+              to="/admin/ai/health"
             />
             <ManageCard
               icon={<MessageSquare className="size-4" />}

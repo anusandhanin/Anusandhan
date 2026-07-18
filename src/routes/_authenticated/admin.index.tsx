@@ -147,12 +147,12 @@ function AdminDashboard() {
           >
             <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
               {[
-                { to: "/admin/roles", label: "Invite admin" },
+                { to: "/admin/users/roles", label: "Invite admin" },
                 { to: "/admin/content", label: "Publish content" },
-                { to: "/admin/pyq-review", label: "Review PYQs" },
-                { to: "/admin/ai-health", label: "Check AI health" },
-                { to: "/admin/sessions", label: "Revoke sessions" },
-                { to: "/admin/notifications", label: "View notifications" },
+                { to: "/admin/exams/review", label: "Review PYQs" },
+                { to: "/admin/ai/health", label: "Check AI health" },
+                { to: "/admin/users/sessions", label: "Revoke sessions" },
+                { to: "/admin/analytics/notifications", label: "View notifications" },
               ].map((a) => (
                 <Link
                   key={a.to}
