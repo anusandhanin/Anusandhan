@@ -36,6 +36,7 @@ import {
 import {
   type AppRole, ROLE_LABEL, ROLE_RANK, canRevoke,
 } from "@/lib/authz/permissions";
+import { StepUpDialog } from "@/components/admin/step-up-dialog";
 
 /**
  * `/admin/roles` — hierarchical role management console.
