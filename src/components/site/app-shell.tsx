@@ -34,7 +34,6 @@ export function AppShell({
   desktopContextTitle?: string;
 }) {
   const embedded = useIsEmbedded();
-  const { isAdmin } = useAuth();
   const { pathname } = useLocation();
 
   const { user } = useAuth();
