@@ -8,7 +8,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
@@ -18,6 +18,12 @@ import { AuthProvider } from "../lib/auth";
 import { StudyContextProvider } from "../lib/study-context";
 import { NovaLauncher } from "../components/nova/nova-launcher";
 import { supabase } from "../integrations/supabase/client";
+
+// Dev-only panel; import.meta.env.DEV false branch is dead-code-eliminated
+// by Vite so the module never enters the production bundle.
+const QueryMonitorPanel = import.meta.env.DEV
+  ? lazy(() => import("../lib/dev/query-monitor-panel").then((m) => ({ default: m.QueryMonitorPanel })))
+  : null;
 
 function NotFoundComponent() {
   return (
@@ -185,6 +191,11 @@ function RootComponent() {
             <Outlet />
             <NovaLauncher />
             <Toaster position="top-right" richColors />
+            {QueryMonitorPanel ? (
+              <Suspense fallback={null}>
+                <QueryMonitorPanel />
+              </Suspense>
+            ) : null}
           </StudyContextProvider>
         </AuthProvider>
       </ThemeProvider>
