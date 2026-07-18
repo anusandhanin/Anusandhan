@@ -146,7 +146,7 @@ export function KpiCard({
     "group rounded-md border border-border/60 bg-background p-4 transition-colors";
   if (to && !loading) {
     return (
-      <Link to={to} className={cn(cls, "hover:border-border hover:bg-muted/30")}>
+      <Link to={to as never} className={cn(cls, "hover:border-border hover:bg-muted/30")}>
         {body}
       </Link>
     );
