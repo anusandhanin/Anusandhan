@@ -6,6 +6,7 @@ import { ExamContextBridge } from "@/components/exam/exam-context-bridge";
 import { ExamContextProvider } from "@/contexts/exam-context";
 import { UniversalCommandCenter } from "@/components/command-center/universal-command-center";
 import { AppShell } from "@/components/site/app-shell";
+import { RouteFade } from "@/components/interaction";
 
 
 export const Route = createFileRoute("/_authenticated")({
@@ -98,7 +99,9 @@ export const Route = createFileRoute("/_authenticated")({
       <ExamContextProvider>
         <ExamContextBridge />
         <AppShell>
-          <Outlet />
+          <RouteFade>
+            <Outlet />
+          </RouteFade>
         </AppShell>
         <StudyWorkspace />
         <UniversalCommandCenter />
