@@ -7,6 +7,7 @@ import { DesktopAuthHeader } from "./desktop-auth-header";
 import { WorkspaceChipRail } from "./workspace-sidebar";
 import { useOnboardingGate } from "@/hooks/use-onboarding-gate";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { MobileTopBar } from "./mobile-top-bar";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
 import { ErrorBoundary } from "./error-boundary";
 import { Suspense, useEffect, useState } from "react";
