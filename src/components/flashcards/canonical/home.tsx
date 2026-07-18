@@ -792,15 +792,20 @@ function SessionPanel(props: {
       </h1>
 
       {props.plan.reasons.length > 0 ? (
-        <ul className="mt-5 space-y-1.5 text-sm" style={{ color: COLOR.inkMuted }}>
-          {props.plan.reasons.slice(0, 3).map((r, i) => (
-            <li key={i} className="flex items-start gap-2">
-              <span className="mt-1.5 size-1.5 rounded-full shrink-0" style={{ background: COLOR.ink, opacity: 0.55 }} />
-              <span>{r}</span>
+        <ul className="mt-5 flex flex-wrap gap-2 text-sm" style={{ color: COLOR.inkMuted }}>
+          {props.plan.reasons.slice(0, 4).map((r, i) => (
+            <li
+              key={i}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full"
+              style={{ background: "rgba(11,18,32,0.05)", color: COLOR.ink }}
+            >
+              <span aria-hidden>{r.icon}</span>
+              <span>{r.label}</span>
             </li>
           ))}
         </ul>
       ) : null}
+
 
 
       <div className="mt-8">
