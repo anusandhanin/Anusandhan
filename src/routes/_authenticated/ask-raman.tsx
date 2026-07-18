@@ -17,6 +17,14 @@ import { streamChat, type ChatCitation, type ChatTurn } from "@/lib/ai-client";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 import { useRamanContext } from "@/lib/raman-context";
+import { CameraCapture } from "@/components/ask-raman/camera-capture";
+import { OcrReview } from "@/components/ask-raman/ocr-review";
+import { PostAnswerActions } from "@/components/ask-raman/post-answer-actions";
+import {
+  ASK_RAMAN_ACCEPT, compressImage, fileToDataUrl, isImage, isPdf, validateSize,
+  SUBJECT_LABEL,
+} from "@/lib/ask-raman-tools";
+import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
 
 // Extend the persisted thread with a pinned flag without breaking the store.
 type PinnedThread = DoubtThread & { pinned?: boolean };
@@ -64,6 +72,13 @@ function AskRaman() {
   const [renameValue, setRenameValue] = useState("");
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
   const [listening, setListening] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [ocrOpen, setOcrOpen] = useState(false);
+  const [ocrResult, setOcrResult] = useState<AnalyzeMediaResult | null>(null);
+  const [ocrPreviewUrl, setOcrPreviewUrl] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -215,11 +230,54 @@ function AskRaman() {
 
   useEffect(() => onRamanAction(({ prompt }) => { void send(prompt); }), [send]);
 
+  const analyzeAndReview = useCallback(async (raw: File) => {
+    setAnalyzeError(null);
+    const sizeErr = validateSize(raw);
+    if (sizeErr) { setAnalyzeError(sizeErr); return; }
+    setAnalyzing(true);
+    try {
+      const compressed = isImage(raw) && !isPdf(raw) ? await compressImage(raw) : raw;
+      const dataUrl = await fileToDataUrl(compressed);
+      const preview = URL.createObjectURL(compressed);
+      if (ocrPreviewUrl) URL.revokeObjectURL(ocrPreviewUrl);
+      setOcrPreviewUrl(preview);
+      setPendingFile(compressed);
+      const result = await analyzeAskRamanMedia({ data: { data_url: dataUrl, filename: compressed.name } });
+      setOcrResult(result);
+      setOcrOpen(true);
+    } catch (e: any) {
+      setAnalyzeError(e?.message ?? "Raman couldn't read that file. You can still send it as an attachment.");
+      // Fallback: attach the file so the student isn't stuck
+      setFiles((p) => [...p, raw]);
+    } finally {
+      setAnalyzing(false);
+    }
+  }, [ocrPreviewUrl]);
+
+  const confirmOcr = useCallback((text: string) => {
+    setOcrOpen(false);
+    const file = pendingFile;
+    const subject = ocrResult?.subject;
+    setPendingFile(null);
+    const label = SUBJECT_LABEL[subject ?? "general"]?.label ?? "General";
+    const prompt = text.trim()
+      ? `${text.trim()}\n\n_(Subject detected: ${label})_`
+      : "Please help me with the attached file.";
+    void send(prompt, file ? [file] : []);
+  }, [pendingFile, ocrResult]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleFileAdd = (list: FileList | null, autoSend = false) => {
     if (!list || !list.length) return;
     const arr = Array.from(list);
     if (autoSend) {
-      const label = arr[0]?.type.startsWith("image/") ? "Solve the problem in this image." : arr[0]?.type === "application/pdf" ? "Explain the material in this file." : "Help me with this file.";
+      // Route images/PDFs through OCR review so the student sees what Raman
+      // read before the model answers. Anything else falls back to a direct send.
+      const first = arr[0];
+      if (first && (isImage(first) || isPdf(first))) {
+        void analyzeAndReview(first);
+        return;
+      }
+      const label = "Help me with this file.";
       void send(input.trim() || label, arr);
     } else {
       setFiles((p) => [...p, ...arr]);
@@ -368,7 +426,7 @@ function AskRaman() {
             {/* Action tiles — only when there's no active conversation yet */}
             {isEmpty && (
               <ActionTiles
-                onPhoto={() => cameraInputRef.current?.click()}
+                onPhoto={() => setCameraOpen(true)}
                 onImage={() => imageInputRef.current?.click()}
                 onPdf={() => pdfInputRef.current?.click()}
                 onVoice={startVoice}
@@ -420,6 +478,13 @@ function AskRaman() {
                         {(m.metadata?.citations?.length ?? 0) > 0 ? (
                           <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
                         ) : null}
+                        <PostAnswerActions
+                          answer={m.text}
+                          question={findQuestionFor(active!.messages, m.id)}
+                          subject={ctx.chapter?.stage}
+                          onAsk={(p) => void send(p)}
+                          onFocusComposer={() => textareaRef.current?.focus()}
+                        />
                       </>
                     )}
                   </div>
@@ -481,7 +546,7 @@ function AskRaman() {
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
-                    onClick={() => cameraInputRef.current?.click()}
+                    onClick={() => setCameraOpen(true)}
                     className="size-9 grid place-items-center rounded-xl hover:bg-muted"
                     aria-label="Take a photo"
                     title="Take a photo"
@@ -491,7 +556,7 @@ function AskRaman() {
                   <label className="size-9 grid place-items-center rounded-xl hover:bg-muted cursor-pointer" aria-label="Attach file" title="Attach file">
                     <Paperclip className="size-4" />
                     <input type="file" multiple className="hidden"
-                      accept=".pdf,image/*,.doc,.docx,.txt"
+                      accept={ASK_RAMAN_ACCEPT}
                       onChange={(e) => handleFileAdd(e.target.files)} />
                   </label>
                   <button
@@ -526,15 +591,59 @@ function AskRaman() {
             {/* Hidden inputs for hero action tiles */}
             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden"
               onChange={(e) => { handleFileAdd(e.target.files, true); e.target.value = ""; }} />
-            <input ref={imageInputRef} type="file" accept="image/*" multiple className="hidden"
-              onChange={(e) => { handleFileAdd(e.target.files); e.target.value = ""; }} />
+            <input ref={imageInputRef} type="file" accept={ASK_RAMAN_ACCEPT} multiple className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void analyzeAndReview(f);
+                e.target.value = "";
+              }} />
             <input ref={pdfInputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden"
-              onChange={(e) => { handleFileAdd(e.target.files); e.target.value = ""; }} />
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void analyzeAndReview(f);
+                e.target.value = "";
+              }} />
+
+            {/* Analyzing / error banners */}
+            {analyzing && (
+              <div className="fixed inset-x-0 bottom-4 mx-auto max-w-sm bg-card border border-border rounded-full px-4 py-2 text-xs shadow-lg flex items-center gap-2 z-40" role="status">
+                <span className="size-2 rounded-full bg-brand animate-pulse" />
+                Reading your file…
+              </div>
+            )}
+            {analyzeError && !analyzing && (
+              <div role="alert" className="mt-2 text-xs px-3 py-2 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-200 border border-amber-500/30">
+                {analyzeError}
+                <button onClick={() => setAnalyzeError(null)} className="ml-2 underline" aria-label="Dismiss">Dismiss</button>
+              </div>
+            )}
           </section>
         </div>
       </PageCanvas>
+
+      <CameraCapture
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={(file) => { setCameraOpen(false); void analyzeAndReview(file); }}
+      />
+      <OcrReview
+        open={ocrOpen}
+        result={ocrResult}
+        previewUrl={ocrPreviewUrl}
+        onClose={() => { setOcrOpen(false); setPendingFile(null); }}
+        onConfirm={confirmOcr}
+      />
     </AppShell>
   );
+}
+
+// Given a message list and an assistant message id, return the text of the
+// user question that immediately precedes it (used for note titles / bookmarks).
+function findQuestionFor(messages: DoubtMessage[], assistantId: string): string | undefined {
+  const i = messages.findIndex((m) => m.id === assistantId);
+  if (i <= 0) return undefined;
+  for (let j = i - 1; j >= 0; j--) if (messages[j].role === "user") return messages[j].text;
+  return undefined;
 }
 
 /* ---------------- Action Tiles ---------------- */
