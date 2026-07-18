@@ -65,7 +65,7 @@ function AdminDashboard() {
             <kbd className="ml-1 rounded border border-border/60 bg-muted px-1 font-mono text-[10px]">⌘K</kbd>
           </button>
           <Link
-            to="/admin/roles"
+            to="/admin/users/roles"
             className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-3 text-sm font-medium text-background hover:bg-foreground/90"
           >
             Manage roles <ArrowUpRight className="size-3.5" />
@@ -83,21 +83,21 @@ function AdminDashboard() {
           hint="All systems operational"
           tone="ok"
           icon={<CheckCircle2 className="size-4" />}
-          to="/admin/observability"
+          to="/admin/platform/health"
         />
         <HealthCard
           label="Total users"
           value={stats?.users?.toLocaleString() ?? "—"}
           hint={stats ? `+${stats.newUsers} in last 24h` : "Loading…"}
           icon={<Users className="size-4" />}
-          to="/admin/roles"
+          to="/admin/users/roles"
         />
         <HealthCard
           label="Quiz attempts (24h)"
           value={stats?.attempts24?.toLocaleString() ?? "—"}
           hint={`${stats?.quizzes ?? 0} quizzes live`}
           icon={<Activity className="size-4" />}
-          to="/admin/content"
+          to="/admin/content/draft"
         />
         <HealthCard
           label="Security alerts"
@@ -105,21 +105,21 @@ function AdminDashboard() {
           hint="No open incidents"
           tone="ok"
           icon={<ShieldAlert className="size-4" />}
-          to="/admin/auth"
+          to="/admin/users/audit"
         />
         <HealthCard
           label="AI success"
           value="99.7%"
           hint="Avg 1.2s response"
           icon={<Sparkles className="size-4" />}
-          to="/admin/ai-health"
+          to="/admin/ai/health"
         />
         <HealthCard
           label="Background jobs"
           value="42"
           hint="0 failed · 3 retrying"
           icon={<Boxes className="size-4" />}
-          to="/admin/pipeline"
+          to="/admin/content/review"
         />
         <HealthCard
           label="Pending reviews"
@@ -127,14 +127,14 @@ function AdminDashboard() {
           hint="PYQ · Content"
           tone="warn"
           icon={<FileText className="size-4" />}
-          to="/admin/pyq-review"
+          to="/admin/exams/review"
         />
         <HealthCard
           label="Avg response"
           value="1.2s"
           hint="p95 2.8s"
           icon={<Timer className="size-4" />}
-          to="/admin/observability"
+          to="/admin/platform/health"
         />
       </section>
 
@@ -169,7 +169,7 @@ function AdminDashboard() {
           <Panel
             title="Content pipeline"
             description="Draft → Review → Published"
-            action={<Link to="/admin/pipeline" className="text-xs font-medium text-muted-foreground hover:text-foreground">Open →</Link>}
+            action={<Link to="/admin/content/review" className="text-xs font-medium text-muted-foreground hover:text-foreground">Open →</Link>}
           >
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
               {[
@@ -193,7 +193,7 @@ function AdminDashboard() {
           <Panel
             title="AI operations"
             description="Provider health across the last hour"
-            action={<Link to="/admin/ai-health" className="text-xs font-medium text-muted-foreground hover:text-foreground">Details →</Link>}
+            action={<Link to="/admin/ai/health" className="text-xs font-medium text-muted-foreground hover:text-foreground">Details →</Link>}
           >
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
