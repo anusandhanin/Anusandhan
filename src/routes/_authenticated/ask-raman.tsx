@@ -230,11 +230,54 @@ function AskRaman() {
 
   useEffect(() => onRamanAction(({ prompt }) => { void send(prompt); }), [send]);
 
+  const analyzeAndReview = useCallback(async (raw: File) => {
+    setAnalyzeError(null);
+    const sizeErr = validateSize(raw);
+    if (sizeErr) { setAnalyzeError(sizeErr); return; }
+    setAnalyzing(true);
+    try {
+      const compressed = isImage(raw) && !isPdf(raw) ? await compressImage(raw) : raw;
+      const dataUrl = await fileToDataUrl(compressed);
+      const preview = URL.createObjectURL(compressed);
+      if (ocrPreviewUrl) URL.revokeObjectURL(ocrPreviewUrl);
+      setOcrPreviewUrl(preview);
+      setPendingFile(compressed);
+      const result = await analyzeAskRamanMedia({ data: { data_url: dataUrl, filename: compressed.name } });
+      setOcrResult(result);
+      setOcrOpen(true);
+    } catch (e: any) {
+      setAnalyzeError(e?.message ?? "Raman couldn't read that file. You can still send it as an attachment.");
+      // Fallback: attach the file so the student isn't stuck
+      setFiles((p) => [...p, raw]);
+    } finally {
+      setAnalyzing(false);
+    }
+  }, [ocrPreviewUrl]);
+
+  const confirmOcr = useCallback((text: string) => {
+    setOcrOpen(false);
+    const file = pendingFile;
+    const subject = ocrResult?.subject;
+    setPendingFile(null);
+    const label = SUBJECT_LABEL[subject ?? "general"]?.label ?? "General";
+    const prompt = text.trim()
+      ? `${text.trim()}\n\n_(Subject detected: ${label})_`
+      : "Please help me with the attached file.";
+    void send(prompt, file ? [file] : []);
+  }, [pendingFile, ocrResult]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleFileAdd = (list: FileList | null, autoSend = false) => {
     if (!list || !list.length) return;
     const arr = Array.from(list);
     if (autoSend) {
-      const label = arr[0]?.type.startsWith("image/") ? "Solve the problem in this image." : arr[0]?.type === "application/pdf" ? "Explain the material in this file." : "Help me with this file.";
+      // Route images/PDFs through OCR review so the student sees what Raman
+      // read before the model answers. Anything else falls back to a direct send.
+      const first = arr[0];
+      if (first && (isImage(first) || isPdf(first))) {
+        void analyzeAndReview(first);
+        return;
+      }
+      const label = "Help me with this file.";
       void send(input.trim() || label, arr);
     } else {
       setFiles((p) => [...p, ...arr]);
