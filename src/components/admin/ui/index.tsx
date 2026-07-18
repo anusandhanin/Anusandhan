@@ -671,7 +671,7 @@ export const ErrorPresets = {
       title={`${opts.feature} isn't installed yet`}
       description="This capability exists but hasn't been enabled for your workspace."
       primaryAction={opts.docsTo ? { label: "Enable", to: opts.docsTo } : undefined}
-      secondaryAction={{ label: "Feature flags", to: "/admin/platform/flags" }}
+      secondaryAction={{ label: "Open Platform → Health", to: "/admin/platform/health" }}
     />
   ),
   configMissing: (opts: { key: string; docsTo?: string }) => (
