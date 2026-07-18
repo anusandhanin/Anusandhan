@@ -7,15 +7,19 @@
  *  - Every loading state is a skeleton; every error is a StateCard; every
  *    empty view explains why it's empty and what to do next.
  */
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
   ArrowUpRight,
   Ban,
+  Clock,
   Inbox,
+  KeyRound,
+  PlugZap,
   RefreshCw,
   ShieldAlert,
+  Wifi,
   Wrench,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
