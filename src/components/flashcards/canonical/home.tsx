@@ -8,7 +8,7 @@
  * Motion is owned by framer-motion. Nothing appears instantly.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AnimatePresence,
   motion,
