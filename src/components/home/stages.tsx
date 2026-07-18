@@ -73,7 +73,7 @@ export function StagesGroup() {
         description="Unlimited AI-generated questions. Instant explanations for every wrong answer."
         bullets={[
           { icon: Wand2, label: "Quiz Studio: tailored to your chapter" },
-          { icon: MessageSquare, label: "Doubt Solver for stuck moments" },
+          { icon: MessageSquare, label: "Ask Raman for stuck moments" },
           { icon: Sparkles, label: "Adaptive difficulty as you improve" },
         ]}
         cta={{ to: "/classroom", label: "Start practising" }}
