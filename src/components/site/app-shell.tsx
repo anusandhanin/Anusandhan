@@ -113,48 +113,12 @@ export function AppShell({
         <MobileTopBar />
       </div>
       <div className="lg:hidden max-w-7xl mx-auto px-4 py-4 grid gap-6 pb-28">
-        {/* Legacy sidebar retained for reference / print layouts — hidden on all runtime viewports.
-            Mobile navigation is provided by MobileTopBar + MobileBottomNav. */}
-        <aside className="hidden print:hidden">
-          <nav className="bg-card border border-border rounded-2xl p-3 space-y-4">
-            {sections.map((s) => (
-              <div key={s.label}>
-                <div className="px-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{s.label}</div>
-                <div className="flex flex-col gap-1">
-                  {s.items.map((n) => {
-                    const active = pathname === n.to || pathname.startsWith(n.to + "/");
-                    return (
-                      <Link
-                        key={n.to}
-                        to={n.to}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${active ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
-                      >
-                        <n.icon className="size-4" />
-                        <span className="flex-1">{n.label}</span>
-                        {n.badge && (
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${active ? "bg-brand-foreground/20" : "bg-brand-soft text-brand"}`}>
-                            {n.badge}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-            {isAdmin && (
-              <div>
-                <div className="px-2 mb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Admin</div>
-                <Link
-                  to="/admin"
-                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition ${pathname.startsWith("/admin") ? "bg-brand text-brand-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}
-                >
-                  <Shield className="size-4" /> Admin Panel
-                </Link>
-              </div>
-            )}
-          </nav>
-        </aside>
+      {user ? (
+        <div className="lg:hidden print:hidden">
+          <WorkspaceChipRail />
+        </div>
+      ) : null}
+      <div className="lg:hidden max-w-7xl mx-auto px-4 py-4 pb-28">
         <main className="min-w-0">{wrapped(children)}</main>
       </div>
       <div className="lg:hidden print:hidden">
