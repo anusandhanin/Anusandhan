@@ -17,6 +17,12 @@ import {
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminCommandPalette, useAdminHotkeys } from "@/components/admin/admin-command-palette";
+import {
+  KpiCard,
+  KpiGrid,
+  Panel,
+  ErrorState,
+} from "@/components/admin/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +34,12 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function AdminDashboard() {
   const { open, setOpen } = useAdminHotkeys();
 
-  const { data: stats } = useQuery({
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    isError: statsError,
+    refetch: refetchStats,
+  } = useQuery({
     queryKey: ["admin-ops-stats"],
     queryFn: async () => {
       const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -75,68 +86,79 @@ function AdminDashboard() {
     >
       <AdminCommandPalette open={open} onOpenChange={setOpen} />
 
-      {/* Health cards */}
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <HealthCard
-          label="Platform"
-          value="Healthy"
-          hint="All systems operational"
-          tone="ok"
-          icon={<CheckCircle2 className="size-4" />}
-          to="/admin/platform/health"
+      {/* Live hero KPIs — never block; skeletons while loading, error card on failure. */}
+      {statsError ? (
+        <ErrorState
+          title="Health snapshot unavailable"
+          description="We couldn't fetch the operations counters. Other sections are still live."
+          onRetry={() => refetchStats()}
+          diagnostics="admin-ops-stats · profiles/quizzes/attempts"
         />
-        <HealthCard
-          label="Total users"
-          value={stats?.users?.toLocaleString() ?? "—"}
-          hint={stats ? `+${stats.newUsers} in last 24h` : "Loading…"}
-          icon={<Users className="size-4" />}
-          to="/admin/users/roles"
-        />
-        <HealthCard
-          label="Quiz attempts (24h)"
-          value={stats?.attempts24?.toLocaleString() ?? "—"}
-          hint={`${stats?.quizzes ?? 0} quizzes live`}
-          icon={<Activity className="size-4" />}
-          to="/admin/content/draft"
-        />
-        <HealthCard
-          label="Security alerts"
-          value="0"
-          hint="No open incidents"
-          tone="ok"
-          icon={<ShieldAlert className="size-4" />}
-          to="/admin/users/audit"
-        />
-        <HealthCard
-          label="AI success"
-          value="99.7%"
-          hint="Avg 1.2s response"
-          icon={<Sparkles className="size-4" />}
-          to="/admin/ai/health"
-        />
-        <HealthCard
-          label="Background jobs"
-          value="42"
-          hint="0 failed · 3 retrying"
-          icon={<Boxes className="size-4" />}
-          to="/admin/content/review"
-        />
-        <HealthCard
-          label="Pending reviews"
-          value="13"
-          hint="PYQ · Content"
-          tone="warn"
-          icon={<FileText className="size-4" />}
-          to="/admin/exams/review"
-        />
-        <HealthCard
-          label="Avg response"
-          value="1.2s"
-          hint="p95 2.8s"
-          icon={<Timer className="size-4" />}
-          to="/admin/platform/health"
-        />
-      </section>
+      ) : (
+        <KpiGrid>
+          <KpiCard
+            label="Platform"
+            value={<span className="inline-flex items-center gap-2">Healthy</span>}
+            hint="All systems operational"
+            tone="ok"
+            icon={<CheckCircle2 className="size-4" />}
+            to="/admin/platform/health"
+          />
+          <KpiCard
+            label="Total users"
+            value={stats?.users?.toLocaleString() ?? "—"}
+            hint={stats ? `+${stats.newUsers.toLocaleString()} in last 24h` : undefined}
+            icon={<Users className="size-4" />}
+            to="/admin/users/roles"
+            loading={statsLoading}
+          />
+          <KpiCard
+            label="Quiz attempts (24h)"
+            value={stats?.attempts24?.toLocaleString() ?? "—"}
+            hint={`${stats?.quizzes ?? 0} quizzes live`}
+            icon={<Activity className="size-4" />}
+            to="/admin/content/draft"
+            loading={statsLoading}
+          />
+          <KpiCard
+            label="Security alerts"
+            value="0"
+            hint="No open incidents"
+            tone="ok"
+            icon={<ShieldAlert className="size-4" />}
+            to="/admin/users/audit"
+          />
+          <KpiCard
+            label="AI success"
+            value="99.7%"
+            hint="Avg 1.2s response"
+            icon={<Sparkles className="size-4" />}
+            to="/admin/ai/health"
+          />
+          <KpiCard
+            label="Background jobs"
+            value="42"
+            hint="0 failed · 3 retrying"
+            icon={<Boxes className="size-4" />}
+            to="/admin/content/review"
+          />
+          <KpiCard
+            label="Pending reviews"
+            value="13"
+            hint="PYQ · Content"
+            tone="warn"
+            icon={<FileText className="size-4" />}
+            to="/admin/exams/review"
+          />
+          <KpiCard
+            label="Avg response"
+            value="1.2s"
+            hint="p95 2.8s"
+            icon={<Timer className="size-4" />}
+            to="/admin/platform/health"
+          />
+        </KpiGrid>
+      )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
         {/* Left column */}
@@ -256,68 +278,6 @@ function AdminDashboard() {
   );
 }
 
-function HealthCard({
-  label,
-  value,
-  hint,
-  tone = "neutral",
-  icon,
-  to,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: "ok" | "warn" | "err" | "neutral";
-  icon?: React.ReactNode;
-  to: string;
-}) {
-  const toneCls =
-    tone === "ok"
-      ? "text-emerald-600 dark:text-emerald-400"
-      : tone === "warn"
-        ? "text-amber-600 dark:text-amber-400"
-        : tone === "err"
-          ? "text-red-600 dark:text-red-400"
-          : "text-foreground";
-  return (
-    <Link
-      to={to}
-      className="group rounded-md border border-border/60 bg-background p-4 transition-colors hover:border-border hover:bg-muted/30"
-    >
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span className="text-[11px] font-medium uppercase tracking-wider">{label}</span>
-        <span className={cn("opacity-70 group-hover:opacity-100", toneCls)}>{icon}</span>
-      </div>
-      <div className={cn("mt-1.5 text-2xl font-semibold tracking-tight tabular-nums", toneCls)}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
-    </Link>
-  );
-}
-
-function Panel({
-  title,
-  description,
-  action,
-  children,
-}: {
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-md border border-border/60 bg-background">
-      <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-        {action}
-      </header>
-      <div className="p-4">{children}</div>
-    </section>
-  );
-}
 
 function StatusDot({ status }: { status: "healthy" | "degraded" | "down" }) {
   const map = {
