@@ -354,7 +354,7 @@ function QuestionRow({ q, onBookmark }: {
               : <Badge className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">Official</Badge>}
           </div>
         </div>
-        <Button size="icon" variant="ghost" onClick={onBookmark} title="Bookmark">
+        <Button size="icon" variant="ghost" aria-label="Bookmark" onClick={onBookmark} title="Bookmark">
           <BookmarkCheck className="h-4 w-4" />
         </Button>
       </div>

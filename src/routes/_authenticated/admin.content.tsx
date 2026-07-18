@@ -402,7 +402,7 @@ function AssetInspector({
               {asset.title}
             </h2>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
             <X className="size-4" />
           </Button>
         </div>
