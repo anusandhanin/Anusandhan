@@ -142,8 +142,8 @@ export const runtime = {
       userId: session.userId,
       at: new Date().toISOString(),
     });
-    const hook = cap.hooks.resume ?? cap.hooks.launch;
-    return hook({ capability: session.capabilityId, context: session.context }, session);
+    if (cap.hooks.resume) return cap.hooks.resume(session);
+    return cap.hooks.launch({ capability: session.capabilityId, context: session.context }, session);
   },
 
   // ---- discovery / recommendation ----
