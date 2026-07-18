@@ -16,9 +16,8 @@ import {
   TrendingUp,
   Wand2,
 } from "lucide-react";
-import { PageCanvas } from "@/components/canvas/page-canvas";
-import { PageHero } from "@/components/canvas/page-hero";
-import { useAuth } from "@/hooks/use-auth";
+import { PageCanvas, PageHero } from "@/components/canvas";
+import { useAuth } from "@/lib/auth";
 import { useFlashcards } from "./hooks";
 import { ReviewSession } from "./review-session";
 import { GenerateSheet } from "./generate-sheet";
