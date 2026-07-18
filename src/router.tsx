@@ -52,7 +52,27 @@ function DefaultNotFound() {
 }
 
 export const getRouter = () => {
-  const queryClient = new QueryClient();
+  // Global QueryClient defaults tuned to reduce Lovable Run Credit usage.
+  // - staleTime 60s: dedupes identical queries fired during route/tab transitions
+  //   and prevents refetch storms on remount.
+  // - gcTime 5min: keeps cached results warm across navigation.
+  // - refetchOnWindowFocus off: prevents a wave of DB/AI calls every time the
+  //   tab regains focus (previously the single biggest source of background spend).
+  // - refetchOnReconnect off: same rationale for flaky mobile networks.
+  // - retry 1: one retry instead of the default 3× exponential backoff.
+  // Individual queries can still override any of these values.
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60_000,
+        gcTime: 5 * 60_000,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        retry: 1,
+      },
+      mutations: { retry: 0 },
+    },
+  });
 
   const router = createRouter({
     routeTree,
