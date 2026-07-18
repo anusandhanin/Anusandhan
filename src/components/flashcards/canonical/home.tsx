@@ -112,22 +112,28 @@ export function FlashcardsHome() {
   const [sessionTotal, setSessionTotal] = useState(0);
   const [sessionDone, setSessionDone] = useState(false);
   const [retention, setRetention] = useState(0);
+  const [struggle, setStruggle] = useState<StruggleSignal | null>(null);
+  const struggleRef = useRef(new StruggleTracker());
+  const historyRef = useRef<{ card: Flashcard; confidence: Confidence }[]>([]);
+  const [reflection, setReflection] = useState<Reflection | null>(null);
 
-  // Build the review queue. Prefer cards due today; otherwise nothing
-  // is due — we show the celebration surface, not any card.
-  const queue = useMemo<Flashcard[]>(() => {
-    const base = dueToday.slice();
-    return shuffled ? shuffleArr(base) : base;
+  // Assemble the session with a real rationale — never random.
+  const plan = useMemo<SessionPlan>(() => {
+    const base = buildIntelligentSession(dueToday);
+    return shuffled ? { ...base, cards: shuffleArr(base.cards) } : base;
   }, [dueToday, shuffled]);
 
   useEffect(() => {
-    setOrder(queue);
-    setSessionTotal(queue.length);
+    setOrder(plan.cards);
+    setSessionTotal(plan.cards.length);
     setIndex(0);
     setFlipped(false);
     setReviewed(0);
     setSessionDone(false);
-  }, [queue]);
+    setReflection(null);
+    struggleRef.current.reset();
+    historyRef.current = [];
+  }, [plan]);
 
   const current = order[index];
   const remaining = Math.max(0, order.length - index);
@@ -143,6 +149,7 @@ export function FlashcardsHome() {
     setIndex((i) => {
       const next = i + 1;
       if (next >= order.length && order.length > 0) {
+        setReflection(computeReflection(historyRef.current));
         setSessionDone(true);
       }
       return Math.min(order.length, next);
@@ -155,16 +162,22 @@ export function FlashcardsHome() {
       setPulse(c);
       const scored = c === "easy" ? 100 : c === "good" ? 88 : c === "hard" ? 70 : 45;
       rate(current.id, c);
+      historyRef.current.push({ card: current, confidence: c });
       setReviewed((n) => n + 1);
       setRetention((prev) => {
         const seen = reviewed;
         return seen === 0 ? scored : Math.round((prev * seen + scored) / (seen + 1));
       });
       setDirection(1);
+      const sig = struggleRef.current.record(current, c);
       // Let the pulse breathe before advancing so it reads as one motion.
       window.setTimeout(() => {
         setPulse(null);
-        advance();
+        if (sig) {
+          setStruggle(sig);
+        } else {
+          advance();
+        }
       }, 180);
     },
     [current, rate, advance, reviewed],
@@ -178,6 +191,7 @@ export function FlashcardsHome() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.key === "Escape") {
         if (genOpen) { setGenOpen(false); return; }
+        if (struggle) { setStruggle(null); return; }
         if (ramanOpen) { setRamanOpen(false); return; }
       }
       if (!current) return;
@@ -198,7 +212,7 @@ export function FlashcardsHome() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [current, flipped, advance, handleRate, genOpen, ramanOpen]);
+  }, [current, flipped, advance, handleRate, genOpen, ramanOpen, struggle]);
 
   const hasSession = order.length > 0 && !sessionDone;
   const showComplete = sessionDone && sessionTotal > 0;
