@@ -32,18 +32,9 @@ function useStoreTick(): number {
     const bump = () => setTick((n) => n + 1);
     window.addEventListener(LOCAL_EVENT, bump);
     window.addEventListener("storage", bump);
-    // Every publishFlashcardEvent runs through a shared bus; we also
-    // opportunistically listen for a few common event names dispatched
-    // on window for cross-module notifications.
-    for (const name of Object.values(FLASHCARD_EVENTS)) {
-      window.addEventListener(name, bump);
-    }
     return () => {
       window.removeEventListener(LOCAL_EVENT, bump);
       window.removeEventListener("storage", bump);
-      for (const name of Object.values(FLASHCARD_EVENTS)) {
-        window.removeEventListener(name, bump);
-      }
     };
   }, []);
   return tick;
