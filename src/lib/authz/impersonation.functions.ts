@@ -108,9 +108,18 @@ export const startImpersonation = createServerFn({ method: "POST" })
       sessionId: inserted.id, targetId: data.targetId,
     });
 
-    return fetchActive(supabaseAdmin, authz.ctx.userId) ??
-      { ...inserted, actorId: inserted.actor_id, targetId: inserted.target_id, startedAt: inserted.started_at,
-        endedAt: inserted.ended_at, targetEmail: null, targetDisplayName: null } as ImpersonationSession;
+    const active = await fetchActive(supabaseAdmin, authz.ctx.userId);
+    if (active) return active;
+    return {
+      id: inserted.id,
+      actorId: inserted.actor_id,
+      targetId: inserted.target_id,
+      targetEmail: null,
+      targetDisplayName: null,
+      reason: inserted.reason,
+      startedAt: inserted.started_at,
+      endedAt: inserted.ended_at,
+    };
   });
 
 export const stopImpersonation = createServerFn({ method: "POST" })
