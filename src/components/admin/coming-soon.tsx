@@ -1,5 +1,11 @@
-import { Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { StateCard } from "@/components/admin/ui";
+import { Wrench } from "lucide-react";
 
+/**
+ * Canonical "planned but not shipped" placeholder for admin routes.
+ * Uses the shared StateCard so every unfinished surface looks identical.
+ */
 export function ComingSoonPanel({
   title,
   description,
@@ -10,22 +16,28 @@ export function ComingSoonPanel({
   crossLink?: { href: string; label: string };
 }) {
   return (
-    <div className="mx-auto max-w-xl rounded-md border border-dashed border-border/60 bg-background p-10 text-center">
-      <div className="mx-auto grid size-10 place-items-center rounded-md bg-muted text-muted-foreground">
-        <Sparkles className="size-4" />
-      </div>
-      <h2 className="mt-4 text-lg font-semibold tracking-tight">{title}</h2>
-      {description && (
-        <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
-      )}
-      {crossLink && (
-        <a
-          href={crossLink.href}
-          className="mt-4 inline-flex h-8 items-center rounded-md border border-border/60 bg-background px-3 text-xs font-medium hover:bg-muted"
-        >
-          {crossLink.label} →
-        </a>
-      )}
-    </div>
+    <StateCard
+      tone="info"
+      icon={<Wrench className="size-5" />}
+      title={title}
+      description={description}
+      primaryAction={
+        crossLink
+          ? { label: crossLink.label, to: crossLink.href }
+          : { label: "Back to Dashboard", to: "/admin" }
+      }
+    />
+  );
+}
+
+// Kept for legacy call sites that previously rendered a raw anchor tag.
+export function _ComingSoonLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      to={href}
+      className="inline-flex h-8 items-center rounded-md border border-border/60 bg-background px-3 text-xs font-medium hover:bg-muted"
+    >
+      {label} →
+    </Link>
   );
 }
