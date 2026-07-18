@@ -116,9 +116,11 @@ export function GenerateSheet(props: {
     if (!store) return;
     const t = topic.trim();
     if (!t) { toast.error("Add a topic first."); return; }
+    const preset = GOAL_PRESETS.find((g) => g.id === goal);
+    const promptTopic = preset ? `${t} — ${preset.promptFragment}` : t;
     setBusy(true);
     try {
-      const res = (await generateFlashcards({ data: { topic: t, count } })) as {
+      const res = (await generateFlashcards({ data: { topic: promptTopic, count } })) as {
         cards?: Raw[]; flashcards?: Raw[]; items?: Raw[];
       };
       const raw = res.cards ?? res.flashcards ?? res.items ?? [];
