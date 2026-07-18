@@ -630,8 +630,8 @@ function EmptyState({
 
 function buildSuggestions(ctx: ReturnType<typeof useRamanContext>, threads: PinnedThread[]): Suggestion[] {
   const out: Suggestion[] = [];
-  const chapter = ctx.chapter?.title;
-  const subject = ctx.chapter?.subject;
+  const chapter = ctx.chapter?.label;
+  const subject = ctx.chapter?.stage;
   const exam = ctx.exam?.name;
 
   if (threads[0]?.messages.length) {
