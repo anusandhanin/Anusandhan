@@ -46,7 +46,7 @@ import { StepUpDialog } from "@/components/admin/step-up-dialog";
  * decide which controls to show; every mutation is re-authorized on the
  * server and written to the immutable audit log.
  */
-export const Route = createFileRoute("/_authenticated/admin/roles")({
+export const Route = createFileRoute("/_authenticated/admin/users/roles")({
   head: () => ({
     meta: [
       { title: "Roles — Admin" },

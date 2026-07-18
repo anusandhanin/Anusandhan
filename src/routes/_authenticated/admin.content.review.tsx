@@ -43,7 +43,7 @@ import {
 } from "@/lib/content-pipeline.functions";
 
 
-export const Route = createFileRoute("/_authenticated/admin/pipeline")({
+export const Route = createFileRoute("/_authenticated/admin/content/review")({
   head: () => ({
     meta: [
       { title: "Content Pipeline · Admin · Anusandhan" },

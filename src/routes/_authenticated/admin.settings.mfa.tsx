@@ -20,7 +20,7 @@ interface Search { from?: string; reason?: "enroll" | "verify" }
  *
  * Once compliant, redirect back to the URL the user came from.
  */
-export const Route = createFileRoute("/_authenticated/admin/enroll-mfa")({
+export const Route = createFileRoute("/_authenticated/admin/settings/mfa")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     from: typeof s.from === "string" ? s.from : undefined,
     reason: s.reason === "verify" ? "verify" : "enroll",

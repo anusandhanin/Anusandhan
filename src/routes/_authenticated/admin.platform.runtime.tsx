@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getRuntimeDiagnostics } from "@/lib/runtime.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/runtime")({
+export const Route = createFileRoute("/_authenticated/admin/platform/runtime")({
   head: () => ({
     meta: [
       { title: "Runtime — Admin" },

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getAuthDiagnostics } from "@/lib/auth.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/auth")({
+export const Route = createFileRoute("/_authenticated/admin/users/audit")({
   head: () => ({
     meta: [
       { title: "Auth — Admin" },

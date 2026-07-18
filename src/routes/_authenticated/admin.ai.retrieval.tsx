@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getRetrievalDiagnostics } from "@/lib/retrieval.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/retrieval")({
+export const Route = createFileRoute("/_authenticated/admin/ai/retrieval")({
   head: () => ({
     meta: [
       { title: "Retrieval — Admin" },

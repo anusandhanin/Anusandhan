@@ -32,7 +32,7 @@ import {
 import { adminListCampaigns } from "@/lib/seasons.functions";
 import { listCommunities } from "@/lib/community.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/referrals")({
+export const Route = createFileRoute("/_authenticated/admin/community/referrals")({
   head: () => ({ meta: [{ title: "Growth & Community — Admin" }] }),
   component: AdminReferralsPage,
 });

@@ -22,7 +22,7 @@ import {
   opsRetryFailedJobs, opsRefreshConceptWeights, opsTriggerReindex,
 } from "@/lib/pyq-ops.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/pyq-ops")({
+export const Route = createFileRoute("/_authenticated/admin/exams/pyqs")({
   head: () => ({ meta: [
     { title: "PYQ Ops · Admin · Anusandhan" },
     { name: "description", content: "Monitor, maintain, and improve the PYQ Intelligence Engine." },

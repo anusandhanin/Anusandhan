@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getBetaOverview } from "@/lib/beta.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/beta")({
+export const Route = createFileRoute("/_authenticated/admin/community/beta")({
   head: () => ({ meta: [{ title: "Beta Operations — Admin" }] }),
   component: AdminBeta,
 });

@@ -48,7 +48,7 @@ const TYPES: { value: string; label: string; icon: React.ReactNode }[] = [
   { value: "raman_explanation", label: "Raman", icon: <Brain className="size-3.5" /> },
 ];
 
-export const Route = createFileRoute("/_authenticated/admin/content")({
+export const Route = createFileRoute("/_authenticated/admin/content/assets")({
   head: () => ({
     meta: [
       { title: "Content Operations — Anusandhan" },

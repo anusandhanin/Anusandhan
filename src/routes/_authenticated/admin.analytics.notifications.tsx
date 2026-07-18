@@ -17,7 +17,7 @@ import {
  * Backed by `admin_notifications`. Also carries email dispatch status so
  * users can tell whether the email version of an alert made it out.
  */
-export const Route = createFileRoute("/_authenticated/admin/notifications")({
+export const Route = createFileRoute("/_authenticated/admin/analytics/notifications")({
   head: () => ({
     meta: [
       { title: "Notifications — Admin" },

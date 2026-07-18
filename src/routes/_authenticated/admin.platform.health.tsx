@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getObservability } from "@/lib/observability.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/observability")({
+export const Route = createFileRoute("/_authenticated/admin/platform/health")({
   head: () => ({
     meta: [
       { title: "Observability — Admin" },

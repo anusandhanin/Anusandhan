@@ -39,7 +39,7 @@ import {
   type PyqCandidate,
 } from "@/lib/pyq-review.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/pyq-review")({
+export const Route = createFileRoute("/_authenticated/admin/exams/review")({
   head: () => ({
     meta: [
       { title: "PYQ Review · Admin · Anusandhan" },

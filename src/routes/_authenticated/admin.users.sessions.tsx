@@ -27,7 +27,7 @@ import { listUsersWithRoles, type UserRoleRow } from "@/lib/admin-roles.function
  * individual sessions, revoke all, or force a password reset. Every
  * mutation requires a fresh step-up proof.
  */
-export const Route = createFileRoute("/_authenticated/admin/sessions")({
+export const Route = createFileRoute("/_authenticated/admin/users/sessions")({
   head: () => ({
     meta: [
       { title: "Sessions — Admin" },

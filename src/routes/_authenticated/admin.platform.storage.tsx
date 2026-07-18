@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getStorageDiagnostics } from "@/lib/storage.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/storage")({
+export const Route = createFileRoute("/_authenticated/admin/platform/storage")({
   head: () => ({
     meta: [
       { title: "Storage — Admin" },

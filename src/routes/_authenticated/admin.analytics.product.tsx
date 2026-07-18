@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getAdminOverview } from "@/lib/admin-platform.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/overview")({
+export const Route = createFileRoute("/_authenticated/admin/analytics/product")({
   head: () => ({ meta: [{ title: "Admin Overview — Operations" }] }),
   component: AdminOverview,
 });

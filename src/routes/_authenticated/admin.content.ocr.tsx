@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOcrDiagnostics } from "@/lib/ocr.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/ocr")({
+export const Route = createFileRoute("/_authenticated/admin/content/ocr")({
   head: () => ({
     meta: [
       { title: "OCR — Admin" },

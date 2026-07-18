@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_authenticated/admin/feedback")({
+export const Route = createFileRoute("/_authenticated/admin/analytics/feedback")({
   head: () => ({
     meta: [
       { title: "Feedback Inbox · Admin · Anusandhan" },

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDiagnostics } from "@/hooks/use-diagnostics";
 
-export const Route = createFileRoute("/_authenticated/admin/diagnostics")({
+export const Route = createFileRoute("/_authenticated/admin/platform/diagnostics")({
   head: () => ({
     meta: [
       { title: "Diagnostics — Admin" },
