@@ -96,6 +96,7 @@ export function GenerateSheet(props: {
   const [picked, setPicked] = useState<GenerateSource | null>(null);
   const [topic, setTopic] = useState("");
   const [count, setCount] = useState(10);
+  const [goal, setGoal] = useState<GenerationGoal>("revision");
   const [busy, setBusy] = useState(false);
   const reduce = useReducedMotion();
 
