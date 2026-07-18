@@ -696,3 +696,265 @@ export const ErrorPresets = {
     />
   ),
 };
+
+// ─── Operations command-center primitives ───────────────────────────────────
+
+export type HealthStatus =
+  | "healthy"
+  | "warning"
+  | "critical"
+  | "offline"
+  | "not_configured";
+
+const healthCls: Record<HealthStatus, { dot: string; label: string; text: string }> = {
+  healthy: {
+    dot: "bg-emerald-500",
+    text: "text-emerald-700 dark:text-emerald-300",
+    label: "Healthy",
+  },
+  warning: {
+    dot: "bg-amber-500",
+    text: "text-amber-700 dark:text-amber-300",
+    label: "Warning",
+  },
+  critical: {
+    dot: "bg-red-500",
+    text: "text-red-700 dark:text-red-300",
+    label: "Critical",
+  },
+  offline: {
+    dot: "bg-red-500",
+    text: "text-red-700 dark:text-red-300",
+    label: "Offline",
+  },
+  not_configured: {
+    dot: "bg-muted-foreground/40",
+    text: "text-muted-foreground",
+    label: "Idle",
+  },
+};
+
+/**
+ * Compact health card used in the "Platform snapshot" grid. Renders a status
+ * dot, label, and optional hint. Clickable when `to` is provided.
+ */
+export function HealthCard({
+  label,
+  status,
+  hint,
+  to,
+}: {
+  label: string;
+  status: HealthStatus;
+  hint?: string;
+  to?: string;
+}) {
+  const s = healthCls[status];
+  const body = (
+    <>
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium tracking-tight">{label}</span>
+        <span className="relative flex size-2">
+          {status === "healthy" && (
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+          )}
+          <span className={cn("relative inline-flex size-2 rounded-full", s.dot)} />
+        </span>
+      </div>
+      <div className={cn("mt-1 text-xs font-medium", s.text)}>{s.label}</div>
+      {hint && <div className="mt-0.5 text-[11px] text-muted-foreground">{hint}</div>}
+    </>
+  );
+  const cls =
+    "rounded-md border border-border/60 bg-background p-3 transition-all hover:-translate-y-px hover:border-border hover:shadow-sm";
+  if (to) {
+    return (
+      <Link to={to as never} className={cls}>
+        {body}
+      </Link>
+    );
+  }
+  return <div className={cls}>{body}</div>;
+}
+
+export type AlertSeverity = "critical" | "warning" | "info" | "ok";
+
+const severityCfg: Record<
+  AlertSeverity,
+  { ring: string; text: string; dot: string; icon: ReactNode; label: string }
+> = {
+  critical: {
+    ring: "ring-red-500/30 bg-red-500/5",
+    text: "text-red-700 dark:text-red-300",
+    dot: "bg-red-500",
+    icon: <AlertTriangle className="size-3.5" />,
+    label: "Critical",
+  },
+  warning: {
+    ring: "ring-amber-500/30 bg-amber-500/5",
+    text: "text-amber-700 dark:text-amber-300",
+    dot: "bg-amber-500",
+    icon: <AlertTriangle className="size-3.5" />,
+    label: "Warning",
+  },
+  info: {
+    ring: "ring-sky-500/25 bg-sky-500/5",
+    text: "text-sky-700 dark:text-sky-300",
+    dot: "bg-sky-500",
+    icon: <AlertTriangle className="size-3.5" />,
+    label: "Info",
+  },
+  ok: {
+    ring: "ring-emerald-500/25 bg-emerald-500/5",
+    text: "text-emerald-700 dark:text-emerald-300",
+    dot: "bg-emerald-500",
+    icon: <AlertTriangle className="size-3.5" />,
+    label: "OK",
+  },
+};
+
+/**
+ * A single "Needs attention" row. Severity chip, one-line title, quick action.
+ * Never renders raw timestamps — always relative ("5 min ago").
+ */
+export function AttentionRow({
+  severity,
+  title,
+  detail,
+  when,
+  action,
+  to,
+}: {
+  severity: AlertSeverity;
+  title: string;
+  detail?: string;
+  when?: string;
+  action: string;
+  to: string;
+}) {
+  const cfg = severityCfg[severity];
+  return (
+    <Link
+      to={to as never}
+      className={cn(
+        "group flex items-start gap-3 rounded-md px-3 py-3 ring-1 transition-all hover:-translate-y-px hover:shadow-sm",
+        cfg.ring,
+      )}
+    >
+      <span className={cn("mt-1 inline-flex size-2 shrink-0 rounded-full", cfg.dot)} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className={cn("text-[10px] font-semibold uppercase tracking-wider", cfg.text)}>
+            {cfg.label}
+          </span>
+          {when && (
+            <span className="text-[11px] text-muted-foreground">{relative(when)}</span>
+          )}
+        </div>
+        <p className="mt-0.5 truncate text-sm font-medium text-foreground">{title}</p>
+        {detail && <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>}
+      </div>
+      <span className="ml-2 hidden shrink-0 items-center gap-1 self-center rounded-md border border-border/60 bg-background px-2 py-1 text-xs font-medium transition-colors group-hover:bg-muted sm:inline-flex">
+        {action}
+        <ArrowUpRight className="size-3" />
+      </span>
+    </Link>
+  );
+}
+
+function relative(iso: string): string {
+  const t = new Date(iso).getTime();
+  if (!t) return "";
+  const diff = Date.now() - t;
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} hr ago`;
+  const d = Math.floor(h / 24);
+  return `${d}d ago`;
+}
+
+/**
+ * Insight card — plain-English observation. Trend arrow + tone-tinted title.
+ */
+export function InsightCard({
+  title,
+  narrative,
+  tone = "neutral",
+  trend,
+  to,
+}: {
+  title: string;
+  narrative: string;
+  tone?: "positive" | "negative" | "neutral";
+  trend?: "up" | "down" | "flat";
+  to?: string;
+}) {
+  const toneText =
+    tone === "positive"
+      ? "text-emerald-600 dark:text-emerald-400"
+      : tone === "negative"
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-muted-foreground";
+  const arrow = trend === "up" ? "↗" : trend === "down" ? "↘" : "→";
+  const body = (
+    <>
+      <div className="flex items-center gap-2">
+        <span className={cn("text-lg leading-none", toneText)}>{arrow}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </span>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-foreground">{narrative}</p>
+    </>
+  );
+  const cls =
+    "rounded-md border border-border/60 bg-background p-4 transition-all hover:-translate-y-px hover:border-border hover:shadow-sm";
+  if (to) {
+    return (
+      <Link to={to as never} className={cls}>
+        {body}
+      </Link>
+    );
+  }
+  return <div className={cls}>{body}</div>;
+}
+
+/**
+ * A large, animated live-metric block. Sits above the fold; numbers count up.
+ */
+export function LiveMetric({
+  label,
+  value,
+  hint,
+  tone = "neutral",
+  icon,
+  loading,
+}: {
+  label: string;
+  value: number | undefined | null;
+  hint?: ReactNode;
+  tone?: KpiTone;
+  icon?: ReactNode;
+  loading?: boolean;
+}) {
+  return (
+    <div className="rounded-md border border-border/60 bg-background p-4 transition-all hover:-translate-y-px hover:shadow-sm">
+      <div className="flex items-center justify-between text-muted-foreground">
+        <span className="text-[11px] font-medium uppercase tracking-wider">{label}</span>
+        {icon && <span className={cn("opacity-70", toneCls[tone])}>{icon}</span>}
+      </div>
+      {loading ? (
+        <div className="mt-2 h-8 w-24 animate-pulse rounded bg-muted" />
+      ) : (
+        <div className={cn("mt-1.5 text-3xl font-semibold tracking-tight tabular-nums", toneCls[tone])}>
+          <CountUp value={value ?? 0} />
+        </div>
+      )}
+      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+    </div>
+  );
+}
+
