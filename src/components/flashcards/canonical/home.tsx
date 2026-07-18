@@ -1147,3 +1147,193 @@ function shuffleArr<T>(arr: T[]): T[] {
 
 // Keep unused imports referenced for future work (documentation, side panels).
 export const _icons = { X, FileText, NotebookPen, GraduationCap, HelpCircle, BookOpen };
+
+/* ────────────────────────────────────────────────────────────────
+ * V4 — Context header, struggle intervention, reflection
+ * ──────────────────────────────────────────────────────────────── */
+
+function ContextHeader({ card }: { card: Flashcard }) {
+  const ribbon = useMemo(() => deriveRibbon(card), [card]);
+  const crumbs = [card.subject_id, card.chapter_id, card.topic].filter(Boolean) as string[];
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span
+        className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-3 py-1.5 rounded-full"
+        style={{ background: "rgba(11,18,32,0.08)", color: COLOR.ink }}
+      >
+        <span aria-hidden>{ribbon.icon}</span> {ribbon.text}
+      </span>
+      {crumbs.length ? (
+        <span className="text-xs truncate max-w-[60ch]" style={{ color: COLOR.inkMuted }}>
+          {crumbs.join(" › ")}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+const STRUGGLE_OPTIONS: { kind: "explain" | "mnemonic" | "practice" | "skip"; label: string; emoji: string }[] = [
+  { kind: "explain",  label: "Explain it differently", emoji: "✨" },
+  { kind: "mnemonic", label: "Give me a memory trick", emoji: "🧠" },
+  { kind: "practice", label: "Practise again in a bit", emoji: "🎯" },
+  { kind: "skip",     label: "Skip for now",           emoji: "⏭️" },
+];
+
+function StruggleSheet(props: {
+  signal: StruggleSignal | null;
+  onClose: () => void;
+  onAction: (kind: "explain" | "mnemonic" | "practice" | "skip") => void;
+}) {
+  return (
+    <AnimatePresence>
+      {props.signal ? (
+        <motion.div
+          className="fixed inset-0 z-50 grid place-items-end sm:place-items-center p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <button
+            aria-label="Close"
+            onClick={props.onClose}
+            className="absolute inset-0 cursor-default"
+            style={{ background: "rgba(11,18,32,0.35)" }}
+          />
+          <motion.div
+            role="dialog"
+            aria-label="Raman is here to help"
+            className="relative w-full max-w-[520px] rounded-3xl p-7"
+            initial={{ y: 30, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 20, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            style={{ background: COLOR.card, boxShadow: "0 40px 80px -30px rgba(15,23,42,0.35)" }}
+          >
+            <div className="text-3xl mb-2" aria-hidden>🫶</div>
+            <h3 className="font-heading text-2xl font-semibold" style={{ color: COLOR.ink }}>
+              This one keeps slipping.
+            </h3>
+            <p className="mt-2 text-sm" style={{ color: COLOR.inkMuted }}>
+              You've marked it "Again" three times. Let Raman try a different angle.
+            </p>
+            <div className="mt-6 grid gap-2">
+              {STRUGGLE_OPTIONS.map((o) => (
+                <motion.button
+                  key={o.kind}
+                  type="button"
+                  onClick={() => props.onAction(o.kind)}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full text-left inline-flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium"
+                  style={{ background: "rgba(11,18,32,0.05)", color: COLOR.ink }}
+                >
+                  <span aria-hidden className="text-lg">{o.emoji}</span>
+                  {o.label}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function SessionReflection(props: {
+  total: number;
+  retention: number;
+  reflection: Reflection | null;
+  onContinue: () => void;
+}) {
+  const r = props.reflection;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: EASE_OUT }}
+      className="relative mt-16 lg:mt-24 max-w-[720px] mx-auto text-center"
+    >
+      <Confetti />
+      <div className="text-5xl mb-6" aria-hidden>✨</div>
+      <h1
+        className="font-heading font-semibold tracking-tight leading-[1.05] text-[clamp(2.25rem,4vw,3.5rem)]"
+        style={{ color: COLOR.ink }}
+      >
+        Today's reflection
+      </h1>
+      {r ? (
+        <p className="mt-4 text-base sm:text-lg" style={{ color: COLOR.inkMuted }}>
+          {r.headline}
+        </p>
+      ) : null}
+
+      <div className="mt-10 grid grid-cols-3 gap-3 max-w-[520px] mx-auto">
+        <Stat label="Reviewed" value={`${props.total}`} />
+        <Stat label="Retention" value={`${props.retention}%`} />
+        <Stat label="Mastered" value={`${r?.mastered.length ?? 0}`} />
+      </div>
+
+      {r && (r.improved.length || r.struggled.length) ? (
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 text-left">
+          {r.improved.length ? (
+            <ReflectionBlock title="Improved" emoji="📈" items={r.improved} tone="ink" />
+          ) : null}
+          {r.struggled.length ? (
+            <ReflectionBlock title="Needs care" emoji="⚠️" items={r.struggled} tone="muted" />
+          ) : null}
+        </div>
+      ) : null}
+
+      {r?.recommendNext ? (
+        <p className="mt-8 text-sm" style={{ color: COLOR.inkMuted }}>
+          Tomorrow, revisit <span style={{ color: COLOR.ink }} className="font-semibold">{r.recommendNext}</span>.
+        </p>
+      ) : null}
+
+      <motion.button
+        type="button"
+        onClick={props.onContinue}
+        whileHover={{ y: -3 }}
+        whileTap={{ scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 360, damping: 24 }}
+        className="mt-8 inline-flex items-center gap-2 h-12 px-6 rounded-full text-sm font-semibold"
+        style={{
+          background: COLOR.navy,
+          color: "#F7F4EE",
+          boxShadow: "0 20px 40px -20px rgba(15,23,42,0.6)",
+        }}
+      >
+        <Wand2 className="size-4" /> Continue learning
+      </motion.button>
+    </motion.div>
+  );
+}
+
+function ReflectionBlock({
+  title, emoji, items, tone,
+}: { title: string; emoji: string; items: string[]; tone: "ink" | "muted" }) {
+  return (
+    <div
+      className="p-5 rounded-2xl"
+      style={{ background: "#FFFFFF", boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.06)" }}
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <span aria-hidden>{emoji}</span>
+        <div className="text-[11px] font-semibold tracking-[0.18em]" style={{ color: COLOR.inkMuted }}>
+          {title.toUpperCase()}
+        </div>
+      </div>
+      <ul className="space-y-1.5">
+        {items.map((it) => (
+          <li key={it} className="text-sm" style={{ color: tone === "ink" ? COLOR.ink : COLOR.inkMuted }}>
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// SessionComplete kept for reference; SessionReflection is the active surface.
+export const _unused = SessionComplete;
+
