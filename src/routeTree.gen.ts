@@ -126,6 +126,7 @@ import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_a
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
 import { Route as AuthenticatedAdminStorageRouteImport } from './routes/_authenticated/admin.storage'
+import { Route as AuthenticatedAdminSessionsRouteImport } from './routes/_authenticated/admin.sessions'
 import { Route as AuthenticatedAdminRuntimeRouteImport } from './routes/_authenticated/admin.runtime'
 import { Route as AuthenticatedAdminRolesRouteImport } from './routes/_authenticated/admin.roles'
 import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authenticated/admin.retrieval'
@@ -789,6 +790,12 @@ const AuthenticatedAdminStorageRoute =
     path: '/storage',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminSessionsRoute =
+  AuthenticatedAdminSessionsRouteImport.update({
+    id: '/sessions',
+    path: '/sessions',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminRuntimeRoute =
   AuthenticatedAdminRuntimeRouteImport.update({
     id: '/runtime',
@@ -1040,6 +1047,7 @@ export interface FileRoutesByFullPath {
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
   '/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
+  '/admin/sessions': typeof AuthenticatedAdminSessionsRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -1183,6 +1191,7 @@ export interface FileRoutesByTo {
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
   '/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
+  '/admin/sessions': typeof AuthenticatedAdminSessionsRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -1331,6 +1340,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
   '/_authenticated/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/_authenticated/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
+  '/_authenticated/admin/sessions': typeof AuthenticatedAdminSessionsRoute
   '/_authenticated/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
@@ -1479,6 +1489,7 @@ export interface FileRouteTypes {
     | '/admin/retrieval'
     | '/admin/roles'
     | '/admin/runtime'
+    | '/admin/sessions'
     | '/admin/storage'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -1622,6 +1633,7 @@ export interface FileRouteTypes {
     | '/admin/retrieval'
     | '/admin/roles'
     | '/admin/runtime'
+    | '/admin/sessions'
     | '/admin/storage'
     | '/admin/studio'
     | '/ai/doubt-solver'
@@ -1769,6 +1781,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/retrieval'
     | '/_authenticated/admin/roles'
     | '/_authenticated/admin/runtime'
+    | '/_authenticated/admin/sessions'
     | '/_authenticated/admin/storage'
     | '/_authenticated/admin/studio'
     | '/_authenticated/ai/doubt-solver'
@@ -2688,6 +2701,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStorageRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/sessions': {
+      id: '/_authenticated/admin/sessions'
+      path: '/sessions'
+      fullPath: '/admin/sessions'
+      preLoaderRoute: typeof AuthenticatedAdminSessionsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/runtime': {
       id: '/_authenticated/admin/runtime'
       path: '/runtime'
@@ -2913,6 +2933,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminRetrievalRoute: typeof AuthenticatedAdminRetrievalRoute
   AuthenticatedAdminRolesRoute: typeof AuthenticatedAdminRolesRoute
   AuthenticatedAdminRuntimeRoute: typeof AuthenticatedAdminRuntimeRoute
+  AuthenticatedAdminSessionsRoute: typeof AuthenticatedAdminSessionsRoute
   AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -2937,6 +2958,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminRetrievalRoute: AuthenticatedAdminRetrievalRoute,
   AuthenticatedAdminRolesRoute: AuthenticatedAdminRolesRoute,
   AuthenticatedAdminRuntimeRoute: AuthenticatedAdminRuntimeRoute,
+  AuthenticatedAdminSessionsRoute: AuthenticatedAdminSessionsRoute,
   AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
