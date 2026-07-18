@@ -5,6 +5,8 @@ import { ErrorBoundary } from "@/components/site/error-boundary";
 import { ExamContextBridge } from "@/components/exam/exam-context-bridge";
 import { ExamContextProvider } from "@/contexts/exam-context";
 import { UniversalCommandCenter } from "@/components/command-center/universal-command-center";
+import { AppShell } from "@/components/site/app-shell";
+
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
