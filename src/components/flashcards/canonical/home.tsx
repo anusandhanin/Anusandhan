@@ -763,6 +763,8 @@ function SessionPanel(props: {
   reviewed: number;
   remaining: number;
   total: number;
+  upcoming: Flashcard[];
+  plan: SessionPlan;
   onCta: () => void;
   flipped: boolean;
 }) {
@@ -788,6 +790,18 @@ function SessionPanel(props: {
       >
         {props.flipped ? "How well did you know it?" : "Try to recall, then flip."}
       </h1>
+
+      {props.plan.reasons.length > 0 ? (
+        <ul className="mt-5 space-y-1.5 text-sm" style={{ color: COLOR.inkMuted }}>
+          {props.plan.reasons.slice(0, 3).map((r, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-1.5 size-1.5 rounded-full shrink-0" style={{ background: COLOR.ink, opacity: 0.55 }} />
+              <span>{r}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
 
       <div className="mt-8">
         <div
