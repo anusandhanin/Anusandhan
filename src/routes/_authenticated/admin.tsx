@@ -42,9 +42,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
     // MFA enforcement — every admin must reach aal2. Skip the check on the
     // enrollment route itself so users can actually enroll.
-    const isEnrollRoute =
-      location.pathname.startsWith("/admin/settings/mfa") ||
-      location.pathname.startsWith("/admin/enroll-mfa");
+    const isEnrollRoute = location.pathname.startsWith("/admin/settings/mfa");
     if (!isEnrollRoute) {
       try {
         const { data: aalRes } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
