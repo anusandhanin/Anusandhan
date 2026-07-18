@@ -152,7 +152,6 @@ import { Route as AuthenticatedAdminCommunityRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminBetaRouteImport } from './routes/_authenticated/admin.beta'
 import { Route as AuthenticatedAdminAuthRouteImport } from './routes/_authenticated/admin.auth'
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
-import { Route as AuthenticatedAdminAiHealthRouteImport } from './routes/_authenticated/admin.ai-health'
 import { Route as AuthenticatedAdminAiRouteImport } from './routes/_authenticated/admin.ai'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -994,12 +993,6 @@ const AuthenticatedAdminAnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminAiHealthRoute =
-  AuthenticatedAdminAiHealthRouteImport.update({
-    id: '/ai-health',
-    path: '/ai-health',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminAiRoute = AuthenticatedAdminAiRouteImport.update({
   id: '/ai',
   path: '/ai',
@@ -1418,7 +1411,6 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/ai': typeof AuthenticatedAdminAiRouteWithChildren
-  '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRouteWithChildren
   '/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/admin/beta': typeof AuthenticatedAdminBetaRoute
@@ -1617,7 +1609,6 @@ export interface FileRoutesByTo {
   '/exam-hub': typeof ExamHubIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/admin/beta': typeof AuthenticatedAdminBetaRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
@@ -1815,7 +1806,6 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/ai': typeof AuthenticatedAdminAiRouteWithChildren
-  '/_authenticated/admin/ai-health': typeof AuthenticatedAdminAiHealthRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRouteWithChildren
   '/_authenticated/admin/auth': typeof AuthenticatedAdminAuthRoute
   '/_authenticated/admin/beta': typeof AuthenticatedAdminBetaRoute
@@ -2020,7 +2010,6 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/ai'
-    | '/admin/ai-health'
     | '/admin/analytics'
     | '/admin/auth'
     | '/admin/beta'
@@ -2219,7 +2208,6 @@ export interface FileRouteTypes {
     | '/exam-hub'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/ai-health'
     | '/admin/auth'
     | '/admin/beta'
     | '/admin/diagnostics'
@@ -2416,7 +2404,6 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/ai'
-    | '/_authenticated/admin/ai-health'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/auth'
     | '/_authenticated/admin/beta'
@@ -3591,13 +3578,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/ai-health': {
-      id: '/_authenticated/admin/ai-health'
-      path: '/ai-health'
-      fullPath: '/admin/ai-health'
-      preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/ai': {
       id: '/_authenticated/admin/ai'
       path: '/ai'
@@ -4223,7 +4203,6 @@ const AuthenticatedAdminUsersRouteWithChildren =
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiRoute: typeof AuthenticatedAdminAiRouteWithChildren
-  AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
   AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRouteWithChildren
   AuthenticatedAdminAuthRoute: typeof AuthenticatedAdminAuthRoute
   AuthenticatedAdminBetaRoute: typeof AuthenticatedAdminBetaRoute
@@ -4255,7 +4234,6 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiRoute: AuthenticatedAdminAiRouteWithChildren,
-  AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
   AuthenticatedAdminAnalyticsRoute:
     AuthenticatedAdminAnalyticsRouteWithChildren,
   AuthenticatedAdminAuthRoute: AuthenticatedAdminAuthRoute,
