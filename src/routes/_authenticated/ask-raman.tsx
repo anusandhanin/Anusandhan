@@ -455,7 +455,7 @@ function AskRaman() {
             </div>
 
             {/* Chat area */}
-            <div className="bg-card border border-border rounded-3xl p-4 min-h-[50vh] max-h-[60vh] overflow-y-auto space-y-4" aria-live="polite">
+            <div className="bg-card/60 border border-border/60 rounded-3xl p-5 sm:p-6 min-h-[52vh] max-h-[62vh] overflow-y-auto space-y-5" aria-live="polite">
               {isEmpty ? (
                 <EmptyState
                   suggestions={suggestions}
