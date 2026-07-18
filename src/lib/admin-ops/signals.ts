@@ -496,9 +496,9 @@ export function useActivityFeed() {
           id: string;
           status: string;
           updated_at: string;
-          source_name?: string | null;
+          current_stage_label?: string | null;
         };
-        const label = r.source_name ? ` "${r.source_name}"` : "";
+        const label = r.current_stage_label ? ` (${r.current_stage_label})` : "";
         out.push({
           id: `ing:${r.id}`,
           when: r.updated_at,
