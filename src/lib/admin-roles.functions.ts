@@ -644,8 +644,3 @@ export function isKnownRole(v: string): v is AppRole {
   return (ROLE_ORDER as string[]).includes(v);
 }
 
-// small convenience for UI to check cache-flag semantics from a raw list
-export function hasCapability(roles: AppRole[], capability: Capability): boolean {
-  const cache = { roles, set: new Set<Capability>() };
-  return cachedCan(cache, capability) || (roles.length > 0 && ROLE_ORDER.includes(roles[0]));
-}
