@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus, Trash2, Users, BookOpenCheck, FolderTree, NotebookPen, BarChart3 } from "lucide-react";
+import { Plus, Trash2, Users, BookOpenCheck, FolderTree, NotebookPen, BarChart3, UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,9 +23,17 @@ function AdminPanel() {
   const [tab, setTab] = useState<Tab>("subjects");
   return (
     <AppShell>
-      <header className="mb-6">
-        <h1 className="font-heading text-3xl font-bold">Admin panel</h1>
-        <p className="text-muted-foreground">Manage subjects, quizzes, notes, and view analytics.</p>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-3xl font-bold">Admin panel</h1>
+          <p className="text-muted-foreground">Manage subjects, quizzes, notes, and view analytics.</p>
+        </div>
+        <Link
+          to="/admin/roles"
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-muted"
+        >
+          <UserCog className="size-4" /> Manage roles
+        </Link>
       </header>
       <div className="flex flex-wrap gap-2 mb-6">
         {([
