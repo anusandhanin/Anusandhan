@@ -258,12 +258,12 @@ function AskRaman() {
       if (ocrPreviewUrl) URL.revokeObjectURL(ocrPreviewUrl);
       setOcrPreviewUrl(preview);
       setPendingFile(compressed);
+      setPendingDataUrl(isImage(compressed) ? dataUrl : null);
       const result = await analyzeAskRamanMedia({ data: { data_url: dataUrl, filename: compressed.name } });
       setOcrResult(result);
       setOcrOpen(true);
     } catch (e: any) {
       setAnalyzeError(e?.message ?? "Raman couldn't read that file. You can still send it as an attachment.");
-      // Fallback: attach the file so the student isn't stuck
       setFiles((p) => [...p, raw]);
     } finally {
       setAnalyzing(false);
@@ -273,14 +273,19 @@ function AskRaman() {
   const confirmOcr = useCallback((text: string) => {
     setOcrOpen(false);
     const file = pendingFile;
+    const dataUrl = pendingDataUrl;
     const subject = ocrResult?.subject;
+    const subjectLabel = SUBJECT_LABEL[subject ?? "general"]?.label ?? "General";
+    const confidence = ocrResult?.confidence;
+    const extractedText = text.trim();
     setPendingFile(null);
-    const label = SUBJECT_LABEL[subject ?? "general"]?.label ?? "General";
-    const prompt = text.trim()
-      ? `${text.trim()}\n\n_(Subject detected: ${label})_`
-      : "Please help me with the attached file.";
-    void send(prompt, file ? [file] : []);
-  }, [pendingFile, ocrResult]); // eslint-disable-line react-hooks/exhaustive-deps
+    setPendingDataUrl(null);
+    const prompt = extractedText || "Please help me with the attached file.";
+    void send(prompt, file ? [file] : [], {
+      imageDataUrl: dataUrl ?? undefined,
+      ocr: { subject, subjectLabel, confidence, extractedText },
+    });
+  }, [pendingFile, pendingDataUrl, ocrResult]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleFileAdd = (list: FileList | null, autoSend = false) => {
     if (!list || !list.length) return;
