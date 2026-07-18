@@ -395,7 +395,7 @@ function AskRaman() {
                 <EmptyState
                   suggestions={suggestions}
                   onSuggest={runSuggestion}
-                  chapter={ctx.chapter?.title}
+                  chapter={ctx.chapter?.label}
                   exam={ctx.exam?.name}
                 />
               ) : active!.messages.map((m) => (
