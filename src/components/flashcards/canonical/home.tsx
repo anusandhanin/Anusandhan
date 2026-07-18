@@ -456,6 +456,7 @@ function CardStage(props: {
   ramanOpen: boolean;
   onRamanToggle: () => void;
   onTestAgain: () => void;
+  related: Flashcard[];
 }) {
   const reduce = useReducedMotion();
 
