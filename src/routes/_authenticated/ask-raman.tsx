@@ -478,6 +478,13 @@ function AskRaman() {
                         {(m.metadata?.citations?.length ?? 0) > 0 ? (
                           <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
                         ) : null}
+                        <PostAnswerActions
+                          answer={m.text}
+                          question={findQuestionFor(active!.messages, m.id)}
+                          subject={ctx.chapter?.stage}
+                          onAsk={(p) => void send(p)}
+                          onFocusComposer={() => textareaRef.current?.focus()}
+                        />
                       </>
                     )}
                   </div>
