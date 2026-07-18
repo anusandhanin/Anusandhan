@@ -175,5 +175,6 @@ export function AppShell({
       {user ? <FloatingRamanAssistant /> : null}
     </div>
     </RC8Provider>
+    </AppShellMountedContext.Provider>
   );
 }
