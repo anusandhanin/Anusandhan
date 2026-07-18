@@ -320,7 +320,6 @@ function CardStage(props: {
           style={{ perspective: 1200 }}
         >
           <motion.button
-            ref={dragRef}
             type="button"
             onClick={props.onFlip}
             drag={reduce ? false : "x"}
