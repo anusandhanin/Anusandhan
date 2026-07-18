@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Activity, DollarSign, Route as RouteIcon, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
@@ -12,18 +12,6 @@ export const Route = createFileRoute("/_authenticated/admin/ai-health")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    // Reuse the pattern from /admin: check user_roles.
-    const userId = (context as { user?: { id?: string } }).user?.id;
-    if (!userId) throw redirect({ to: "/auth" });
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!data) throw redirect({ to: "/dashboard" });
-  },
   component: AiHealthPage,
 });
 

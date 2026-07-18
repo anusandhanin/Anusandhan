@@ -3,7 +3,7 @@
 // Analytics · Search · Audit. Every action is a real backend call.
 
 import { useState } from "react";
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -28,13 +28,6 @@ export const Route = createFileRoute("/_authenticated/admin/pyq-ops")({
     { name: "description", content: "Monitor, maintain, and improve the PYQ Intelligence Engine." },
     { name: "robots", content: "noindex" },
   ] }),
-  beforeLoad: async ({ context }) => {
-    const userId = (context as { user?: { id: string } }).user?.id;
-    if (!userId) throw redirect({ to: "/auth" });
-    const { data } = await supabase.from("user_roles").select("role")
-      .eq("user_id", userId).eq("role", "admin").maybeSingle();
-    if (!data) throw redirect({ to: "/dashboard" });
-  },
   errorComponent: ({ error, reset }) => {
     const router = useRouter();
     return (

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -21,7 +21,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LoadingState } from "@/components/ui/state";
-import { supabase } from "@/integrations/supabase/client";
 import {
   getAdminOverview,
   listRecentFeedback,
@@ -36,17 +35,6 @@ export const Route = createFileRoute("/_authenticated/admin/studio")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    const userId = (context as { user?: { id: string } }).user?.id;
-    if (!userId) throw redirect({ to: "/auth" });
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!data) throw redirect({ to: "/dashboard" });
-  },
   errorComponent: ({ error, reset }) => {
     const router = useRouter();
     return (

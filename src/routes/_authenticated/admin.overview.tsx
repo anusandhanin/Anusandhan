@@ -1,25 +1,13 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { AppShell } from "@/components/site/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
 import { getAdminOverview } from "@/lib/admin-platform.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/overview")({
   head: () => ({ meta: [{ title: "Admin Overview — Operations" }] }),
-  beforeLoad: async ({ context }) => {
-    const userId = (context as { user?: { id?: string } }).user?.id;
-    if (!userId) throw redirect({ to: "/auth" });
-    const { data } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!data) throw redirect({ to: "/dashboard" });
-  },
   component: AdminOverview,
 });
 
