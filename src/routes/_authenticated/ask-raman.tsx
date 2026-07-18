@@ -685,7 +685,65 @@ function findQuestionFor(messages: DoubtMessage[], assistantId: string): string 
   return undefined;
 }
 
-/* ---------------- Action Tiles ---------------- */
+/* ---------------- User Message (light, right-aligned, with image + OCR) ---------------- */
+
+function UserMessage({ message }: { message: DoubtMessage }) {
+  const img = message.metadata?.imageDataUrl;
+  const ocr = message.metadata?.ocr;
+  const [showOcr, setShowOcr] = useState(false);
+  const confidencePct = ocr?.confidence != null ? Math.round(ocr.confidence * 100) : null;
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[85%] sm:max-w-[70%] space-y-2">
+        {img && (
+          <div className="rounded-2xl overflow-hidden border border-border/60 bg-card">
+            <img src={img} alt="Uploaded question" className="block w-full max-h-72 object-contain bg-muted/30" />
+            {(ocr?.subjectLabel || confidencePct != null) && (
+              <div className="flex items-center gap-2 px-3 py-2 text-[11.5px] text-muted-foreground border-t border-border/50 bg-card">
+                {ocr?.subjectLabel && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-soft text-brand font-medium">
+                    {ocr.subjectLabel}
+                  </span>
+                )}
+                {confidencePct != null && (
+                  <span className="tabular-nums">Read with {confidencePct}% confidence</span>
+                )}
+                {ocr?.extractedText && (
+                  <button
+                    type="button"
+                    onClick={() => setShowOcr((v) => !v)}
+                    className="ml-auto text-brand hover:underline"
+                    aria-expanded={showOcr}
+                  >
+                    {showOcr ? "Hide" : "View"} extracted text
+                  </button>
+                )}
+              </div>
+            )}
+            {showOcr && ocr?.extractedText && (
+              <div className="px-3 py-2 border-t border-border/50 bg-muted/30 text-[12.5px] whitespace-pre-wrap font-mono text-foreground/90">
+                {ocr.extractedText}
+              </div>
+            )}
+          </div>
+        )}
+        {message.attachments && message.attachments.length > 0 && !img && (
+          <div className="flex flex-wrap gap-1.5 justify-end">
+            {message.attachments.map((a, i) => (
+              <span key={i} className="text-[10.5px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">📎 {a.name}</span>
+            ))}
+          </div>
+        )}
+        {message.text && (
+          <div className="rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed bg-muted/70 text-foreground whitespace-pre-wrap">
+            {message.text}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 type TileProps = {
   onPhoto: () => void;
