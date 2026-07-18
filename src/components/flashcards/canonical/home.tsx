@@ -431,6 +431,8 @@ function SplitStage(props: {
         reviewed={props.reviewed}
         remaining={props.remaining}
         total={props.total}
+        upcoming={props.upcoming}
+        plan={props.plan}
         onCta={props.onFlip}
         flipped={props.flipped}
       />
