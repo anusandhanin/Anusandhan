@@ -546,7 +546,7 @@ function AskRaman() {
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
-                    onClick={() => cameraInputRef.current?.click()}
+                    onClick={() => setCameraOpen(true)}
                     className="size-9 grid place-items-center rounded-xl hover:bg-muted"
                     aria-label="Take a photo"
                     title="Take a photo"
