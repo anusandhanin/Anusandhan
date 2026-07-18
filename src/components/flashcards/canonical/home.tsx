@@ -242,6 +242,9 @@ export function FlashcardsHome() {
             >
               <SplitStage
                 card={current}
+                all={all}
+                upcoming={order.slice(index + 1, index + 4)}
+                plan={plan}
                 flipped={flipped}
                 direction={direction}
                 reviewed={reviewed}
@@ -268,11 +271,12 @@ export function FlashcardsHome() {
               />
             </motion.div>
           ) : showComplete ? (
-            <SessionComplete
+            <SessionReflection
               key="complete"
               total={sessionTotal}
               retention={retention}
-              onGenerate={() => openGenerate("concept")}
+              reflection={reflection}
+              onContinue={() => openGenerate("concept")}
             />
           ) : showEmpty ? (
             <CaughtUp
@@ -284,6 +288,33 @@ export function FlashcardsHome() {
           ) : null}
         </AnimatePresence>
       </main>
+
+      <StruggleSheet
+        signal={struggle}
+        onClose={() => {
+          setStruggle(null);
+          advance();
+        }}
+        onAction={(kind) => {
+          if (struggle) struggleRef.current.acknowledge(struggle.conceptKey);
+          setStruggle(null);
+          if (kind === "practice") {
+            // Requeue at the end for another pass.
+            setOrder((prev) => {
+              const next = prev.slice();
+              const [c] = next.splice(index, 1);
+              if (c) next.push(c);
+              return next;
+            });
+            setSessionTotal((n) => n + 1);
+            setFlipped(false);
+          } else if (kind === "explain" || kind === "mnemonic") {
+            setRamanOpen(true);
+          } else {
+            advance();
+          }
+        }}
+      />
 
       <GenerateSheet
         open={genOpen}
