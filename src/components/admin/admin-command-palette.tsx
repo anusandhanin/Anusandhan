@@ -26,6 +26,11 @@ import {
   Database,
   Activity,
   Boxes,
+  Flag,
+  ScrollText,
+  HelpCircle,
+  Network,
+  Layers,
 } from "lucide-react";
 
 type Entry = {
@@ -38,6 +43,7 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
+  // Top-level destinations
   { group: "Go to", label: "Dashboard", to: "/admin", icon: LayoutDashboard, shortcut: "G D" },
   { group: "Go to", label: "Users", to: "/admin/users/roles", icon: Users, shortcut: "G U" },
   { group: "Go to", label: "Content", to: "/admin/content/draft", icon: FileText, shortcut: "G C" },
@@ -48,34 +54,51 @@ const ENTRIES: Entry[] = [
   { group: "Go to", label: "Community", to: "/admin/community/referrals", icon: Heart },
   { group: "Go to", label: "Settings", to: "/admin/settings/mfa", icon: Settings, shortcut: "G S" },
 
-  { group: "Users", label: "Roles & admins", to: "/admin/users/roles", icon: Users },
-  { group: "Users", label: "Active sessions", to: "/admin/users/sessions", icon: ShieldCheck },
-  { group: "Users", label: "Audit log", to: "/admin/users/audit", icon: FileText, keywords: "auth security audit" },
+  // Users
+  { group: "Users", label: "Roles & admins", to: "/admin/users/roles", icon: Users, keywords: "permissions grant revoke" },
+  { group: "Users", label: "Active sessions", to: "/admin/users/sessions", icon: ShieldCheck, keywords: "device revoke sign out" },
+  { group: "Users", label: "Audit log", to: "/admin/users/audit", icon: ScrollText, keywords: "auth security audit trail" },
 
-  { group: "Content", label: "Draft (Studio)", to: "/admin/content/draft", icon: Sparkles },
-  { group: "Content", label: "Review pipeline", to: "/admin/content/review", icon: Boxes },
-  { group: "Content", label: "OCR queue", to: "/admin/content/ocr", icon: FileText },
-  { group: "Content", label: "Learning assets", to: "/admin/content/assets", icon: FileText },
+  // Content
+  { group: "Content", label: "Draft (Studio)", to: "/admin/content/draft", icon: Sparkles, keywords: "editor create" },
+  { group: "Content", label: "Review pipeline", to: "/admin/content/review", icon: Boxes, keywords: "approve moderation" },
+  { group: "Content", label: "OCR queue", to: "/admin/content/ocr", icon: FileText, keywords: "pdf scan extract jobs" },
+  { group: "Content", label: "Learning assets", to: "/admin/content/assets", icon: Layers, keywords: "media files upload" },
 
-  { group: "Exams", label: "PYQ operations", to: "/admin/exams/pyqs", icon: GraduationCap },
-  { group: "Exams", label: "PYQ review queue", to: "/admin/exams/review", icon: GraduationCap },
+  // Exams
+  { group: "Exams", label: "PYQ operations", to: "/admin/exams/pyqs", icon: GraduationCap, keywords: "previous year questions" },
+  { group: "Exams", label: "PYQ review queue", to: "/admin/exams/review", icon: HelpCircle, keywords: "questions moderation" },
 
-  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain },
-  { group: "AI Operations", label: "Retrieval", to: "/admin/ai/retrieval", icon: Database },
+  // AI Operations — questions, concepts, models
+  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain, keywords: "models providers gemini openai claude" },
+  { group: "AI Operations", label: "Models", to: "/admin/ai/models", icon: Brain, keywords: "gemini gpt claude routing" },
+  { group: "AI Operations", label: "Embeddings", to: "/admin/ai/embeddings", icon: Network, keywords: "vectors concepts" },
+  { group: "AI Operations", label: "Retrieval (RAG)", to: "/admin/ai/retrieval", icon: Database, keywords: "search concepts vector" },
+  { group: "AI Operations", label: "Costs", to: "/admin/ai/costs", icon: BarChart3, keywords: "spend budget tokens" },
 
-  { group: "Platform", label: "System health", to: "/admin/platform/health", icon: Activity },
-  { group: "Platform", label: "Runtime", to: "/admin/platform/runtime", icon: Cpu },
-  { group: "Platform", label: "Storage", to: "/admin/platform/storage", icon: Database },
-  { group: "Platform", label: "Diagnostics", to: "/admin/platform/diagnostics", icon: Activity },
+  // Platform — jobs, logs, workers, storage, flags
+  { group: "Platform", label: "System health", to: "/admin/platform/health", icon: Activity, keywords: "status uptime" },
+  { group: "Platform", label: "Runtime", to: "/admin/platform/runtime", icon: Cpu, keywords: "cpu memory" },
+  { group: "Platform", label: "Storage", to: "/admin/platform/storage", icon: Database, keywords: "buckets files disk" },
+  { group: "Platform", label: "Workers & jobs", to: "/admin/platform/workers", icon: Boxes, keywords: "queue background jobs cron" },
+  { group: "Platform", label: "Diagnostics", to: "/admin/platform/diagnostics", icon: Activity, keywords: "debug troubleshoot" },
+  { group: "Platform", label: "Logs", to: "/admin/platform/logs", icon: ScrollText, keywords: "stdout errors trace" },
+  { group: "Platform", label: "Feature flags", to: "/admin/platform/flags", icon: Flag, keywords: "toggles experiments rollout" },
+  { group: "Platform", label: "OCR pipeline", to: "/admin/platform/ocr", icon: FileText, keywords: "jobs queue" },
+  { group: "Platform", label: "Retrieval index", to: "/admin/platform/retrieval", icon: Database, keywords: "vectors search" },
 
-  { group: "Analytics", label: "Product overview", to: "/admin/analytics/product", icon: BarChart3 },
-  { group: "Analytics", label: "Feedback", to: "/admin/analytics/feedback", icon: FileText },
-  { group: "Analytics", label: "Notifications", to: "/admin/analytics/notifications", icon: Bell },
+  // Analytics
+  { group: "Analytics", label: "Product overview", to: "/admin/analytics/product", icon: BarChart3, keywords: "kpi dau mau" },
+  { group: "Analytics", label: "Feedback", to: "/admin/analytics/feedback", icon: FileText, keywords: "csat nps" },
+  { group: "Analytics", label: "Notifications", to: "/admin/analytics/notifications", icon: Bell, keywords: "outbound push email" },
 
+  // Community
   { group: "Community", label: "Referrals", to: "/admin/community/referrals", icon: Users },
-  { group: "Community", label: "Beta cohorts", to: "/admin/community/beta", icon: Users },
+  { group: "Community", label: "Beta cohorts", to: "/admin/community/beta", icon: Users, keywords: "beta invites waitlist" },
 
-  { group: "Settings", label: "MFA enrollment", to: "/admin/settings/mfa", icon: ShieldCheck },
+  // Settings
+  { group: "Settings", label: "MFA enrollment", to: "/admin/settings/mfa", icon: ShieldCheck, keywords: "totp two factor" },
+  { group: "Settings", label: "Feature flags", to: "/admin/platform/flags", icon: Flag },
 ];
 
 export function AdminCommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
