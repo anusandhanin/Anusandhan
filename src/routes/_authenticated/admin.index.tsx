@@ -17,6 +17,14 @@ import {
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminCommandPalette, useAdminHotkeys } from "@/components/admin/admin-command-palette";
+import {
+  KpiCard,
+  KpiGrid,
+  Panel,
+  StatusChip,
+  ErrorState,
+  EmptyState,
+} from "@/components/admin/ui";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +36,12 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function AdminDashboard() {
   const { open, setOpen } = useAdminHotkeys();
 
-  const { data: stats } = useQuery({
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    isError: statsError,
+    refetch: refetchStats,
+  } = useQuery({
     queryKey: ["admin-ops-stats"],
     queryFn: async () => {
       const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
