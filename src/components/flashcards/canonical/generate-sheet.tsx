@@ -29,6 +29,7 @@ import {
   type FlashcardProposal,
   type FlashcardStore,
 } from "@/lib/flashcards";
+import { GOAL_PRESETS, type GenerationGoal } from "@/lib/flashcards/v4";
 
 export type GenerateSource = "pdf" | "notes" | "chapter" | "pyqs" | "concept" | "weak";
 
