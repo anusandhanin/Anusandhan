@@ -5,75 +5,30 @@ import {
   Users,
   FileText,
   GraduationCap,
-  Sparkles,
   Brain,
-  ShieldCheck,
-  ScrollText,
-  UserCog,
-  Flag,
+  Cpu,
+  BarChart3,
+  Heart,
   Settings,
   Bell,
   Search,
-  Activity,
-  Database,
-  Cpu,
-  Boxes,
   Menu,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = { to: string; label: string; icon: React.ComponentType<{ className?: string }> };
-type NavGroup = { label: string; items: NavItem[] };
 
-const NAV: NavGroup[] = [
-  {
-    label: "Operate",
-    items: [
-      { to: "/admin", label: "Overview", icon: LayoutDashboard },
-      { to: "/admin/observability", label: "System Health", icon: Activity },
-      { to: "/admin/runtime", label: "Runtime", icon: Cpu },
-    ],
-  },
-  {
-    label: "People",
-    items: [
-      { to: "/admin/roles", label: "Roles & Admins", icon: UserCog },
-      { to: "/admin/sessions", label: "Sessions", icon: ShieldCheck },
-      { to: "/admin/referrals", label: "Referrals", icon: Users },
-      { to: "/admin/beta", label: "Beta", icon: Users },
-    ],
-  },
-  {
-    label: "Content",
-    items: [
-      { to: "/admin/content", label: "Content", icon: FileText },
-      { to: "/admin/pipeline", label: "Pipeline", icon: Boxes },
-      { to: "/admin/pyq-ops", label: "PYQ Ops", icon: GraduationCap },
-      { to: "/admin/pyq-review", label: "PYQ Review", icon: GraduationCap },
-      { to: "/admin/studio", label: "Studio", icon: Sparkles },
-      { to: "/admin/ocr", label: "OCR Queue", icon: FileText },
-    ],
-  },
-  {
-    label: "Intelligence",
-    items: [
-      { to: "/admin/ai-health", label: "AI Health", icon: Brain },
-      { to: "/admin/retrieval", label: "Retrieval", icon: Database },
-      { to: "/admin/storage", label: "Storage", icon: Database },
-      { to: "/admin/feedback", label: "Feedback", icon: FileText },
-      { to: "/admin/diagnostics", label: "Diagnostics", icon: Activity },
-    ],
-  },
-  {
-    label: "Security",
-    items: [
-      { to: "/admin/auth", label: "Auth Security", icon: ShieldCheck },
-      { to: "/admin/notifications", label: "Notifications", icon: Bell },
-      { to: "/admin/overview", label: "Audit Overview", icon: ScrollText },
-      { to: "/admin/enroll-mfa", label: "MFA", icon: ShieldCheck },
-    ],
-  },
+const NAV: NavItem[] = [
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/users", label: "Users", icon: Users },
+  { to: "/admin/content", label: "Content", icon: FileText },
+  { to: "/admin/exams", label: "Exams", icon: GraduationCap },
+  { to: "/admin/ai", label: "AI", icon: Brain },
+  { to: "/admin/platform", label: "Platform", icon: Cpu },
+  { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/admin/community", label: "Community", icon: Heart },
+  { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 export function AdminShell({
@@ -98,7 +53,6 @@ export function AdminShell({
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      {/* Top bar */}
       <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border/60 bg-background/95 px-4 backdrop-blur">
         <button
           type="button"
@@ -127,14 +81,14 @@ export function AdminShell({
           </kbd>
         </button>
         <Link
-          to="/admin/notifications"
+          to="/admin/analytics/notifications"
           className="grid size-9 place-items-center rounded-md border border-border/60 text-muted-foreground hover:bg-muted"
           aria-label="Notifications"
         >
           <Bell className="size-4" />
         </Link>
         <Link
-          to="/admin/enroll-mfa"
+          to="/admin/settings/mfa"
           className="hidden sm:grid size-9 place-items-center rounded-md border border-border/60 text-muted-foreground hover:bg-muted"
           aria-label="Settings"
         >
@@ -143,53 +97,37 @@ export function AdminShell({
       </header>
 
       <div className="flex">
-        {/* Sidebar */}
         <aside
           className={cn(
-            "fixed inset-y-14 left-0 z-30 w-64 shrink-0 overflow-y-auto border-r border-border/60 bg-background transition-transform lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0",
+            "fixed inset-y-14 left-0 z-30 w-60 shrink-0 overflow-y-auto border-r border-border/60 bg-background transition-transform lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:translate-x-0",
             mobileOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
           <nav className="px-3 py-4">
-            {NAV.map((group) => (
-              <div key={group.label} className="mb-5">
-                <div className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                  {group.label}
-                </div>
-                <ul className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const active =
-                      item.to === "/admin"
-                        ? pathname === "/admin"
-                        : pathname === item.to || pathname.startsWith(item.to + "/");
-                    return (
-                      <li key={item.to}>
-                        <Link
-                          to={item.to}
-                          className={cn(
-                            "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors",
-                            active
-                              ? "bg-muted font-medium text-foreground"
-                              : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                          )}
-                        >
-                          <item.icon className="size-4 shrink-0" />
-                          <span className="truncate">{item.label}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-            <div className="mt-6 border-t border-border/60 pt-4">
-              <Link
-                to="/admin/roles"
-                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-              >
-                <Flag className="size-4" /> Feature flags
-              </Link>
-            </div>
+            <ul className="space-y-0.5">
+              {NAV.map((item) => {
+                const active =
+                  item.to === "/admin"
+                    ? pathname === "/admin"
+                    : pathname === item.to || pathname.startsWith(item.to + "/");
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors",
+                        active
+                          ? "bg-muted font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      )}
+                    >
+                      <item.icon className="size-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
         </aside>
 
@@ -202,7 +140,6 @@ export function AdminShell({
           />
         )}
 
-        {/* Main */}
         <main className="min-w-0 flex-1">
           {(title || actions) && (
             <div className="border-b border-border/60 bg-background/50">
