@@ -127,6 +127,7 @@ import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
 import { Route as AuthenticatedAdminStorageRouteImport } from './routes/_authenticated/admin.storage'
 import { Route as AuthenticatedAdminRuntimeRouteImport } from './routes/_authenticated/admin.runtime'
+import { Route as AuthenticatedAdminRolesRouteImport } from './routes/_authenticated/admin.roles'
 import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authenticated/admin.retrieval'
 import { Route as AuthenticatedAdminReferralsRouteImport } from './routes/_authenticated/admin.referrals'
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
@@ -793,6 +794,11 @@ const AuthenticatedAdminRuntimeRoute =
     path: '/runtime',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRolesRoute = AuthenticatedAdminRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminRetrievalRoute =
   AuthenticatedAdminRetrievalRouteImport.update({
     id: '/retrieval',
@@ -1024,6 +1030,7 @@ export interface FileRoutesByFullPath {
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
@@ -1165,6 +1172,7 @@ export interface FileRoutesByTo {
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
@@ -1311,6 +1319,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/_authenticated/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/_authenticated/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/_authenticated/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/_authenticated/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/_authenticated/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
@@ -1457,6 +1466,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-review'
     | '/admin/referrals'
     | '/admin/retrieval'
+    | '/admin/roles'
     | '/admin/runtime'
     | '/admin/storage'
     | '/admin/studio'
@@ -1598,6 +1608,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-review'
     | '/admin/referrals'
     | '/admin/retrieval'
+    | '/admin/roles'
     | '/admin/runtime'
     | '/admin/storage'
     | '/admin/studio'
@@ -1743,6 +1754,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pyq-review'
     | '/_authenticated/admin/referrals'
     | '/_authenticated/admin/retrieval'
+    | '/_authenticated/admin/roles'
     | '/_authenticated/admin/runtime'
     | '/_authenticated/admin/storage'
     | '/_authenticated/admin/studio'
@@ -2670,6 +2682,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRuntimeRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/roles': {
+      id: '/_authenticated/admin/roles'
+      path: '/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof AuthenticatedAdminRolesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/retrieval': {
       id: '/_authenticated/admin/retrieval'
       path: '/retrieval'
@@ -2871,6 +2890,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
   AuthenticatedAdminReferralsRoute: typeof AuthenticatedAdminReferralsRoute
   AuthenticatedAdminRetrievalRoute: typeof AuthenticatedAdminRetrievalRoute
+  AuthenticatedAdminRolesRoute: typeof AuthenticatedAdminRolesRoute
   AuthenticatedAdminRuntimeRoute: typeof AuthenticatedAdminRuntimeRoute
   AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
@@ -2893,6 +2913,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
   AuthenticatedAdminReferralsRoute: AuthenticatedAdminReferralsRoute,
   AuthenticatedAdminRetrievalRoute: AuthenticatedAdminRetrievalRoute,
+  AuthenticatedAdminRolesRoute: AuthenticatedAdminRolesRoute,
   AuthenticatedAdminRuntimeRoute: AuthenticatedAdminRuntimeRoute,
   AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
