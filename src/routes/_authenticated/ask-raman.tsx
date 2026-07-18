@@ -20,11 +20,14 @@ import { useRamanContext } from "@/lib/raman-context";
 import { CameraCapture } from "@/components/ask-raman/camera-capture";
 import { OcrReview } from "@/components/ask-raman/ocr-review";
 import { PostAnswerActions } from "@/components/ask-raman/post-answer-actions";
+import { AnswerDocument } from "@/components/ask-raman/answer-document";
 import {
   ASK_RAMAN_ACCEPT, compressImage, fileToDataUrl, isImage, isPdf, validateSize,
   SUBJECT_LABEL,
 } from "@/lib/ask-raman-tools";
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
+
+const MODE_LS = "anusandhan.raman.mode.v1";
 
 // Extend the persisted thread with a pinned flag without breaking the store.
 type PinnedThread = DoubtThread & { pinned?: boolean };
