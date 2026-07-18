@@ -673,27 +673,28 @@ type TileProps = {
 
 function ActionTiles({ onPhoto, onImage, onPdf, onVoice, onType, listening }: TileProps) {
   const tiles = [
-    { key: "photo", label: "Take Photo",   icon: Camera,     hint: "Snap a question",    onClick: onPhoto,  tone: "from-blue-500 to-cyan-500" },
-    { key: "image", label: "Upload Image", icon: ImagePlus,  hint: "JPG or PNG",         onClick: onImage,  tone: "from-violet-500 to-fuchsia-500" },
-    { key: "pdf",   label: "Upload PDF",   icon: FileText,   hint: "Worksheet or notes", onClick: onPdf,    tone: "from-orange-500 to-rose-500" },
-    { key: "voice", label: listening ? "Listening…" : "Ask by Voice", icon: Mic, hint: "Speak your doubt", onClick: onVoice, tone: "from-emerald-500 to-teal-500" },
-    { key: "type",  label: "Type Question", icon: Keyboard,  hint: "Write it out",       onClick: onType,   tone: "from-slate-500 to-slate-700" },
+    { key: "photo", label: "Take Photo",     icon: Camera,    hint: "Snap a question",    onClick: onPhoto },
+    { key: "image", label: "Upload Image",   icon: ImagePlus, hint: "JPG or PNG",         onClick: onImage },
+    { key: "pdf",   label: "Upload PDF",     icon: FileText,  hint: "Worksheet or notes", onClick: onPdf },
+    { key: "voice", label: listening ? "Listening…" : "Ask by Voice", icon: Mic, hint: "Speak your doubt", onClick: onVoice },
+    { key: "type",  label: "Type Question",  icon: Keyboard,  hint: "Write it out",       onClick: onType },
   ];
   return (
-    <div className="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+    <div className="mb-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
       {tiles.map((t) => {
         const Icon = t.icon;
+        const active = t.key === "voice" && listening;
         return (
           <button
             key={t.key}
             onClick={t.onClick}
-            className="group relative overflow-hidden bg-card border border-border rounded-2xl p-3 text-left hover:border-brand hover:shadow-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className={`group text-left bg-card border rounded-2xl p-3.5 transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${active ? "border-red-300 bg-red-50 dark:bg-red-500/5" : "border-border/70 hover:border-brand/40 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-14px_rgba(15,23,42,0.25)]"}`}
           >
-            <div className={`size-9 rounded-xl bg-gradient-to-br ${t.tone} text-white grid place-items-center mb-2 shadow`}>
-              <Icon className="size-4" />
+            <div className={`size-9 rounded-xl grid place-items-center mb-2.5 transition ${active ? "bg-red-100 text-red-600 dark:bg-red-500/15" : "bg-brand-soft text-brand group-hover:scale-[1.04]"}`}>
+              <Icon className="size-[18px]" />
             </div>
-            <div className="font-semibold text-sm leading-tight">{t.label}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">{t.hint}</div>
+            <div className="font-semibold text-[13.5px] leading-tight text-foreground">{t.label}</div>
+            <div className="text-[11.5px] text-muted-foreground mt-1">{t.hint}</div>
           </button>
         );
       })}
