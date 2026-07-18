@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoonPanel } from "@/components/admin/coming-soon";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/admin/users/")({
-  head: () => ({ meta: [{ title: "Users — Admin" }, { name: "robots", content: "noindex" }] }),
-  component: () => <ComingSoonPanel title="Users" description="User directory is on the way. For now use Roles and Sessions." />,
+  head: () => ({ meta: [{ title: "Redirecting…" }, { name: "robots", content: "noindex" }] }),
+  beforeLoad: () => { throw redirect({ to: "/admin/users/roles", replace: true }); },
+  component: () => null,
 });
