@@ -97,10 +97,17 @@ function AskRaman() {
     const t = loadDoubts() as PinnedThread[];
     setThreads(t);
     if (t.length) setActiveId(t[0].id);
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem(MODE_LS) as DoubtMode | null;
+      if (saved) setMode(saved);
+    }
   }, []);
   useEffect(() => { saveDoubts(threads); }, [threads]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
   useEffect(() => { setRamanBusy(busy); }, [busy]);
+  useEffect(() => {
+    if (typeof window !== "undefined") localStorage.setItem(MODE_LS, mode);
+  }, [mode]);
   useEffect(() => {
     const id = setInterval(() => setPlaceholderIdx((i) => (i + 1) % PLACEHOLDERS.length), 3500);
     return () => clearInterval(id);
