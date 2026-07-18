@@ -47,6 +47,45 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status: string
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status?: string
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: string
+          token?: string
+        }
+        Relationships: []
+      }
       agent_job_events: {
         Row: {
           created_at: string
@@ -6681,6 +6720,48 @@ export type Database = {
         }
         Relationships: []
       }
+      role_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          ip: string | null
+          previous_role: Database["public"]["Enums"]["app_role"] | null
+          reason: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          target_email: string | null
+          target_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          ip?: string | null
+          previous_role?: Database["public"]["Enums"]["app_role"] | null
+          reason?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          target_email?: string | null
+          target_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          ip?: string | null
+          previous_role?: Database["public"]["Enums"]["app_role"] | null
+          reason?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          target_email?: string | null
+          target_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       smart_flashcard_reviews: {
         Row: {
           due_at: string
@@ -7704,6 +7785,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      highest_role: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
       ingest_pyq_session_mastery: {
         Args: { _session_id: string }
         Returns: number
@@ -7867,6 +7952,10 @@ export type Database = {
         Returns: number
       }
       refresh_pyq_yearly_stats: { Args: { _exam_id?: string }; Returns: number }
+      role_rank: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: number
+      }
       rollback_exam_intelligence: {
         Args: { _exam_id: string; _target_version: number }
         Returns: string
