@@ -74,6 +74,11 @@ export const getRouter = () => {
     },
   });
 
+  if (import.meta.env.DEV) {
+    // Dev-only. Vite tree-shakes the dynamic import out of production bundles.
+    import("./lib/dev/query-monitor").then((m) => m.attachQueryMonitor(queryClient));
+  }
+
   const router = createRouter({
     routeTree,
     context: { queryClient },
