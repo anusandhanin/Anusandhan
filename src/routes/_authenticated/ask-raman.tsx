@@ -435,16 +435,23 @@ function AskRaman() {
               />
             )}
 
-            {/* Mode chips */}
-            <div className="flex gap-2 overflow-x-auto pb-2 mb-3" role="tablist" aria-label="Answer style">
-              {DOUBT_MODES.map((m) => (
-                <button key={m.id} onClick={() => setMode(m.id)}
-                  role="tab"
-                  aria-selected={mode === m.id}
-                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${mode === m.id ? "bg-brand text-brand-foreground border-brand" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}>
-                  <span>{m.icon}</span> {m.label}
-                </button>
-              ))}
+            {/* Answer modes — always visible, no horizontal scroll */}
+            <div className="mb-4">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">Answer style</div>
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Answer style">
+                {DOUBT_MODES.map((m) => {
+                  const selected = mode === m.id;
+                  return (
+                    <button key={m.id} onClick={() => setMode(m.id)}
+                      role="tab"
+                      aria-selected={selected}
+                      title={m.desc}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${selected ? "bg-foreground text-background shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                      <span aria-hidden>{m.icon}</span>{m.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Chat area */}
