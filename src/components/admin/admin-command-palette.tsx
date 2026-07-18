@@ -29,7 +29,12 @@ import {
   ScrollText,
   HelpCircle,
   Layers,
-
+  Upload,
+  Wrench,
+  UserPlus,
+  ScanText,
+  Rocket,
+  BookOpenCheck,
 } from "lucide-react";
 
 type Entry = {
@@ -42,7 +47,18 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
-  // Top-level destinations
+  // ── Actions (verb-first, the fastest way to do the common tasks) ──
+  { group: "Actions", label: "Upload content", to: "/admin/content/draft", icon: Upload, keywords: "add new document create" },
+  { group: "Actions", label: "Review AI queue", to: "/admin/content/review", icon: Sparkles, keywords: "moderate approve reject" },
+  { group: "Actions", label: "Review PYQs", to: "/admin/exams/review", icon: BookOpenCheck, keywords: "questions moderation" },
+  { group: "Actions", label: "Publish drafts", to: "/admin/content/draft", icon: Rocket, keywords: "release ship" },
+  { group: "Actions", label: "Invite admin", to: "/admin/users/roles", icon: UserPlus, keywords: "grant role permission" },
+  { group: "Actions", label: "Restart worker", to: "/admin/platform/runtime", icon: Wrench, keywords: "background job process" },
+  { group: "Actions", label: "Run diagnostics", to: "/admin/platform/diagnostics", icon: Activity, keywords: "check health probe" },
+  { group: "Actions", label: "View audit log", to: "/admin/users/audit", icon: ScrollText, keywords: "security trail" },
+  { group: "Actions", label: "Open OCR queue", to: "/admin/content/ocr", icon: ScanText, keywords: "scan extract pdf" },
+
+  // ── Top-level destinations ──
   { group: "Go to", label: "Dashboard", to: "/admin", icon: LayoutDashboard, shortcut: "G D" },
   { group: "Go to", label: "Users", to: "/admin/users/roles", icon: Users, shortcut: "G U" },
   { group: "Go to", label: "Content", to: "/admin/content/draft", icon: FileText, shortcut: "G C" },
@@ -53,44 +69,41 @@ const ENTRIES: Entry[] = [
   { group: "Go to", label: "Community", to: "/admin/community/referrals", icon: Heart },
   { group: "Go to", label: "Settings", to: "/admin/settings/mfa", icon: Settings, shortcut: "G S" },
 
-  // Users
+  // ── Users ──
   { group: "Users", label: "Roles & admins", to: "/admin/users/roles", icon: Users, keywords: "permissions grant revoke" },
   { group: "Users", label: "Active sessions", to: "/admin/users/sessions", icon: ShieldCheck, keywords: "device revoke sign out" },
   { group: "Users", label: "Audit log", to: "/admin/users/audit", icon: ScrollText, keywords: "auth security audit trail" },
 
-  // Content
+  // ── Content ──
   { group: "Content", label: "Draft (Studio)", to: "/admin/content/draft", icon: Sparkles, keywords: "editor create" },
   { group: "Content", label: "Review pipeline", to: "/admin/content/review", icon: Boxes, keywords: "approve moderation" },
-  { group: "Content", label: "OCR queue", to: "/admin/content/ocr", icon: FileText, keywords: "pdf scan extract jobs" },
+  { group: "Content", label: "OCR queue", to: "/admin/content/ocr", icon: FileText, keywords: "pdf scan extract jobs vision" },
   { group: "Content", label: "Learning assets", to: "/admin/content/assets", icon: Layers, keywords: "media files upload" },
 
-  // Exams
+  // ── Exams ──
   { group: "Exams", label: "PYQ operations", to: "/admin/exams/pyqs", icon: GraduationCap, keywords: "previous year questions" },
   { group: "Exams", label: "PYQ review queue", to: "/admin/exams/review", icon: HelpCircle, keywords: "questions moderation" },
 
-  // AI Operations
-  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain, keywords: "models providers gemini openai claude cost tokens spend" },
+  // ── AI Operations ──
+  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain, keywords: "models providers gemini openai claude cost tokens spend latency" },
   { group: "AI Operations", label: "Retrieval (RAG)", to: "/admin/ai/retrieval", icon: Database, keywords: "search concepts vector embeddings" },
 
-  // Platform — jobs, logs, workers, storage, flags
-  { group: "Platform", label: "System health", to: "/admin/platform/health", icon: Activity, keywords: "status uptime" },
+  // ── Platform ──
+  { group: "Platform", label: "System health", to: "/admin/platform/health", icon: Activity, keywords: "status uptime probes" },
   { group: "Platform", label: "Runtime", to: "/admin/platform/runtime", icon: Cpu, keywords: "cpu memory workers jobs queue" },
   { group: "Platform", label: "Storage", to: "/admin/platform/storage", icon: Database, keywords: "buckets files disk" },
   { group: "Platform", label: "Diagnostics", to: "/admin/platform/diagnostics", icon: Activity, keywords: "debug troubleshoot logs" },
 
-  // Content
-  { group: "Content", label: "OCR pipeline", to: "/admin/content/ocr", icon: FileText, keywords: "pdf scan extract jobs vision" },
-
-  // Analytics
-  { group: "Analytics", label: "Product overview", to: "/admin/analytics/product", icon: BarChart3, keywords: "kpi dau mau" },
-  { group: "Analytics", label: "Feedback", to: "/admin/analytics/feedback", icon: FileText, keywords: "csat nps" },
+  // ── Analytics ──
+  { group: "Analytics", label: "Product overview", to: "/admin/analytics/product", icon: BarChart3, keywords: "kpi dau mau retention" },
+  { group: "Analytics", label: "Feedback", to: "/admin/analytics/feedback", icon: FileText, keywords: "csat nps ratings" },
   { group: "Analytics", label: "Notifications", to: "/admin/analytics/notifications", icon: Bell, keywords: "outbound push email" },
 
-  // Community
-  { group: "Community", label: "Referrals", to: "/admin/community/referrals", icon: Users },
+  // ── Community ──
+  { group: "Community", label: "Referrals", to: "/admin/community/referrals", icon: Users, keywords: "invites codes rewards" },
   { group: "Community", label: "Beta cohorts", to: "/admin/community/beta", icon: Users, keywords: "beta invites waitlist" },
 
-  // Settings
+  // ── Settings ──
   { group: "Settings", label: "MFA enrollment", to: "/admin/settings/mfa", icon: ShieldCheck, keywords: "totp two factor" },
 ];
 
