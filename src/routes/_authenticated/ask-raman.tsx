@@ -704,7 +704,8 @@ function ActionTiles({ onPhoto, onImage, onPdf, onVoice, onType, listening }: Ti
 
 /* ---------------- Empty State ---------------- */
 
-type Suggestion = { icon: string; label: string; prompt: string };
+type Difficulty = "Easy" | "Medium" | "Hard";
+type Suggestion = { icon: string; label: string; prompt: string; hint?: string; time?: string; difficulty?: Difficulty };
 
 function EmptyState({
   suggestions,
@@ -718,32 +719,47 @@ function EmptyState({
   exam?: string;
 }) {
   return (
-    <div className="py-4">
-      <div className="text-center mb-5">
-        <div className="size-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white mb-2 shadow-lg">
+    <div className="py-6">
+      <div className="text-center mb-7">
+        <div className="size-14 mx-auto rounded-2xl bg-brand-soft text-brand grid place-items-center mb-3">
           <Sparkles className="size-6" />
         </div>
-        <h2 className="font-heading text-lg font-bold">What would you like to learn?</h2>
-        <p className="text-xs text-muted-foreground">
-          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : "Pick an action above, or try one of these:"}
+        <h2 className="font-heading text-[22px] font-semibold tracking-tight">What would you like to learn?</h2>
+        <p className="text-[13px] text-muted-foreground mt-1.5">
+          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : "Pick an action above, or try one of these."}
         </p>
       </div>
-      <div className="max-w-2xl mx-auto">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-1.5">
           <Lightbulb className="size-3" /> Suggested for you
         </div>
-        <div className="grid sm:grid-cols-2 gap-2">
-          {suggestions.map((s) => (
-            <button
-              key={s.prompt}
-              onClick={() => onSuggest(s.prompt)}
-              className="group flex items-center gap-2 px-3 py-2.5 text-xs rounded-xl bg-background border border-border hover:border-brand hover:bg-brand-soft text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand transition"
-            >
-              <span className="text-base">{s.icon}</span>
-              <span className="flex-1 min-w-0 truncate font-medium">{s.label}</span>
-              <ChevronRight className="size-3.5 text-muted-foreground group-hover:text-brand shrink-0" />
-            </button>
-          ))}
+        <div className="grid sm:grid-cols-2 gap-2.5">
+          {suggestions.map((s) => {
+            const diffTone =
+              s.difficulty === "Hard" ? "bg-rose-50 text-rose-600 dark:bg-rose-500/10"
+              : s.difficulty === "Medium" ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10"
+              : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10";
+            return (
+              <button
+                key={s.prompt}
+                onClick={() => onSuggest(s.prompt)}
+                className="group text-left bg-card border border-border/70 rounded-2xl p-4 hover:border-brand/40 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-16px_rgba(15,23,42,0.28)] transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="size-10 shrink-0 rounded-xl bg-muted/70 grid place-items-center text-lg">{s.icon}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[14px] leading-snug text-foreground line-clamp-2">{s.label}</div>
+                    {s.hint && <div className="text-[12px] text-muted-foreground mt-1 line-clamp-1">{s.hint}</div>}
+                    <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
+                      {s.difficulty && <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded-full ${diffTone}`}>{s.difficulty}</span>}
+                      {s.time && <span className="text-[10.5px] text-muted-foreground px-2 py-0.5 rounded-full bg-muted/60">⏱ {s.time}</span>}
+                    </div>
+                  </div>
+                  <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-brand group-hover:translate-x-0.5 transition shrink-0" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -759,26 +775,26 @@ function buildSuggestions(ctx: ReturnType<typeof useRamanContext>, threads: Pinn
   const exam = ctx.exam?.name;
 
   if (threads[0]?.messages.length) {
-    out.push({ icon: "↩️", label: `Continue: ${threads[0].title}`, prompt: `Continue where we left off on: ${threads[0].title}` });
+    out.push({ icon: "↩️", label: `Continue: ${threads[0].title}`, prompt: `Continue where we left off on: ${threads[0].title}`, hint: "Pick up where you left off", time: "1 min", difficulty: "Easy" });
   }
   if (chapter) {
-    out.push({ icon: "📘", label: `Explain a key concept from ${chapter}`, prompt: `Explain the most important concept from ${chapter} with an example.` });
-    out.push({ icon: "🧪", label: `Give me a practice problem on ${chapter}`, prompt: `Give me one practice problem on ${chapter} with a step-by-step solution.` });
-    out.push({ icon: "📝", label: `Quick revision of ${chapter}`, prompt: `Revise ${chapter} in 5 bullet points I can remember before an exam.` });
+    out.push({ icon: "📘", label: `Key concept from ${chapter}`, prompt: `Explain the most important concept from ${chapter} with an example.`, hint: "With a clear example", time: "2 min", difficulty: "Easy" });
+    out.push({ icon: "🧪", label: `Practice problem on ${chapter}`, prompt: `Give me one practice problem on ${chapter} with a step-by-step solution.`, hint: "Step-by-step solution", time: "5 min", difficulty: "Medium" });
+    out.push({ icon: "📝", label: `Quick revision of ${chapter}`, prompt: `Revise ${chapter} in 5 bullet points I can remember before an exam.`, hint: "5 bullet-point recap", time: "3 min", difficulty: "Easy" });
   }
   if (subject) {
-    out.push({ icon: "📐", label: `Formula sheet for ${subject}`, prompt: `Give me a formula sheet for ${subject} organised by topic.` });
+    out.push({ icon: "📐", label: `Formula sheet for ${subject}`, prompt: `Give me a formula sheet for ${subject} organised by topic.`, hint: "Organised by topic", time: "2 min", difficulty: "Easy" });
   }
   if (exam) {
-    out.push({ icon: "🎯", label: `Common ${exam} mistakes on this topic`, prompt: `What are common mistakes students make on ${chapter ?? "this topic"} in ${exam}?` });
+    out.push({ icon: "🎯", label: `Common ${exam} mistakes`, prompt: `What are common mistakes students make on ${chapter ?? "this topic"} in ${exam}?`, hint: "Avoid the usual traps", time: "3 min", difficulty: "Medium" });
   }
 
   // Universal fallbacks — always clickable, never dead
   const fallback: Suggestion[] = [
-    { icon: "∫", label: "Solve ∫x² sin(x) dx step-by-step", prompt: "Solve ∫x² sin(x) dx step-by-step." },
-    { icon: "🌤️", label: "Why is the sky blue?", prompt: "Why is the sky blue? Explain simply." },
-    { icon: "🌱", label: "Explain photosynthesis simply", prompt: "Explain photosynthesis simply for a school student." },
-    { icon: "⚖️", label: "Newton's Third Law (exam mode)", prompt: "Explain Newton's Third Law in exam-answer format with marking scheme." },
+    { icon: "∫",  label: "Solve ∫x² sin(x) dx",        prompt: "Solve ∫x² sin(x) dx step-by-step.",                                    hint: "Integration by parts",     time: "4 min", difficulty: "Hard" },
+    { icon: "🌤️", label: "Why is the sky blue?",        prompt: "Why is the sky blue? Explain simply.",                                 hint: "Rayleigh scattering, plain", time: "2 min", difficulty: "Easy" },
+    { icon: "🌱", label: "Explain photosynthesis",      prompt: "Explain photosynthesis simply for a school student.",                  hint: "Simple explanation",       time: "2 min", difficulty: "Easy" },
+    { icon: "⚖️", label: "Newton's Third Law",          prompt: "Explain Newton's Third Law in exam-answer format with marking scheme.", hint: "Exam-answer format",       time: "3 min", difficulty: "Medium" },
   ];
   for (const f of fallback) {
     if (out.length >= 6) break;
