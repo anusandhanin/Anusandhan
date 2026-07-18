@@ -365,9 +365,17 @@ function UsersTab({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <StepUpDialog
+        open={stepUpOpen}
+        onOpenChange={(o) => { setStepUpOpen(o); if (!o) setPendingRetry(null); }}
+        onVerified={() => { const fn = pendingRetry; setPendingRetry(null); fn?.(); }}
+        actionLabel="change roles"
+      />
     </>
   );
 }
+
 
 // ---------------------------------------------------------------------------
 // Invitations tab
