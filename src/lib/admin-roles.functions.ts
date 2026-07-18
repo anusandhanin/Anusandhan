@@ -235,7 +235,7 @@ export const listInvitations = createServerFn({ method: "GET" })
       id: r.id,
       email: r.email,
       role: r.role as AppRole,
-      status: r.status,
+      status: r.status as InvitationRow["status"],
       invitedBy: r.invited_by,
       createdAt: r.created_at,
       expiresAt: r.expires_at,
