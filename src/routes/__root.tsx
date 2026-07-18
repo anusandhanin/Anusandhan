@@ -19,6 +19,12 @@ import { StudyContextProvider } from "../lib/study-context";
 import { NovaLauncher } from "../components/nova/nova-launcher";
 import { supabase } from "../integrations/supabase/client";
 
+// Dev-only panel; import.meta.env.DEV false branch is dead-code-eliminated
+// by Vite so the module never enters the production bundle.
+const QueryMonitorPanel = import.meta.env.DEV
+  ? lazy(() => import("../lib/dev/query-monitor-panel").then((m) => ({ default: m.QueryMonitorPanel })))
+  : null;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">
