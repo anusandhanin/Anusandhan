@@ -547,6 +547,7 @@ function CardStage(props: {
                     ramanOpen={props.ramanOpen}
                     onRamanToggle={props.onRamanToggle}
                     onTestAgain={props.onTestAgain}
+                    related={props.related}
                   />
                 </CardFace>
               </motion.div>
