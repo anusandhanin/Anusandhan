@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/admin/settings/mfa")({
 
 function EnrollMfaPage() {
   const nav = useNavigate();
-  const search = useSearch({ from: "/_authenticated/admin/enroll-mfa" });
+  const search = useSearch({ from: "/_authenticated/admin/settings/mfa" });
 
   const [phase, setPhase] = useState<"loading" | "enroll" | "verify" | "existing">("loading");
   const [factorId, setFactorId] = useState<string | null>(null);
