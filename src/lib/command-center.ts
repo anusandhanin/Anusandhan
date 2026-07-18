@@ -47,9 +47,9 @@ export const NAV_ENTRIES: CommandEntry[] = [
   { id: "nav.learningMap", label: "Learning Map", group: "student", to: "/learning-map", icon: "Map" },
   { id: "nav.timeline", label: "Study History", group: "student", to: "/timeline", icon: "History", keywords: ["history", "past"] },
   { id: "nav.journey", label: "Learning Journey", group: "student", to: "/journey", icon: "Sparkles", keywords: ["journal", "memory", "reflection", "milestones"] },
- { id: "nav.adminStudio", label: "Admin Studio", group: "student", to: "/admin/studio", icon: "ShieldCheck", keywords: ["admin", "operations", "platform"] },
+ { id: "nav.adminStudio", label: "Admin Studio", group: "student", to: "/admin/content/draft", icon: "ShieldCheck", keywords: ["admin", "operations", "platform"] },
   { id: "nav.contentOps", label: "Content Operations", group: "student", to: "/admin/content", icon: "Layers", keywords: ["cms", "editorial", "content", "review", "assets"] },
-  { id: "nav.adminNotifications", label: "Exam Updates (Admin)", group: "student", to: "/admin/notifications", icon: "Bell", keywords: ["notifications", "publish", "vacancies", "admin"] },
+  { id: "nav.adminNotifications", label: "Exam Updates (Admin)", group: "student", to: "/admin/analytics/notifications", icon: "Bell", keywords: ["notifications", "publish", "vacancies", "admin"] },
   { id: "nav.career", label: "Career Intelligence", group: "navigation", to: "/career", icon: "Bell", keywords: ["notifications", "vacancy", "admit", "result", "cutoff", "counselling", "exam"] },
   { id: "nav.weekly", label: "Weekly Report", group: "student", to: "/weekly-report", icon: "TrendingUp" },
   { id: "nav.compete", label: "Compete", group: "student", to: "/compete", icon: "Trophy" },
@@ -60,7 +60,7 @@ export const NAV_ENTRIES: CommandEntry[] = [
   { id: "nav.profile", label: "Profile", group: "navigation", to: "/profile", icon: "User" },
   { id: "nav.notifPrefs", label: "Notification Preferences", group: "navigation", to: "/settings/notifications", icon: "Bell", keywords: ["settings", "reminders", "email", "push", "quiet"] },
   { id: "nav.changelog", label: "What's new", group: "navigation", to: "/changelog", icon: "Sparkles", keywords: ["release", "updates", "changelog"] },
-  { id: "nav.adminFeedback", label: "Feedback Inbox (Admin)", group: "student", to: "/admin/feedback", icon: "MessageSquare", keywords: ["admin", "bugs", "reports", "feature", "requests"] },
+  { id: "nav.adminFeedback", label: "Feedback Inbox (Admin)", group: "student", to: "/admin/analytics/feedback", icon: "MessageSquare", keywords: ["admin", "bugs", "reports", "feature", "requests"] },
 ];
 
 // Quick actions — execute immediately.

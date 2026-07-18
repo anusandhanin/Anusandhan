@@ -12,25 +12,24 @@ import {
 } from "@/components/ui/command";
 import {
   LayoutDashboard,
-  UserCog,
-  ShieldCheck,
-  FileText,
-  Brain,
-  Activity,
-  ScrollText,
-  Database,
-  Bell,
-  GraduationCap,
-  Sparkles,
-  Cpu,
-  Boxes,
   Users,
-  Flag,
+  FileText,
+  GraduationCap,
+  Brain,
+  Cpu,
+  BarChart3,
+  Heart,
+  Settings,
+  ShieldCheck,
+  Bell,
+  Sparkles,
+  Database,
+  Activity,
+  Boxes,
 } from "lucide-react";
 
 type Entry = {
   label: string;
-  hint?: string;
   to: string;
   icon: React.ComponentType<{ className?: string }>;
   keywords?: string;
@@ -39,33 +38,44 @@ type Entry = {
 };
 
 const ENTRIES: Entry[] = [
-  { group: "Navigate", label: "Overview", to: "/admin", icon: LayoutDashboard, shortcut: "G O" },
-  { group: "Navigate", label: "System Health", to: "/admin/observability", icon: Activity, shortcut: "G H" },
-  { group: "Navigate", label: "Runtime", to: "/admin/runtime", icon: Cpu },
-  { group: "Navigate", label: "Diagnostics", to: "/admin/diagnostics", icon: Activity },
+  { group: "Go to", label: "Dashboard", to: "/admin", icon: LayoutDashboard, shortcut: "G D" },
+  { group: "Go to", label: "Users", to: "/admin/users/roles", icon: Users, shortcut: "G U" },
+  { group: "Go to", label: "Content", to: "/admin/content/draft", icon: FileText, shortcut: "G C" },
+  { group: "Go to", label: "Exams", to: "/admin/exams/pyqs", icon: GraduationCap, shortcut: "G E" },
+  { group: "Go to", label: "AI Operations", to: "/admin/ai/health", icon: Brain, shortcut: "G A" },
+  { group: "Go to", label: "Platform", to: "/admin/platform/health", icon: Cpu, shortcut: "G P" },
+  { group: "Go to", label: "Analytics", to: "/admin/analytics/product", icon: BarChart3 },
+  { group: "Go to", label: "Community", to: "/admin/community/referrals", icon: Heart },
+  { group: "Go to", label: "Settings", to: "/admin/settings/mfa", icon: Settings, shortcut: "G S" },
 
-  { group: "People", label: "Roles & Admins", to: "/admin/roles", icon: UserCog, shortcut: "G R" },
-  { group: "People", label: "Active Sessions", to: "/admin/sessions", icon: ShieldCheck },
-  { group: "People", label: "Referrals", to: "/admin/referrals", icon: Users },
-  { group: "People", label: "Beta users", to: "/admin/beta", icon: Users },
+  { group: "Users", label: "Roles & admins", to: "/admin/users/roles", icon: Users },
+  { group: "Users", label: "Active sessions", to: "/admin/users/sessions", icon: ShieldCheck },
+  { group: "Users", label: "Audit log", to: "/admin/users/audit", icon: FileText, keywords: "auth security audit" },
 
-  { group: "Content", label: "Content library", to: "/admin/content", icon: FileText, shortcut: "G C" },
-  { group: "Content", label: "Pipeline", to: "/admin/pipeline", icon: Boxes },
-  { group: "Content", label: "PYQ operations", to: "/admin/pyq-ops", icon: GraduationCap },
-  { group: "Content", label: "PYQ review queue", to: "/admin/pyq-review", icon: GraduationCap },
-  { group: "Content", label: "Studio", to: "/admin/studio", icon: Sparkles },
-  { group: "Content", label: "OCR queue", to: "/admin/ocr", icon: FileText },
+  { group: "Content", label: "Draft (Studio)", to: "/admin/content/draft", icon: Sparkles },
+  { group: "Content", label: "Review pipeline", to: "/admin/content/review", icon: Boxes },
+  { group: "Content", label: "OCR queue", to: "/admin/content/ocr", icon: FileText },
+  { group: "Content", label: "Learning assets", to: "/admin/content/assets", icon: FileText },
 
-  { group: "Intelligence", label: "AI Health", to: "/admin/ai-health", icon: Brain },
-  { group: "Intelligence", label: "Retrieval", to: "/admin/retrieval", icon: Database },
-  { group: "Intelligence", label: "Storage", to: "/admin/storage", icon: Database },
-  { group: "Intelligence", label: "Feedback", to: "/admin/feedback", icon: FileText },
+  { group: "Exams", label: "PYQ operations", to: "/admin/exams/pyqs", icon: GraduationCap },
+  { group: "Exams", label: "PYQ review queue", to: "/admin/exams/review", icon: GraduationCap },
 
-  { group: "Security", label: "Auth security", to: "/admin/auth", icon: ShieldCheck, shortcut: "G S" },
-  { group: "Security", label: "Audit overview", to: "/admin/overview", icon: ScrollText },
-  { group: "Security", label: "Notifications", to: "/admin/notifications", icon: Bell },
-  { group: "Security", label: "MFA enrollment", to: "/admin/enroll-mfa", icon: ShieldCheck },
-  { group: "Security", label: "Feature flags", to: "/admin/roles", icon: Flag, keywords: "flags features toggles" },
+  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain },
+  { group: "AI Operations", label: "Retrieval", to: "/admin/ai/retrieval", icon: Database },
+
+  { group: "Platform", label: "System health", to: "/admin/platform/health", icon: Activity },
+  { group: "Platform", label: "Runtime", to: "/admin/platform/runtime", icon: Cpu },
+  { group: "Platform", label: "Storage", to: "/admin/platform/storage", icon: Database },
+  { group: "Platform", label: "Diagnostics", to: "/admin/platform/diagnostics", icon: Activity },
+
+  { group: "Analytics", label: "Product overview", to: "/admin/analytics/product", icon: BarChart3 },
+  { group: "Analytics", label: "Feedback", to: "/admin/analytics/feedback", icon: FileText },
+  { group: "Analytics", label: "Notifications", to: "/admin/analytics/notifications", icon: Bell },
+
+  { group: "Community", label: "Referrals", to: "/admin/community/referrals", icon: Users },
+  { group: "Community", label: "Beta cohorts", to: "/admin/community/beta", icon: Users },
+
+  { group: "Settings", label: "MFA enrollment", to: "/admin/settings/mfa", icon: ShieldCheck },
 ];
 
 export function AdminCommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -131,13 +141,13 @@ export function useAdminHotkeys() {
       }
       if (Date.now() - lastG < 1200) {
         const map: Record<string, string> = {
-          o: "/admin",
-          u: "/admin/roles",
-          r: "/admin/roles",
-          c: "/admin/content",
-          h: "/admin/observability",
-          s: "/admin/auth",
-          a: "/admin/overview",
+          d: "/admin",
+          u: "/admin/users/roles",
+          c: "/admin/content/draft",
+          e: "/admin/exams/pyqs",
+          a: "/admin/ai/health",
+          p: "/admin/platform/health",
+          s: "/admin/settings/mfa",
         };
         const to = map[e.key.toLowerCase()];
         if (to) {

@@ -42,24 +42,18 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
     // MFA enforcement — every admin must reach aal2. Skip the check on the
     // enrollment route itself so users can actually enroll.
-    const isEnrollRoute = location.pathname.startsWith("/admin/enroll-mfa");
+    const isEnrollRoute =
+      location.pathname.startsWith("/admin/settings/mfa") ||
+      location.pathname.startsWith("/admin/enroll-mfa");
     if (!isEnrollRoute) {
       try {
         const { data: aalRes } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         const currentLevel = aalRes?.currentLevel;
         const nextLevel = aalRes?.nextLevel;
-        // aal2 satisfied if the user has verified factors (nextLevel === "aal2")
-        // AND has used them this session (currentLevel === "aal2").
         const compliant = currentLevel === "aal2" || nextLevel !== "aal2";
-        // Rephrased: enforce enrollment when factors exist but user is only aal1
-        // is handled by Supabase's own flow. Here we only redirect when NO
-        // verified factor exists at all.
         if (!compliant) {
-          // aal2 possible but not reached → user has factors, prompt to verify
-          // via the sign-in flow. Redirect to enrollment page which shows the
-          // "verify existing factor" branch.
           throw redirect({
-            to: "/admin/enroll-mfa",
+            to: "/admin/settings/mfa",
             search: { from: location.href, reason: "verify" },
           });
         }
@@ -68,7 +62,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
           (factors?.totp ?? []).some((f) => f.status === "verified");
         if (!hasVerifiedFactor) {
           throw redirect({
-            to: "/admin/enroll-mfa",
+            to: "/admin/settings/mfa",
             search: { from: location.href, reason: "enroll" },
           });
         }
