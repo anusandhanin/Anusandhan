@@ -71,7 +71,7 @@ export async function requireCap(
     capability,
     ip: authz.meta.ip,
     user_agent: authz.meta.userAgent,
-    detail: { roles: authz.roles },
+    detail: { roles: authz.roles } as never,
   });
   const err = new Error(`Forbidden: capability "${capability}" not granted`);
   (err as { status?: number; capability?: Capability }).status = 403;
