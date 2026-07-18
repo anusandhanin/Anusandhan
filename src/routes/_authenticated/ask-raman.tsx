@@ -72,6 +72,13 @@ function AskRaman() {
   const [renameValue, setRenameValue] = useState("");
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
   const [listening, setListening] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [ocrOpen, setOcrOpen] = useState(false);
+  const [ocrResult, setOcrResult] = useState<AnalyzeMediaResult | null>(null);
+  const [ocrPreviewUrl, setOcrPreviewUrl] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
