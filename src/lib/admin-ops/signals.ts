@@ -349,7 +349,7 @@ export function useSmartInsights() {
     queryFn: async (): Promise<Insight[]> => {
       const dayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
       const twoDayAgo = new Date(Date.now() - 48 * 60 * 60_000).toISOString();
-      const [todayReviews, yesterdayReviews, topSubject, ratings] = await Promise.all([
+      const [todayReviews, yesterdayReviews, todaySessions, ratings] = await Promise.all([
         supabase
           .from("content_review_events")
           .select("id", { count: "exact", head: true })
@@ -361,9 +361,8 @@ export function useSmartInsights() {
           .lt("created_at", dayAgo),
         supabase
           .from("learning_sessions")
-          .select("subject_id")
-          .gte("created_at", dayAgo)
-          .limit(500),
+          .select("id", { count: "exact", head: true })
+          .gte("created_at", dayAgo),
         supabase
           .from("ai_response_ratings")
           .select("rating")
@@ -390,20 +389,14 @@ export function useSmartInsights() {
         });
       }
 
-      const subjectCounts = new Map<string, number>();
-      for (const row of topSubject.data ?? []) {
-        const id = (row as { subject_id?: string | null }).subject_id;
-        if (!id) continue;
-        subjectCounts.set(id, (subjectCounts.get(id) ?? 0) + 1);
-      }
-      const [top] = [...subjectCounts.entries()].sort((a, b) => b[1] - a[1]);
-      if (top) {
+      const sessions = todaySessions.count ?? 0;
+      if (sessions > 0) {
         insights.push({
-          id: "top-subject",
-          title: "Most active subject today",
-          narrative: `${top[1]} sessions concentrated in a single subject in the last 24 hours.`,
+          id: "learner-activity",
+          title: "Learner engagement today",
+          narrative: `${sessions.toLocaleString()} study sessions recorded in the last 24 hours.`,
           trend: "up",
-          tone: "neutral",
+          tone: "positive",
           to: "/admin/analytics/product",
         });
       }
