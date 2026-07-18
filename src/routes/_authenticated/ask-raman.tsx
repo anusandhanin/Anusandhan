@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
+  Camera, ImagePlus, FileText, Mic, Keyboard, Search, Pin, PinOff,
+  MessageSquare, Pencil, Check, ChevronRight, History as HistoryIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
@@ -14,6 +16,10 @@ import {
 import { streamChat, type ChatCitation, type ChatTurn } from "@/lib/ai-client";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
+import { useRamanContext } from "@/lib/raman-context";
+
+// Extend the persisted thread with a pinned flag without breaking the store.
+type PinnedThread = DoubtThread & { pinned?: boolean };
 
 export const Route = createFileRoute("/_authenticated/ask-raman")({
   head: () => ({
@@ -22,21 +28,29 @@ export const Route = createFileRoute("/_authenticated/ask-raman")({
       {
         name: "description",
         content:
-          "Ask Raman anything — type a question, paste a problem, upload a worksheet, or snap a photo. Get step-by-step, exam-ready explanations grounded in your syllabus.",
+          "Ask Raman anything — snap a photo, upload a worksheet, speak, or type. Get step-by-step, exam-ready explanations grounded in your syllabus.",
       },
       { property: "og:title", content: "Ask Raman — Anusandhan" },
       {
         property: "og:description",
         content:
-          "Your always-on study companion. Ask by text, image, or file and get grounded answers with citations.",
+          "Your always-on study companion. Ask by text, image, voice, or PDF and get grounded answers with citations.",
       },
     ],
   }),
   component: AskRaman,
 });
 
+const PLACEHOLDERS = [
+  "Ask any question…",
+  "Paste a problem…",
+  "Describe your homework…",
+  "Type a doubt from today's class…",
+  "Snap a photo of the question…",
+];
+
 function AskRaman() {
-  const [threads, setThreads] = useState<DoubtThread[]>([]);
+  const [threads, setThreads] = useState<PinnedThread[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mode, setMode] = useState<DoubtMode>("step");
   const [input, setInput] = useState("");
@@ -45,27 +59,45 @@ function AskRaman() {
   const [streamingAnswer, setStreamingAnswer] = useState("");
   const [streamingCitations, setStreamingCitations] = useState<ChatCitation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  const [listening, setListening] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<any>(null);
 
+  const ctx = useRamanContext();
   const active = threads.find((t) => t.id === activeId) || null;
+  const isEmpty = !active || active.messages.length === 0;
 
   useEffect(() => {
-    const t = loadDoubts();
+    const t = loadDoubts() as PinnedThread[];
     setThreads(t);
     if (t.length) setActiveId(t[0].id);
   }, []);
   useEffect(() => { saveDoubts(threads); }, [threads]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
   useEffect(() => { setRamanBusy(busy); }, [busy]);
-
+  useEffect(() => {
+    const id = setInterval(() => setPlaceholderIdx((i) => (i + 1) % PLACEHOLDERS.length), 3500);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => { textareaRef.current?.focus(); }, [activeId]);
 
   const newThread = () => {
-    const t: DoubtThread = {
+    const t: PinnedThread = {
       id: crypto.randomUUID(), title: "New question",
       messages: [], createdAt: Date.now(), updatedAt: Date.now(),
     };
     setThreads([t, ...threads]);
     setActiveId(t.id);
+    setSidebarOpen(false);
+    setTimeout(() => textareaRef.current?.focus(), 0);
   };
 
   const removeThread = (id: string) => {
@@ -74,10 +106,25 @@ function AskRaman() {
     if (activeId === id) setActiveId(next[0]?.id ?? null);
   };
 
-  const send = useCallback(async (override?: string) => {
+  const togglePin = (id: string) => {
+    setThreads((prev) => prev.map((t) => t.id === id ? { ...t, pinned: !t.pinned } : t));
+  };
+
+  const startRename = (t: PinnedThread) => {
+    setRenamingId(t.id);
+    setRenameValue(t.title);
+  };
+  const commitRename = () => {
+    if (!renamingId) return;
+    setThreads((prev) => prev.map((t) => t.id === renamingId ? { ...t, title: renameValue.trim() || t.title } : t));
+    setRenamingId(null);
+  };
+
+  const send = useCallback(async (override?: string, extraFiles?: File[]) => {
     if (busy) return;
     const text = override ?? input;
-    if (!text.trim() && files.length === 0) return;
+    const attachFiles = extraFiles ?? files;
+    if (!text.trim() && attachFiles.length === 0) return;
     let cur = active;
     if (!cur) {
       cur = { id: crypto.randomUUID(), title: text.slice(0, 40) || "New question", messages: [], createdAt: Date.now(), updatedAt: Date.now() };
@@ -86,7 +133,7 @@ function AskRaman() {
     }
     const userMsg: DoubtMessage = {
       id: crypto.randomUUID(), role: "user", text, mode,
-      attachments: files.map((f) => ({ name: f.name, type: f.type })),
+      attachments: attachFiles.map((f) => ({ name: f.name, type: f.type })),
       createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
@@ -94,10 +141,10 @@ function AskRaman() {
       : t));
     const q = text;
     if (override == null) setInput("");
-    setFiles([]);
+    if (!extraFiles) setFiles([]);
     setStreamingAnswer("");
     setStreamingCitations([]);
-    setBusy((previous) => (previous ? previous : true));
+    setBusy(true);
 
     let answer = "";
     let capturedCitations: ChatCitation[] = [];
@@ -106,7 +153,7 @@ function AskRaman() {
       const { data: u } = await sb.auth.getUser();
       const uidUser = u.user?.id;
       const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
-      if (uidUser) for (const f of files) {
+      if (uidUser) for (const f of attachFiles) {
         const path = `${uidUser}/ask-raman-${Date.now()}-${f.name}`;
         const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
         if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
@@ -153,13 +200,14 @@ function AskRaman() {
       ? { ...t, messages: [...t.messages, aiMsg], updatedAt: Date.now() }
       : t));
     setStreamingAnswer("");
-    setBusy((previous) => (previous ? false : previous));
+    setBusy(false);
+    setTimeout(() => textareaRef.current?.focus(), 0);
     void (async () => {
       await recordLearningEvent({
         event_type: "doubt_solved",
         source: "ask-raman",
         subtopic: mode,
-        metadata: { thread_id: cur!.id, attachments: files.length },
+        metadata: { thread_id: cur!.id, attachments: attachFiles.length },
       });
       await syncMissionProgress();
     })();
@@ -167,181 +215,487 @@ function AskRaman() {
 
   useEffect(() => onRamanAction(({ prompt }) => { void send(prompt); }), [send]);
 
+  const handleFileAdd = (list: FileList | null, autoSend = false) => {
+    if (!list || !list.length) return;
+    const arr = Array.from(list);
+    if (autoSend) {
+      const label = arr[0]?.type.startsWith("image/") ? "Solve the problem in this image." : arr[0]?.type === "application/pdf" ? "Explain the material in this file." : "Help me with this file.";
+      void send(input.trim() || label, arr);
+    } else {
+      setFiles((p) => [...p, ...arr]);
+      setTimeout(() => textareaRef.current?.focus(), 0);
+    }
+  };
+
+  const startVoice = () => {
+    const w = window as any;
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      alert("Voice input isn't supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    if (listening) { recognitionRef.current?.stop(); return; }
+    const rec = new SR();
+    rec.lang = "en-IN";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onstart = () => setListening(true);
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    rec.onresult = (ev: any) => {
+      let text = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) text += ev.results[i][0].transcript;
+      setInput(text);
+    };
+    recognitionRef.current = rec;
+    rec.start();
+  };
+
+  // Dynamic suggestions
+  const suggestions = useMemo(() => buildSuggestions(ctx, threads), [ctx, threads]);
+  const groupedThreads = useMemo(() => groupThreads(threads, historyQuery), [threads, historyQuery]);
+
+  const runSuggestion = (prompt: string) => {
+    void send(prompt);
+  };
 
   return (
     <AppShell>
       <PageCanvas>
-      <div className="grid lg:grid-cols-[260px_1fr] gap-4 -mt-2">
-        {/* Sidebar */}
-        <aside className={`${sidebarOpen ? "fixed inset-0 z-40 bg-background p-4" : "hidden"} lg:relative lg:block lg:inset-auto lg:p-0`}
-          aria-label="Ask Raman conversations">
-          <div className="bg-card border border-border rounded-2xl p-3 h-full lg:max-h-[calc(100vh-7rem)] overflow-y-auto">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Conversations</span>
-              <button onClick={() => setSidebarOpen(false)} className="lg:hidden size-7 grid place-items-center rounded-full hover:bg-muted" aria-label="Close conversations"><X className="size-4" /></button>
-            </div>
-            <button onClick={newThread} className="w-full mb-3 px-3 py-2 rounded-xl bg-brand text-brand-foreground text-sm font-semibold flex items-center gap-2 justify-center">
-              <Plus className="size-4" /> New question
-            </button>
-            {threads.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-8">No conversations yet.</p>
-            ) : threads.map((t) => (
-              <div key={t.id} className={`group flex items-center gap-2 px-2 py-2 rounded-lg cursor-pointer text-sm ${activeId === t.id ? "bg-brand-soft text-brand" : "hover:bg-muted"}`}
-                onClick={() => { setActiveId(t.id); setSidebarOpen(false); }}>
-                <Sparkles className="size-3.5 shrink-0" />
-                <span className="flex-1 truncate">{t.title}</span>
-                <button onClick={(e) => { e.stopPropagation(); removeThread(t.id); }} className="opacity-0 group-hover:opacity-100 size-6 grid place-items-center rounded hover:bg-background" aria-label={`Delete ${t.title}`}>
-                  <Trash2 className="size-3" />
-                </button>
+        <div className="grid lg:grid-cols-[280px_1fr] gap-4 -mt-2">
+          {/* Sidebar */}
+          <aside className={`${sidebarOpen ? "fixed inset-0 z-40 bg-background p-4" : "hidden"} lg:relative lg:block lg:inset-auto lg:p-0`}
+            aria-label="Ask Raman conversations">
+            <div className="bg-card border border-border rounded-2xl p-3 h-full lg:max-h-[calc(100vh-7rem)] overflow-y-auto flex flex-col">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                  <HistoryIcon className="size-3.5" /> History
+                </span>
+                <button onClick={() => setSidebarOpen(false)} className="lg:hidden size-7 grid place-items-center rounded-full hover:bg-muted" aria-label="Close conversations"><X className="size-4" /></button>
               </div>
-            ))}
-          </div>
-        </aside>
-
-        {/* Main */}
-        <section className="min-w-0" aria-label="Ask Raman">
-          <header className="flex items-center gap-3 mb-4">
-            <button className="lg:hidden size-9 grid place-items-center rounded-full bg-muted" onClick={() => setSidebarOpen(true)} aria-label="Open conversations">
-              <Sparkles className="size-4" />
-            </button>
-            <div className="size-12 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center shadow-lg">
-              <Lightbulb className="size-6" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1 className="font-heading text-2xl font-bold">Ask Raman</h1>
-              <p className="text-xs text-muted-foreground">Ask anything. Upload anything. Choose how you want it explained.</p>
-            </div>
-          </header>
-
-          {/* Mode chips */}
-          <div className="flex gap-2 overflow-x-auto pb-2 mb-3" role="tablist" aria-label="Answer style">
-            {DOUBT_MODES.map((m) => (
-              <button key={m.id} onClick={() => setMode(m.id)}
-                role="tab"
-                aria-selected={mode === m.id}
-                className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${mode === m.id ? "bg-brand text-brand-foreground border-brand" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}>
-                <span>{m.icon}</span> {m.label}
+              <button onClick={newThread} className="w-full mb-3 px-3 py-2 rounded-xl bg-brand text-brand-foreground text-sm font-semibold flex items-center gap-2 justify-center">
+                <Plus className="size-4" /> New question
               </button>
-            ))}
-          </div>
-
-          {/* Chat area */}
-          <div className="bg-card border border-border rounded-3xl p-4 min-h-[50vh] max-h-[60vh] overflow-y-auto space-y-4" aria-live="polite">
-            {!active || active.messages.length === 0 ? (
-              <EmptyState />
-            ) : active.messages.map((m) => (
-              <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.role === "user" ? "bg-brand text-brand-foreground" : "bg-muted"}`}>
-                  {m.attachments && m.attachments.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-2">
-                      {m.attachments.map((a, i) => (
-                        <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-background/30 font-medium">📎 {a.name}</span>
+              <label className="relative mb-3 block">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+                <input
+                  type="search"
+                  value={historyQuery}
+                  onChange={(e) => setHistoryQuery(e.target.value)}
+                  placeholder="Search history"
+                  aria-label="Search conversation history"
+                  className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-muted text-xs outline-none focus:ring-2 focus:ring-brand"
+                />
+              </label>
+              <div className="flex-1 space-y-3">
+                {threads.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-6">Your questions will appear here.</p>
+                )}
+                {groupedThreads.map((g) => g.items.length > 0 && (
+                  <div key={g.key}>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-1 mb-1 flex items-center gap-1">
+                      {g.key === "Pinned" && <Pin className="size-3" />}
+                      {g.key}
+                    </div>
+                    <div className="space-y-0.5">
+                      {g.items.map((t) => (
+                        <div key={t.id}
+                          className={`group flex items-center gap-1 px-2 py-1.5 rounded-lg text-sm ${activeId === t.id ? "bg-brand-soft text-brand" : "hover:bg-muted"}`}>
+                          {renamingId === t.id ? (
+                            <>
+                              <input
+                                autoFocus
+                                value={renameValue}
+                                onChange={(e) => setRenameValue(e.target.value)}
+                                onBlur={commitRename}
+                                onKeyDown={(e) => { if (e.key === "Enter") commitRename(); if (e.key === "Escape") setRenamingId(null); }}
+                                className="flex-1 min-w-0 bg-background border border-border rounded px-1.5 py-0.5 text-xs outline-none focus:ring-2 focus:ring-brand"
+                                aria-label="Rename conversation"
+                              />
+                              <button onClick={commitRename} className="size-6 grid place-items-center rounded hover:bg-background" aria-label="Save name"><Check className="size-3" /></button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => { setActiveId(t.id); setSidebarOpen(false); }}
+                                className="flex-1 min-w-0 flex items-center gap-2 text-left"
+                                aria-label={`Open ${t.title}`}
+                              >
+                                <MessageSquare className="size-3.5 shrink-0" />
+                                <span className="truncate">{t.title}</span>
+                              </button>
+                              <div className="flex items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+                                <button onClick={() => togglePin(t.id)} className="size-6 grid place-items-center rounded hover:bg-background" aria-label={t.pinned ? "Unpin" : "Pin"}>
+                                  {t.pinned ? <PinOff className="size-3" /> : <Pin className="size-3" />}
+                                </button>
+                                <button onClick={() => startRename(t)} className="size-6 grid place-items-center rounded hover:bg-background" aria-label="Rename"><Pencil className="size-3" /></button>
+                                <button onClick={() => removeThread(t.id)} className="size-6 grid place-items-center rounded hover:bg-background" aria-label={`Delete ${t.title}`}><Trash2 className="size-3" /></button>
+                              </div>
+                            </>
+                          )}
+                        </div>
                       ))}
                     </div>
-                  )}
-                  {m.role === "user" ? (
-                    <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                  ) : (
-                    <>
-                      <InteractiveMessage
-                        id={m.id}
-                        text={m.text}
-                        onAction={(p) => void send(p)}
-                      />
-                      {(m.metadata?.citations?.length ?? 0) > 0 ? (
-                        <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
-                      ) : null}
-                    </>
-                  )}
-                </div>
+                  </div>
+                ))}
+                {threads.length > 0 && groupedThreads.every((g) => g.items.length === 0) && (
+                  <p className="text-xs text-muted-foreground text-center py-4">No matches for "{historyQuery}".</p>
+                )}
               </div>
-            ))}
-            {busy && (
-              <div className="flex justify-start">
-                <div className="max-w-[85%] bg-muted rounded-2xl px-4 py-3 text-sm">
-                  {streamingAnswer ? (
-                    <>
-                      <InteractiveMessage
-                        id="ask-raman-streaming"
-                        text={streamingAnswer}
-                        onAction={(p) => void send(p)}
-                      />
-                      {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
-                    </>
-                  ) : (
-                    <div className="flex gap-1" aria-label="Raman is thinking">
-                      <span className="size-2 bg-brand rounded-full animate-bounce" />
-                      <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:120ms]" />
-                      <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:240ms]" />
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-            <div ref={bottomRef} />
-          </div>
+            </div>
+          </aside>
 
-          {/* Composer */}
-          <div className="mt-3 bg-card border border-border rounded-3xl p-3">
-            {files.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                {files.map((f, i) => (
-                  <span key={i} className="text-[10px] px-2 py-1 rounded-full bg-muted flex items-center gap-1">
-                    📎 {f.name}
-                    <button onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}><X className="size-3" /></button>
-                  </span>
+          {/* Main */}
+          <section className="min-w-0" aria-label="Ask Raman">
+            <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-4 sm:flex sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <button className="lg:hidden size-9 shrink-0 grid place-items-center rounded-full bg-muted" onClick={() => setSidebarOpen(true)} aria-label="Open history">
+                  <HistoryIcon className="size-4" />
+                </button>
+                <div className="size-12 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center shadow-lg">
+                  <Lightbulb className="size-6" />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="font-heading text-2xl font-bold truncate">Ask Raman</h1>
+                  <p className="text-xs text-muted-foreground truncate">Your always-on learning assistant.</p>
+                </div>
+              </div>
+              <button onClick={newThread} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-muted hover:bg-brand-soft hover:text-brand">
+                <Plus className="size-3.5" /> New
+              </button>
+            </header>
+
+            {/* Action tiles — only when there's no active conversation yet */}
+            {isEmpty && (
+              <ActionTiles
+                onPhoto={() => cameraInputRef.current?.click()}
+                onImage={() => imageInputRef.current?.click()}
+                onPdf={() => pdfInputRef.current?.click()}
+                onVoice={startVoice}
+                onType={() => textareaRef.current?.focus()}
+                listening={listening}
+              />
+            )}
+
+            {/* Mode chips */}
+            <div className="flex gap-2 overflow-x-auto pb-2 mb-3" role="tablist" aria-label="Answer style">
+              {DOUBT_MODES.map((m) => (
+                <button key={m.id} onClick={() => setMode(m.id)}
+                  role="tab"
+                  aria-selected={mode === m.id}
+                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${mode === m.id ? "bg-brand text-brand-foreground border-brand" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}>
+                  <span>{m.icon}</span> {m.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Chat area */}
+            <div className="bg-card border border-border rounded-3xl p-4 min-h-[50vh] max-h-[60vh] overflow-y-auto space-y-4" aria-live="polite">
+              {isEmpty ? (
+                <EmptyState
+                  suggestions={suggestions}
+                  onSuggest={runSuggestion}
+                  chapter={ctx.chapter?.title}
+                  exam={ctx.exam?.name}
+                />
+              ) : active!.messages.map((m) => (
+                <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.role === "user" ? "bg-brand text-brand-foreground" : "bg-muted"}`}>
+                    {m.attachments && m.attachments.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mb-2">
+                        {m.attachments.map((a, i) => (
+                          <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-background/30 font-medium">📎 {a.name}</span>
+                        ))}
+                      </div>
+                    )}
+                    {m.role === "user" ? (
+                      <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
+                    ) : (
+                      <>
+                        <InteractiveMessage
+                          id={m.id}
+                          text={m.text}
+                          onAction={(p) => void send(p)}
+                        />
+                        {(m.metadata?.citations?.length ?? 0) > 0 ? (
+                          <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {busy && (
+                <div className="flex justify-start">
+                  <div className="max-w-[85%] bg-muted rounded-2xl px-4 py-3 text-sm">
+                    {streamingAnswer ? (
+                      <>
+                        <InteractiveMessage
+                          id="ask-raman-streaming"
+                          text={streamingAnswer}
+                          onAction={(p) => void send(p)}
+                        />
+                        {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
+                      </>
+                    ) : (
+                      <div className="flex gap-1" aria-label="Raman is thinking">
+                        <span className="size-2 bg-brand rounded-full animate-bounce" />
+                        <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:120ms]" />
+                        <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:240ms]" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              <div ref={bottomRef} />
+            </div>
+
+            {/* Contextual suggestion chips under composer */}
+            {!isEmpty && suggestions.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Suggested questions">
+                {suggestions.slice(0, 4).map((s) => (
+                  <button
+                    key={s.prompt}
+                    onClick={() => runSuggestion(s.prompt)}
+                    className="text-xs px-3 py-1.5 rounded-full bg-muted hover:bg-brand-soft hover:text-brand border border-transparent transition"
+                  >
+                    {s.icon} {s.label}
+                  </button>
                 ))}
               </div>
             )}
-            <div className="flex items-end gap-2">
-              <label className="size-10 shrink-0 grid place-items-center rounded-xl hover:bg-muted cursor-pointer" aria-label="Attach files">
-                <Paperclip className="size-4" />
-                <input type="file" multiple className="hidden"
-                  accept=".pdf,image/*,.doc,.docx,.txt"
-                  onChange={(e) => setFiles((p) => [...p, ...Array.from(e.target.files || [])])} />
-              </label>
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                rows={1}
-                aria-label="Ask Raman a question"
-                placeholder="Ask Raman anything — type a question or describe the uploaded material…"
-                className="flex-1 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
-              />
-              <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
-                aria-label="Send question to Raman"
-                className="size-10 shrink-0 grid place-items-center rounded-xl bg-brand text-brand-foreground disabled:opacity-40">
-                <Send className="size-4" />
-              </button>
+
+            {/* Composer */}
+            <div className="mt-3 bg-card border border-border rounded-3xl p-3">
+              {files.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {files.map((f, i) => (
+                    <span key={i} className="text-[10px] px-2 py-1 rounded-full bg-muted flex items-center gap-1">
+                      📎 {f.name}
+                      <button onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}><X className="size-3" /></button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-end gap-2">
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="size-9 grid place-items-center rounded-xl hover:bg-muted"
+                    aria-label="Take a photo"
+                    title="Take a photo"
+                  >
+                    <Camera className="size-4" />
+                  </button>
+                  <label className="size-9 grid place-items-center rounded-xl hover:bg-muted cursor-pointer" aria-label="Attach file" title="Attach file">
+                    <Paperclip className="size-4" />
+                    <input type="file" multiple className="hidden"
+                      accept=".pdf,image/*,.doc,.docx,.txt"
+                      onChange={(e) => handleFileAdd(e.target.files)} />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={startVoice}
+                    className={`size-9 grid place-items-center rounded-xl hover:bg-muted ${listening ? "text-brand animate-pulse" : ""}`}
+                    aria-label={listening ? "Stop voice input" : "Start voice input"}
+                    aria-pressed={listening}
+                    title="Voice input"
+                  >
+                    <Mic className="size-4" />
+                  </button>
+                </div>
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
+                  rows={1}
+                  aria-label="Ask Raman a question"
+                  placeholder={PLACEHOLDERS[placeholderIdx]}
+                  className="flex-1 min-w-0 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
+                />
+                <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
+                  aria-label="Send question to Raman"
+                  className="size-10 shrink-0 grid place-items-center rounded-xl bg-brand text-brand-foreground disabled:opacity-40">
+                  <Send className="size-4" />
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
-      </div>
-          </PageCanvas>
+
+            {/* Hidden inputs for hero action tiles */}
+            <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden"
+              onChange={(e) => { handleFileAdd(e.target.files, true); e.target.value = ""; }} />
+            <input ref={imageInputRef} type="file" accept="image/*" multiple className="hidden"
+              onChange={(e) => { handleFileAdd(e.target.files); e.target.value = ""; }} />
+            <input ref={pdfInputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden"
+              onChange={(e) => { handleFileAdd(e.target.files); e.target.value = ""; }} />
+          </section>
+        </div>
+      </PageCanvas>
     </AppShell>
   );
 }
 
-function EmptyState() {
-  const samples = [
-    "Solve: ∫ x² sin(x) dx step-by-step",
-    "Explain photosynthesis simply",
-    "Why is the sky blue? (teacher mode)",
-    "Marking scheme: Newton's Third Law (exam mode)",
+/* ---------------- Action Tiles ---------------- */
+
+type TileProps = {
+  onPhoto: () => void;
+  onImage: () => void;
+  onPdf: () => void;
+  onVoice: () => void;
+  onType: () => void;
+  listening: boolean;
+};
+
+function ActionTiles({ onPhoto, onImage, onPdf, onVoice, onType, listening }: TileProps) {
+  const tiles = [
+    { key: "photo", label: "Take Photo",   icon: Camera,     hint: "Snap a question",    onClick: onPhoto,  tone: "from-blue-500 to-cyan-500" },
+    { key: "image", label: "Upload Image", icon: ImagePlus,  hint: "JPG or PNG",         onClick: onImage,  tone: "from-violet-500 to-fuchsia-500" },
+    { key: "pdf",   label: "Upload PDF",   icon: FileText,   hint: "Worksheet or notes", onClick: onPdf,    tone: "from-orange-500 to-rose-500" },
+    { key: "voice", label: listening ? "Listening…" : "Ask by Voice", icon: Mic, hint: "Speak your doubt", onClick: onVoice, tone: "from-emerald-500 to-teal-500" },
+    { key: "type",  label: "Type Question", icon: Keyboard,  hint: "Write it out",       onClick: onType,   tone: "from-slate-500 to-slate-700" },
   ];
   return (
-    <div className="text-center py-10">
-      <div className="size-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white mb-3">
-        <Lightbulb className="size-8" />
+    <div className="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {tiles.map((t) => {
+        const Icon = t.icon;
+        return (
+          <button
+            key={t.key}
+            onClick={t.onClick}
+            className="group relative overflow-hidden bg-card border border-border rounded-2xl p-3 text-left hover:border-brand hover:shadow-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <div className={`size-9 rounded-xl bg-gradient-to-br ${t.tone} text-white grid place-items-center mb-2 shadow`}>
+              <Icon className="size-4" />
+            </div>
+            <div className="font-semibold text-sm leading-tight">{t.label}</div>
+            <div className="text-[11px] text-muted-foreground mt-0.5">{t.hint}</div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- Empty State ---------------- */
+
+type Suggestion = { icon: string; label: string; prompt: string };
+
+function EmptyState({
+  suggestions,
+  onSuggest,
+  chapter,
+  exam,
+}: {
+  suggestions: Suggestion[];
+  onSuggest: (prompt: string) => void;
+  chapter?: string;
+  exam?: string;
+}) {
+  return (
+    <div className="py-4">
+      <div className="text-center mb-5">
+        <div className="size-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white mb-2 shadow-lg">
+          <Sparkles className="size-6" />
+        </div>
+        <h2 className="font-heading text-lg font-bold">What would you like to learn?</h2>
+        <p className="text-xs text-muted-foreground">
+          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : <>Pick an action above, or try one of these:</>}
+        </p>
       </div>
-      <h2 className="font-heading text-xl font-bold mb-1">What would you like to ask Raman?</h2>
-      <p className="text-sm text-muted-foreground mb-5">Type a question, paste a problem, or upload a worksheet.</p>
-      <div className="grid sm:grid-cols-2 gap-2 max-w-xl mx-auto">
-        {samples.map((s) => (
-          <div key={s} className="px-3 py-2.5 text-xs rounded-xl bg-muted text-left text-muted-foreground">{s}</div>
-        ))}
+      <div className="max-w-2xl mx-auto">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+          <Lightbulb className="size-3" /> Suggested for you
+        </div>
+        <div className="grid sm:grid-cols-2 gap-2">
+          {suggestions.map((s) => (
+            <button
+              key={s.prompt}
+              onClick={() => onSuggest(s.prompt)}
+              className="group flex items-center gap-2 px-3 py-2.5 text-xs rounded-xl bg-background border border-border hover:border-brand hover:bg-brand-soft text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand transition"
+            >
+              <span className="text-base">{s.icon}</span>
+              <span className="flex-1 min-w-0 truncate font-medium">{s.label}</span>
+              <ChevronRight className="size-3.5 text-muted-foreground group-hover:text-brand shrink-0" />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
+}
+
+/* ---------------- Suggestions & History helpers ---------------- */
+
+function buildSuggestions(ctx: ReturnType<typeof useRamanContext>, threads: PinnedThread[]): Suggestion[] {
+  const out: Suggestion[] = [];
+  const chapter = ctx.chapter?.title;
+  const subject = ctx.chapter?.subject;
+  const exam = ctx.exam?.name;
+
+  if (threads[0]?.messages.length) {
+    out.push({ icon: "↩️", label: `Continue: ${threads[0].title}`, prompt: `Continue where we left off on: ${threads[0].title}` });
+  }
+  if (chapter) {
+    out.push({ icon: "📘", label: `Explain a key concept from ${chapter}`, prompt: `Explain the most important concept from ${chapter} with an example.` });
+    out.push({ icon: "🧪", label: `Give me a practice problem on ${chapter}`, prompt: `Give me one practice problem on ${chapter} with a step-by-step solution.` });
+    out.push({ icon: "📝", label: `Quick revision of ${chapter}`, prompt: `Revise ${chapter} in 5 bullet points I can remember before an exam.` });
+  }
+  if (subject) {
+    out.push({ icon: "📐", label: `Formula sheet for ${subject}`, prompt: `Give me a formula sheet for ${subject} organised by topic.` });
+  }
+  if (exam) {
+    out.push({ icon: "🎯", label: `Common ${exam} mistakes on this topic`, prompt: `What are common mistakes students make on ${chapter ?? "this topic"} in ${exam}?` });
+  }
+
+  // Universal fallbacks — always clickable, never dead
+  const fallback: Suggestion[] = [
+    { icon: "∫", label: "Solve ∫x² sin(x) dx step-by-step", prompt: "Solve ∫x² sin(x) dx step-by-step." },
+    { icon: "🌤️", label: "Why is the sky blue?", prompt: "Why is the sky blue? Explain simply." },
+    { icon: "🌱", label: "Explain photosynthesis simply", prompt: "Explain photosynthesis simply for a school student." },
+    { icon: "⚖️", label: "Newton's Third Law (exam mode)", prompt: "Explain Newton's Third Law in exam-answer format with marking scheme." },
+  ];
+  for (const f of fallback) {
+    if (out.length >= 6) break;
+    if (!out.some((x) => x.prompt === f.prompt)) out.push(f);
+  }
+  return out.slice(0, 6);
+}
+
+function groupThreads(threads: PinnedThread[], query: string) {
+  const q = query.trim().toLowerCase();
+  const filtered = q ? threads.filter((t) =>
+    t.title.toLowerCase().includes(q) ||
+    t.messages.some((m) => m.text.toLowerCase().includes(q))
+  ) : threads;
+
+  const now = Date.now();
+  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+  const startOfYesterday = new Date(startOfToday); startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+  const startOf7d = new Date(startOfToday); startOf7d.setDate(startOf7d.getDate() - 7);
+
+  const pinned: PinnedThread[] = [];
+  const today: PinnedThread[] = [];
+  const yesterday: PinnedThread[] = [];
+  const week: PinnedThread[] = [];
+  const earlier: PinnedThread[] = [];
+
+  for (const t of filtered) {
+    if (t.pinned) { pinned.push(t); continue; }
+    const u = t.updatedAt || t.createdAt;
+    if (u >= startOfToday.getTime()) today.push(t);
+    else if (u >= startOfYesterday.getTime()) yesterday.push(t);
+    else if (u >= startOf7d.getTime()) week.push(t);
+    else earlier.push(t);
+  }
+  const sortRecent = (a: PinnedThread, b: PinnedThread) => (b.updatedAt || 0) - (a.updatedAt || 0);
+  void now;
+  return [
+    { key: "Pinned",   items: pinned.sort(sortRecent) },
+    { key: "Today",    items: today.sort(sortRecent) },
+    { key: "Yesterday", items: yesterday.sort(sortRecent) },
+    { key: "This week", items: week.sort(sortRecent) },
+    { key: "Earlier",  items: earlier.sort(sortRecent) },
+  ];
 }
