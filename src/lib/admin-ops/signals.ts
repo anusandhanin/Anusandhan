@@ -463,7 +463,7 @@ export function useActivityFeed() {
           .limit(10),
         supabase
           .from("content_ingestion_jobs")
-          .select("id, status, updated_at, source_name")
+          .select("id, status, updated_at, current_stage_label")
           .order("updated_at", { ascending: false })
           .limit(10),
       ]);
