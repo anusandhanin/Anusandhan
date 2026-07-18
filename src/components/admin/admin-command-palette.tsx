@@ -26,11 +26,10 @@ import {
   Database,
   Activity,
   Boxes,
-  Flag,
   ScrollText,
   HelpCircle,
-  Network,
   Layers,
+
 } from "lucide-react";
 
 type Entry = {
@@ -69,23 +68,18 @@ const ENTRIES: Entry[] = [
   { group: "Exams", label: "PYQ operations", to: "/admin/exams/pyqs", icon: GraduationCap, keywords: "previous year questions" },
   { group: "Exams", label: "PYQ review queue", to: "/admin/exams/review", icon: HelpCircle, keywords: "questions moderation" },
 
-  // AI Operations — questions, concepts, models
-  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain, keywords: "models providers gemini openai claude" },
-  { group: "AI Operations", label: "Models", to: "/admin/ai/models", icon: Brain, keywords: "gemini gpt claude routing" },
-  { group: "AI Operations", label: "Embeddings", to: "/admin/ai/embeddings", icon: Network, keywords: "vectors concepts" },
-  { group: "AI Operations", label: "Retrieval (RAG)", to: "/admin/ai/retrieval", icon: Database, keywords: "search concepts vector" },
-  { group: "AI Operations", label: "Costs", to: "/admin/ai/costs", icon: BarChart3, keywords: "spend budget tokens" },
+  // AI Operations
+  { group: "AI Operations", label: "Provider health", to: "/admin/ai/health", icon: Brain, keywords: "models providers gemini openai claude cost tokens spend" },
+  { group: "AI Operations", label: "Retrieval (RAG)", to: "/admin/ai/retrieval", icon: Database, keywords: "search concepts vector embeddings" },
 
   // Platform — jobs, logs, workers, storage, flags
   { group: "Platform", label: "System health", to: "/admin/platform/health", icon: Activity, keywords: "status uptime" },
-  { group: "Platform", label: "Runtime", to: "/admin/platform/runtime", icon: Cpu, keywords: "cpu memory" },
+  { group: "Platform", label: "Runtime", to: "/admin/platform/runtime", icon: Cpu, keywords: "cpu memory workers jobs queue" },
   { group: "Platform", label: "Storage", to: "/admin/platform/storage", icon: Database, keywords: "buckets files disk" },
-  { group: "Platform", label: "Workers & jobs", to: "/admin/platform/workers", icon: Boxes, keywords: "queue background jobs cron" },
-  { group: "Platform", label: "Diagnostics", to: "/admin/platform/diagnostics", icon: Activity, keywords: "debug troubleshoot" },
-  { group: "Platform", label: "Logs", to: "/admin/platform/logs", icon: ScrollText, keywords: "stdout errors trace" },
-  { group: "Platform", label: "Feature flags", to: "/admin/platform/flags", icon: Flag, keywords: "toggles experiments rollout" },
-  { group: "Platform", label: "OCR pipeline", to: "/admin/platform/ocr", icon: FileText, keywords: "jobs queue" },
-  { group: "Platform", label: "Retrieval index", to: "/admin/platform/retrieval", icon: Database, keywords: "vectors search" },
+  { group: "Platform", label: "Diagnostics", to: "/admin/platform/diagnostics", icon: Activity, keywords: "debug troubleshoot logs" },
+
+  // Content
+  { group: "Content", label: "OCR pipeline", to: "/admin/content/ocr", icon: FileText, keywords: "pdf scan extract jobs vision" },
 
   // Analytics
   { group: "Analytics", label: "Product overview", to: "/admin/analytics/product", icon: BarChart3, keywords: "kpi dau mau" },
@@ -98,8 +92,8 @@ const ENTRIES: Entry[] = [
 
   // Settings
   { group: "Settings", label: "MFA enrollment", to: "/admin/settings/mfa", icon: ShieldCheck, keywords: "totp two factor" },
-  { group: "Settings", label: "Feature flags", to: "/admin/platform/flags", icon: Flag },
 ];
+
 
 export function AdminCommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const navigate = useNavigate();

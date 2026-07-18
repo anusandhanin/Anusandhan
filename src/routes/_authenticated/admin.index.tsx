@@ -177,7 +177,7 @@ function AdminDashboard() {
               value={<CountUp value={42} />}
               hint="0 failed · 3 retrying"
               icon={<Boxes className="size-4" />}
-              to="/admin/platform/workers"
+              to="/admin/platform/runtime"
             />
             <KpiCard
               label="Pending reviews"
@@ -468,9 +468,10 @@ function RecentDeploymentsPanel() {
       title="Recent deployments"
       description="What shipped, and when"
       action={
-        <Link to="/admin/platform/logs" className="text-xs font-medium text-muted-foreground hover:text-foreground">
-          Logs →
+        <Link to="/admin/platform/diagnostics" className="text-xs font-medium text-muted-foreground hover:text-foreground">
+          Diagnostics →
         </Link>
+
       }
     >
       <ul className="space-y-2.5">
