@@ -47,6 +47,66 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_feature_flags: {
+        Row: {
+          created_at: string
+          description: string | null
+          enabled: boolean
+          key: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      admin_impersonation_sessions: {
+        Row: {
+          actor_id: string
+          ended_at: string | null
+          id: string
+          ip: string | null
+          reason: string | null
+          started_at: string
+          target_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          actor_id: string
+          ended_at?: string | null
+          id?: string
+          ip?: string | null
+          reason?: string | null
+          started_at?: string
+          target_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          actor_id?: string
+          ended_at?: string | null
+          id?: string
+          ip?: string | null
+          reason?: string | null
+          started_at?: string
+          target_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       admin_invitations: {
         Row: {
           accepted_at: string | null
@@ -83,6 +143,42 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           status?: string
           token?: string
+        }
+        Relationships: []
+      }
+      admin_security_events: {
+        Row: {
+          actor_email: string | null
+          actor_id: string | null
+          capability: string | null
+          created_at: string
+          detail: Json
+          event_type: string
+          id: string
+          ip: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          actor_email?: string | null
+          actor_id?: string | null
+          capability?: string | null
+          created_at?: string
+          detail?: Json
+          event_type: string
+          id?: string
+          ip?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          actor_email?: string | null
+          actor_id?: string | null
+          capability?: string | null
+          created_at?: string
+          detail?: Json
+          event_type?: string
+          id?: string
+          ip?: string | null
+          user_agent?: string | null
         }
         Relationships: []
       }
@@ -6724,9 +6820,12 @@ export type Database = {
         Row: {
           action: string
           actor_id: string | null
+          chain_seq: number
           created_at: string
+          entry_hash: string | null
           id: string
           ip: string | null
+          previous_hash: string | null
           previous_role: Database["public"]["Enums"]["app_role"] | null
           reason: string | null
           role: Database["public"]["Enums"]["app_role"]
@@ -6737,9 +6836,12 @@ export type Database = {
         Insert: {
           action: string
           actor_id?: string | null
+          chain_seq?: number
           created_at?: string
+          entry_hash?: string | null
           id?: string
           ip?: string | null
+          previous_hash?: string | null
           previous_role?: Database["public"]["Enums"]["app_role"] | null
           reason?: string | null
           role: Database["public"]["Enums"]["app_role"]
@@ -6750,9 +6852,12 @@ export type Database = {
         Update: {
           action?: string
           actor_id?: string | null
+          chain_seq?: number
           created_at?: string
+          entry_hash?: string | null
           id?: string
           ip?: string | null
+          previous_hash?: string | null
           previous_role?: Database["public"]["Enums"]["app_role"] | null
           reason?: string | null
           role?: Database["public"]["Enums"]["app_role"]
@@ -7634,6 +7739,7 @@ export type Database = {
       }
     }
     Functions: {
+      admin_overview_counts: { Args: never; Returns: Json }
       award_xp: {
         Args: {
           _amount: number
@@ -7643,6 +7749,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      bootstrap_super_admin: { Args: { _user_id: string }; Returns: Json }
       bulk_promote_extracted_pyqs: {
         Args: { _item_ids: string[] }
         Returns: Json
@@ -7662,6 +7769,7 @@ export type Database = {
         Args: { _user_id?: string }
         Returns: number
       }
+      count_super_admins: { Args: never; Returns: number }
       derive_mastery_status:
         | { Args: { _attempts: number; _mastery: number }; Returns: string }
         | {
@@ -7952,6 +8060,29 @@ export type Database = {
         Returns: number
       }
       refresh_pyq_yearly_stats: { Args: { _exam_id?: string }; Returns: number }
+      role_audit_compute_hash: {
+        Args: {
+          _action: string
+          _actor: string
+          _prev: string
+          _prev_role: string
+          _reason: string
+          _role: string
+          _target: string
+          _ts: string
+        }
+        Returns: string
+      }
+      role_audit_verify_chain: {
+        Args: { _limit?: number }
+        Returns: {
+          actual: string
+          chain_seq: number
+          expected: string
+          id: string
+          ok: boolean
+        }[]
+      }
       role_rank: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: number

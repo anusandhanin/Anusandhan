@@ -151,7 +151,7 @@ function UsersTab({
 
   const { data = [], isLoading, error } = useQuery({
     queryKey: ["admin", "roles", "users"],
-    queryFn: () => list(),
+    queryFn: () => list({ data: {} }),
   });
 
   const invalidate = () =>
