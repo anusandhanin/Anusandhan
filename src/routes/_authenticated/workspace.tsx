@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/auth";
 import {
   WorkspaceProvider,
   useWorkspace,
@@ -36,12 +35,11 @@ export const Route = createFileRoute("/_authenticated/workspace")({
 });
 
 function WorkspacePage() {
-  const { data: userId } = useQuery({
-    queryKey: ["workspace-user"],
-    queryFn: async () => (await supabase.auth.getUser()).data.user?.id ?? "me",
-    staleTime: 60_000,
-  });
-  if (!userId) return <div className="p-6 text-muted-foreground">Loading workspace…</div>;
+  // Reuse the already-loaded auth context instead of firing a separate
+  // supabase.auth.getUser() network round-trip on every workspace mount.
+  const { user, loading } = useAuth();
+  const userId = user?.id;
+  if (loading || !userId) return <div className="p-6 text-muted-foreground">Loading workspace…</div>;
   return (
     <WorkspaceProvider userId={userId}>
       <WorkspaceShell />

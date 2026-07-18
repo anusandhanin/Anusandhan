@@ -105,7 +105,7 @@ function ProfilePage() {
   const { data: profileRow } = useQuery({
     queryKey: ["profile-row", user?.id], enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      const { data } = await supabase.from("profiles").select("full_name, avatar_url, learner_profile").eq("id", user!.id).maybeSingle();
       return data;
     },
   });
