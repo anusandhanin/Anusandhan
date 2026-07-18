@@ -36,6 +36,12 @@ import {
   assertValidRole,
   validRole,
 } from "@/lib/authz/server";
+import { requireStepUp } from "@/lib/authz/step-up";
+import {
+  dispatchAdminNotification,
+  broadcastToSuperAdmins,
+} from "@/lib/authz/notifications.functions";
+
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -402,6 +408,26 @@ async function performGrant(authz: AuthzContext, data: MutationInput) {
     previousRole: null,
     reason: data.reason,
   });
+
+  // Fire-and-forget notifications: target user + all other super_admins.
+  await dispatchAdminNotification({
+    userId: data.userId,
+    category: data.role === "admin" ? "super_admin_promoted" : "role_change",
+    subject: `You were granted the "${data.role}" role`,
+    body:
+      `An administrator granted you the "${data.role}" role.` +
+      (data.reason ? ` Reason: ${data.reason}` : "") +
+      ` If this wasn't expected, contact your workspace security team.`,
+    metadata: { role: data.role, actorId: authz.ctx.userId },
+  });
+  await broadcastToSuperAdmins({
+    category: "role_change",
+    subject: `Role grant: ${data.role} → ${userRes.user.email ?? data.userId}`,
+    body: `Actor ${authz.ctx.userId} granted "${data.role}" to ${userRes.user.email ?? data.userId}.` +
+      (data.reason ? ` Reason: ${data.reason}` : ""),
+    excludeUserId: authz.ctx.userId,
+    metadata: { role: data.role, targetUserId: data.userId, actorId: authz.ctx.userId },
+  });
 }
 
 async function performRevoke(authz: AuthzContext, data: MutationInput) {
@@ -437,6 +463,25 @@ async function performRevoke(authz: AuthzContext, data: MutationInput) {
     previousRole: data.role,
     reason: data.reason,
   });
+
+  await dispatchAdminNotification({
+    userId: data.userId,
+    category: "role_change",
+    subject: `Your "${data.role}" role was revoked`,
+    body:
+      `An administrator revoked your "${data.role}" role.` +
+      (data.reason ? ` Reason: ${data.reason}` : "") +
+      ` If this wasn't expected, contact your workspace security team.`,
+    metadata: { role: data.role, actorId: authz.ctx.userId },
+  });
+  await broadcastToSuperAdmins({
+    category: "role_change",
+    subject: `Role revoke: ${data.role} ← ${userRes?.user?.email ?? data.userId}`,
+    body: `Actor ${authz.ctx.userId} revoked "${data.role}" from ${userRes?.user?.email ?? data.userId}.` +
+      (data.reason ? ` Reason: ${data.reason}` : ""),
+    excludeUserId: authz.ctx.userId,
+    metadata: { role: data.role, targetUserId: data.userId, actorId: authz.ctx.userId },
+  });
 }
 
 export const grantRole = createServerFn({ method: "POST" })
@@ -444,6 +489,7 @@ export const grantRole = createServerFn({ method: "POST" })
   .inputValidator(validateMutationInput)
   .handler(async ({ context, data }) => {
     const authz = await buildAuthzContext(context as { supabase: SupabaseClient; userId: string });
+    await requireStepUp(authz);
     await performGrant(authz, data);
     return { ok: true as const };
   });
@@ -453,9 +499,11 @@ export const revokeRole = createServerFn({ method: "POST" })
   .inputValidator(validateMutationInput)
   .handler(async ({ context, data }) => {
     const authz = await buildAuthzContext(context as { supabase: SupabaseClient; userId: string });
+    await requireStepUp(authz);
     await performRevoke(authz, data);
     return { ok: true as const };
   });
+
 
 // ---------------------------------------------------------------------------
 // Mutations — bulk (grant/revoke over N users)
@@ -483,6 +531,7 @@ export const bulkGrantRole = createServerFn({ method: "POST" })
     const authz = await buildAuthzContext(context as { supabase: SupabaseClient; userId: string });
     await requireCap(authz, "roles.bulk");
     await requireCap(authz, grantCapability(data.role));
+    await requireStepUp(authz);
     const out: BulkResult = { ok: [], failed: [] };
     for (const userId of data.userIds) {
       try {
@@ -506,6 +555,7 @@ export const bulkRevokeRole = createServerFn({ method: "POST" })
       (err as { status?: number }).status = 403;
       throw err;
     }
+    await requireStepUp(authz);
     const out: BulkResult = { ok: [], failed: [] };
     for (const userId of data.userIds) {
       try {

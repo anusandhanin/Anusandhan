@@ -146,6 +146,105 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_known_devices: {
+        Row: {
+          fingerprint_hash: string
+          first_seen_at: string
+          id: string
+          ip_hint: string | null
+          last_seen_at: string
+          user_agent_summary: string | null
+          user_id: string
+        }
+        Insert: {
+          fingerprint_hash: string
+          first_seen_at?: string
+          id?: string
+          ip_hint?: string | null
+          last_seen_at?: string
+          user_agent_summary?: string | null
+          user_id: string
+        }
+        Update: {
+          fingerprint_hash?: string
+          first_seen_at?: string
+          id?: string
+          ip_hint?: string | null
+          last_seen_at?: string
+          user_agent_summary?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_mfa_status: {
+        Row: {
+          enrolled: boolean
+          factor_count: number
+          first_enrolled_at: string | null
+          last_verified_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          enrolled?: boolean
+          factor_count?: number
+          first_enrolled_at?: string | null
+          last_verified_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          enrolled?: boolean
+          factor_count?: number
+          first_enrolled_at?: string | null
+          last_verified_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_notifications: {
+        Row: {
+          body: string
+          category: string
+          channel: string
+          created_at: string
+          email_dispatched_at: string | null
+          email_status: string | null
+          id: string
+          metadata: Json
+          read_at: string | null
+          subject: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          category: string
+          channel?: string
+          created_at?: string
+          email_dispatched_at?: string | null
+          email_status?: string | null
+          id?: string
+          metadata?: Json
+          read_at?: string | null
+          subject: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          channel?: string
+          created_at?: string
+          email_dispatched_at?: string | null
+          email_status?: string | null
+          id?: string
+          metadata?: Json
+          read_at?: string | null
+          subject?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_security_events: {
         Row: {
           actor_email: string | null
@@ -179,6 +278,75 @@ export type Database = {
           id?: string
           ip?: string | null
           user_agent?: string | null
+        }
+        Relationships: []
+      }
+      admin_session_revocations: {
+        Row: {
+          actor_id: string
+          created_at: string
+          id: string
+          ip: string | null
+          reason: string | null
+          scope: string
+          session_id: string | null
+          target_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          actor_id: string
+          created_at?: string
+          id?: string
+          ip?: string | null
+          reason?: string | null
+          scope: string
+          session_id?: string | null
+          target_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          id?: string
+          ip?: string | null
+          reason?: string | null
+          scope?: string
+          session_id?: string | null
+          target_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      admin_step_up_verifications: {
+        Row: {
+          consumed_at: string | null
+          expires_at: string
+          id: string
+          ip: string | null
+          method: string
+          user_agent: string | null
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          consumed_at?: string | null
+          expires_at?: string
+          id?: string
+          ip?: string | null
+          method: string
+          user_agent?: string | null
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          consumed_at?: string | null
+          expires_at?: string
+          id?: string
+          ip?: string | null
+          method?: string
+          user_agent?: string | null
+          user_id?: string
+          verified_at?: string
         }
         Relationships: []
       }
@@ -7739,7 +7907,21 @@ export type Database = {
       }
     }
     Functions: {
+      admin_list_user_sessions: {
+        Args: { _user_id: string }
+        Returns: {
+          aal: string
+          created_at: string
+          id: string
+          ip: string
+          not_after: string
+          refreshed_at: string
+          updated_at: string
+          user_agent: string
+        }[]
+      }
       admin_overview_counts: { Args: never; Returns: Json }
+      admin_revoke_session: { Args: { _session_id: string }; Returns: boolean }
       award_xp: {
         Args: {
           _amount: number
@@ -7876,6 +8058,10 @@ export type Database = {
           title: string
         }[]
       }
+      has_fresh_step_up: {
+        Args: { _max_age_seconds?: number; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -7901,6 +8087,7 @@ export type Database = {
         Args: { _session_id: string }
         Returns: number
       }
+      is_admin_or_higher: { Args: { _user_id: string }; Returns: boolean }
       lease_agent_jobs: {
         Args: { _lease_seconds?: number; _limit: number; _owner: string }
         Returns: {
@@ -8055,6 +8242,13 @@ export type Database = {
         }[]
       }
       recompute_user_mastery: { Args: { _user_id?: string }; Returns: number }
+      record_step_up: {
+        Args: { _method: string }
+        Returns: {
+          expires_at: string
+          id: string
+        }[]
+      }
       refresh_pyq_concept_weights: {
         Args: { _exam_id?: string }
         Returns: number
