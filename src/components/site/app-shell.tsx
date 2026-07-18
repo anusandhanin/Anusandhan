@@ -112,7 +112,7 @@ export function AppShell({
       <div className="lg:hidden print:hidden">
         <MobileTopBar />
       </div>
-      <div className="lg:hidden max-w-7xl mx-auto px-4 py-4 grid gap-6 pb-28">
+      
       {user ? (
         <div className="lg:hidden print:hidden">
           <WorkspaceChipRail />
