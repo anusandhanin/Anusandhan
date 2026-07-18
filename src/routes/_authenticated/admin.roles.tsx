@@ -149,6 +149,16 @@ function UsersTab({
   >(null);
   const [reason, setReason] = useState("");
 
+  // Step-up: when the server returns `step_up_required`, we pop the dialog
+  // and retry the mutation once the proof is minted.
+  const [stepUpOpen, setStepUpOpen] = useState(false);
+  const [pendingRetry, setPendingRetry] = useState<null | (() => void)>(null);
+
+  const isStepUpError = (e: unknown): boolean => {
+    const msg = (e as Error)?.message ?? "";
+    return /step[-_ ]up/i.test(msg) || /step_up_required/.test(msg);
+  };
+
   const { data = [], isLoading, error } = useQuery({
     queryKey: ["admin", "roles", "users"],
     queryFn: () => list({ data: {} }),
@@ -160,12 +170,26 @@ function UsersTab({
   const grantMut = useMutation({
     mutationFn: (v: { userId: string; role: AppRole; reason?: string }) => grant({ data: v }),
     onSuccess: (_r, v) => { toast.success(`Granted ${ROLE_LABEL[v.role]}`); invalidate(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error, v) => {
+      if (isStepUpError(e)) {
+        setPendingRetry(() => () => grantMut.mutate(v));
+        setStepUpOpen(true);
+        return;
+      }
+      toast.error(e.message);
+    },
   });
   const revokeMut = useMutation({
     mutationFn: (v: { userId: string; role: AppRole; reason?: string }) => revoke({ data: v }),
     onSuccess: (_r, v) => { toast.success(`Revoked ${ROLE_LABEL[v.role]}`); invalidate(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error, v) => {
+      if (isStepUpError(e)) {
+        setPendingRetry(() => () => revokeMut.mutate(v));
+        setStepUpOpen(true);
+        return;
+      }
+      toast.error(e.message);
+    },
   });
 
   const filtered = useMemo(() => {
@@ -193,6 +217,7 @@ function UsersTab({
     setPending(null);
     setReason("");
   };
+
 
   return (
     <>
