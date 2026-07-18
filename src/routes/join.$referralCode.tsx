@@ -55,7 +55,7 @@ export const Route = createFileRoute("/join/$referralCode")({
 
 function JoinError() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
       <h1 className="text-2xl font-semibold text-foreground">Invite link unavailable</h1>
       <p className="text-sm text-muted-foreground">
         This referral link is invalid or has expired. You can still join Anusandhan.
@@ -105,7 +105,7 @@ function JoinPage() {
   const level = (inviter?.ambassadorLevel ?? "newcomer").replace(/_/g, " ");
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-dvh bg-background">
       <div className="mx-auto flex max-w-2xl flex-col gap-8 px-6 py-12">
         <header className="flex flex-col items-center gap-3 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">

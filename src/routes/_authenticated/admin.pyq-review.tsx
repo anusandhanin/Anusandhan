@@ -580,7 +580,7 @@ function CandidateInspector({
               {candidate.document?.title}
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
             <XCircle className="size-4" />
           </Button>
         </div>

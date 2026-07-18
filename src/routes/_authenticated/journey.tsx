@@ -440,10 +440,10 @@ function JournalRow({
             {entry.detail && <div className="text-xs text-muted-foreground mt-0.5">{entry.detail}</div>}
           </div>
           <div className="flex flex-col gap-1 shrink-0">
-            <Button size="icon" variant="ghost" onClick={onPin} title="Pin">
+            <Button size="icon" variant="ghost" aria-label="Pin" onClick={onPin} title="Pin">
               <Pin className="size-3.5" />
             </Button>
-            <Button size="icon" variant="ghost" onClick={onDelete} title="Delete">
+            <Button size="icon" variant="ghost" aria-label="Delete" onClick={onDelete} title="Delete">
               <Trash2 className="size-3.5" />
             </Button>
           </div>

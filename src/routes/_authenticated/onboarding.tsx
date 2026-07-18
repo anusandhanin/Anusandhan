@@ -215,13 +215,13 @@ function OnboardingPage() {
   const progressPct = Math.min(100, Math.round((step / totalSteps) * 100));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-violet-50 dark:from-slate-950 dark:via-indigo-950/40 dark:to-violet-950/30">
+    <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-indigo-50 to-violet-50 dark:from-slate-950 dark:via-indigo-950/40 dark:to-violet-950/30">
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
         <div className="absolute -top-32 -left-32 size-96 rounded-full bg-blue-400/20 blur-3xl" />
         <div className="absolute -bottom-32 -right-32 size-96 rounded-full bg-violet-400/20 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-6 sm:py-10">
+      <div className="relative mx-auto flex min-h-dvh max-w-2xl flex-col px-4 py-6 sm:py-10">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="size-9 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-500 to-violet-600 text-white grid place-items-center shadow-md">
