@@ -280,68 +280,6 @@ function AdminDashboard() {
   );
 }
 
-function HealthCard({
-  label,
-  value,
-  hint,
-  tone = "neutral",
-  icon,
-  to,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: "ok" | "warn" | "err" | "neutral";
-  icon?: React.ReactNode;
-  to: string;
-}) {
-  const toneCls =
-    tone === "ok"
-      ? "text-emerald-600 dark:text-emerald-400"
-      : tone === "warn"
-        ? "text-amber-600 dark:text-amber-400"
-        : tone === "err"
-          ? "text-red-600 dark:text-red-400"
-          : "text-foreground";
-  return (
-    <Link
-      to={to}
-      className="group rounded-md border border-border/60 bg-background p-4 transition-colors hover:border-border hover:bg-muted/30"
-    >
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span className="text-[11px] font-medium uppercase tracking-wider">{label}</span>
-        <span className={cn("opacity-70 group-hover:opacity-100", toneCls)}>{icon}</span>
-      </div>
-      <div className={cn("mt-1.5 text-2xl font-semibold tracking-tight tabular-nums", toneCls)}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
-    </Link>
-  );
-}
-
-function Panel({
-  title,
-  description,
-  action,
-  children,
-}: {
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="rounded-md border border-border/60 bg-background">
-      <header className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-        {action}
-      </header>
-      <div className="p-4">{children}</div>
-    </section>
-  );
-}
 
 function StatusDot({ status }: { status: "healthy" | "degraded" | "down" }) {
   const map = {
