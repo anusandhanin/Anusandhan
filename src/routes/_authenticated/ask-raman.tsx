@@ -405,21 +405,21 @@ function AskRaman() {
 
           {/* Main */}
           <section className="min-w-0" aria-label="Ask Raman">
-            <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-4 sm:flex sm:justify-between">
+            <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 mb-6 sm:flex sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
-                <button className="lg:hidden size-9 shrink-0 grid place-items-center rounded-full bg-muted" onClick={() => setSidebarOpen(true)} aria-label="Open history">
+                <button className="lg:hidden size-9 shrink-0 grid place-items-center rounded-full bg-muted transition hover:bg-muted/70" onClick={() => setSidebarOpen(true)} aria-label="Open history">
                   <HistoryIcon className="size-4" />
                 </button>
-                <div className="size-12 shrink-0 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white grid place-items-center shadow-lg">
-                  <Lightbulb className="size-6" />
+                <div className="size-11 shrink-0 rounded-2xl bg-brand-soft text-brand grid place-items-center">
+                  <Lightbulb className="size-5" />
                 </div>
                 <div className="min-w-0">
-                  <h1 className="font-heading text-2xl font-bold truncate">Ask Raman</h1>
-                  <p className="text-xs text-muted-foreground truncate">Your always-on learning assistant.</p>
+                  <h1 className="font-heading text-[22px] leading-tight font-semibold tracking-tight truncate">Ask Raman</h1>
+                  <p className="text-[13px] text-muted-foreground truncate">Your calm study companion — snap, speak, or type.</p>
                 </div>
               </div>
-              <button onClick={newThread} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-muted hover:bg-brand-soft hover:text-brand">
-                <Plus className="size-3.5" /> New
+              <button onClick={newThread} className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-muted hover:bg-brand-soft hover:text-brand transition">
+                <Plus className="size-3.5" /> New question
               </button>
             </header>
 
@@ -435,20 +435,27 @@ function AskRaman() {
               />
             )}
 
-            {/* Mode chips */}
-            <div className="flex gap-2 overflow-x-auto pb-2 mb-3" role="tablist" aria-label="Answer style">
-              {DOUBT_MODES.map((m) => (
-                <button key={m.id} onClick={() => setMode(m.id)}
-                  role="tab"
-                  aria-selected={mode === m.id}
-                  className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${mode === m.id ? "bg-brand text-brand-foreground border-brand" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}>
-                  <span>{m.icon}</span> {m.label}
-                </button>
-              ))}
+            {/* Answer modes — always visible, no horizontal scroll */}
+            <div className="mb-4">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">Answer style</div>
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Answer style">
+                {DOUBT_MODES.map((m) => {
+                  const selected = mode === m.id;
+                  return (
+                    <button key={m.id} onClick={() => setMode(m.id)}
+                      role="tab"
+                      aria-selected={selected}
+                      title={m.desc}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${selected ? "bg-foreground text-background shadow-sm" : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+                      <span aria-hidden>{m.icon}</span>{m.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Chat area */}
-            <div className="bg-card border border-border rounded-3xl p-4 min-h-[50vh] max-h-[60vh] overflow-y-auto space-y-4" aria-live="polite">
+            <div className="bg-card/60 border border-border/60 rounded-3xl p-5 sm:p-6 min-h-[52vh] max-h-[62vh] overflow-y-auto space-y-5" aria-live="polite">
               {isEmpty ? (
                 <EmptyState
                   suggestions={suggestions}
@@ -530,31 +537,45 @@ function AskRaman() {
               </div>
             )}
 
-            {/* Composer */}
-            <div className="mt-3 bg-card border border-border rounded-3xl p-3">
+            {/* Composer — the hero */}
+            <div className="mt-4 bg-card border border-border/70 rounded-3xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] focus-within:border-brand/50 focus-within:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-10px_rgba(59,130,246,0.18)] transition">
               {files.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-2">
+                <div className="flex flex-wrap gap-1.5 mb-3">
                   {files.map((f, i) => (
-                    <span key={i} className="text-[10px] px-2 py-1 rounded-full bg-muted flex items-center gap-1">
-                      📎 {f.name}
-                      <button onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}><X className="size-3" /></button>
+                    <span key={i} className="text-[11px] px-2.5 py-1 rounded-full bg-muted flex items-center gap-1.5">
+                      <Paperclip className="size-3" /> {f.name}
+                      <button onClick={() => setFiles((p) => p.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`} className="ml-0.5 opacity-60 hover:opacity-100"><X className="size-3" /></button>
                     </span>
                   ))}
                 </div>
               )}
-              <div className="flex items-end gap-2">
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
+                onPaste={(e) => {
+                  const items = Array.from(e.clipboardData?.files ?? []);
+                  if (items.length) { e.preventDefault(); handleFileAdd(e.clipboardData!.files); }
+                }}
+                rows={2}
+                aria-label="Ask Raman a question"
+                placeholder={PLACEHOLDERS[placeholderIdx]}
+                className="w-full resize-none bg-transparent outline-none text-[15px] leading-relaxed placeholder:text-muted-foreground/70 min-h-[56px] max-h-40"
+              />
+              <div className="mt-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => setCameraOpen(true)}
-                    className="size-9 grid place-items-center rounded-xl hover:bg-muted"
+                    className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-xl text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground transition"
                     aria-label="Take a photo"
                     title="Take a photo"
                   >
-                    <Camera className="size-4" />
+                    <Camera className="size-4" /> <span className="hidden sm:inline">Photo</span>
                   </button>
-                  <label className="size-9 grid place-items-center rounded-xl hover:bg-muted cursor-pointer" aria-label="Attach file" title="Attach file">
-                    <Paperclip className="size-4" />
+                  <label className="h-9 px-2.5 inline-flex items-center gap-1.5 rounded-xl text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer" aria-label="Attach file" title="Attach image or PDF">
+                    <Paperclip className="size-4" /> <span className="hidden sm:inline">Attach</span>
                     <input type="file" multiple className="hidden"
                       accept={ASK_RAMAN_ACCEPT}
                       onChange={(e) => handleFileAdd(e.target.files)} />
@@ -562,29 +583,22 @@ function AskRaman() {
                   <button
                     type="button"
                     onClick={startVoice}
-                    className={`size-9 grid place-items-center rounded-xl hover:bg-muted ${listening ? "text-brand animate-pulse" : ""}`}
+                    className={`h-9 px-2.5 inline-flex items-center gap-1.5 rounded-xl text-[12px] transition ${listening ? "bg-red-50 text-red-600 dark:bg-red-500/10" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
                     aria-label={listening ? "Stop voice input" : "Start voice input"}
                     aria-pressed={listening}
                     title="Voice input"
                   >
-                    <Mic className="size-4" />
+                    <Mic className={`size-4 ${listening ? "animate-pulse" : ""}`} /> <span className="hidden sm:inline">{listening ? "Listening" : "Voice"}</span>
                   </button>
                 </div>
-                <textarea
-                  ref={textareaRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-                  rows={1}
-                  aria-label="Ask Raman a question"
-                  placeholder={PLACEHOLDERS[placeholderIdx]}
-                  className="flex-1 min-w-0 resize-none bg-transparent outline-none text-sm py-2 max-h-32"
-                />
-                <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
-                  aria-label="Send question to Raman"
-                  className="size-10 shrink-0 grid place-items-center rounded-xl bg-brand text-brand-foreground disabled:opacity-40">
-                  <Send className="size-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <span className="hidden sm:inline text-[11px] text-muted-foreground">Enter to send · Shift + Enter for a new line</span>
+                  <button onClick={() => void send()} disabled={busy || (!input.trim() && files.length === 0)}
+                    aria-label="Send question to Raman"
+                    className="h-10 px-4 inline-flex items-center gap-1.5 rounded-xl bg-brand text-brand-foreground text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 transition">
+                    <Send className="size-4" /> Ask
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -659,27 +673,28 @@ type TileProps = {
 
 function ActionTiles({ onPhoto, onImage, onPdf, onVoice, onType, listening }: TileProps) {
   const tiles = [
-    { key: "photo", label: "Take Photo",   icon: Camera,     hint: "Snap a question",    onClick: onPhoto,  tone: "from-blue-500 to-cyan-500" },
-    { key: "image", label: "Upload Image", icon: ImagePlus,  hint: "JPG or PNG",         onClick: onImage,  tone: "from-violet-500 to-fuchsia-500" },
-    { key: "pdf",   label: "Upload PDF",   icon: FileText,   hint: "Worksheet or notes", onClick: onPdf,    tone: "from-orange-500 to-rose-500" },
-    { key: "voice", label: listening ? "Listening…" : "Ask by Voice", icon: Mic, hint: "Speak your doubt", onClick: onVoice, tone: "from-emerald-500 to-teal-500" },
-    { key: "type",  label: "Type Question", icon: Keyboard,  hint: "Write it out",       onClick: onType,   tone: "from-slate-500 to-slate-700" },
+    { key: "photo", label: "Take Photo",     icon: Camera,    hint: "Snap a question",    onClick: onPhoto },
+    { key: "image", label: "Upload Image",   icon: ImagePlus, hint: "JPG or PNG",         onClick: onImage },
+    { key: "pdf",   label: "Upload PDF",     icon: FileText,  hint: "Worksheet or notes", onClick: onPdf },
+    { key: "voice", label: listening ? "Listening…" : "Ask by Voice", icon: Mic, hint: "Speak your doubt", onClick: onVoice },
+    { key: "type",  label: "Type Question",  icon: Keyboard,  hint: "Write it out",       onClick: onType },
   ];
   return (
-    <div className="mb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+    <div className="mb-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
       {tiles.map((t) => {
         const Icon = t.icon;
+        const active = t.key === "voice" && listening;
         return (
           <button
             key={t.key}
             onClick={t.onClick}
-            className="group relative overflow-hidden bg-card border border-border rounded-2xl p-3 text-left hover:border-brand hover:shadow-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className={`group text-left bg-card border rounded-2xl p-3.5 transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${active ? "border-red-300 bg-red-50 dark:bg-red-500/5" : "border-border/70 hover:border-brand/40 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-14px_rgba(15,23,42,0.25)]"}`}
           >
-            <div className={`size-9 rounded-xl bg-gradient-to-br ${t.tone} text-white grid place-items-center mb-2 shadow`}>
-              <Icon className="size-4" />
+            <div className={`size-9 rounded-xl grid place-items-center mb-2.5 transition ${active ? "bg-red-100 text-red-600 dark:bg-red-500/15" : "bg-brand-soft text-brand group-hover:scale-[1.04]"}`}>
+              <Icon className="size-[18px]" />
             </div>
-            <div className="font-semibold text-sm leading-tight">{t.label}</div>
-            <div className="text-[11px] text-muted-foreground mt-0.5">{t.hint}</div>
+            <div className="font-semibold text-[13.5px] leading-tight text-foreground">{t.label}</div>
+            <div className="text-[11.5px] text-muted-foreground mt-1">{t.hint}</div>
           </button>
         );
       })}
@@ -689,7 +704,8 @@ function ActionTiles({ onPhoto, onImage, onPdf, onVoice, onType, listening }: Ti
 
 /* ---------------- Empty State ---------------- */
 
-type Suggestion = { icon: string; label: string; prompt: string };
+type Difficulty = "Easy" | "Medium" | "Hard";
+type Suggestion = { icon: string; label: string; prompt: string; hint?: string; time?: string; difficulty?: Difficulty };
 
 function EmptyState({
   suggestions,
@@ -703,32 +719,47 @@ function EmptyState({
   exam?: string;
 }) {
   return (
-    <div className="py-4">
-      <div className="text-center mb-5">
-        <div className="size-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 grid place-items-center text-white mb-2 shadow-lg">
+    <div className="py-6">
+      <div className="text-center mb-7">
+        <div className="size-14 mx-auto rounded-2xl bg-brand-soft text-brand grid place-items-center mb-3">
           <Sparkles className="size-6" />
         </div>
-        <h2 className="font-heading text-lg font-bold">What would you like to learn?</h2>
-        <p className="text-xs text-muted-foreground">
-          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : "Pick an action above, or try one of these:"}
+        <h2 className="font-heading text-[22px] font-semibold tracking-tight">What would you like to learn?</h2>
+        <p className="text-[13px] text-muted-foreground mt-1.5">
+          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : "Pick an action above, or try one of these."}
         </p>
       </div>
-      <div className="max-w-2xl mx-auto">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-1.5">
           <Lightbulb className="size-3" /> Suggested for you
         </div>
-        <div className="grid sm:grid-cols-2 gap-2">
-          {suggestions.map((s) => (
-            <button
-              key={s.prompt}
-              onClick={() => onSuggest(s.prompt)}
-              className="group flex items-center gap-2 px-3 py-2.5 text-xs rounded-xl bg-background border border-border hover:border-brand hover:bg-brand-soft text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand transition"
-            >
-              <span className="text-base">{s.icon}</span>
-              <span className="flex-1 min-w-0 truncate font-medium">{s.label}</span>
-              <ChevronRight className="size-3.5 text-muted-foreground group-hover:text-brand shrink-0" />
-            </button>
-          ))}
+        <div className="grid sm:grid-cols-2 gap-2.5">
+          {suggestions.map((s) => {
+            const diffTone =
+              s.difficulty === "Hard" ? "bg-rose-50 text-rose-600 dark:bg-rose-500/10"
+              : s.difficulty === "Medium" ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10"
+              : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10";
+            return (
+              <button
+                key={s.prompt}
+                onClick={() => onSuggest(s.prompt)}
+                className="group text-left bg-card border border-border/70 rounded-2xl p-4 hover:border-brand/40 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-16px_rgba(15,23,42,0.28)] transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="size-10 shrink-0 rounded-xl bg-muted/70 grid place-items-center text-lg">{s.icon}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[14px] leading-snug text-foreground line-clamp-2">{s.label}</div>
+                    {s.hint && <div className="text-[12px] text-muted-foreground mt-1 line-clamp-1">{s.hint}</div>}
+                    <div className="mt-2.5 flex items-center gap-1.5 flex-wrap">
+                      {s.difficulty && <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded-full ${diffTone}`}>{s.difficulty}</span>}
+                      {s.time && <span className="text-[10.5px] text-muted-foreground px-2 py-0.5 rounded-full bg-muted/60">⏱ {s.time}</span>}
+                    </div>
+                  </div>
+                  <ChevronRight className="size-4 text-muted-foreground/60 group-hover:text-brand group-hover:translate-x-0.5 transition shrink-0" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -744,26 +775,26 @@ function buildSuggestions(ctx: ReturnType<typeof useRamanContext>, threads: Pinn
   const exam = ctx.exam?.name;
 
   if (threads[0]?.messages.length) {
-    out.push({ icon: "↩️", label: `Continue: ${threads[0].title}`, prompt: `Continue where we left off on: ${threads[0].title}` });
+    out.push({ icon: "↩️", label: `Continue: ${threads[0].title}`, prompt: `Continue where we left off on: ${threads[0].title}`, hint: "Pick up where you left off", time: "1 min", difficulty: "Easy" });
   }
   if (chapter) {
-    out.push({ icon: "📘", label: `Explain a key concept from ${chapter}`, prompt: `Explain the most important concept from ${chapter} with an example.` });
-    out.push({ icon: "🧪", label: `Give me a practice problem on ${chapter}`, prompt: `Give me one practice problem on ${chapter} with a step-by-step solution.` });
-    out.push({ icon: "📝", label: `Quick revision of ${chapter}`, prompt: `Revise ${chapter} in 5 bullet points I can remember before an exam.` });
+    out.push({ icon: "📘", label: `Key concept from ${chapter}`, prompt: `Explain the most important concept from ${chapter} with an example.`, hint: "With a clear example", time: "2 min", difficulty: "Easy" });
+    out.push({ icon: "🧪", label: `Practice problem on ${chapter}`, prompt: `Give me one practice problem on ${chapter} with a step-by-step solution.`, hint: "Step-by-step solution", time: "5 min", difficulty: "Medium" });
+    out.push({ icon: "📝", label: `Quick revision of ${chapter}`, prompt: `Revise ${chapter} in 5 bullet points I can remember before an exam.`, hint: "5 bullet-point recap", time: "3 min", difficulty: "Easy" });
   }
   if (subject) {
-    out.push({ icon: "📐", label: `Formula sheet for ${subject}`, prompt: `Give me a formula sheet for ${subject} organised by topic.` });
+    out.push({ icon: "📐", label: `Formula sheet for ${subject}`, prompt: `Give me a formula sheet for ${subject} organised by topic.`, hint: "Organised by topic", time: "2 min", difficulty: "Easy" });
   }
   if (exam) {
-    out.push({ icon: "🎯", label: `Common ${exam} mistakes on this topic`, prompt: `What are common mistakes students make on ${chapter ?? "this topic"} in ${exam}?` });
+    out.push({ icon: "🎯", label: `Common ${exam} mistakes`, prompt: `What are common mistakes students make on ${chapter ?? "this topic"} in ${exam}?`, hint: "Avoid the usual traps", time: "3 min", difficulty: "Medium" });
   }
 
   // Universal fallbacks — always clickable, never dead
   const fallback: Suggestion[] = [
-    { icon: "∫", label: "Solve ∫x² sin(x) dx step-by-step", prompt: "Solve ∫x² sin(x) dx step-by-step." },
-    { icon: "🌤️", label: "Why is the sky blue?", prompt: "Why is the sky blue? Explain simply." },
-    { icon: "🌱", label: "Explain photosynthesis simply", prompt: "Explain photosynthesis simply for a school student." },
-    { icon: "⚖️", label: "Newton's Third Law (exam mode)", prompt: "Explain Newton's Third Law in exam-answer format with marking scheme." },
+    { icon: "∫",  label: "Solve ∫x² sin(x) dx",        prompt: "Solve ∫x² sin(x) dx step-by-step.",                                    hint: "Integration by parts",     time: "4 min", difficulty: "Hard" },
+    { icon: "🌤️", label: "Why is the sky blue?",        prompt: "Why is the sky blue? Explain simply.",                                 hint: "Rayleigh scattering, plain", time: "2 min", difficulty: "Easy" },
+    { icon: "🌱", label: "Explain photosynthesis",      prompt: "Explain photosynthesis simply for a school student.",                  hint: "Simple explanation",       time: "2 min", difficulty: "Easy" },
+    { icon: "⚖️", label: "Newton's Third Law",          prompt: "Explain Newton's Third Law in exam-answer format with marking scheme.", hint: "Exam-answer format",       time: "3 min", difficulty: "Medium" },
   ];
   for (const f of fallback) {
     if (out.length >= 6) break;
