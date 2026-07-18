@@ -475,8 +475,8 @@ function AskRaman() {
               </div>
             </div>
 
-            {/* Chat area */}
-            <div className="bg-card/60 border border-border/60 rounded-3xl p-5 sm:p-6 min-h-[52vh] max-h-[62vh] overflow-y-auto space-y-5" aria-live="polite">
+            {/* Reading surface — feels like a study document, not a chat log */}
+            <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite">
               {isEmpty ? (
                 <EmptyState
                   suggestions={suggestions}
@@ -484,64 +484,68 @@ function AskRaman() {
                   chapter={ctx.chapter?.label}
                   exam={ctx.exam?.name}
                 />
-              ) : active!.messages.map((m) => (
-                <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.role === "user" ? "bg-brand text-brand-foreground" : "bg-muted"}`}>
-                    {m.attachments && m.attachments.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-2">
-                        {m.attachments.map((a, i) => (
-                          <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-background/30 font-medium">📎 {a.name}</span>
-                        ))}
+              ) : active!.messages.map((m, idx) => (
+                <div key={m.id} className="animate-in fade-in duration-200">
+                  {m.role === "user" ? (
+                    <UserMessage message={m} />
+                  ) : (
+                    <div className="max-w-[760px] mx-auto">
+                      <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 mb-2 inline-flex items-center gap-1.5">
+                        <Lightbulb className="size-3 text-brand" /> Raman
+                        {m.mode && <span className="text-muted-foreground/60 normal-case tracking-normal font-normal">· {m.mode.replace(/-/g, " ")}</span>}
                       </div>
-                    )}
-                    {m.role === "user" ? (
-                      <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                    ) : (
-                      <>
-                        <InteractiveMessage
-                          id={m.id}
-                          text={m.text}
-                          onAction={(p) => void send(p)}
-                        />
-                        {(m.metadata?.citations?.length ?? 0) > 0 ? (
-                          <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
-                        ) : null}
-                        <PostAnswerActions
-                          answer={m.text}
-                          question={findQuestionFor(active!.messages, m.id)}
-                          subject={ctx.chapter?.stage}
-                          onAsk={(p) => void send(p)}
-                          onFocusComposer={() => textareaRef.current?.focus()}
-                        />
-                      </>
-                    )}
-                  </div>
+                      <AnswerDocument
+                        id={m.id}
+                        text={m.text}
+                        mode={m.mode}
+                        onAction={(p) => void send(p)}
+                        progress={idx === active!.messages.length - 1 ? { mastery: 68, xp: 8, nextReview: "tomorrow" } : undefined}
+                        footer={
+                          <>
+                            {(m.metadata?.citations?.length ?? 0) > 0 ? (
+                              <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
+                            ) : null}
+                            <PostAnswerActions
+                              answer={m.text}
+                              question={findQuestionFor(active!.messages, m.id)}
+                              subject={ctx.chapter?.stage}
+                              onAsk={(p) => void send(p)}
+                              onFocusComposer={() => textareaRef.current?.focus()}
+                            />
+                          </>
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
               {busy && (
-                <div className="flex justify-start">
-                  <div className="max-w-[85%] bg-muted rounded-2xl px-4 py-3 text-sm">
-                    {streamingAnswer ? (
-                      <>
-                        <InteractiveMessage
-                          id="ask-raman-streaming"
-                          text={streamingAnswer}
-                          onAction={(p) => void send(p)}
-                        />
-                        {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
-                      </>
-                    ) : (
-                      <div className="flex gap-1" aria-label="Raman is thinking">
-                        <span className="size-2 bg-brand rounded-full animate-bounce" />
-                        <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:120ms]" />
-                        <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:240ms]" />
-                      </div>
-                    )}
+                <div className="max-w-[760px] mx-auto animate-in fade-in duration-200">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 mb-2 inline-flex items-center gap-1.5">
+                    <Lightbulb className="size-3 text-brand" /> Raman
                   </div>
+                  {streamingAnswer ? (
+                    <>
+                      <InteractiveMessage
+                        id="ask-raman-streaming"
+                        text={streamingAnswer}
+                        onAction={(p) => void send(p)}
+                      />
+                      {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-2 text-[13px] text-muted-foreground" aria-label="Raman is thinking">
+                      <span className="size-1.5 bg-brand rounded-full animate-pulse" />
+                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:150ms]" />
+                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:300ms]" />
+                      <span className="ml-1">Thinking…</span>
+                    </div>
+                  )}
                 </div>
               )}
               <div ref={bottomRef} />
             </div>
+
 
             {/* Contextual suggestion chips under composer */}
             {!isEmpty && suggestions.length > 0 && (
