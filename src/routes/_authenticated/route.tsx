@@ -97,7 +97,9 @@ export const Route = createFileRoute("/_authenticated")({
     <ErrorBoundary boundary="authenticated_ai_routes">
       <ExamContextProvider>
         <ExamContextBridge />
-        <Outlet />
+        <AppShell>
+          <Outlet />
+        </AppShell>
         <StudyWorkspace />
         <UniversalCommandCenter />
       </ExamContextProvider>
