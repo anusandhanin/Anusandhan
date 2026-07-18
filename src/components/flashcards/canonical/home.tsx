@@ -620,8 +620,9 @@ function BackContent(props: {
   ramanOpen: boolean;
   onRamanToggle: () => void;
   onTestAgain: () => void;
+  related: Flashcard[];
 }) {
-  const related = props.card.topic ?? props.card.subject_id ?? null;
+  const topic = props.card.topic ?? null;
   return (
     <div>
       <span
@@ -638,14 +639,25 @@ function BackContent(props: {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        {related ? (
+        {topic ? (
           <span
             className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full"
             style={{ background: "rgba(11,18,32,0.08)", color: COLOR.ink }}
           >
-            <Link2 className="size-3.5" /> {related}
+            <Link2 className="size-3.5" /> {topic}
           </span>
         ) : null}
+        {props.related.slice(0, 3).map((r) => (
+          <span
+            key={r.id}
+            title="Related memory"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full max-w-[220px] truncate"
+            style={{ background: "rgba(11,18,32,0.05)", color: COLOR.inkMuted }}
+          >
+            <Link2 className="size-3.5 shrink-0" />
+            <span className="truncate">{cardTitle(r)}</span>
+          </span>
+        ))}
         <motion.button
           type="button"
           onClick={(e) => { e.stopPropagation(); props.onRamanToggle(); }}
