@@ -192,15 +192,16 @@ function FlipCard(props: { front: string; back: string; flipped: boolean; onFlip
       className="relative w-full aspect-[3/2] sm:aspect-[16/9] outline-none focus-visible:ring-2 focus-visible:ring-canvas-ink/20 rounded-[32px]"
       style={{ perspective: "1400px" }}
     >
-      <motion.div
-        animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="relative size-full"
-        style={{ transformStyle: "preserve-3d" }}
+      <div
+        className="relative size-full transition-transform duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+        style={{
+          transformStyle: "preserve-3d",
+          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+        }}
       >
         <CardFace side="front" text={front} />
         <CardFace side="back" text={back} />
-      </motion.div>
+      </div>
     </button>
   );
 }
