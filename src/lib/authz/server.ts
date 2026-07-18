@@ -96,7 +96,7 @@ export async function logSecurityEvent(
       capability: capability ?? null,
       ip: authz.meta.ip,
       user_agent: authz.meta.userAgent,
-      detail,
+      detail: detail as never,
     });
   } catch {
     // never let audit failures break the primary flow
