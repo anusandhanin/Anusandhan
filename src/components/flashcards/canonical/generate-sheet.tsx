@@ -297,6 +297,33 @@ export function GenerateSheet(props: {
                   ))}
                 </div>
 
+                <label className="block text-[11px] font-semibold tracking-[0.22em] mt-6 mb-2" style={{ color: COLOR.inkMuted }}>
+                  GOAL
+                </label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {GOAL_PRESETS.map((g) => {
+                    const active = goal === g.id;
+                    return (
+                      <motion.button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setGoal(g.id)}
+                        whileTap={{ scale: 0.98 }}
+                        className="text-left p-3 rounded-2xl"
+                        style={
+                          active
+                            ? { background: COLOR.navy, color: "#F7F4EE" }
+                            : { background: "#FFFFFF", color: COLOR.ink, boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.08)" }
+                        }
+                        disabled={busy}
+                      >
+                        <div className="text-sm font-semibold">{g.label}</div>
+                        <div className="text-xs opacity-80 mt-0.5">{g.copy}</div>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
                 <motion.button
                   type="button"
                   onClick={run}
