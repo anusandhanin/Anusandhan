@@ -177,7 +177,7 @@ function AdminDashboard() {
               value={<CountUp value={42} />}
               hint="0 failed · 3 retrying"
               icon={<Boxes className="size-4" />}
-              to="/admin/platform/workers"
+              to="/admin/platform/runtime"
             />
             <KpiCard
               label="Pending reviews"
