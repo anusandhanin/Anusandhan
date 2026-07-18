@@ -17,6 +17,14 @@ import { streamChat, type ChatCitation, type ChatTurn } from "@/lib/ai-client";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 import { useRamanContext } from "@/lib/raman-context";
+import { CameraCapture } from "@/components/ask-raman/camera-capture";
+import { OcrReview } from "@/components/ask-raman/ocr-review";
+import { PostAnswerActions } from "@/components/ask-raman/post-answer-actions";
+import {
+  ASK_RAMAN_ACCEPT, compressImage, fileToDataUrl, isImage, isPdf, validateSize,
+  SUBJECT_LABEL,
+} from "@/lib/ask-raman-tools";
+import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
 
 // Extend the persisted thread with a pinned flag without breaking the store.
 type PinnedThread = DoubtThread & { pinned?: boolean };
