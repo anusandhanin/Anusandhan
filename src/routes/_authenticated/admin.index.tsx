@@ -21,7 +21,6 @@ import {
   KpiCard,
   KpiGrid,
   Panel,
-  StatusChip,
   ErrorState,
 } from "@/components/admin/ui";
 import { supabase } from "@/integrations/supabase/client";
