@@ -1,13 +1,27 @@
 /**
- * Flashcards — generate sheet.
+ * Flashcards — generate sheet V3.
  *
- * Small, opinionated flow: student types a topic (or takes a suggested
- * subject/chapter), Raman drafts a set of cards, and we persist them
- * through the canonical FlashcardStore. No deck-management chrome.
+ * A soft dialog that opens as a large, warm surface. Instead of a bare
+ * form, the student first picks a source — PDF, Notes, Chapter, PYQs,
+ * or Raman — via large, tactile tiles. The chosen source shapes the
+ * copy and default topic. All sources currently generate through the
+ * same Raman drafting call; the tile picker is real UX today and a
+ * seam for source-specific pipelines tomorrow.
  */
 
-import { useState } from "react";
-import { Loader2, Sparkles, Wand2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowLeft,
+  BookOpen,
+  FileText,
+  HelpCircle,
+  Loader2,
+  NotebookPen,
+  Sparkles,
+  Wand2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { generateFlashcards } from "@/lib/ai.functions";
 import {
@@ -16,16 +30,39 @@ import {
   type FlashcardStore,
 } from "@/lib/flashcards";
 
+export type GenerateSource = "pdf" | "notes" | "chapter" | "pyqs" | "concept" | "weak";
+
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
+const COLOR = {
+  bg: "#F7F4EE",
+  ink: "#0B1220",
+  inkMuted: "#5B667A",
+  navy: "#0F172A",
+  pill: "#EEE9DF",
+  tileHover: "#F0EBDD",
+} as const;
+
+const TILES: {
+  id: GenerateSource;
+  title: string;
+  copy: string;
+  icon: React.ReactNode;
+  accent: string;
+  hint: string;
+}[] = [
+  { id: "pdf",     title: "PDF",           copy: "Generate from a document",        icon: <FileText className="size-6" />,     accent: "#F4E4C7", hint: "the uploaded document" },
+  { id: "notes",   title: "Notes",         copy: "Convert your notes to cards",     icon: <NotebookPen className="size-6" />,  accent: "#D9EED9", hint: "your notes" },
+  { id: "chapter", title: "Chapter",       copy: "Create from any lesson",          icon: <BookOpen className="size-6" />,     accent: "#BFEFF2", hint: "" },
+  { id: "pyqs",    title: "PYQs",          copy: "Learn from previous exams",       icon: <HelpCircle className="size-6" />,   accent: "#D6E7F7", hint: "previous-year questions" },
+  { id: "concept", title: "Raman",         copy: "Generate from a conversation",    icon: <Sparkles className="size-6" />,     accent: "#F7D9D6", hint: "" },
+];
+
 type Raw = {
-  front?: string;
-  back?: string;
-  question?: string;
-  answer?: string;
-  term?: string;
-  definition?: string;
-  concept?: string;
-  hint?: string;
-  explanation?: string;
+  front?: string;  back?: string;
+  question?: string; answer?: string;
+  term?: string; definition?: string;
+  concept?: string; hint?: string; explanation?: string;
 };
 
 function toProposals(rows: Raw[], topic: string): FlashcardProposal[] {
@@ -48,17 +85,30 @@ function toProposals(rows: Raw[], topic: string): FlashcardProposal[] {
 
 export function GenerateSheet(props: {
   open: boolean;
+  source?: GenerateSource;
   userId: string;
   store: FlashcardStore | null;
   onClose: () => void;
   onGenerated?: (count: number) => void;
 }) {
-  const { open, userId, store, onClose, onGenerated } = props;
+  const { open, source, userId, store, onClose, onGenerated } = props;
+  const [picked, setPicked] = useState<GenerateSource | null>(null);
   const [topic, setTopic] = useState("");
   const [count, setCount] = useState(10);
   const [busy, setBusy] = useState(false);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (open) {
+      setPicked(source && source !== "concept" ? source : null);
+      setTopic("");
+      setBusy(false);
+    }
+  }, [open, source]);
 
   if (!open) return null;
+
+  const activeTile = TILES.find((t) => t.id === picked) ?? null;
 
   async function run() {
     if (!store) return;
@@ -67,9 +117,7 @@ export function GenerateSheet(props: {
     setBusy(true);
     try {
       const res = (await generateFlashcards({ data: { topic: t, count } })) as {
-        cards?: Raw[];
-        flashcards?: Raw[];
-        items?: Raw[];
+        cards?: Raw[]; flashcards?: Raw[]; items?: Raw[];
       };
       const raw = res.cards ?? res.flashcards ?? res.items ?? [];
       const proposals = toProposals(raw, t);
@@ -92,81 +140,180 @@ export function GenerateSheet(props: {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/30 motion-safe:animate-fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="generate-title"
-      onClick={onClose}
-    >
-      <div
-        className="w-full sm:max-w-lg bg-canvas-bg text-canvas-ink rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+    <AnimatePresence>
+      <motion.div
+        key="scrim"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25, ease: EASE_OUT }}
+        className="fixed inset-0 z-50 grid place-items-end sm:place-items-center"
+        style={{ background: "rgba(11,18,32,0.36)" }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="generate-title"
+        onClick={onClose}
       >
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-brand-soft text-brand grid place-items-center">
-              <Wand2 className="size-4" />
-            </div>
-            <div>
-              <h2 id="generate-title" className="font-heading text-xl font-semibold">Generate flashcards</h2>
-              <p className="text-xs text-canvas-ink/60">Raman drafts a study set from any topic.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="size-9 grid place-items-center rounded-full hover:bg-canvas-bg-alt/70"
-            aria-label="Close"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-
-        <label className="block text-xs font-semibold uppercase tracking-wider text-canvas-ink/60 mb-1.5">
-          Topic
-        </label>
-        <input
-          type="text"
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          placeholder="e.g. Photosynthesis dark reactions"
-          className="w-full h-11 px-4 rounded-xl bg-canvas-bg-alt/60 border border-transparent focus:border-canvas-ink/20 focus:outline-none text-sm"
-          autoFocus
-          disabled={busy}
-        />
-
-        <label className="block text-xs font-semibold uppercase tracking-wider text-canvas-ink/60 mt-4 mb-1.5">
-          How many cards
-        </label>
-        <div className="flex items-center gap-2">
-          {[5, 10, 15, 20].map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setCount(n)}
-              className={`min-h-10 px-4 rounded-full text-sm font-semibold border transition ${
-                count === n
-                  ? "bg-canvas-ink text-canvas-bg border-canvas-ink"
-                  : "bg-canvas-bg-alt/40 hover:bg-canvas-bg-alt border-transparent"
-              }`}
-              disabled={busy}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={run}
-          disabled={busy || !topic.trim()}
-          className="mt-6 w-full h-12 rounded-xl bg-canvas-ink text-canvas-bg font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 hover:opacity-90 transition"
+        <motion.div
+          key="sheet"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
+          transition={{ duration: 0.35, ease: EASE_OUT }}
+          className="w-full sm:max-w-2xl rounded-t-[32px] sm:rounded-[32px] p-6 sm:p-10 shadow-2xl"
+          style={{ background: COLOR.bg, color: COLOR.ink }}
+          onClick={(e) => e.stopPropagation()}
         >
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-          {busy ? "Drafting cards…" : `Generate ${count} cards`}
-        </button>
-      </div>
-    </div>
+          <div className="flex items-start justify-between mb-8">
+            <div className="flex items-center gap-3">
+              {picked ? (
+                <button
+                  type="button"
+                  onClick={() => setPicked(null)}
+                  className="size-9 grid place-items-center rounded-full"
+                  style={{ background: COLOR.pill, color: COLOR.ink }}
+                  aria-label="Back"
+                >
+                  <ArrowLeft className="size-4" />
+                </button>
+              ) : null}
+              <div>
+                <div
+                  className="text-[11px] font-semibold tracking-[0.22em] mb-1"
+                  style={{ color: COLOR.inkMuted }}
+                >
+                  {picked ? activeTile?.title.toUpperCase() : "GENERATE"}
+                </div>
+                <h2
+                  id="generate-title"
+                  className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight"
+                  style={{ color: COLOR.ink }}
+                >
+                  {picked ? "What should Raman draft?" : "Where should we start?"}
+                </h2>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="size-9 grid place-items-center rounded-full"
+              style={{ background: COLOR.pill, color: COLOR.ink }}
+              aria-label="Close"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {!picked ? (
+              <motion.div
+                key="picker"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: EASE_OUT }}
+                className="grid gap-3 sm:grid-cols-2"
+              >
+                {TILES.map((t) => (
+                  <motion.button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setPicked(t.id)}
+                    whileHover={{ y: -4 }}
+                    whileTap={{ scale: 0.985 }}
+                    transition={{ type: "spring", stiffness: 340, damping: 24 }}
+                    className="text-left p-5 rounded-2xl"
+                    style={{
+                      background: "#FFFFFF",
+                      boxShadow: "0 10px 24px -18px rgba(15,23,42,0.25), inset 0 0 0 1px rgba(15,23,42,0.06)",
+                    }}
+                  >
+                    <div
+                      className="size-11 rounded-2xl grid place-items-center mb-4"
+                      style={{ background: t.accent, color: COLOR.ink }}
+                    >
+                      {t.icon}
+                    </div>
+                    <div className="font-heading text-lg font-semibold" style={{ color: COLOR.ink }}>{t.title}</div>
+                    <div className="text-sm mt-1" style={{ color: COLOR.inkMuted }}>{t.copy}</div>
+                  </motion.button>
+                ))}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="form"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: EASE_OUT }}
+              >
+                <label className="block text-[11px] font-semibold tracking-[0.22em] mb-2" style={{ color: COLOR.inkMuted }}>
+                  TOPIC
+                </label>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder={
+                    activeTile?.hint
+                      ? `A concept from ${activeTile.hint}…`
+                      : "e.g. Photosynthesis dark reactions"
+                  }
+                  className="w-full h-12 px-4 rounded-2xl text-[15px] outline-none"
+                  style={{
+                    background: "#FFFFFF",
+                    color: COLOR.ink,
+                    boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.08)",
+                  }}
+                  autoFocus
+                  disabled={busy}
+                  onKeyDown={(e) => { if (e.key === "Enter") run(); }}
+                />
+
+                <label className="block text-[11px] font-semibold tracking-[0.22em] mt-6 mb-2" style={{ color: COLOR.inkMuted }}>
+                  HOW MANY CARDS
+                </label>
+                <div className="flex items-center gap-2">
+                  {[5, 10, 15, 20].map((n) => (
+                    <motion.button
+                      key={n}
+                      type="button"
+                      onClick={() => setCount(n)}
+                      whileTap={{ scale: 0.96 }}
+                      className="min-h-11 px-5 rounded-full text-sm font-semibold"
+                      style={
+                        count === n
+                          ? { background: COLOR.navy, color: "#F7F4EE" }
+                          : { background: "#FFFFFF", color: COLOR.ink, boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.08)" }
+                      }
+                      disabled={busy}
+                    >
+                      {n}
+                    </motion.button>
+                  ))}
+                </div>
+
+                <motion.button
+                  type="button"
+                  onClick={run}
+                  disabled={busy || !topic.trim()}
+                  whileHover={busy ? undefined : { y: -2 }}
+                  whileTap={busy ? undefined : { scale: 0.98 }}
+                  className="mt-8 w-full h-14 rounded-full text-base font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                  style={{
+                    background: COLOR.navy,
+                    color: "#F7F4EE",
+                    boxShadow: "0 20px 40px -20px rgba(15,23,42,0.6)",
+                  }}
+                >
+                  {busy ? <Loader2 className="size-4 animate-spin" /> : <Wand2 className="size-4" />}
+                  {busy ? "Drafting cards…" : `Generate ${count} cards`}
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }
