@@ -426,7 +426,7 @@ function AskRaman() {
             {/* Action tiles — only when there's no active conversation yet */}
             {isEmpty && (
               <ActionTiles
-                onPhoto={() => cameraInputRef.current?.click()}
+                onPhoto={() => setCameraOpen(true)}
                 onImage={() => imageInputRef.current?.click()}
                 onPdf={() => pdfInputRef.current?.click()}
                 onVoice={startVoice}
