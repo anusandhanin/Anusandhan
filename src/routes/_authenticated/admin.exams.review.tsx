@@ -23,7 +23,6 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +53,7 @@ export const Route = createFileRoute("/_authenticated/admin/exams/review")({
   errorComponent: ({ error, reset }) => {
     const router = useRouter();
     return (
-      <AppShell>
+      <>
         <div className="p-8">
           <Card className="p-6">
             <h2 className="text-lg font-semibold">Couldn't load PYQ Review</h2>
@@ -70,13 +69,13 @@ export const Route = createFileRoute("/_authenticated/admin/exams/review")({
             </Button>
           </Card>
         </div>
-      </AppShell>
+      </>
     );
   },
   notFoundComponent: () => (
-    <AppShell>
+    <>
       <div className="p-8">Not found.</div>
-    </AppShell>
+    </>
   ),
   component: PyqReviewPage,
 });
@@ -212,7 +211,7 @@ function PyqReviewPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="p-6 lg:p-10 max-w-7xl mx-auto space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -396,7 +395,7 @@ function PyqReviewPage() {
           }}
         />
       )}
-    </AppShell>
+    </>
   );
 }
 

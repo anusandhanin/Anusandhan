@@ -13,7 +13,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/site/app-shell";
 import {
   AppButton,
   AppCard,
@@ -91,7 +90,7 @@ function AdminReferralsPage() {
   };
 
   return (
-    <AppShell>
+    <>
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         <AppPageHeader
           title="Growth & Community"
@@ -438,7 +437,7 @@ function AdminReferralsPage() {
           </TabsContent>
         </Tabs>
       </div>
-    </AppShell>
+    </>
   );
 }
 

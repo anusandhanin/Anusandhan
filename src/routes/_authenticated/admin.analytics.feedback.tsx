@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bug, Lightbulb, Sparkles, Star, MessageSquare, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -69,7 +68,7 @@ function FeedbackInbox() {
   if (!isAdmin) return <Navigate to="/dashboard" />;
 
   return (
-    <AppShell>
+    <>
       <div className="mx-auto max-w-5xl space-y-6">
         <header>
           <h1 className="text-2xl font-bold">Feedback Inbox</h1>
@@ -136,6 +135,6 @@ function FeedbackInbox() {
           </ul>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

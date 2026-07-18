@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AppShell } from "@/components/site/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getBetaOverview } from "@/lib/beta.functions";
@@ -20,7 +19,7 @@ function AdminBeta() {
   });
 
   return (
-    <AppShell>
+    <>
       <header className="mb-6">
         <h1 className="font-heading text-3xl font-bold">Beta operations</h1>
         <p className="text-muted-foreground">
@@ -190,6 +189,6 @@ function AdminBeta() {
           </Card>
         </div>
       )}
-    </AppShell>
+    </>
   );
 }

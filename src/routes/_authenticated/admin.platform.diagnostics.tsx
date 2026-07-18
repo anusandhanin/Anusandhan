@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/site/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +19,7 @@ function DiagnosticsPage() {
   const { snapshot, refresh, runProbe, lastProbe, probing } = useDiagnostics();
 
   return (
-    <AppShell>
+    <>
       <div className="container mx-auto space-y-6 py-8">
         <header className="flex items-center justify-between">
           <div>
@@ -125,6 +124,6 @@ function DiagnosticsPage() {
           </Card>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

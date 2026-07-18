@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AppShell } from "@/components/site/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getAdminOverview } from "@/lib/admin-platform.functions";
@@ -20,7 +19,7 @@ function AdminOverview() {
   });
 
   return (
-    <AppShell>
+    <>
       <header className="mb-6">
         <h1 className="font-heading text-3xl font-bold">Operations control center</h1>
         <p className="text-muted-foreground">
@@ -181,6 +180,6 @@ function AdminOverview() {
           </Card>
         </div>
       )}
-    </AppShell>
+    </>
   );
 }

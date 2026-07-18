@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { AppShell } from "@/components/site/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getOcrDiagnostics } from "@/lib/ocr.functions";
@@ -30,7 +29,7 @@ function OcrPage() {
   });
 
   return (
-    <AppShell>
+    <>
       <div className="container mx-auto space-y-6 py-8">
         <header className="flex items-center justify-between">
           <div>
@@ -74,6 +73,6 @@ function OcrPage() {
           </div>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }

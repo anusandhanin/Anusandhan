@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Activity, DollarSign, Route as RouteIcon, RefreshCw } from "lucide-react";
-import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/ai/health")({
@@ -63,7 +62,7 @@ function AiHealthPage() {
   });
 
   return (
-    <AppShell>
+    <>
       <header className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-3xl font-bold">AI Operations</h1>
@@ -100,7 +99,7 @@ function AiHealthPage() {
           </p>
         </div>
       )}
-    </AppShell>
+    </>
   );
 }
 

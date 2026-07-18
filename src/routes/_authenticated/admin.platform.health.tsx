@@ -1,7 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { AppShell } from "@/components/site/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +27,7 @@ function ObservabilityPage() {
   });
 
   return (
-    <AppShell>
+    <>
       <div className="container mx-auto space-y-6 py-8">
         <header className="flex items-center justify-between">
           <div>
@@ -169,7 +168,7 @@ function ObservabilityPage() {
           </>
         )}
       </div>
-    </AppShell>
+    </>
   );
 }
 

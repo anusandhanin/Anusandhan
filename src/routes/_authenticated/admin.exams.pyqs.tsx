@@ -10,7 +10,6 @@ import {
   Activity, BarChart3, Search, Database, AlertTriangle, GitBranch, History,
   RefreshCw, Loader2, ShieldCheck, Sparkles, TrendingUp, TrendingDown, Layers,
 } from "lucide-react";
-import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/admin/exams/pyqs")({
   errorComponent: ({ error, reset }) => {
     const router = useRouter();
     return (
-      <AppShell>
+      <>
         <div className="p-8">
           <Card className="p-6">
             <h2 className="text-lg font-semibold">Couldn't load PYQ Ops</h2>
@@ -39,10 +38,10 @@ export const Route = createFileRoute("/_authenticated/admin/exams/pyqs")({
             <Button className="mt-4" onClick={() => { reset(); router.invalidate(); }}>Retry</Button>
           </Card>
         </div>
-      </AppShell>
+      </>
     );
   },
-  notFoundComponent: () => <AppShell><div className="p-8">Not found.</div></AppShell>,
+  notFoundComponent: () => <><div className="p-8">Not found.</div></>,
   component: PyqOpsPage,
 });
 
@@ -64,7 +63,7 @@ function PyqOpsPage() {
   const [examId, setExamId] = useState<string | null>(null);
 
   return (
-    <AppShell>
+    <>
       <div className="mb-6 flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-brand-soft grid place-items-center">
           <ShieldCheck className="w-5 h-5 text-brand" />
@@ -98,7 +97,7 @@ function PyqOpsPage() {
       {tab === "analytics" && <AnalyticsTab />}
       {tab === "search"    && <SearchTab />}
       {tab === "audit"     && <AuditTab />}
-    </AppShell>
+    </>
   );
 }
 

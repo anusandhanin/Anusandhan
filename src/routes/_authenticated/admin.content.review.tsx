@@ -25,7 +25,6 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AppShell } from "@/components/site/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -52,14 +51,14 @@ export const Route = createFileRoute("/_authenticated/admin/content/review")({
   }),
   component: PipelinePage,
   errorComponent: ({ error }) => (
-    <AppShell>
+    <>
       <p className="text-sm text-destructive">Pipeline error: {error.message}</p>
-    </AppShell>
+    </>
   ),
   notFoundComponent: () => (
-    <AppShell>
+    <>
       <p className="text-sm text-muted-foreground">Not found.</p>
-    </AppShell>
+    </>
   ),
 });
 
@@ -153,7 +152,7 @@ function PipelinePage() {
 
 
   return (
-    <AppShell>
+    <>
       <header className="mb-6">
         <h1 className="font-heading text-3xl font-bold">Content Intelligence Pipeline</h1>
         <p className="text-muted-foreground">
@@ -207,7 +206,7 @@ function PipelinePage() {
         onRetry={(id) => retry.mutate(id)}
         retrying={retry.isPending}
       />
-    </AppShell>
+    </>
   );
 }
 

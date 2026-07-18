@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
-import { AppShell } from "@/components/site/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +78,7 @@ function RolesPage() {
   const perms = useQuery({ queryKey: ["me", "perms"], queryFn: () => me() });
 
   return (
-    <AppShell>
+    <>
       <div className="container mx-auto max-w-6xl space-y-6 py-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -127,7 +126,7 @@ function RolesPage() {
           )}
         </Tabs>
       </div>
-    </AppShell>
+    </>
   );
 }
 
