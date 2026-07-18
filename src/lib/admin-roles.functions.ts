@@ -209,7 +209,7 @@ export const listAuditLog = createServerFn({ method: "GET" })
       actorId: r.actor_id,
       targetId: r.target_id,
       targetEmail: r.target_email,
-      action: r.action,
+      action: r.action as AuditEntry["action"],
       role: r.role as AppRole,
       previousRole: (r.previous_role ?? null) as AppRole | null,
       reason: r.reason,
