@@ -75,6 +75,7 @@ import { Route as AuthenticatedReadIndexRouteImport } from './routes/_authentica
 import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
 import { Route as AuthenticatedQuestIndexRouteImport } from './routes/_authenticated/quest.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -494,6 +495,11 @@ const AuthenticatedClassroomIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedClassroomRoute,
   } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
   id: '/api/ai/health',
   path: '/api/ai/health',
@@ -1060,6 +1066,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/quest/': typeof AuthenticatedQuestIndexRoute
   '/raman/': typeof AuthenticatedRamanIndexRoute
@@ -1092,7 +1099,6 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/badges': typeof AuthenticatedBadgesRoute
@@ -1200,6 +1206,7 @@ export interface FileRoutesByTo {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/quest': typeof AuthenticatedQuestIndexRoute
   '/read': typeof AuthenticatedReadIndexRoute
@@ -1344,6 +1351,7 @@ export interface FileRoutesById {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/_authenticated/quest/': typeof AuthenticatedQuestIndexRoute
   '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
@@ -1488,6 +1496,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/admin/'
     | '/classroom/'
     | '/quest/'
     | '/raman/'
@@ -1520,7 +1529,6 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/achievements'
-    | '/admin'
     | '/admin-console'
     | '/analytics'
     | '/badges'
@@ -1628,6 +1636,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/admin'
     | '/classroom'
     | '/quest'
     | '/read'
@@ -1771,6 +1780,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/_authenticated/admin/'
     | '/_authenticated/classroom/'
     | '/_authenticated/quest/'
     | '/_authenticated/raman/'
@@ -2282,6 +2292,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/classroom/'
       preLoaderRoute: typeof AuthenticatedClassroomIndexRouteImport
       parentRoute: typeof AuthenticatedClassroomRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/api/ai/health': {
       id: '/api/ai/health'
@@ -2837,6 +2854,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminRuntimeRoute: typeof AuthenticatedAdminRuntimeRoute
   AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
@@ -2858,6 +2876,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminRuntimeRoute: AuthenticatedAdminRuntimeRoute,
   AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
