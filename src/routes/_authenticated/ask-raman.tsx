@@ -145,7 +145,11 @@ function AskRaman() {
     setRenamingId(null);
   };
 
-  const send = useCallback(async (override?: string, extraFiles?: File[]) => {
+  const send = useCallback(async (
+    override?: string,
+    extraFiles?: File[],
+    attach?: { imageDataUrl?: string; ocr?: { subject?: string; subjectLabel?: string; confidence?: number; extractedText?: string } },
+  ) => {
     if (busy) return;
     const text = override ?? input;
     const attachFiles = extraFiles ?? files;
@@ -159,6 +163,7 @@ function AskRaman() {
     const userMsg: DoubtMessage = {
       id: crypto.randomUUID(), role: "user", text, mode,
       attachments: attachFiles.map((f) => ({ name: f.name, type: f.type })),
+      metadata: (attach?.imageDataUrl || attach?.ocr) ? { imageDataUrl: attach?.imageDataUrl, ocr: attach?.ocr } : null,
       createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
