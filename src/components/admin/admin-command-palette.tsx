@@ -26,11 +26,10 @@ import {
   Database,
   Activity,
   Boxes,
-  Flag,
   ScrollText,
   HelpCircle,
-  Network,
   Layers,
+
 } from "lucide-react";
 
 type Entry = {
