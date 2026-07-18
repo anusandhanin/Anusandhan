@@ -237,29 +237,22 @@ function SessionComplete({ rated, onExit }: { rated: number; onExit: () => void 
     if (rated > 0) toast.success(`Nice — ${rated} card${rated === 1 ? "" : "s"} reviewed.`);
   }, [rated]);
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="text-center py-24"
+    <div className="text-center py-24 motion-safe:animate-fade-in">
+      <div className="size-16 rounded-full bg-emerald-100 text-emerald-800 grid place-items-center mx-auto">
+        <Check className="size-7" />
+      </div>
+      <h2 className="mt-6 font-heading text-3xl sm:text-4xl font-semibold tracking-tight">All caught up.</h2>
+      <p className="mt-3 text-canvas-ink/60 max-w-md mx-auto">
+        You reviewed {rated} card{rated === 1 ? "" : "s"} in this session. Come back later for cards
+        scheduled by spaced repetition.
+      </p>
+      <button
+        type="button"
+        onClick={onExit}
+        className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-canvas-ink text-canvas-bg font-semibold text-sm hover:opacity-90 transition"
       >
-        <div className="size-16 rounded-full bg-emerald-100 text-emerald-800 grid place-items-center mx-auto">
-          <Check className="size-7" />
-        </div>
-        <h2 className="mt-6 font-heading text-3xl sm:text-4xl font-semibold tracking-tight">All caught up.</h2>
-        <p className="mt-3 text-canvas-ink/60 max-w-md mx-auto">
-          You reviewed {rated} card{rated === 1 ? "" : "s"} in this session. Come back later for cards
-          scheduled by spaced repetition.
-        </p>
-        <button
-          type="button"
-          onClick={onExit}
-          className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-canvas-ink text-canvas-bg font-semibold text-sm hover:opacity-90 transition"
-        >
-          Back to Flashcards
-        </button>
-      </motion.div>
-    </AnimatePresence>
+        Back to Flashcards
+      </button>
+    </div>
   );
 }
