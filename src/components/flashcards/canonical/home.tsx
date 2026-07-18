@@ -44,6 +44,16 @@ import type { Flashcard, Confidence } from "@/lib/flashcards";
 import { cardAnswer, cardTitle } from "./content";
 import { useFlashcards } from "./hooks";
 import { GenerateSheet, type GenerateSource } from "./generate-sheet";
+import {
+  buildIntelligentSession,
+  computeReflection,
+  deriveRibbon,
+  findRelated,
+  StruggleTracker,
+  type Reflection,
+  type SessionPlan,
+  type StruggleSignal,
+} from "@/lib/flashcards/v4";
 
 /* ────────────────────────────────────────────────────────────────
  * Palette — locked to the reference. Warm off-white, pastel cyan,
@@ -102,22 +112,28 @@ export function FlashcardsHome() {
   const [sessionTotal, setSessionTotal] = useState(0);
   const [sessionDone, setSessionDone] = useState(false);
   const [retention, setRetention] = useState(0);
+  const [struggle, setStruggle] = useState<StruggleSignal | null>(null);
+  const struggleRef = useRef(new StruggleTracker());
+  const historyRef = useRef<{ card: Flashcard; confidence: Confidence }[]>([]);
+  const [reflection, setReflection] = useState<Reflection | null>(null);
 
-  // Build the review queue. Prefer cards due today; otherwise nothing
-  // is due — we show the celebration surface, not any card.
-  const queue = useMemo<Flashcard[]>(() => {
-    const base = dueToday.slice();
-    return shuffled ? shuffleArr(base) : base;
+  // Assemble the session with a real rationale — never random.
+  const plan = useMemo<SessionPlan>(() => {
+    const base = buildIntelligentSession(dueToday);
+    return shuffled ? { ...base, cards: shuffleArr(base.cards) } : base;
   }, [dueToday, shuffled]);
 
   useEffect(() => {
-    setOrder(queue);
-    setSessionTotal(queue.length);
+    setOrder(plan.cards);
+    setSessionTotal(plan.cards.length);
     setIndex(0);
     setFlipped(false);
     setReviewed(0);
     setSessionDone(false);
-  }, [queue]);
+    setReflection(null);
+    struggleRef.current.reset();
+    historyRef.current = [];
+  }, [plan]);
 
   const current = order[index];
   const remaining = Math.max(0, order.length - index);
@@ -133,6 +149,7 @@ export function FlashcardsHome() {
     setIndex((i) => {
       const next = i + 1;
       if (next >= order.length && order.length > 0) {
+        setReflection(computeReflection(historyRef.current));
         setSessionDone(true);
       }
       return Math.min(order.length, next);
@@ -145,16 +162,22 @@ export function FlashcardsHome() {
       setPulse(c);
       const scored = c === "easy" ? 100 : c === "good" ? 88 : c === "hard" ? 70 : 45;
       rate(current.id, c);
+      historyRef.current.push({ card: current, confidence: c });
       setReviewed((n) => n + 1);
       setRetention((prev) => {
         const seen = reviewed;
         return seen === 0 ? scored : Math.round((prev * seen + scored) / (seen + 1));
       });
       setDirection(1);
+      const sig = struggleRef.current.record(current, c);
       // Let the pulse breathe before advancing so it reads as one motion.
       window.setTimeout(() => {
         setPulse(null);
-        advance();
+        if (sig) {
+          setStruggle(sig);
+        } else {
+          advance();
+        }
       }, 180);
     },
     [current, rate, advance, reviewed],
@@ -168,6 +191,7 @@ export function FlashcardsHome() {
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.key === "Escape") {
         if (genOpen) { setGenOpen(false); return; }
+        if (struggle) { setStruggle(null); return; }
         if (ramanOpen) { setRamanOpen(false); return; }
       }
       if (!current) return;
@@ -188,7 +212,7 @@ export function FlashcardsHome() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [current, flipped, advance, handleRate, genOpen, ramanOpen]);
+  }, [current, flipped, advance, handleRate, genOpen, ramanOpen, struggle]);
 
   const hasSession = order.length > 0 && !sessionDone;
   const showComplete = sessionDone && sessionTotal > 0;
@@ -218,6 +242,9 @@ export function FlashcardsHome() {
             >
               <SplitStage
                 card={current}
+                all={all}
+                upcoming={order.slice(index + 1, index + 4)}
+                plan={plan}
                 flipped={flipped}
                 direction={direction}
                 reviewed={reviewed}
@@ -244,11 +271,12 @@ export function FlashcardsHome() {
               />
             </motion.div>
           ) : showComplete ? (
-            <SessionComplete
+            <SessionReflection
               key="complete"
               total={sessionTotal}
               retention={retention}
-              onGenerate={() => openGenerate("concept")}
+              reflection={reflection}
+              onContinue={() => openGenerate("concept")}
             />
           ) : showEmpty ? (
             <CaughtUp
@@ -260,6 +288,33 @@ export function FlashcardsHome() {
           ) : null}
         </AnimatePresence>
       </main>
+
+      <StruggleSheet
+        signal={struggle}
+        onClose={() => {
+          setStruggle(null);
+          advance();
+        }}
+        onAction={(kind) => {
+          if (struggle) struggleRef.current.acknowledge(struggle.conceptKey);
+          setStruggle(null);
+          if (kind === "practice") {
+            // Requeue at the end for another pass.
+            setOrder((prev) => {
+              const next = prev.slice();
+              const [c] = next.splice(index, 1);
+              if (c) next.push(c);
+              return next;
+            });
+            setSessionTotal((n) => n + 1);
+            setFlipped(false);
+          } else if (kind === "explain" || kind === "mnemonic") {
+            setRamanOpen(true);
+          } else {
+            advance();
+          }
+        }}
+      />
 
       <GenerateSheet
         open={genOpen}
@@ -336,6 +391,9 @@ function TopBar(props: {
 
 function SplitStage(props: {
   card: Flashcard;
+  all: Flashcard[];
+  upcoming: Flashcard[];
+  plan: SessionPlan;
   flipped: boolean;
   direction: 1 | -1;
   reviewed: number;
@@ -348,9 +406,11 @@ function SplitStage(props: {
   onRamanToggle: () => void;
   onTestAgain: () => void;
 }) {
+  const related = useMemo(() => findRelated(props.all, props.card), [props.all, props.card]);
   return (
-    <div className="mt-8 lg:mt-14 grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-center">
+    <div className="mt-8 lg:mt-14 grid gap-10 lg:gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start">
       <div className="min-w-0">
+        <ContextHeader card={props.card} />
         <CardStage
           card={props.card}
           flipped={props.flipped}
@@ -359,6 +419,7 @@ function SplitStage(props: {
           ramanOpen={props.ramanOpen}
           onRamanToggle={props.onRamanToggle}
           onTestAgain={props.onTestAgain}
+          related={related}
         />
         <RatingRow
           disabled={!props.flipped}
@@ -370,6 +431,8 @@ function SplitStage(props: {
         reviewed={props.reviewed}
         remaining={props.remaining}
         total={props.total}
+        upcoming={props.upcoming}
+        plan={props.plan}
         onCta={props.onFlip}
         flipped={props.flipped}
       />
@@ -395,6 +458,7 @@ function CardStage(props: {
   ramanOpen: boolean;
   onRamanToggle: () => void;
   onTestAgain: () => void;
+  related: Flashcard[];
 }) {
   const reduce = useReducedMotion();
 
@@ -485,6 +549,7 @@ function CardStage(props: {
                     ramanOpen={props.ramanOpen}
                     onRamanToggle={props.onRamanToggle}
                     onTestAgain={props.onTestAgain}
+                    related={props.related}
                   />
                 </CardFace>
               </motion.div>
@@ -557,8 +622,9 @@ function BackContent(props: {
   ramanOpen: boolean;
   onRamanToggle: () => void;
   onTestAgain: () => void;
+  related: Flashcard[];
 }) {
-  const related = props.card.topic ?? props.card.subject_id ?? null;
+  const topic = props.card.topic ?? null;
   return (
     <div>
       <span
@@ -575,14 +641,25 @@ function BackContent(props: {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        {related ? (
+        {topic ? (
           <span
             className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full"
             style={{ background: "rgba(11,18,32,0.08)", color: COLOR.ink }}
           >
-            <Link2 className="size-3.5" /> {related}
+            <Link2 className="size-3.5" /> {topic}
           </span>
         ) : null}
+        {props.related.slice(0, 3).map((r) => (
+          <span
+            key={r.id}
+            title="Related memory"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full max-w-[220px] truncate"
+            style={{ background: "rgba(11,18,32,0.05)", color: COLOR.inkMuted }}
+          >
+            <Link2 className="size-3.5 shrink-0" />
+            <span className="truncate">{cardTitle(r)}</span>
+          </span>
+        ))}
         <motion.button
           type="button"
           onClick={(e) => { e.stopPropagation(); props.onRamanToggle(); }}
@@ -686,6 +763,8 @@ function SessionPanel(props: {
   reviewed: number;
   remaining: number;
   total: number;
+  upcoming: Flashcard[];
+  plan: SessionPlan;
   onCta: () => void;
   flipped: boolean;
 }) {
@@ -711,6 +790,23 @@ function SessionPanel(props: {
       >
         {props.flipped ? "How well did you know it?" : "Try to recall, then flip."}
       </h1>
+
+      {props.plan.reasons.length > 0 ? (
+        <ul className="mt-5 flex flex-wrap gap-2 text-sm" style={{ color: COLOR.inkMuted }}>
+          {props.plan.reasons.slice(0, 4).map((r, i) => (
+            <li
+              key={i}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full"
+              style={{ background: "rgba(11,18,32,0.05)", color: COLOR.ink }}
+            >
+              <span aria-hidden>{r.icon}</span>
+              <span>{r.label}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+
 
       <div className="mt-8">
         <div
@@ -1051,3 +1147,193 @@ function shuffleArr<T>(arr: T[]): T[] {
 
 // Keep unused imports referenced for future work (documentation, side panels).
 export const _icons = { X, FileText, NotebookPen, GraduationCap, HelpCircle, BookOpen };
+
+/* ────────────────────────────────────────────────────────────────
+ * V4 — Context header, struggle intervention, reflection
+ * ──────────────────────────────────────────────────────────────── */
+
+function ContextHeader({ card }: { card: Flashcard }) {
+  const ribbon = useMemo(() => deriveRibbon(card), [card]);
+  const crumbs = [card.subject_id, card.chapter_id, card.topic].filter(Boolean) as string[];
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span
+        className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide px-3 py-1.5 rounded-full"
+        style={{ background: "rgba(11,18,32,0.08)", color: COLOR.ink }}
+      >
+        <span aria-hidden>{ribbon.icon}</span> {ribbon.text}
+      </span>
+      {crumbs.length ? (
+        <span className="text-xs truncate max-w-[60ch]" style={{ color: COLOR.inkMuted }}>
+          {crumbs.join(" › ")}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+const STRUGGLE_OPTIONS: { kind: "explain" | "mnemonic" | "practice" | "skip"; label: string; emoji: string }[] = [
+  { kind: "explain",  label: "Explain it differently", emoji: "✨" },
+  { kind: "mnemonic", label: "Give me a memory trick", emoji: "🧠" },
+  { kind: "practice", label: "Practise again in a bit", emoji: "🎯" },
+  { kind: "skip",     label: "Skip for now",           emoji: "⏭️" },
+];
+
+function StruggleSheet(props: {
+  signal: StruggleSignal | null;
+  onClose: () => void;
+  onAction: (kind: "explain" | "mnemonic" | "practice" | "skip") => void;
+}) {
+  return (
+    <AnimatePresence>
+      {props.signal ? (
+        <motion.div
+          className="fixed inset-0 z-50 grid place-items-end sm:place-items-center p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <button
+            aria-label="Close"
+            onClick={props.onClose}
+            className="absolute inset-0 cursor-default"
+            style={{ background: "rgba(11,18,32,0.35)" }}
+          />
+          <motion.div
+            role="dialog"
+            aria-label="Raman is here to help"
+            className="relative w-full max-w-[520px] rounded-3xl p-7"
+            initial={{ y: 30, opacity: 0, scale: 0.98 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 20, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            style={{ background: COLOR.card, boxShadow: "0 40px 80px -30px rgba(15,23,42,0.35)" }}
+          >
+            <div className="text-3xl mb-2" aria-hidden>🫶</div>
+            <h3 className="font-heading text-2xl font-semibold" style={{ color: COLOR.ink }}>
+              This one keeps slipping.
+            </h3>
+            <p className="mt-2 text-sm" style={{ color: COLOR.inkMuted }}>
+              You've marked it "Again" three times. Let Raman try a different angle.
+            </p>
+            <div className="mt-6 grid gap-2">
+              {STRUGGLE_OPTIONS.map((o) => (
+                <motion.button
+                  key={o.kind}
+                  type="button"
+                  onClick={() => props.onAction(o.kind)}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full text-left inline-flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium"
+                  style={{ background: "rgba(11,18,32,0.05)", color: COLOR.ink }}
+                >
+                  <span aria-hidden className="text-lg">{o.emoji}</span>
+                  {o.label}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function SessionReflection(props: {
+  total: number;
+  retention: number;
+  reflection: Reflection | null;
+  onContinue: () => void;
+}) {
+  const r = props.reflection;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: EASE_OUT }}
+      className="relative mt-16 lg:mt-24 max-w-[720px] mx-auto text-center"
+    >
+      <Confetti />
+      <div className="text-5xl mb-6" aria-hidden>✨</div>
+      <h1
+        className="font-heading font-semibold tracking-tight leading-[1.05] text-[clamp(2.25rem,4vw,3.5rem)]"
+        style={{ color: COLOR.ink }}
+      >
+        Today's reflection
+      </h1>
+      {r ? (
+        <p className="mt-4 text-base sm:text-lg" style={{ color: COLOR.inkMuted }}>
+          {r.headline}
+        </p>
+      ) : null}
+
+      <div className="mt-10 grid grid-cols-3 gap-3 max-w-[520px] mx-auto">
+        <Stat label="Reviewed" value={`${props.total}`} />
+        <Stat label="Retention" value={`${props.retention}%`} />
+        <Stat label="Mastered" value={`${r?.mastered.length ?? 0}`} />
+      </div>
+
+      {r && (r.improved.length || r.struggled.length) ? (
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 text-left">
+          {r.improved.length ? (
+            <ReflectionBlock title="Improved" emoji="📈" items={r.improved} tone="ink" />
+          ) : null}
+          {r.struggled.length ? (
+            <ReflectionBlock title="Needs care" emoji="⚠️" items={r.struggled} tone="muted" />
+          ) : null}
+        </div>
+      ) : null}
+
+      {r?.recommendNext ? (
+        <p className="mt-8 text-sm" style={{ color: COLOR.inkMuted }}>
+          Tomorrow, revisit <span style={{ color: COLOR.ink }} className="font-semibold">{r.recommendNext}</span>.
+        </p>
+      ) : null}
+
+      <motion.button
+        type="button"
+        onClick={props.onContinue}
+        whileHover={{ y: -3 }}
+        whileTap={{ scale: 0.98 }}
+        transition={{ type: "spring", stiffness: 360, damping: 24 }}
+        className="mt-8 inline-flex items-center gap-2 h-12 px-6 rounded-full text-sm font-semibold"
+        style={{
+          background: COLOR.navy,
+          color: "#F7F4EE",
+          boxShadow: "0 20px 40px -20px rgba(15,23,42,0.6)",
+        }}
+      >
+        <Wand2 className="size-4" /> Continue learning
+      </motion.button>
+    </motion.div>
+  );
+}
+
+function ReflectionBlock({
+  title, emoji, items, tone,
+}: { title: string; emoji: string; items: string[]; tone: "ink" | "muted" }) {
+  return (
+    <div
+      className="p-5 rounded-2xl"
+      style={{ background: "#FFFFFF", boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.06)" }}
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <span aria-hidden>{emoji}</span>
+        <div className="text-[11px] font-semibold tracking-[0.18em]" style={{ color: COLOR.inkMuted }}>
+          {title.toUpperCase()}
+        </div>
+      </div>
+      <ul className="space-y-1.5">
+        {items.map((it) => (
+          <li key={it} className="text-sm" style={{ color: tone === "ink" ? COLOR.ink : COLOR.inkMuted }}>
+            {it}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// SessionComplete kept for reference; SessionReflection is the active surface.
+export const _unused = SessionComplete;
+

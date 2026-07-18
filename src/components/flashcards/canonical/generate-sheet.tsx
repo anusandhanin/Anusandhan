@@ -29,6 +29,7 @@ import {
   type FlashcardProposal,
   type FlashcardStore,
 } from "@/lib/flashcards";
+import { GOAL_PRESETS, type GenerationGoal } from "@/lib/flashcards/v4";
 
 export type GenerateSource = "pdf" | "notes" | "chapter" | "pyqs" | "concept" | "weak";
 
@@ -95,6 +96,7 @@ export function GenerateSheet(props: {
   const [picked, setPicked] = useState<GenerateSource | null>(null);
   const [topic, setTopic] = useState("");
   const [count, setCount] = useState(10);
+  const [goal, setGoal] = useState<GenerationGoal>("revision");
   const [busy, setBusy] = useState(false);
   const reduce = useReducedMotion();
 
@@ -114,9 +116,11 @@ export function GenerateSheet(props: {
     if (!store) return;
     const t = topic.trim();
     if (!t) { toast.error("Add a topic first."); return; }
+    const preset = GOAL_PRESETS.find((g) => g.id === goal);
+    const promptTopic = preset ? `${t} — ${preset.promptFragment}` : t;
     setBusy(true);
     try {
-      const res = (await generateFlashcards({ data: { topic: t, count } })) as {
+      const res = (await generateFlashcards({ data: { topic: promptTopic, count } })) as {
         cards?: Raw[]; flashcards?: Raw[]; items?: Raw[];
       };
       const raw = res.cards ?? res.flashcards ?? res.items ?? [];
@@ -291,6 +295,33 @@ export function GenerateSheet(props: {
                       {n}
                     </motion.button>
                   ))}
+                </div>
+
+                <label className="block text-[11px] font-semibold tracking-[0.22em] mt-6 mb-2" style={{ color: COLOR.inkMuted }}>
+                  GOAL
+                </label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {GOAL_PRESETS.map((g) => {
+                    const active = goal === g.id;
+                    return (
+                      <motion.button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setGoal(g.id)}
+                        whileTap={{ scale: 0.98 }}
+                        className="text-left p-3 rounded-2xl"
+                        style={
+                          active
+                            ? { background: COLOR.navy, color: "#F7F4EE" }
+                            : { background: "#FFFFFF", color: COLOR.ink, boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.08)" }
+                        }
+                        disabled={busy}
+                      >
+                        <div className="text-sm font-semibold">{g.label}</div>
+                        <div className="text-xs opacity-80 mt-0.5">{g.copy}</div>
+                      </motion.button>
+                    );
+                  })}
                 </div>
 
                 <motion.button
