@@ -3,15 +3,21 @@
 import type { ChatCitation } from "@/lib/ai-client";
 
 export type DoubtMode =
-  | "simple" | "detailed" | "step" | "hint" | "teacher" | "exam";
+  | "simple" | "detailed" | "step" | "hint" | "teacher" | "exam"
+  | "board" | "competitive" | "mcq" | "viva" | "interview";
 
 export const DOUBT_MODES: { id: DoubtMode; label: string; desc: string; icon: string }[] = [
-  { id: "simple",   label: "Explain Simply",       desc: "Plain language, short.",         icon: "💡" },
-  { id: "detailed", label: "Detailed Explanation", desc: "Full breakdown with context.",   icon: "📖" },
-  { id: "step",     label: "Step-by-Step",         desc: "Numbered solution path.",        icon: "🪜" },
-  { id: "hint",     label: "Hint Only",            desc: "Nudge, no answer.",              icon: "🔍" },
-  { id: "teacher",  label: "Teacher Mode",         desc: "Socratic, asks back.",           icon: "🧑‍🏫" },
-  { id: "exam",     label: "Exam Mode",            desc: "Marking-scheme style.",          icon: "🎓" },
+  { id: "simple",      label: "Explain Simply",       desc: "Plain language, short.",              icon: "💡" },
+  { id: "step",        label: "Step-by-Step",         desc: "Numbered solution path.",             icon: "🪜" },
+  { id: "detailed",    label: "Detailed",             desc: "Full breakdown with context.",        icon: "📖" },
+  { id: "hint",        label: "Hint Only",            desc: "Nudge, no answer.",                   icon: "🔍" },
+  { id: "teacher",     label: "Teacher Mode",         desc: "Socratic, asks back.",                icon: "🧑‍🏫" },
+  { id: "exam",        label: "Exam Answer",          desc: "Marking-scheme style.",               icon: "🎓" },
+  { id: "board",       label: "Board Answer",         desc: "CBSE/State board format.",            icon: "🏛" },
+  { id: "competitive", label: "Competitive",          desc: "JEE/NEET/UPSC-style rigor.",          icon: "🏆" },
+  { id: "mcq",         label: "MCQ Explanation",      desc: "Why the right option, why not others.",icon: "🔤" },
+  { id: "viva",        label: "Viva",                 desc: "Short, oral-exam answers.",           icon: "🎙" },
+  { id: "interview",   label: "Interview",            desc: "Structured, conversational answer.",  icon: "💼" },
 ];
 
 export type DoubtMessage = {
