@@ -38,7 +38,7 @@ const PRIMARY: NavItem[] = [
     match: [
       "/study-hub", "/classroom", "/concept",
       "/ai/notes", "/ai/pdf", "/ai/infographics", "/ai/mind-maps",
-      "/ai/tutor", "/ai/doubt-solver", "/ai/learning",
+      "/ai/tutor", "/ask-raman", "/ai/doubt-solver", "/ai/learning",
       "/ai/quiz-generator", "/ai/quiz-studio", "/quizzes", "/quiz",
       "/ai/smart-flashcards", "/ai/flashcards-studio", "/flashcards",
       "/ai/revision-studio", "/revision-pack",
@@ -60,7 +60,7 @@ const PRIMARY: NavItem[] = [
     to: "/mentor",
     label: "Raman",
     icon: Brain,
-    match: ["/mentor", "/raman", "/ai/nova", "/ai/tutor", "/ai/doubt-solver"],
+    match: ["/mentor", "/raman", "/ai/nova", "/ai/tutor", "/ask-raman", "/ai/doubt-solver"],
   },
   {
     to: "/profile",

@@ -7,7 +7,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Camera, Upload, MessageCircleQuestion } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { useAuth } from "@/lib/auth";
 import { loadTopicIndex } from "@/lib/study-hub";
@@ -258,6 +258,31 @@ function ClassroomDashboard() {
               </ul>
             </section>
           )}
+
+          {/* Need help? — Ask Raman entry inside the study desk. */}
+          <section aria-labelledby="ask-raman-card" className="mt-20">
+            <h2 id="ask-raman-card" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-canvas-ink/45">
+              Need help?
+            </h2>
+            <Link
+              to="/ask-raman"
+              aria-label="Open Ask Raman"
+              className="group mt-4 -mx-2 flex items-start gap-4 rounded-xl px-3 py-4 transition-colors duration-150 hover:bg-canvas-ink/[0.03] focus:outline-none focus-visible:bg-canvas-ink/[0.04]"
+            >
+              <span className="mt-1 grid size-10 shrink-0 place-items-center rounded-full bg-canvas-ink/[0.04] text-canvas-ink/70">
+                <MessageCircleQuestion className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] text-canvas-ink">Ask Raman</span>
+                <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-canvas-ink/55">
+                  <span className="inline-flex items-center gap-1.5"><Camera className="size-3.5" aria-hidden /> Take a photo</span>
+                  <span className="inline-flex items-center gap-1.5"><Upload className="size-3.5" aria-hidden /> Upload a worksheet</span>
+                  <span>Ask anything</span>
+                </span>
+              </span>
+              <ArrowRight className="mt-3 size-4 shrink-0 text-canvas-ink/35 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </section>
 
           {/* Empty state — only when there is truly nothing yet. */}
           {!hasActivity && !focus && (

@@ -20,7 +20,7 @@ const tabs: Tab[] = [
     match: [
       "/study-hub", "/classroom", "/concept",
       "/ai/notes", "/ai/pdf", "/ai/infographics", "/ai/mind-maps",
-      "/ai/tutor", "/ai/doubt-solver", "/ai/learning",
+      "/ai/tutor", "/ask-raman", "/ai/doubt-solver", "/ai/learning",
       "/ai/quiz-generator", "/ai/quiz-studio", "/quizzes", "/quiz",
       "/ai/smart-flashcards", "/ai/flashcards-studio", "/flashcards",
       "/ai/revision-studio", "/revision-pack",

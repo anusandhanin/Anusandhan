@@ -45,7 +45,7 @@ const sections: { label: string; items: { to: string; label: string; icon: any; 
       { to: "/ai/flashcards-studio", label: "Flashcards Studio", icon: Layers, badge: "New" },
       { to: "/ai/mind-maps", label: "Mind Maps Studio", icon: Network, badge: "New" },
       { to: "/ai/infographics", label: "Infographics Studio", icon: ImageIcon, badge: "New" },
-      { to: "/ai/doubt-solver", label: "Doubt Solver", icon: Sparkles, badge: "New" },
+      { to: "/ask-raman", label: "Ask Raman", icon: Sparkles, badge: "New" },
       { to: "/ai/tutor", label: "Tutor (legacy)", icon: Sparkles },
       { to: "/ai/quiz-generator", label: "Quiz Generator (legacy)", icon: Wand2 },
       { to: "/planner", label: "Planner", icon: Brain, badge: "New" },
