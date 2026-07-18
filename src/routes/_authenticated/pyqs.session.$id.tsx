@@ -220,8 +220,8 @@ function Solver({ session, questions, attempts, onRefresh }: {
             </div>
           </div>
           <div className="flex gap-1">
-            <Button size="icon" variant="ghost" onClick={() => bookmark.mutate(question.id)} title="Bookmark"><BookmarkPlus className="h-4 w-4" /></Button>
-            <Button size="icon" variant="ghost" onClick={() => flag.mutate(question.id)} title="Mark for review"><Flag className="h-4 w-4" /></Button>
+            <Button size="icon" variant="ghost" aria-label="Bookmark" onClick={() => bookmark.mutate(question.id)} title="Bookmark"><BookmarkPlus className="h-4 w-4" /></Button>
+            <Button size="icon" variant="ghost" aria-label="Mark for review" onClick={() => flag.mutate(question.id)} title="Mark for review"><Flag className="h-4 w-4" /></Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
