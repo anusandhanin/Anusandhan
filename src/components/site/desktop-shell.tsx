@@ -50,6 +50,7 @@ export function DesktopShell({
   return (
     <div className="hidden lg:flex min-h-[calc(100dvh-3.5rem)] w-full">
       <DesktopSidebar collapsed={leftCollapsed} onToggle={toggleLeft} />
+      <WorkspaceSidebar />
 
       <main className="flex-1 min-w-0 py-4 px-4 xl:px-6">
         <div className="mx-auto w-full max-w-[1500px] 2xl:max-w-[1600px]">
