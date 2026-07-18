@@ -100,8 +100,8 @@ const PALETTES: Record<StudyFeatureSlug, Palette> = {
     to: "#ffe4ea",
     chip: "rgba(225,29,72,0.12)",
     glow: "rgba(225,29,72,0.35)",
-    metric: (v) => ({ value: v ? String(v * 2) : "—", label: v ? "doubts solved" : "Ask your first" }),
-    emptyCta: "Snap a doubt — get an instant, precise answer.",
+    metric: (v) => ({ value: v ? String(v * 2) : "—", label: v ? "questions answered" : "Ask your first" }),
+    emptyCta: "Ask Raman — snap, upload or type; get an instant, precise answer.",
   },
   "formula-sheet": {
     accent: "#b45309",
