@@ -102,8 +102,10 @@ export function AppShell({
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
 
   return (
+    <AppShellMountedContext.Provider value={true}>
     <RC8Provider>
     <div className="min-h-dvh bg-surface overflow-x-hidden">
+
 
 
       {/* ─────────────── Desktop (lg+) — premium three-column workspace ─────────────── */}
