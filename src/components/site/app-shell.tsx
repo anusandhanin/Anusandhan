@@ -1,5 +1,5 @@
 import { useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { SiteHeader } from "./header";
 import { useAuth } from "@/lib/auth";
 import { DesktopShell } from "./desktop-shell";
@@ -21,6 +21,13 @@ import { FloatingRamanAssistant } from "@/components/raman-everywhere";
 import { publishContext } from "@/lib/raman-everywhere";
 import { RC8Provider } from "@/lib/rc8";
 
+/**
+ * Signals to nested `<AppShell>` instances that an outer shell is already
+ * mounted, so they should render children as a passthrough. This makes
+ * `AppShell` idempotent per Experience System v1 — the shell lives in
+ * `_authenticated/route.tsx` and any legacy per-route wrapping is a no-op.
+ */
+const AppShellMountedContext = createContext(false);
 
 export function AppShell({
   children,
@@ -33,6 +40,13 @@ export function AppShell({
   /** Optional title for the desktop context panel header. */
   desktopContextTitle?: string;
 }) {
+  const alreadyMounted = useContext(AppShellMountedContext);
+  if (alreadyMounted) {
+    // Outer AppShell owns chrome. Just render children so we never
+    // stack two shells / two headers / two mobile nav bars.
+    return <>{children}</>;
+  }
+
   const embedded = useIsEmbedded();
   const { pathname } = useLocation();
 
