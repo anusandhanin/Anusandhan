@@ -68,6 +68,7 @@ import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminConsoleRouteImport } from './routes/_authenticated/admin-console'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
+import { Route as AuthenticatedAccessDeniedRouteImport } from './routes/_authenticated/access-denied'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authenticated/study-hub.index'
@@ -126,6 +127,7 @@ import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminStudioRouteImport } from './routes/_authenticated/admin.studio'
 import { Route as AuthenticatedAdminStorageRouteImport } from './routes/_authenticated/admin.storage'
 import { Route as AuthenticatedAdminRuntimeRouteImport } from './routes/_authenticated/admin.runtime'
+import { Route as AuthenticatedAdminRolesRouteImport } from './routes/_authenticated/admin.roles'
 import { Route as AuthenticatedAdminRetrievalRouteImport } from './routes/_authenticated/admin.retrieval'
 import { Route as AuthenticatedAdminReferralsRouteImport } from './routes/_authenticated/admin.referrals'
 import { Route as AuthenticatedAdminPyqReviewRouteImport } from './routes/_authenticated/admin.pyq-review'
@@ -454,6 +456,12 @@ const AuthenticatedAchievementsRoute =
   AuthenticatedAchievementsRouteImport.update({
     id: '/achievements',
     path: '/achievements',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAccessDeniedRoute =
+  AuthenticatedAccessDeniedRouteImport.update({
+    id: '/access-denied',
+    path: '/access-denied',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -786,6 +794,11 @@ const AuthenticatedAdminRuntimeRoute =
     path: '/runtime',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRolesRoute = AuthenticatedAdminRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminRetrievalRoute =
   AuthenticatedAdminRetrievalRouteImport.update({
     id: '/retrieval',
@@ -956,6 +969,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/access-denied': typeof AuthenticatedAccessDeniedRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
@@ -1016,6 +1030,7 @@ export interface FileRoutesByFullPath {
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
@@ -1098,6 +1113,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/access-denied': typeof AuthenticatedAccessDeniedRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
   '/admin-console': typeof AuthenticatedAdminConsoleRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
@@ -1156,6 +1172,7 @@ export interface FileRoutesByTo {
   '/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/admin/studio': typeof AuthenticatedAdminStudioRoute
@@ -1240,6 +1257,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/_authenticated/access-denied': typeof AuthenticatedAccessDeniedRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin-console': typeof AuthenticatedAdminConsoleRoute
@@ -1301,6 +1319,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pyq-review': typeof AuthenticatedAdminPyqReviewRoute
   '/_authenticated/admin/referrals': typeof AuthenticatedAdminReferralsRoute
   '/_authenticated/admin/retrieval': typeof AuthenticatedAdminRetrievalRoute
+  '/_authenticated/admin/roles': typeof AuthenticatedAdminRolesRoute
   '/_authenticated/admin/runtime': typeof AuthenticatedAdminRuntimeRoute
   '/_authenticated/admin/storage': typeof AuthenticatedAdminStorageRoute
   '/_authenticated/admin/studio': typeof AuthenticatedAdminStudioRoute
@@ -1386,6 +1405,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/access-denied'
     | '/achievements'
     | '/admin'
     | '/admin-console'
@@ -1446,6 +1466,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-review'
     | '/admin/referrals'
     | '/admin/retrieval'
+    | '/admin/roles'
     | '/admin/runtime'
     | '/admin/storage'
     | '/admin/studio'
@@ -1528,6 +1549,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/access-denied'
     | '/achievements'
     | '/admin-console'
     | '/analytics'
@@ -1586,6 +1608,7 @@ export interface FileRouteTypes {
     | '/admin/pyq-review'
     | '/admin/referrals'
     | '/admin/retrieval'
+    | '/admin/roles'
     | '/admin/runtime'
     | '/admin/storage'
     | '/admin/studio'
@@ -1669,6 +1692,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/_authenticated/access-denied'
     | '/_authenticated/achievements'
     | '/_authenticated/admin'
     | '/_authenticated/admin-console'
@@ -1730,6 +1754,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pyq-review'
     | '/_authenticated/admin/referrals'
     | '/_authenticated/admin/retrieval'
+    | '/_authenticated/admin/roles'
     | '/_authenticated/admin/runtime'
     | '/_authenticated/admin/storage'
     | '/_authenticated/admin/studio'
@@ -2244,6 +2269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAchievementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/access-denied': {
+      id: '/_authenticated/access-denied'
+      path: '/access-denied'
+      fullPath: '/access-denied'
+      preLoaderRoute: typeof AuthenticatedAccessDeniedRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -2650,6 +2682,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRuntimeRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/roles': {
+      id: '/_authenticated/admin/roles'
+      path: '/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof AuthenticatedAdminRolesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/retrieval': {
       id: '/_authenticated/admin/retrieval'
       path: '/retrieval'
@@ -2851,6 +2890,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPyqReviewRoute: typeof AuthenticatedAdminPyqReviewRoute
   AuthenticatedAdminReferralsRoute: typeof AuthenticatedAdminReferralsRoute
   AuthenticatedAdminRetrievalRoute: typeof AuthenticatedAdminRetrievalRoute
+  AuthenticatedAdminRolesRoute: typeof AuthenticatedAdminRolesRoute
   AuthenticatedAdminRuntimeRoute: typeof AuthenticatedAdminRuntimeRoute
   AuthenticatedAdminStorageRoute: typeof AuthenticatedAdminStorageRoute
   AuthenticatedAdminStudioRoute: typeof AuthenticatedAdminStudioRoute
@@ -2873,6 +2913,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPyqReviewRoute: AuthenticatedAdminPyqReviewRoute,
   AuthenticatedAdminReferralsRoute: AuthenticatedAdminReferralsRoute,
   AuthenticatedAdminRetrievalRoute: AuthenticatedAdminRetrievalRoute,
+  AuthenticatedAdminRolesRoute: AuthenticatedAdminRolesRoute,
   AuthenticatedAdminRuntimeRoute: AuthenticatedAdminRuntimeRoute,
   AuthenticatedAdminStorageRoute: AuthenticatedAdminStorageRoute,
   AuthenticatedAdminStudioRoute: AuthenticatedAdminStudioRoute,
@@ -2994,6 +3035,7 @@ const AuthenticatedQuestIdRouteWithChildren =
   AuthenticatedQuestIdRoute._addFileChildren(AuthenticatedQuestIdRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccessDeniedRoute: typeof AuthenticatedAccessDeniedRoute
   AuthenticatedAchievementsRoute: typeof AuthenticatedAchievementsRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAdminConsoleRoute: typeof AuthenticatedAdminConsoleRoute
@@ -3067,6 +3109,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccessDeniedRoute: AuthenticatedAccessDeniedRoute,
   AuthenticatedAchievementsRoute: AuthenticatedAchievementsRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAdminConsoleRoute: AuthenticatedAdminConsoleRoute,
