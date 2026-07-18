@@ -453,3 +453,246 @@ export function SectionHeader({
 
 // Re-export a marker icon for callers that want a "no permission" icon.
 export const AccessIcon = Ban;
+
+// ─── Micro-interactions ─────────────────────────────────────────────────────
+
+/**
+ * Count-up animation for KPI values. Uses requestAnimationFrame; respects
+ * prefers-reduced-motion by snapping to the final value. Never renders raw
+ * NaN — falls back to em-dash while `value` is undefined.
+ */
+export function CountUp({
+  value,
+  duration = 700,
+  format = (n) => n.toLocaleString(),
+  className,
+}: {
+  value: number | undefined | null;
+  duration?: number;
+  format?: (n: number) => string;
+  className?: string;
+}) {
+  const [display, setDisplay] = useState<number | null>(
+    value == null ? null : value,
+  );
+  const fromRef = useRef(0);
+
+  useEffect(() => {
+    if (value == null) {
+      setDisplay(null);
+      return;
+    }
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setDisplay(value);
+      return;
+    }
+    const from = fromRef.current;
+    const to = value;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(from + (to - from) * eased);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else fromRef.current = to;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+
+  if (display == null) return <span className={className}>—</span>;
+  return (
+    <span className={cn("tabular-nums", className)}>{format(Math.round(display))}</span>
+  );
+}
+
+/** Pulsing "live" dot for headers of streaming panels. */
+export function LiveDot({ label = "Live" }: { label?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      <span className="relative flex size-1.5">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+        <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+      </span>
+      {label}
+    </span>
+  );
+}
+
+/**
+ * Inline sparkline — pure SVG, no chart lib. Renders even when `data` has
+ * one point (flat line) so it never "breaks" during the first tick of a
+ * new stream.
+ */
+export function MiniSparkline({
+  data,
+  height = 32,
+  className,
+  tone = "neutral",
+}: {
+  data: number[];
+  height?: number;
+  className?: string;
+  tone?: KpiTone;
+}) {
+  const w = 100; // viewBox width; scales with parent
+  const pts = data.length ? data : [0, 0];
+  const min = Math.min(...pts);
+  const max = Math.max(...pts);
+  const range = max - min || 1;
+  const step = pts.length > 1 ? w / (pts.length - 1) : w;
+  const path = pts
+    .map((v, i) => {
+      const x = i * step;
+      const y = height - ((v - min) / range) * (height - 4) - 2;
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+  const stroke =
+    tone === "err"
+      ? "stroke-red-500"
+      : tone === "warn"
+        ? "stroke-amber-500"
+        : tone === "ok"
+          ? "stroke-emerald-500"
+          : "stroke-foreground/70";
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${height}`}
+      preserveAspectRatio="none"
+      className={cn("h-8 w-full", className)}
+      aria-hidden="true"
+    >
+      <path d={path} fill="none" strokeWidth={1.5} className={stroke} />
+    </svg>
+  );
+}
+
+// ─── Progressive loader wrapper ─────────────────────────────────────────────
+
+/**
+ * `AsyncSection` — the canonical "load a piece of the page" wrapper. Every
+ * section decides its own skeleton, error copy, and empty message; the
+ * user never waits on a sibling section.
+ */
+export function AsyncSection<T>({
+  query,
+  skeleton,
+  emptyWhen,
+  empty,
+  errorTitle = "This section is temporarily unavailable",
+  errorDescription = "The rest of the page is still live. Retry when ready.",
+  diagnostics,
+  children,
+}: {
+  query: {
+    data: T | undefined;
+    isLoading: boolean;
+    isError: boolean;
+    refetch: () => unknown;
+  };
+  skeleton: ReactNode;
+  emptyWhen?: (data: T) => boolean;
+  empty?: ReactNode;
+  errorTitle?: string;
+  errorDescription?: ReactNode;
+  diagnostics?: string;
+  children: (data: T) => ReactNode;
+}) {
+  if (query.isLoading || query.data === undefined)
+    return <>{skeleton}</>;
+  if (query.isError)
+    return (
+      <ErrorState
+        title={errorTitle}
+        description={errorDescription}
+        onRetry={() => query.refetch()}
+        diagnostics={diagnostics}
+      />
+    );
+  if (empty && emptyWhen?.(query.data)) return <>{empty}</>;
+  return <>{children(query.data)}</>;
+}
+
+// ─── Extended error variants ────────────────────────────────────────────────
+
+/**
+ * Preset error surfaces. Every backend/runtime failure that an admin might
+ * see MUST render through one of these — never a raw stack, HTTP code, or
+ * "Failed" string.
+ */
+export const ErrorPresets = {
+  unavailable: (opts: { retry?: () => void; diagnostics?: string; endpoint?: string }) => (
+    <StateCard
+      tone="err"
+      icon={<AlertTriangle className="size-5" />}
+      title="Service temporarily unavailable"
+      description={
+        opts.endpoint
+          ? `The ${opts.endpoint} endpoint didn't respond. This is usually transient.`
+          : "This service didn't respond. It's usually transient."
+      }
+      primaryAction={opts.retry ? { label: "Retry", onClick: opts.retry } : undefined}
+      secondaryAction={{ label: "View diagnostics", to: "/admin/platform/diagnostics" }}
+      diagnostics={opts.diagnostics ?? opts.endpoint}
+    />
+  ),
+  authExpired: (opts: { signInTo?: string }) => (
+    <StateCard
+      tone="warn"
+      icon={<KeyRound className="size-5" />}
+      title="Your session expired"
+      description="For security, admin sessions expire after inactivity. Sign in again to continue."
+      primaryAction={{ label: "Sign in", to: opts.signInTo ?? "/auth" }}
+    />
+  ),
+  missingPermission: (opts: { required?: string }) => (
+    <AccessDenied required={opts.required ?? "admin"} />
+  ),
+  serviceOffline: (opts: { service: string; retry?: () => void; diagnostics?: string }) => (
+    <StateCard
+      tone="err"
+      icon={<Wifi className="size-5" />}
+      title={`${opts.service} is offline`}
+      description="We couldn't reach this service. Runtime and worker logs may have more detail."
+      primaryAction={opts.retry ? { label: "Retry", onClick: opts.retry } : undefined}
+      secondaryAction={{ label: "Open Platform → Health", to: "/admin/platform/health" }}
+      diagnostics={opts.diagnostics}
+    />
+  ),
+  notInstalled: (opts: { feature: string; docsTo?: string }) => (
+    <StateCard
+      tone="info"
+      icon={<PlugZap className="size-5" />}
+      title={`${opts.feature} isn't installed yet`}
+      description="This capability exists but hasn't been enabled for your workspace."
+      primaryAction={opts.docsTo ? { label: "Enable", to: opts.docsTo } : undefined}
+      secondaryAction={{ label: "Feature flags", to: "/admin/platform/flags" }}
+    />
+  ),
+  configMissing: (opts: { key: string; docsTo?: string }) => (
+    <StateCard
+      tone="warn"
+      icon={<Wrench className="size-5" />}
+      title="Configuration missing"
+      description={`Set ${opts.key} to enable this section. Once saved, retry.`}
+      primaryAction={opts.docsTo ? { label: "Open settings", to: opts.docsTo } : undefined}
+      diagnostics={opts.key}
+    />
+  ),
+  timeout: (opts: { retry?: () => void; diagnostics?: string }) => (
+    <StateCard
+      tone="warn"
+      icon={<Clock className="size-5" />}
+      title="Request timed out"
+      description="The server took too long to respond. This can happen under load — try again."
+      primaryAction={opts.retry ? { label: "Retry", onClick: opts.retry } : undefined}
+      secondaryAction={{ label: "View diagnostics", to: "/admin/platform/diagnostics" }}
+      diagnostics={opts.diagnostics}
+    />
+  ),
+};
