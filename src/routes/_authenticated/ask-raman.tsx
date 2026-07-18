@@ -601,7 +601,7 @@ function EmptyState({
         </div>
         <h2 className="font-heading text-lg font-bold">What would you like to learn?</h2>
         <p className="text-xs text-muted-foreground">
-          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : <>Pick an action above, or try one of these:</>}
+          {chapter ? <>Continuing <span className="font-semibold text-foreground">{chapter}</span>{exam ? <> · {exam}</> : null}</> : "Pick an action above, or try one of these:"}
         </p>
       </div>
       <div className="max-w-2xl mx-auto">
