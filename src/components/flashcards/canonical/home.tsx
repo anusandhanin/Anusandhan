@@ -70,7 +70,7 @@ export function FlashcardsHome() {
       <PageHero
         eyebrow="Flashcards"
         title="Revise a little, remember a lot."
-        subtitle="Spaced repetition scheduled by Raman. Pick up where you left off, or draft a fresh set."
+        description="Spaced repetition scheduled by Raman. Pick up where you left off, or draft a fresh set."
       />
 
       {/* Today's Review — hero action */}
