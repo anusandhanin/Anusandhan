@@ -191,6 +191,11 @@ function RootComponent() {
             <Outlet />
             <NovaLauncher />
             <Toaster position="top-right" richColors />
+            {QueryMonitorPanel ? (
+              <Suspense fallback={null}>
+                <QueryMonitorPanel />
+              </Suspense>
+            ) : null}
           </StudyContextProvider>
         </AuthProvider>
       </ThemeProvider>
