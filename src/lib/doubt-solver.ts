@@ -20,13 +20,24 @@ export const DOUBT_MODES: { id: DoubtMode; label: string; desc: string; icon: st
   { id: "interview",   label: "Interview",            desc: "Structured, conversational answer.",  icon: "💼" },
 ];
 
+export type DoubtOcrInfo = {
+  subject?: string;
+  subjectLabel?: string;
+  confidence?: number;
+  extractedText?: string;
+};
+
 export type DoubtMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
   mode?: DoubtMode;
   attachments?: { name: string; type: string }[];
-  metadata?: { citations?: ChatCitation[] } | null;
+  metadata?: {
+    citations?: ChatCitation[];
+    imageDataUrl?: string;
+    ocr?: DoubtOcrInfo;
+  } | null;
   createdAt: number;
 };
 

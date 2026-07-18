@@ -20,11 +20,14 @@ import { useRamanContext } from "@/lib/raman-context";
 import { CameraCapture } from "@/components/ask-raman/camera-capture";
 import { OcrReview } from "@/components/ask-raman/ocr-review";
 import { PostAnswerActions } from "@/components/ask-raman/post-answer-actions";
+import { AnswerDocument } from "@/components/ask-raman/answer-document";
 import {
   ASK_RAMAN_ACCEPT, compressImage, fileToDataUrl, isImage, isPdf, validateSize,
   SUBJECT_LABEL,
 } from "@/lib/ask-raman-tools";
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
+
+const MODE_LS = "anusandhan.raman.mode.v1";
 
 // Extend the persisted thread with a pinned flag without breaking the store.
 type PinnedThread = DoubtThread & { pinned?: boolean };
@@ -78,6 +81,7 @@ function AskRaman() {
   const [ocrResult, setOcrResult] = useState<AnalyzeMediaResult | null>(null);
   const [ocrPreviewUrl, setOcrPreviewUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingDataUrl, setPendingDataUrl] = useState<string | null>(null);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -94,10 +98,17 @@ function AskRaman() {
     const t = loadDoubts() as PinnedThread[];
     setThreads(t);
     if (t.length) setActiveId(t[0].id);
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem(MODE_LS) as DoubtMode | null;
+      if (saved) setMode(saved);
+    }
   }, []);
   useEffect(() => { saveDoubts(threads); }, [threads]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
   useEffect(() => { setRamanBusy(busy); }, [busy]);
+  useEffect(() => {
+    if (typeof window !== "undefined") localStorage.setItem(MODE_LS, mode);
+  }, [mode]);
   useEffect(() => {
     const id = setInterval(() => setPlaceholderIdx((i) => (i + 1) % PLACEHOLDERS.length), 3500);
     return () => clearInterval(id);
@@ -135,7 +146,11 @@ function AskRaman() {
     setRenamingId(null);
   };
 
-  const send = useCallback(async (override?: string, extraFiles?: File[]) => {
+  const send = useCallback(async (
+    override?: string,
+    extraFiles?: File[],
+    attach?: { imageDataUrl?: string; ocr?: { subject?: string; subjectLabel?: string; confidence?: number; extractedText?: string } },
+  ) => {
     if (busy) return;
     const text = override ?? input;
     const attachFiles = extraFiles ?? files;
@@ -149,6 +164,7 @@ function AskRaman() {
     const userMsg: DoubtMessage = {
       id: crypto.randomUUID(), role: "user", text, mode,
       attachments: attachFiles.map((f) => ({ name: f.name, type: f.type })),
+      metadata: (attach?.imageDataUrl || attach?.ocr) ? { imageDataUrl: attach?.imageDataUrl, ocr: attach?.ocr } : null,
       createdAt: Date.now(),
     };
     setThreads((prev) => prev.map((t) => t.id === cur!.id
@@ -242,12 +258,12 @@ function AskRaman() {
       if (ocrPreviewUrl) URL.revokeObjectURL(ocrPreviewUrl);
       setOcrPreviewUrl(preview);
       setPendingFile(compressed);
+      setPendingDataUrl(isImage(compressed) ? dataUrl : null);
       const result = await analyzeAskRamanMedia({ data: { data_url: dataUrl, filename: compressed.name } });
       setOcrResult(result);
       setOcrOpen(true);
     } catch (e: any) {
       setAnalyzeError(e?.message ?? "Raman couldn't read that file. You can still send it as an attachment.");
-      // Fallback: attach the file so the student isn't stuck
       setFiles((p) => [...p, raw]);
     } finally {
       setAnalyzing(false);
@@ -257,14 +273,19 @@ function AskRaman() {
   const confirmOcr = useCallback((text: string) => {
     setOcrOpen(false);
     const file = pendingFile;
+    const dataUrl = pendingDataUrl;
     const subject = ocrResult?.subject;
+    const subjectLabel = SUBJECT_LABEL[subject ?? "general"]?.label ?? "General";
+    const confidence = ocrResult?.confidence;
+    const extractedText = text.trim();
     setPendingFile(null);
-    const label = SUBJECT_LABEL[subject ?? "general"]?.label ?? "General";
-    const prompt = text.trim()
-      ? `${text.trim()}\n\n_(Subject detected: ${label})_`
-      : "Please help me with the attached file.";
-    void send(prompt, file ? [file] : []);
-  }, [pendingFile, ocrResult]); // eslint-disable-line react-hooks/exhaustive-deps
+    setPendingDataUrl(null);
+    const prompt = extractedText || "Please help me with the attached file.";
+    void send(prompt, file ? [file] : [], {
+      imageDataUrl: dataUrl ?? undefined,
+      ocr: { subject, subjectLabel, confidence, extractedText },
+    });
+  }, [pendingFile, pendingDataUrl, ocrResult]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleFileAdd = (list: FileList | null, autoSend = false) => {
     if (!list || !list.length) return;
@@ -454,8 +475,8 @@ function AskRaman() {
               </div>
             </div>
 
-            {/* Chat area */}
-            <div className="bg-card/60 border border-border/60 rounded-3xl p-5 sm:p-6 min-h-[52vh] max-h-[62vh] overflow-y-auto space-y-5" aria-live="polite">
+            {/* Reading surface — feels like a study document, not a chat log */}
+            <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite">
               {isEmpty ? (
                 <EmptyState
                   suggestions={suggestions}
@@ -463,64 +484,68 @@ function AskRaman() {
                   chapter={ctx.chapter?.label}
                   exam={ctx.exam?.name}
                 />
-              ) : active!.messages.map((m) => (
-                <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${m.role === "user" ? "bg-brand text-brand-foreground" : "bg-muted"}`}>
-                    {m.attachments && m.attachments.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-2">
-                        {m.attachments.map((a, i) => (
-                          <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-background/30 font-medium">📎 {a.name}</span>
-                        ))}
+              ) : active!.messages.map((m, idx) => (
+                <div key={m.id} className="animate-in fade-in duration-200">
+                  {m.role === "user" ? (
+                    <UserMessage message={m} />
+                  ) : (
+                    <div className="max-w-[760px] mx-auto">
+                      <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 mb-2 inline-flex items-center gap-1.5">
+                        <Lightbulb className="size-3 text-brand" /> Raman
+                        {m.mode && <span className="text-muted-foreground/60 normal-case tracking-normal font-normal">· {m.mode.replace(/-/g, " ")}</span>}
                       </div>
-                    )}
-                    {m.role === "user" ? (
-                      <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                    ) : (
-                      <>
-                        <InteractiveMessage
-                          id={m.id}
-                          text={m.text}
-                          onAction={(p) => void send(p)}
-                        />
-                        {(m.metadata?.citations?.length ?? 0) > 0 ? (
-                          <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
-                        ) : null}
-                        <PostAnswerActions
-                          answer={m.text}
-                          question={findQuestionFor(active!.messages, m.id)}
-                          subject={ctx.chapter?.stage}
-                          onAsk={(p) => void send(p)}
-                          onFocusComposer={() => textareaRef.current?.focus()}
-                        />
-                      </>
-                    )}
-                  </div>
+                      <AnswerDocument
+                        id={m.id}
+                        text={m.text}
+                        mode={m.mode}
+                        onAction={(p) => void send(p)}
+                        progress={idx === active!.messages.length - 1 ? { mastery: 68, xp: 8, nextReview: "tomorrow" } : undefined}
+                        footer={
+                          <>
+                            {(m.metadata?.citations?.length ?? 0) > 0 ? (
+                              <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
+                            ) : null}
+                            <PostAnswerActions
+                              answer={m.text}
+                              question={findQuestionFor(active!.messages, m.id)}
+                              subject={ctx.chapter?.stage}
+                              onAsk={(p) => void send(p)}
+                              onFocusComposer={() => textareaRef.current?.focus()}
+                            />
+                          </>
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
               {busy && (
-                <div className="flex justify-start">
-                  <div className="max-w-[85%] bg-muted rounded-2xl px-4 py-3 text-sm">
-                    {streamingAnswer ? (
-                      <>
-                        <InteractiveMessage
-                          id="ask-raman-streaming"
-                          text={streamingAnswer}
-                          onAction={(p) => void send(p)}
-                        />
-                        {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
-                      </>
-                    ) : (
-                      <div className="flex gap-1" aria-label="Raman is thinking">
-                        <span className="size-2 bg-brand rounded-full animate-bounce" />
-                        <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:120ms]" />
-                        <span className="size-2 bg-brand rounded-full animate-bounce [animation-delay:240ms]" />
-                      </div>
-                    )}
+                <div className="max-w-[760px] mx-auto animate-in fade-in duration-200">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 mb-2 inline-flex items-center gap-1.5">
+                    <Lightbulb className="size-3 text-brand" /> Raman
                   </div>
+                  {streamingAnswer ? (
+                    <>
+                      <InteractiveMessage
+                        id="ask-raman-streaming"
+                        text={streamingAnswer}
+                        onAction={(p) => void send(p)}
+                      />
+                      {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
+                    </>
+                  ) : (
+                    <div className="flex items-center gap-2 text-[13px] text-muted-foreground" aria-label="Raman is thinking">
+                      <span className="size-1.5 bg-brand rounded-full animate-pulse" />
+                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:150ms]" />
+                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:300ms]" />
+                      <span className="ml-1">Thinking…</span>
+                    </div>
+                  )}
                 </div>
               )}
               <div ref={bottomRef} />
             </div>
+
 
             {/* Contextual suggestion chips under composer */}
             {!isEmpty && suggestions.length > 0 && (
@@ -660,7 +685,65 @@ function findQuestionFor(messages: DoubtMessage[], assistantId: string): string 
   return undefined;
 }
 
-/* ---------------- Action Tiles ---------------- */
+/* ---------------- User Message (light, right-aligned, with image + OCR) ---------------- */
+
+function UserMessage({ message }: { message: DoubtMessage }) {
+  const img = message.metadata?.imageDataUrl;
+  const ocr = message.metadata?.ocr;
+  const [showOcr, setShowOcr] = useState(false);
+  const confidencePct = ocr?.confidence != null ? Math.round(ocr.confidence * 100) : null;
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[85%] sm:max-w-[70%] space-y-2">
+        {img && (
+          <div className="rounded-2xl overflow-hidden border border-border/60 bg-card">
+            <img src={img} alt="Uploaded question" className="block w-full max-h-72 object-contain bg-muted/30" />
+            {(ocr?.subjectLabel || confidencePct != null) && (
+              <div className="flex items-center gap-2 px-3 py-2 text-[11.5px] text-muted-foreground border-t border-border/50 bg-card">
+                {ocr?.subjectLabel && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-soft text-brand font-medium">
+                    {ocr.subjectLabel}
+                  </span>
+                )}
+                {confidencePct != null && (
+                  <span className="tabular-nums">Read with {confidencePct}% confidence</span>
+                )}
+                {ocr?.extractedText && (
+                  <button
+                    type="button"
+                    onClick={() => setShowOcr((v) => !v)}
+                    className="ml-auto text-brand hover:underline"
+                    aria-expanded={showOcr}
+                  >
+                    {showOcr ? "Hide" : "View"} extracted text
+                  </button>
+                )}
+              </div>
+            )}
+            {showOcr && ocr?.extractedText && (
+              <div className="px-3 py-2 border-t border-border/50 bg-muted/30 text-[12.5px] whitespace-pre-wrap font-mono text-foreground/90">
+                {ocr.extractedText}
+              </div>
+            )}
+          </div>
+        )}
+        {message.attachments && message.attachments.length > 0 && !img && (
+          <div className="flex flex-wrap gap-1.5 justify-end">
+            {message.attachments.map((a, i) => (
+              <span key={i} className="text-[10.5px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">📎 {a.name}</span>
+            ))}
+          </div>
+        )}
+        {message.text && (
+          <div className="rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed bg-muted/70 text-foreground whitespace-pre-wrap">
+            {message.text}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 type TileProps = {
   onPhoto: () => void;
