@@ -11,7 +11,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronRight, Keyboard, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Flashcard } from "@/lib/flashcards";
