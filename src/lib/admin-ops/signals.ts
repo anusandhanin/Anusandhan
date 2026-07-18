@@ -73,7 +73,7 @@ export function useAttentionQueue() {
           supabase
             .from("content_extracted_items")
             .select("id", { count: "exact", head: true })
-            .eq("review_status", "pending"),
+            .eq("approved", false),
           supabase
             .from("content_ingestion_jobs")
             .select("id", { count: "exact", head: true })
