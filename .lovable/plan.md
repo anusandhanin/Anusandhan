@@ -1,107 +1,148 @@
-## Super Admin Security Hardening — Implementation Plan
 
-Layer-by-layer hardening on top of the existing authorization system (roles, capabilities, audit chain, last-super-admin floor). Everything runs server-side; UI only reflects server-verified state.
+# Admin Console → Operations Platform
 
-### 1. MFA enforcement for admin roles
+## Current state
 
-**Database**
-- New table `admin_mfa_status` (auth-only reads, service_role writes) tracking `user_id`, `aal_level`, `enrolled_at`, `last_verified_at`, `factor_types[]`.
-- Trigger `mfa_check_on_admin_grant`: warns via audit (`mfa_pending`) when granting admin+ to a user with no enrolled factor — grant still succeeds but the user is flagged.
-- New view `admin_mfa_compliance` for the dashboard.
+23 admin routes, one legacy alias, and one deep-linked `enroll-mfa` page:
 
-**Server**
-- `getMyMfaStatus()` — reads `auth.mfa.listFactors()` via the caller's session, returns `{ enrolled, aal, factors, requiresEnrollment }`.
-- `requireAdminMfaEnrolled()` guard used by the admin gate: if role ≥ admin and no verified factor, redirect to `/admin/enroll-mfa`.
+```
+/admin                     Overview (dashboard)
+/admin-console             LEGACY → redirects to /admin
+/admin/overview            "Audit Overview" (duplicate of Overview name)
+/admin/observability       System health
+/admin/runtime             Worker runtime
+/admin/storage             Storage
+/admin/diagnostics         Subsystem probes
+/admin/retrieval           Vector retrieval
+/admin/ocr                 OCR queue
+/admin/ai-health           AI providers + cost
+/admin/feedback            User feedback
+/admin/pipeline            Content pipeline
+/admin/studio              Editorial studio
+/admin/content             Learning assets registry
+/admin/pyq-ops             PYQ ops
+/admin/pyq-review          PYQ review queue
+/admin/roles               Roles + admins
+/admin/sessions            Active sessions
+/admin/auth                Auth diagnostics + audit
+/admin/notifications       Notifications
+/admin/referrals           Referrals
+/admin/beta                Beta/waitlist/experiments
+/admin/enroll-mfa          MFA enrollment (kept, deep-linked from gate)
+```
 
-**Client**
-- `/admin/enroll-mfa` — TOTP enrollment wizard using `supabase.auth.mfa.enroll/challenge/verify`.
-- `_authenticated/admin.tsx` guard blocks admin surface until MFA is enrolled AND current session is `aal2` (grace period: 24h from grant, banner shown).
+Sidebar today shows 5 groups × 22 items. Target: **9 top-level destinations**, tabs handle the rest.
 
-### 2. Step-up authentication for privileged actions
+## Final IA — 9 destinations
 
-**Server**
-- New table `admin_step_up_verifications` (`user_id`, `verified_at`, `method`, `expires_at`, `nonce`). TTL 5 minutes.
-- `requestStepUp({ method: "password" | "totp", credential })` server fn — verifies password via `supabase.auth.signInWithPassword` (re-auth) or a TOTP challenge, then writes a verification row and returns a signed nonce.
-- `requireStepUp(ctx, nonce)` — server helper called at the top of every privileged handler. Rejects if no valid verification within the last 5 minutes.
+```text
+Dashboard    /admin
+Users        /admin/users     tabs: Users | Roles | Sessions | Invitations | Audit Log
+Content      /admin/content   tabs: Draft | Review | Published | OCR | Imports | Assets
+Exams        /admin/exams     tabs: Exams | Syllabus | PYQs | Review | Analytics
+AI           /admin/ai        tabs: Health | Models | Embeddings | Retrieval | Costs
+Platform     /admin/platform  tabs: Health | Runtime | Storage | Workers | Retrieval | OCR | Feature Flags | Logs
+Analytics    /admin/analytics tabs: Product | Feedback | Notifications
+Community    /admin/community tabs: Overview | Referrals | Ambassadors | Campaigns | Beta
+Settings     /admin/settings  tabs: Profile | MFA | Feature Flags | Danger
+```
 
-**Wire step-up into these existing server fns:**
-- `grantRole`, `revokeRole`, `bulkGrantRole`, `bulkRevokeRole`
-- `createInvitation`, `revokeInvitation`
-- `bootstrapSuperAdmin`
-- `exportAuditLog`, `verifyAuditChain`
-- `startImpersonation`
-- `setFeatureFlag`
-- New: `revokeSession`, `revokeAllSessions`, `forcePasswordReset`
+## Route consolidation map
 
-**Client**
-- `<StepUpDialog />` reusable modal that requests password/TOTP, calls `requestStepUp`, then invokes the wrapped mutation with the returned nonce. Mutation wrappers in `admin.roles.tsx` and other admin surfaces use it.
+| Old route | New destination | Disposition |
+|---|---|---|
+| `/admin-console` | `/admin` | delete file (301 already handled by parent, no separate alias) |
+| `/admin/overview` | `/admin/users?tab=audit` | 301 redirect |
+| `/admin/observability` | `/admin/platform?tab=health` | 301 |
+| `/admin/runtime` | `/admin/platform?tab=runtime` | 301 |
+| `/admin/storage` | `/admin/platform?tab=storage` | 301 |
+| `/admin/diagnostics` | `/admin/platform?tab=health` | 301 (folded into Health) |
+| `/admin/retrieval` | `/admin/ai?tab=retrieval` | 301 (canonical here; Platform tab links across) |
+| `/admin/ocr` | `/admin/content?tab=ocr` | 301 |
+| `/admin/ai-health` | `/admin/ai?tab=health` | 301 |
+| `/admin/feedback` | `/admin/analytics?tab=feedback` | 301 |
+| `/admin/notifications` | `/admin/analytics?tab=notifications` | 301 |
+| `/admin/pipeline` | `/admin/content?tab=review` | 301 |
+| `/admin/studio` | `/admin/content?tab=draft` | 301 |
+| `/admin/pyq-ops` | `/admin/exams?tab=pyqs` | 301 |
+| `/admin/pyq-review` | `/admin/exams?tab=review` | 301 |
+| `/admin/roles` | `/admin/users?tab=roles` | 301 |
+| `/admin/sessions` | `/admin/users?tab=sessions` | 301 |
+| `/admin/auth` | `/admin/users?tab=audit` | 301 (auth diagnostics merges into audit) |
+| `/admin/referrals` | `/admin/community?tab=referrals` | 301 |
+| `/admin/beta` | `/admin/community?tab=beta` | 301 |
+| `/admin/enroll-mfa` | `/admin/settings/mfa` | keep old path as 301 (MFA gate still deep-links; update gate to new path) |
 
-### 3. Multiple Super Admins with floor of one
+**Nothing is deleted for capability reasons** — every existing page's UI moves into a tab component under the new destination. Redirect stubs preserve deep links for one release.
 
-Already enforced by `prevent_last_super_admin_removal` trigger + `count_super_admins()`. No change needed. Verify the UI supports many:
-- Roles page shows all super_admins in a dedicated "Super Admins" section with a warning banner when count = 1.
-- `getMyPermissions` already returns `isLastSuperAdmin`; UI already warns.
+## Permissions matrix
 
-### 4. Email notifications
+| Destination | Student | Moderator | Admin | Super Admin |
+|---|---|---|---|---|
+| Dashboard | ✗ | ✓ (read) | ✓ | ✓ |
+| Users → Users/Sessions/Invitations | ✗ | ✗ | ✓ | ✓ |
+| Users → Roles | ✗ | ✗ | read | ✓ (mutate) |
+| Users → Audit Log | ✗ | read | ✓ | ✓ |
+| Content → Draft/Review/OCR/Imports/Assets | ✗ | ✓ | ✓ | ✓ |
+| Content → Published | ✗ | ✓ (read) | ✓ | ✓ |
+| Exams → all tabs | ✗ | ✓ (Review only) | ✓ | ✓ |
+| AI → Health/Models/Embeddings/Retrieval/Costs | ✗ | ✗ | ✓ | ✓ |
+| Platform → all tabs | ✗ | ✗ | ✓ | ✓ |
+| Analytics → Product/Feedback | ✗ | read | ✓ | ✓ |
+| Analytics → Notifications | ✗ | ✗ | ✓ | ✓ |
+| Community → all tabs | ✗ | ✓ | ✓ | ✓ |
+| Settings → Profile/MFA | (self) | (self) | (self) | (self) |
+| Settings → Feature Flags | ✗ | ✗ | read | ✓ |
+| Settings → Danger | ✗ | ✗ | ✗ | ✓ |
 
-**Prerequisite:** Lovable Emails infrastructure (`setup_email_infra` + `scaffold_transactional_email` + auth email templates).
+Enforcement stays where it is today: the `/admin` layout gates `admin`+`super_admin`; individual mutations continue to call `requireSupabaseAuth` + `has_role`. Moderator-only surfaces (audit read, content review) become a sibling `/staff` gate in a follow-up — not in scope for this refactor.
 
-**Templates** (`src/lib/email-templates/`):
-- `admin-role-changed.tsx` — sent to target user + all super_admins when role is granted/revoked.
-- `super-admin-promoted.tsx` — sent to all existing super_admins on new super_admin creation.
-- `admin-new-login.tsx` — sent to the admin when a new sign-in is detected.
-- `admin-new-device.tsx` — sent when sign-in comes from a fingerprint (UA + IP city) not seen before.
+## File plan
 
-**Triggering**
-- Role changes: `grantRole` / `revokeRole` enqueue emails after the audit write.
-- Logins: new server route `/api/public/admin/login-notify` called from the client after successful sign-in when the user has admin+ role; hashes UA+IP, checks `admin_known_devices` table, enqueues appropriate template.
-- Table `admin_known_devices` (`user_id`, `fingerprint_hash`, `first_seen_at`, `last_seen_at`, `ip_city`, `user_agent_summary`).
+New:
+- `src/routes/_authenticated/admin.users.tsx` — layout with tab strip + `<Outlet />`
+- `src/routes/_authenticated/admin.users.index.tsx` (Users)
+- `src/routes/_authenticated/admin.users.roles.tsx`
+- `src/routes/_authenticated/admin.users.sessions.tsx`
+- `src/routes/_authenticated/admin.users.invitations.tsx` (Coming Soon panel — feature not built)
+- `src/routes/_authenticated/admin.users.audit.tsx`
+- `admin.content.tsx` becomes a layout; add `admin.content.{draft,review,published,ocr,imports,assets}.tsx`
+- `admin.exams.tsx` layout + `{index,syllabus,pyqs,review,analytics}` tabs
+- `admin.ai.tsx` layout + `{health,models,embeddings,retrieval,costs}` tabs
+- `admin.platform.tsx` layout + `{health,runtime,storage,workers,retrieval,ocr,flags,logs}` tabs
+- `admin.analytics.tsx` layout + `{product,feedback,notifications}` tabs
+- `admin.community.tsx` layout + `{index,referrals,ambassadors,campaigns,beta}` tabs
+- `admin.settings.tsx` layout + `{profile,mfa,flags,danger}` tabs
+- `src/components/admin/tab-nav.tsx` — shared tab strip
 
-### 5. Active Sessions page
+Refactored (extract page bodies into components):
+- Existing 21 leaf files' bodies become `src/components/admin/{destination}/{tab}-panel.tsx` and are imported by the new tab route files.
 
-**Database**
-- No new table needed for session listing — read from `auth.sessions` via `supabaseAdmin` (service role).
-- `admin_session_revocations` audit table for who revoked what.
+Redirected (leaf files replaced with `beforeLoad → redirect()` stubs, then deleted next release):
+- `admin-console`, `admin.overview`, `admin.observability`, `admin.runtime`, `admin.storage`, `admin.diagnostics`, `admin.retrieval`, `admin.ocr`, `admin.ai-health`, `admin.feedback`, `admin.notifications`, `admin.pipeline`, `admin.studio`, `admin.pyq-ops`, `admin.pyq-review`, `admin.roles`, `admin.sessions`, `admin.auth`, `admin.referrals`, `admin.beta`
 
-**Server functions**
-- `listUserSessions(userId)` — super_admin only, step-up required. Returns sessions with `id`, `created_at`, `refreshed_at`, `user_agent`, `ip`, `not_after`.
-- `revokeSession(sessionId, targetUserId)` — calls `supabaseAdmin.auth.admin.signOut(userId, 'others')` or per-session revocation via `auth.sessions` delete; step-up required; writes audit + notification email.
-- `revokeAllUserSessions(userId)` — calls `supabaseAdmin.auth.admin.signOut(userId, 'global')`.
-- `forcePasswordReset(userId)` — calls `supabaseAdmin.auth.admin.generateLink({ type: 'recovery' })` and sends via app email; step-up required.
+Updated:
+- `src/routes/_authenticated/admin.tsx` — MFA gate redirect target flips to `/admin/settings/mfa`
+- `src/components/admin/admin-shell.tsx` — sidebar rebuilt to the 9 destinations; group headers removed
+- `src/components/admin/admin-command-palette.tsx` — command targets updated to new routes
+- `src/routes/_authenticated/admin.index.tsx` — quick-action + health-card links updated
 
-**Client**
-- `/admin/sessions` route — user picker + session table with revoke buttons; "Revoke all sessions" and "Force password reset" actions per-user, each gated by `<StepUpDialog />`.
+Coming Soon (feature not yet built — surfaced, not silently redirected):
+- Users → Invitations
+- Exams → Analytics (if no backend yet — will confirm during implementation)
+- Settings → Feature Flags (if no backend yet — same)
 
-### 6. Dedicated admin account recommendation + docs
+## Result
 
-- Add banner in `/admin` when a super_admin's email matches common personal-domain patterns (gmail, outlook, yahoo, icloud, hotmail): "Consider a dedicated admin account on your organization domain."
-- Extend `docs/admin-authorization.md` with three new sections: "MFA policy", "Step-up auth", "Session hygiene & account separation".
-- New `docs/admin-security-best-practices.md` with the operational playbook (rotation, dedicated accounts, MFA methods, incident response).
+- Sidebar: **22 → 9 items** (≈ 59% reduction, exceeds 30-40% target)
+- Routes: 23 leaves → 9 destinations + ~30 tab leaves, but only 9 in navigation
+- Zero silent redirects to unrelated pages — every legacy URL lands on the tab that owns its capability
+- Zero capability loss — every page's body moves into a tab
+- Explicit role matrix per destination, ready to wire per-tab guards in follow-up
 
----
+## Out of scope (call out for follow-up)
 
-### Technical notes
-
-- All new server functions follow the existing `buildAuthzContext → requireCap → requireStepUp → action → audit + notify` shape.
-- Step-up nonces are HMAC-signed with a `STEP_UP_SIGNING_KEY` secret (auto-generated).
-- Email sending uses Lovable Emails; templates gracefully no-op if email infra isn't set up yet.
-- `admin.tsx` layout guard becomes: authenticated → has role ≥ support → MFA enrolled (if admin+) → render. Non-MFA admins bounce to `/admin/enroll-mfa`; grace period shown as a banner for the first 24h after promotion.
-- Session revocation and force-reset are super_admin-only; audit-logged; target user notified by email.
-
-### Order of implementation
-
-1. Email infrastructure + auth templates (prerequisite).
-2. MFA status tracking + enrollment flow + gate.
-3. Step-up server + client dialog.
-4. Wire step-up into existing privileged fns.
-5. Notification templates + triggering.
-6. Login/device tracking route.
-7. Sessions page + revoke + force-reset.
-8. Docs + banner.
-
-### Out of scope
-
-- WebAuthn/passkeys (Supabase MFA in this stack is TOTP; passkey-as-MFA needs a separate track).
-- SSO / SAML enforcement for admins.
-- Anomaly detection beyond "new device fingerprint".
-- Rate-limiting the step-up dialog (relies on Supabase Auth's built-in throttling).
+- Building the `/staff` (moderator) parallel gate
+- Deleting redirect stubs (kept for one release for deep links)
+- Wiring per-tab role gates beyond the destination-level `admin` check
+- Any visual redesign beyond the shared tab strip
