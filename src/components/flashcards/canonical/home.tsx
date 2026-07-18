@@ -291,7 +291,7 @@ function CardStage(props: {
   onRate: (c: Confidence) => void;
 }) {
   const reduce = useReducedMotion();
-  const dragRef = useRef<HTMLDivElement>(null);
+
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (Math.abs(info.offset.x) < 80) return;
