@@ -591,15 +591,59 @@ function AskRaman() {
             {/* Hidden inputs for hero action tiles */}
             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden"
               onChange={(e) => { handleFileAdd(e.target.files, true); e.target.value = ""; }} />
-            <input ref={imageInputRef} type="file" accept="image/*" multiple className="hidden"
-              onChange={(e) => { handleFileAdd(e.target.files); e.target.value = ""; }} />
+            <input ref={imageInputRef} type="file" accept={ASK_RAMAN_ACCEPT} multiple className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void analyzeAndReview(f);
+                e.target.value = "";
+              }} />
             <input ref={pdfInputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden"
-              onChange={(e) => { handleFileAdd(e.target.files); e.target.value = ""; }} />
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void analyzeAndReview(f);
+                e.target.value = "";
+              }} />
+
+            {/* Analyzing / error banners */}
+            {analyzing && (
+              <div className="fixed inset-x-0 bottom-4 mx-auto max-w-sm bg-card border border-border rounded-full px-4 py-2 text-xs shadow-lg flex items-center gap-2 z-40" role="status">
+                <span className="size-2 rounded-full bg-brand animate-pulse" />
+                Reading your file…
+              </div>
+            )}
+            {analyzeError && !analyzing && (
+              <div role="alert" className="mt-2 text-xs px-3 py-2 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-200 border border-amber-500/30">
+                {analyzeError}
+                <button onClick={() => setAnalyzeError(null)} className="ml-2 underline" aria-label="Dismiss">Dismiss</button>
+              </div>
+            )}
           </section>
         </div>
       </PageCanvas>
+
+      <CameraCapture
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={(file) => { setCameraOpen(false); void analyzeAndReview(file); }}
+      />
+      <OcrReview
+        open={ocrOpen}
+        result={ocrResult}
+        previewUrl={ocrPreviewUrl}
+        onClose={() => { setOcrOpen(false); setPendingFile(null); }}
+        onConfirm={confirmOcr}
+      />
     </AppShell>
   );
+}
+
+// Given a message list and an assistant message id, return the text of the
+// user question that immediately precedes it (used for note titles / bookmarks).
+function findQuestionFor(messages: DoubtMessage[], assistantId: string): string | undefined {
+  const i = messages.findIndex((m) => m.id === assistantId);
+  if (i <= 0) return undefined;
+  for (let j = i - 1; j >= 0; j--) if (messages[j].role === "user") return messages[j].text;
+  return undefined;
 }
 
 /* ---------------- Action Tiles ---------------- */
