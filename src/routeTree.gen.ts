@@ -77,6 +77,7 @@ import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedQuestIndexRouteImport } from './routes/_authenticated/quest.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -509,6 +510,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
   id: '/api/ai/health',
@@ -1097,6 +1103,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/quest/': typeof AuthenticatedQuestIndexRoute
@@ -1241,6 +1248,7 @@ export interface FileRoutesByTo {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/classroom': typeof AuthenticatedClassroomIndexRoute
   '/quest': typeof AuthenticatedQuestIndexRoute
@@ -1390,6 +1398,7 @@ export interface FileRoutesById {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
   '/_authenticated/quest/': typeof AuthenticatedQuestIndexRoute
@@ -1539,6 +1548,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/api/public/health'
     | '/admin/'
     | '/classroom/'
     | '/quest/'
@@ -1683,6 +1693,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/api/public/health'
     | '/admin'
     | '/classroom'
     | '/quest'
@@ -1831,6 +1842,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/api/public/health'
     | '/_authenticated/admin/'
     | '/_authenticated/classroom/'
     | '/_authenticated/quest/'
@@ -1872,6 +1884,7 @@ export interface RootRouteChildren {
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicHooksAgentRuntimeTickRoute: typeof ApiPublicHooksAgentRuntimeTickRoute
   ApiPublicHooksAttributionTickRoute: typeof ApiPublicHooksAttributionTickRoute
   ApiPublicHooksIngestNotificationsRoute: typeof ApiPublicHooksIngestNotificationsRoute
@@ -2357,6 +2370,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/ai/health': {
       id: '/api/ai/health'
@@ -3280,6 +3300,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicHooksAgentRuntimeTickRoute: ApiPublicHooksAgentRuntimeTickRoute,
   ApiPublicHooksAttributionTickRoute: ApiPublicHooksAttributionTickRoute,
   ApiPublicHooksIngestNotificationsRoute:
