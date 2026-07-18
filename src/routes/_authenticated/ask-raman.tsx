@@ -556,7 +556,7 @@ function AskRaman() {
                   <label className="size-9 grid place-items-center rounded-xl hover:bg-muted cursor-pointer" aria-label="Attach file" title="Attach file">
                     <Paperclip className="size-4" />
                     <input type="file" multiple className="hidden"
-                      accept=".pdf,image/*,.doc,.docx,.txt"
+                      accept={ASK_RAMAN_ACCEPT}
                       onChange={(e) => handleFileAdd(e.target.files)} />
                   </label>
                   <button
