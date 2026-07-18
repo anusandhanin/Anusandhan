@@ -126,6 +126,14 @@ import { Route as AuthenticatedAiLearningRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authenticated/ai.infographics'
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as AuthenticatedAdminPlatformRouteImport } from './routes/_authenticated/admin.platform'
+import { Route as AuthenticatedAdminExamsRouteImport } from './routes/_authenticated/admin.exams'
+import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
+import { Route as AuthenticatedAdminCommunityRouteImport } from './routes/_authenticated/admin.community'
+import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
+import { Route as AuthenticatedAdminAiRouteImport } from './routes/_authenticated/admin.ai'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicHooksReferralTickRouteImport } from './routes/api/public/hooks/referral-tick'
@@ -790,6 +798,51 @@ const AuthenticatedAiDoubtSolverRoute =
     path: '/ai/doubt-solver',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPlatformRoute =
+  AuthenticatedAdminPlatformRouteImport.update({
+    id: '/platform',
+    path: '/platform',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminExamsRoute = AuthenticatedAdminExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminContentRoute =
+  AuthenticatedAdminContentRouteImport.update({
+    id: '/content',
+    path: '/content',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCommunityRoute =
+  AuthenticatedAdminCommunityRouteImport.update({
+    id: '/community',
+    path: '/community',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAnalyticsRoute =
+  AuthenticatedAdminAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminAiRoute = AuthenticatedAdminAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -857,129 +910,129 @@ const AuthenticatedClassroomFeaturesFeatureRoute =
   } as any)
 const AuthenticatedAdminUsersSessionsRoute =
   AuthenticatedAdminUsersSessionsRouteImport.update({
-    id: '/users/sessions',
-    path: '/users/sessions',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/sessions',
+    path: '/sessions',
+    getParentRoute: () => AuthenticatedAdminUsersRoute,
   } as any)
 const AuthenticatedAdminUsersRolesRoute =
   AuthenticatedAdminUsersRolesRouteImport.update({
-    id: '/users/roles',
-    path: '/users/roles',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/roles',
+    path: '/roles',
+    getParentRoute: () => AuthenticatedAdminUsersRoute,
   } as any)
 const AuthenticatedAdminUsersAuditRoute =
   AuthenticatedAdminUsersAuditRouteImport.update({
-    id: '/users/audit',
-    path: '/users/audit',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/audit',
+    path: '/audit',
+    getParentRoute: () => AuthenticatedAdminUsersRoute,
   } as any)
 const AuthenticatedAdminSettingsMfaRoute =
   AuthenticatedAdminSettingsMfaRouteImport.update({
-    id: '/settings/mfa',
-    path: '/settings/mfa',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/mfa',
+    path: '/mfa',
+    getParentRoute: () => AuthenticatedAdminSettingsRoute,
   } as any)
 const AuthenticatedAdminPlatformStorageRoute =
   AuthenticatedAdminPlatformStorageRouteImport.update({
-    id: '/platform/storage',
-    path: '/platform/storage',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/storage',
+    path: '/storage',
+    getParentRoute: () => AuthenticatedAdminPlatformRoute,
   } as any)
 const AuthenticatedAdminPlatformRuntimeRoute =
   AuthenticatedAdminPlatformRuntimeRouteImport.update({
-    id: '/platform/runtime',
-    path: '/platform/runtime',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/runtime',
+    path: '/runtime',
+    getParentRoute: () => AuthenticatedAdminPlatformRoute,
   } as any)
 const AuthenticatedAdminPlatformHealthRoute =
   AuthenticatedAdminPlatformHealthRouteImport.update({
-    id: '/platform/health',
-    path: '/platform/health',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/health',
+    path: '/health',
+    getParentRoute: () => AuthenticatedAdminPlatformRoute,
   } as any)
 const AuthenticatedAdminPlatformDiagnosticsRoute =
   AuthenticatedAdminPlatformDiagnosticsRouteImport.update({
-    id: '/platform/diagnostics',
-    path: '/platform/diagnostics',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/diagnostics',
+    path: '/diagnostics',
+    getParentRoute: () => AuthenticatedAdminPlatformRoute,
   } as any)
 const AuthenticatedAdminExamsReviewRoute =
   AuthenticatedAdminExamsReviewRouteImport.update({
-    id: '/exams/review',
-    path: '/exams/review',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/review',
+    path: '/review',
+    getParentRoute: () => AuthenticatedAdminExamsRoute,
   } as any)
 const AuthenticatedAdminExamsPyqsRoute =
   AuthenticatedAdminExamsPyqsRouteImport.update({
-    id: '/exams/pyqs',
-    path: '/exams/pyqs',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/pyqs',
+    path: '/pyqs',
+    getParentRoute: () => AuthenticatedAdminExamsRoute,
   } as any)
 const AuthenticatedAdminContentReviewRoute =
   AuthenticatedAdminContentReviewRouteImport.update({
-    id: '/content/review',
-    path: '/content/review',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/review',
+    path: '/review',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
 const AuthenticatedAdminContentOcrRoute =
   AuthenticatedAdminContentOcrRouteImport.update({
-    id: '/content/ocr',
-    path: '/content/ocr',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/ocr',
+    path: '/ocr',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
 const AuthenticatedAdminContentDraftRoute =
   AuthenticatedAdminContentDraftRouteImport.update({
-    id: '/content/draft',
-    path: '/content/draft',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/draft',
+    path: '/draft',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
 const AuthenticatedAdminContentAssetsRoute =
   AuthenticatedAdminContentAssetsRouteImport.update({
-    id: '/content/assets',
-    path: '/content/assets',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/assets',
+    path: '/assets',
+    getParentRoute: () => AuthenticatedAdminContentRoute,
   } as any)
 const AuthenticatedAdminCommunityReferralsRoute =
   AuthenticatedAdminCommunityReferralsRouteImport.update({
-    id: '/community/referrals',
-    path: '/community/referrals',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/referrals',
+    path: '/referrals',
+    getParentRoute: () => AuthenticatedAdminCommunityRoute,
   } as any)
 const AuthenticatedAdminCommunityBetaRoute =
   AuthenticatedAdminCommunityBetaRouteImport.update({
-    id: '/community/beta',
-    path: '/community/beta',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/beta',
+    path: '/beta',
+    getParentRoute: () => AuthenticatedAdminCommunityRoute,
   } as any)
 const AuthenticatedAdminAnalyticsProductRoute =
   AuthenticatedAdminAnalyticsProductRouteImport.update({
-    id: '/analytics/product',
-    path: '/analytics/product',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/product',
+    path: '/product',
+    getParentRoute: () => AuthenticatedAdminAnalyticsRoute,
   } as any)
 const AuthenticatedAdminAnalyticsNotificationsRoute =
   AuthenticatedAdminAnalyticsNotificationsRouteImport.update({
-    id: '/analytics/notifications',
-    path: '/analytics/notifications',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedAdminAnalyticsRoute,
   } as any)
 const AuthenticatedAdminAnalyticsFeedbackRoute =
   AuthenticatedAdminAnalyticsFeedbackRouteImport.update({
-    id: '/analytics/feedback',
-    path: '/analytics/feedback',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/feedback',
+    path: '/feedback',
+    getParentRoute: () => AuthenticatedAdminAnalyticsRoute,
   } as any)
 const AuthenticatedAdminAiRetrievalRoute =
   AuthenticatedAdminAiRetrievalRouteImport.update({
-    id: '/ai/retrieval',
-    path: '/ai/retrieval',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/retrieval',
+    path: '/retrieval',
+    getParentRoute: () => AuthenticatedAdminAiRoute,
   } as any)
 const AuthenticatedAdminAiHealthRoute =
   AuthenticatedAdminAiHealthRouteImport.update({
-    id: '/ai/health',
-    path: '/ai/health',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    id: '/health',
+    path: '/health',
+    getParentRoute: () => AuthenticatedAdminAiRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -1046,6 +1099,14 @@ export interface FileRoutesByFullPath {
   '/exam-hub/': typeof ExamHubIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/ai': typeof AuthenticatedAdminAiRouteWithChildren
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRouteWithChildren
+  '/admin/community': typeof AuthenticatedAdminCommunityRouteWithChildren
+  '/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
+  '/admin/exams': typeof AuthenticatedAdminExamsRouteWithChildren
+  '/admin/platform': typeof AuthenticatedAdminPlatformRouteWithChildren
+  '/admin/settings': typeof AuthenticatedAdminSettingsRouteWithChildren
+  '/admin/users': typeof AuthenticatedAdminUsersRouteWithChildren
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
@@ -1192,6 +1253,14 @@ export interface FileRoutesByTo {
   '/exam-hub': typeof ExamHubIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/ai': typeof AuthenticatedAdminAiRouteWithChildren
+  '/admin/analytics': typeof AuthenticatedAdminAnalyticsRouteWithChildren
+  '/admin/community': typeof AuthenticatedAdminCommunityRouteWithChildren
+  '/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
+  '/admin/exams': typeof AuthenticatedAdminExamsRouteWithChildren
+  '/admin/platform': typeof AuthenticatedAdminPlatformRouteWithChildren
+  '/admin/settings': typeof AuthenticatedAdminSettingsRouteWithChildren
+  '/admin/users': typeof AuthenticatedAdminUsersRouteWithChildren
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
@@ -1343,6 +1412,14 @@ export interface FileRoutesById {
   '/exam-hub/': typeof ExamHubIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/_authenticated/admin/ai': typeof AuthenticatedAdminAiRouteWithChildren
+  '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRouteWithChildren
+  '/_authenticated/admin/community': typeof AuthenticatedAdminCommunityRouteWithChildren
+  '/_authenticated/admin/content': typeof AuthenticatedAdminContentRouteWithChildren
+  '/_authenticated/admin/exams': typeof AuthenticatedAdminExamsRouteWithChildren
+  '/_authenticated/admin/platform': typeof AuthenticatedAdminPlatformRouteWithChildren
+  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRouteWithChildren
+  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRouteWithChildren
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/_authenticated/ai/infographics': typeof AuthenticatedAiInfographicsRoute
@@ -1494,6 +1571,14 @@ export interface FileRouteTypes {
     | '/exam-hub/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/community'
+    | '/admin/content'
+    | '/admin/exams'
+    | '/admin/platform'
+    | '/admin/settings'
+    | '/admin/users'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
     | '/ai/infographics'
@@ -1640,6 +1725,14 @@ export interface FileRouteTypes {
     | '/exam-hub'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/ai'
+    | '/admin/analytics'
+    | '/admin/community'
+    | '/admin/content'
+    | '/admin/exams'
+    | '/admin/platform'
+    | '/admin/settings'
+    | '/admin/users'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
     | '/ai/infographics'
@@ -1790,6 +1883,14 @@ export interface FileRouteTypes {
     | '/exam-hub/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/_authenticated/admin/ai'
+    | '/_authenticated/admin/analytics'
+    | '/_authenticated/admin/community'
+    | '/_authenticated/admin/content'
+    | '/_authenticated/admin/exams'
+    | '/_authenticated/admin/platform'
+    | '/_authenticated/admin/settings'
+    | '/_authenticated/admin/users'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
     | '/_authenticated/ai/infographics'
@@ -2730,6 +2831,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiDoubtSolverRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/settings': {
+      id: '/_authenticated/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/platform': {
+      id: '/_authenticated/admin/platform'
+      path: '/platform'
+      fullPath: '/admin/platform'
+      preLoaderRoute: typeof AuthenticatedAdminPlatformRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/exams': {
+      id: '/_authenticated/admin/exams'
+      path: '/exams'
+      fullPath: '/admin/exams'
+      preLoaderRoute: typeof AuthenticatedAdminExamsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/content': {
+      id: '/_authenticated/admin/content'
+      path: '/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AuthenticatedAdminContentRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/community': {
+      id: '/_authenticated/admin/community'
+      path: '/community'
+      fullPath: '/admin/community'
+      preLoaderRoute: typeof AuthenticatedAdminCommunityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/analytics': {
+      id: '/_authenticated/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AuthenticatedAdminAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/ai': {
+      id: '/_authenticated/admin/ai'
+      path: '/ai'
+      fullPath: '/admin/ai'
+      preLoaderRoute: typeof AuthenticatedAdminAiRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/.mcp/invoke-tool/$tool': {
       id: '/.mcp/invoke-tool/$tool'
       path: '/.mcp/invoke-tool/$tool'
@@ -2809,209 +2966,321 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/admin/users/sessions': {
       id: '/_authenticated/admin/users/sessions'
-      path: '/users/sessions'
+      path: '/sessions'
       fullPath: '/admin/users/sessions'
       preLoaderRoute: typeof AuthenticatedAdminUsersSessionsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminUsersRoute
     }
     '/_authenticated/admin/users/roles': {
       id: '/_authenticated/admin/users/roles'
-      path: '/users/roles'
+      path: '/roles'
       fullPath: '/admin/users/roles'
       preLoaderRoute: typeof AuthenticatedAdminUsersRolesRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminUsersRoute
     }
     '/_authenticated/admin/users/audit': {
       id: '/_authenticated/admin/users/audit'
-      path: '/users/audit'
+      path: '/audit'
       fullPath: '/admin/users/audit'
       preLoaderRoute: typeof AuthenticatedAdminUsersAuditRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminUsersRoute
     }
     '/_authenticated/admin/settings/mfa': {
       id: '/_authenticated/admin/settings/mfa'
-      path: '/settings/mfa'
+      path: '/mfa'
       fullPath: '/admin/settings/mfa'
       preLoaderRoute: typeof AuthenticatedAdminSettingsMfaRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminSettingsRoute
     }
     '/_authenticated/admin/platform/storage': {
       id: '/_authenticated/admin/platform/storage'
-      path: '/platform/storage'
+      path: '/storage'
       fullPath: '/admin/platform/storage'
       preLoaderRoute: typeof AuthenticatedAdminPlatformStorageRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminPlatformRoute
     }
     '/_authenticated/admin/platform/runtime': {
       id: '/_authenticated/admin/platform/runtime'
-      path: '/platform/runtime'
+      path: '/runtime'
       fullPath: '/admin/platform/runtime'
       preLoaderRoute: typeof AuthenticatedAdminPlatformRuntimeRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminPlatformRoute
     }
     '/_authenticated/admin/platform/health': {
       id: '/_authenticated/admin/platform/health'
-      path: '/platform/health'
+      path: '/health'
       fullPath: '/admin/platform/health'
       preLoaderRoute: typeof AuthenticatedAdminPlatformHealthRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminPlatformRoute
     }
     '/_authenticated/admin/platform/diagnostics': {
       id: '/_authenticated/admin/platform/diagnostics'
-      path: '/platform/diagnostics'
+      path: '/diagnostics'
       fullPath: '/admin/platform/diagnostics'
       preLoaderRoute: typeof AuthenticatedAdminPlatformDiagnosticsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminPlatformRoute
     }
     '/_authenticated/admin/exams/review': {
       id: '/_authenticated/admin/exams/review'
-      path: '/exams/review'
+      path: '/review'
       fullPath: '/admin/exams/review'
       preLoaderRoute: typeof AuthenticatedAdminExamsReviewRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminExamsRoute
     }
     '/_authenticated/admin/exams/pyqs': {
       id: '/_authenticated/admin/exams/pyqs'
-      path: '/exams/pyqs'
+      path: '/pyqs'
       fullPath: '/admin/exams/pyqs'
       preLoaderRoute: typeof AuthenticatedAdminExamsPyqsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminExamsRoute
     }
     '/_authenticated/admin/content/review': {
       id: '/_authenticated/admin/content/review'
-      path: '/content/review'
+      path: '/review'
       fullPath: '/admin/content/review'
       preLoaderRoute: typeof AuthenticatedAdminContentReviewRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminContentRoute
     }
     '/_authenticated/admin/content/ocr': {
       id: '/_authenticated/admin/content/ocr'
-      path: '/content/ocr'
+      path: '/ocr'
       fullPath: '/admin/content/ocr'
       preLoaderRoute: typeof AuthenticatedAdminContentOcrRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminContentRoute
     }
     '/_authenticated/admin/content/draft': {
       id: '/_authenticated/admin/content/draft'
-      path: '/content/draft'
+      path: '/draft'
       fullPath: '/admin/content/draft'
       preLoaderRoute: typeof AuthenticatedAdminContentDraftRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminContentRoute
     }
     '/_authenticated/admin/content/assets': {
       id: '/_authenticated/admin/content/assets'
-      path: '/content/assets'
+      path: '/assets'
       fullPath: '/admin/content/assets'
       preLoaderRoute: typeof AuthenticatedAdminContentAssetsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminContentRoute
     }
     '/_authenticated/admin/community/referrals': {
       id: '/_authenticated/admin/community/referrals'
-      path: '/community/referrals'
+      path: '/referrals'
       fullPath: '/admin/community/referrals'
       preLoaderRoute: typeof AuthenticatedAdminCommunityReferralsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminCommunityRoute
     }
     '/_authenticated/admin/community/beta': {
       id: '/_authenticated/admin/community/beta'
-      path: '/community/beta'
+      path: '/beta'
       fullPath: '/admin/community/beta'
       preLoaderRoute: typeof AuthenticatedAdminCommunityBetaRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminCommunityRoute
     }
     '/_authenticated/admin/analytics/product': {
       id: '/_authenticated/admin/analytics/product'
-      path: '/analytics/product'
+      path: '/product'
       fullPath: '/admin/analytics/product'
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsProductRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminAnalyticsRoute
     }
     '/_authenticated/admin/analytics/notifications': {
       id: '/_authenticated/admin/analytics/notifications'
-      path: '/analytics/notifications'
+      path: '/notifications'
       fullPath: '/admin/analytics/notifications'
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsNotificationsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminAnalyticsRoute
     }
     '/_authenticated/admin/analytics/feedback': {
       id: '/_authenticated/admin/analytics/feedback'
-      path: '/analytics/feedback'
+      path: '/feedback'
       fullPath: '/admin/analytics/feedback'
       preLoaderRoute: typeof AuthenticatedAdminAnalyticsFeedbackRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminAnalyticsRoute
     }
     '/_authenticated/admin/ai/retrieval': {
       id: '/_authenticated/admin/ai/retrieval'
-      path: '/ai/retrieval'
+      path: '/retrieval'
       fullPath: '/admin/ai/retrieval'
       preLoaderRoute: typeof AuthenticatedAdminAiRetrievalRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminAiRoute
     }
     '/_authenticated/admin/ai/health': {
       id: '/_authenticated/admin/ai/health'
-      path: '/ai/health'
+      path: '/health'
       fullPath: '/admin/ai/health'
       preLoaderRoute: typeof AuthenticatedAdminAiHealthRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      parentRoute: typeof AuthenticatedAdminAiRoute
     }
   }
 }
 
-interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+interface AuthenticatedAdminAiRouteChildren {
   AuthenticatedAdminAiHealthRoute: typeof AuthenticatedAdminAiHealthRoute
   AuthenticatedAdminAiRetrievalRoute: typeof AuthenticatedAdminAiRetrievalRoute
+}
+
+const AuthenticatedAdminAiRouteChildren: AuthenticatedAdminAiRouteChildren = {
+  AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
+  AuthenticatedAdminAiRetrievalRoute: AuthenticatedAdminAiRetrievalRoute,
+}
+
+const AuthenticatedAdminAiRouteWithChildren =
+  AuthenticatedAdminAiRoute._addFileChildren(AuthenticatedAdminAiRouteChildren)
+
+interface AuthenticatedAdminAnalyticsRouteChildren {
   AuthenticatedAdminAnalyticsFeedbackRoute: typeof AuthenticatedAdminAnalyticsFeedbackRoute
   AuthenticatedAdminAnalyticsNotificationsRoute: typeof AuthenticatedAdminAnalyticsNotificationsRoute
   AuthenticatedAdminAnalyticsProductRoute: typeof AuthenticatedAdminAnalyticsProductRoute
+}
+
+const AuthenticatedAdminAnalyticsRouteChildren: AuthenticatedAdminAnalyticsRouteChildren =
+  {
+    AuthenticatedAdminAnalyticsFeedbackRoute:
+      AuthenticatedAdminAnalyticsFeedbackRoute,
+    AuthenticatedAdminAnalyticsNotificationsRoute:
+      AuthenticatedAdminAnalyticsNotificationsRoute,
+    AuthenticatedAdminAnalyticsProductRoute:
+      AuthenticatedAdminAnalyticsProductRoute,
+  }
+
+const AuthenticatedAdminAnalyticsRouteWithChildren =
+  AuthenticatedAdminAnalyticsRoute._addFileChildren(
+    AuthenticatedAdminAnalyticsRouteChildren,
+  )
+
+interface AuthenticatedAdminCommunityRouteChildren {
   AuthenticatedAdminCommunityBetaRoute: typeof AuthenticatedAdminCommunityBetaRoute
   AuthenticatedAdminCommunityReferralsRoute: typeof AuthenticatedAdminCommunityReferralsRoute
+}
+
+const AuthenticatedAdminCommunityRouteChildren: AuthenticatedAdminCommunityRouteChildren =
+  {
+    AuthenticatedAdminCommunityBetaRoute: AuthenticatedAdminCommunityBetaRoute,
+    AuthenticatedAdminCommunityReferralsRoute:
+      AuthenticatedAdminCommunityReferralsRoute,
+  }
+
+const AuthenticatedAdminCommunityRouteWithChildren =
+  AuthenticatedAdminCommunityRoute._addFileChildren(
+    AuthenticatedAdminCommunityRouteChildren,
+  )
+
+interface AuthenticatedAdminContentRouteChildren {
   AuthenticatedAdminContentAssetsRoute: typeof AuthenticatedAdminContentAssetsRoute
   AuthenticatedAdminContentDraftRoute: typeof AuthenticatedAdminContentDraftRoute
   AuthenticatedAdminContentOcrRoute: typeof AuthenticatedAdminContentOcrRoute
   AuthenticatedAdminContentReviewRoute: typeof AuthenticatedAdminContentReviewRoute
+}
+
+const AuthenticatedAdminContentRouteChildren: AuthenticatedAdminContentRouteChildren =
+  {
+    AuthenticatedAdminContentAssetsRoute: AuthenticatedAdminContentAssetsRoute,
+    AuthenticatedAdminContentDraftRoute: AuthenticatedAdminContentDraftRoute,
+    AuthenticatedAdminContentOcrRoute: AuthenticatedAdminContentOcrRoute,
+    AuthenticatedAdminContentReviewRoute: AuthenticatedAdminContentReviewRoute,
+  }
+
+const AuthenticatedAdminContentRouteWithChildren =
+  AuthenticatedAdminContentRoute._addFileChildren(
+    AuthenticatedAdminContentRouteChildren,
+  )
+
+interface AuthenticatedAdminExamsRouteChildren {
   AuthenticatedAdminExamsPyqsRoute: typeof AuthenticatedAdminExamsPyqsRoute
   AuthenticatedAdminExamsReviewRoute: typeof AuthenticatedAdminExamsReviewRoute
+}
+
+const AuthenticatedAdminExamsRouteChildren: AuthenticatedAdminExamsRouteChildren =
+  {
+    AuthenticatedAdminExamsPyqsRoute: AuthenticatedAdminExamsPyqsRoute,
+    AuthenticatedAdminExamsReviewRoute: AuthenticatedAdminExamsReviewRoute,
+  }
+
+const AuthenticatedAdminExamsRouteWithChildren =
+  AuthenticatedAdminExamsRoute._addFileChildren(
+    AuthenticatedAdminExamsRouteChildren,
+  )
+
+interface AuthenticatedAdminPlatformRouteChildren {
   AuthenticatedAdminPlatformDiagnosticsRoute: typeof AuthenticatedAdminPlatformDiagnosticsRoute
   AuthenticatedAdminPlatformHealthRoute: typeof AuthenticatedAdminPlatformHealthRoute
   AuthenticatedAdminPlatformRuntimeRoute: typeof AuthenticatedAdminPlatformRuntimeRoute
   AuthenticatedAdminPlatformStorageRoute: typeof AuthenticatedAdminPlatformStorageRoute
+}
+
+const AuthenticatedAdminPlatformRouteChildren: AuthenticatedAdminPlatformRouteChildren =
+  {
+    AuthenticatedAdminPlatformDiagnosticsRoute:
+      AuthenticatedAdminPlatformDiagnosticsRoute,
+    AuthenticatedAdminPlatformHealthRoute:
+      AuthenticatedAdminPlatformHealthRoute,
+    AuthenticatedAdminPlatformRuntimeRoute:
+      AuthenticatedAdminPlatformRuntimeRoute,
+    AuthenticatedAdminPlatformStorageRoute:
+      AuthenticatedAdminPlatformStorageRoute,
+  }
+
+const AuthenticatedAdminPlatformRouteWithChildren =
+  AuthenticatedAdminPlatformRoute._addFileChildren(
+    AuthenticatedAdminPlatformRouteChildren,
+  )
+
+interface AuthenticatedAdminSettingsRouteChildren {
   AuthenticatedAdminSettingsMfaRoute: typeof AuthenticatedAdminSettingsMfaRoute
+}
+
+const AuthenticatedAdminSettingsRouteChildren: AuthenticatedAdminSettingsRouteChildren =
+  {
+    AuthenticatedAdminSettingsMfaRoute: AuthenticatedAdminSettingsMfaRoute,
+  }
+
+const AuthenticatedAdminSettingsRouteWithChildren =
+  AuthenticatedAdminSettingsRoute._addFileChildren(
+    AuthenticatedAdminSettingsRouteChildren,
+  )
+
+interface AuthenticatedAdminUsersRouteChildren {
   AuthenticatedAdminUsersAuditRoute: typeof AuthenticatedAdminUsersAuditRoute
   AuthenticatedAdminUsersRolesRoute: typeof AuthenticatedAdminUsersRolesRoute
   AuthenticatedAdminUsersSessionsRoute: typeof AuthenticatedAdminUsersSessionsRoute
 }
 
+const AuthenticatedAdminUsersRouteChildren: AuthenticatedAdminUsersRouteChildren =
+  {
+    AuthenticatedAdminUsersAuditRoute: AuthenticatedAdminUsersAuditRoute,
+    AuthenticatedAdminUsersRolesRoute: AuthenticatedAdminUsersRolesRoute,
+    AuthenticatedAdminUsersSessionsRoute: AuthenticatedAdminUsersSessionsRoute,
+  }
+
+const AuthenticatedAdminUsersRouteWithChildren =
+  AuthenticatedAdminUsersRoute._addFileChildren(
+    AuthenticatedAdminUsersRouteChildren,
+  )
+
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAiRoute: typeof AuthenticatedAdminAiRouteWithChildren
+  AuthenticatedAdminAnalyticsRoute: typeof AuthenticatedAdminAnalyticsRouteWithChildren
+  AuthenticatedAdminCommunityRoute: typeof AuthenticatedAdminCommunityRouteWithChildren
+  AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRouteWithChildren
+  AuthenticatedAdminExamsRoute: typeof AuthenticatedAdminExamsRouteWithChildren
+  AuthenticatedAdminPlatformRoute: typeof AuthenticatedAdminPlatformRouteWithChildren
+  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRouteWithChildren
+  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRouteWithChildren
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAiRoute: AuthenticatedAdminAiRouteWithChildren,
+  AuthenticatedAdminAnalyticsRoute:
+    AuthenticatedAdminAnalyticsRouteWithChildren,
+  AuthenticatedAdminCommunityRoute:
+    AuthenticatedAdminCommunityRouteWithChildren,
+  AuthenticatedAdminContentRoute: AuthenticatedAdminContentRouteWithChildren,
+  AuthenticatedAdminExamsRoute: AuthenticatedAdminExamsRouteWithChildren,
+  AuthenticatedAdminPlatformRoute: AuthenticatedAdminPlatformRouteWithChildren,
+  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRouteWithChildren,
+  AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRouteWithChildren,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
-  AuthenticatedAdminAiHealthRoute: AuthenticatedAdminAiHealthRoute,
-  AuthenticatedAdminAiRetrievalRoute: AuthenticatedAdminAiRetrievalRoute,
-  AuthenticatedAdminAnalyticsFeedbackRoute:
-    AuthenticatedAdminAnalyticsFeedbackRoute,
-  AuthenticatedAdminAnalyticsNotificationsRoute:
-    AuthenticatedAdminAnalyticsNotificationsRoute,
-  AuthenticatedAdminAnalyticsProductRoute:
-    AuthenticatedAdminAnalyticsProductRoute,
-  AuthenticatedAdminCommunityBetaRoute: AuthenticatedAdminCommunityBetaRoute,
-  AuthenticatedAdminCommunityReferralsRoute:
-    AuthenticatedAdminCommunityReferralsRoute,
-  AuthenticatedAdminContentAssetsRoute: AuthenticatedAdminContentAssetsRoute,
-  AuthenticatedAdminContentDraftRoute: AuthenticatedAdminContentDraftRoute,
-  AuthenticatedAdminContentOcrRoute: AuthenticatedAdminContentOcrRoute,
-  AuthenticatedAdminContentReviewRoute: AuthenticatedAdminContentReviewRoute,
-  AuthenticatedAdminExamsPyqsRoute: AuthenticatedAdminExamsPyqsRoute,
-  AuthenticatedAdminExamsReviewRoute: AuthenticatedAdminExamsReviewRoute,
-  AuthenticatedAdminPlatformDiagnosticsRoute:
-    AuthenticatedAdminPlatformDiagnosticsRoute,
-  AuthenticatedAdminPlatformHealthRoute: AuthenticatedAdminPlatformHealthRoute,
-  AuthenticatedAdminPlatformRuntimeRoute:
-    AuthenticatedAdminPlatformRuntimeRoute,
-  AuthenticatedAdminPlatformStorageRoute:
-    AuthenticatedAdminPlatformStorageRoute,
-  AuthenticatedAdminSettingsMfaRoute: AuthenticatedAdminSettingsMfaRoute,
-  AuthenticatedAdminUsersAuditRoute: AuthenticatedAdminUsersAuditRoute,
-  AuthenticatedAdminUsersRolesRoute: AuthenticatedAdminUsersRolesRoute,
-  AuthenticatedAdminUsersSessionsRoute: AuthenticatedAdminUsersSessionsRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
