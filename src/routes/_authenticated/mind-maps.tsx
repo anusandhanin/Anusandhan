@@ -74,18 +74,18 @@ type FolderRec = { id: string; name: string };
 
 // ---------- Constants ----------
 const NODE_TYPES: { value: NodeType; label: string; icon: any; color: string }[] = [
-  { value: "topic", label: "Topic", icon: Brain, color: "#6366f1" },
-  { value: "subtopic", label: "Subtopic", icon: GitBranch, color: "#0ea5e9" },
-  { value: "definition", label: "Definition", icon: BookOpen, color: "#0ea5e9" },
-  { value: "formula", label: "Formula", icon: Sparkles, color: "#f59e0b" },
-  { value: "important", label: "Important", icon: Star, color: "#ef4444" },
-  { value: "example", label: "Example", icon: Lightbulb, color: "#10b981" },
-  { value: "diagram", label: "Diagram", icon: MapIcon, color: "#14b8a6" },
-  { value: "image", label: "Image", icon: ImageIcon, color: "#06b6d4" },
-  { value: "question", label: "Question", icon: MessageSquare, color: "#6366f1" },
-  { value: "revision", label: "Revision", icon: RefreshCw, color: "#f97316" },
-  { value: "trick", label: "Memory Trick", icon: Lightbulb, color: "#eab308" },
-  { value: "mistake", label: "Common Mistake", icon: X, color: "#dc2626" },
+  { value: "topic",      label: "Core Topic",       icon: Brain,       color: "#0f172a" },
+  { value: "subtopic",   label: "Subtopic",         icon: GitBranch,   color: "#0ea5e9" },
+  { value: "definition", label: "Definition",       icon: BookOpen,    color: "#2563eb" },
+  { value: "formula",    label: "Formula",          icon: Sparkles,    color: "#10b981" },
+  { value: "example",    label: "Example",          icon: Lightbulb,   color: "#eab308" },
+  { value: "important",  label: "Important",        icon: Star,        color: "#ef4444" },
+  { value: "question",   label: "PYQ",              icon: MessageSquare, color: "#f97316" },
+  { value: "trick",      label: "Mnemonic",         icon: Lightbulb,   color: "#14b8a6" },
+  { value: "mistake",    label: "Common Mistake",   icon: X,           color: "#f43f5e" },
+  { value: "revision",   label: "Revision",         icon: RefreshCw,   color: "#06b6d4" },
+  { value: "diagram",    label: "Diagram",          icon: MapIcon,     color: "#0d9488" },
+  { value: "image",      label: "Image",            icon: ImageIcon,   color: "#0891b2" },
 ];
 
 const LAYOUTS: { value: MapLayout; label: string; icon: any; emoji: string }[] = [
@@ -110,13 +110,46 @@ const SOURCES = [
   { key: "subject", label: "Entire Subject", icon: BookOpen },
 ];
 
-const THEMES = [
-  { id: "ocean", name: "Ocean", colors: ["#0ea5e9", "#06b6d4", "#14b8a6", "#10b981"] },
-  { id: "warm", name: "Warm", colors: ["#f97316", "#f59e0b", "#eab308", "#84cc16"] },
-  { id: "forest", name: "Forest", colors: ["#10b981", "#14b8a6", "#84cc16", "#22c55e"] },
-  { id: "coral", name: "Coral", colors: ["#f43f5e", "#f97316", "#eab308", "#06b6d4"] },
-  { id: "mono", name: "Mono", colors: ["#475569", "#64748b", "#94a3b8", "#cbd5e1"] },
+type ThemeStyle = {
+  id: string;
+  name: string;
+  colors: string[];       // depth palette for edges + accents
+  bg: string;             // canvas background (CSS)
+  grid: "dots" | "grid" | "paper" | "none";
+  gridColor: string;
+  nodeBg: string;         // node card background
+  nodeText: string;       // node text color
+  nodeShadow: string;     // node card shadow
+  edgeOpacity: number;
+};
+
+const THEMES: ThemeStyle[] = [
+  { id: "classic",   name: "Classic",   colors: ["#0f172a", "#2563eb", "#0ea5e9", "#14b8a6", "#10b981"],
+    bg: "linear-gradient(180deg, #fdfbf5 0%, #f7f3ea 100%)", grid: "dots", gridColor: "#d6cdb8",
+    nodeBg: "#ffffff", nodeText: "#0f172a", nodeShadow: "0 6px 18px -8px rgba(15,23,42,.18)", edgeOpacity: 0.55 },
+  { id: "notebook",  name: "Notebook",  colors: ["#0f172a", "#1e40af", "#0891b2", "#0d9488", "#059669"],
+    bg: "linear-gradient(180deg, #fffef8 0%, #fff9e6 100%)", grid: "paper", gridColor: "#f0d78c",
+    nodeBg: "#fffdf5", nodeText: "#1c1917", nodeShadow: "0 4px 14px -6px rgba(120,90,20,.22)", edgeOpacity: 0.6 },
+  { id: "blueprint", name: "Blueprint", colors: ["#f8fafc", "#67e8f9", "#38bdf8", "#22d3ee", "#5eead4"],
+    bg: "linear-gradient(180deg, #0b2242 0%, #0a1a34 100%)", grid: "grid", gridColor: "rgba(147,197,253,.18)",
+    nodeBg: "rgba(15,42,80,.85)", nodeText: "#e0f2fe", nodeShadow: "0 8px 24px -8px rgba(56,189,248,.35)", edgeOpacity: 0.75 },
+  { id: "minimal",   name: "Minimal",   colors: ["#0a0a0a", "#404040", "#737373", "#a3a3a3", "#d4d4d4"],
+    bg: "#fafaf9", grid: "none", gridColor: "transparent",
+    nodeBg: "#ffffff", nodeText: "#0a0a0a", nodeShadow: "0 2px 8px -2px rgba(0,0,0,.08)", edgeOpacity: 0.5 },
+  { id: "exam",      name: "Exam",      colors: ["#7c2d12", "#dc2626", "#ea580c", "#f59e0b", "#eab308"],
+    bg: "linear-gradient(180deg, #fefaf0 0%, #fef3c7 100%)", grid: "dots", gridColor: "#fcd34d",
+    nodeBg: "#ffffff", nodeText: "#451a03", nodeShadow: "0 6px 18px -8px rgba(180,83,9,.25)", edgeOpacity: 0.65 },
+  { id: "dark",      name: "Dark",      colors: ["#f1f5f9", "#60a5fa", "#34d399", "#fbbf24", "#fb7185"],
+    bg: "linear-gradient(180deg, #0f172a 0%, #020617 100%)", grid: "dots", gridColor: "rgba(148,163,184,.2)",
+    nodeBg: "rgba(30,41,59,.9)", nodeText: "#f1f5f9", nodeShadow: "0 8px 24px -6px rgba(0,0,0,.6)", edgeOpacity: 0.7 },
+  { id: "sketch",    name: "Sketch",    colors: ["#1c1917", "#78716c", "#a8a29e", "#d6d3d1", "#e7e5e4"],
+    bg: "#fdfcf9", grid: "paper", gridColor: "#e7e5e4",
+    nodeBg: "#ffffff", nodeText: "#1c1917", nodeShadow: "0 3px 10px -3px rgba(28,25,23,.14)", edgeOpacity: 0.85 },
+  { id: "glass",     name: "Glass",     colors: ["#0f172a", "#0369a1", "#0d9488", "#059669", "#65a30d"],
+    bg: "linear-gradient(135deg, #ecfeff 0%, #ffffff 40%, #f0fdfa 100%)", grid: "none", gridColor: "transparent",
+    nodeBg: "rgba(255,255,255,.72)", nodeText: "#0f172a", nodeShadow: "0 10px 30px -12px rgba(2,132,199,.25)", edgeOpacity: 0.5 },
 ];
+
 
 const STORAGE_KEY = "anusandhan.mindmaps.v1";
 const FOLDER_KEY = "anusandhan.mindmaps.folders.v1";
