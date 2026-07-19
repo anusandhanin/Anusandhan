@@ -1500,8 +1500,10 @@ function Runner({
                 elapsed={elapsed}
                 remaining={remaining}
                 idx={idx}
+                lastSaveAt={savedAt}
                 onClose={() => setRightOpen(false)}
               />
+
             </div>
           </aside>
         )}
