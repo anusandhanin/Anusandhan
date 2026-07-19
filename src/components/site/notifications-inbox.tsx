@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Bell, CheckCheck, CalendarRange, Layers, Wand2, FileText, BookOpen, Sparkles } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useNotifications, type Notification } from "@/lib/notifications";
+import { useAppIdle } from "@/hooks/use-app-idle";
 
 const ICONS: Record<Notification["kind"], any> = {
   plan: CalendarRange,
@@ -24,7 +25,8 @@ function relTime(iso: string): string {
 }
 
 export function NotificationsInbox({ align = "end" }: { align?: "start" | "center" | "end" }) {
-  const { items, unread, isLoading, markAllRead, markRead } = useNotifications();
+  const idle = useAppIdle();
+  const { items, unread, isLoading, markAllRead, markRead } = useNotifications({ enabled: idle });
   const navigate = useNavigate();
 
   const today = items.filter((i) => i.group === "today");
