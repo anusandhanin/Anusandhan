@@ -18,6 +18,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getMyExamPreferences } from "@/lib/exam.functions";
 import { useExamProfile, useExams, useExamCategories, type ExamRow, type ExamCategory } from "@/lib/exam-context";
 import type { ExamProfile } from "@/lib/exam-profile.functions";
+import { useAppIdle } from "@/hooks/use-app-idle";
 
 export type PrimaryExam = {
   id: string;
