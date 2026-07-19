@@ -1976,6 +1976,10 @@ function Results({
 
       <ResultsReport test={test} attempt={attempt} allAttempts={allAttempts} onRetry={onRetry} onRecovery={onRecovery} />
 
+      {afterMem && memDiff && (
+        <MentorUpdateCard before={beforeMem} after={afterMem} diff={memDiff} />
+      )}
+
       {/* Deep per-question review remains available below the report */}
       <ReviewCards test={test} attempt={attempt} />
     </div>
