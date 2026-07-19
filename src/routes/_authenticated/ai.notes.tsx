@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { invalidate } from "@/lib/query-invalidation";
 import { toast } from "sonner";
 import {
   FileText,
@@ -440,7 +441,7 @@ function AINotesPage() {
       .from("ai_notes")
       .update({ last_opened_at: new Date().toISOString() })
       .eq("id", activeNoteId)
-      .then(() => qc.invalidateQueries({ queryKey: ["ai-notes"] }));
+      .then(() => invalidate.notes.afterMutation(qc));
   }, [activeNoteId, notes, qc]);
 
   // Persist scroll position for the active note (debounced).
@@ -485,7 +486,7 @@ function AINotesPage() {
         lastSavedRef.current = { title, content };
         setAutoSaveState("saved");
         setLastSavedAt(new Date());
-        qc.invalidateQueries({ queryKey: ["ai-notes"] });
+        invalidate.notes.afterMutation(qc);
       }
     }, 800);
     return () => clearTimeout(t);
@@ -615,7 +616,7 @@ function AINotesPage() {
         });
         return;
       }
-      qc.invalidateQueries({ queryKey: ["ai-notes"] });
+      invalidate.notes.afterMutation(qc);
       setActiveNoteId(data.id);
       void recordLearningEvent({
         event_type: "note_created",
@@ -666,17 +667,17 @@ function AINotesPage() {
     if (!confirm("Delete this note?")) return;
     await supabase.from("ai_notes").delete().eq("id", id);
     if (activeNoteId === id) setActiveNoteId(null);
-    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+    invalidate.notes.afterMutation(qc);
   }
 
   async function togglePin(id: string, pinned: boolean) {
     await supabase.from("ai_notes").update({ pinned: !pinned }).eq("id", id);
-    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+    invalidate.notes.afterMutation(qc);
   }
 
   async function toggleFav(id: string, favorited: boolean) {
     await supabase.from("ai_notes").update({ favorited: !favorited }).eq("id", id);
-    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+    invalidate.notes.afterMutation(qc);
   }
 
   async function editSubject(id: string, current: string | null) {
@@ -691,7 +692,7 @@ function AINotesPage() {
       .from("ai_notes")
       .update({ subject: v.trim() || null })
       .eq("id", id);
-    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+    invalidate.notes.afterMutation(qc);
   }
 
   async function editTags(id: string, current: string[]) {
@@ -708,7 +709,7 @@ function AINotesPage() {
       .filter(Boolean)
       .slice(0, 10);
     await supabase.from("ai_notes").update({ tags }).eq("id", id);
-    qc.invalidateQueries({ queryKey: ["ai-notes"] });
+    invalidate.notes.afterMutation(qc);
   }
 
   async function createFolder() {
