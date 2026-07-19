@@ -2177,8 +2177,8 @@ function Results({
         continueId={null}
       />
 
-      {/* Full answer review */}
-      <FullReview test={test} attempt={attempt} />
+      {/* Deep review cards */}
+      <ReviewCards test={test} attempt={attempt} />
 
     </div>
   );
