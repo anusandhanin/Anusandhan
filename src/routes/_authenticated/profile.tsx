@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useStudentIdentity } from "@/lib/student-identity";
 import {
   Flame, Trophy, Award, Settings, LogOut, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,

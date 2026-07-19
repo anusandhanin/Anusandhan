@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useStudentIdentity } from "@/lib/student-identity";
 import {
   Sparkles, Flame, Clock, Target, GraduationCap, RefreshCw, BookOpen,
   Trophy, TrendingUp, TrendingDown, Layers, CalendarCheck, PlayCircle,
