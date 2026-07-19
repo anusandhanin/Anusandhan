@@ -1,22 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo, type ComponentType, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import {
   Brain,
   Sparkles,
   Target,
-  BookOpen,
   StickyNote,
-  Clock,
-  Flame,
-  Star,
-  Trophy,
-  Bookmark,
-  Award,
   FileText,
   MessageSquare,
-  Timer,
   ArrowRight,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
@@ -25,36 +18,54 @@ import {
   getLearningHub,
   type LearningHubData,
 } from "@/lib/learning-engine.functions";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth";
 
+// Always-visible above-the-fold sections stay eager
 import { LearningHero, ContinueLearningCard } from "@/features/learning-hub/hero";
-import { SnapshotGrid } from "@/features/learning-hub/snapshot";
-import { LearningCalendar } from "@/features/learning-hub/heatmap";
-import { LearningTimeline } from "@/features/learning-hub/timeline";
-import { ConfidenceMatrix } from "@/features/learning-hub/confidence-matrix";
-import { RamanInsights } from "@/features/learning-hub/insights";
-import {
-  SmartRecommendations,
-  WeakAreas,
-  RecentCreations,
-} from "@/features/learning-hub/recommendations";
-import { AchievementShelf } from "@/features/learning-hub/achievements";
-import { UniversalLearningSearch } from "@/features/learning-hub/search";
-import { LearningVault } from "@/features/learning-hub/vault";
-import { KnowledgeGraphSection } from "@/features/learning-hub/knowledge-graph";
-import { LearningJourneySection } from "@/features/learning-hub/journey";
-import { RevisionQueueSection } from "@/features/learning-hub/revision";
-import { LearningDnaSection } from "@/features/learning-hub/dna";
-import { RamanIntelligenceSection } from "@/features/learning-hub/raman-intel";
 import { SmartNextActionSection } from "@/features/learning-hub/next-action";
-import { MilestoneCelebration } from "@/features/learning-hub/celebrations/milestone";
+import { RevisionQueueSection } from "@/features/learning-hub/revision";
 import { CrossWorkspaceRecommendations } from "@/features/learning-hub/cross-workspace";
-import { CollectionsSection } from "@/features/learning-hub/collections";
-import { LearningReplaySection } from "@/features/learning-hub/replay";
-import { MilestoneInsightsSection } from "@/features/learning-hub/milestones";
+import { MilestoneCelebration } from "@/features/learning-hub/celebrations/milestone";
+
+// Heavy visualizations & below-the-fold sections lazy-load
+const RamanIntelligenceSection = lazy(() =>
+  import("@/features/learning-hub/raman-intel").then((m) => ({ default: m.RamanIntelligenceSection })),
+);
+const KnowledgeGraphSection = lazy(() =>
+  import("@/features/learning-hub/knowledge-graph").then((m) => ({ default: m.KnowledgeGraphSection })),
+);
+const LearningJourneySection = lazy(() =>
+  import("@/features/learning-hub/journey").then((m) => ({ default: m.LearningJourneySection })),
+);
+const LearningDnaSection = lazy(() =>
+  import("@/features/learning-hub/dna").then((m) => ({ default: m.LearningDnaSection })),
+);
+const LearningCalendar = lazy(() =>
+  import("@/features/learning-hub/heatmap").then((m) => ({ default: m.LearningCalendar })),
+);
+const LearningTimeline = lazy(() =>
+  import("@/features/learning-hub/timeline").then((m) => ({ default: m.LearningTimeline })),
+);
+const MilestoneInsightsSection = lazy(() =>
+  import("@/features/learning-hub/milestones").then((m) => ({ default: m.MilestoneInsightsSection })),
+);
+const LearningReplaySection = lazy(() =>
+  import("@/features/learning-hub/replay").then((m) => ({ default: m.LearningReplaySection })),
+);
+const CollectionsSection = lazy(() =>
+  import("@/features/learning-hub/collections").then((m) => ({ default: m.CollectionsSection })),
+);
+const LearningVault = lazy(() =>
+  import("@/features/learning-hub/vault").then((m) => ({ default: m.LearningVault })),
+);
+const UniversalLearningSearch = lazy(() =>
+  import("@/features/learning-hub/search").then((m) => ({ default: m.UniversalLearningSearch })),
+);
+const AchievementShelf = lazy(() =>
+  import("@/features/learning-hub/achievements").then((m) => ({ default: m.AchievementShelf })),
+);
 
 export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
@@ -71,10 +82,13 @@ export const Route = createFileRoute("/_authenticated/learning")({
   errorComponent: ({ error, reset }) => (
     <AppShell>
       <PageCanvas>
-        <div className="p-8 text-center space-y-3">
-          <div className="text-lg font-semibold">Couldn't load your learning hub</div>
+        <div className="mx-auto max-w-md p-10 text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 text-destructive grid place-items-center">
+            <Brain className="h-6 w-6" aria-hidden />
+          </div>
+          <div className="text-lg font-semibold">Couldn't load your Learning Hub</div>
           <div className="text-sm text-muted-foreground">{error.message}</div>
-          <Button onClick={reset}>Retry</Button>
+          <Button onClick={reset}>Try again</Button>
         </div>
       </PageCanvas>
     </AppShell>
@@ -98,7 +112,10 @@ function LearningHubPage() {
   return (
     <AppShell>
       <PageCanvas>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+        <main
+          aria-label="Learning Hub"
+          className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10"
+        >
           {isLoading || !data ? (
             <HubSkeleton />
           ) : data.overview.total_events === 0 ? (
@@ -106,35 +123,98 @@ function LearningHubPage() {
           ) : (
             <HubBody name={displayName} data={data} />
           )}
-        </div>
+        </main>
       </PageCanvas>
     </AppShell>
   );
 }
 
-function HubBody({ name, data }: { name: string; data: LearningHubData }) {
-  const snapshot = useMemo(() => {
-    const o = data.overview;
-    const accuracy = o.questions_attempted
-      ? Math.round((o.correct / o.questions_attempted) * 100)
-      : 0;
-    return [
-      { label: "Questions solved", value: o.questions_attempted, icon: Target, tone: "text-primary" },
-      { label: "Correct", value: o.correct, icon: Award, tone: "text-emerald-500", hint: `${accuracy}% accuracy` },
-      { label: "Concepts touched", value: new Set(data.recent.map((r) => r.topic).filter(Boolean)).size, icon: Brain, tone: "text-purple-500" },
-      { label: "Bookmarks", value: o.bookmarked, icon: Bookmark, tone: "text-amber-500" },
-      { label: "Current streak", value: `${o.streak_days}d`, icon: Flame, tone: "text-orange-500" },
-      { label: "XP earned", value: o.total_events * 10, icon: Star, tone: "text-yellow-500", hint: "10 XP / event" },
-      { label: "Level", value: 1 + Math.floor((o.total_events * 10) / 500), icon: Trophy, tone: "text-amber-600" },
-      { label: "Chapters engaged", value: new Set(data.recent.map((r) => r.subject).filter(Boolean)).size, icon: BookOpen, tone: "text-blue-500" },
-    ];
-  }, [data]);
+/* ---------- Motion primitives (single motion language) ---------- */
 
-  const heatmapDays = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const t of data.timeline) map[t.day] = (map[t.day] ?? 0) + t.count;
-    return map;
-  }, [data.timeline]);
+function useHubMotion() {
+  const reduce = useReducedMotion();
+  const container: Variants = reduce
+    ? { hidden: {}, show: {} }
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.06, delayChildren: 0.02 } },
+      };
+  const item: Variants = reduce
+    ? { hidden: { opacity: 1 }, show: { opacity: 1 } }
+    : {
+        hidden: { opacity: 0, y: 12 },
+        show: {
+          opacity: 1,
+          y: 0,
+          transition: { type: "spring", stiffness: 220, damping: 26, mass: 0.9 },
+        },
+      };
+  return { container, item };
+}
+
+/* ---------- Section shell (unified rhythm) ---------- */
+
+function Section({
+  id,
+  title,
+  hint,
+  children,
+  variants,
+  actions,
+}: {
+  id?: string;
+  title?: string;
+  hint?: string;
+  children: ReactNode;
+  variants?: Variants;
+  actions?: ReactNode;
+}) {
+  return (
+    <motion.section
+      id={id}
+      variants={variants}
+      className="scroll-mt-24"
+      aria-labelledby={title ? `${id ?? title}-heading` : undefined}
+    >
+      {title && (
+        <header className="mb-4 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2
+              id={`${id ?? title}-heading`}
+              className="text-xl sm:text-2xl font-semibold tracking-tight"
+            >
+              {title}
+            </h2>
+            {hint && (
+              <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
+            )}
+          </div>
+          {actions && <div className="shrink-0">{actions}</div>}
+        </header>
+      )}
+      {children}
+    </motion.section>
+  );
+}
+
+function SectionFallback({ label }: { label: string }) {
+  return (
+    <div
+      className="rounded-2xl bg-muted/40 h-56 animate-pulse"
+      role="status"
+      aria-label={`Loading ${label}`}
+    />
+  );
+}
+
+function Lazy({ label, children }: { label: string; children: ReactNode }) {
+  return <Suspense fallback={<SectionFallback label={label} />}>{children}</Suspense>;
+}
+
+/* ---------- Body ---------- */
+
+function HubBody({ name, data }: { name: string; data: LearningHubData }) {
+  const { container, item } = useHubMotion();
 
   const timelineEvents = useMemo(
     () =>
@@ -149,103 +229,180 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
     [data.recent],
   );
 
+  const heatmapDays = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const t of data.timeline) map[t.day] = (map[t.day] ?? 0) + t.count;
+    return map;
+  }, [data.timeline]);
+
   return (
-    <>
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="show"
+      className="space-y-10 sm:space-y-14"
+    >
       <MilestoneCelebration data={data} />
 
-      <LearningHero name={name} data={data} />
+      {/* Context */}
+      <Section variants={item}>
+        <LearningHero name={name} data={data} />
+      </Section>
 
-      <SmartNextActionSection data={data} />
+      {/* What should I do now? — merged from Next Action + Continue + Cross-workspace */}
+      <Section
+        variants={item}
+        id="now"
+        title="Right now"
+        hint="Your single next best step, plus what to continue."
+      >
+        <div className="space-y-4">
+          <SmartNextActionSection data={data} />
+          <ContinueLearningCard data={data} />
+          <CrossWorkspaceRecommendations data={data} />
+        </div>
+      </Section>
 
-      <CrossWorkspaceRecommendations data={data} />
+      {/* What must I review? */}
+      <Section
+        variants={item}
+        id="review"
+        title="Ready to review"
+        hint="Concepts your memory is about to forget."
+      >
+        <RevisionQueueSection data={data} />
+      </Section>
 
-      <MilestoneInsightsSection data={data} />
+      {/* What do I know? — Knowledge Graph + Journey together */}
+      <Section
+        variants={item}
+        id="know"
+        title="What you know"
+        hint="Your knowledge graph and the journey through it."
+      >
+        <div className="space-y-6">
+          <Lazy label="knowledge graph">
+            <KnowledgeGraphSection data={data} />
+          </Lazy>
+          <Lazy label="learning journey">
+            <LearningJourneySection data={data} />
+          </Lazy>
+        </div>
+      </Section>
 
-      <LearningReplaySection data={data} />
+      {/* How I learn — DNA absorbs Confidence Matrix visually */}
+      <Section
+        variants={item}
+        id="dna"
+        title="How you learn"
+        hint="Your archetype, confidence and patterns."
+      >
+        <Lazy label="learning DNA">
+          <LearningDnaSection data={data} />
+        </Lazy>
+      </Section>
 
-      <UniversalLearningSearch />
+      {/* How I've improved — Milestones + Replay + Achievements grouped */}
+      <Section
+        variants={item}
+        id="progress"
+        title="How you've improved"
+        hint="Milestones, replay and achievements."
+      >
+        <div className="space-y-6">
+          <Lazy label="milestones">
+            <MilestoneInsightsSection data={data} />
+          </Lazy>
+          <Lazy label="replay">
+            <LearningReplaySection data={data} />
+          </Lazy>
+          <Lazy label="achievements">
+            <AchievementShelf data={data} />
+          </Lazy>
+        </div>
+      </Section>
 
-      <RevisionQueueSection data={data} />
+      {/* Observations — one Raman voice */}
+      <Section variants={item} id="insights">
+        <Lazy label="insights">
+          <RamanIntelligenceSection data={data} />
+        </Lazy>
+      </Section>
 
-      <RamanIntelligenceSection data={data} />
+      {/* Where is everything — Vault + Collections + Search */}
+      <Section
+        variants={item}
+        id="library"
+        title="Your library"
+        hint="Everything you've created, organized and searchable."
+      >
+        <div className="space-y-6">
+          <Lazy label="search">
+            <UniversalLearningSearch />
+          </Lazy>
+          <Lazy label="collections">
+            <CollectionsSection />
+          </Lazy>
+          <Lazy label="vault">
+            <LearningVault />
+          </Lazy>
+        </div>
+      </Section>
 
-      <ContinueLearningCard data={data} />
-
-      <CollectionsSection />
-
-      <LearningVault />
-
-      <LearningDnaSection data={data} />
-
-      <section className="space-y-3">
-        <SectionHeader
-          title="Learning snapshot"
-          hint="Everything you've built and solved so far."
-        />
-        <SnapshotGrid items={snapshot} />
-      </section>
-
-      <LearningCalendar days={heatmapDays} title="Study activity · last 365 days" />
-
-      <KnowledgeGraphSection data={data} />
-
-      <LearningJourneySection data={data} />
-
-      <RamanInsights data={data} />
-
-      <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6">
-        <LearningTimeline events={timelineEvents} />
-        <ConfidenceMatrix c={data.confidence} />
-      </div>
-
-      <WeakAreas data={data} />
-      <SmartRecommendations data={data} />
-      <RecentCreations />
-      <AchievementShelf data={data} />
-    </>
+      {/* Activity — calendar + timeline share the same question */}
+      <Section
+        variants={item}
+        id="activity"
+        title="Activity"
+        hint="A year of study at a glance."
+      >
+        <div className="space-y-6">
+          <Lazy label="study calendar">
+            <LearningCalendar days={heatmapDays} title="Study activity · last 365 days" />
+          </Lazy>
+          <Lazy label="timeline">
+            <LearningTimeline events={timelineEvents} />
+          </Lazy>
+        </div>
+      </Section>
+    </motion.div>
   );
 }
 
-function SectionHeader({ title, hint }: { title: string; hint?: string }) {
-  return (
-    <div className="flex items-end justify-between gap-3">
-      <div>
-        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
-          {title}
-        </h2>
-        {hint && (
-          <p className="text-sm text-muted-foreground mt-0.5">{hint}</p>
-        )}
-      </div>
-    </div>
-  );
-}
+/* ---------- Loading skeleton (shimmer, not spinner) ---------- */
 
 function HubSkeleton() {
   return (
-    <div className="space-y-8">
-      <Skeleton className="h-64 rounded-3xl" />
-      <Skeleton className="h-24 rounded-2xl" />
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {[...Array(8)].map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-xl" />
-        ))}
+    <div className="space-y-10" role="status" aria-label="Loading Learning Hub">
+      <Skeleton className="h-56 rounded-3xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-40 rounded-md" />
+        <Skeleton className="h-36 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
       </div>
-      <Skeleton className="h-52 rounded-2xl" />
-      <div className="grid lg:grid-cols-2 gap-6">
-        <Skeleton className="h-96 rounded-2xl" />
-        <Skeleton className="h-96 rounded-2xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-52 rounded-md" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Skeleton className="h-72 rounded-2xl" />
+          <Skeleton className="h-72 rounded-2xl" />
+        </div>
+      </div>
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-44 rounded-md" />
+        <Skeleton className="h-64 rounded-2xl" />
       </div>
     </div>
   );
 }
+
+/* ---------- First-time empty state ---------- */
 
 function FirstTimeEmptyState({ name }: { name: string }) {
   const suggestions: Array<{
     to: string;
     title: string;
     body: string;
-    icon: typeof Sparkles;
+    icon: ComponentType<{ className?: string }>;
   }> = [
     {
       to: "/ai/mock-tests",
@@ -274,35 +431,35 @@ function FirstTimeEmptyState({ name }: { name: string }) {
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-3xl border border-border/60 bg-gradient-to-br from-primary/[0.06] to-background p-8 sm:p-12 text-center">
-        <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-          <Brain className="h-7 w-7" />
+    <div className="space-y-10">
+      <div className="rounded-3xl bg-gradient-to-br from-primary/[0.07] via-background to-background p-10 sm:p-14 text-center">
+        <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 text-primary grid place-items-center">
+          <Sparkles className="h-7 w-7" aria-hidden />
         </div>
-        <h1 className="mt-5 text-3xl sm:text-4xl font-semibold tracking-tight">
+        <h1 className="mt-6 text-3xl sm:text-4xl font-semibold tracking-tight">
           Hey {name}, this is your Learning Hub
         </h1>
         <p className="mt-3 text-muted-foreground max-w-lg mx-auto">
           Every question you solve, note you create and mock you take will
           appear here — a growing memory of everything you've learned.
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Start with any of the workspaces below and your hub will come alive.
+        <p className="mt-2 text-xs text-muted-foreground">
+          Pick a starting point below and your hub will come alive.
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {suggestions.map((s) => (
           <Link
             key={s.to}
             to={s.to}
-            className="group rounded-2xl border border-border/60 bg-card/60 p-5 hover:border-primary/50 hover:shadow-sm transition-all"
+            className="group rounded-2xl bg-card/60 p-5 ring-1 ring-border/50 hover:ring-primary/40 hover:bg-card transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <s.icon className="h-5 w-5 text-primary" />
             <div className="mt-3 font-semibold">{s.title}</div>
-            <div className="text-sm text-muted-foreground mt-1">{s.body}</div>
+            <div className="mt-1 text-sm text-muted-foreground">{s.body}</div>
             <div className="mt-3 inline-flex items-center gap-1 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-              Open <ArrowRight className="h-3 w-3" />
+              Open <ArrowRight className="h-3 w-3" aria-hidden />
             </div>
           </Link>
         ))}
