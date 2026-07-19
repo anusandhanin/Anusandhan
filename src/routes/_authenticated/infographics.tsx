@@ -17,6 +17,7 @@ import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
 import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
+import { Wizard as GenerationWizard, type WizardResult } from "@/features/infographics/wizard";
 
 export const Route = createFileRoute("/_authenticated/infographics")({
   head: () => ({
@@ -391,13 +392,35 @@ function InfographicsStudio() {
         />
       )}
       {view === "generator" && (
-        <Generator
-          folders={folders}
+        <GenerationWizard
           onCancel={() => setView("library")}
-          onCreate={(g: Infographic) => {
+          onGenerate={(r: WizardResult) => {
+            const template = (r.template as TemplateKey);
+            const themeId = r.routeTheme;
+            const g = emptyInfographic(template, r.title, themeId);
+            g.orientation = r.orientation;
+            if (r.sections && r.sections.length) {
+              const lines = r.sections.map((s) => {
+                const bullets = Array.isArray(s.bullets) ? s.bullets.map((b) => `• ${b}`).join("\n") : "";
+                return `${s.heading ?? ""}\n${bullets}${s.stat ? `\n${s.stat}` : ""}`.trim();
+              });
+              let idx = 0;
+              for (const b of g.blocks) {
+                if (b.kind === "text" && idx < lines.length) { b.content = lines[idx++]; }
+              }
+            }
             setItems((a) => [g, ...a]);
             setEditingId(g.id);
             setView("editor");
+            void (async () => {
+              await recordLearningEvent({
+                event_type: "infographic_created",
+                source: "infographics",
+                topic: r.title,
+                metadata: { template, theme: themeId, orientation: r.orientation },
+              });
+              await syncMissionProgress();
+            })();
             toast.success("Infographic created");
           }}
         />
