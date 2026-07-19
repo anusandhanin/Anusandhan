@@ -38,6 +38,10 @@ import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel, ReviewCards } from "@/components/mock-tests/studio/review";
 import { ResultsReport } from "@/components/mock-tests/studio/results/results-report";
 import { ExamIntelligenceReport } from "@/components/mock-tests/studio/intelligence/exam-intelligence-report";
+import { PreExamIntelligence } from "@/components/mock-tests/intelligence/pre-exam-panel";
+import { MentorUpdateCard } from "@/components/mock-tests/intelligence/mentor-update";
+import { readExamMemory, refreshExamMemory, diffExamMemory, type ExamMemory } from "@/lib/mock-tests/exam-memory";
+import { computeLiveSignals, nudgesFromSignals } from "@/lib/mock-tests/live-signals";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
@@ -313,26 +317,29 @@ export function MockTestStudio() {
             />
           )}
           {view === "preflight" && activeTest && (
-            <PreflightScreen
-              test={activeTest}
-              allAttempts={attempts}
-              onCancel={() => setView("library")}
-              onStart={() => {
-                const att: MockAttempt = {
-                  id: crypto.randomUUID(),
-                  testId: activeTest.id,
-                  startedAt: Date.now(),
-                  durationUsedSec: 0,
-                  answers: {},
-                  currentIndex: 0,
-                  status: "in_progress",
-                };
-                persistAttempts([att, ...attempts]);
-                saveContinue(att.id);
-                setActiveAttemptId(att.id);
-                setView("runner");
-              }}
-            />
+            <div className="space-y-5">
+              <PreflightScreen
+                test={activeTest}
+                allAttempts={attempts}
+                onCancel={() => setView("library")}
+                onStart={() => {
+                  const att: MockAttempt = {
+                    id: crypto.randomUUID(),
+                    testId: activeTest.id,
+                    startedAt: Date.now(),
+                    durationUsedSec: 0,
+                    answers: {},
+                    currentIndex: 0,
+                    status: "in_progress",
+                  };
+                  persistAttempts([att, ...attempts]);
+                  saveContinue(att.id);
+                  setActiveAttemptId(att.id);
+                  setView("runner");
+                }}
+              />
+              <PreExamIntelligence test={activeTest} />
+            </div>
           )}
           {view === "runner" && activeTest && activeAttempt && (
             <Runner
@@ -1493,8 +1500,10 @@ function Runner({
                 elapsed={elapsed}
                 remaining={remaining}
                 idx={idx}
+                lastSaveAt={savedAt}
                 onClose={() => setRightOpen(false)}
               />
+
             </div>
           </aside>
         )}
@@ -1919,6 +1928,13 @@ function fmtTime(sec: number) {
 function Results({
   test, attempt, allAttempts, onBack, onRetry, onRecovery,
 }: { test: MockTest; attempt: MockAttempt; allAttempts: MockAttempt[]; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
+  // Snapshot the mentor's memory as it was BEFORE this attempt updated it, then
+  // recompute so the update card can show the diff honestly.
+  const [beforeMem] = useState<ExamMemory>(() => readExamMemory());
+  const [afterMem, setAfterMem] = useState<ExamMemory | null>(null);
+  useEffect(() => { setAfterMem(refreshExamMemory()); }, [attempt.id]);
+  const memDiff = useMemo(() => (afterMem ? diffExamMemory(beforeMem, afterMem) : null), [beforeMem, afterMem]);
+
   const pct = attempt.maxScore ? Math.round((Math.max(0, attempt.score || 0) / attempt.maxScore) * 100) : 0;
   const answered = (attempt.correct || 0) + (attempt.wrong || 0);
   const speed = answered ? Math.round((attempt.durationUsedSec || 0) / answered) : 0;
@@ -1959,6 +1975,10 @@ function Results({
       </div>
 
       <ResultsReport test={test} attempt={attempt} allAttempts={allAttempts} onRetry={onRetry} onRecovery={onRecovery} />
+
+      {afterMem && memDiff && (
+        <MentorUpdateCard before={beforeMem} after={afterMem} diff={memDiff} />
+      )}
 
       {/* Deep per-question review remains available below the report */}
       <ReviewCards test={test} attempt={attempt} />
@@ -2278,35 +2298,35 @@ function NavBtn({
 }
 
 function IntelligencePanel({
-  test, answers, elapsed, remaining, idx, onClose,
+  test, answers, elapsed, remaining, idx, lastSaveAt, onClose,
 }: {
   test: MockTest;
   answers: Record<string, MockAnswerState>;
   elapsed: number;
   remaining: number;
   idx: number;
+  lastSaveAt: number;
   onClose: () => void;
 }) {
+  const memory = useMemo(() => readExamMemory(), []);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const i = setInterval(() => setNow(Date.now()), 3000);
+    return () => clearInterval(i);
+  }, []);
+  const s = computeLiveSignals({
+    test, answers,
+    elapsedSec: elapsed, remainingSec: remaining, currentIdx: idx,
+    memory, lastSaveAt: lastSaveAt || Date.now(), now,
+  });
+  const nudges = nudgesFromSignals(s);
   const total = test.questions.length;
-  const answered = test.questions.filter((q) => {
-    const a = answers[q.id];
-    return a && (a.selected != null || (a.text && a.text.trim()));
-  }).length;
-  const marked = test.questions.filter((q) => answers[q.id]?.marked).length;
-  const confidentAnswered = test.questions.filter((q) => {
-    const a = answers[q.id];
-    return a?.confidence === "high" && (a.selected != null || (a.text && a.text.trim()));
-  }).length;
-  const avgSec = answered > 0 ? Math.round(elapsed / answered) : 0;
-  const remainingQs = total - idx - 1;
-  const pace = remainingQs > 0 ? Math.round(remaining / Math.max(1, remainingQs)) : 0;
-  const estAccuracy = answered > 0 ? Math.round((confidentAnswered / answered) * 90 + 40) / 1 : 0;
-  const predictedScore = answered > 0
-    ? Math.round(
-        confidentAnswered * (test.questions[0]?.marks ?? 2) * 0.85 +
-        (answered - confidentAnswered) * (test.questions[0]?.marks ?? 2) * 0.45,
-      )
-    : 0;
+
+  const saveTone =
+    s.saveHealth === "synced" ? "text-emerald-600 dark:text-emerald-300"
+    : s.saveHealth === "buffered" ? "text-slate-500 dark:text-slate-400"
+    : "text-rose-600 dark:text-rose-300";
+  const fatigueLabel = ["Fresh", "Slight", "Noticeable", "Heavy"][s.fatigueLevel];
 
   return (
     <div className="space-y-4">
@@ -2321,10 +2341,10 @@ function IntelligencePanel({
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <IntelStat label="Answered" value={`${answered}/${total}`} tone="blue" />
-        <IntelStat label="Marked" value={String(marked)} tone="amber" />
-        <IntelStat label="Avg / Q" value={fmtTime(avgSec)} tone="slate" />
-        <IntelStat label="Pace / left" value={fmtTime(pace)} tone={pace < avgSec && avgSec > 0 ? "rose" : "emerald"} />
+        <IntelStat label="Answered" value={`${s.answered}/${total}`} tone="blue" />
+        <IntelStat label="Marked" value={String(s.marked)} tone="amber" />
+        <IntelStat label="Avg / Q" value={fmtTime(s.avgSecPerQ)} tone="slate" />
+        <IntelStat label="Vs your pace" value={s.paceState === "unknown" ? "—" : (s.paceDeltaSec >= 0 ? `+${s.paceDeltaSec}s` : `${s.paceDeltaSec}s`)} tone={s.paceState === "behind" ? "rose" : s.paceState === "ahead" ? "emerald" : "slate"} />
       </div>
 
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 bg-gradient-to-br from-blue-50 to-white dark:from-blue-500/5 dark:to-slate-900/40">
@@ -2332,27 +2352,59 @@ function IntelligencePanel({
           <Sparkles className="size-3" /> Predicted
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
-          <div className="text-3xl font-black tabular-nums tracking-tight text-slate-900 dark:text-slate-100">{predictedScore}</div>
-          <div className="text-xs text-slate-500 dark:text-slate-400">points · rough</div>
+          <div className="text-3xl font-black tabular-nums tracking-tight text-slate-900 dark:text-slate-100">{s.predictedScorePoints}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">/ {s.predictedScoreMax} pts</div>
         </div>
         <div className="mt-2.5 relative h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/70 overflow-hidden">
-          <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-500 rounded-full transition-all" style={{ width: `${Math.min(100, estAccuracy)}%` }} />
+          <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-500 rounded-full transition-all" style={{ width: `${Math.min(100, s.estimatedAccuracyPct)}%` }} />
         </div>
-        <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400 tabular-nums">Est. accuracy ~{Math.min(100, Math.max(0, estAccuracy))}%</div>
+        <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400 tabular-nums">
+          Est. accuracy ~{s.estimatedAccuracyPct}% · {s.confidentAnswered} confident · {s.guessedAnswered} guessed
+        </div>
       </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <IntelStat label="Fatigue" value={fatigueLabel} tone={s.fatigueLevel >= 2 ? "rose" : s.fatigueLevel === 1 ? "amber" : "emerald"} />
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-2.5">
+          <div className="text-[9.5px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Autosave</div>
+          <div className={`mt-0.5 text-[13px] font-bold ${saveTone}`}>
+            {s.saveHealth === "synced" ? "Synced" : s.saveHealth === "buffered" ? `${Math.round(s.msSinceLastSave / 1000)}s ago` : "Stalled"}
+          </div>
+        </div>
+      </div>
+
+      {s.activeTopic && s.topicAccuracySoFar !== null && (
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3 bg-white/60 dark:bg-slate-900/40">
+          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Active topic</div>
+          <div className="mt-0.5 flex items-center justify-between gap-2">
+            <div className="text-sm font-semibold truncate">{s.activeTopic}</div>
+            <div className={`text-xs font-bold tabular-nums ${s.topicAccuracySoFar < 50 ? "text-rose-600" : s.topicAccuracySoFar < 75 ? "text-amber-600" : "text-emerald-600"}`}>
+              {s.topicAccuracySoFar}%
+            </div>
+          </div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">Your history on this topic</div>
+        </div>
+      )}
 
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 bg-white dark:bg-slate-900/40">
         <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Raman suggests</div>
         <ul className="space-y-1.5 text-[12px] text-slate-700 dark:text-slate-300 leading-relaxed">
-          {marked > 3 && <li className="flex gap-1.5"><span className="text-amber-500">•</span> {marked} marked — revisit before submit.</li>}
-          {pace > 0 && avgSec > 0 && pace < avgSec && <li className="flex gap-1.5"><span className="text-rose-500">•</span> Pace behind — speed up on unfamiliar Qs.</li>}
-          {answered === 0 && <li className="flex gap-1.5"><span className="text-blue-500">•</span> Start with a Q you're confident about.</li>}
-          {answered > 0 && marked === 0 && confidentAnswered === answered && <li className="flex gap-1.5"><span className="text-emerald-500">•</span> Strong run — keep momentum.</li>}
+          {nudges.length === 0 && <li className="flex gap-1.5"><span className="text-blue-500">•</span> Steady rhythm — keep going.</li>}
+          {nudges.map((n, i) => (
+            <li key={i} className="flex gap-1.5">
+              <span className={n.tone === "warn" ? "text-amber-500" : n.tone === "good" ? "text-emerald-500" : "text-blue-500"}>•</span>
+              {n.text}
+            </li>
+          ))}
         </ul>
+        {memory.totalMocks === 0 && (
+          <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 italic">Suggestions sharpen after a few mocks.</div>
+        )}
       </div>
     </div>
   );
 }
+
 
 function IntelStat({ label, value, tone }: { label: string; value: string; tone: "blue" | "amber" | "slate" | "emerald" | "rose" }) {
   const tones: Record<string, string> = {
