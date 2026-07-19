@@ -118,16 +118,20 @@ const EXAM_SCOPED_QUERY_NAMESPACES: readonly string[] = [
 export function ExamContextProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const fetchPrefs = useServerFn(getMyExamPreferences);
+  const idle = useAppIdle();
 
   const prefsQuery = useQuery({
     queryKey: ["exam-context", "prefs"],
     queryFn: () => fetchPrefs(),
     staleTime: 60_000,
+    enabled: idle,
   });
 
-  const profileQuery = useExamProfile();
-  const examsQuery = useExams();
-  const categoriesQuery = useExamCategories();
+  const profileQuery = useExamProfile({ enabled: idle });
+  const examsQuery = useExams({ enabled: idle });
+  const categoriesQuery = useExamCategories({ enabled: idle });
+
+
 
   const primaryId = prefsQuery.data?.primary?.id ?? null;
   const [recentlySwitched, setRecentlySwitched] = useState(false);
