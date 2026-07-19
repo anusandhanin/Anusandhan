@@ -46,6 +46,11 @@ import { UniversalLearningSearch } from "@/features/learning-hub/search";
 import { LearningVault } from "@/features/learning-hub/vault";
 import { KnowledgeGraphSection } from "@/features/learning-hub/knowledge-graph";
 import { LearningJourneySection } from "@/features/learning-hub/journey";
+import { RevisionQueueSection } from "@/features/learning-hub/revision";
+import { LearningDnaSection } from "@/features/learning-hub/dna";
+import { RamanIntelligenceSection } from "@/features/learning-hub/raman-intel";
+import { SmartNextActionSection } from "@/features/learning-hub/next-action";
+import { MilestoneCelebration } from "@/features/learning-hub/celebrations/milestone";
 
 export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
@@ -142,15 +147,23 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
 
   return (
     <>
+      <MilestoneCelebration data={data} />
+
       <LearningHero name={name} data={data} />
 
+      <SmartNextActionSection data={data} />
+
       <UniversalLearningSearch />
+
+      <RevisionQueueSection data={data} />
+
+      <RamanIntelligenceSection data={data} />
 
       <ContinueLearningCard data={data} />
 
       <LearningVault />
 
-
+      <LearningDnaSection data={data} />
 
       <section className="space-y-3">
         <SectionHeader
@@ -161,6 +174,10 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
       </section>
 
       <LearningCalendar days={heatmapDays} title="Study activity · last 365 days" />
+
+      <KnowledgeGraphSection data={data} />
+
+      <LearningJourneySection data={data} />
 
       <RamanInsights data={data} />
 
