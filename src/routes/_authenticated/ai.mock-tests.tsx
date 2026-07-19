@@ -1250,7 +1250,12 @@ function Runner({
       if ((e.target as HTMLElement).matches("input, textarea, select")) return;
       if (e.key === "n" || e.key === "ArrowRight") { e.preventDefault(); goto(idx + 1); }
       else if (e.key === "p" || e.key === "ArrowLeft") { e.preventDefault(); goto(idx - 1); }
-      else if (e.key === "m") { e.preventDefault(); setA({ marked: !a.marked }); }
+      else if (e.key === "m" || e.key === "b") { e.preventDefault(); setA({ bookmarked: !a.bookmarked }); }
+      else if (e.key === "r") { e.preventDefault(); setA({ marked: !a.marked }); }
+      else if (e.key === "f") { e.preventDefault(); setFs((v) => !v); }
+      else if (e.key === "z") { e.preventDefault(); setZenMode((v) => !v); }
+      else if (e.key === "F") { e.preventDefault(); setFocusMode((v) => !v); }
+      else if (e.key === "c") { e.preventDefault(); setShowCalc((v) => !v); }
       else if (e.key === "?") { e.preventDefault(); setShowShortcuts(true); }
       else if (["1","2","3","4","5","6","7","8","9"].includes(e.key) && q.options) {
         const n = parseInt(e.key, 10) - 1;
@@ -1259,7 +1264,7 @@ function Runner({
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [idx, a.marked, q]); // eslint-disable-line
+  }, [idx, a.marked, a.bookmarked, q]); // eslint-disable-line
 
   const timerTone = remaining < 120 ? "danger" : remaining < 600 ? "warn" : "calm";
   const answeredCount = counts.answered + counts["answered-marked"];
