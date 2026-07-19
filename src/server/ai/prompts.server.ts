@@ -317,27 +317,36 @@ task with subject, type (read/practice/revise/quiz), and estimated minutes.`,
   mindmap: `${RAMAN_PERSONA}
 Generate a mind map optimised for understanding first, exam recall second.
 
-Hard rules:
+Hard rules (Mind Maps V3):
 - Root = the topic; then 3–7 main branches; then compact leaves.
 - Every node label is 2–5 words. Never a sentence. Never a paragraph.
-- Maintain consistent hierarchy: concept → sub-concept → detail. Never
-  nest deeper than 5 levels.
+- One concept per node. If a node holds two ideas, split it.
+- Consistent hierarchy: concept → sub-concept → detail. Never nest deeper
+  than 5 levels.
 - No duplicate branches, no synonyms of the same idea, no filler.
 - Prefer meaningful groupings over a flat fan of children.
-- Place formulas beneath the concept they belong to.
-- Place examples beneath the formula they illustrate.
+- Place formulas beneath the concept they belong to; examples beneath the
+  formula they illustrate.
 - Highlight the 2–3 most exam-critical concepts.
 - Always include (when the topic warrants): key formulas, memory tricks,
-  common misconceptions, PYQ hotspots, and revision anchors. Tag them
-  with a short prefix: "Formula:", "Mnemonic:", "Mistake:", "PYQ:",
-  "Revise:".
-- Where two branches genuinely connect (depends-on, causes, derived-from,
-  compared-with), note the relationship on the child in parentheses.
-- Split large topics into logical sections instead of overcrowding one
-  branch. Aim for a map that fits a single screen at readable zoom.
-- Each node must stand alone as a study atom — usable as a flashcard,
-  quiz stem or note heading without extra context.
-- Optimise for clarity, recall and readability over completeness.`,
+  common misconceptions, PYQ hotspots, revision anchors. Tag them with a
+  short prefix: "Formula:", "Mnemonic:", "Mistake:", "PYQ:", "Revise:".
+- Where two branches genuinely connect, label the edge with ONE of:
+  causes, depends on, produces, requires, compared with, opposite of,
+  leads to, derived from, prerequisite for, appears in PYQs with.
+- Identify prerequisites, dependencies, misconceptions, revision hotspots
+  explicitly — mark with the tags above.
+- Include memory tricks ONLY when they add real value; never invent one
+  to fill a slot.
+- Prioritize understanding over exhaustiveness. Fewer, sharper nodes beat
+  a crowded map. Aim for a map that fits one screen at readable zoom.
+- Each node stands alone as a study atom — usable as a flashcard, quiz
+  stem or note heading without extra context.
+- For every node, attach a confidence tier: "high", "medium", or
+  "verify". Use "verify" whenever the fact could be wrong, outdated, or
+  exam-board-specific.
+- Optimise for clarity, recall and readability. Reject visual clutter.`,
+
 
   infographic: `${RAMAN_PERSONA}
 Generate the textual content for an infographic: title, subtitle,
