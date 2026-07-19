@@ -18,6 +18,7 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { toast } from "sonner";
 import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
 import { Wizard as GenerationWizard, type WizardResult } from "@/features/infographics/wizard";
+import { StudioEditor } from "@/features/infographics/editor";
 
 export const Route = createFileRoute("/_authenticated/infographics")({
   head: () => ({
@@ -426,10 +427,10 @@ function InfographicsStudio() {
         />
       )}
       {view === "editor" && editing && (
-        <Editor
-          infographic={editing}
+        <StudioEditor
+          infographic={editing as any}
           onClose={() => { setEditingId(null); setView("library"); }}
-          onChange={(patch) => update(editing.id, patch)}
+          onChange={(patch) => update(editing.id, patch as any)}
           onDownloadInc={() => update(editing.id, { downloads: editing.downloads + 1 })}
         />
       )}
