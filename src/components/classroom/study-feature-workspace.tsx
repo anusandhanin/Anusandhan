@@ -96,7 +96,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
       { label: "Upload PDF", to: "/ai/pdf", icon: Upload },
       { label: "Convert to Flashcards", to: "/ai/flashcards-studio", icon: Layers },
       { label: "Convert to Quiz", to: "/ai/quiz-generator", icon: Wand2 },
-      { label: "Convert to Mind Map", to: "/ai/mind-maps", icon: Network },
+      { label: "Convert to Mind Map", to: "/mind-maps", icon: Network },
     ],
     analytics: ["Notes Created", "Reading Time", "Subjects Covered", "Recent Activity", "Collections"],
     recommendations: [
@@ -166,13 +166,13 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     description: "Build interactive concept maps, connect ideas, zoom into relationships, and convert visual structure into practice.",
     icon: Network,
     primaryLabel: "Generate Mind Map",
-    primaryTo: "/ai/mind-maps",
+    primaryTo: "/mind-maps",
     quickSummary: "Visualize • Convert",
     baselineProgress: 34,
     dataKind: "mindmaps",
     sections: ["Generate Mind Map", "Saved Maps", "Interactive Maps", "Zoom View", "Convert Notes", "Convert Flashcards", "Recommendations", "Analytics"],
     quickActions: [
-      { label: "Generate Map", to: "/ai/mind-maps", icon: Sparkles },
+      { label: "Generate Map", to: "/mind-maps", icon: Sparkles },
       { label: "Convert Notes", to: "/ai/notes", icon: FileText },
       { label: "Practice Quiz", to: "/ai/quiz-generator", icon: Wand2 },
     ],
@@ -200,7 +200,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickActions: [
       { label: "Generate", to: "/infographics", icon: Sparkles },
       { label: "Open Gallery", to: "/infographics", icon: ImageIcon },
-      { label: "Make Mind Map", to: "/ai/mind-maps", icon: Network },
+      { label: "Make Mind Map", to: "/mind-maps", icon: Network },
     ],
     analytics: ["Visuals Created", "Exports", "Subjects Covered", "Recent Views"],
     recommendations: [
@@ -330,7 +330,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     sections: ["Generate Visual", "Animations", "Diagrams", "Flowcharts", "Concept Trees", "Saved Visuals"],
     quickActions: [
       { label: "Generate Visual", to: "/ai/tutor", icon: Compass },
-      { label: "Create Mind Map", to: "/ai/mind-maps", icon: Network },
+      { label: "Create Mind Map", to: "/mind-maps", icon: Network },
       { label: "Make Infographic", to: "/infographics", icon: ImageIcon },
     ],
     analytics: ["Visuals Generated", "Concept Trees", "Saved Diagrams", "Weak Links"],
@@ -817,7 +817,7 @@ function readLocalSummary(feature: StudyFeatureConfig): WorkspaceSummary {
   if (typeof window === "undefined") return emptySummary(feature);
   if (feature.dataKind === "mindmaps") {
     const rows = readLocalArray("anusandhan.mindmaps.v1");
-    return localRowsToSummary(feature, rows, "/ai/mind-maps", "Maps");
+    return localRowsToSummary(feature, rows, "/mind-maps", "Maps");
   }
   if (feature.dataKind === "infographics") {
     const rows = readLocalArray("anusandhan.infographics.v1");

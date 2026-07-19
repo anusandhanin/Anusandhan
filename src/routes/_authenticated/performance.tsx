@@ -234,7 +234,7 @@ function MasteryOverview({ snapshot, loading }: { snapshot?: PerformanceSnapshot
 const WEAK_ACTIONS: { label: string; to: string; icon: React.ReactNode }[] = [
   { label: "Notes", to: "/ai/notes", icon: <NotebookPen className="h-3.5 w-3.5" /> },
   { label: "Flashcards", to: "/ai/flashcards-studio", icon: <Layers className="h-3.5 w-3.5" /> },
-  { label: "Mind map", to: "/ai/mind-maps", icon: <Network className="h-3.5 w-3.5" /> },
+  { label: "Mind map", to: "/mind-maps", icon: <Network className="h-3.5 w-3.5" /> },
   { label: "PYQs", to: "/pyqs", icon: <Zap className="h-3.5 w-3.5" /> },
   { label: "Quiz", to: "/ai/quiz-studio", icon: <BookOpen className="h-3.5 w-3.5" /> },
   { label: "Mini mock", to: "/ai/mock-tests", icon: <GraduationCap className="h-3.5 w-3.5" /> },

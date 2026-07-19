@@ -179,7 +179,7 @@ function Overview({ me, game, lvlPct, curXp, nextXp, wrongCount, queueCount, rew
           <QuickLink to="/ai/notes" icon={FileText} label="Generate notes" />
           <QuickLink to="/ai/flashcards-studio" icon={Layers} label="Flashcards" />
           <QuickLink to="/ai/study-planner" icon={CalendarDays} label="Study planner" />
-          <QuickLink to="/ai/mind-maps" icon={Network} label="Mind maps" />
+          <QuickLink to="/mind-maps" icon={Network} label="Mind maps" />
           <QuickLink to="/certificates" icon={Trophy} label="Certificates" />
         </div>
       </Card>

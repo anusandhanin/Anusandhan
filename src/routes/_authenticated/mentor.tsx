@@ -51,7 +51,7 @@ const QUICK_ACTIONS = [
   { label: "Ask Raman", to: "/ai/nova", icon: Sparkles },
   { label: "Notes", to: "/ai/notes", icon: FileText },
   { label: "Flashcards", to: "/ai/flashcards-studio", icon: Layers },
-  { label: "Mind Map", to: "/ai/mind-maps", icon: Network },
+  { label: "Mind Map", to: "/mind-maps", icon: Network },
   { label: "Infographic", to: "/infographics", icon: ImageIcon },
   { label: "Quiz", to: "/ai/quiz-studio", icon: Wand2 },
   { label: "Study Plan", to: "/ai/study-planner", icon: CalendarRange },
@@ -239,7 +239,7 @@ function MentorView() {
             { label: "Mock Test", value: s.suggestedMockTest, icon: GraduationCap, to: "/ai/mock-tests" },
             { label: "Flashcards", value: s.suggestedFlashcards, icon: Layers, to: "/ai/flashcards-studio" },
             { label: "Notes", value: s.suggestedNotes, icon: FileText, to: "/ai/notes" },
-            { label: "Mind Map", value: s.suggestedMindMap, icon: Network, to: "/ai/mind-maps" },
+            { label: "Mind Map", value: s.suggestedMindMap, icon: Network, to: "/mind-maps" },
             { label: "Infographic", value: s.suggestedInfographic, icon: ImageIcon, to: "/infographics" },
             { label: "Quiz", value: s.suggestedQuiz, icon: Wand2, to: "/ai/quiz-studio" },
           ].map((sug) => (
@@ -265,7 +265,7 @@ function RecoveryView() {
   const items = [
     { label: "Personalized Notes", value: pack.notes, icon: FileText, to: "/ai/notes" },
     { label: "Flashcards", value: pack.flashcards, icon: Layers, to: "/ai/flashcards-studio" },
-    { label: "Mind Map", value: pack.mindMap, icon: Network, to: "/ai/mind-maps" },
+    { label: "Mind Map", value: pack.mindMap, icon: Network, to: "/mind-maps" },
     { label: "Infographic", value: pack.infographic, icon: ImageIcon, to: "/infographics" },
     { label: "Quiz", value: pack.quiz, icon: Wand2, to: "/ai/quiz-studio" },
     { label: "Study Planner", value: pack.studyPlan, icon: CalendarRange, to: "/ai/study-planner" },

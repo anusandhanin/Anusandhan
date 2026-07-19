@@ -17,7 +17,7 @@ const TOOLS: { tool: StudyTool; to: string; label: string; icon: typeof BookOpen
   { tool: "flashcards", to: "/ai/smart-flashcards", label: "Flashcards", icon: Sparkles },
   { tool: "quiz",       to: "/ai/quiz-generator",   label: "Quiz",       icon: Target },
   { tool: "practice",   to: "/pyqs",                label: "Practice",   icon: Layers },
-  { tool: "mindmap",    to: "/ai/mind-maps",        label: "Mind Map",   icon: Brain },
+  { tool: "mindmap",    to: "/mind-maps",        label: "Mind Map",   icon: Brain },
   { tool: "revision",   to: "/revision",            label: "Revision",   icon: RefreshCw },
   { tool: "raman",      to: "/raman",               label: "Ask Raman",  icon: MessageSquare },
 ];

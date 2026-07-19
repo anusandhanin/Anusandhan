@@ -953,7 +953,7 @@ const COMPLETED_META: Record<ChipKind, { label: string; open: string; to: string
   quiz:       { label: "Quiz Ready",         open: "Start Quiz",       to: "/ai/quiz-generator" },
   notes:      { label: "Notes Saved",        open: "Open Notes",       to: "/ai/notes" },
   flashcards: { label: "Flashcards Created", open: "Study Now",        to: "/ai/smart-flashcards" },
-  mindmap:    { label: "Mind Map Ready",     open: "Open Mind Map",    to: "/ai/mind-maps" },
+  mindmap:    { label: "Mind Map Ready",     open: "Open Mind Map",    to: "/mind-maps" },
   memory:     { label: "Mnemonic Added",     open: "Review",           to: "/ai/smart-flashcards" },
   practice:   { label: "Practice Ready",     open: "Practice Now",     to: "/ai/quiz-generator" },
   summary:    { label: "Summary Saved",      open: "Open Notes",       to: "/ai/notes" },

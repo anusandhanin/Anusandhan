@@ -23,7 +23,7 @@ export function deepLinkForAction(action: RecommendedAction): MockDeepLink {
     case "flashcards":
       return { to: "/ai/smart-flashcards", label: action.title };
     case "mindmap":
-      return { to: "/ai/mind-maps", label: action.title };
+      return { to: "/mind-maps", label: action.title };
     case "runner":
       return { to: "/ai/mock-tests", search: { section: "mocks" }, label: action.title };
   }

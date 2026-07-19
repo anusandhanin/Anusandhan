@@ -43,6 +43,7 @@ import { Route as AuthenticatedPerformanceRouteImport } from './routes/_authenti
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedMistakeBookRouteImport } from './routes/_authenticated/mistake-book'
+import { Route as AuthenticatedMindMapsRouteImport } from './routes/_authenticated/mind-maps'
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
@@ -122,7 +123,6 @@ import { Route as AuthenticatedAiPdfRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAiNovaRouteImport } from './routes/_authenticated/ai.nova'
 import { Route as AuthenticatedAiNotesRouteImport } from './routes/_authenticated/ai.notes'
 import { Route as AuthenticatedAiMockTestsRouteImport } from './routes/_authenticated/ai.mock-tests'
-import { Route as AuthenticatedAiMindMapsRouteImport } from './routes/_authenticated/ai.mind-maps'
 import { Route as AuthenticatedAiLearningRouteImport } from './routes/_authenticated/ai.learning'
 import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authenticated/ai.infographics'
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
@@ -348,6 +348,11 @@ const AuthenticatedMistakeBookRoute =
     path: '/mistake-book',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMindMapsRoute = AuthenticatedMindMapsRouteImport.update({
+  id: '/mind-maps',
+  path: '/mind-maps',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMentorRoute = AuthenticatedMentorRouteImport.update({
   id: '/mentor',
   path: '/mentor',
@@ -784,11 +789,6 @@ const AuthenticatedAiMockTestsRoute =
     path: '/ai/mock-tests',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAiMindMapsRoute = AuthenticatedAiMindMapsRouteImport.update({
-  id: '/ai/mind-maps',
-  path: '/ai/mind-maps',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAiLearningRoute = AuthenticatedAiLearningRouteImport.update({
   id: '/ai/learning',
   path: '/ai/learning',
@@ -1142,6 +1142,7 @@ export interface FileRoutesByFullPath {
   '/learning-map': typeof AuthenticatedLearningMapRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/mentor': typeof AuthenticatedMentorRoute
+  '/mind-maps': typeof AuthenticatedMindMapsRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -1174,7 +1175,6 @@ export interface FileRoutesByFullPath {
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/ai/learning': typeof AuthenticatedAiLearningRoute
-  '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
   '/ai/notes': typeof AuthenticatedAiNotesRoute
   '/ai/nova': typeof AuthenticatedAiNovaRoute
@@ -1305,6 +1305,7 @@ export interface FileRoutesByTo {
   '/learning-map': typeof AuthenticatedLearningMapRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/mentor': typeof AuthenticatedMentorRoute
+  '/mind-maps': typeof AuthenticatedMindMapsRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -1329,7 +1330,6 @@ export interface FileRoutesByTo {
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/ai/learning': typeof AuthenticatedAiLearningRoute
-  '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
   '/ai/notes': typeof AuthenticatedAiNotesRoute
   '/ai/nova': typeof AuthenticatedAiNovaRoute
@@ -1464,6 +1464,7 @@ export interface FileRoutesById {
   '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRoute
+  '/_authenticated/mind-maps': typeof AuthenticatedMindMapsRoute
   '/_authenticated/mistake-book': typeof AuthenticatedMistakeBookRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -1497,7 +1498,6 @@ export interface FileRoutesById {
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
   '/_authenticated/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/_authenticated/ai/learning': typeof AuthenticatedAiLearningRoute
-  '/_authenticated/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/_authenticated/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
   '/_authenticated/ai/notes': typeof AuthenticatedAiNotesRoute
   '/_authenticated/ai/nova': typeof AuthenticatedAiNovaRoute
@@ -1633,6 +1633,7 @@ export interface FileRouteTypes {
     | '/learning-map'
     | '/library'
     | '/mentor'
+    | '/mind-maps'
     | '/mistake-book'
     | '/notes'
     | '/onboarding'
@@ -1665,7 +1666,6 @@ export interface FileRouteTypes {
     | '/ai/flashcards-studio'
     | '/ai/infographics'
     | '/ai/learning'
-    | '/ai/mind-maps'
     | '/ai/mock-tests'
     | '/ai/notes'
     | '/ai/nova'
@@ -1796,6 +1796,7 @@ export interface FileRouteTypes {
     | '/learning-map'
     | '/library'
     | '/mentor'
+    | '/mind-maps'
     | '/mistake-book'
     | '/notes'
     | '/onboarding'
@@ -1820,7 +1821,6 @@ export interface FileRouteTypes {
     | '/ai/flashcards-studio'
     | '/ai/infographics'
     | '/ai/learning'
-    | '/ai/mind-maps'
     | '/ai/mock-tests'
     | '/ai/notes'
     | '/ai/nova'
@@ -1954,6 +1954,7 @@ export interface FileRouteTypes {
     | '/_authenticated/learning-map'
     | '/_authenticated/library'
     | '/_authenticated/mentor'
+    | '/_authenticated/mind-maps'
     | '/_authenticated/mistake-book'
     | '/_authenticated/notes'
     | '/_authenticated/onboarding'
@@ -1987,7 +1988,6 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/flashcards-studio'
     | '/_authenticated/ai/infographics'
     | '/_authenticated/ai/learning'
-    | '/_authenticated/ai/mind-maps'
     | '/_authenticated/ai/mock-tests'
     | '/_authenticated/ai/notes'
     | '/_authenticated/ai/nova'
@@ -2348,6 +2348,13 @@ declare module '@tanstack/react-router' {
       path: '/mistake-book'
       fullPath: '/mistake-book'
       preLoaderRoute: typeof AuthenticatedMistakeBookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mind-maps': {
+      id: '/_authenticated/mind-maps'
+      path: '/mind-maps'
+      fullPath: '/mind-maps'
+      preLoaderRoute: typeof AuthenticatedMindMapsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mentor': {
@@ -2901,13 +2908,6 @@ declare module '@tanstack/react-router' {
       path: '/ai/mock-tests'
       fullPath: '/ai/mock-tests'
       preLoaderRoute: typeof AuthenticatedAiMockTestsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ai/mind-maps': {
-      id: '/_authenticated/ai/mind-maps'
-      path: '/ai/mind-maps'
-      fullPath: '/ai/mind-maps'
-      preLoaderRoute: typeof AuthenticatedAiMindMapsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ai/learning': {
@@ -3607,6 +3607,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
+  AuthenticatedMindMapsRoute: typeof AuthenticatedMindMapsRoute
   AuthenticatedMistakeBookRoute: typeof AuthenticatedMistakeBookRoute
   AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -3626,7 +3627,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiFlashcardsStudioRoute: typeof AuthenticatedAiFlashcardsStudioRoute
   AuthenticatedAiInfographicsRoute: typeof AuthenticatedAiInfographicsRoute
   AuthenticatedAiLearningRoute: typeof AuthenticatedAiLearningRoute
-  AuthenticatedAiMindMapsRoute: typeof AuthenticatedAiMindMapsRoute
   AuthenticatedAiMockTestsRoute: typeof AuthenticatedAiMockTestsRoute
   AuthenticatedAiNotesRoute: typeof AuthenticatedAiNotesRoute
   AuthenticatedAiNovaRoute: typeof AuthenticatedAiNovaRoute
@@ -3683,6 +3683,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedMentorRoute: AuthenticatedMentorRoute,
+  AuthenticatedMindMapsRoute: AuthenticatedMindMapsRoute,
   AuthenticatedMistakeBookRoute: AuthenticatedMistakeBookRoute,
   AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
@@ -3702,7 +3703,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiFlashcardsStudioRoute: AuthenticatedAiFlashcardsStudioRoute,
   AuthenticatedAiInfographicsRoute: AuthenticatedAiInfographicsRoute,
   AuthenticatedAiLearningRoute: AuthenticatedAiLearningRoute,
-  AuthenticatedAiMindMapsRoute: AuthenticatedAiMindMapsRoute,
   AuthenticatedAiMockTestsRoute: AuthenticatedAiMockTestsRoute,
   AuthenticatedAiNotesRoute: AuthenticatedAiNotesRoute,
   AuthenticatedAiNovaRoute: AuthenticatedAiNovaRoute,

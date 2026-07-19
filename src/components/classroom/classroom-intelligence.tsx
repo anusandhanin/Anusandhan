@@ -250,7 +250,7 @@ function buildTimeline(activity: StudyFeatureActivityMap): TimelineGroup[] {
   today.push({ label: "Flashcards due today", state: "todo", to: "/ai/flashcards-studio" });
 
   const tomorrow: TimelineItem[] = [
-    { label: "Mind map for today's topic", state: "upcoming", to: "/ai/mind-maps" },
+    { label: "Mind map for today's topic", state: "upcoming", to: "/mind-maps" },
     { label: "Read one PDF chapter", state: "upcoming", to: "/ai/pdf" },
   ];
 

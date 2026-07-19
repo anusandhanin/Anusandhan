@@ -241,7 +241,7 @@ export function pickNextAfter(
     revision: { kind: "revision", label: "Revision pack", reason: "A short recall round to seal it in.", to: `/ai/smart-flashcards${suffix}`, icon: "🔁" },
     pdf: { kind: "pdf", label: "Ask Raman about the PDF", reason: "Continue reading with Raman by your side.", to: `/ai/pdf${suffix}`, icon: "📄" },
     mission: { kind: "mission", label: "Continue mission", reason: "Keep today's mission moving.", to: `/planner${suffix}`, icon: "🎯" },
-    mindmap: { kind: "mindmap", label: "See the mind map", reason: "Zoom out and see the whole topic.", to: `/ai/mind-maps${suffix}`, icon: "🕸️" },
+    mindmap: { kind: "mindmap", label: "See the mind map", reason: "Zoom out and see the whole topic.", to: `/mind-maps${suffix}`, icon: "🕸️" },
   };
 
   // The flow rules from the phase spec, encoded as (last → [dominant, ...alts]).

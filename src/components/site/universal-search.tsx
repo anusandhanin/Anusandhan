@@ -31,7 +31,7 @@ const PAGES: Entry[] = [
   { id: "p3", label: "Notes Generator", to: "/ai/notes", icon: FileText, type: "note" },
   { id: "p4", label: "Quiz Studio", to: "/ai/quiz-studio", icon: Wand2, type: "quiz" },
   { id: "p5", label: "Flashcards Studio", to: "/ai/flashcards-studio", icon: Layers, type: "flashcard" },
-  { id: "p6", label: "Mind Maps Studio", to: "/ai/mind-maps", icon: Network, type: "mindmap" },
+  { id: "p6", label: "Mind Maps Studio", to: "/mind-maps", icon: Network, type: "mindmap" },
   { id: "p7", label: "Infographics Studio", to: "/infographics", icon: ImageIcon, type: "infographic" },
   { id: "p8", label: "Ask Raman", to: "/ask-raman", icon: Sparkles, type: "chat" },
   { id: "p9", label: "Planner", to: "/planner", icon: CalendarRange, type: "plan" },

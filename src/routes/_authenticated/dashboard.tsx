@@ -61,7 +61,7 @@ function missionTaskDestination(t: MissionTask): string {
     case "note_created":
     case "note_read":         return "/ai/notes";
     case "pdf_uploaded":      return "/ai/pdf";
-    case "mindmap_created":   return "/ai/mind-maps";
+    case "mindmap_created":   return "/mind-maps";
     case "infographic_created":return "/infographics";
     case "planner_task_completed": return "/ai/study-planner";
     case "mock_test_attempted":return "/ai/mock-tests";
@@ -98,7 +98,7 @@ function activityDestination(a: ActivityEntry): string {
     case "practice":  return "/quizzes";
     case "revision":  return "/ai/smart-flashcards";
     case "pdf":       return "/ai/pdf";
-    case "mindmap":   return "/ai/mind-maps";
+    case "mindmap":   return "/mind-maps";
     case "mission":   return "/dashboard";
     case "lesson":    return "/ai/tutor";
     default:          return "/ai/tutor";

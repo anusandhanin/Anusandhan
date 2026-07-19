@@ -377,7 +377,7 @@ const RightPanel = memo(function RightPanel({
             <ul className="space-y-1.5">
               {related.map((r) => (
                 <li key={r.id}>
-                  <Link to="/ai/mind-maps" className="text-[12px] font-semibold text-[color:var(--warm-ink)]/80 hover:text-[color:var(--warm-ink)] inline-flex items-center gap-1">
+                  <Link to="/mind-maps" className="text-[12px] font-semibold text-[color:var(--warm-ink)]/80 hover:text-[color:var(--warm-ink)] inline-flex items-center gap-1">
                     <ArrowRight className="size-3" /> {r.title}
                   </Link>
                 </li>

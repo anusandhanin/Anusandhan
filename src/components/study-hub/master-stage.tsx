@@ -167,7 +167,7 @@ function buildRecs(data: TopicWorkspace, hub: StudyHub, m: MasteryBreakdown, has
   if (m.revisionReadiness < 0.6 && data.mindMaps.length === 0) recs.push({
     priority: 55, icon: RepeatIcon, title: "Generate a mind map",
     blurb: "A one-glance overview to power fast revision.",
-    to: "/ai/mind-maps", search: { topic },
+    to: "/mind-maps", search: { topic },
   });
   if (m.overall >= 0.75) recs.push({
     priority: 50, icon: RepeatIcon, title: "Move to Revise",

@@ -19,7 +19,7 @@ import { buildMindMapPDF } from "@/lib/pdf";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
-export const Route = createFileRoute("/_authenticated/ai/mind-maps")({
+export const Route = createFileRoute("/_authenticated/mind-maps")({
   head: () => ({ meta: [{ title: "Mind Maps Studio — Anusandhan" }] }),
   component: MindMapsStudio,
 });
@@ -836,7 +836,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
     URL.revokeObjectURL(url);
   }
   function shareLink() {
-    navigator.clipboard.writeText(`${window.location.origin}/ai/mind-maps#${map.id}`);
+    navigator.clipboard.writeText(`${window.location.origin}/mind-maps#${map.id}`);
     toast.success("Share link copied (placeholder)");
   }
 
