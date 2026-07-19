@@ -1,4 +1,4 @@
-import { Sparkles, Plus, BookOpen, Play, Wand2, BarChart3 } from "lucide-react";
+import { Sparkles, Plus, BookOpen, Play, Wand2, BarChart3, SlidersHorizontal } from "lucide-react";
 import type { MockDashboardMetrics } from "./metrics";
 import { COPY } from "@/lib/microcopy";
 import { MOTION } from "@/lib/motion-tokens";
@@ -8,6 +8,7 @@ type Props = {
   examName?: string | null;
   metrics: MockDashboardMetrics;
   onCreate: () => void;
+  onAdvanced?: () => void;
   onPyq: () => void;
   onLibrary: () => void;
   onContinue: () => void;
