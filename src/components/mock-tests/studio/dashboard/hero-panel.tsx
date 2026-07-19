@@ -15,13 +15,13 @@ type Props = {
   onAnalytics?: () => void;
 };
 
-export function HeroPanel({ examName, metrics, onCreate, onPyq, onLibrary, onContinue, onAnalytics }: Props) {
+export function HeroPanel({ examName, metrics, onCreate, onAdvanced, onPyq, onLibrary, onContinue, onAnalytics }: Props) {
   const hasContinue = !!metrics.continueAttempt;
   const headline = examName
     ? `Your ${examName} simulation center`
     : "Train quietly. Perform loudly.";
   const sub = examName
-    ? "AI-generated mocks that mirror your exam pattern, calibrated to your strengths and gaps."
+    ? `Exam-grade papers tuned to your ${examName} pattern — calibrated to your strengths and gaps.`
     : "Generate exam-grade papers, run them with a real palette and timer, and let Raman review after.";
 
   return (
