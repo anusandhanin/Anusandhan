@@ -323,15 +323,10 @@ function MindMapsStudio() {
         />
       )}
       {view !== "library" && (
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4">
           <button onClick={() => setView("library")} className="px-3 py-1.5 rounded-xl border border-border/70 text-sm font-medium hover:bg-muted/50">
             ← All mind maps
           </button>
-          {view === "library" && (
-            <button onClick={() => setView("create")} className="px-4 py-2 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2">
-              <Wand2 className="size-4" /> New mind map
-            </button>
-          )}
         </div>
       )}
       {view === "create" && (
