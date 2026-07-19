@@ -38,7 +38,7 @@ const PRIMARY: NavItem[] = [
     match: [
       "/study-hub", "/classroom", "/concept",
       "/ai/notes", "/ai/pdf", "/infographics", "/ai/mind-maps",
-      "/ai/tutor", "/ask-raman", "/ai/doubt-solver", "/ai/learning",
+      "/ai/tutor", "/ask-raman", "/ai/doubt-solver", "/learning", "/ai/learning",
       "/ai/quiz-generator", "/ai/quiz-studio", "/quizzes", "/quiz",
       "/ai/smart-flashcards", "/ai/flashcards-studio", "/flashcards",
       "/ai/revision-studio", "/revision-pack",

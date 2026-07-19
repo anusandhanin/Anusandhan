@@ -46,6 +46,7 @@ import { Route as AuthenticatedMistakeBookRouteImport } from './routes/_authenti
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
+import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
 import { Route as AuthenticatedKnowledgeGraphRouteImport } from './routes/_authenticated/knowledge-graph'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
 import { Route as AuthenticatedInfographicsRouteImport } from './routes/_authenticated/infographics'
@@ -363,6 +364,11 @@ const AuthenticatedLearningMapRoute =
     path: '/learning-map',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLearningRoute = AuthenticatedLearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedKnowledgeGraphRoute =
   AuthenticatedKnowledgeGraphRouteImport.update({
     id: '/knowledge-graph',
@@ -1132,6 +1138,7 @@ export interface FileRoutesByFullPath {
   '/infographics': typeof AuthenticatedInfographicsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
+  '/learning': typeof AuthenticatedLearningRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/mentor': typeof AuthenticatedMentorRoute
@@ -1294,6 +1301,7 @@ export interface FileRoutesByTo {
   '/infographics': typeof AuthenticatedInfographicsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
+  '/learning': typeof AuthenticatedLearningRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/mentor': typeof AuthenticatedMentorRoute
@@ -1452,6 +1460,7 @@ export interface FileRoutesById {
   '/_authenticated/infographics': typeof AuthenticatedInfographicsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
+  '/_authenticated/learning': typeof AuthenticatedLearningRoute
   '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRoute
@@ -1620,6 +1629,7 @@ export interface FileRouteTypes {
     | '/infographics'
     | '/journey'
     | '/knowledge-graph'
+    | '/learning'
     | '/learning-map'
     | '/library'
     | '/mentor'
@@ -1782,6 +1792,7 @@ export interface FileRouteTypes {
     | '/infographics'
     | '/journey'
     | '/knowledge-graph'
+    | '/learning'
     | '/learning-map'
     | '/library'
     | '/mentor'
@@ -1939,6 +1950,7 @@ export interface FileRouteTypes {
     | '/_authenticated/infographics'
     | '/_authenticated/journey'
     | '/_authenticated/knowledge-graph'
+    | '/_authenticated/learning'
     | '/_authenticated/learning-map'
     | '/_authenticated/library'
     | '/_authenticated/mentor'
@@ -2357,6 +2369,13 @@ declare module '@tanstack/react-router' {
       path: '/learning-map'
       fullPath: '/learning-map'
       preLoaderRoute: typeof AuthenticatedLearningMapRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/learning': {
+      id: '/_authenticated/learning'
+      path: '/learning'
+      fullPath: '/learning'
+      preLoaderRoute: typeof AuthenticatedLearningRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/knowledge-graph': {
@@ -3584,6 +3603,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInfographicsRoute: typeof AuthenticatedInfographicsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedKnowledgeGraphRoute: typeof AuthenticatedKnowledgeGraphRoute
+  AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
   AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
@@ -3659,6 +3679,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInfographicsRoute: AuthenticatedInfographicsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedKnowledgeGraphRoute: AuthenticatedKnowledgeGraphRoute,
+  AuthenticatedLearningRoute: AuthenticatedLearningRoute,
   AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedMentorRoute: AuthenticatedMentorRoute,
