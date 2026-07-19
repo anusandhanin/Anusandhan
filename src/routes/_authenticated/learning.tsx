@@ -51,6 +51,10 @@ import { LearningDnaSection } from "@/features/learning-hub/dna";
 import { RamanIntelligenceSection } from "@/features/learning-hub/raman-intel";
 import { SmartNextActionSection } from "@/features/learning-hub/next-action";
 import { MilestoneCelebration } from "@/features/learning-hub/celebrations/milestone";
+import { CrossWorkspaceRecommendations } from "@/features/learning-hub/cross-workspace";
+import { CollectionsSection } from "@/features/learning-hub/collections";
+import { LearningReplaySection } from "@/features/learning-hub/replay";
+import { MilestoneInsightsSection } from "@/features/learning-hub/milestones";
 
 export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
@@ -153,6 +157,12 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
 
       <SmartNextActionSection data={data} />
 
+      <CrossWorkspaceRecommendations data={data} />
+
+      <MilestoneInsightsSection data={data} />
+
+      <LearningReplaySection data={data} />
+
       <UniversalLearningSearch />
 
       <RevisionQueueSection data={data} />
@@ -160,6 +170,8 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
       <RamanIntelligenceSection data={data} />
 
       <ContinueLearningCard data={data} />
+
+      <CollectionsSection />
 
       <LearningVault />
 
