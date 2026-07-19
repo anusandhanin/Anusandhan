@@ -1,6 +1,6 @@
 // Next Best Action — the single dominant recommendation from Raman's Intelligence Engine.
 // Elegant, subtle, with a "Why?" popover that explains the decision using verified data.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Sparkles, ArrowRight, Info, RefreshCw, Target, BookOpen,
@@ -10,7 +10,15 @@ import { cn } from "@/lib/utils";
 import {
   useNextBestAction, useRecomputePriorities, type NextBestAction as NBA,
 } from "@/lib/raman-brain";
+import { useAuth } from "@/lib/auth";
 import { AppCard } from "@/components/app/ui";
+
+// Module-level guard: auto-recompute at most ONCE per user per session.
+// Prevents the empty-state effect from re-firing across component remounts
+// (mobile + desktop trees, StrictMode double-invoke, route re-entries) and
+// keeps this from turning into a runaway invalidation loop against
+// ["raman-next-best-action", userId].
+const autoRecomputedFor = new Set<string>();
 
 const actionIcon: Record<Extract<NBA, { ok: true }>["action"], typeof Target> = {
   practice_mistakes: RotateCcw,
