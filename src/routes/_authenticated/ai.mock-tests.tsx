@@ -1928,6 +1928,13 @@ function fmtTime(sec: number) {
 function Results({
   test, attempt, allAttempts, onBack, onRetry, onRecovery,
 }: { test: MockTest; attempt: MockAttempt; allAttempts: MockAttempt[]; onBack: () => void; onRetry: () => void; onRecovery: () => void }) {
+  // Snapshot the mentor's memory as it was BEFORE this attempt updated it, then
+  // recompute so the update card can show the diff honestly.
+  const [beforeMem] = useState<ExamMemory>(() => readExamMemory());
+  const [afterMem, setAfterMem] = useState<ExamMemory | null>(null);
+  useEffect(() => { setAfterMem(refreshExamMemory()); }, [attempt.id]);
+  const memDiff = useMemo(() => (afterMem ? diffExamMemory(beforeMem, afterMem) : null), [beforeMem, afterMem]);
+
   const pct = attempt.maxScore ? Math.round((Math.max(0, attempt.score || 0) / attempt.maxScore) * 100) : 0;
   const answered = (attempt.correct || 0) + (attempt.wrong || 0);
   const speed = answered ? Math.round((attempt.durationUsedSec || 0) / answered) : 0;
