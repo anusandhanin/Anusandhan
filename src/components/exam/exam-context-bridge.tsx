@@ -21,11 +21,13 @@ import {
   buildStudentIntelligencePromptBlock,
 } from "@/lib/student-intelligence";
 import { useAIExamContextBlock } from "@/lib/ai-exam-context";
+import { useAppIdle } from "@/hooks/use-app-idle";
 
 export function ExamContextBridge() {
+  const idle = useAppIdle();
   const primaryBlock = useAIExamContextBlock();
-  const { data: profile } = useExamProfile();
-  const { data: si } = useStudentIntelligence();
+  const { data: profile } = useExamProfile({ enabled: idle });
+  const { data: si } = useStudentIntelligence({ enabled: idle });
 
   const block = useMemo(() => {
     const base = buildRichExamPromptContext(profile);
