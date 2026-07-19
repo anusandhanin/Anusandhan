@@ -427,10 +427,10 @@ function InfographicsStudio() {
         />
       )}
       {view === "editor" && editing && (
-        <Editor
-          infographic={editing}
+        <StudioEditor
+          infographic={editing as any}
           onClose={() => { setEditingId(null); setView("library"); }}
-          onChange={(patch) => update(editing.id, patch)}
+          onChange={(patch) => update(editing.id, patch as any)}
           onDownloadInc={() => update(editing.id, { downloads: editing.downloads + 1 })}
         />
       )}
