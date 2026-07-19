@@ -103,18 +103,8 @@ export function ProgressReport() {
   const { stats, mission, recommendations } = useLearningEngine();
   const timeline = useLearningTimeline();
 
-  const { data: streak } = useQuery({
-    queryKey: ["user-streak", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("user_streaks")
-        .select("current_streak, longest_streak")
-        .eq("user_id", user!.id)
-        .maybeSingle();
-      return data ?? { current_streak: 0, longest_streak: 0 };
-    },
-  });
+  const identity = useStudentIdentity();
+  const streak = { current_streak: identity.streak, longest_streak: identity.longestStreak };
 
   const { data: recentAttempts = [] } = useQuery({
     queryKey: ["progress-attempts", user?.id],
