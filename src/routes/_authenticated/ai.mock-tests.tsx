@@ -313,26 +313,29 @@ export function MockTestStudio() {
             />
           )}
           {view === "preflight" && activeTest && (
-            <PreflightScreen
-              test={activeTest}
-              allAttempts={attempts}
-              onCancel={() => setView("library")}
-              onStart={() => {
-                const att: MockAttempt = {
-                  id: crypto.randomUUID(),
-                  testId: activeTest.id,
-                  startedAt: Date.now(),
-                  durationUsedSec: 0,
-                  answers: {},
-                  currentIndex: 0,
-                  status: "in_progress",
-                };
-                persistAttempts([att, ...attempts]);
-                saveContinue(att.id);
-                setActiveAttemptId(att.id);
-                setView("runner");
-              }}
-            />
+            <div className="space-y-5">
+              <PreflightScreen
+                test={activeTest}
+                allAttempts={attempts}
+                onCancel={() => setView("library")}
+                onStart={() => {
+                  const att: MockAttempt = {
+                    id: crypto.randomUUID(),
+                    testId: activeTest.id,
+                    startedAt: Date.now(),
+                    durationUsedSec: 0,
+                    answers: {},
+                    currentIndex: 0,
+                    status: "in_progress",
+                  };
+                  persistAttempts([att, ...attempts]);
+                  saveContinue(att.id);
+                  setActiveAttemptId(att.id);
+                  setView("runner");
+                }}
+              />
+              <PreExamIntelligence test={activeTest} />
+            </div>
           )}
           {view === "runner" && activeTest && activeAttempt && (
             <Runner
