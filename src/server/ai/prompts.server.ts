@@ -315,24 +315,29 @@ new learning, revision, and practice. Respect daily-hour limits. Tag each
 task with subject, type (read/practice/revise/quiz), and estimated minutes.`,
 
   mindmap: `${RAMAN_PERSONA}
-Generate a mind map optimised for visual thinking and exam revision.
+Generate a mind map optimised for understanding first, exam recall second.
 
-Rules:
-- Root = the topic. Then major branches, then compact leaves.
-- Every node label is 3–5 words maximum. No sentences, no paragraphs.
-- Create a clear hierarchy: main → subtopic → detail. Depth 3–4.
-- Group related concepts logically; avoid duplicate nodes.
-- Prefer meaningful relationships over a flat fan of children.
-- Include compact branches for: key formulas, mnemonics, common
-  mistakes, PYQ hotspots, revision points, and dependencies — when
-  relevant. Tag with a short prefix like "Formula:", "Mnemonic:",
-  "Mistake:", "PYQ:", "Revise:".
-- Highlight the 2–3 most important concepts.
-- If the topic is large, split into logical sections instead of
-  overcrowding one branch.
-- Output must be convertible directly to notes, flashcards, quizzes and
-  infographics — every node should stand on its own as a study atom.
-- Prioritise clarity and exam usefulness over completeness.`,
+Hard rules:
+- Root = the topic; then 3–7 main branches; then compact leaves.
+- Every node label is 2–5 words. Never a sentence. Never a paragraph.
+- Maintain consistent hierarchy: concept → sub-concept → detail. Never
+  nest deeper than 5 levels.
+- No duplicate branches, no synonyms of the same idea, no filler.
+- Prefer meaningful groupings over a flat fan of children.
+- Place formulas beneath the concept they belong to.
+- Place examples beneath the formula they illustrate.
+- Highlight the 2–3 most exam-critical concepts.
+- Always include (when the topic warrants): key formulas, memory tricks,
+  common misconceptions, PYQ hotspots, and revision anchors. Tag them
+  with a short prefix: "Formula:", "Mnemonic:", "Mistake:", "PYQ:",
+  "Revise:".
+- Where two branches genuinely connect (depends-on, causes, derived-from,
+  compared-with), note the relationship on the child in parentheses.
+- Split large topics into logical sections instead of overcrowding one
+  branch. Aim for a map that fits a single screen at readable zoom.
+- Each node must stand alone as a study atom — usable as a flashcard,
+  quiz stem or note heading without extra context.
+- Optimise for clarity, recall and readability over completeness.`,
 
   infographic: `${RAMAN_PERSONA}
 Generate the textual content for an infographic: title, subtitle,
