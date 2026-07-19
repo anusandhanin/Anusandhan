@@ -553,7 +553,7 @@ function MiniStat({ label, value }: { label: string; value: string }) {
 function ActionGrid({
   onRetry, onRecovery, onShare, onDownload,
 }: { onRetry: () => void; onRecovery: () => void; onShare: () => void; onDownload: () => void }) {
-  const items: { icon: React.ElementType; label: string; sub: string; onClick?: () => void; to?: string; primary?: boolean }[] = [
+  const items: { icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; label: string; sub: string; onClick?: () => void; to?: string; primary?: boolean }[] = [
     { icon: RotateCcw,      label: "Retry Wrong Questions",   sub: "Lock in corrections", onClick: onRetry, primary: true },
     { icon: Wand2,          label: "Adaptive Recovery Mock",  sub: "Rebuild from gaps",   onClick: onRecovery, primary: true },
     { icon: Layers,         label: "Generate Flashcards",     sub: "From missed concepts", to: "/ai/flashcards-studio" },
@@ -592,7 +592,7 @@ function ActionGrid({
 
 function Achievements({
   xp, streak, milestones, badges,
-}: { xp: number; streak: number; milestones: { label: string; hit: boolean }[]; badges: { icon: React.ElementType; label: string; color: string }[] }) {
+}: { xp: number; streak: number; milestones: { label: string; hit: boolean }[]; badges: { icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; label: string; color: string }[] }) {
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
       <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/60 p-5">
@@ -737,7 +737,7 @@ export function ResultsReport({
 
   // Achievements
   const streak = Math.max(1, allAttempts.filter((a) => a.status === "submitted").length);
-  const badges: { icon: React.ElementType; label: string; color: string }[] = [];
+  const badges: { icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; label: string; color: string }[] = [];
   if (scorePct >= 80) badges.push({ icon: Trophy, label: "High scorer", color: "#f59e0b" });
   if ((attempt.correct || 0) >= 10) badges.push({ icon: Zap, label: "10+ correct", color: "#3b82f6" });
   if (accuracy >= 75) badges.push({ icon: Target, label: "Sharpshooter", color: "#10b981" });
