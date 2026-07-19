@@ -889,6 +889,13 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const [fullscreen, setFullscreen] = useState(false);
   const [showMini, setShowMini] = useState(true);
   const [showInspector, setShowInspector] = useState(true);
+  const [focusPathId, setFocusPathId] = useState<string | null>(null);
+  const [hideLabels, setHideLabels] = useState(false);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setEntered(true), 40);
+    return () => clearTimeout(t);
+  }, []);
   const [history, setHistory] = useState<MindNode[]>([map.root]);
   const [hIdx, setHIdx] = useState(0);
   const canvasRef = useRef<HTMLDivElement>(null);
