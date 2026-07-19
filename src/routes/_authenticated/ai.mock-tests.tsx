@@ -38,6 +38,10 @@ import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel, ReviewCards } from "@/components/mock-tests/studio/review";
 import { ResultsReport } from "@/components/mock-tests/studio/results/results-report";
 import { ExamIntelligenceReport } from "@/components/mock-tests/studio/intelligence/exam-intelligence-report";
+import { PreExamIntelligence } from "@/components/mock-tests/intelligence/pre-exam-panel";
+import { MentorUpdateCard } from "@/components/mock-tests/intelligence/mentor-update";
+import { readExamMemory, refreshExamMemory, diffExamMemory, type ExamMemory } from "@/lib/mock-tests/exam-memory";
+import { computeLiveSignals, nudgesFromSignals } from "@/lib/mock-tests/live-signals";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
