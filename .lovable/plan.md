@@ -1,148 +1,127 @@
+## Phase 3 — Infographics Visual Editor
 
-# Admin Console → Operations Platform
+Extend the current editor into a three-panel visual workspace. The wizard, landing, and export paths stay intact. The existing `Editor` component in `src/routes/_authenticated/infographics.tsx` is replaced by a new modular `<StudioEditor>` that renders the same `Infographic` model, so no data migration is required.
 
-## Current state
+### Approach
 
-23 admin routes, one legacy alias, and one deep-linked `enroll-mfa` page:
+Ship as a self-contained module under `src/features/infographics/editor/`. The route file only changes at the mount point (swap `<Editor .../>` for `<StudioEditor .../>`). Existing PDF/SVG/Markdown/PNG export helpers move into `editor/export/` unchanged in behavior. The block model (`Block`, `BlockKind`, `THEMES`, `PALETTES`) is re-exported from a shared `editor/types` so both the route and editor keep one source of truth.
 
-```
-/admin                     Overview (dashboard)
-/admin-console             LEGACY → redirects to /admin
-/admin/overview            "Audit Overview" (duplicate of Overview name)
-/admin/observability       System health
-/admin/runtime             Worker runtime
-/admin/storage             Storage
-/admin/diagnostics         Subsystem probes
-/admin/retrieval           Vector retrieval
-/admin/ocr                 OCR queue
-/admin/ai-health           AI providers + cost
-/admin/feedback            User feedback
-/admin/pipeline            Content pipeline
-/admin/studio              Editorial studio
-/admin/content             Learning assets registry
-/admin/pyq-ops             PYQ ops
-/admin/pyq-review          PYQ review queue
-/admin/roles               Roles + admins
-/admin/sessions            Active sessions
-/admin/auth                Auth diagnostics + audit
-/admin/notifications       Notifications
-/admin/referrals           Referrals
-/admin/beta                Beta/waitlist/experiments
-/admin/enroll-mfa          MFA enrollment (kept, deep-linked from gate)
-```
+To keep this shippable in one pass, Phase 3 lands the **core workspace + AI panel + theme/palette/autosave engines + smart alignment**. Advanced items marked *(stub)* below get clean extension points but not full UI. This is called out so nothing feels broken.
 
-Sidebar today shows 5 groups × 22 items. Target: **9 top-level destinations**, tabs handle the rest.
-
-## Final IA — 9 destinations
+### Architecture
 
 ```text
-Dashboard    /admin
-Users        /admin/users     tabs: Users | Roles | Sessions | Invitations | Audit Log
-Content      /admin/content   tabs: Draft | Review | Published | OCR | Imports | Assets
-Exams        /admin/exams     tabs: Exams | Syllabus | PYQs | Review | Analytics
-AI           /admin/ai        tabs: Health | Models | Embeddings | Retrieval | Costs
-Platform     /admin/platform  tabs: Health | Runtime | Storage | Workers | Retrieval | OCR | Feature Flags | Logs
-Analytics    /admin/analytics tabs: Product | Feedback | Notifications
-Community    /admin/community tabs: Overview | Referrals | Ambassadors | Campaigns | Beta
-Settings     /admin/settings  tabs: Profile | MFA | Feature Flags | Danger
+src/features/infographics/editor/
+  StudioEditor.tsx              orchestrator (≤200 lines)
+  Canvas/
+    Canvas.tsx                  zoom, pan, grid, snap, guides
+    BlockRenderer.tsx           renders one block by kind
+    SelectionOverlay.tsx        marching-ants + resize handles
+    AlignmentGuides.tsx         magnetic snap lines
+  Toolbar/
+    TopToolbar.tsx              undo/redo/zoom/theme/export/present
+    QuickActions.tsx            floating Beautify/Compress/Add Icons
+  Sidebar/
+    LeftSidebar.tsx             tab host
+    tabs/DocumentTab.tsx        pages + metadata
+    tabs/LayersTab.tsx          block list, reorder, visibility
+    tabs/AssetsTab.tsx          subject-aware icon library
+    tabs/ShapesTab.tsx          shape library
+    tabs/TemplatesTab.tsx       smart-section presets
+    tabs/HistoryTab.tsx         version timeline
+  Inspector/
+    Inspector.tsx               contextual per-selection
+    text-inspector.tsx
+    card-inspector.tsx
+    shape-inspector.tsx
+  AI/
+    RamanPanel.tsx              right sidebar
+    actions.ts                  17 AI actions → prompts
+    apply-ai-edit.ts            deterministic result → block patches
+  Theme/
+    theme-engine.ts             applies theme deltas across all blocks
+    palette-engine.ts           swaps color tokens consistently
+  Autosave/
+    use-autosave.ts             debounced localStorage + versioning
+    versions.ts                 snapshot / restore / diff
+  Selection/
+    use-selection.ts            single + multi
+    use-snap.ts                 grid + alignment snap math
+  Hooks/
+    use-history.ts              undo/redo (max 50)
+    use-hotkeys.ts              ⌘Z/⌘⇧Z/⌘D/Del/Space-pan/⌘S
+    use-zoom.ts                 wheel + pinch + fit
+  assets/
+    subject-icons.ts            curated per-subject icon map
+    shapes.ts                   shape SVG paths
+  extension-points.ts           collab/comments/presence stubs
+  types.ts                      shared editor types
+  index.ts                      barrel
 ```
 
-## Route consolidation map
+No file >300 lines. `Canvas.tsx` and `StudioEditor.tsx` are the largest.
 
-| Old route | New destination | Disposition |
-|---|---|---|
-| `/admin-console` | `/admin` | delete file (301 already handled by parent, no separate alias) |
-| `/admin/overview` | `/admin/users?tab=audit` | 301 redirect |
-| `/admin/observability` | `/admin/platform?tab=health` | 301 |
-| `/admin/runtime` | `/admin/platform?tab=runtime` | 301 |
-| `/admin/storage` | `/admin/platform?tab=storage` | 301 |
-| `/admin/diagnostics` | `/admin/platform?tab=health` | 301 (folded into Health) |
-| `/admin/retrieval` | `/admin/ai?tab=retrieval` | 301 (canonical here; Platform tab links across) |
-| `/admin/ocr` | `/admin/content?tab=ocr` | 301 |
-| `/admin/ai-health` | `/admin/ai?tab=health` | 301 |
-| `/admin/feedback` | `/admin/analytics?tab=feedback` | 301 |
-| `/admin/notifications` | `/admin/analytics?tab=notifications` | 301 |
-| `/admin/pipeline` | `/admin/content?tab=review` | 301 |
-| `/admin/studio` | `/admin/content?tab=draft` | 301 |
-| `/admin/pyq-ops` | `/admin/exams?tab=pyqs` | 301 |
-| `/admin/pyq-review` | `/admin/exams?tab=review` | 301 |
-| `/admin/roles` | `/admin/users?tab=roles` | 301 |
-| `/admin/sessions` | `/admin/users?tab=sessions` | 301 |
-| `/admin/auth` | `/admin/users?tab=audit` | 301 (auth diagnostics merges into audit) |
-| `/admin/referrals` | `/admin/community?tab=referrals` | 301 |
-| `/admin/beta` | `/admin/community?tab=beta` | 301 |
-| `/admin/enroll-mfa` | `/admin/settings/mfa` | keep old path as 301 (MFA gate still deep-links; update gate to new path) |
+### Feature scope this phase
 
-**Nothing is deleted for capability reasons** — every existing page's UI moves into a tab component under the new destination. Redirect stubs preserve deep links for one release.
+Landing in Phase 3:
+- Three-panel layout (280 / flex / 340) desktop; drawers on mobile.
+- Canvas: zoom (25/50/75/100/150/200 + fit), wheel/pinch zoom, spacebar pan, grid, snap-to-grid, magnetic alignment guides, drag reposition, resize handles.
+- Selection: single + multi (⇧click), keyboard nudge, duplicate, delete.
+- Inspector: text (font, size, weight, alignment, color, spacing, lists, link, highlight) and card (radius, padding, shadow, border, background, opacity, gradient).
+- Rich text: bold/italic/underline/strike, lists, code, superscript/subscript, KaTeX inline math via existing `katex` (already in tree? verified before adding).
+- Layers panel with drag-reorder, show/hide, lock.
+- Assets: subject-aware icon set (Biology/Chemistry/Physics/CS/History/Geography) using lucide subset + curated SVGs; no generic emoji.
+- Shape library (18 shapes) as inserted blocks (`kind: "shape"`).
+- Smart Sections: one-click transform of a section into Card / Timeline / Callout / Process / Comparison / Definition / Example / Exam Tip / Warning / Formula / Key Point.
+- Theme Engine: switching theme rewrites typography scale, spacing, radius, shadow tokens across every block.
+- Palette Engine: swaps `color`/`bg` per block using semantic role mapping (primary/secondary/accent/neutral).
+- Auto Layout: Reorganize / Compact / Balanced / Poster / Study Sheet / Print Layout presets.
+- Raman AI Panel: 17 actions listed in the brief, wired to the existing AI gateway server function used by the wizard. Scope selector: *Selection* or *Entire document*.
+- Quick Actions floating bar: Beautify, Compress, Expand, Add Icons, Improve Typography, Increase Contrast, Improve Hierarchy, Generate Illustration.
+- Autosave: debounced 800 ms → localStorage draft; unsaved-changes indicator; conflict detection on load.
+- Version History: snapshot on Save; list with timestamp; Restore / Duplicate; Compare *(stub — opens diff placeholder)*.
+- Print Preview: A4/A3/Letter + margins + ink-saver toggle, uses existing PDF pipeline.
+- Hotkeys: ⌘Z ⌘⇧Z ⌘D Del ⌘S ⌘= ⌘- ⌘0 Space-pan ⌘A.
+- A11y: focus rings, ARIA labels on every tool, `prefers-reduced-motion`, high-contrast palette variant.
+- Performance: memoized `BlockRenderer`, virtualized layers list, debounced inspector writes, canvas transform via CSS `transform` (no re-render on pan/zoom).
 
-## Permissions matrix
+Deferred with extension points only (documented in `extension-points.ts`):
+- Real-time collab, comments, teacher review, presence, presentation mode, whiteboard mode, voice explanations, connector auto-routing between blocks (basic straight/orthogonal connectors ship; curved animated routing is stubbed), AI illustration generation (button routes to existing image-gen server fn where available; otherwise disabled with tooltip).
 
-| Destination | Student | Moderator | Admin | Super Admin |
-|---|---|---|---|---|
-| Dashboard | ✗ | ✓ (read) | ✓ | ✓ |
-| Users → Users/Sessions/Invitations | ✗ | ✗ | ✓ | ✓ |
-| Users → Roles | ✗ | ✗ | read | ✓ (mutate) |
-| Users → Audit Log | ✗ | read | ✓ | ✓ |
-| Content → Draft/Review/OCR/Imports/Assets | ✗ | ✓ | ✓ | ✓ |
-| Content → Published | ✗ | ✓ (read) | ✓ | ✓ |
-| Exams → all tabs | ✗ | ✓ (Review only) | ✓ | ✓ |
-| AI → Health/Models/Embeddings/Retrieval/Costs | ✗ | ✗ | ✓ | ✓ |
-| Platform → all tabs | ✗ | ✗ | ✓ | ✓ |
-| Analytics → Product/Feedback | ✗ | read | ✓ | ✓ |
-| Analytics → Notifications | ✗ | ✗ | ✓ | ✓ |
-| Community → all tabs | ✗ | ✓ | ✓ | ✓ |
-| Settings → Profile/MFA | (self) | (self) | (self) | (self) |
-| Settings → Feature Flags | ✗ | ✗ | read | ✓ |
-| Settings → Danger | ✗ | ✗ | ✗ | ✓ |
+### Data model changes
 
-Enforcement stays where it is today: the `/admin` layout gates `admin`+`super_admin`; individual mutations continue to call `requireSupabaseAuth` + `has_role`. Moderator-only surfaces (audit read, content review) become a sibling `/staff` gate in a follow-up — not in scope for this refactor.
+Non-breaking additions to `Block`:
+- `locked?: boolean`, `hidden?: boolean`, `z?: number`
+- `role?: "primary" | "secondary" | "accent" | "neutral"` (drives palette engine)
+- `shape?: ShapeId` when `kind === "shape"`
+- `rich?: boolean` — when true, `content` is stored as sanitized HTML
 
-## File plan
+Non-breaking on `Infographic`:
+- `versions?: Array<{ id; ts; label?; snapshot: Block[] }>`
+- `themeOverrides?: Partial<ThemeTokens>`
 
-New:
-- `src/routes/_authenticated/admin.users.tsx` — layout with tab strip + `<Outlet />`
-- `src/routes/_authenticated/admin.users.index.tsx` (Users)
-- `src/routes/_authenticated/admin.users.roles.tsx`
-- `src/routes/_authenticated/admin.users.sessions.tsx`
-- `src/routes/_authenticated/admin.users.invitations.tsx` (Coming Soon panel — feature not built)
-- `src/routes/_authenticated/admin.users.audit.tsx`
-- `admin.content.tsx` becomes a layout; add `admin.content.{draft,review,published,ocr,imports,assets}.tsx`
-- `admin.exams.tsx` layout + `{index,syllabus,pyqs,review,analytics}` tabs
-- `admin.ai.tsx` layout + `{health,models,embeddings,retrieval,costs}` tabs
-- `admin.platform.tsx` layout + `{health,runtime,storage,workers,retrieval,ocr,flags,logs}` tabs
-- `admin.analytics.tsx` layout + `{product,feedback,notifications}` tabs
-- `admin.community.tsx` layout + `{index,referrals,ambassadors,campaigns,beta}` tabs
-- `admin.settings.tsx` layout + `{profile,mfa,flags,danger}` tabs
-- `src/components/admin/tab-nav.tsx` — shared tab strip
+Migration: absent fields default; old infographics render unchanged.
 
-Refactored (extract page bodies into components):
-- Existing 21 leaf files' bodies become `src/components/admin/{destination}/{tab}-panel.tsx` and are imported by the new tab route files.
+### Route changes
 
-Redirected (leaf files replaced with `beforeLoad → redirect()` stubs, then deleted next release):
-- `admin-console`, `admin.overview`, `admin.observability`, `admin.runtime`, `admin.storage`, `admin.diagnostics`, `admin.retrieval`, `admin.ocr`, `admin.ai-health`, `admin.feedback`, `admin.notifications`, `admin.pipeline`, `admin.studio`, `admin.pyq-ops`, `admin.pyq-review`, `admin.roles`, `admin.sessions`, `admin.auth`, `admin.referrals`, `admin.beta`
+`src/routes/_authenticated/infographics.tsx`:
+- Line ~429: swap `<Editor .../>` for `<StudioEditor .../>` and remove the now-unused local `Editor` component + its helpers that migrate into `editor/`.
+- Keep `emptyInfographic`, `TEMPLATES`, `THEMES`, `PALETTES` where they live; export them from a small shim so the editor module imports them without a circular dep.
 
-Updated:
-- `src/routes/_authenticated/admin.tsx` — MFA gate redirect target flips to `/admin/settings/mfa`
-- `src/components/admin/admin-shell.tsx` — sidebar rebuilt to the 9 destinations; group headers removed
-- `src/components/admin/admin-command-palette.tsx` — command targets updated to new routes
-- `src/routes/_authenticated/admin.index.tsx` — quick-action + health-card links updated
+### Explicit non-goals for this phase
 
-Coming Soon (feature not yet built — surfaced, not silently redirected):
-- Users → Invitations
-- Exams → Analytics (if no backend yet — will confirm during implementation)
-- Settings → Feature Flags (if no backend yet — same)
+- No backend persistence beyond localStorage (Cloud sync stays as-is via the existing route save path).
+- No live multi-user editing.
+- No comments UI.
+- No presentation/whiteboard mode.
+- No AI illustration generator UI beyond the action stub.
 
-## Result
+### Verification
 
-- Sidebar: **22 → 9 items** (≈ 59% reduction, exceeds 30-40% target)
-- Routes: 23 leaves → 9 destinations + ~30 tab leaves, but only 9 in navigation
-- Zero silent redirects to unrelated pages — every legacy URL lands on the tab that owns its capability
-- Zero capability loss — every page's body moves into a tab
-- Explicit role matrix per destination, ready to wire per-tab guards in follow-up
+- `tsgo --noEmit` green.
+- Manually load an existing infographic → confirm blocks render, theme switch updates all, undo/redo works, autosave indicator toggles, export PDF still produces the same output.
+- Playwright smoke: open `/infographics` → New → wizard → Generate → editor loads → toolbar visible → theme switch changes canvas → export PDF button clickable.
 
-## Out of scope (call out for follow-up)
+### Estimated size
 
-- Building the `/staff` (moderator) parallel gate
-- Deleting redirect stubs (kept for one release for deep links)
-- Wiring per-tab role gates beyond the destination-level `admin` check
-- Any visual redesign beyond the shared tab strip
+~14 new files, ~2,400 net lines added, ~450 lines removed from the route file. One follow-up turn likely needed for polish once you exercise the UI.
