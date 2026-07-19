@@ -92,14 +92,12 @@ function ProfilePage() {
     },
   });
 
-  const { data: profileRow } = useQuery({
-    queryKey: ["profile-row", user?.id], enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("full_name, avatar_url, learner_profile").eq("id", user!.id).maybeSingle();
-      return data;
-    },
-    staleTime: 60_000,
-  });
+  // profile-row is owned by useStudentIdentity(); read the shared cache entry
+  // instead of firing a duplicate query. React Query dedupes by key so this is
+  // free — see docs/react-query-architecture.md.
+  const profileRow = qc.getQueryData<{ full_name?: string; avatar_url?: string; learner_profile?: Record<string, unknown> | null } | null | undefined>(
+    ["profile-row", user?.id],
+  );
 
   const { data: heatmap = [] } = useQuery({
     queryKey: ["profile-heatmap", user?.id], enabled: !!user,

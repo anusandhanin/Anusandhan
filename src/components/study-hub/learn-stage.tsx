@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { invalidate } from "@/lib/query-invalidation";
 import { Link } from "@tanstack/react-router";
 import {
   GraduationCap, Sparkles, Eye, Pencil, ArrowRight, RefreshCw, Maximize2,
@@ -52,7 +53,7 @@ export function LearnStage({ hub, slug, userId }: { hub: StudyHub; slug: string;
       try {
         await saveHubNote(note.id, { title, content });
         savedRef.current = { title, content };
-        qc.invalidateQueries({ queryKey: ["ai-notes"] });
+        invalidate.notes.afterMutation(qc);
         qc.invalidateQueries({ queryKey: ["hub-note", userId, hub.id] });
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Couldn't save");
