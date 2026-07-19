@@ -36,6 +36,7 @@ import { GeneratorShell } from "@/components/mock-tests/studio/generator/generat
 import { StudioLibrary } from "@/components/mock-tests/studio/library";
 import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel, ReviewCards } from "@/components/mock-tests/studio/review";
+import { ResultsReport } from "@/components/mock-tests/studio/results/results-report";
 import { ExamIntelligenceReport } from "@/components/mock-tests/studio/intelligence/exam-intelligence-report";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
