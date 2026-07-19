@@ -8,10 +8,9 @@
  * We deliberately avoid `if (user.isPremium)` sprinkled everywhere.
  */
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { Crown, Sparkles, Lock, ArrowRight, Compass, Heart, Trophy, CalendarRange, TrendingUp, BarChart3 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { checkEntitlement } from "@/integrations/entitlements";
+import { useEntitlement } from "@/hooks/use-entitlement";
 
 const BENEFITS = [
   { icon: CalendarRange, title: "Weekly coaching reviews", body: "A personal debrief every week — what worked, what to fix, what's next." },
@@ -24,12 +23,7 @@ const BENEFITS = [
 
 export function MentorPremiumGate({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-  const { data, isLoading } = useQuery({
-    queryKey: ["entitlement", "raman.pro_models", user?.id],
-    enabled: !!user?.id,
-    queryFn: () => checkEntitlement(user!.id, { key: "raman.pro_models" }),
-    staleTime: 60_000,
-  });
+  const { data, isLoading } = useEntitlement("raman.pro_models");
 
   if (!user || isLoading) {
     return (

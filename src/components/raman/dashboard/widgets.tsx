@@ -17,7 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
-import { checkEntitlement } from "@/integrations/entitlements";
+import { useEntitlement } from "@/hooks/use-entitlement";
 import { WidgetEmpty } from "./widget-frame";
 
 function greeting(now = new Date()) {
@@ -349,15 +349,9 @@ export function RecommendationsWidget() {
 
 /** Mentor Preview — tasteful upsell for free users; deep link for premium. */
 export function MentorPreviewWidget() {
-  const { user } = useAuth();
   const { si } = useRamanContext();
   const weakCount = (si?.mastery?.weak ?? []).length;
-  const q = useQuery({
-    queryKey: ["entitlement", "raman.pro_models", user?.id],
-    enabled: !!user?.id,
-    staleTime: 60_000,
-    queryFn: () => checkEntitlement(user!.id, { key: "raman.pro_models" }),
-  });
+  const q = useEntitlement("raman.pro_models");
   const isPremium = !!q.data?.allowed;
 
   return (

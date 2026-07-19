@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useStudentIdentity } from "@/lib/student-identity";
 import {
   Flame, Trophy, Award, Settings, LogOut, ChevronRight, Crown,
   Zap, Target, Sparkles, BarChart3, ShieldCheck, GraduationCap,
@@ -78,21 +79,10 @@ function ProfilePage() {
   // V8: continue reading the profile at the exact scroll offset the student left.
   useRestoreScroll("profile.page", { target: "window" });
 
-  const { data: xp } = useQuery({
-    queryKey: ["user-xp", user?.id], enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase.from("user_xp").select("total_xp, level").eq("user_id", user!.id).maybeSingle();
-      return data ?? { total_xp: 0, level: 1 };
-    },
-  });
-
-  const { data: streak } = useQuery({
-    queryKey: ["user-streak", user?.id], enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase.from("user_streaks").select("current_streak, longest_streak").eq("user_id", user!.id).maybeSingle();
-      return data ?? { current_streak: 0, longest_streak: 0 };
-    },
-  });
+  // Hoisted: single subscription across profile page + sidebar identity.
+  const identity = useStudentIdentity();
+  const xp = { total_xp: identity.totalXp, level: identity.level };
+  const streak = { current_streak: identity.streak, longest_streak: identity.longestStreak };
 
   const { data: attempts = [] } = useQuery({
     queryKey: ["my-attempts-count", user?.id], enabled: !!user,
@@ -108,6 +98,7 @@ function ProfilePage() {
       const { data } = await supabase.from("profiles").select("full_name, avatar_url, learner_profile").eq("id", user!.id).maybeSingle();
       return data;
     },
+    staleTime: 60_000,
   });
 
   const { data: heatmap = [] } = useQuery({

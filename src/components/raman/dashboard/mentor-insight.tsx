@@ -6,22 +6,14 @@
  * insight bullets. Premium users get a direct deep-link to Mentor.
  */
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { Crown, Compass, Lock } from "lucide-react";
-import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
-import { checkEntitlement } from "@/integrations/entitlements";
+import { useEntitlement } from "@/hooks/use-entitlement";
 
 export function MentorInsight() {
-  const { user } = useAuth();
   const { si } = useRamanContext();
   const weakAreas = (si?.mastery?.weak ?? []).slice(0, 3);
-  const q = useQuery({
-    queryKey: ["entitlement", "raman.pro_models", user?.id],
-    enabled: !!user?.id,
-    staleTime: 60_000,
-    queryFn: () => checkEntitlement(user!.id, { key: "raman.pro_models" }),
-  });
+  const q = useEntitlement("raman.pro_models");
   const isPremium = !!q.data?.allowed;
   const count = Math.max(3, weakAreas.length);
 

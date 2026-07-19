@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { memo, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useStudentIdentity } from "@/lib/student-identity";
 import {
   Flame, Sparkles, Clock, Target, CheckCircle2, Circle, Rocket,
   BookOpen, GraduationCap, PlayCircle, Layers, RefreshCw,
@@ -121,20 +122,9 @@ function Dashboard() {
   const { stats, mission, recommendations, refresh } = useLearningEngine();
   const timeline = useLearningTimeline();
 
-  const { data: streak } = useQuery({
-    queryKey: ["user-streak", user?.id],
-    enabled: !!user,
-    staleTime: 60_000,
-    gcTime: 5 * 60_000,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("user_streaks")
-        .select("current_streak, longest_streak")
-        .eq("user_id", user!.id)
-        .maybeSingle();
-      return data ?? { current_streak: 0, longest_streak: 0 };
-    },
-  });
+  // Shared with sidebar's <StudentIdentity/>; React Query dedupes on key.
+  const identity = useStudentIdentity();
+  const streak = { current_streak: identity.streak, longest_streak: identity.longestStreak };
 
   const { data: weekAttempts = [] } = useQuery({
     queryKey: ["week-attempts", user?.id],
