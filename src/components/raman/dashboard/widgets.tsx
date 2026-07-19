@@ -17,7 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useRamanContext } from "@/lib/raman-context";
-import { checkEntitlement } from "@/integrations/entitlements";
+import { useEntitlement } from "@/hooks/use-entitlement";
 import { WidgetEmpty } from "./widget-frame";
 
 function greeting(now = new Date()) {
