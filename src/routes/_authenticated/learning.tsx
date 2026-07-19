@@ -44,6 +44,8 @@ import {
 import { AchievementShelf } from "@/features/learning-hub/achievements";
 import { UniversalLearningSearch } from "@/features/learning-hub/search";
 import { LearningVault } from "@/features/learning-hub/vault";
+import { KnowledgeGraphSection } from "@/features/learning-hub/knowledge-graph";
+import { LearningJourneySection } from "@/features/learning-hub/journey";
 
 export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
