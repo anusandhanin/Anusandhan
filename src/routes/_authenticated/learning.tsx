@@ -147,15 +147,23 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
 
   return (
     <>
+      <MilestoneCelebration data={data} />
+
       <LearningHero name={name} data={data} />
 
+      <SmartNextActionSection data={data} />
+
       <UniversalLearningSearch />
+
+      <RevisionQueueSection data={data} />
+
+      <RamanIntelligenceSection data={data} />
 
       <ContinueLearningCard data={data} />
 
       <LearningVault />
 
-
+      <LearningDnaSection data={data} />
 
       <section className="space-y-3">
         <SectionHeader
@@ -166,6 +174,10 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
       </section>
 
       <LearningCalendar days={heatmapDays} title="Study activity · last 365 days" />
+
+      <KnowledgeGraphSection data={data} />
+
+      <LearningJourneySection data={data} />
 
       <RamanInsights data={data} />
 
