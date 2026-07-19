@@ -46,6 +46,11 @@ import { UniversalLearningSearch } from "@/features/learning-hub/search";
 import { LearningVault } from "@/features/learning-hub/vault";
 import { KnowledgeGraphSection } from "@/features/learning-hub/knowledge-graph";
 import { LearningJourneySection } from "@/features/learning-hub/journey";
+import { RevisionQueueSection } from "@/features/learning-hub/revision";
+import { LearningDnaSection } from "@/features/learning-hub/dna";
+import { RamanIntelligenceSection } from "@/features/learning-hub/raman-intel";
+import { SmartNextActionSection } from "@/features/learning-hub/next-action";
+import { MilestoneCelebration } from "@/features/learning-hub/celebrations/milestone";
 
 export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
