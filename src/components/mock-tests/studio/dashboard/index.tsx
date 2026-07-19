@@ -63,7 +63,8 @@ export function StudioDashboard(props: StudioDashboardProps) {
   }, [metrics.submittedAttempts]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 md:space-y-10">
+
       {/* 1 · Hero (unchanged look, minor label polish) */}
       <HeroPanel
         examName={examName}
