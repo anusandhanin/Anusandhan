@@ -1071,6 +1071,12 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
           {matches.length > 0 && <span className="text-[10px] text-brand ml-1">{matches.length}</span>}
         </div>
         <div className="ml-auto flex items-center gap-1">
+          <TBtn onClick={() => setFocusPathId(focusPathId ? null : selectedId)}
+                title={focusPathId ? "Exit focus path" : "Focus selected path"}
+                icon={Filter} active={!!focusPathId} />
+          <TBtn onClick={() => setHideLabels(!hideLabels)}
+                title={hideLabels ? "Show labels" : "Hide labels (revision)"}
+                icon={hideLabels ? Eye : EyeOff} active={hideLabels} />
           <TBtn onClick={() => setShowMini(!showMini)} title="Mini map" icon={MapIcon} active={showMini} />
           <TBtn onClick={() => setShowInspector(!showInspector)} title="Inspector" icon={showInspector ? EyeOff : Eye} />
           <TBtn onClick={() => setFullscreen(!fullscreen)} title="Fullscreen" icon={fullscreen ? Minimize2 : Maximize2} />
@@ -1097,20 +1103,27 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
       </div>
 
       <div className={`grid gap-3 ${showInspector ? "lg:grid-cols-[1fr_280px]" : ""}`}>
-        <div ref={canvasRef} className="relative bg-card border border-border rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing" style={{ height: fullscreen ? "calc(100vh - 180px)" : "600px" }}>
+        <div ref={canvasRef}
+             className="relative rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing ring-1 ring-border/60"
+             style={{ height: fullscreen ? "calc(100vh - 180px)" : "620px", background: themeObj.bg }}>
           <MapCanvas
             root={root} layout={layout} theme={themeObj}
             zoom={zoom} pan={pan} selectedId={selectedId}
             matches={matches} search={search}
+            focusPathId={focusPathId}
+            hideLabels={hideLabels}
+            entered={entered}
             onSelect={setSelectedId}
             onToggleCollapse={toggleCollapse}
             onAddChild={addChild} onDelete={deleteN}
             onRename={renameNode}
           />
-          {showMini && <MiniMap root={root} pan={pan} zoom={zoom} />}
+          {showMini && <MiniMap root={root} pan={pan} zoom={zoom} theme={themeObj} selectedId={selectedId} />}
           <div className="absolute bottom-3 left-3 flex gap-2 text-[10px] text-muted-foreground">
-            <span className="bg-card/80 backdrop-blur px-2 py-1 rounded-lg border border-border"><Move className="inline size-3" /> Drag to pan</span>
-            <span className="bg-card/80 backdrop-blur px-2 py-1 rounded-lg border border-border"><ZoomInIcon className="inline size-3" /> Click node to edit</span>
+            <span className="bg-card/85 backdrop-blur px-2 py-1 rounded-lg ring-1 ring-border/60"><Move className="inline size-3" /> Drag to pan</span>
+            <span className="bg-card/85 backdrop-blur px-2 py-1 rounded-lg ring-1 ring-border/60"><ZoomInIcon className="inline size-3" /> Click node to edit</span>
+            {focusPathId && <span className="bg-brand-soft/90 text-brand px-2 py-1 rounded-lg ring-1 ring-brand/30 font-semibold">Focus path</span>}
+            {hideLabels && <span className="bg-amber-100 text-amber-900 px-2 py-1 rounded-lg ring-1 ring-amber-300 font-semibold">Revision mode · click to reveal</span>}
           </div>
         </div>
 
