@@ -1929,6 +1929,16 @@ function Results({
 
       <AchievementBar test={test} attempt={attempt} all={allAttempts} />
 
+      {/* Exam Intelligence — premium mentor report */}
+      <ExamIntelligenceReport
+        test={test}
+        attempt={attempt}
+        allTests={[test]}
+        allAttempts={allAttempts}
+        onRetry={onRetry}
+        onAdaptive={onRecovery}
+      />
+
       <RamanMemory test={test} attempt={attempt} all={allAttempts} />
 
       {/* Next best move — AI coaching panel */}
