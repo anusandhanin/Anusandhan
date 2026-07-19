@@ -53,14 +53,14 @@ async function safe<T>(fn: () => Promise<T | null>): Promise<T | null> {
   }
 }
 
-export function useNotifications() {
+export function useNotifications(opts?: { enabled?: boolean }) {
   const { user } = useAuth();
   const uid = user?.id;
   const nowIso = new Date().toISOString();
 
   const query = useQuery({
     queryKey: ["notifications", uid],
-    enabled: !!uid,
+    enabled: !!uid && (opts?.enabled ?? true),
     staleTime: 60_000,
     queryFn: async (): Promise<Notification[]> => {
       if (!uid) return [];
