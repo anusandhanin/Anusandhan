@@ -20,7 +20,12 @@ import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/mind-maps")({
-  head: () => ({ meta: [{ title: "Mind Maps Studio — Anusandhan" }] }),
+  head: () => ({
+    meta: [
+      { title: "Mind Maps — Anusandhan" },
+      { name: "description", content: "Turn any topic into a beautiful, exam-focused network of connected ideas." },
+    ],
+  }),
   component: MindMapsStudio,
 });
 
