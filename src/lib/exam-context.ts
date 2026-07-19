@@ -183,12 +183,12 @@ export function useSetSelectedExam() {
 
 /* ────────────────────────────── rich profile ────────────────────────────── */
 
-export function useExamProfile() {
+export function useExamProfile(opts?: { enabled?: boolean }) {
   const { user } = useAuth();
   const fn = useServerFn(getExamProfile);
   return useQuery({
     queryKey: ["exam-profile", user?.id],
-    enabled: !!user,
+    enabled: !!user && (opts?.enabled ?? true),
     staleTime: 60_000,
     queryFn: () => fn(),
   });
