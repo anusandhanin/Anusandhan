@@ -70,7 +70,7 @@ export function useGraph(graph: KnowledgeGraph, opts: UseGraphOptions = {}): Use
       let cur: string | null = id;
       while (cur) {
         visible.add(cur);
-        const parent = graph.byId.get(cur)?.parentId ?? null;
+        const parent: string | null = graph.byId.get(cur)?.parentId ?? null;
         cur = parent;
       }
     };

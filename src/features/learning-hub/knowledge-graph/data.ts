@@ -324,8 +324,9 @@ export function buildGraphFromHub(data: LearningHubData): KnowledgeGraph {
       subjectCounters.bookmarks += chapterCounters.bookmarks;
       subjectCounters.questions += chapterCounters.questions;
       subjectCounters.revisionDue += chapterCounters.revisionDue;
-      if (!subjectLastAt || (chapterLastAt && chapterLastAt > subjectLastAt)) {
-        subjectLastAt = chapterLastAt;
+      const clAt: string | null = chapterLastAt;
+      if (!subjectLastAt || (clAt && clAt > subjectLastAt)) {
+        subjectLastAt = clAt;
       }
     });
 
