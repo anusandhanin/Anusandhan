@@ -21,5 +21,7 @@
 export * as ai from "./ai";
 export * as templates from "./templates";
 export * as polish from "./polish";
+export * as hardening from "./hardening";
 export * from "./types";
+
 
