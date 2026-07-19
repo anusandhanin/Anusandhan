@@ -823,13 +823,13 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
       </div>
 
       <aside className="space-y-3">
-        <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 rounded-2xl p-5 sticky top-20">
+        <div className="bg-[color:var(--warm-bg,#fdfaf3)] border border-border/60 rounded-2xl p-5 sticky top-20">
           <Sparkles className="size-6 text-brand mb-3" />
           <h3 className="font-heading font-bold mb-1">Ready to generate?</h3>
           <p className="text-xs text-muted-foreground mb-4">A starter map is created instantly. Connect OpenAI later to auto-fill rich nodes.</p>
           <button
             onClick={handleGenerate} disabled={generating}
-            className="w-full px-4 py-3 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full px-4 py-3 rounded-xl bg-foreground text-background text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {generating ? (<><RefreshCw className="size-4 animate-spin" /> Generating...</>) : (<><Wand2 className="size-4" /> Generate Mind Map</>)}
           </button>
@@ -1045,7 +1045,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
       </div>
 
       {/* AI quick actions */}
-      <div className="bg-gradient-to-r from-indigo-500/5 to-purple-500/5 border border-indigo-500/20 rounded-2xl p-2 mb-3 flex flex-wrap gap-1.5 items-center">
+      <div className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-2 mb-3 flex flex-wrap gap-1.5 items-center">
         <Sparkles className="size-4 text-brand ml-2" />
         <span className="text-xs font-bold text-brand mr-1">Actions:</span>
         {["Regenerate Branch", "Expand Topic", "Simplify Map", "Make More Detailed", "Convert to Flashcards", "Convert to Notes", "Convert to Quiz", "Convert to Study Plan"].map((a) => (
