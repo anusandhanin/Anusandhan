@@ -1,4 +1,5 @@
 export { AIReviewPanel, type AIReviewPanelProps } from "./ai-review-panel";
+export { ReviewCards } from "./review-cards";
 export { useMockInsights } from "./use-mock-insights";
 export {
   buildMockInsight,
