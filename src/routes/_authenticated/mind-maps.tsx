@@ -113,9 +113,8 @@ const SOURCES = [
 const THEMES = [
   { id: "ocean", name: "Ocean", colors: ["#0ea5e9", "#06b6d4", "#14b8a6", "#10b981"] },
   { id: "warm", name: "Warm", colors: ["#f97316", "#f59e0b", "#eab308", "#84cc16"] },
-  { id: "ocean", name: "Ocean", colors: ["#0ea5e9", "#06b6d4", "#14b8a6", "#10b981"] },
-  { id: "sunset", name: "Sunset", colors: ["#f97316", "#f59e0b", "#ef4444", "#ec4899"] },
   { id: "forest", name: "Forest", colors: ["#10b981", "#14b8a6", "#84cc16", "#22c55e"] },
+  { id: "coral", name: "Coral", colors: ["#f43f5e", "#f97316", "#eab308", "#06b6d4"] },
   { id: "mono", name: "Mono", colors: ["#475569", "#64748b", "#94a3b8", "#cbd5e1"] },
 ];
 
