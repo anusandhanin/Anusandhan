@@ -1114,6 +1114,21 @@ function Runner({
   const visitStartRef = useRef(Date.now());
   const runnerRootRef = useRef<HTMLDivElement | null>(null);
 
+  // Premium player modes + panels
+  const [focusMode, setFocusMode] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [showCalc, setShowCalc] = useState(false);
+  const [online, setOnline] = useState<boolean>(typeof navigator !== "undefined" ? navigator.onLine : true);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
+
   const totalSec = test.durationMinutes * 60;
   const remaining = Math.max(0, totalSec - elapsed);
 
@@ -1235,7 +1250,12 @@ function Runner({
       if ((e.target as HTMLElement).matches("input, textarea, select")) return;
       if (e.key === "n" || e.key === "ArrowRight") { e.preventDefault(); goto(idx + 1); }
       else if (e.key === "p" || e.key === "ArrowLeft") { e.preventDefault(); goto(idx - 1); }
-      else if (e.key === "m") { e.preventDefault(); setA({ marked: !a.marked }); }
+      else if (e.key === "m" || e.key === "b") { e.preventDefault(); setA({ bookmarked: !a.bookmarked }); }
+      else if (e.key === "r") { e.preventDefault(); setA({ marked: !a.marked }); }
+      else if (e.key === "f") { e.preventDefault(); setFs((v) => !v); }
+      else if (e.key === "z") { e.preventDefault(); setZenMode((v) => !v); }
+      else if (e.key === "F") { e.preventDefault(); setFocusMode((v) => !v); }
+      else if (e.key === "c") { e.preventDefault(); setShowCalc((v) => !v); }
       else if (e.key === "?") { e.preventDefault(); setShowShortcuts(true); }
       else if (["1","2","3","4","5","6","7","8","9"].includes(e.key) && q.options) {
         const n = parseInt(e.key, 10) - 1;
@@ -1244,7 +1264,7 @@ function Runner({
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [idx, a.marked, q]); // eslint-disable-line
+  }, [idx, a.marked, a.bookmarked, q]); // eslint-disable-line
 
   const timerTone = remaining < 120 ? "danger" : remaining < 600 ? "warn" : "calm";
   const answeredCount = counts.answered + counts["answered-marked"];
@@ -1254,152 +1274,173 @@ function Runner({
   const finalMinuteShake = remaining > 0 && remaining <= 60 ? "cbt-shake" : "";
 
   return (
-    <div ref={runnerRootRef} className={fs ? "fixed inset-0 z-50 bg-background overflow-auto p-2 sm:p-4" : ""}>
-      <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm">
-        {/* Top bar — sticky command center */}
-        <div className="sticky top-0 z-30 border-b border-slate-800/70 bg-slate-950/95 backdrop-blur supports-[backdrop-filter]:bg-slate-950/80 text-slate-100">
-          <div className="flex items-center justify-between gap-3 px-3 sm:px-5 py-3">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 min-w-0">
-              <button aria-label="Exit test" onClick={onExit} className="p-2 rounded-xl hover:bg-slate-800/80 shrink-0 transition">
-                <ArrowLeft className="size-4" />
-              </button>
-              <div className="min-w-0">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-300 truncate">
-                  {EXAM_TEMPLATES.find((e) => e.id === test.exam)?.label} · {test.mode}
-                </div>
-                <div className="font-semibold truncate text-sm sm:text-[15px] tracking-tight">{test.title}</div>
+    <div
+      ref={runnerRootRef}
+      className={[
+        "min-h-[100dvh] bg-[#faf7f1] dark:bg-slate-950 text-foreground antialiased",
+        fs ? "fixed inset-0 z-50 overflow-auto" : "",
+      ].join(" ")}
+    >
+      {/* HEADER — sticky */}
+      <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div className="max-w-[1600px] mx-auto grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:gap-4 items-center px-3 sm:px-5 h-14">
+          <div className="flex items-center gap-2 min-w-0">
+            <button aria-label="Exit test" onClick={onExit} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0 transition">
+              <ArrowLeft className="size-4" />
+            </button>
+            <div className="min-w-0">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400 truncate">
+                {EXAM_TEMPLATES.find((e) => e.id === test.exam)?.label} · {test.mode}
+              </div>
+              <div className="font-semibold truncate text-[13.5px] tracking-tight text-slate-900 dark:text-slate-100">
+                {test.title}
               </div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <div
-                className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${
-                  savedLabel.state === "saving" ? "bg-indigo-500/15 text-indigo-200" :
-                  "bg-emerald-500/10 text-emerald-300"
-                }`}
-                aria-live="polite"
-                aria-label={savedLabel.aria}
-              >
-                {savedLabel.state === "saving"
-                  ? <Loader2 className="size-3 animate-spin" />
-                  : <Check className="size-3" />}
-                <span className="tabular-nums">{savedLabel.text}</span>
+            <div className="hidden md:flex items-center gap-2 pl-3 ml-1 border-l border-slate-200 dark:border-slate-800 min-w-[220px]">
+              <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                Question <span className="text-slate-900 dark:text-slate-100 font-semibold tabular-nums">{idx + 1}</span> of {test.questions.length}
               </div>
+              <div className="relative h-1.5 flex-1 rounded-full bg-slate-100 dark:bg-slate-800/70 overflow-hidden min-w-[80px]">
+                <div className="absolute inset-y-0 left-0 bg-emerald-400/70 rounded-full transition-[width] duration-500 ease-out" style={{ width: `${answeredPct}%` }} />
+                <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-500 rounded-full transition-[width] duration-500 ease-out" style={{ width: `${progressPct}%` }} />
+              </div>
+              <span className="text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-400 shrink-0">{answeredPct}%</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {!zenMode && (
               <div
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono font-semibold tabular-nums text-sm border transition ${
+                className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono font-semibold tabular-nums text-[13px] border transition ${
                   timerTone === "danger"
-                    ? `bg-rose-500/15 text-rose-200 border-rose-500/40 shadow-[0_0_0_1px_rgba(244,63,94,0.35),0_0_24px_-6px_rgba(244,63,94,0.65)] ${finalMinuteShake}`
+                    ? `bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-200 border-rose-300 dark:border-rose-500/40 ${finalMinuteShake}`
                     : timerTone === "warn"
-                    ? "bg-amber-500/15 text-amber-200 border-amber-500/40"
-                    : "bg-slate-800/70 text-slate-100 border-slate-700"
+                    ? "bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-500/40"
+                    : "bg-slate-50 dark:bg-slate-900/70 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700"
                 }`}
                 aria-label={`Time remaining ${fmtTime(remaining)}`}
               >
-                <Timer className={`size-3.5 ${timerTone === "danger" ? "animate-pulse" : ""}`} /> {fmtTime(remaining)}
+                <Timer className={`size-3.5 ${timerTone === "danger" ? "animate-pulse" : ""}`} />
+                {fmtTime(remaining)}
               </div>
-              <button aria-label="Shortcuts" onClick={() => setShowShortcuts(true)} className="p-2 rounded-xl hover:bg-slate-800/80 hidden sm:inline-flex transition"><Keyboard className="size-4" /></button>
-              <button aria-label="Theme" onClick={() => setDark(!dark)} className="p-2 rounded-xl hover:bg-slate-800/80 transition">
-                {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-              </button>
-              <button aria-label="Fullscreen" onClick={() => setFs(!fs)} className="p-2 rounded-xl hover:bg-slate-800/80 transition">
-                {fs ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-              </button>
-              <button aria-label="Open palette" onClick={() => setPaletteOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-slate-800/80 transition">
-                <ListChecks className="size-4" />
-              </button>
-              <button
-                onClick={submit}
-                className="ml-1 hidden sm:inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold px-3.5 py-1.5 rounded-xl text-sm transition shadow-sm"
-              >
-                <Check className="size-4" /> Submit
-              </button>
+            )}
+            <div
+              className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium ${
+                savedLabel.state === "saving"
+                  ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-200"
+                  : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+              }`}
+              aria-live="polite"
+              aria-label={savedLabel.aria}
+            >
+              {savedLabel.state === "saving" ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3" />}
+              <span className="tabular-nums">{savedLabel.text}</span>
             </div>
-          </div>
+            <div
+              className={`hidden xl:inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[10px] font-medium ${
+                online ? "bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400" : "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
+              }`}
+              aria-label={online ? "Online" : "Offline"}
+            >
+              <span className={`size-1.5 rounded-full ${online ? "bg-emerald-500" : "bg-rose-500"}`} />
+              {online ? "Online" : "Offline"}
+            </div>
 
-          {/* Progress row */}
-          <div className="px-3 sm:px-5 pb-3">
-            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-              <span className="font-medium tabular-nums">
-                Question <span className="text-slate-100">{idx + 1}</span> / {test.questions.length}
-              </span>
-              <span className="tabular-nums">
-                {answeredCount} answered · {answeredPct}%
-              </span>
-            </div>
-            <div className="relative h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-              <div
-                className="absolute inset-y-0 left-0 rounded-full bg-emerald-500/40 transition-[width] duration-500 ease-out"
-                style={{ width: `${answeredPct}%` }}
-                aria-hidden
-              />
-              <div
-                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-fuchsia-400 transition-[width] duration-500 ease-out"
-                style={{ width: `${progressPct}%` }}
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progressPct}
-                aria-label={`Progress ${progressPct}%`}
-              />
-            </div>
-            {/* Mobile autosave line */}
-            <div className="md:hidden mt-1.5 text-[10px] text-slate-400 flex items-center gap-1.5" aria-live="polite">
-              {savedLabel.state === "saving"
-                ? <Loader2 className="size-3 animate-spin" />
-                : <Check className="size-3 text-emerald-400" />}
-              <span>{savedLabel.text}</span>
-            </div>
+            <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 mx-1 hidden sm:block" />
+
+            <HeaderIcon label="Question palette" onClick={() => setPaletteOpen(true)} className="lg:hidden"><ListChecks className="size-4" /></HeaderIcon>
+            <HeaderIcon label={leftOpen ? "Hide navigator" : "Show navigator"} onClick={() => setLeftOpen((v) => !v)} className="hidden lg:inline-flex" active={leftOpen}><ListChecks className="size-4" /></HeaderIcon>
+            <HeaderIcon label="Calculator (C)" onClick={() => setShowCalc((v) => !v)} active={showCalc}><Gauge className="size-4" /></HeaderIcon>
+            <HeaderIcon label={fs ? "Exit fullscreen (F)" : "Fullscreen (F)"} onClick={() => setFs(!fs)}>{fs ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}</HeaderIcon>
+            <HeaderIcon label={dark ? "Light mode" : "Dark mode"} onClick={() => setDark(!dark)}>{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</HeaderIcon>
+            <HeaderIcon label={focusMode ? "Exit focus mode (Shift+F)" : "Focus mode (Shift+F)"} onClick={() => setFocusMode((v) => !v)} active={focusMode}><Eye className="size-4" /></HeaderIcon>
+            <HeaderIcon label={zenMode ? "Exit zen mode (Z)" : "Zen mode (Z)"} onClick={() => setZenMode((v) => !v)} active={zenMode}><Sparkles className="size-4" /></HeaderIcon>
+            <HeaderIcon label="Shortcuts (?)" onClick={() => setShowShortcuts(true)}><Keyboard className="size-4" /></HeaderIcon>
+
+            <button
+              onClick={submit}
+              className="ml-1 hidden sm:inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-1.5 rounded-xl text-[13px] transition shadow-sm"
+            >
+              <Check className="size-4" /> Submit
+            </button>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_320px]">
-          {/* Question */}
-          <div className="p-5 sm:p-8 min-h-[440px]">
-            <div className="flex items-center justify-between mb-5 gap-3 flex-wrap">
+        {/* Mobile progress row */}
+        <div className="md:hidden px-3 pb-2">
+          <div className="flex items-center justify-between text-[11px] mb-1.5">
+            <span className="font-medium tabular-nums text-slate-600 dark:text-slate-400">
+              Q<span className="text-slate-900 dark:text-slate-100 font-semibold">{idx + 1}</span>/{test.questions.length}
+            </span>
+            <span className="tabular-nums text-slate-600 dark:text-slate-400">{answeredCount} answered · {answeredPct}%</span>
+          </div>
+          <div className="relative h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/70 overflow-hidden">
+            <div className="absolute inset-y-0 left-0 bg-emerald-400/70 rounded-full transition-[width] duration-500" style={{ width: `${answeredPct}%` }} />
+            <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-500 rounded-full transition-[width] duration-500" style={{ width: `${progressPct}%` }} />
+          </div>
+        </div>
+      </header>
+
+      {/* BODY — three-column grid */}
+      <div
+        className="max-w-[1600px] mx-auto grid gap-4 px-3 sm:px-5 py-5 lg:py-6"
+        style={{ gridTemplateColumns: getGridCols(focusMode, leftOpen, rightOpen, zenMode) }}
+      >
+        {/* LEFT: navigator */}
+        {!focusMode && leftOpen && (
+          <aside className="hidden lg:block">
+            <div className="sticky top-[72px] rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/60 backdrop-blur p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] max-h-[calc(100dvh-100px)] overflow-auto">
+              <PaletteRail
+                questions={test.questions} idx={idx} status={status} counts={counts}
+                onGoto={goto} onJumpFirstUnanswered={jumpFirstUnanswered}
+              />
+            </div>
+          </aside>
+        )}
+
+        {/* CENTER: question */}
+        <main className="min-w-0">
+          <article
+            key={q.id}
+            className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-8 lg:p-10 animate-fade-in"
+          >
+            {/* Meta strip */}
+            <div className="flex items-center justify-between mb-6 gap-3 flex-wrap">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-[11px] font-semibold tabular-nums">
-                  Q{idx + 1}
-                </span>
-                {q.subject && (
-                  <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-border text-muted-foreground text-[11px] font-medium">
-                    {q.subject}
-                  </span>
-                )}
-                <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-border text-muted-foreground text-[11px] font-medium">
-                  {QTYPE_META[q.type].short}
-                </span>
+                <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 text-[11px] font-semibold tabular-nums">Q{idx + 1}</span>
+                {q.subject && <MetaChip>{q.subject}</MetaChip>}
+                {q.topic && <MetaChip>{q.topic}</MetaChip>}
+                <MetaChip>{QTYPE_META[q.type].short}</MetaChip>
                 <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-[11px] font-semibold capitalize ${
-                  q.difficulty === "hard" ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/25" :
-                  q.difficulty === "medium" ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25" :
-                  "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
-                }`}>
-                  {q.difficulty}
-                </span>
-                <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-border text-muted-foreground text-[11px] font-medium tabular-nums">
-                  +{q.marks} <span className="mx-1 opacity-50">/</span> −{q.negative}
-                </span>
+                  q.difficulty === "hard" ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300" :
+                  q.difficulty === "medium" ? "bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300" :
+                  "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                }`}>{q.difficulty}</span>
+                <MetaChip>+{q.marks} <span className="mx-1 opacity-40">/</span> −{q.negative}</MetaChip>
               </div>
-              <div className="flex items-center gap-1">
-                <button aria-label={a.bookmarked ? "Remove bookmark" : "Bookmark"} onClick={() => setA({ bookmarked: !a.bookmarked })} className={`p-2 rounded-lg hover:bg-muted transition ${a.bookmarked ? "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10" : "text-muted-foreground"}`}>
-                  <Bookmark className="size-4" />
-                </button>
-                <button aria-label="Report question" onClick={() => toast.info("Reported — thanks!")} className="p-2 rounded-lg hover:bg-muted text-muted-foreground transition">
-                  <Flag className="size-4" />
-                </button>
+              <div className="flex items-center gap-0.5">
+                <ToolBtn onClick={() => setA({ bookmarked: !a.bookmarked })} label={a.bookmarked ? "Remove bookmark (B)" : "Bookmark (B)"} active={!!a.bookmarked}>
+                  <Bookmark className={`size-4 ${a.bookmarked ? "fill-current" : ""}`} />
+                </ToolBtn>
+                <ToolBtn onClick={() => { navigator.clipboard?.writeText(q.prompt); toast.success("Copied question"); }} label="Copy question"><Copy className="size-4" /></ToolBtn>
+                <ToolBtn onClick={() => toast.info("Reported — thanks!")} label="Report issue"><Flag className="size-4" /></ToolBtn>
               </div>
             </div>
 
-            <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none whitespace-pre-wrap font-medium text-foreground leading-relaxed tracking-[-0.005em]">
+            {/* Prompt */}
+            <div className="prose prose-slate dark:prose-invert max-w-none whitespace-pre-wrap font-medium text-[16px] sm:text-[17px] leading-[1.75] tracking-[-0.003em] text-slate-900 dark:text-slate-100">
               {q.prompt}
             </div>
 
-            <div className="mt-6">
+            {/* Options */}
+            <div className="mt-8">
               <QuestionInput q={q} a={a} setA={setA} />
             </div>
 
             {/* Confidence */}
-            {(q.options || q.type === "match") && (
-              <div className="mt-6 flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+            {(q.options || q.type === "match") && !zenMode && (
+              <div className="mt-8 flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Brain className="size-3.5" /> Confidence
                 </span>
                 {(["low","med","high"] as const).map((c) => {
@@ -1409,12 +1450,12 @@ function Runner({
                     <button
                       key={c}
                       onClick={() => setA({ confidence: on ? undefined : c })}
-                      className={`text-xs font-medium px-2.5 py-1 rounded-full border transition ${
+                      className={`text-xs font-medium px-3 py-1.5 rounded-full border transition ${
                         on
                           ? c === "high" ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
                             : c === "med" ? "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
                             : "border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                          : "border-border hover:border-indigo-300 dark:hover:border-indigo-700 text-muted-foreground"
+                          : "border-slate-200 dark:border-slate-700 hover:border-blue-300 text-slate-600 dark:text-slate-400"
                       }`}
                     >
                       {label}
@@ -1424,68 +1465,102 @@ function Runner({
               </div>
             )}
 
-            <details className="mt-6 rounded-xl border border-border bg-muted/20 open:bg-muted/40">
-              <summary className="text-xs text-muted-foreground cursor-pointer px-3 py-2 select-none">
-                Personal note{a.note ? " · saved" : ""}
-              </summary>
-              <textarea
-                value={a.note || ""} onChange={(e) => setA({ note: e.target.value })}
-                placeholder="Jot down a hint or doubt for review later…"
-                className="w-full p-3 rounded-b-xl border-t border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                rows={2}
+            {/* Notes */}
+            {!zenMode && (
+              <details className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 open:bg-slate-50 dark:open:bg-slate-900/50">
+                <summary className="text-xs text-slate-600 dark:text-slate-400 cursor-pointer px-4 py-2.5 select-none flex items-center gap-2">
+                  <FileText className="size-3.5" /> Personal note{a.note ? " · saved" : ""}
+                </summary>
+                <textarea
+                  value={a.note || ""} onChange={(e) => setA({ note: e.target.value })}
+                  placeholder="Jot down a hint or doubt for review later…"
+                  className="w-full p-4 rounded-b-2xl border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                  rows={2}
+                />
+              </details>
+            )}
+          </article>
+        </main>
+
+        {/* RIGHT: intelligence */}
+        {!focusMode && !zenMode && rightOpen && (
+          <aside className="hidden xl:block">
+            <div className="sticky top-[72px] max-h-[calc(100dvh-100px)] overflow-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/60 backdrop-blur p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <IntelligencePanel
+                test={test}
+                answers={answers}
+                elapsed={elapsed}
+                remaining={remaining}
+                idx={idx}
+                onClose={() => setRightOpen(false)}
               />
-            </details>
-          </div>
-
-          {/* Palette (desktop) */}
-          <aside className="hidden lg:block border-l border-border p-4 bg-muted/20">
-            <PaletteRail
-              questions={test.questions}
-              idx={idx}
-              status={status}
-              counts={counts}
-              onGoto={goto}
-              onJumpFirstUnanswered={jumpFirstUnanswered}
-            />
+            </div>
           </aside>
-        </div>
+        )}
+      </div>
 
-        {/* Action bar */}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:flex-wrap items-center justify-between px-3 sm:px-5 py-3 border-t border-border bg-card/95 supports-[backdrop-filter]:bg-card/70 backdrop-blur sticky bottom-0 z-20">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <button onClick={() => goto(idx - 1)} disabled={idx === 0} className="h-10 px-3 rounded-xl border border-border disabled:opacity-40 flex items-center gap-1.5 text-sm font-medium hover:bg-muted transition">
-              <ChevronLeft className="size-4" /> <span className="hidden xs:inline">Prev</span>
-            </button>
-            <button
+      {/* STICKY BOTTOM NAV */}
+      <div className="sticky bottom-0 z-30 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl">
+        <div className="max-w-[1600px] mx-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 sm:px-5 py-2.5">
+          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+            <NavBtn onClick={() => goto(idx - 1)} disabled={idx === 0} label="Previous (P / ←)">
+              <ChevronLeft className="size-4" /><span className="hidden sm:inline">Previous</span>
+            </NavBtn>
+            <NavBtn
               onClick={() => setAnswers((c) => { const n = { ...c }; const cur = { ...(n[q.id] || {}) }; delete cur.selected; delete cur.text; n[q.id] = { ...cur, visited: true }; return n; })}
-              className="h-10 px-3 rounded-xl border border-border text-sm font-medium hover:bg-muted transition"
+              label="Clear response"
             >
-              Clear
-            </button>
-            <button onClick={() => setA({ marked: !a.marked })}
-              className={`h-10 px-3 rounded-xl text-sm font-medium inline-flex items-center gap-1.5 transition ${a.marked ? "bg-violet-500 text-white shadow-sm" : "border border-border hover:bg-muted"}`}>
-              <Flag className="size-4" /> <span className="hidden sm:inline">{a.marked ? "Marked" : "Mark for review"}</span>
-            </button>
+              <X className="size-4" /><span className="hidden sm:inline">Clear</span>
+            </NavBtn>
+            <NavBtn
+              onClick={() => setA({ marked: !a.marked })}
+              label="Mark for review (R)"
+              className={a.marked ? "bg-amber-500 text-white border-amber-500 hover:bg-amber-500" : ""}
+            >
+              <Flag className="size-4" /><span className="hidden sm:inline">{a.marked ? "Marked" : "Mark for review"}</span>
+            </NavBtn>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={() => goto(idx + 1)} disabled={idx === test.questions.length - 1} className="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-40 flex items-center gap-1.5 text-sm font-semibold transition shadow-sm">
-              Save & Next <ChevronRight className="size-4" />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <NavBtn onClick={submit} label="Submit section" className="hidden sm:inline-flex border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10">
+              Submit section
+            </NavBtn>
+            <button
+              onClick={() => goto(idx + 1)}
+              disabled={idx === test.questions.length - 1}
+              className="h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 flex items-center gap-1.5 text-[13px] font-semibold transition shadow-sm"
+            >
+              <span className="hidden sm:inline">Save & Next</span>
+              <span className="sm:hidden">Next</span>
+              <ChevronRight className="size-4" />
             </button>
-            <button onClick={submit} className="sm:hidden h-10 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold text-sm">Submit</button>
           </div>
         </div>
       </div>
 
+      {/* Floating panel toggles */}
+      {!focusMode && !zenMode && !rightOpen && (
+        <button
+          onClick={() => setRightOpen(true)}
+          className="hidden xl:inline-flex fixed right-0 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-1 px-2 py-3 rounded-l-xl bg-white dark:bg-slate-900 border border-r-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-blue-600 shadow-md transition"
+          aria-label="Show intelligence panel"
+        >
+          <TrendingUp className="size-4" />
+        </button>
+      )}
+
+      {/* Calculator overlay */}
+      {showCalc && <CalcOverlay onClose={() => setShowCalc(false)} />}
+
       {/* Mobile palette drawer */}
       {paletteOpen && (
         <div className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setPaletteOpen(false)}>
-          <div className="absolute right-0 top-0 h-full w-[22rem] max-w-[88vw] bg-card border-l border-border overflow-hidden flex flex-col animate-slide-in-right" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b border-border sticky top-0 bg-card z-10">
+          <div className="absolute right-0 top-0 h-full w-[22rem] max-w-[88vw] bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col animate-slide-in-right" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-950 z-10">
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Question palette</div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Question palette</div>
                 <div className="font-semibold text-sm tabular-nums">{answeredCount}/{test.questions.length} answered</div>
               </div>
-              <button aria-label="Close palette" onClick={() => setPaletteOpen(false)} className="p-2 rounded-lg hover:bg-muted"><X className="size-4" /></button>
+              <button aria-label="Close palette" onClick={() => setPaletteOpen(false)} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><X className="size-4" /></button>
             </div>
             <div className="p-4 overflow-auto flex-1">
               <PaletteRail
@@ -1493,8 +1568,8 @@ function Runner({
                 onGoto={goto} onJumpFirstUnanswered={jumpFirstUnanswered}
               />
             </div>
-            <div className="p-3 border-t border-border sticky bottom-0 bg-card">
-              <button onClick={() => { setPaletteOpen(false); submit(); }} className="w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold text-sm inline-flex items-center justify-center gap-1.5">
+            <div className="p-3 border-t border-slate-200 dark:border-slate-800 sticky bottom-0 bg-white dark:bg-slate-950">
+              <button onClick={() => { setPaletteOpen(false); submit(); }} className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm inline-flex items-center justify-center gap-1.5">
                 <Check className="size-4" /> Submit exam
               </button>
             </div>
@@ -1502,25 +1577,14 @@ function Runner({
         </div>
       )}
 
-      {/* Shortcuts sheet */}
-      {showShortcuts && (
-        <ShortcutsDialog onClose={() => setShowShortcuts(false)} />
-      )}
-
-      {/* Submit confirmation dialog */}
+      {showShortcuts && <ShortcutsDialog onClose={() => setShowShortcuts(false)} />}
       {showSubmitDialog && (
         <SubmitDialog
-          test={test}
-          counts={counts}
-          answeredCount={answeredCount}
-          remaining={remaining}
-          elapsed={elapsed}
-          onCancel={() => setShowSubmitDialog(false)}
-          onConfirm={confirmSubmit}
+          test={test} counts={counts} answeredCount={answeredCount}
+          remaining={remaining} elapsed={elapsed}
+          onCancel={() => setShowSubmitDialog(false)} onConfirm={confirmSubmit}
         />
       )}
-
-      {/* Submit transition overlay */}
       {submitStage !== null && <SubmitOverlay stage={submitStage} />}
     </div>
   );
@@ -2345,3 +2409,211 @@ function FullReview({ test, attempt }: { test: MockTest; attempt: MockAttempt })
   );
 }
 
+
+// ============================================================================
+// Premium Runner helpers — HeaderIcon, MetaChip, ToolBtn, NavBtn, IntelligencePanel, CalcOverlay
+// ============================================================================
+
+function getGridCols(focus: boolean, left: boolean, right: boolean, zen: boolean): string {
+  if (focus || zen) return "minmax(0,1fr)";
+  const cols: string[] = [];
+  if (left) cols.push("260px");
+  cols.push("minmax(0,1fr)");
+  if (right) cols.push("320px");
+  return cols.join(" ");
+}
+
+function HeaderIcon({
+  children, label, onClick, active, className,
+}: { children: React.ReactNode; label: string; onClick: () => void; active?: boolean; className?: string }) {
+  return (
+    <button
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={[
+        "p-2 rounded-xl transition",
+        active
+          ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800",
+        className ?? "",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function MetaChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-medium">
+      {children}
+    </span>
+  );
+}
+
+function ToolBtn({
+  children, label, onClick, active,
+}: { children: React.ReactNode; label: string; onClick: () => void; active?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={[
+        "p-2 rounded-lg transition",
+        active
+          ? "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10"
+          : "text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function NavBtn({
+  children, onClick, disabled, label, className,
+}: { children: React.ReactNode; onClick: () => void; disabled?: boolean; label: string; className?: string }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className={[
+        "h-10 px-3 sm:px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900",
+        "text-[13px] font-medium text-slate-700 dark:text-slate-200",
+        "hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed",
+        "inline-flex items-center gap-1.5 transition",
+        className ?? "",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function IntelligencePanel({
+  test, answers, elapsed, remaining, idx, onClose,
+}: {
+  test: MockTest;
+  answers: Record<string, MockAnswerState>;
+  elapsed: number;
+  remaining: number;
+  idx: number;
+  onClose: () => void;
+}) {
+  const total = test.questions.length;
+  const answered = test.questions.filter((q) => {
+    const a = answers[q.id];
+    return a && (a.selected != null || (a.text && a.text.trim()));
+  }).length;
+  const marked = test.questions.filter((q) => answers[q.id]?.marked).length;
+  const confidentAnswered = test.questions.filter((q) => {
+    const a = answers[q.id];
+    return a?.confidence === "high" && (a.selected != null || (a.text && a.text.trim()));
+  }).length;
+  const avgSec = answered > 0 ? Math.round(elapsed / answered) : 0;
+  const remainingQs = total - idx - 1;
+  const pace = remainingQs > 0 ? Math.round(remaining / Math.max(1, remainingQs)) : 0;
+  const estAccuracy = answered > 0 ? Math.round((confidentAnswered / answered) * 90 + 40) / 1 : 0;
+  const predictedScore = answered > 0
+    ? Math.round(
+        confidentAnswered * (test.questions[0]?.marks ?? 2) * 0.85 +
+        (answered - confidentAnswered) * (test.questions[0]?.marks ?? 2) * 0.45,
+      )
+    : 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Intelligence</div>
+          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">Live performance</div>
+        </div>
+        <button aria-label="Hide panel" onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100">
+          <X className="size-3.5" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <IntelStat label="Answered" value={`${answered}/${total}`} tone="blue" />
+        <IntelStat label="Marked" value={String(marked)} tone="amber" />
+        <IntelStat label="Avg / Q" value={fmtTime(avgSec)} tone="slate" />
+        <IntelStat label="Pace / left" value={fmtTime(pace)} tone={pace < avgSec && avgSec > 0 ? "rose" : "emerald"} />
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 bg-gradient-to-br from-blue-50 to-white dark:from-blue-500/5 dark:to-slate-900/40">
+        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300">
+          <Sparkles className="size-3" /> Predicted
+        </div>
+        <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="text-3xl font-black tabular-nums tracking-tight text-slate-900 dark:text-slate-100">{predictedScore}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">points · rough</div>
+        </div>
+        <div className="mt-2.5 relative h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/70 overflow-hidden">
+          <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-500 rounded-full transition-all" style={{ width: `${Math.min(100, estAccuracy)}%` }} />
+        </div>
+        <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400 tabular-nums">Est. accuracy ~{Math.min(100, Math.max(0, estAccuracy))}%</div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 bg-white dark:bg-slate-900/40">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Raman suggests</div>
+        <ul className="space-y-1.5 text-[12px] text-slate-700 dark:text-slate-300 leading-relaxed">
+          {marked > 3 && <li className="flex gap-1.5"><span className="text-amber-500">•</span> {marked} marked — revisit before submit.</li>}
+          {pace > 0 && avgSec > 0 && pace < avgSec && <li className="flex gap-1.5"><span className="text-rose-500">•</span> Pace behind — speed up on unfamiliar Qs.</li>}
+          {answered === 0 && <li className="flex gap-1.5"><span className="text-blue-500">•</span> Start with a Q you're confident about.</li>}
+          {answered > 0 && marked === 0 && confidentAnswered === answered && <li className="flex gap-1.5"><span className="text-emerald-500">•</span> Strong run — keep momentum.</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function IntelStat({ label, value, tone }: { label: string; value: string; tone: "blue" | "amber" | "slate" | "emerald" | "rose" }) {
+  const tones: Record<string, string> = {
+    blue: "text-blue-700 dark:text-blue-300",
+    amber: "text-amber-700 dark:text-amber-300",
+    slate: "text-slate-900 dark:text-slate-100",
+    emerald: "text-emerald-700 dark:text-emerald-300",
+    rose: "text-rose-700 dark:text-rose-300",
+  };
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-2.5">
+      <div className="text-[9.5px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</div>
+      <div className={`mt-0.5 text-base font-bold tabular-nums ${tones[tone]}`}>{value}</div>
+    </div>
+  );
+}
+
+function CalcOverlay({ onClose }: { onClose: () => void }) {
+  const [expr, setExpr] = useState("");
+  const [out, setOut] = useState("");
+  const evalExpr = () => {
+    try {
+      // eslint-disable-next-line no-new-func
+      const val = Function(`"use strict"; return (${expr.replace(/[^-()\d/*+.%\s]/g, "")})`)();
+      setOut(String(val));
+    } catch { setOut("Error"); }
+  };
+  return (
+    <div className="fixed bottom-20 right-4 z-40 w-64 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-3 animate-scale-in">
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Calculator</div>
+        <button aria-label="Close" onClick={onClose} className="p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><X className="size-3.5" /></button>
+      </div>
+      <input
+        value={expr}
+        onChange={(e) => setExpr(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter") evalExpr(); }}
+        placeholder="e.g. (240*15)/100"
+        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+      />
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="text-lg font-mono tabular-nums truncate text-slate-900 dark:text-slate-100">{out || "—"}</div>
+        <button onClick={evalExpr} className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">=</button>
+      </div>
+    </div>
+  );
+}
