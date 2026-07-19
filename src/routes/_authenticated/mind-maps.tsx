@@ -1473,15 +1473,15 @@ function NodeChip({
 
         {/* Raman hover actions */}
         <div className="absolute -top-9 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center gap-0.5 bg-card ring-1 ring-border rounded-xl px-1 py-1 shadow-lg z-10 whitespace-nowrap">
-          <NodeAction icon={Sparkles} label="Explain" onClick={(e) => { e.stopPropagation(); toast.info(`Explain: ${node.title}`); }} />
-          <NodeAction icon={BookOpenCheck} label="Quiz me" onClick={(e) => { e.stopPropagation(); toast.info(`Quiz from: ${node.title}`); }} />
-          <NodeAction icon={Layers} label="Flashcards" onClick={(e) => { e.stopPropagation(); toast.info(`Flashcards from: ${node.title}`); }} />
-          <NodeAction icon={FileText} label="Notes" onClick={(e) => { e.stopPropagation(); toast.info(`Notes for: ${node.title}`); }} />
-          <NodeAction icon={MessageSquare} label="Ask Raman" onClick={(e) => { e.stopPropagation(); toast.info(`Raman: ${node.title}`); }} />
+          <NodeAction icon={Sparkles} label="Explain" onClick={(e: any) => { e.stopPropagation(); toast.info(`Explain: ${node.title}`); }} />
+          <NodeAction icon={BookOpenCheck} label="Quiz me" onClick={(e: any) => { e.stopPropagation(); toast.info(`Quiz from: ${node.title}`); }} />
+          <NodeAction icon={Layers} label="Flashcards" onClick={(e: any) => { e.stopPropagation(); toast.info(`Flashcards from: ${node.title}`); }} />
+          <NodeAction icon={FileText} label="Notes" onClick={(e: any) => { e.stopPropagation(); toast.info(`Notes for: ${node.title}`); }} />
+          <NodeAction icon={MessageSquare} label="Ask Raman" onClick={(e: any) => { e.stopPropagation(); toast.info(`Raman: ${node.title}`); }} />
           <div className="h-4 w-px bg-border mx-0.5" />
-          <NodeAction icon={Plus} label="Add child" onClick={(e) => { e.stopPropagation(); onAddChild(); }} />
-          <NodeAction icon={Edit3} label="Edit" onClick={(e) => { e.stopPropagation(); setEditing(true); }} />
-          {!isRoot && <NodeAction icon={Trash2} label="Delete" danger onClick={(e) => { e.stopPropagation(); onDelete(); }} />}
+          <NodeAction icon={Plus} label="Add child" onClick={(e: any) => { e.stopPropagation(); onAddChild(); }} />
+          <NodeAction icon={Edit3} label="Edit" onClick={(e: any) => { e.stopPropagation(); setEditing(true); }} />
+          {!isRoot && <NodeAction icon={Trash2} label="Delete" danger onClick={(e: any) => { e.stopPropagation(); onDelete(); }} />}
         </div>
       </div>
     </div>
