@@ -430,38 +430,105 @@ function Library({
   search, setSearch, filterTemplate, setFilterTemplate, sort, setSort,
   items, onNew, onOpen, onUpdate, onDuplicate, onDelete,
 }: any) {
+  const hasContent = items.length > 0;
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end gap-4 justify-between">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-brand-soft text-brand">New</span>
-            <span className="text-xs text-muted-foreground">Studio</span>
+    <div className="space-y-8">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-brand-soft via-card to-card p-8 sm:p-12">
+        <div className="absolute -top-16 -right-16 size-64 rounded-full bg-brand/10 blur-3xl pointer-events-none" />
+        <div className="relative grid lg:grid-cols-[1fr_auto] gap-8 items-center">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-brand mb-3">
+              <Sparkles className="size-3" /> Visual learning studio
+            </div>
+            <h1 className="font-heading text-4xl sm:text-5xl font-bold leading-tight tracking-tight">
+              Create beautiful study visuals
+            </h1>
+            <p className="text-muted-foreground mt-3 text-lg leading-relaxed">
+              Turn any topic into printable, memorable visual notes in seconds.
+            </p>
+            <div className="flex flex-wrap gap-3 mt-6">
+              <button onClick={onNew} className="inline-flex items-center gap-2 rounded-full bg-brand text-brand-foreground px-6 py-3 text-sm font-semibold hover:opacity-90 transition shadow-lg shadow-brand/20">
+                <Sparkles className="size-4" /> Generate infographic
+              </button>
+              <button onClick={onNew} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold hover:border-brand transition">
+                <Grid3x3 className="size-4" /> Browse templates
+              </button>
+            </div>
           </div>
-          <h1 className="font-heading text-3xl font-bold">Infographics Studio</h1>
-          <p className="text-muted-foreground mt-1">Turn any topic into a beautiful, printable visual resource.</p>
+          <div className="hidden lg:grid grid-cols-2 gap-3 max-w-sm">
+            {TEMPLATES.slice(0, 4).map((t, i) => {
+              const theme = THEMES[i % THEMES.length];
+              return (
+                <div key={t.value} className="aspect-square rounded-2xl p-3 shadow-sm" style={{ background: theme.bg }}>
+                  <div className="h-2 rounded-full mb-2" style={{ background: theme.primary, width: "70%" }} />
+                  <div className="h-1.5 rounded-full mb-3 bg-muted" style={{ width: "40%" }} />
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {Array.from({ length: 4 }).map((_, k) => (
+                      <div key={k} className="aspect-square rounded-md" style={{ background: k % 2 ? theme.accent + "40" : theme.primary + "30" }} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <button onClick={onNew} className="inline-flex items-center gap-2 rounded-full bg-brand text-brand-foreground px-5 py-2.5 text-sm font-semibold hover:opacity-90">
-          <Plus className="size-4" /> New Infographic
-        </button>
-      </div>
+      </section>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {[
-          { label: "Total", v: stats.total, icon: ImageIcon },
-          { label: "Recent", v: stats.recent, icon: RefreshCw },
-          { label: "Views", v: stats.views, icon: Eye },
-          { label: "Downloads", v: stats.downloads, icon: Download },
-          { label: "Topics", v: stats.topics, icon: BookOpen },
-        ].map((s) => (
-          <div key={s.label} className="bg-card border border-border rounded-2xl p-4">
-            <div className="flex items-center gap-2 text-muted-foreground text-xs"><s.icon className="size-3.5" /> {s.label}</div>
-            <div className="font-heading text-2xl font-bold mt-1">{s.v}</div>
+      {/* Stats only when user has content */}
+      {hasContent && (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {[
+            { label: "Total", v: stats.total, icon: ImageIcon },
+            { label: "Recent", v: stats.recent, icon: RefreshCw },
+            { label: "Views", v: stats.views, icon: Eye },
+            { label: "Downloads", v: stats.downloads, icon: Download },
+            { label: "Topics", v: stats.topics, icon: BookOpen },
+          ].map((s) => (
+            <div key={s.label} className="bg-card border border-border rounded-2xl p-4">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs"><s.icon className="size-3.5" /> {s.label}</div>
+              <div className="font-heading text-2xl font-bold mt-1">{s.v}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Template gallery — shown when library is empty */}
+      {!hasContent && (
+        <section>
+          <div className="flex items-end justify-between mb-4">
+            <div>
+              <h2 className="font-heading text-2xl font-bold">Start from a template</h2>
+              <p className="text-muted-foreground text-sm mt-1">Professionally designed layouts across every subject.</p>
+            </div>
           </div>
-        ))}
-      </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {TEMPLATES.map((t, i) => {
+              const theme = THEMES[i % THEMES.length];
+              return (
+                <button key={t.value} onClick={onNew}
+                  className="group text-left rounded-2xl border border-border bg-card overflow-hidden hover:border-brand hover:shadow-md transition">
+                  <div className="aspect-[4/3] relative p-4" style={{ background: theme.bg }}>
+                    <div className="absolute top-3 right-3 text-2xl">{t.emoji}</div>
+                    <div className="h-2 rounded-full mb-2" style={{ background: theme.primary, width: "55%" }} />
+                    <div className="h-1.5 rounded-full mb-3 bg-white/60" style={{ width: "35%" }} />
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {Array.from({ length: 6 }).map((_, k) => (
+                        <div key={k} className="aspect-square rounded-md" style={{ background: k % 2 ? theme.accent + "40" : theme.primary + "30" }} />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="p-3">
+                    <div className="font-semibold text-sm leading-tight">{t.label}</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">{t.desc}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
 
       <div className="grid lg:grid-cols-[240px_1fr] gap-6">
         {/* Sidebar */}
