@@ -355,91 +355,256 @@ function MindMapsStudio() {
 
 
 // ---------- Library ----------
+const SOURCE_CARDS: { key: string; icon: string; label: string; sub: string; tint: string; ring: string }[] = [
+  { key: "topic", icon: "✏️", label: "Any topic", sub: "Type a subject and go", tint: "bg-amber-50", ring: "ring-amber-200/70" },
+  { key: "pdf", icon: "📘", label: "From PDF", sub: "Book, notes, past paper", tint: "bg-sky-50", ring: "ring-sky-200/70" },
+  { key: "notes", icon: "📄", label: "From notes", sub: "Your own notes library", tint: "bg-emerald-50", ring: "ring-emerald-200/70" },
+  { key: "quiz", icon: "🎯", label: "From quiz", sub: "Turn attempts into a map", tint: "bg-orange-50", ring: "ring-orange-200/70" },
+  { key: "flashcards", icon: "🃏", label: "From flashcards", sub: "Visualise your deck", tint: "bg-rose-50", ring: "ring-rose-200/70" },
+  { key: "subject", icon: "📚", label: "From chapter", sub: "Full chapter, one map", tint: "bg-cyan-50", ring: "ring-cyan-200/70" },
+];
+
+const CATEGORY_CHIPS = [
+  { label: "Science", tint: "bg-sky-100 text-sky-800" },
+  { label: "Math", tint: "bg-orange-100 text-orange-800" },
+  { label: "History", tint: "bg-amber-100 text-amber-900" },
+  { label: "Programming", tint: "bg-cyan-100 text-cyan-800" },
+  { label: "Biology", tint: "bg-emerald-100 text-emerald-800" },
+  { label: "UPSC", tint: "bg-rose-100 text-rose-800" },
+  { label: "RPSC", tint: "bg-pink-100 text-pink-800" },
+  { label: "Medical", tint: "bg-teal-100 text-teal-800" },
+  { label: "Engineering", tint: "bg-indigo-100 text-indigo-800" },
+  { label: "AI", tint: "bg-yellow-100 text-yellow-900" },
+  { label: "Custom", tint: "bg-neutral-100 text-neutral-800" },
+];
+
+const TEMPLATES: { key: string; title: string; sub: string; layout: MapLayout; accent: string }[] = [
+  { key: "concept", title: "Concept Map", sub: "Connect ideas naturally", layout: "concept", accent: "#0ea5e9" },
+  { key: "chapter", title: "Chapter Summary", sub: "One chapter at a glance", layout: "chapter", accent: "#10b981" },
+  { key: "cause", title: "Cause & Effect", sub: "Trace why things happen", layout: "flowchart", accent: "#f97316" },
+  { key: "timeline", title: "Timeline", sub: "Events in order", layout: "process", accent: "#eab308" },
+  { key: "compare", title: "Comparison", sub: "Side by side thinking", layout: "hierarchy", accent: "#14b8a6" },
+  { key: "flow", title: "Flowchart", sub: "Step by step logic", layout: "flowchart", accent: "#06b6d4" },
+  { key: "decision", title: "Decision Tree", sub: "If this, then that", layout: "hierarchy", accent: "#ef4444" },
+  { key: "problem", title: "Problem Solving", sub: "Break it down", layout: "radial", accent: "#6366f1" },
+  { key: "revision", title: "Exam Revision", sub: "Last-mile ready", layout: "radial", accent: "#ec4899" },
+  { key: "palace", title: "Memory Palace", sub: "Anchors + associations", layout: "brainstorm", accent: "#84cc16" },
+];
+
+function KnowledgeTreeIllustration() {
+  return (
+    <svg viewBox="0 0 320 200" className="w-full h-full" aria-hidden>
+      <defs>
+        <radialGradient id="mm-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#fef3c7" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="160" cy="100" r="90" fill="url(#mm-glow)" />
+      {/* branches */}
+      {[
+        { x: 70, y: 60, c: "#0ea5e9" },
+        { x: 250, y: 55, c: "#10b981" },
+        { x: 55, y: 140, c: "#f97316" },
+        { x: 260, y: 145, c: "#ec4899" },
+        { x: 160, y: 30, c: "#eab308" },
+        { x: 160, y: 175, c: "#06b6d4" },
+      ].map((n, i) => (
+        <g key={i}>
+          <path d={`M160 100 C ${(160 + n.x) / 2} 100, ${(160 + n.x) / 2} ${n.y}, ${n.x} ${n.y}`}
+            stroke={n.c} strokeWidth="2" fill="none" opacity="0.55" />
+          <circle cx={n.x} cy={n.y} r="10" fill="white" stroke={n.c} strokeWidth="2.5" />
+        </g>
+      ))}
+      <circle cx="160" cy="100" r="16" fill="white" stroke="#0f172a" strokeWidth="2.5" />
+      <circle cx="160" cy="100" r="6" fill="#0f172a" />
+    </svg>
+  );
+}
+
 function LibraryView({
   maps, all, folders, activeFolderId, setActiveFolderId, query, setQuery,
   sort, setSort, showArchived, setShowArchived,
-  onOpen, onCreate, updateMap, deleteMap, duplicateMap, onAddFolder, onDeleteFolder,
+  onOpen, onCreate, onCreateWith, updateMap, deleteMap, duplicateMap, onAddFolder, onDeleteFolder,
 }: any) {
-  const totalNodes = all.reduce((s: number, m: MindMap) => s + countNodes(m.root), 0);
-  const totalLearned = all.reduce((s: number, m: MindMap) => {
-    let n = 0; walk(m.root, (x) => { if (x.learned) n++; }); return s + n;
-  }, 0);
-  const progress = totalNodes ? Math.round((totalLearned / totalNodes) * 100) : 0;
-  const totalRevise = all.reduce((s: number, m: MindMap) => {
-    let n = 0; walk(m.root, (x) => { if (x.revise) n++; }); return s + n;
-  }, 0);
+  const [category, setCategory] = useState<string | null>(null);
+  const displayed = useMemo(() => {
+    if (!category) return maps;
+    return maps.filter((m: MindMap) => m.title.toLowerCase().includes(category.toLowerCase()));
+  }, [maps, category]);
 
   return (
-    <div className="grid lg:grid-cols-[260px_1fr] gap-6">
-      <aside className="space-y-4">
-        <div className="bg-card border border-border rounded-2xl p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Folders</div>
-            <button
-              onClick={() => { const name = prompt("Folder name?"); if (name) onAddFolder(name); }}
-              className="text-brand hover:text-brand/80"
-            ><Plus className="size-4" /></button>
+    <div className="space-y-10">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-[color:var(--warm-bg,#fdfaf3)] p-6 md:p-10 shadow-[0_1px_0_rgba(0,0,0,0.02),0_20px_50px_-30px_rgba(15,23,42,0.15)]">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 border border-border/60 text-[11px] font-semibold text-muted-foreground mb-4">
+              <span className="size-1.5 rounded-full bg-emerald-500" /> Mind Maps
+            </div>
+            <h1 className="font-heading text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+              Build beautiful knowledge maps.
+            </h1>
+            <p className="mt-3 text-[15px] text-muted-foreground max-w-lg">
+              Turn any topic into a visual network of connected ideas — hierarchical,
+              exam-focused, and ready to become notes, flashcards or a quiz in one tap.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button onClick={onCreate}
+                className="px-4 py-2.5 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition">
+                <Wand2 className="size-4" /> Create mind map
+              </button>
+              <button onClick={onCreate} className="px-4 py-2.5 rounded-xl bg-white/80 border border-border/70 text-sm font-medium hover:bg-white transition flex items-center gap-2">
+                <Upload className="size-4" /> Import notes
+              </button>
+              <button onClick={onCreate} className="px-4 py-2.5 rounded-xl bg-white/80 border border-border/70 text-sm font-medium hover:bg-white transition flex items-center gap-2">
+                <FileText className="size-4" /> From PDF
+              </button>
+            </div>
           </div>
-          <div className="space-y-1">
-            <button onClick={() => setActiveFolderId(null)} className={`w-full text-left px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 ${!activeFolderId ? "bg-brand-soft text-brand" : "hover:bg-muted"}`}>
-              <Folder className="size-4" /> All Maps
-              <span className="ml-auto text-xs">{all.filter((m: MindMap) => !m.archived).length}</span>
+          <div className="hidden md:block h-56">
+            <KnowledgeTreeIllustration />
+          </div>
+        </div>
+      </section>
+
+      {/* Quick sources */}
+      <section>
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-heading text-xl font-semibold">Start from anywhere</h2>
+          <span className="text-xs text-muted-foreground">Six ways to seed a map</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {SOURCE_CARDS.map((s) => (
+            <button key={s.key} onClick={onCreate}
+              className={`group text-left rounded-2xl border border-border/60 ${s.tint} p-4 hover:-translate-y-0.5 hover:shadow-md hover:ring-2 hover:${s.ring} transition`}>
+              <div className="text-2xl mb-2 group-hover:scale-110 transition-transform inline-block">{s.icon}</div>
+              <div className="font-semibold text-sm text-foreground">{s.label}</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">{s.sub}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section>
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-heading text-xl font-semibold">Browse by subject</h2>
+          {category && <button onClick={() => setCategory(null)} className="text-xs text-muted-foreground hover:text-foreground">Clear</button>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {CATEGORY_CHIPS.map((c) => (
+            <button key={c.label} onClick={() => setCategory(category === c.label ? null : c.label)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                category === c.label ? "border-foreground/60 " + c.tint : "border-transparent " + c.tint + " hover:brightness-95"
+              }`}>{c.label}</button>
+          ))}
+        </div>
+      </section>
+
+      {/* Templates */}
+      <section>
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-heading text-xl font-semibold">Start from a template</h2>
+          <span className="text-xs text-muted-foreground">Never start blank</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          {TEMPLATES.map((t) => (
+            <button key={t.key} onClick={() => onCreateWith(t.title, t.layout)}
+              className="group text-left rounded-2xl border border-border/60 bg-card p-4 hover:-translate-y-0.5 hover:shadow-md hover:border-foreground/20 transition">
+              <div className="aspect-[16/9] rounded-lg mb-3 grid place-items-center"
+                style={{ background: `linear-gradient(135deg, ${t.accent}14, ${t.accent}05)` }}>
+                <svg viewBox="0 0 100 60" className="w-16 h-10">
+                  <circle cx="50" cy="30" r="7" fill={t.accent} />
+                  {[0, 1, 2, 3].map((i) => {
+                    const a = (i / 4) * Math.PI * 2;
+                    const x = 50 + Math.cos(a) * 22, y = 30 + Math.sin(a) * 14;
+                    return (
+                      <g key={i}>
+                        <line x1="50" y1="30" x2={x} y2={y} stroke={t.accent} strokeWidth="1" opacity="0.6" />
+                        <circle cx={x} cy={y} r="3" fill={t.accent} opacity="0.75" />
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+              <div className="font-semibold text-sm text-foreground">{t.title}</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">{t.sub}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Recent maps */}
+      <section>
+        <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
+          <h2 className="font-heading text-xl font-semibold">Your mind maps</h2>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search…"
+                className="pl-9 pr-3 py-2 rounded-xl bg-white/70 border border-border/60 text-sm focus:border-foreground/30 focus:outline-none w-56"
+              />
+            </div>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="px-3 py-2 rounded-xl bg-white/70 border border-border/60 text-sm">
+              <option value="recent">Recent</option>
+              <option value="name">Name</option>
+              <option value="nodes">Most branches</option>
+            </select>
+            <button
+              onClick={() => setShowArchived(!showArchived)}
+              className={`px-3 py-2 rounded-xl text-sm font-medium border border-border/60 flex items-center gap-2 ${showArchived ? "bg-foreground text-background" : "bg-white/70 hover:bg-white"}`}
+            >
+              <Archive className="size-4" /> {showArchived ? "Archived" : "Active"}
+            </button>
+          </div>
+        </div>
+
+        {folders.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            <button onClick={() => setActiveFolderId(null)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border ${!activeFolderId ? "bg-foreground text-background border-foreground" : "bg-white/70 border-border/60 hover:bg-white"}`}>
+              All ({all.filter((m: MindMap) => !m.archived).length})
             </button>
             {folders.map((f: FolderRec) => (
-              <div key={f.id} className="group flex items-center gap-1">
-                <button onClick={() => setActiveFolderId(f.id)} className={`flex-1 text-left px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 ${activeFolderId === f.id ? "bg-brand-soft text-brand" : "hover:bg-muted"}`}>
-                  <Folder className="size-4" /> {f.name}
-                </button>
-                <button onClick={() => onDeleteFolder(f.id)} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive p-1"><Trash2 className="size-3" /></button>
-              </div>
+              <button key={f.id} onClick={() => setActiveFolderId(f.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 ${activeFolderId === f.id ? "bg-foreground text-background border-foreground" : "bg-white/70 border-border/60 hover:bg-white"}`}>
+                <Folder className="size-3" /> {f.name}
+                <span onClick={(e) => { e.stopPropagation(); onDeleteFolder(f.id); }} className="opacity-60 hover:opacity-100"><Trash2 className="size-3" /></span>
+              </button>
             ))}
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 rounded-2xl p-4 space-y-3">
-          <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Analytics</div>
-          <Stat label="Total Maps" value={all.length} />
-          <Stat label="Total Nodes" value={totalNodes} />
-          <Stat label="Learning Progress" value={`${progress}%`} />
-          <Stat label="To Revise" value={totalRevise} />
-        </div>
-      </aside>
-
-      <div>
-        <div className="bg-card border border-border rounded-2xl p-3 mb-4 flex flex-wrap gap-2 items-center">
-          <div className="flex-1 min-w-[200px] relative">
-            <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query} onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search mind maps..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-muted/50 border border-transparent focus:border-brand focus:outline-none text-sm"
-            />
-          </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value)} className="px-3 py-2 rounded-xl bg-muted/50 border border-transparent text-sm">
-            <option value="recent">Recent</option>
-            <option value="name">Name</option>
-            <option value="nodes">Most Nodes</option>
-          </select>
-          <button
-            onClick={() => setShowArchived(!showArchived)}
-            className={`px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 ${showArchived ? "bg-brand text-brand-foreground" : "bg-muted/50"}`}
-          >
-            <Archive className="size-4" /> {showArchived ? "Archived" : "Active"}
-          </button>
-        </div>
-
-        {maps.length === 0 ? (
-          <div className="bg-card border border-dashed border-border rounded-2xl p-12 text-center">
-            <Network className="size-12 mx-auto text-muted-foreground mb-3" />
-            <h3 className="font-heading text-lg font-bold mb-1">No mind maps yet</h3>
-            <p className="text-sm text-muted-foreground mb-4">Generate one from your notes, quizzes, or topics.</p>
-            <button onClick={onCreate} className="px-5 py-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-sm font-bold">
-              Create your first map
+            <button
+              onClick={() => { const name = prompt("Folder name?"); if (name) onAddFolder(name); }}
+              className="px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-border/60 text-muted-foreground hover:text-foreground flex items-center gap-1">
+              <Plus className="size-3" /> New folder
             </button>
+          </div>
+        )}
+
+        {displayed.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-border/60 bg-[color:var(--warm-bg,#fdfaf3)] p-10 md:p-14 text-center">
+            <div className="mx-auto w-48 h-32 mb-4"><KnowledgeTreeIllustration /></div>
+            <h3 className="font-heading text-xl font-semibold mb-1">Every great learner starts with one idea.</h3>
+            <p className="text-sm text-muted-foreground mb-5 max-w-md mx-auto">
+              Plant your first knowledge tree. Watch it branch into notes, flashcards, quizzes and more.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button onClick={onCreate} className="px-4 py-2 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2">
+                <Wand2 className="size-4" /> Generate automatically
+              </button>
+              <button onClick={onCreate} className="px-4 py-2 rounded-xl bg-white border border-border/60 text-sm font-medium hover:bg-muted/40 flex items-center gap-2">
+                <Edit3 className="size-4" /> Create manually
+              </button>
+              <button onClick={onCreate} className="px-4 py-2 rounded-xl bg-white border border-border/60 text-sm font-medium hover:bg-muted/40 flex items-center gap-2">
+                <Upload className="size-4" /> Import notes
+              </button>
+            </div>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {maps.map((m: MindMap) => (
+            {displayed.map((m: MindMap) => (
               <MapCard
                 key={m.id} map={m}
                 onOpen={() => onOpen(m.id)}
@@ -453,10 +618,11 @@ function LibraryView({
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
+
 
 function Stat({ label, value }: { label: string; value: any }) {
   return (
