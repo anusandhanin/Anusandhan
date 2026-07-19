@@ -8,13 +8,13 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
-import { checkEntitlement, type EntitlementResponse } from "@/integrations/entitlements";
+import { checkEntitlement } from "@/integrations/entitlements";
 
 const ENTITLEMENT_STALE_MS = 60_000;
 
 export function useEntitlement(key: string) {
   const { user } = useAuth();
-  return useQuery<EntitlementResponse>({
+  return useQuery({
     queryKey: ["entitlement", key, user?.id],
     enabled: !!user?.id,
     staleTime: ENTITLEMENT_STALE_MS,
