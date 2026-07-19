@@ -157,6 +157,12 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
 
       <SmartNextActionSection data={data} />
 
+      <CrossWorkspaceRecommendations data={data} />
+
+      <MilestoneInsightsSection data={data} />
+
+      <LearningReplaySection data={data} />
+
       <UniversalLearningSearch />
 
       <RevisionQueueSection data={data} />
@@ -164,6 +170,8 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
       <RamanIntelligenceSection data={data} />
 
       <ContinueLearningCard data={data} />
+
+      <CollectionsSection />
 
       <LearningVault />
 
