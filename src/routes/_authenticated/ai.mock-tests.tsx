@@ -1941,11 +1941,11 @@ function Results({
         : "Retry the wrong questions in Recovery mode to lock in corrections.";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
         <div className="flex min-w-0 items-center gap-2">
           <button aria-label="Back" onClick={onBack} className="p-2 rounded-lg hover:bg-muted shrink-0"><ArrowLeft className="size-4" /></button>
-          <h1 className="truncate font-heading text-xl sm:text-2xl font-semibold tracking-tight">Results</h1>
+          <h1 className="truncate font-heading text-xl sm:text-2xl font-semibold tracking-tight">Result</h1>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button onClick={onRecovery} className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold transition dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
@@ -1957,232 +1957,14 @@ function Results({
         </div>
       </div>
 
-      {/* Score hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-800/60 bg-slate-950 text-slate-100 p-6 md:p-8">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/70 to-transparent" />
-        <div className="grid md:grid-cols-[auto_1fr] gap-8 items-center">
-          <div className="relative shrink-0 mx-auto">
-            <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden>
-              <circle cx="80" cy="80" r={r} strokeWidth="12" className="fill-none stroke-slate-800" />
-              <circle cx="80" cy="80" r={r} strokeWidth="12" strokeLinecap="round"
-                className={`fill-none ${pct >= 70 ? "stroke-emerald-400" : pct >= 40 ? "stroke-amber-400" : "stroke-rose-400"} transition-[stroke-dashoffset] duration-1000`}
-                style={{ strokeDasharray: c, strokeDashoffset: off, transform: "rotate(-90deg)", transformOrigin: "80px 80px" }}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className={`text-4xl font-semibold tabular-nums ${scoreTone}`}>{pct}%</div>
-              <div className="text-[10px] uppercase tracking-widest text-slate-400">Score</div>
-            </div>
-          </div>
-          <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 truncate">{test.title}</div>
-            <div className="text-2xl md:text-3xl font-semibold tabular-nums mt-1">{attempt.score} <span className="text-slate-500 text-xl">/ {attempt.maxScore}</span> <span className="text-sm text-slate-400 font-normal">marks</span></div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
-              <Pill label="Correct"  value={attempt.correct} tone="ok" />
-              <Pill label="Wrong"    value={attempt.wrong} tone="err" />
-              <Pill label="Skipped"  value={attempt.skipped} />
-              <Pill label="Negative" value={`−${attempt.negative}`} tone="warn" />
-              <Pill label="Accuracy" value={`${attempt.accuracy}%`} />
-              <Pill label="Speed"    value={`${speed}s / q`} />
-              <Pill label="Readiness" value={`${report.readiness}%`} tone="ok" />
-              <Pill label="Time"     value={fmtTime(attempt.durationUsedSec || 0)} />
-            </div>
-          </div>
-        </div>
-      </section>
+      <ResultsReport test={test} attempt={attempt} allAttempts={allAttempts} onRetry={onRetry} onRecovery={onRecovery} />
 
-      <AchievementBar test={test} attempt={attempt} all={allAttempts} />
-
-      {/* Exam Intelligence — premium mentor report */}
-      <ExamIntelligenceReport
-        test={test}
-        attempt={attempt}
-        allTests={[test]}
-        allAttempts={allAttempts}
-        onRetry={onRetry}
-        onAdaptive={onRecovery}
-      />
-
-      <RamanMemory test={test} attempt={attempt} all={allAttempts} />
-
-      {/* Next best move — AI coaching panel */}
-      <section className="rounded-3xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/80 to-fuchsia-50/40 dark:from-indigo-950/40 dark:to-fuchsia-950/20 p-5 md:p-6">
-        <div className="flex items-start gap-4">
-          <div className="size-11 rounded-2xl bg-indigo-600 text-white grid place-items-center shrink-0 shadow-sm"><Sparkles className="size-5" /></div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-700 dark:text-indigo-300">Your next best move</div>
-            <p className="mt-1 text-base font-medium leading-relaxed">{nextMove}</p>
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-              <NbmAction icon={Brain}     label="Recovery plan"     onClick={onRecovery} primary />
-              <NbmAction icon={Play}      label="Retake weak topics" onClick={onRetry} />
-              <NbmAction icon={BookOpen}  label="Generate notes"     to="/ai/notes" />
-              <NbmAction icon={Layers}    label="Flashcards"         to="/ai/flashcards-studio" />
-              <NbmAction icon={MessageSquare} label="Ask Raman"      to="/ai/nova" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* Intelligence grid: Pace · Time · Confidence */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <AnalyticsCard icon={Gauge} title="Pace" tone={pace.pace === "on-track" ? "ok" : pace.pace === "behind" ? "warn" : "info"}>
-          <div className="text-2xl font-semibold tabular-nums">{pace.avgSecPerAnswered}s <span className="text-sm text-muted-foreground font-normal">/ q</span></div>
-          <div className="text-xs text-muted-foreground mt-0.5">Ideal ≈ {pace.idealSecPerQ}s · {pace.pace === "behind" ? `${pace.paceDeltaPct}% slower` : pace.pace === "ahead" ? `${Math.abs(pace.paceDeltaPct)}% faster` : "on target"}</div>
-          <div className="mt-3 text-xs">
-            {pace.finishedEarlyMin > 0
-              ? <>Finished with <b>{pace.finishedEarlyMin} min</b> to spare.</>
-              : <>Used <b>{pace.usedPct}%</b> of allotted time.</>}
-          </div>
-        </AnalyticsCard>
-
-        <AnalyticsCard icon={Timer} title="Time management" tone={timeMgmt.timeOnWrongSec > timeMgmt.timeOnCorrectSec ? "warn" : "ok"}>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <TimeStat label="Quick wins" value={timeMgmt.quickWins} tone="ok" />
-            <TimeStat label="Rushed" value={timeMgmt.rushedCount} tone="warn" />
-            <TimeStat label="Overthought" value={timeMgmt.overthoughtCount} tone="info" />
-          </div>
-          {timeMgmt.insights[0] && (
-            <div className="mt-3 text-xs text-muted-foreground line-clamp-3">{timeMgmt.insights[0]}</div>
-          )}
-        </AnalyticsCard>
-
-        <AnalyticsCard icon={Brain} title="Confidence calibration" tone={confidenceCal.overconfidenceGap >= 30 ? "warn" : "ok"}>
-          <div className="text-2xl font-semibold tabular-nums">{confidenceCal.calibrationScore}<span className="text-sm text-muted-foreground font-normal"> / 100</span></div>
-          <div className="mt-2 space-y-1">
-            {confidenceCal.buckets.filter((b) => b.count > 0 && b.level !== "unmarked").map((b) => (
-              <div key={b.level} className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{b.label}</span>
-                <span className="tabular-nums font-medium">{b.correct}/{b.count} · {b.accuracy}%</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 text-xs text-muted-foreground line-clamp-2">{confidenceCal.note}</div>
-        </AnalyticsCard>
-      </div>
-
-      {/* Topic mastery + personalised priority */}
-      <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-4">
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <div className="flex items-center gap-2 mb-3">
-            <Target className="size-4 text-indigo-500" />
-            <h3 className="font-heading font-semibold">Topic mastery</h3>
-          </div>
-          {byTopic.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No topic data.</p>
-          ) : (
-            <div className="space-y-2.5">
-              {byTopic
-                .slice()
-                .sort((a, b) => (a.c / Math.max(1, a.t)) - (b.c / Math.max(1, b.t)))
-                .map((r) => {
-                  const p = r.t ? Math.round((r.c / r.t) * 100) : 0;
-                  const band = p >= 80 ? "Mastered" : p >= 60 ? "Developing" : p >= 30 ? "Shaky" : "Weak";
-                  return (
-                    <div key={r.k}>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="font-medium truncate pr-2">{r.k} <span className="text-[10px] uppercase tracking-wider text-muted-foreground ml-1">{band}</span></span>
-                        <span className="text-muted-foreground tabular-nums shrink-0">{r.c}/{r.t} · {p}%</span>
-                      </div>
-                      <div className="h-2 rounded-full bg-muted overflow-hidden">
-                        <div className={`h-full transition-all duration-700 ${p >= 70 ? "bg-emerald-500" : p >= 40 ? "bg-amber-500" : "bg-rose-500"}`} style={{ width: `${p}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-        </div>
-
-        <div className="p-6 rounded-3xl bg-card border border-border">
-          <div className="flex items-center gap-2 mb-3">
-            <TrendingUp className="size-4 text-indigo-500" />
-            <h3 className="font-heading font-semibold">Personalised revision plan</h3>
-          </div>
-          {priority.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nothing to fix — try a harder mock next.</p>
-          ) : (
-            <ol className="space-y-2.5">
-              {priority.map((p, i) => (
-                <li key={p.topic} className="flex items-start gap-3 rounded-2xl border border-border p-3">
-                  <span className="size-7 rounded-full bg-indigo-600 text-white text-xs font-bold grid place-items-center shrink-0">{i + 1}</span>
-                  <div className="min-w-0">
-                    <div className="font-medium truncate">{p.topic}</div>
-                    <div className="text-xs text-muted-foreground">{p.reason} · {p.effort}</div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-          {strongTopics.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <div className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1.5">Keep warm</div>
-              <div className="flex flex-wrap gap-1.5">
-                {strongTopics.slice(0, 5).map((t) => (
-                  <span key={t.key} className="text-xs px-2 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">{t.key} · {t.accuracy}%</span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Secondary breakdowns */}
-      <div className="grid md:grid-cols-2 gap-4">
-        <Breakdown title="By subject" rows={bySubject} />
-        <Breakdown title="By difficulty" rows={byDiff} />
-      </div>
-
-      {/* Mistake analysis */}
-      <div className="p-6 rounded-3xl bg-card border border-border">
-        <div className="flex items-center gap-2 mb-3">
-          <AlertCircle className="size-4 text-rose-500" />
-          <h3 className="font-heading font-semibold">Mistake analysis</h3>
-          <span className="text-xs text-muted-foreground ml-1">{wrong.length} to review</span>
-        </div>
-        {wrong.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No wrong answers — clean sweep.</p>
-        ) : (
-          <div className="space-y-2">
-            {wrong.slice(0, 8).map((w) => (
-              <div key={w.question.id} className="rounded-2xl border border-border p-3 bg-muted/20">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {QTYPE_META[w.question.type].short} · {w.question.difficulty} · {w.question.topic || "—"} · −{w.marksLost} marks
-                </div>
-                <div className="font-medium mt-0.5 line-clamp-2">{w.question.prompt}</div>
-                <div className="grid sm:grid-cols-2 gap-1 mt-2 text-xs">
-                  <div><span className="text-muted-foreground">Yours:</span> <span className="text-rose-600 dark:text-rose-400 font-medium">{w.studentAnswer || "—"}</span></div>
-                  <div><span className="text-muted-foreground">Correct:</span> <span className="text-emerald-600 dark:text-emerald-400 font-medium">{w.correctAnswer}</span></div>
-                </div>
-                {w.question.explanation && (
-                  <div className="text-xs text-muted-foreground italic border-l-2 border-indigo-400 pl-3 mt-2">{w.question.explanation}</div>
-                )}
-              </div>
-            ))}
-            {wrong.length > 8 && (
-              <button onClick={onRecovery} className="w-full text-sm font-semibold text-indigo-600 dark:text-indigo-400 py-2 hover:underline">
-                See all {wrong.length} in recovery plan →
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      <ExamReplay test={test} attempt={attempt} />
-
-      {/* AI Review — deterministic insight engine + coaching layer */}
-      <AIReviewPanel
-        tests={[test]}
-        attempts={allAttempts.filter((a) => a.testId === test.id)}
-        continueId={null}
-      />
-
-      {/* Deep review cards */}
+      {/* Deep per-question review remains available below the report */}
       <ReviewCards test={test} attempt={attempt} />
-
     </div>
   );
 }
+
 
 function AnalyticsCard({
   icon: Icon, title, tone = "info", children,
