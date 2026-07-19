@@ -75,14 +75,14 @@ type FolderRec = { id: string; name: string };
 // ---------- Constants ----------
 const NODE_TYPES: { value: NodeType; label: string; icon: any; color: string }[] = [
   { value: "topic", label: "Topic", icon: Brain, color: "#6366f1" },
-  { value: "subtopic", label: "Subtopic", icon: GitBranch, color: "#8b5cf6" },
+  { value: "subtopic", label: "Subtopic", icon: GitBranch, color: "#0ea5e9" },
   { value: "definition", label: "Definition", icon: BookOpen, color: "#0ea5e9" },
   { value: "formula", label: "Formula", icon: Sparkles, color: "#f59e0b" },
   { value: "important", label: "Important", icon: Star, color: "#ef4444" },
   { value: "example", label: "Example", icon: Lightbulb, color: "#10b981" },
   { value: "diagram", label: "Diagram", icon: MapIcon, color: "#14b8a6" },
   { value: "image", label: "Image", icon: ImageIcon, color: "#06b6d4" },
-  { value: "question", label: "Question", icon: MessageSquare, color: "#a855f7" },
+  { value: "question", label: "Question", icon: MessageSquare, color: "#6366f1" },
   { value: "revision", label: "Revision", icon: RefreshCw, color: "#f97316" },
   { value: "trick", label: "Memory Trick", icon: Lightbulb, color: "#eab308" },
   { value: "mistake", label: "Common Mistake", icon: X, color: "#dc2626" },
@@ -111,7 +111,8 @@ const SOURCES = [
 ];
 
 const THEMES = [
-  { id: "indigo", name: "Indigo", colors: ["#6366f1", "#8b5cf6", "#a855f7", "#ec4899"] },
+  { id: "ocean", name: "Ocean", colors: ["#0ea5e9", "#06b6d4", "#14b8a6", "#10b981"] },
+  { id: "warm", name: "Warm", colors: ["#f97316", "#f59e0b", "#eab308", "#84cc16"] },
   { id: "ocean", name: "Ocean", colors: ["#0ea5e9", "#06b6d4", "#14b8a6", "#10b981"] },
   { id: "sunset", name: "Sunset", colors: ["#f97316", "#f59e0b", "#ef4444", "#ec4899"] },
   { id: "forest", name: "Forest", colors: ["#10b981", "#14b8a6", "#84cc16", "#22c55e"] },
@@ -124,7 +125,7 @@ const FOLDER_KEY = "anusandhan.mindmaps.folders.v1";
 // ---------- Helpers ----------
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-function makeNode(title: string, type: NodeType = "subtopic", color = "#8b5cf6"): MindNode {
+function makeNode(title: string, type: NodeType = "subtopic", color = "#0ea5e9"): MindNode {
   return { id: uid(), title, type, color, children: [] };
 }
 
@@ -239,7 +240,7 @@ function MindMapsStudio() {
       const seed = consumeSeed("mindmap");
       if (!seed || cancelled) return;
       const title = seedTopic(seed);
-      const m = seedMap(title, "radial", "brand");
+      const m = seedMap(title, "radial", "ocean");
       setMaps((x) => [m, ...x]);
       setActiveId(m.id);
       setView("editor");
@@ -252,7 +253,7 @@ function MindMapsStudio() {
   const handoff = useStudioHandoff({
     source: "mindmap",
     onContext: (ctx) => {
-      const m = seedMap(ctx.topic, "radial", "brand");
+      const m = seedMap(ctx.topic, "radial", "ocean");
       setMaps((x) => [m, ...x]);
       setActiveId(m.id);
       setView("editor");
@@ -696,7 +697,7 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
   const [source, setSource] = useState("topic");
   const [topic, setTopic] = useState("");
   const [layout, setLayout] = useState<MapLayout>("radial");
-  const [theme, setTheme] = useState("indigo");
+  const [theme, setTheme] = useState("ocean");
   const [files, setFiles] = useState<File[]>([]);
   const [generating, setGenerating] = useState(false);
 
