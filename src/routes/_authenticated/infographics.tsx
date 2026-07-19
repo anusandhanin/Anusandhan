@@ -19,9 +19,17 @@ import { toast } from "sonner";
 import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
 
 export const Route = createFileRoute("/_authenticated/infographics")({
-  head: () => ({ meta: [{ title: "Infographics Studio — Anusandhan" }] }),
+  head: () => ({
+    meta: [
+      { title: "Infographics — Anusandhan" },
+      { name: "description", content: "Turn any topic into printable, memorable visual notes in seconds." },
+      { property: "og:title", content: "Infographics — Anusandhan" },
+      { property: "og:description", content: "Create beautiful study visuals: flowcharts, timelines, mind maps and revision sheets." },
+    ],
+  }),
   component: InfographicsStudio,
 });
+
 
 // ---------- Types ----------
 type TemplateKey =
