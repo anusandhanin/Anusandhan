@@ -2409,3 +2409,211 @@ function FullReview({ test, attempt }: { test: MockTest; attempt: MockAttempt })
   );
 }
 
+
+// ============================================================================
+// Premium Runner helpers — HeaderIcon, MetaChip, ToolBtn, NavBtn, IntelligencePanel, CalcOverlay
+// ============================================================================
+
+function getGridCols(focus: boolean, left: boolean, right: boolean, zen: boolean): string {
+  if (focus || zen) return "minmax(0,1fr)";
+  const cols: string[] = [];
+  if (left) cols.push("260px");
+  cols.push("minmax(0,1fr)");
+  if (right) cols.push("320px");
+  return cols.join(" ");
+}
+
+function HeaderIcon({
+  children, label, onClick, active, className,
+}: { children: React.ReactNode; label: string; onClick: () => void; active?: boolean; className?: string }) {
+  return (
+    <button
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={[
+        "p-2 rounded-xl transition",
+        active
+          ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800",
+        className ?? "",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function MetaChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-medium">
+      {children}
+    </span>
+  );
+}
+
+function ToolBtn({
+  children, label, onClick, active,
+}: { children: React.ReactNode; label: string; onClick: () => void; active?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={[
+        "p-2 rounded-lg transition",
+        active
+          ? "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10"
+          : "text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function NavBtn({
+  children, onClick, disabled, label, className,
+}: { children: React.ReactNode; onClick: () => void; disabled?: boolean; label: string; className?: string }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className={[
+        "h-10 px-3 sm:px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900",
+        "text-[13px] font-medium text-slate-700 dark:text-slate-200",
+        "hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed",
+        "inline-flex items-center gap-1.5 transition",
+        className ?? "",
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function IntelligencePanel({
+  test, answers, elapsed, remaining, idx, onClose,
+}: {
+  test: MockTest;
+  answers: Record<string, MockAnswerState>;
+  elapsed: number;
+  remaining: number;
+  idx: number;
+  onClose: () => void;
+}) {
+  const total = test.questions.length;
+  const answered = test.questions.filter((q) => {
+    const a = answers[q.id];
+    return a && (a.selected != null || (a.text && a.text.trim()));
+  }).length;
+  const marked = test.questions.filter((q) => answers[q.id]?.marked).length;
+  const confidentAnswered = test.questions.filter((q) => {
+    const a = answers[q.id];
+    return a?.confidence === "high" && (a.selected != null || (a.text && a.text.trim()));
+  }).length;
+  const avgSec = answered > 0 ? Math.round(elapsed / answered) : 0;
+  const remainingQs = total - idx - 1;
+  const pace = remainingQs > 0 ? Math.round(remaining / Math.max(1, remainingQs)) : 0;
+  const estAccuracy = answered > 0 ? Math.round((confidentAnswered / answered) * 90 + 40) / 1 : 0;
+  const predictedScore = answered > 0
+    ? Math.round(
+        confidentAnswered * (test.questions[0]?.marks ?? 2) * 0.85 +
+        (answered - confidentAnswered) * (test.questions[0]?.marks ?? 2) * 0.45,
+      )
+    : 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Intelligence</div>
+          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">Live performance</div>
+        </div>
+        <button aria-label="Hide panel" onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100">
+          <X className="size-3.5" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <IntelStat label="Answered" value={`${answered}/${total}`} tone="blue" />
+        <IntelStat label="Marked" value={String(marked)} tone="amber" />
+        <IntelStat label="Avg / Q" value={fmtTime(avgSec)} tone="slate" />
+        <IntelStat label="Pace / left" value={fmtTime(pace)} tone={pace < avgSec && avgSec > 0 ? "rose" : "emerald"} />
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 bg-gradient-to-br from-blue-50 to-white dark:from-blue-500/5 dark:to-slate-900/40">
+        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-300">
+          <Sparkles className="size-3" /> Predicted
+        </div>
+        <div className="mt-2 flex items-baseline gap-1.5">
+          <div className="text-3xl font-black tabular-nums tracking-tight text-slate-900 dark:text-slate-100">{predictedScore}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">points · rough</div>
+        </div>
+        <div className="mt-2.5 relative h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/70 overflow-hidden">
+          <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-500 rounded-full transition-all" style={{ width: `${Math.min(100, estAccuracy)}%` }} />
+        </div>
+        <div className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400 tabular-nums">Est. accuracy ~{Math.min(100, Math.max(0, estAccuracy))}%</div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 bg-white dark:bg-slate-900/40">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Raman suggests</div>
+        <ul className="space-y-1.5 text-[12px] text-slate-700 dark:text-slate-300 leading-relaxed">
+          {marked > 3 && <li className="flex gap-1.5"><span className="text-amber-500">•</span> {marked} marked — revisit before submit.</li>}
+          {pace > 0 && avgSec > 0 && pace < avgSec && <li className="flex gap-1.5"><span className="text-rose-500">•</span> Pace behind — speed up on unfamiliar Qs.</li>}
+          {answered === 0 && <li className="flex gap-1.5"><span className="text-blue-500">•</span> Start with a Q you're confident about.</li>}
+          {answered > 0 && marked === 0 && confidentAnswered === answered && <li className="flex gap-1.5"><span className="text-emerald-500">•</span> Strong run — keep momentum.</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function IntelStat({ label, value, tone }: { label: string; value: string; tone: "blue" | "amber" | "slate" | "emerald" | "rose" }) {
+  const tones: Record<string, string> = {
+    blue: "text-blue-700 dark:text-blue-300",
+    amber: "text-amber-700 dark:text-amber-300",
+    slate: "text-slate-900 dark:text-slate-100",
+    emerald: "text-emerald-700 dark:text-emerald-300",
+    rose: "text-rose-700 dark:text-rose-300",
+  };
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-2.5">
+      <div className="text-[9.5px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">{label}</div>
+      <div className={`mt-0.5 text-base font-bold tabular-nums ${tones[tone]}`}>{value}</div>
+    </div>
+  );
+}
+
+function CalcOverlay({ onClose }: { onClose: () => void }) {
+  const [expr, setExpr] = useState("");
+  const [out, setOut] = useState("");
+  const evalExpr = () => {
+    try {
+      // eslint-disable-next-line no-new-func
+      const val = Function(`"use strict"; return (${expr.replace(/[^-()\d/*+.%\s]/g, "")})`)();
+      setOut(String(val));
+    } catch { setOut("Error"); }
+  };
+  return (
+    <div className="fixed bottom-20 right-4 z-40 w-64 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-3 animate-scale-in">
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Calculator</div>
+        <button aria-label="Close" onClick={onClose} className="p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><X className="size-3.5" /></button>
+      </div>
+      <input
+        value={expr}
+        onChange={(e) => setExpr(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter") evalExpr(); }}
+        placeholder="e.g. (240*15)/100"
+        className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+      />
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="text-lg font-mono tabular-nums truncate text-slate-900 dark:text-slate-100">{out || "—"}</div>
+        <button onClick={evalExpr} className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">=</button>
+      </div>
+    </div>
+  );
+}
