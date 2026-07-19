@@ -36,6 +36,7 @@ import { GeneratorShell } from "@/components/mock-tests/studio/generator/generat
 import { StudioLibrary } from "@/components/mock-tests/studio/library";
 import { StudioAnalytics } from "@/components/mock-tests/studio/analytics";
 import { AIReviewPanel } from "@/components/mock-tests/studio/review";
+import { ExamIntelligenceReport } from "@/components/mock-tests/studio/intelligence/exam-intelligence-report";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/ai/mock-tests")({
@@ -1927,6 +1928,16 @@ function Results({
       </section>
 
       <AchievementBar test={test} attempt={attempt} all={allAttempts} />
+
+      {/* Exam Intelligence — premium mentor report */}
+      <ExamIntelligenceReport
+        test={test}
+        attempt={attempt}
+        allTests={[test]}
+        allAttempts={allAttempts}
+        onRetry={onRetry}
+        onAdaptive={onRecovery}
+      />
 
       <RamanMemory test={test} attempt={attempt} all={allAttempts} />
 
