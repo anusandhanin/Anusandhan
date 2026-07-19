@@ -32,16 +32,24 @@ const confidenceLabel = (c: number) =>
   c >= 0.85 ? "High confidence" : c >= 0.55 ? "Medium confidence" : "Low confidence";
 
 export function NextBestAction() {
-  const { data, isLoading, refetch } = useNextBestAction();
+  const { user } = useAuth();
+  const { data, isLoading } = useNextBestAction();
   const recompute = useRecomputePriorities();
   const [showWhy, setShowWhy] = useState(false);
+  const triedRef = useRef(false);
 
-  // If Raman has no data yet, quietly compute once so the empty state resolves.
+  // Auto-heal empty state ONCE per user per session. `useRecomputePriorities`
+  // already invalidates the NBA key on success, so no manual refetch here.
   useEffect(() => {
-    if (data && !data.ok && data.reason === "no_scores" && !recompute.isPending) {
-      recompute.mutate(undefined, { onSuccess: () => refetch() });
-    }
-  }, [data?.ok, (data as any)?.reason]);
+    const uid = user?.id;
+    if (!uid || triedRef.current) return;
+    if (!data || data.ok || data.reason !== "no_scores") return;
+    if (autoRecomputedFor.has(uid)) { triedRef.current = true; return; }
+    if (recompute.isPending) return;
+    autoRecomputedFor.add(uid);
+    triedRef.current = true;
+    recompute.mutate();
+  }, [user?.id, data, recompute]);
 
   if (isLoading || !data) return null;
   if (!data.ok) return null; // Daily Briefing already handles the empty case.
