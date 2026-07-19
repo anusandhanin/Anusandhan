@@ -102,7 +102,7 @@ export const WORKSPACES: WorkspaceConfig[] = [
       "/ai/flashcards-studio", "/ai/smart-flashcards",
       "/ai/quiz-studio", "/ai/quiz-generator",
       "/ai/revision-studio", "/ai/study-planner",
-      "/ai/tutor", "/ai/learning", "/ai/doubt-solver",
+      "/ai/tutor", "/learning", "/ai/learning", "/ai/doubt-solver",
     ],
     groups: [
       {
