@@ -45,10 +45,11 @@ export type SyllabusSubject = { id: string; name: string; weightage: number | nu
 
 /* ────────────────────────────── catalog ────────────────────────────── */
 
-export function useExamCategories() {
+export function useExamCategories(opts?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["exam-categories"],
     staleTime: 60 * 60 * 1000,
+    enabled: opts?.enabled ?? true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("exam_categories")
@@ -60,10 +61,11 @@ export function useExamCategories() {
   });
 }
 
-export function useExams() {
+export function useExams(opts?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["exams"],
     staleTime: 60 * 60 * 1000,
+    enabled: opts?.enabled ?? true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("exams")
