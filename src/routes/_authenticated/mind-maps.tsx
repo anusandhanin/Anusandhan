@@ -1,0 +1,1369 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import {
+  Network, Plus, Search, Pin, Folder, Star, Trash2, Copy, Archive,
+  Download, Share2, Maximize2, Minimize2, ZoomIn, ZoomOut, RotateCcw,
+  Undo2, Redo2, Wand2, Sparkles, FileText, Layers, BookOpenCheck, CalendarRange,
+  Upload, Image as ImageIcon, MessageSquare, Brain, GitBranch, Workflow,
+  Network as RadialIcon, ListTree, BookOpen, Lightbulb, Map as MapIcon,
+  ChevronRight, ChevronDown, Bookmark, CheckCircle2, RefreshCw, Tag,
+  Palette, Eye, EyeOff, Filter, Printer, FileDown, Link2, MoreHorizontal,
+  Edit3, X, Move, ZoomIn as ZoomInIcon,
+} from "lucide-react";
+import { AppShell } from "@/components/site/app-shell";
+import { PageCanvas } from "@/components/canvas";
+import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
+import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
+import { toast } from "sonner";
+import { buildMindMapPDF } from "@/lib/pdf";
+import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+
+import { FloatingFocusButton } from "@/lib/focus-mode";
+export const Route = createFileRoute("/_authenticated/mind-maps")({
+  head: () => ({
+    meta: [
+      { title: "Mind Maps — Anusandhan" },
+      { name: "description", content: "Turn any topic into a beautiful, exam-focused network of connected ideas." },
+    ],
+  }),
+  component: MindMapsStudio,
+});
+
+// ---------- Types ----------
+type NodeType =
+  | "topic" | "subtopic" | "definition" | "formula" | "important"
+  | "example" | "diagram" | "image" | "question" | "revision"
+  | "trick" | "mistake";
+
+type MapLayout =
+  | "tree" | "radial" | "flowchart" | "process"
+  | "concept" | "hierarchy" | "brainstorm" | "chapter";
+
+type MindNode = {
+  id: string;
+  title: string;
+  type: NodeType;
+  color: string;
+  icon?: string;
+  children: MindNode[];
+  collapsed?: boolean;
+  learned?: boolean;
+  bookmarked?: boolean;
+  revise?: boolean;
+  notes?: string;
+  attachments?: { kind: "flashcard" | "quiz" | "note" | "plan" | "tutor"; label: string }[];
+};
+
+type MindMap = {
+  id: string;
+  title: string;
+  layout: MapLayout;
+  theme: string;
+  root: MindNode;
+  folderId?: string | null;
+  pinned?: boolean;
+  favorite?: boolean;
+  archived?: boolean;
+  createdAt: number;
+  updatedAt: number;
+  views: number;
+  studyMinutes: number;
+};
+
+type FolderRec = { id: string; name: string };
+
+// ---------- Constants ----------
+const NODE_TYPES: { value: NodeType; label: string; icon: any; color: string }[] = [
+  { value: "topic", label: "Topic", icon: Brain, color: "#6366f1" },
+  { value: "subtopic", label: "Subtopic", icon: GitBranch, color: "#0ea5e9" },
+  { value: "definition", label: "Definition", icon: BookOpen, color: "#0ea5e9" },
+  { value: "formula", label: "Formula", icon: Sparkles, color: "#f59e0b" },
+  { value: "important", label: "Important", icon: Star, color: "#ef4444" },
+  { value: "example", label: "Example", icon: Lightbulb, color: "#10b981" },
+  { value: "diagram", label: "Diagram", icon: MapIcon, color: "#14b8a6" },
+  { value: "image", label: "Image", icon: ImageIcon, color: "#06b6d4" },
+  { value: "question", label: "Question", icon: MessageSquare, color: "#6366f1" },
+  { value: "revision", label: "Revision", icon: RefreshCw, color: "#f97316" },
+  { value: "trick", label: "Memory Trick", icon: Lightbulb, color: "#eab308" },
+  { value: "mistake", label: "Common Mistake", icon: X, color: "#dc2626" },
+];
+
+const LAYOUTS: { value: MapLayout; label: string; icon: any; emoji: string }[] = [
+  { value: "tree", label: "Classic Tree", icon: ListTree, emoji: "🌳" },
+  { value: "radial", label: "Radial", icon: RadialIcon, emoji: "🕸" },
+  { value: "flowchart", label: "Flowchart", icon: Workflow, emoji: "📊" },
+  { value: "process", label: "Process Flow", icon: GitBranch, emoji: "🔄" },
+  { value: "concept", label: "Concept Map", icon: Network, emoji: "📚" },
+  { value: "hierarchy", label: "Hierarchy", icon: ListTree, emoji: "🧬" },
+  { value: "brainstorm", label: "Brainstorm", icon: Brain, emoji: "🧠" },
+  { value: "chapter", label: "Chapter Summary", icon: BookOpen, emoji: "📖" },
+];
+
+const SOURCES = [
+  { key: "topic", label: "Manual Topic", icon: Edit3 },
+  { key: "pdf", label: "Upload PDF", icon: FileText },
+  { key: "image", label: "Upload Image", icon: ImageIcon },
+  { key: "notes", label: "Notes", icon: FileText },
+  { key: "flashcards", label: "Flashcards", icon: Layers },
+  { key: "quiz", label: "Quiz Results", icon: BookOpenCheck },
+  { key: "tutor", label: "Raman Tutor Chat", icon: MessageSquare },
+  { key: "subject", label: "Entire Subject", icon: BookOpen },
+];
+
+const THEMES = [
+  { id: "ocean", name: "Ocean", colors: ["#0ea5e9", "#06b6d4", "#14b8a6", "#10b981"] },
+  { id: "warm", name: "Warm", colors: ["#f97316", "#f59e0b", "#eab308", "#84cc16"] },
+  { id: "forest", name: "Forest", colors: ["#10b981", "#14b8a6", "#84cc16", "#22c55e"] },
+  { id: "coral", name: "Coral", colors: ["#f43f5e", "#f97316", "#eab308", "#06b6d4"] },
+  { id: "mono", name: "Mono", colors: ["#475569", "#64748b", "#94a3b8", "#cbd5e1"] },
+];
+
+const STORAGE_KEY = "anusandhan.mindmaps.v1";
+const FOLDER_KEY = "anusandhan.mindmaps.folders.v1";
+
+// ---------- Helpers ----------
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function makeNode(title: string, type: NodeType = "subtopic", color = "#0ea5e9"): MindNode {
+  return { id: uid(), title, type, color, children: [] };
+}
+
+function seedMap(title: string, layout: MapLayout, theme: string): MindMap {
+  const t = THEMES.find((x) => x.id === theme) ?? THEMES[0];
+  const root: MindNode = {
+    id: uid(),
+    title,
+    type: "topic",
+    color: t.colors[0],
+    children: [
+      {
+        id: uid(), title: "Key Concepts", type: "subtopic", color: t.colors[1], children: [
+          { ...makeNode("Definition", "definition", t.colors[2]) },
+          { ...makeNode("Core Principles", "important", t.colors[2]) },
+        ],
+      },
+      {
+        id: uid(), title: "Formulas", type: "subtopic", color: t.colors[1], children: [
+          { ...makeNode("Main Formula", "formula", t.colors[3]) },
+        ],
+      },
+      {
+        id: uid(), title: "Examples", type: "subtopic", color: t.colors[1], children: [
+          { ...makeNode("Worked Example", "example", t.colors[3]) },
+        ],
+      },
+      {
+        id: uid(), title: "Revision", type: "subtopic", color: t.colors[1], children: [
+          { ...makeNode("Memory Trick", "trick", t.colors[2]) },
+          { ...makeNode("Common Mistakes", "mistake", t.colors[3]) },
+        ],
+      },
+    ],
+  };
+  return {
+    id: uid(), title, layout, theme,
+    root, createdAt: Date.now(), updatedAt: Date.now(),
+    views: 0, studyMinutes: 0,
+  };
+}
+
+function loadMaps(): MindMap[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+}
+function saveMaps(m: MindMap[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(m));
+}
+function loadFolders(): FolderRec[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(FOLDER_KEY) || "[]"); } catch { return []; }
+}
+function saveFolders(f: FolderRec[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(FOLDER_KEY, JSON.stringify(f));
+}
+
+function walk(n: MindNode, fn: (n: MindNode, parent: MindNode | null) => void, parent: MindNode | null = null) {
+  fn(n, parent);
+  n.children.forEach((c) => walk(c, fn, n));
+}
+function countNodes(n: MindNode): number {
+  return 1 + n.children.reduce((s, c) => s + countNodes(c), 0);
+}
+function updateNode(root: MindNode, id: string, fn: (n: MindNode) => MindNode): MindNode {
+  if (root.id === id) return fn({ ...root });
+  return { ...root, children: root.children.map((c) => updateNode(c, id, fn)) };
+}
+function removeNode(root: MindNode, id: string): MindNode {
+  return {
+    ...root,
+    children: root.children.filter((c) => c.id !== id).map((c) => removeNode(c, id)),
+  };
+}
+function duplicateNode(n: MindNode): MindNode {
+  return { ...n, id: uid(), children: n.children.map(duplicateNode) };
+}
+function findNode(root: MindNode, id: string): MindNode | null {
+  if (root.id === id) return root;
+  for (const c of root.children) {
+    const f = findNode(c, id);
+    if (f) return f;
+  }
+  return null;
+}
+
+// ---------- Main ----------
+function MindMapsStudio() {
+  const [maps, setMaps] = useState<MindMap[]>([]);
+  const [folders, setFolders] = useState<FolderRec[]>([]);
+  const [view, setView] = useState<"library" | "create" | "editor">("library");
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<"recent" | "name" | "nodes">("recent");
+  const [showArchived, setShowArchived] = useState(false);
+
+  useEffect(() => {
+    setMaps(loadMaps());
+    setFolders(loadFolders());
+  }, []);
+  useEffect(() => { saveMaps(maps); }, [maps]);
+  useEffect(() => { saveFolders(folders); }, [folders]);
+
+  // Phase 4.3 — consume PDF selection handoff: seed a new map with the topic.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { consumeSeed, seedTopic } = await import("@/lib/pdf-handoff");
+      const seed = consumeSeed("mindmap");
+      if (!seed || cancelled) return;
+      const title = seedTopic(seed);
+      const m = seedMap(title, "radial", "ocean");
+      setMaps((x) => [m, ...x]);
+      setActiveId(m.id);
+      setView("editor");
+      toast.success(`Mind map seeded from "${seed.docTitle}".`);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Universal LearningContext handoff — auto-seed a new map from the topic.
+  const handoff = useStudioHandoff({
+    source: "mindmap",
+    onContext: (ctx) => {
+      const m = seedMap(ctx.topic, "radial", "ocean");
+      setMaps((x) => [m, ...x]);
+      setActiveId(m.id);
+      setView("editor");
+    },
+  });
+
+
+  const active = maps.find((m) => m.id === activeId) ?? null;
+
+  const filtered = useMemo(() => {
+    let list = maps.filter((m) => !!m.archived === showArchived);
+    if (activeFolderId) list = list.filter((m) => m.folderId === activeFolderId);
+    if (query) list = list.filter((m) => m.title.toLowerCase().includes(query.toLowerCase()));
+    list.sort((a, b) => {
+      if (a.pinned && !b.pinned) return -1;
+      if (!a.pinned && b.pinned) return 1;
+      if (sort === "name") return a.title.localeCompare(b.title);
+      if (sort === "nodes") return countNodes(b.root) - countNodes(a.root);
+      return b.updatedAt - a.updatedAt;
+    });
+    return list;
+  }, [maps, activeFolderId, query, sort, showArchived]);
+
+  function createMap(title: string, layout: MapLayout, theme: string, preRoot?: MindNode) {
+    const m = seedMap(title, layout, theme);
+    if (preRoot) m.root = preRoot;
+    if (activeFolderId) m.folderId = activeFolderId;
+    setMaps((x) => [m, ...x]);
+    setActiveId(m.id);
+    setView("editor");
+    toast.success("Mind map created");
+  }
+
+  function updateMap(id: string, patch: Partial<MindMap>) {
+    setMaps((x) => x.map((m) => m.id === id ? { ...m, ...patch, updatedAt: Date.now() } : m));
+  }
+  function deleteMap(id: string) {
+    setMaps((x) => x.filter((m) => m.id !== id));
+    if (activeId === id) { setActiveId(null); setView("library"); }
+    toast.success("Mind map deleted");
+  }
+  function duplicateMap(id: string) {
+    const m = maps.find((x) => x.id === id);
+    if (!m) return;
+    const copy: MindMap = { ...m, id: uid(), title: m.title + " (copy)", root: duplicateNode(m.root), createdAt: Date.now(), updatedAt: Date.now(), pinned: false };
+    setMaps((x) => [copy, ...x]);
+    toast.success("Duplicated");
+  }
+
+  return (
+    <AppShell>
+      <PageCanvas>
+      <FloatingFocusButton module="mindmap" />
+      {handoff.banner}
+      {view === "library" && (
+        <LibraryView
+          maps={filtered} all={maps} folders={folders}
+          activeFolderId={activeFolderId} setActiveFolderId={setActiveFolderId}
+          query={query} setQuery={setQuery}
+          sort={sort} setSort={setSort}
+          showArchived={showArchived} setShowArchived={setShowArchived}
+          onOpen={(id: string) => { setActiveId(id); setView("editor"); updateMap(id, { views: (maps.find(m => m.id === id)?.views ?? 0) + 1 }); }}
+          onCreate={() => setView("create")}
+          onCreateWith={(title: string, layout: MapLayout) => createMap(title, layout, "ocean")}
+          updateMap={updateMap} deleteMap={deleteMap} duplicateMap={duplicateMap}
+          onAddFolder={(name: string) => setFolders((f) => [...f, { id: uid(), name }])}
+          onDeleteFolder={(id: string) => { setFolders((f) => f.filter(x => x.id !== id)); setMaps(m => m.map(x => x.folderId === id ? { ...x, folderId: null } : x)); }}
+        />
+      )}
+      {view !== "library" && (
+        <div className="mb-4">
+          <button onClick={() => setView("library")} className="px-3 py-1.5 rounded-xl border border-border/70 text-sm font-medium hover:bg-muted/50">
+            ← All mind maps
+          </button>
+        </div>
+      )}
+      {view === "create" && (
+        <CreateView onCreate={createMap} onCancel={() => setView("library")} />
+      )}
+      {view === "editor" && active && (
+        <EditorView
+          map={active}
+          onChange={(patch) => updateMap(active.id, patch)}
+          onClose={() => setView("library")}
+        />
+      )}
+      <RamanRecommends
+        items={[
+          { key: "notes", icon: "📝", label: "Generate notes", sub: "Turn the map into notes", to: "/ai/notes" },
+          { key: "quiz", icon: "🧠", label: "Quiz on this topic", sub: "Test the branches", to: "/ai/quiz-studio" },
+          { key: "flash", icon: "🗂", label: "Flashcards", sub: "Memorize the nodes", to: "/ai/flashcards-studio" },
+          { key: "tutor", icon: "💬", label: "Ask Raman", sub: "Explain a branch", to: "/ai/nova" },
+        ]}
+      />
+          </PageCanvas>
+    </AppShell>
+  );
+}
+
+
+
+// ---------- Library ----------
+const SOURCE_CARDS: { key: string; icon: string; label: string; sub: string; tint: string; ring: string }[] = [
+  { key: "topic", icon: "✏️", label: "Any topic", sub: "Type a subject and go", tint: "bg-amber-50", ring: "ring-amber-200/70" },
+  { key: "pdf", icon: "📘", label: "From PDF", sub: "Book, notes, past paper", tint: "bg-sky-50", ring: "ring-sky-200/70" },
+  { key: "notes", icon: "📄", label: "From notes", sub: "Your own notes library", tint: "bg-emerald-50", ring: "ring-emerald-200/70" },
+  { key: "quiz", icon: "🎯", label: "From quiz", sub: "Turn attempts into a map", tint: "bg-orange-50", ring: "ring-orange-200/70" },
+  { key: "flashcards", icon: "🃏", label: "From flashcards", sub: "Visualise your deck", tint: "bg-rose-50", ring: "ring-rose-200/70" },
+  { key: "subject", icon: "📚", label: "From chapter", sub: "Full chapter, one map", tint: "bg-cyan-50", ring: "ring-cyan-200/70" },
+];
+
+const CATEGORY_CHIPS = [
+  { label: "Science", tint: "bg-sky-100 text-sky-800" },
+  { label: "Math", tint: "bg-orange-100 text-orange-800" },
+  { label: "History", tint: "bg-amber-100 text-amber-900" },
+  { label: "Programming", tint: "bg-cyan-100 text-cyan-800" },
+  { label: "Biology", tint: "bg-emerald-100 text-emerald-800" },
+  { label: "UPSC", tint: "bg-rose-100 text-rose-800" },
+  { label: "RPSC", tint: "bg-pink-100 text-pink-800" },
+  { label: "Medical", tint: "bg-teal-100 text-teal-800" },
+  { label: "Engineering", tint: "bg-indigo-100 text-indigo-800" },
+  { label: "AI", tint: "bg-yellow-100 text-yellow-900" },
+  { label: "Custom", tint: "bg-neutral-100 text-neutral-800" },
+];
+
+const TEMPLATES: { key: string; title: string; sub: string; layout: MapLayout; accent: string }[] = [
+  { key: "concept", title: "Concept Map", sub: "Connect ideas naturally", layout: "concept", accent: "#0ea5e9" },
+  { key: "chapter", title: "Chapter Summary", sub: "One chapter at a glance", layout: "chapter", accent: "#10b981" },
+  { key: "cause", title: "Cause & Effect", sub: "Trace why things happen", layout: "flowchart", accent: "#f97316" },
+  { key: "timeline", title: "Timeline", sub: "Events in order", layout: "process", accent: "#eab308" },
+  { key: "compare", title: "Comparison", sub: "Side by side thinking", layout: "hierarchy", accent: "#14b8a6" },
+  { key: "flow", title: "Flowchart", sub: "Step by step logic", layout: "flowchart", accent: "#06b6d4" },
+  { key: "decision", title: "Decision Tree", sub: "If this, then that", layout: "hierarchy", accent: "#ef4444" },
+  { key: "problem", title: "Problem Solving", sub: "Break it down", layout: "radial", accent: "#6366f1" },
+  { key: "revision", title: "Exam Revision", sub: "Last-mile ready", layout: "radial", accent: "#ec4899" },
+  { key: "palace", title: "Memory Palace", sub: "Anchors + associations", layout: "brainstorm", accent: "#84cc16" },
+];
+
+function KnowledgeTreeIllustration() {
+  return (
+    <svg viewBox="0 0 320 200" className="w-full h-full" aria-hidden>
+      <defs>
+        <radialGradient id="mm-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#fef3c7" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="160" cy="100" r="90" fill="url(#mm-glow)" />
+      {/* branches */}
+      {[
+        { x: 70, y: 60, c: "#0ea5e9" },
+        { x: 250, y: 55, c: "#10b981" },
+        { x: 55, y: 140, c: "#f97316" },
+        { x: 260, y: 145, c: "#ec4899" },
+        { x: 160, y: 30, c: "#eab308" },
+        { x: 160, y: 175, c: "#06b6d4" },
+      ].map((n, i) => (
+        <g key={i}>
+          <path d={`M160 100 C ${(160 + n.x) / 2} 100, ${(160 + n.x) / 2} ${n.y}, ${n.x} ${n.y}`}
+            stroke={n.c} strokeWidth="2" fill="none" opacity="0.55" />
+          <circle cx={n.x} cy={n.y} r="10" fill="white" stroke={n.c} strokeWidth="2.5" />
+        </g>
+      ))}
+      <circle cx="160" cy="100" r="16" fill="white" stroke="#0f172a" strokeWidth="2.5" />
+      <circle cx="160" cy="100" r="6" fill="#0f172a" />
+    </svg>
+  );
+}
+
+function LibraryView({
+  maps, all, folders, activeFolderId, setActiveFolderId, query, setQuery,
+  sort, setSort, showArchived, setShowArchived,
+  onOpen, onCreate, onCreateWith, updateMap, deleteMap, duplicateMap, onAddFolder, onDeleteFolder,
+}: any) {
+  const [category, setCategory] = useState<string | null>(null);
+  const displayed = useMemo(() => {
+    if (!category) return maps;
+    return maps.filter((m: MindMap) => m.title.toLowerCase().includes(category.toLowerCase()));
+  }, [maps, category]);
+
+  return (
+    <div className="space-y-10">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-[color:var(--warm-bg,#fdfaf3)] p-6 md:p-10 shadow-[0_1px_0_rgba(0,0,0,0.02),0_20px_50px_-30px_rgba(15,23,42,0.15)]">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 border border-border/60 text-[11px] font-semibold text-muted-foreground mb-4">
+              <span className="size-1.5 rounded-full bg-emerald-500" /> Mind Maps
+            </div>
+            <h1 className="font-heading text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+              Build beautiful knowledge maps.
+            </h1>
+            <p className="mt-3 text-[15px] text-muted-foreground max-w-lg">
+              Turn any topic into a visual network of connected ideas — hierarchical,
+              exam-focused, and ready to become notes, flashcards or a quiz in one tap.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button onClick={onCreate}
+                className="px-4 py-2.5 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition">
+                <Wand2 className="size-4" /> Create mind map
+              </button>
+              <button onClick={onCreate} className="px-4 py-2.5 rounded-xl bg-white/80 border border-border/70 text-sm font-medium hover:bg-white transition flex items-center gap-2">
+                <Upload className="size-4" /> Import notes
+              </button>
+              <button onClick={onCreate} className="px-4 py-2.5 rounded-xl bg-white/80 border border-border/70 text-sm font-medium hover:bg-white transition flex items-center gap-2">
+                <FileText className="size-4" /> From PDF
+              </button>
+            </div>
+          </div>
+          <div className="hidden md:block h-56">
+            <KnowledgeTreeIllustration />
+          </div>
+        </div>
+      </section>
+
+      {/* Quick sources */}
+      <section>
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-heading text-xl font-semibold">Start from anywhere</h2>
+          <span className="text-xs text-muted-foreground">Six ways to seed a map</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {SOURCE_CARDS.map((s) => (
+            <button key={s.key} onClick={onCreate}
+              className={`group text-left rounded-2xl border border-border/60 ${s.tint} p-4 hover:-translate-y-0.5 hover:shadow-md hover:ring-2 hover:${s.ring} transition`}>
+              <div className="text-2xl mb-2 group-hover:scale-110 transition-transform inline-block">{s.icon}</div>
+              <div className="font-semibold text-sm text-foreground">{s.label}</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">{s.sub}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section>
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-heading text-xl font-semibold">Browse by subject</h2>
+          {category && <button onClick={() => setCategory(null)} className="text-xs text-muted-foreground hover:text-foreground">Clear</button>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {CATEGORY_CHIPS.map((c) => (
+            <button key={c.label} onClick={() => setCategory(category === c.label ? null : c.label)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                category === c.label ? "border-foreground/60 " + c.tint : "border-transparent " + c.tint + " hover:brightness-95"
+              }`}>{c.label}</button>
+          ))}
+        </div>
+      </section>
+
+      {/* Templates */}
+      <section>
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-heading text-xl font-semibold">Start from a template</h2>
+          <span className="text-xs text-muted-foreground">Never start blank</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          {TEMPLATES.map((t) => (
+            <button key={t.key} onClick={() => onCreateWith(t.title, t.layout)}
+              className="group text-left rounded-2xl border border-border/60 bg-card p-4 hover:-translate-y-0.5 hover:shadow-md hover:border-foreground/20 transition">
+              <div className="aspect-[16/9] rounded-lg mb-3 grid place-items-center"
+                style={{ background: `linear-gradient(135deg, ${t.accent}14, ${t.accent}05)` }}>
+                <svg viewBox="0 0 100 60" className="w-16 h-10">
+                  <circle cx="50" cy="30" r="7" fill={t.accent} />
+                  {[0, 1, 2, 3].map((i) => {
+                    const a = (i / 4) * Math.PI * 2;
+                    const x = 50 + Math.cos(a) * 22, y = 30 + Math.sin(a) * 14;
+                    return (
+                      <g key={i}>
+                        <line x1="50" y1="30" x2={x} y2={y} stroke={t.accent} strokeWidth="1" opacity="0.6" />
+                        <circle cx={x} cy={y} r="3" fill={t.accent} opacity="0.75" />
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+              <div className="font-semibold text-sm text-foreground">{t.title}</div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">{t.sub}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Recent maps */}
+      <section>
+        <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
+          <h2 className="font-heading text-xl font-semibold">Your mind maps</h2>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search…"
+                className="pl-9 pr-3 py-2 rounded-xl bg-white/70 border border-border/60 text-sm focus:border-foreground/30 focus:outline-none w-56"
+              />
+            </div>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="px-3 py-2 rounded-xl bg-white/70 border border-border/60 text-sm">
+              <option value="recent">Recent</option>
+              <option value="name">Name</option>
+              <option value="nodes">Most branches</option>
+            </select>
+            <button
+              onClick={() => setShowArchived(!showArchived)}
+              className={`px-3 py-2 rounded-xl text-sm font-medium border border-border/60 flex items-center gap-2 ${showArchived ? "bg-foreground text-background" : "bg-white/70 hover:bg-white"}`}
+            >
+              <Archive className="size-4" /> {showArchived ? "Archived" : "Active"}
+            </button>
+          </div>
+        </div>
+
+        {folders.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2">
+            <button onClick={() => setActiveFolderId(null)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border ${!activeFolderId ? "bg-foreground text-background border-foreground" : "bg-white/70 border-border/60 hover:bg-white"}`}>
+              All ({all.filter((m: MindMap) => !m.archived).length})
+            </button>
+            {folders.map((f: FolderRec) => (
+              <button key={f.id} onClick={() => setActiveFolderId(f.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-1.5 ${activeFolderId === f.id ? "bg-foreground text-background border-foreground" : "bg-white/70 border-border/60 hover:bg-white"}`}>
+                <Folder className="size-3" /> {f.name}
+                <span onClick={(e) => { e.stopPropagation(); onDeleteFolder(f.id); }} className="opacity-60 hover:opacity-100"><Trash2 className="size-3" /></span>
+              </button>
+            ))}
+            <button
+              onClick={() => { const name = prompt("Folder name?"); if (name) onAddFolder(name); }}
+              className="px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-border/60 text-muted-foreground hover:text-foreground flex items-center gap-1">
+              <Plus className="size-3" /> New folder
+            </button>
+          </div>
+        )}
+
+        {displayed.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-border/60 bg-[color:var(--warm-bg,#fdfaf3)] p-10 md:p-14 text-center">
+            <div className="mx-auto w-48 h-32 mb-4"><KnowledgeTreeIllustration /></div>
+            <h3 className="font-heading text-xl font-semibold mb-1">Every great learner starts with one idea.</h3>
+            <p className="text-sm text-muted-foreground mb-5 max-w-md mx-auto">
+              Plant your first knowledge tree. Watch it branch into notes, flashcards, quizzes and more.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button onClick={onCreate} className="px-4 py-2 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2">
+                <Wand2 className="size-4" /> Generate automatically
+              </button>
+              <button onClick={onCreate} className="px-4 py-2 rounded-xl bg-white border border-border/60 text-sm font-medium hover:bg-muted/40 flex items-center gap-2">
+                <Edit3 className="size-4" /> Create manually
+              </button>
+              <button onClick={onCreate} className="px-4 py-2 rounded-xl bg-white border border-border/60 text-sm font-medium hover:bg-muted/40 flex items-center gap-2">
+                <Upload className="size-4" /> Import notes
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {displayed.map((m: MindMap) => (
+              <MapCard
+                key={m.id} map={m}
+                onOpen={() => onOpen(m.id)}
+                onPin={() => updateMap(m.id, { pinned: !m.pinned })}
+                onFavorite={() => updateMap(m.id, { favorite: !m.favorite })}
+                onArchive={() => updateMap(m.id, { archived: !m.archived })}
+                onRename={() => { const t = prompt("Rename map:", m.title); if (t) updateMap(m.id, { title: t }); }}
+                onDuplicate={() => duplicateMap(m.id)}
+                onDelete={() => { if (confirm("Delete this mind map?")) deleteMap(m.id); }}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+
+function Stat({ label, value }: { label: string; value: any }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="font-heading font-bold text-foreground">{value}</span>
+    </div>
+  );
+}
+
+function MapCard({ map, onOpen, onPin, onFavorite, onArchive, onRename, onDuplicate, onDelete }: any) {
+  const layout = LAYOUTS.find((l) => l.value === map.layout);
+  const theme = THEMES.find((t) => t.id === map.theme) ?? THEMES[0];
+  const nodes = countNodes(map.root);
+  return (
+    <div className="group bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg hover:border-brand/40 transition">
+      <button onClick={onOpen} className="w-full text-left">
+        <div className="aspect-[16/10] relative grid place-items-center"
+          style={{ background: `linear-gradient(135deg, ${theme.colors[0]}22, ${theme.colors[2]}22)` }}>
+          <svg viewBox="0 0 200 120" className="w-full h-full">
+            <circle cx="100" cy="60" r="14" fill={theme.colors[0]} />
+            {[0, 1, 2, 3, 4].map((i) => {
+              const angle = (i / 5) * Math.PI * 2;
+              const x = 100 + Math.cos(angle) * 50;
+              const y = 60 + Math.sin(angle) * 32;
+              return (
+                <g key={i}>
+                  <line x1="100" y1="60" x2={x} y2={y} stroke={theme.colors[1]} strokeWidth="1.5" opacity="0.7" />
+                  <circle cx={x} cy={y} r="6" fill={theme.colors[i % theme.colors.length]} />
+                </g>
+              );
+            })}
+          </svg>
+          <div className="absolute top-2 left-2 text-[10px] px-2 py-0.5 rounded-full bg-white/80 backdrop-blur text-foreground font-semibold">
+            {layout?.emoji} {layout?.label}
+          </div>
+          {map.pinned && <Pin className="absolute top-2 right-2 size-4 text-brand fill-brand" />}
+        </div>
+        <div className="p-4">
+          <h3 className="font-heading font-bold truncate">{map.title}</h3>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
+            <span>{nodes} nodes</span>
+            <span>•</span>
+            <span>{new Date(map.updatedAt).toLocaleDateString()}</span>
+          </div>
+        </div>
+      </button>
+      <div className="px-4 pb-3 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+        <IconBtn icon={Pin} active={map.pinned} onClick={onPin} title="Pin" />
+        <IconBtn icon={Star} active={map.favorite} onClick={onFavorite} title="Favorite" />
+        <IconBtn icon={Edit3} onClick={onRename} title="Rename" />
+        <IconBtn icon={Copy} onClick={onDuplicate} title="Duplicate" />
+        <IconBtn icon={Archive} onClick={onArchive} title="Archive" />
+        <IconBtn icon={Trash2} onClick={onDelete} title="Delete" danger />
+      </div>
+    </div>
+  );
+}
+
+function IconBtn({ icon: Icon, active, onClick, title, danger }: any) {
+  return (
+    <button onClick={onClick} title={title}
+      className={`p-2 rounded-lg transition ${active ? "bg-brand-soft text-brand" : danger ? "hover:bg-destructive/10 hover:text-destructive text-muted-foreground" : "hover:bg-muted text-muted-foreground"}`}>
+      <Icon className="size-3.5" />
+    </button>
+  );
+}
+
+// ---------- Create ----------
+function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout, theme: string, preRoot?: MindNode) => void; onCancel: () => void }) {
+  const [source, setSource] = useState("topic");
+  const [topic, setTopic] = useState("");
+  const [layout, setLayout] = useState<MapLayout>("radial");
+  const [theme, setTheme] = useState("ocean");
+  const [files, setFiles] = useState<File[]>([]);
+  const [generating, setGenerating] = useState(false);
+
+  async function handleGenerate() {
+    const title = topic.trim() || files[0]?.name?.replace(/\.[^.]+$/, "") || "Untitled Mind Map";
+    setGenerating(true);
+    try {
+      // Upload files (if any) so AI can ground.
+      const attachments: { bucket: string; path: string; name: string; mimeType: string }[] = [];
+      const { supabase: sb } = await import("@/integrations/supabase/client");
+      const { data: u } = await sb.auth.getUser();
+      const uidUser = u.user?.id;
+      if (uidUser) for (const f of files) {
+        const path = `${uidUser}/mindmap-${Date.now()}-${f.name}`;
+        const { error } = await sb.storage.from("tutor-uploads").upload(path, f);
+        if (!error) attachments.push({ bucket: "tutor-uploads", path, name: f.name, mimeType: f.type || "application/octet-stream" });
+      }
+      const { generateMindMap } = await import("@/lib/ai.functions");
+      const res: any = await generateMindMap({ data: { topic: title, attachments: attachments.length ? attachments : undefined } });
+      const t = THEMES.find((x) => x.id === theme) ?? THEMES[0];
+      const buildNode = (n: any, depth: number): MindNode => ({
+        id: uid(), title: String(n.label ?? n.title ?? "Node"),
+        type: depth === 0 ? "topic" : depth === 1 ? "subtopic" : "definition",
+        color: t.colors[depth % t.colors.length],
+        children: Array.isArray(n.children) ? n.children.map((c: any) => buildNode(c, depth + 1)) : [],
+      });
+      let preRoot: MindNode | undefined;
+      if (res?.root) {
+        preRoot = {
+          id: uid(), title: String(res.root), type: "topic", color: t.colors[0],
+          children: Array.isArray(res.children) ? res.children.map((c: any) => buildNode(c, 1)) : [],
+        };
+      }
+      onCreate(title, layout, theme, preRoot);
+      void (async () => {
+        await recordLearningEvent({
+          event_type: "mindmap_created",
+          source: "mind-maps",
+          topic: title,
+          metadata: { layout, theme, attachments: files.length },
+        });
+        await syncMissionProgress();
+      })();
+    } catch (e: any) {
+      toast.error(e?.message || "AI generation failed; using starter map");
+      onCreate(title, layout, theme);
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+
+  return (
+    <div className="grid lg:grid-cols-[1fr_320px] gap-6">
+      <div className="space-y-6">
+        <section className="bg-card border border-border rounded-2xl p-5">
+          <h3 className="font-heading font-bold mb-1">1. Choose a source</h3>
+          <p className="text-xs text-muted-foreground mb-4">Generate mind maps from any of your study materials.</p>
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-2">
+            {SOURCES.map((s) => (
+              <button key={s.key} onClick={() => setSource(s.key)}
+                className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition ${source === s.key ? "border-brand bg-brand-soft" : "border-border hover:border-brand/40"}`}>
+                <s.icon className="size-4 text-brand" />
+                <span className="text-xs font-semibold">{s.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {(source === "topic" || source === "subject") && (
+              <input
+                value={topic} onChange={(e) => setTopic(e.target.value)}
+                placeholder={source === "subject" ? "e.g. Physics — Class 12" : "Type your topic..."}
+                className="w-full px-4 py-3 rounded-xl bg-muted/50 border border-border focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              />
+            )}
+            {(source === "pdf" || source === "image") && (
+              <label className="block border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-brand/40">
+                <Upload className="size-6 mx-auto text-muted-foreground mb-2" />
+                <p className="text-sm font-medium">Drop {source === "pdf" ? "PDF" : "images"} here or click to browse</p>
+                <input type="file" multiple hidden
+                  accept={source === "pdf" ? ".pdf" : "image/*"}
+                  onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+                {files.length > 0 && <p className="text-xs text-brand mt-2">{files.length} file(s) selected</p>}
+              </label>
+            )}
+            {["notes", "flashcards", "quiz", "tutor"].includes(source) && (
+              <div className="p-4 bg-muted/30 rounded-xl text-sm text-muted-foreground">
+                Linked source: <strong className="text-foreground">{SOURCES.find(x => x.key === source)?.label}</strong> — pick an item from your library (coming with AI integration).
+                <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Optional title..." className="mt-2 w-full px-3 py-2 rounded-lg bg-card border border-border text-sm" />
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="bg-card border border-border rounded-2xl p-5">
+          <h3 className="font-heading font-bold mb-1">2. Pick a layout</h3>
+          <p className="text-xs text-muted-foreground mb-4">Choose how your map is visualized.</p>
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-2">
+            {LAYOUTS.map((l) => (
+              <button key={l.value} onClick={() => setLayout(l.value)}
+                className={`p-3 rounded-xl border text-center transition ${layout === l.value ? "border-brand bg-brand-soft" : "border-border hover:border-brand/40"}`}>
+                <div className="text-2xl mb-1">{l.emoji}</div>
+                <div className="text-xs font-semibold">{l.label}</div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-card border border-border rounded-2xl p-5">
+          <h3 className="font-heading font-bold mb-1">3. Color theme</h3>
+          <div className="grid sm:grid-cols-5 gap-2 mt-3">
+            {THEMES.map((t) => (
+              <button key={t.id} onClick={() => setTheme(t.id)}
+                className={`p-3 rounded-xl border transition ${theme === t.id ? "border-brand ring-2 ring-brand/30" : "border-border"}`}>
+                <div className="flex gap-1 mb-2">
+                  {t.colors.map((c) => <div key={c} className="size-4 rounded-full" style={{ background: c }} />)}
+                </div>
+                <div className="text-xs font-semibold text-left">{t.name}</div>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <aside className="space-y-3">
+        <div className="bg-[color:var(--warm-bg,#fdfaf3)] border border-border/60 rounded-2xl p-5 sticky top-20">
+          <Sparkles className="size-6 text-brand mb-3" />
+          <h3 className="font-heading font-bold mb-1">Ready to generate?</h3>
+          <p className="text-xs text-muted-foreground mb-4">A starter map is created instantly. Connect OpenAI later to auto-fill rich nodes.</p>
+          <button
+            onClick={handleGenerate} disabled={generating}
+            className="w-full px-4 py-3 rounded-xl bg-foreground text-background text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {generating ? (<><RefreshCw className="size-4 animate-spin" /> Generating...</>) : (<><Wand2 className="size-4" /> Generate Mind Map</>)}
+          </button>
+          <button onClick={onCancel} className="w-full mt-2 px-4 py-2 rounded-xl border border-border text-sm font-medium hover:bg-muted">Cancel</button>
+          <div className="mt-4 p-3 bg-card rounded-xl border border-border/50 text-[11px] text-muted-foreground">
+            <strong className="text-foreground">Placeholder mode:</strong> seed nodes are populated. AI generation activates after OpenAI is wired.
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+// ---------- Editor ----------
+function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Partial<MindMap>) => void; onClose: () => void }) {
+  const [root, setRoot] = useState<MindNode>(map.root);
+  const [layout, setLayout] = useState<MapLayout>(map.layout);
+  const [theme, setTheme] = useState(map.theme);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [matches, setMatches] = useState<string[]>([]);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [showMini, setShowMini] = useState(true);
+  const [showInspector, setShowInspector] = useState(true);
+  const [history, setHistory] = useState<MindNode[]>([map.root]);
+  const [hIdx, setHIdx] = useState(0);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null);
+
+  useEffect(() => { onChange({ root, layout, theme }); /* eslint-disable-next-line */ }, [root, layout, theme]);
+
+  function pushHistory(next: MindNode) {
+    const cut = history.slice(0, hIdx + 1);
+    cut.push(next);
+    setHistory(cut.slice(-50));
+    setHIdx(Math.min(cut.length - 1, 49));
+    setRoot(next);
+  }
+  function undo() { if (hIdx > 0) { setHIdx(hIdx - 1); setRoot(history[hIdx - 1]); } }
+  function redo() { if (hIdx < history.length - 1) { setHIdx(hIdx + 1); setRoot(history[hIdx + 1]); } }
+
+  const themeObj = THEMES.find((t) => t.id === theme) ?? THEMES[0];
+  const selected = selectedId ? findNode(root, selectedId) : null;
+
+  // Search
+  useEffect(() => {
+    if (!search) { setMatches([]); return; }
+    const m: string[] = [];
+    walk(root, (n) => { if (n.title.toLowerCase().includes(search.toLowerCase())) m.push(n.id); });
+    setMatches(m);
+  }, [search, root]);
+
+  // Pan with drag
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    function down(e: MouseEvent) {
+      if ((e.target as HTMLElement).closest("[data-node]")) return;
+      dragRef.current = { startX: e.clientX, startY: e.clientY, baseX: pan.x, baseY: pan.y };
+    }
+    function move(e: MouseEvent) {
+      if (!dragRef.current) return;
+      setPan({ x: dragRef.current.baseX + (e.clientX - dragRef.current.startX), y: dragRef.current.baseY + (e.clientY - dragRef.current.startY) });
+    }
+    function up() { dragRef.current = null; }
+    el.addEventListener("mousedown", down);
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", up);
+    return () => { el.removeEventListener("mousedown", down); window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
+  }, [pan]);
+
+  // Node actions
+  const addChild = useCallback((parentId: string) => {
+    pushHistory(updateNode(root, parentId, (n) => ({ ...n, children: [...n.children, makeNode("New node", "subtopic", themeObj.colors[1])] })));
+    // eslint-disable-next-line
+  }, [root, themeObj]);
+  const renameNode = useCallback((id: string, title: string) => {
+    pushHistory(updateNode(root, id, (n) => ({ ...n, title })));
+    // eslint-disable-next-line
+  }, [root]);
+  const deleteN = useCallback((id: string) => {
+    if (id === root.id) return;
+    pushHistory(removeNode(root, id));
+    // eslint-disable-next-line
+  }, [root]);
+  const duplicateN = useCallback((id: string) => {
+    const n = findNode(root, id); if (!n || id === root.id) return;
+    pushHistory(updateNode(root, root.id, (r) => ({ ...r, children: dupInTree(r.children, id) })));
+    // eslint-disable-next-line
+  }, [root]);
+  function dupInTree(list: MindNode[], id: string): MindNode[] {
+    const out: MindNode[] = [];
+    for (const c of list) {
+      out.push({ ...c, children: dupInTree(c.children, id) });
+      if (c.id === id) out.push(duplicateNode(c));
+    }
+    return out;
+  }
+  const toggleField = (id: string, field: keyof MindNode) => {
+    pushHistory(updateNode(root, id, (n) => ({ ...n, [field]: !(n as any)[field] })));
+  };
+  const setField = (id: string, patch: Partial<MindNode>) => {
+    pushHistory(updateNode(root, id, (n) => ({ ...n, ...patch })));
+  };
+  const toggleCollapse = (id: string) => {
+    setRoot(updateNode(root, id, (n) => ({ ...n, collapsed: !n.collapsed })));
+  };
+
+  // Export
+  function exportPNG() { exportImage("png"); }
+  function exportSVG() { exportImage("svg"); }
+  function exportImage(kind: "png" | "svg") {
+    const svg = document.getElementById("mindmap-svg") as unknown as SVGSVGElement | null;
+    if (!svg) return;
+    const xml = new XMLSerializer().serializeToString(svg);
+    if (kind === "svg") {
+      const blob = new Blob([xml], { type: "image/svg+xml" });
+      download(blob, `${map.title}.svg`);
+      return;
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = svg.clientWidth * 2; c.height = svg.clientHeight * 2;
+      const ctx = c.getContext("2d")!; ctx.scale(2, 2);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0);
+      c.toBlob((b) => { if (b) download(b, `${map.title}.png`); });
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+  function exportPDF() {
+    const nodes: { depth: number; label: string }[] = [];
+    const walk = (n: MindNode, depth: number) => {
+      nodes.push({ depth, label: n.title });
+      n.children.forEach((c) => walk(c, depth + 1));
+    };
+    walk(root, 0);
+    const pdf = buildMindMapPDF({ title: map.title, outline: nodes });
+    pdf.save(map.title);
+  }
+  function exportMD() {
+    const md = `# ${map.title}\n\n` + outline(root, 0).map((l) => l).join("\n");
+    download(new Blob([md], { type: "text/markdown" }), `${map.title}.md`);
+  }
+  function outline(n: MindNode, depth: number): string[] {
+    const prefix = "  ".repeat(depth) + (depth === 0 ? "# " : "- ");
+    const out = [prefix + n.title];
+    n.children.forEach((c) => out.push(...outline(c, depth + 1)));
+    return out;
+  }
+  function download(b: Blob, name: string) {
+    const url = URL.createObjectURL(b);
+    const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+  }
+  function shareLink() {
+    navigator.clipboard.writeText(`${window.location.origin}/mind-maps#${map.id}`);
+    toast.success("Share link copied (placeholder)");
+  }
+
+  return (
+    <div className={fullscreen ? "fixed inset-0 z-50 bg-background p-4 overflow-auto" : ""}>
+      {/* Toolbar */}
+      <div className="bg-card border border-border rounded-2xl p-2 mb-3 flex flex-wrap items-center gap-1">
+        <button onClick={onClose} className="px-3 py-1.5 rounded-lg hover:bg-muted text-sm font-medium">← Back</button>
+        <input
+          value={map.title}
+          onChange={(e) => onChange({ title: e.target.value })}
+          className="px-3 py-1.5 rounded-lg bg-transparent font-heading font-bold text-base focus:bg-muted/50 outline-none min-w-0 flex-1"
+        />
+        <div className="h-6 w-px bg-border mx-1" />
+        <TBtn onClick={undo} title="Undo" icon={Undo2} />
+        <TBtn onClick={redo} title="Redo" icon={Redo2} />
+        <div className="h-6 w-px bg-border mx-1" />
+        <TBtn onClick={() => setZoom((z) => Math.min(z + 0.1, 2.5))} title="Zoom in" icon={ZoomIn} />
+        <TBtn onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))} title="Zoom out" icon={ZoomOut} />
+        <TBtn onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title="Reset" icon={RotateCcw} />
+        <span className="text-xs text-muted-foreground px-2">{Math.round(zoom * 100)}%</span>
+        <div className="h-6 w-px bg-border mx-1" />
+        <select value={layout} onChange={(e) => setLayout(e.target.value as MapLayout)} className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs">
+          {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.emoji} {l.label}</option>)}
+        </select>
+        <select value={theme} onChange={(e) => setTheme(e.target.value)} className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs">
+          {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+        <div className="h-6 w-px bg-border mx-1" />
+        <div className="relative flex items-center">
+          <Search className="size-3.5 absolute left-2 text-muted-foreground" />
+          <input
+            value={search} onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search nodes..."
+            className="pl-7 pr-2 py-1.5 rounded-lg bg-muted/50 text-xs w-40 outline-none"
+          />
+          {matches.length > 0 && <span className="text-[10px] text-brand ml-1">{matches.length}</span>}
+        </div>
+        <div className="ml-auto flex items-center gap-1">
+          <TBtn onClick={() => setShowMini(!showMini)} title="Mini map" icon={MapIcon} active={showMini} />
+          <TBtn onClick={() => setShowInspector(!showInspector)} title="Inspector" icon={showInspector ? EyeOff : Eye} />
+          <TBtn onClick={() => setFullscreen(!fullscreen)} title="Fullscreen" icon={fullscreen ? Minimize2 : Maximize2} />
+          <div className="h-6 w-px bg-border mx-1" />
+          <TBtn onClick={exportPNG} title="PNG" icon={ImageIcon} />
+          <TBtn onClick={exportSVG} title="SVG" icon={FileDown} />
+          <TBtn onClick={exportPDF} title="PDF" icon={FileText} />
+          <TBtn onClick={exportMD} title="Markdown" icon={Tag} />
+          <TBtn onClick={() => window.print()} title="Print" icon={Printer} />
+          <TBtn onClick={shareLink} title="Share" icon={Share2} />
+        </div>
+      </div>
+
+      {/* AI quick actions */}
+      <div className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-2 mb-3 flex flex-wrap gap-1.5 items-center">
+        <Sparkles className="size-4 text-brand ml-2" />
+        <span className="text-xs font-bold text-brand mr-1">Actions:</span>
+        {["Regenerate Branch", "Expand Topic", "Simplify Map", "Make More Detailed", "Convert to Flashcards", "Convert to Notes", "Convert to Quiz", "Convert to Study Plan"].map((a) => (
+          <button key={a} onClick={() => toast.info(`${a} — connects with OpenAI later`)}
+            className="px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-medium hover:border-brand hover:text-brand transition">
+            {a}
+          </button>
+        ))}
+      </div>
+
+      <div className={`grid gap-3 ${showInspector ? "lg:grid-cols-[1fr_280px]" : ""}`}>
+        <div ref={canvasRef} className="relative bg-card border border-border rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing" style={{ height: fullscreen ? "calc(100vh - 180px)" : "600px" }}>
+          <MapCanvas
+            root={root} layout={layout} theme={themeObj}
+            zoom={zoom} pan={pan} selectedId={selectedId}
+            matches={matches} search={search}
+            onSelect={setSelectedId}
+            onToggleCollapse={toggleCollapse}
+            onAddChild={addChild} onDelete={deleteN}
+            onRename={renameNode}
+          />
+          {showMini && <MiniMap root={root} pan={pan} zoom={zoom} />}
+          <div className="absolute bottom-3 left-3 flex gap-2 text-[10px] text-muted-foreground">
+            <span className="bg-card/80 backdrop-blur px-2 py-1 rounded-lg border border-border"><Move className="inline size-3" /> Drag to pan</span>
+            <span className="bg-card/80 backdrop-blur px-2 py-1 rounded-lg border border-border"><ZoomInIcon className="inline size-3" /> Click node to edit</span>
+          </div>
+        </div>
+
+        {showInspector && (
+          <Inspector
+            node={selected} themeColors={themeObj.colors}
+            onPatch={(p: Partial<MindNode>) => selected && setField(selected.id, p)}
+            onToggle={(f: keyof MindNode) => selected && toggleField(selected.id, f)}
+            onAddChild={() => selected && addChild(selected.id)}
+            onDuplicate={() => selected && duplicateN(selected.id)}
+            onDelete={() => selected && deleteN(selected.id)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TBtn({ onClick, title, icon: Icon, active }: any) {
+  return (
+    <button onClick={onClick} title={title}
+      className={`p-1.5 rounded-lg transition ${active ? "bg-brand text-brand-foreground" : "hover:bg-muted text-foreground"}`}>
+      <Icon className="size-4" />
+    </button>
+  );
+}
+
+// ---------- Canvas (renders tree, radial, etc.) ----------
+function MapCanvas({ root, layout, theme, zoom, pan, selectedId, matches, search, onSelect, onToggleCollapse, onAddChild, onDelete, onRename }: any) {
+  // Compute layout positions
+  const positions = useMemo(() => computeLayout(root, layout), [root, layout]);
+
+  // Bounding box for SVG
+  const xs = Object.values(positions).map((p: any) => p.x);
+  const ys = Object.values(positions).map((p: any) => p.y);
+  const minX = Math.min(...xs) - 200, maxX = Math.max(...xs) + 200;
+  const minY = Math.min(...ys) - 100, maxY = Math.max(...ys) + 100;
+  const width = maxX - minX, height = maxY - minY;
+
+  const edges: { from: string; to: string }[] = [];
+  walk(root, (n) => {
+    if (n.collapsed) return;
+    n.children.forEach((c) => edges.push({ from: n.id, to: c.id }));
+  });
+
+  const visibleNodes: MindNode[] = [];
+  function collect(n: MindNode) {
+    visibleNodes.push(n);
+    if (!n.collapsed) n.children.forEach(collect);
+  }
+  collect(root);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <div
+        className="absolute origin-center"
+        style={{
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          left: "50%", top: "50%",
+          marginLeft: -width / 2, marginTop: -height / 2,
+          width, height,
+        }}
+      >
+        <svg id="mindmap-svg" width={width} height={height} viewBox={`${minX} ${minY} ${width} ${height}`} className="absolute inset-0">
+          {edges.map((e) => {
+            const a = positions[e.from], b = positions[e.to];
+            if (!a || !b) return null;
+            const path = layout === "flowchart" || layout === "process"
+              ? `M${a.x},${a.y} L${a.x},${(a.y + b.y) / 2} L${b.x},${(a.y + b.y) / 2} L${b.x},${b.y}`
+              : `M${a.x},${a.y} C${(a.x + b.x) / 2},${a.y} ${(a.x + b.x) / 2},${b.y} ${b.x},${b.y}`;
+            return <path key={e.from + e.to} d={path} stroke={theme.colors[1]} strokeWidth="2" fill="none" opacity="0.5" />;
+          })}
+        </svg>
+        {visibleNodes.map((n) => {
+          const p = positions[n.id]; if (!p) return null;
+          const isMatch = matches.includes(n.id);
+          const dimmed = search && !isMatch;
+          return (
+            <NodeChip
+              key={n.id} node={n} x={p.x - minX} y={p.y - minY}
+              selected={selectedId === n.id} isRoot={n.id === root.id}
+              dimmed={dimmed} highlighted={isMatch}
+              onSelect={() => onSelect(n.id)}
+              onToggleCollapse={() => onToggleCollapse(n.id)}
+              onAddChild={() => onAddChild(n.id)}
+              onDelete={() => onDelete(n.id)}
+              onRename={(t: string) => onRename(n.id, t)}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function computeLayout(root: MindNode, layout: MapLayout): Record<string, { x: number; y: number }> {
+  const pos: Record<string, { x: number; y: number }> = {};
+  if (layout === "radial" || layout === "brainstorm" || layout === "concept") {
+    pos[root.id] = { x: 0, y: 0 };
+    const place = (n: MindNode, cx: number, cy: number, r: number, a0: number, a1: number, depth: number) => {
+      const kids = n.collapsed ? [] : n.children;
+      if (kids.length === 0) return;
+      const step = (a1 - a0) / kids.length;
+      kids.forEach((c, i) => {
+        const a = a0 + step * (i + 0.5);
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        pos[c.id] = { x, y };
+        place(c, x, y, r * 0.75, a - step / 2, a + step / 2, depth + 1);
+      });
+    };
+    place(root, 0, 0, 220, 0, Math.PI * 2, 1);
+  } else if (layout === "flowchart" || layout === "process" || layout === "hierarchy" || layout === "chapter") {
+    // Vertical layered
+    const levels: MindNode[][] = [];
+    const walkLevel = (n: MindNode, d: number) => {
+      if (!levels[d]) levels[d] = [];
+      levels[d].push(n);
+      if (!n.collapsed) n.children.forEach((c) => walkLevel(c, d + 1));
+    };
+    walkLevel(root, 0);
+    levels.forEach((lvl, d) => {
+      const total = lvl.length;
+      lvl.forEach((n, i) => {
+        pos[n.id] = { x: (i - (total - 1) / 2) * 220, y: d * 140 };
+      });
+    });
+  } else {
+    // tree (horizontal)
+    let yCursor = 0;
+    const leafHeight = 60;
+    const place = (n: MindNode, depth: number): number => {
+      const kids = n.collapsed ? [] : n.children;
+      if (kids.length === 0) {
+        const y = yCursor; yCursor += leafHeight;
+        pos[n.id] = { x: depth * 240, y };
+        return y;
+      }
+      const ys = kids.map((c) => place(c, depth + 1));
+      const y = (ys[0] + ys[ys.length - 1]) / 2;
+      pos[n.id] = { x: depth * 240, y };
+      return y;
+    };
+    place(root, 0);
+  }
+  return pos;
+}
+
+function NodeChip({ node, x, y, selected, isRoot, dimmed, highlighted, onSelect, onToggleCollapse, onAddChild, onDelete, onRename }: any) {
+  const [editing, setEditing] = useState(false);
+  const [val, setVal] = useState(node.title);
+  useEffect(() => setVal(node.title), [node.title]);
+  const typeMeta = NODE_TYPES.find((t) => t.value === node.type) ?? NODE_TYPES[0];
+  const Icon = typeMeta.icon;
+  return (
+    <div
+      data-node
+      className={`absolute select-none transition-opacity ${dimmed ? "opacity-30" : "opacity-100"}`}
+      style={{ left: x, top: y, transform: "translate(-50%, -50%)" }}
+      onClick={(e) => { e.stopPropagation(); onSelect(); }}
+      onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
+    >
+      <div
+        className={`group relative rounded-2xl border-2 shadow-md px-3 py-2 bg-card flex items-center gap-2 min-w-[120px] max-w-[220px] ${selected ? "ring-2 ring-brand ring-offset-2" : ""} ${highlighted ? "ring-2 ring-yellow-400" : ""} ${isRoot ? "font-bold" : ""}`}
+        style={{ borderColor: node.color, background: isRoot ? `linear-gradient(135deg, ${node.color}22, ${node.color}11)` : undefined }}
+      >
+        <Icon className="size-3.5 shrink-0" style={{ color: node.color }} />
+        {editing ? (
+          <input autoFocus value={val} onChange={(e) => setVal(e.target.value)}
+            onBlur={() => { setEditing(false); if (val !== node.title) onRename(val); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { setEditing(false); if (val !== node.title) onRename(val); } if (e.key === "Escape") { setEditing(false); setVal(node.title); } }}
+            className="bg-transparent outline-none text-xs font-semibold flex-1 min-w-0" />
+        ) : (
+          <span className="text-xs font-semibold truncate">{node.title}</span>
+        )}
+        {node.learned && <CheckCircle2 className="size-3 text-success shrink-0" />}
+        {node.bookmarked && <Bookmark className="size-3 text-brand shrink-0 fill-brand" />}
+        {node.revise && <RefreshCw className="size-3 text-warning shrink-0" />}
+
+        {node.children.length > 0 && (
+          <button onClick={(e) => { e.stopPropagation(); onToggleCollapse(); }}
+            className="absolute -bottom-2 left-1/2 -translate-x-1/2 size-5 rounded-full bg-card border border-border grid place-items-center hover:bg-muted">
+            {node.collapsed ? <ChevronRight className="size-3" /> : <ChevronDown className="size-3" />}
+          </button>
+        )}
+
+        <div className="absolute -top-8 left-1/2 -translate-x-1/2 hidden group-hover:flex gap-1 bg-card border border-border rounded-lg p-1 shadow-lg z-10">
+          <button onClick={(e) => { e.stopPropagation(); onAddChild(); }} title="Add child" className="p-1 hover:bg-muted rounded"><Plus className="size-3" /></button>
+          <button onClick={(e) => { e.stopPropagation(); setEditing(true); }} title="Edit" className="p-1 hover:bg-muted rounded"><Edit3 className="size-3" /></button>
+          {!isRoot && <button onClick={(e) => { e.stopPropagation(); onDelete(); }} title="Delete" className="p-1 hover:bg-destructive/10 hover:text-destructive rounded"><Trash2 className="size-3" /></button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MiniMap({ root, pan, zoom }: any) {
+  const positions = computeLayout(root, "radial");
+  const pts = Object.values(positions) as { x: number; y: number }[];
+  if (!pts.length) return null;
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const w = maxX - minX + 60, h = maxY - minY + 60;
+  return (
+    <div className="absolute bottom-3 right-3 w-40 h-28 bg-card/90 backdrop-blur border border-border rounded-xl overflow-hidden shadow-lg p-1">
+      <svg viewBox={`${minX - 30} ${minY - 30} ${w} ${h}`} className="w-full h-full">
+        {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={Math.max(3, 8 - i * 0.2)} fill="#6366f1" opacity="0.7" />)}
+      </svg>
+    </div>
+  );
+}
+
+// ---------- Inspector ----------
+function Inspector({ node, themeColors, onPatch, onToggle, onAddChild, onDuplicate, onDelete }: any) {
+  if (!node) {
+    return (
+      <aside className="bg-card border border-border rounded-2xl p-5 text-center text-sm text-muted-foreground">
+        <Network className="size-8 mx-auto mb-2 opacity-50" />
+        Click a node to inspect
+      </aside>
+    );
+  }
+  return (
+    <aside className="bg-card border border-border rounded-2xl p-4 space-y-4 max-h-[600px] overflow-y-auto">
+      <div>
+        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Title</label>
+        <input value={node.title} onChange={(e) => onPatch({ title: e.target.value })}
+          className="mt-1 w-full px-3 py-2 rounded-lg bg-muted/50 border border-border text-sm focus:border-brand outline-none" />
+      </div>
+      <div>
+        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Node type</label>
+        <div className="mt-1 grid grid-cols-3 gap-1">
+          {NODE_TYPES.map((t) => (
+            <button key={t.value} onClick={() => onPatch({ type: t.value, color: t.color })}
+              className={`p-2 rounded-lg border text-[10px] flex flex-col items-center gap-1 ${node.type === t.value ? "border-brand bg-brand-soft" : "border-border hover:border-brand/40"}`}>
+              <t.icon className="size-3.5" style={{ color: t.color }} />
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"><Palette className="inline size-3" /> Color</label>
+        <div className="mt-1 flex gap-1 flex-wrap">
+          {[...themeColors, "#ef4444", "#10b981", "#f59e0b", "#06b6d4"].map((c) => (
+            <button key={c} onClick={() => onPatch({ color: c })}
+              className={`size-6 rounded-full border-2 ${node.color === c ? "border-foreground" : "border-transparent"}`} style={{ background: c }} />
+          ))}
+        </div>
+      </div>
+      <div>
+        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Study</label>
+        <div className="mt-1 space-y-1">
+          <Toggle label="Mark Learned" icon={CheckCircle2} active={node.learned} onClick={() => onToggle("learned")} />
+          <Toggle label="Mark for Revision" icon={RefreshCw} active={node.revise} onClick={() => onToggle("revise")} />
+          <Toggle label="Bookmark" icon={Bookmark} active={node.bookmarked} onClick={() => onToggle("bookmarked")} />
+        </div>
+      </div>
+      <div>
+        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Notes</label>
+        <textarea value={node.notes ?? ""} onChange={(e) => onPatch({ notes: e.target.value })} rows={3}
+          placeholder="Add personal notes..."
+          className="mt-1 w-full px-3 py-2 rounded-lg bg-muted/50 border border-border text-sm focus:border-brand outline-none resize-none" />
+      </div>
+      <div>
+        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Link with</label>
+        <div className="mt-1 grid grid-cols-2 gap-1">
+          {[
+            { l: "Flashcards", i: Layers }, { l: "Quiz", i: BookOpenCheck },
+            { l: "Notes", i: FileText }, { l: "Study Plan", i: CalendarRange },
+            { l: "Raman Chat", i: MessageSquare },
+          ].map((x) => (
+            <button key={x.l} onClick={() => toast.info(`Linked to ${x.l} (placeholder)`)} className="p-2 rounded-lg border border-border text-[10px] hover:border-brand hover:text-brand flex items-center gap-1 justify-center">
+              <x.i className="size-3" /> {x.l}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-1 pt-2 border-t border-border">
+        <button onClick={onAddChild} className="p-2 rounded-lg bg-brand-soft text-brand text-[10px] font-semibold flex flex-col items-center gap-1"><Plus className="size-3" /> Child</button>
+        <button onClick={onDuplicate} className="p-2 rounded-lg bg-muted text-[10px] font-semibold flex flex-col items-center gap-1"><Copy className="size-3" /> Duplicate</button>
+        <button onClick={onDelete} className="p-2 rounded-lg bg-destructive/10 text-destructive text-[10px] font-semibold flex flex-col items-center gap-1"><Trash2 className="size-3" /> Delete</button>
+      </div>
+    </aside>
+  );
+}
+
+function Toggle({ label, icon: Icon, active, onClick }: any) {
+  return (
+    <button onClick={onClick} className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition ${active ? "bg-brand-soft text-brand" : "bg-muted/50 hover:bg-muted"}`}>
+      <Icon className="size-3.5" /> {label}
+      {active && <CheckCircle2 className="ml-auto size-3" />}
+    </button>
+  );
+}

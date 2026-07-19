@@ -1016,7 +1016,7 @@ export function NovaTutor() {
     {
       icon: Network,
       label: "Mind Map",
-      to: "/ai/mind-maps",
+      to: "/mind-maps",
     },
   ];
 
@@ -2061,7 +2061,7 @@ function TutorContextPanel({
             <Layers className="size-3.5 text-pink-500" /> Flashcards
           </Link>
           <Link
-            to="/ai/mind-maps"
+            to="/mind-maps"
             className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5"
           >
             <Network className="size-3.5 text-emerald-500" /> Mind maps

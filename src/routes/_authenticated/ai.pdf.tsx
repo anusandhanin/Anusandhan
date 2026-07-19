@@ -634,7 +634,7 @@ function PdfTeacher() {
         notes: "/ai/notes",
         flashcards: "/ai/flashcards-studio",
         quiz: "/ai/quiz-generator",
-        mindmap: "/ai/mind-maps",
+        mindmap: "/mind-maps",
       };
       toast.success(`Opening ${to === "mindmap" ? "Mind Map" : to.charAt(0).toUpperCase() + to.slice(1)} with your selection…`);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

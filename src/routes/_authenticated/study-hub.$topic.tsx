@@ -224,8 +224,8 @@ function StagePanel({
             emptyCta={{ label: "Generate a quiz", to: "/ai/quiz-studio", search: { topic: label } }}
             items={data.quizzes.map((q) => ({ id: q.id, label: q.title, to: "/ai/quiz-studio", subtitle: q.updated_at ? new Date(q.updated_at).toLocaleDateString() : "" }))} />
           <ResourceBlock icon={Network} title="Mind maps" count={data.mindMaps.length}
-            emptyCta={{ label: "Generate a mind map", to: "/ai/mind-maps", search: { topic: label } }}
-            items={data.mindMaps.map((m) => ({ id: m.id, label: m.title, to: "/ai/mind-maps", subtitle: m.updated_at ? new Date(m.updated_at).toLocaleDateString() : "" }))} />
+            emptyCta={{ label: "Generate a mind map", to: "/mind-maps", search: { topic: label } }}
+            items={data.mindMaps.map((m) => ({ id: m.id, label: m.title, to: "/mind-maps", subtitle: m.updated_at ? new Date(m.updated_at).toLocaleDateString() : "" }))} />
           <ResourceBlock icon={AlertTriangle} title="Mistake book" count={data.mistakes.length}
             emptyCta={{ label: "Practice mistakes", to: "/mistake-book" }}
             items={data.mistakes.slice(0, 6).map((m) => ({ id: m.id, label: (m.question_text || "Question").slice(0, 90), to: "/mistake-book", subtitle: m.mastery != null ? `Mastery ${Math.round(m.mastery * 100)}%` : "" }))} />
@@ -269,7 +269,7 @@ function StagePanel({
     switch (stage) {
       case "revise":   return [
         { label: "Review flashcards", to: "/ai/flashcards-studio", search: { topic: label } },
-        { label: "Open mind map", to: "/ai/mind-maps", search: { topic: label } },
+        { label: "Open mind map", to: "/mind-maps", search: { topic: label } },
       ];
       default: return [];
     }
@@ -369,7 +369,7 @@ function buildRecommendations(data: Awaited<ReturnType<typeof loadTopicWorkspace
   if (t.decks > 0) recs.push({ label: "Review flashcards", icon: <Layers className="w-4 h-4" />, to: "/flashcards" });
   if (t.attempts > 0 && (t.avgAccuracy ?? 1) < 0.7) recs.push({ label: "Retry quiz", icon: <Wand2 className="w-4 h-4" />, to: "/ai/quiz-studio", search });
   if (t.notes === 0) recs.push({ label: "Generate notes", icon: <FileText className="w-4 h-4" />, to: "/ai/notes", search });
-  if (t.mindMaps === 0) recs.push({ label: "Generate mind map", icon: <Network className="w-4 h-4" />, to: "/ai/mind-maps", search });
+  if (t.mindMaps === 0) recs.push({ label: "Generate mind map", icon: <Network className="w-4 h-4" />, to: "/mind-maps", search });
   if (t.decks === 0) recs.push({ label: "Generate flashcards", icon: <Layers className="w-4 h-4" />, to: "/ai/flashcards-studio", search });
   return recs.slice(0, 5);
 }

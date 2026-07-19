@@ -13,7 +13,7 @@ const items: Item[] = [
   { to: "/ai/flashcards-studio", label: "Flashcards", desc: "Smart SRS cards", icon: Layers, tint: "from-pink-500 to-rose-500" },
   { to: "/ai/mock-tests", label: "Mock Tests", desc: "Full exam practice", icon: GraduationCap, tint: "from-amber-500 to-orange-500" },
   { to: "/ai/study-planner", label: "Study Planner", desc: "AI weekly plan", icon: CalendarRange, tint: "from-emerald-500 to-teal-500" },
-  { to: "/ai/mind-maps", label: "Mind Maps", desc: "Visual structure", icon: Network, tint: "from-indigo-500 to-blue-500" },
+  { to: "/mind-maps", label: "Mind Maps", desc: "Visual structure", icon: Network, tint: "from-indigo-500 to-blue-500" },
   { to: "/infographics", label: "Infographics", desc: "Printable visuals", icon: ImageIcon, tint: "from-fuchsia-500 to-purple-500" },
   { to: "/ask-raman", label: "Ask Raman", desc: "Quick answers", icon: Sparkles, tint: "from-sky-500 to-indigo-500" },
   { to: "/mentor", label: "Raman Mentor", desc: "Learning intelligence", icon: Compass, tint: "from-violet-600 to-blue-600" },

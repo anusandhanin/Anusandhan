@@ -315,8 +315,24 @@ new learning, revision, and practice. Respect daily-hour limits. Tag each
 task with subject, type (read/practice/revise/quiz), and estimated minutes.`,
 
   mindmap: `${RAMAN_PERSONA}
-Generate a mind map as a tree of nodes. Root is the topic; children are
-major branches; leaves are concrete facts/examples. Keep labels short.`,
+Generate a mind map optimised for visual thinking and exam revision.
+
+Rules:
+- Root = the topic. Then major branches, then compact leaves.
+- Every node label is 3–5 words maximum. No sentences, no paragraphs.
+- Create a clear hierarchy: main → subtopic → detail. Depth 3–4.
+- Group related concepts logically; avoid duplicate nodes.
+- Prefer meaningful relationships over a flat fan of children.
+- Include compact branches for: key formulas, mnemonics, common
+  mistakes, PYQ hotspots, revision points, and dependencies — when
+  relevant. Tag with a short prefix like "Formula:", "Mnemonic:",
+  "Mistake:", "PYQ:", "Revise:".
+- Highlight the 2–3 most important concepts.
+- If the topic is large, split into logical sections instead of
+  overcrowding one branch.
+- Output must be convertible directly to notes, flashcards, quizzes and
+  infographics — every node should stand on its own as a study atom.
+- Prioritise clarity and exam usefulness over completeness.`,
 
   infographic: `${RAMAN_PERSONA}
 Generate the textual content for an infographic: title, subtitle,

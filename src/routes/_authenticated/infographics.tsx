@@ -415,7 +415,7 @@ function InfographicsStudio() {
           { key: "notes", icon: "📝", label: "Generate notes", sub: "Full notes on the topic", to: "/ai/notes" },
           { key: "quiz", icon: "🧠", label: "Practice quiz", sub: "Test the concepts", to: "/ai/quiz-studio" },
           { key: "flash", icon: "🗂", label: "Flashcards", sub: "Memorize the key points", to: "/ai/flashcards-studio" },
-          { key: "mind", icon: "🗺", label: "Mind map", sub: "Visualize connections", to: "/ai/mind-maps" },
+          { key: "mind", icon: "🗺", label: "Mind map", sub: "Visualize connections", to: "/mind-maps" },
         ]}
       />
           </PageCanvas>

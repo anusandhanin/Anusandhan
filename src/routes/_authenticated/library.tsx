@@ -183,10 +183,10 @@ export function LibraryPage() {
               query={q}
               items={data.notes.filter((n) => n.format === "mindmap").map((n) => ({
                 id: n.id, title: n.title, subtitle: n.subject || n.topic || "",
-                date: n.updated_at, to: "/ai/mind-maps", icon: Network,
+                date: n.updated_at, to: "/mind-maps", icon: Network,
               }))}
               emptyLabel="mind maps"
-              emptyCta={{ to: "/ai/mind-maps", label: "Generate a mind map" }}
+              emptyCta={{ to: "/mind-maps", label: "Generate a mind map" }}
             />
           </TabsContent>
           <TabsContent value="quizzes" className="mt-6">

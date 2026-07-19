@@ -15,7 +15,7 @@ const TITLES: Record<string, string> = {
   "/ai/flashcards-studio": "Flashcards",
   "/ai/mock-tests": "Mock Tests",
   "/ai/study-planner": "Study Planner",
-  "/ai/mind-maps": "Mind Maps",
+  "/mind-maps": "Mind Maps",
   "/infographics": "Infographics",
   "/ask-raman": "Ask Raman",
   "/ai/doubt-solver": "Ask Raman",

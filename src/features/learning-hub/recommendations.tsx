@@ -156,7 +156,7 @@ export function RecentCreations() {
   const items: Array<{ label: string; to: string; icon: LucideIcon; tone: string }> = [
     { label: "AI Notes", to: "/ai/notes", icon: FileText, tone: "text-blue-500" },
     { label: "Flashcards", to: "/ai/smart-flashcards", icon: StickyNote, tone: "text-amber-500" },
-    { label: "Mind Maps", to: "/ai/mind-maps", icon: Brain, tone: "text-purple-500" },
+    { label: "Mind Maps", to: "/mind-maps", icon: Brain, tone: "text-purple-500" },
     { label: "Infographics", to: "/infographics", icon: Sparkles, tone: "text-emerald-500" },
     { label: "Quizzes", to: "/ai/quiz-studio", icon: Target, tone: "text-primary" },
     { label: "Bookmarks", to: "/bookmarks", icon: BookOpen, tone: "text-orange-500" },

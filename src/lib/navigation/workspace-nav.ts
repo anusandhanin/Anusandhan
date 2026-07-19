@@ -98,7 +98,7 @@ export const WORKSPACES: WorkspaceConfig[] = [
       "/quizzes", "/quiz", "/library", "/workspace", "/studio",
       "/learning-map", "/knowledge-graph", "/mistake-book",
       "/concept", "/concepts", "/revision-pack", "/planner",
-      "/ai/notes", "/ai/pdf", "/ai/mind-maps", "/infographics",
+      "/ai/notes", "/ai/pdf", "/mind-maps", "/infographics",
       "/ai/flashcards-studio", "/ai/smart-flashcards",
       "/ai/quiz-studio", "/ai/quiz-generator",
       "/ai/revision-studio", "/ai/study-planner",
@@ -114,7 +114,7 @@ export const WORKSPACES: WorkspaceConfig[] = [
           { to: "/notes", label: "Notes", icon: NotebookPen, match: ["/ai/notes"] },
           { to: "/flashcards", label: "Flashcards", icon: Layers, match: ["/ai/flashcards-studio", "/ai/smart-flashcards"] },
           { to: "/quizzes", label: "Quizzes", icon: FileQuestion, match: ["/quiz", "/ai/quiz-studio", "/ai/quiz-generator"] },
-          { to: "/ai/mind-maps", label: "Mind Maps", icon: Network },
+          { to: "/mind-maps", label: "Mind Maps", icon: Network },
         ],
       },
       {

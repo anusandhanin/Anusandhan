@@ -338,7 +338,7 @@ export function RevisionStage({ hub, slug, data }: Props) {
               ? `You've built ${data.mindMaps.length} mind map${data.mindMaps.length === 1 ? "" : "s"} — open, expand and export from the studio.`
               : "One-glance view of the chapter — synced with Mind Map Studio."}
             actionLabel={data.mindMaps.length > 0 ? "Open mind map" : "Generate mind map"}
-            to="/ai/mind-maps" search={{ topic: hub.title }}
+            to="/mind-maps" search={{ topic: hub.title }}
           />
         </div>
       </section>
