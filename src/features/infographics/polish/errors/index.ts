@@ -12,7 +12,8 @@ export interface FriendlyError {
   title: string;
   body: string;
   primaryAction: { label: string; action: "retry" | "reload" | "sign-in" | "restore" | "dismiss" };
-  secondaryAction?: { label: string; action: "restore" | "report" | "dismiss" };
+  secondaryAction?: { label: string; action: "restore" | "report" | "reload" | "dismiss" };
+
 }
 
 export function classify(err: unknown): ErrorKind {
