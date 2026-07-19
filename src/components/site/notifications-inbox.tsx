@@ -25,7 +25,8 @@ function relTime(iso: string): string {
 }
 
 export function NotificationsInbox({ align = "end" }: { align?: "start" | "center" | "end" }) {
-  const { items, unread, isLoading, markAllRead, markRead } = useNotifications();
+  const idle = useAppIdle();
+  const { items, unread, isLoading, markAllRead, markRead } = useNotifications({ enabled: idle });
   const navigate = useNavigate();
 
   const today = items.filter((i) => i.group === "today");
