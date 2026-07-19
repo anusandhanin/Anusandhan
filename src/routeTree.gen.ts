@@ -48,6 +48,7 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
 import { Route as AuthenticatedKnowledgeGraphRouteImport } from './routes/_authenticated/knowledge-graph'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
+import { Route as AuthenticatedInfographicsRouteImport } from './routes/_authenticated/infographics'
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authenticated/exam-studio'
@@ -373,6 +374,12 @@ const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
   path: '/journey',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInfographicsRoute =
+  AuthenticatedInfographicsRouteImport.update({
+    id: '/infographics',
+    path: '/infographics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedGamificationRoute =
   AuthenticatedGamificationRouteImport.update({
     id: '/gamification',
@@ -1122,6 +1129,7 @@ export interface FileRoutesByFullPath {
   '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/infographics': typeof AuthenticatedInfographicsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
@@ -1283,6 +1291,7 @@ export interface FileRoutesByTo {
   '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/infographics': typeof AuthenticatedInfographicsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
@@ -1440,6 +1449,7 @@ export interface FileRoutesById {
   '/_authenticated/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
+  '/_authenticated/infographics': typeof AuthenticatedInfographicsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
   '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
@@ -1607,6 +1617,7 @@ export interface FileRouteTypes {
     | '/exam-studio'
     | '/flashcards'
     | '/gamification'
+    | '/infographics'
     | '/journey'
     | '/knowledge-graph'
     | '/learning-map'
@@ -1768,6 +1779,7 @@ export interface FileRouteTypes {
     | '/exam-studio'
     | '/flashcards'
     | '/gamification'
+    | '/infographics'
     | '/journey'
     | '/knowledge-graph'
     | '/learning-map'
@@ -1924,6 +1936,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exam-studio'
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
+    | '/_authenticated/infographics'
     | '/_authenticated/journey'
     | '/_authenticated/knowledge-graph'
     | '/_authenticated/learning-map'
@@ -2358,6 +2371,13 @@ declare module '@tanstack/react-router' {
       path: '/journey'
       fullPath: '/journey'
       preLoaderRoute: typeof AuthenticatedJourneyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/infographics': {
+      id: '/_authenticated/infographics'
+      path: '/infographics'
+      fullPath: '/infographics'
+      preLoaderRoute: typeof AuthenticatedInfographicsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/gamification': {
@@ -3561,6 +3581,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamStudioRoute: typeof AuthenticatedExamStudioRouteWithChildren
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
+  AuthenticatedInfographicsRoute: typeof AuthenticatedInfographicsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedKnowledgeGraphRoute: typeof AuthenticatedKnowledgeGraphRoute
   AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
@@ -3635,6 +3656,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamStudioRoute: AuthenticatedExamStudioRouteWithChildren,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
+  AuthenticatedInfographicsRoute: AuthenticatedInfographicsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedKnowledgeGraphRoute: AuthenticatedKnowledgeGraphRoute,
   AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,

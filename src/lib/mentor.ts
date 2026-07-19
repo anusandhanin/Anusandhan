@@ -130,7 +130,7 @@ export function oneClickRevisionPack(topic = "Selected Chapter"): RevisionPackOn
       { kind: "Notes", title: `${topic} — AI Notes`, route: "/ai/notes", cta: "Open Notes" },
       { kind: "Flashcards", title: `${topic} — Flashcards`, route: "/ai/flashcards-studio", cta: "Study Cards" },
       { kind: "Mind Map", title: `${topic} — Mind Map`, route: "/ai/mind-maps", cta: "View Map" },
-      { kind: "Infographic", title: `${topic} — Visual Sheet`, route: "/ai/infographics", cta: "View Sheet" },
+      { kind: "Infographic", title: `${topic} — Visual Sheet`, route: "/infographics", cta: "View Sheet" },
       { kind: "Quiz", title: `${topic} — Quick Quiz`, route: "/ai/quiz-studio", cta: "Take Quiz" },
       { kind: "Formula Sheet", title: `${topic} — Formulas`, route: "/ai/notes", cta: "Open" },
       { kind: "Cheat Sheet", title: `${topic} — Cheat Sheet`, route: "/ai/notes", cta: "Open" },

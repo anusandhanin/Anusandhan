@@ -410,7 +410,7 @@ function WrongCard({ idx, w }: { idx: number; w: WrongQuestion }) {
               <ResourceBtn to="/ai/notes" icon={FileText}    label="Notes" />
               <ResourceBtn to="/ai/flashcards-studio" icon={Layers} label="Flashcards" />
               <ResourceBtn to="/ai/mind-maps" icon={Network} label="Mind Map" />
-              <ResourceBtn to="/ai/infographics" icon={ImageIcon} label="Infographic" />
+              <ResourceBtn to="/infographics" icon={ImageIcon} label="Infographic" />
               <ResourceBtn to="/ai/quiz-studio" icon={Wand2} label="Quiz" />
               <ResourceBtn to="/ai/study-planner" icon={Calendar} label="Study Plan" />
             </div>
@@ -717,7 +717,7 @@ function PredictionPanel({ tests, attempts }: { tests: MockTest[]; attempts: Moc
           <RecCard icon={FileText}      to="/ai/notes"      label="Notes"         body={r.notes} />
           <RecCard icon={Layers}        to="/ai/flashcards-studio" label="Flashcards"  body={r.flashcards} />
           <RecCard icon={Network}       to="/ai/mind-maps"  label="Mind Map"      body={r.mindMap} />
-          <RecCard icon={ImageIcon}     to="/ai/infographics" label="Infographic" body={r.infographic} />
+          <RecCard icon={ImageIcon}     to="/infographics" label="Infographic" body={r.infographic} />
           <RecCard icon={Wand2}         to="/ai/quiz-studio" label="Quiz"         body={r.quiz} />
           <RecCard icon={Clock}         to="/ai/study-planner" label="Study Session" body={r.studySession} />
         </div>
