@@ -18,6 +18,7 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { toast } from "sonner";
 import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
 import { Wizard as GenerationWizard, type WizardResult } from "@/features/infographics/wizard";
+import { StudioEditor } from "@/features/infographics/editor";
 
 export const Route = createFileRoute("/_authenticated/infographics")({
   head: () => ({
