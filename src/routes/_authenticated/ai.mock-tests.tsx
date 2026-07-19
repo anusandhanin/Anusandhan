@@ -2297,9 +2297,9 @@ function IntelligencePanel({
   lastSaveAt: number;
   onClose: () => void;
 }) {
-  const memory = React.useMemo(() => readExamMemory(), []);
-  const [now, setNow] = React.useState(() => Date.now());
-  React.useEffect(() => {
+  const memory = useMemo(() => readExamMemory(), []);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
     const i = setInterval(() => setNow(Date.now()), 3000);
     return () => clearInterval(i);
   }, []);
