@@ -307,31 +307,6 @@ function MindMapsStudio() {
       <PageCanvas>
       <FloatingFocusButton module="mindmap" />
       {handoff.banner}
-      <header className="mb-6 flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-3">
-          <div className="size-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white grid place-items-center shadow-lg shadow-indigo-500/30">
-            <Network className="size-6" />
-          </div>
-          <div>
-            <h1 className="font-heading text-3xl font-bold flex items-center gap-2">
-              Mind Maps Studio
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-soft text-brand font-bold">NEW</span>
-            </h1>
-            <p className="text-muted-foreground text-sm">Visualize knowledge with interactive AI-ready mind maps.</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          {view !== "library" && (
-            <button onClick={() => setView("library")} className="px-4 py-2 rounded-xl border border-border text-sm font-medium hover:bg-muted">
-              ← Library
-            </button>
-          )}
-          <button onClick={() => setView("create")} className="px-4 py-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-sm font-bold shadow-md flex items-center gap-2">
-            <Wand2 className="size-4" /> New Mind Map
-          </button>
-        </div>
-      </header>
-
       {view === "library" && (
         <LibraryView
           maps={filtered} all={maps} folders={folders}
@@ -341,10 +316,23 @@ function MindMapsStudio() {
           showArchived={showArchived} setShowArchived={setShowArchived}
           onOpen={(id: string) => { setActiveId(id); setView("editor"); updateMap(id, { views: (maps.find(m => m.id === id)?.views ?? 0) + 1 }); }}
           onCreate={() => setView("create")}
+          onCreateWith={(title: string, layout: MapLayout) => createMap(title, layout, "ocean")}
           updateMap={updateMap} deleteMap={deleteMap} duplicateMap={duplicateMap}
           onAddFolder={(name: string) => setFolders((f) => [...f, { id: uid(), name }])}
           onDeleteFolder={(id: string) => { setFolders((f) => f.filter(x => x.id !== id)); setMaps(m => m.map(x => x.folderId === id ? { ...x, folderId: null } : x)); }}
         />
+      )}
+      {view !== "library" && (
+        <div className="mb-4 flex items-center justify-between">
+          <button onClick={() => setView("library")} className="px-3 py-1.5 rounded-xl border border-border/70 text-sm font-medium hover:bg-muted/50">
+            ← All mind maps
+          </button>
+          {view === "library" && (
+            <button onClick={() => setView("create")} className="px-4 py-2 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2">
+              <Wand2 className="size-4" /> New mind map
+            </button>
+          )}
+        </div>
       )}
       {view === "create" && (
         <CreateView onCreate={createMap} onCancel={() => setView("library")} />
@@ -368,6 +356,7 @@ function MindMapsStudio() {
     </AppShell>
   );
 }
+
 
 
 // ---------- Library ----------
