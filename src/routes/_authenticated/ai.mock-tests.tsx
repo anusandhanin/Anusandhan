@@ -1114,6 +1114,21 @@ function Runner({
   const visitStartRef = useRef(Date.now());
   const runnerRootRef = useRef<HTMLDivElement | null>(null);
 
+  // Premium player modes + panels
+  const [focusMode, setFocusMode] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [showCalc, setShowCalc] = useState(false);
+  const [online, setOnline] = useState<boolean>(typeof navigator !== "undefined" ? navigator.onLine : true);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
+
   const totalSec = test.durationMinutes * 60;
   const remaining = Math.max(0, totalSec - elapsed);
 
