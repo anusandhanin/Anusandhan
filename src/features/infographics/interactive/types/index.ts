@@ -8,7 +8,7 @@
  * these types.
  */
 
-import type { InfographicArtifact } from "../learning/artifact";
+import type { InfographicArtifact } from "../../learning/artifact";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Nodes — every interactive element on the canvas is one of these.
