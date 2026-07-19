@@ -42,6 +42,8 @@ import {
   RecentCreations,
 } from "@/features/learning-hub/recommendations";
 import { AchievementShelf } from "@/features/learning-hub/achievements";
+import { UniversalLearningSearch } from "@/features/learning-hub/search";
+import { LearningVault } from "@/features/learning-hub/vault";
 
 export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({
@@ -139,7 +141,14 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
   return (
     <>
       <LearningHero name={name} data={data} />
+
+      <UniversalLearningSearch />
+
       <ContinueLearningCard data={data} />
+
+      <LearningVault />
+
+
 
       <section className="space-y-3">
         <SectionHeader
