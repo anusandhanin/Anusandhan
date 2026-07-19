@@ -272,7 +272,7 @@ function MindMapsStudio() {
       const seed = consumeSeed("mindmap");
       if (!seed || cancelled) return;
       const title = seedTopic(seed);
-      const m = seedMap(title, "radial", "ocean");
+      const m = seedMap(title, "radial", "classic");
       setMaps((x) => [m, ...x]);
       setActiveId(m.id);
       setView("editor");
@@ -285,7 +285,7 @@ function MindMapsStudio() {
   const handoff = useStudioHandoff({
     source: "mindmap",
     onContext: (ctx) => {
-      const m = seedMap(ctx.topic, "radial", "ocean");
+      const m = seedMap(ctx.topic, "radial", "classic");
       setMaps((x) => [m, ...x]);
       setActiveId(m.id);
       setView("editor");
@@ -349,7 +349,7 @@ function MindMapsStudio() {
           showArchived={showArchived} setShowArchived={setShowArchived}
           onOpen={(id: string) => { setActiveId(id); setView("editor"); updateMap(id, { views: (maps.find(m => m.id === id)?.views ?? 0) + 1 }); }}
           onCreate={() => setView("create")}
-          onCreateWith={(title: string, layout: MapLayout) => createMap(title, layout, "ocean")}
+          onCreateWith={(title: string, layout: MapLayout) => createMap(title, layout, "classic")}
           updateMap={updateMap} deleteMap={deleteMap} duplicateMap={duplicateMap}
           onAddFolder={(name: string) => setFolders((f) => [...f, { id: uid(), name }])}
           onDeleteFolder={(id: string) => { setFolders((f) => f.filter(x => x.id !== id)); setMaps(m => m.map(x => x.folderId === id ? { ...x, folderId: null } : x)); }}
@@ -729,7 +729,7 @@ function CreateView({ onCreate, onCancel }: { onCreate: (t: string, l: MapLayout
   const [source, setSource] = useState("topic");
   const [topic, setTopic] = useState("");
   const [layout, setLayout] = useState<MapLayout>("radial");
-  const [theme, setTheme] = useState("ocean");
+  const [theme, setTheme] = useState("classic");
   const [files, setFiles] = useState<File[]>([]);
   const [generating, setGenerating] = useState(false);
 
