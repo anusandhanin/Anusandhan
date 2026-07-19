@@ -18,7 +18,7 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { toast } from "sonner";
 import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
 
-export const Route = createFileRoute("/_authenticated/ai/infographics")({
+export const Route = createFileRoute("/_authenticated/infographics")({
   head: () => ({ meta: [{ title: "Infographics Studio — Anusandhan" }] }),
   component: InfographicsStudio,
 });

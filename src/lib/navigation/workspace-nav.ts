@@ -98,7 +98,7 @@ export const WORKSPACES: WorkspaceConfig[] = [
       "/quizzes", "/quiz", "/library", "/workspace", "/studio",
       "/learning-map", "/knowledge-graph", "/mistake-book",
       "/concept", "/concepts", "/revision-pack", "/planner",
-      "/ai/notes", "/ai/pdf", "/ai/mind-maps", "/ai/infographics",
+      "/ai/notes", "/ai/pdf", "/ai/mind-maps", "/infographics",
       "/ai/flashcards-studio", "/ai/smart-flashcards",
       "/ai/quiz-studio", "/ai/quiz-generator",
       "/ai/revision-studio", "/ai/study-planner",
@@ -130,7 +130,7 @@ export const WORKSPACES: WorkspaceConfig[] = [
         label: "Resources",
         items: [
           { to: "/library", label: "Library", icon: Library },
-          { to: "/ai/infographics", label: "Infographics", icon: ImageIcon },
+          { to: "/infographics", label: "Infographics", icon: ImageIcon },
           { to: "/ai/pdf", label: "PDF Workspace", icon: FileText },
           { to: "/workspace", label: "Whiteboard", icon: PenSquare },
           { to: "/studio", label: "Uploads", icon: Upload },

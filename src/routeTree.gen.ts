@@ -48,6 +48,7 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLearningMapRouteImport } from './routes/_authenticated/learning-map'
 import { Route as AuthenticatedKnowledgeGraphRouteImport } from './routes/_authenticated/knowledge-graph'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
+import { Route as AuthenticatedInfographicsRouteImport } from './routes/_authenticated/infographics'
 import { Route as AuthenticatedGamificationRouteImport } from './routes/_authenticated/gamification'
 import { Route as AuthenticatedFlashcardsRouteImport } from './routes/_authenticated/flashcards'
 import { Route as AuthenticatedExamStudioRouteImport } from './routes/_authenticated/exam-studio'
@@ -122,7 +123,6 @@ import { Route as AuthenticatedAiNotesRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAiMockTestsRouteImport } from './routes/_authenticated/ai.mock-tests'
 import { Route as AuthenticatedAiMindMapsRouteImport } from './routes/_authenticated/ai.mind-maps'
 import { Route as AuthenticatedAiLearningRouteImport } from './routes/_authenticated/ai.learning'
-import { Route as AuthenticatedAiInfographicsRouteImport } from './routes/_authenticated/ai.infographics'
 import { Route as AuthenticatedAiFlashcardsStudioRouteImport } from './routes/_authenticated/ai.flashcards-studio'
 import { Route as AuthenticatedAiDoubtSolverRouteImport } from './routes/_authenticated/ai.doubt-solver'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
@@ -373,6 +373,12 @@ const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
   path: '/journey',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInfographicsRoute =
+  AuthenticatedInfographicsRouteImport.update({
+    id: '/infographics',
+    path: '/infographics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedGamificationRoute =
   AuthenticatedGamificationRouteImport.update({
     id: '/gamification',
@@ -781,12 +787,6 @@ const AuthenticatedAiLearningRoute = AuthenticatedAiLearningRouteImport.update({
   path: '/ai/learning',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAiInfographicsRoute =
-  AuthenticatedAiInfographicsRouteImport.update({
-    id: '/ai/infographics',
-    path: '/ai/infographics',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedAiFlashcardsStudioRoute =
   AuthenticatedAiFlashcardsStudioRouteImport.update({
     id: '/ai/flashcards-studio',
@@ -1122,6 +1122,7 @@ export interface FileRoutesByFullPath {
   '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/infographics': typeof AuthenticatedInfographicsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
@@ -1157,7 +1158,6 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AuthenticatedAdminUsersRouteWithChildren
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
-  '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/ai/learning': typeof AuthenticatedAiLearningRoute
   '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
@@ -1283,6 +1283,7 @@ export interface FileRoutesByTo {
   '/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/flashcards': typeof AuthenticatedFlashcardsRoute
   '/gamification': typeof AuthenticatedGamificationRoute
+  '/infographics': typeof AuthenticatedInfographicsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
   '/learning-map': typeof AuthenticatedLearningMapRoute
@@ -1310,7 +1311,6 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
-  '/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/ai/learning': typeof AuthenticatedAiLearningRoute
   '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
@@ -1440,6 +1440,7 @@ export interface FileRoutesById {
   '/_authenticated/exam-studio': typeof AuthenticatedExamStudioRouteWithChildren
   '/_authenticated/flashcards': typeof AuthenticatedFlashcardsRoute
   '/_authenticated/gamification': typeof AuthenticatedGamificationRoute
+  '/_authenticated/infographics': typeof AuthenticatedInfographicsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/knowledge-graph': typeof AuthenticatedKnowledgeGraphRoute
   '/_authenticated/learning-map': typeof AuthenticatedLearningMapRoute
@@ -1476,7 +1477,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRouteWithChildren
   '/_authenticated/ai/doubt-solver': typeof AuthenticatedAiDoubtSolverRoute
   '/_authenticated/ai/flashcards-studio': typeof AuthenticatedAiFlashcardsStudioRoute
-  '/_authenticated/ai/infographics': typeof AuthenticatedAiInfographicsRoute
   '/_authenticated/ai/learning': typeof AuthenticatedAiLearningRoute
   '/_authenticated/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/_authenticated/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
@@ -1607,6 +1607,7 @@ export interface FileRouteTypes {
     | '/exam-studio'
     | '/flashcards'
     | '/gamification'
+    | '/infographics'
     | '/journey'
     | '/knowledge-graph'
     | '/learning-map'
@@ -1642,7 +1643,6 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
-    | '/ai/infographics'
     | '/ai/learning'
     | '/ai/mind-maps'
     | '/ai/mock-tests'
@@ -1768,6 +1768,7 @@ export interface FileRouteTypes {
     | '/exam-studio'
     | '/flashcards'
     | '/gamification'
+    | '/infographics'
     | '/journey'
     | '/knowledge-graph'
     | '/learning-map'
@@ -1795,7 +1796,6 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/ai/doubt-solver'
     | '/ai/flashcards-studio'
-    | '/ai/infographics'
     | '/ai/learning'
     | '/ai/mind-maps'
     | '/ai/mock-tests'
@@ -1924,6 +1924,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exam-studio'
     | '/_authenticated/flashcards'
     | '/_authenticated/gamification'
+    | '/_authenticated/infographics'
     | '/_authenticated/journey'
     | '/_authenticated/knowledge-graph'
     | '/_authenticated/learning-map'
@@ -1960,7 +1961,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/users'
     | '/_authenticated/ai/doubt-solver'
     | '/_authenticated/ai/flashcards-studio'
-    | '/_authenticated/ai/infographics'
     | '/_authenticated/ai/learning'
     | '/_authenticated/ai/mind-maps'
     | '/_authenticated/ai/mock-tests'
@@ -2358,6 +2358,13 @@ declare module '@tanstack/react-router' {
       path: '/journey'
       fullPath: '/journey'
       preLoaderRoute: typeof AuthenticatedJourneyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/infographics': {
+      id: '/_authenticated/infographics'
+      path: '/infographics'
+      fullPath: '/infographics'
+      preLoaderRoute: typeof AuthenticatedInfographicsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/gamification': {
@@ -2876,13 +2883,6 @@ declare module '@tanstack/react-router' {
       path: '/ai/learning'
       fullPath: '/ai/learning'
       preLoaderRoute: typeof AuthenticatedAiLearningRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ai/infographics': {
-      id: '/_authenticated/ai/infographics'
-      path: '/ai/infographics'
-      fullPath: '/ai/infographics'
-      preLoaderRoute: typeof AuthenticatedAiInfographicsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ai/flashcards-studio': {
@@ -3561,6 +3561,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamStudioRoute: typeof AuthenticatedExamStudioRouteWithChildren
   AuthenticatedFlashcardsRoute: typeof AuthenticatedFlashcardsRoute
   AuthenticatedGamificationRoute: typeof AuthenticatedGamificationRoute
+  AuthenticatedInfographicsRoute: typeof AuthenticatedInfographicsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedKnowledgeGraphRoute: typeof AuthenticatedKnowledgeGraphRoute
   AuthenticatedLearningMapRoute: typeof AuthenticatedLearningMapRoute
@@ -3583,7 +3584,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
   AuthenticatedAiDoubtSolverRoute: typeof AuthenticatedAiDoubtSolverRoute
   AuthenticatedAiFlashcardsStudioRoute: typeof AuthenticatedAiFlashcardsStudioRoute
-  AuthenticatedAiInfographicsRoute: typeof AuthenticatedAiInfographicsRoute
   AuthenticatedAiLearningRoute: typeof AuthenticatedAiLearningRoute
   AuthenticatedAiMindMapsRoute: typeof AuthenticatedAiMindMapsRoute
   AuthenticatedAiMockTestsRoute: typeof AuthenticatedAiMockTestsRoute
@@ -3635,6 +3635,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamStudioRoute: AuthenticatedExamStudioRouteWithChildren,
   AuthenticatedFlashcardsRoute: AuthenticatedFlashcardsRoute,
   AuthenticatedGamificationRoute: AuthenticatedGamificationRoute,
+  AuthenticatedInfographicsRoute: AuthenticatedInfographicsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedKnowledgeGraphRoute: AuthenticatedKnowledgeGraphRoute,
   AuthenticatedLearningMapRoute: AuthenticatedLearningMapRoute,
@@ -3657,7 +3658,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
   AuthenticatedAiDoubtSolverRoute: AuthenticatedAiDoubtSolverRoute,
   AuthenticatedAiFlashcardsStudioRoute: AuthenticatedAiFlashcardsStudioRoute,
-  AuthenticatedAiInfographicsRoute: AuthenticatedAiInfographicsRoute,
   AuthenticatedAiLearningRoute: AuthenticatedAiLearningRoute,
   AuthenticatedAiMindMapsRoute: AuthenticatedAiMindMapsRoute,
   AuthenticatedAiMockTestsRoute: AuthenticatedAiMockTestsRoute,

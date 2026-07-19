@@ -180,7 +180,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     recommendations: [
       { label: "Generate notes", reason: "Turn the map into structured reading", to: "/ai/notes", icon: FileText },
       { label: "Practice quiz", reason: "Check connected understanding", to: "/ai/quiz-generator", icon: Wand2 },
-      { label: "Create infographic", reason: "Convert structure into a visual summary", to: "/ai/infographics", icon: ImageIcon },
+      { label: "Create infographic", reason: "Convert structure into a visual summary", to: "/infographics", icon: ImageIcon },
     ],
     intelligence: ["Knowledge Graph", "Mastery Score", "Raman Memory", "Recommendations"],
   },
@@ -192,14 +192,14 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     description: "Create, save, export, and revisit polished visual explanations for complex academic topics.",
     icon: ImageIcon,
     primaryLabel: "Generate Infographic",
-    primaryTo: "/ai/infographics",
+    primaryTo: "/infographics",
     quickSummary: "Generate • Gallery",
     baselineProgress: 30,
     dataKind: "infographics",
     sections: ["Generate", "Gallery", "Saved Visuals", "Subject Gallery", "Export", "Recent"],
     quickActions: [
-      { label: "Generate", to: "/ai/infographics", icon: Sparkles },
-      { label: "Open Gallery", to: "/ai/infographics", icon: ImageIcon },
+      { label: "Generate", to: "/infographics", icon: Sparkles },
+      { label: "Open Gallery", to: "/infographics", icon: ImageIcon },
       { label: "Make Mind Map", to: "/ai/mind-maps", icon: Network },
     ],
     analytics: ["Visuals Created", "Exports", "Subjects Covered", "Recent Views"],
@@ -331,7 +331,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickActions: [
       { label: "Generate Visual", to: "/ai/tutor", icon: Compass },
       { label: "Create Mind Map", to: "/ai/mind-maps", icon: Network },
-      { label: "Make Infographic", to: "/ai/infographics", icon: ImageIcon },
+      { label: "Make Infographic", to: "/infographics", icon: ImageIcon },
     ],
     analytics: ["Visuals Generated", "Concept Trees", "Saved Diagrams", "Weak Links"],
     recommendations: [
@@ -821,7 +821,7 @@ function readLocalSummary(feature: StudyFeatureConfig): WorkspaceSummary {
   }
   if (feature.dataKind === "infographics") {
     const rows = readLocalArray("anusandhan.infographics.v1");
-    return localRowsToSummary(feature, rows, "/ai/infographics", "Visuals");
+    return localRowsToSummary(feature, rows, "/infographics", "Visuals");
   }
   if (feature.dataKind === "mocktests") {
     const tests = readLocalArray("anusandhan.mocktests.v1");
