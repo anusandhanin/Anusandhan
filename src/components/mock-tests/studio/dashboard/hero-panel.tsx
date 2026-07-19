@@ -60,13 +60,13 @@ export function HeroPanel({ examName, metrics, onCreate, onAdvanced, onPyq, onLi
           )}
           <button
             onClick={onCreate}
-            aria-label={`Generate AI ${COPY.terms.mock.toLowerCase()}`}
+            aria-label={`Generate ${COPY.terms.mock.toLowerCase()}`}
             className={cn(
               "inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-indigo-500/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
               MOTION.fast,
             )}
           >
-            <Wand2 className="size-4" aria-hidden /> Generate AI {COPY.terms.mock.toLowerCase()}
+            <Wand2 className="size-4" aria-hidden /> Generate {COPY.terms.mock.toLowerCase()}
           </button>
           <button
             onClick={onPyq}
@@ -98,6 +98,18 @@ export function HeroPanel({ examName, metrics, onCreate, onAdvanced, onPyq, onLi
               )}
             >
               <BarChart3 className="size-4" aria-hidden /> {COPY.terms.analytics}
+            </button>
+          )}
+          {onAdvanced && (
+            <button
+              onClick={onAdvanced}
+              aria-label="Advanced generator"
+              className={cn(
+                "inline-flex items-center gap-2 bg-transparent hover:bg-slate-800/60 text-slate-300 border border-slate-700 px-5 py-3 rounded-xl font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300",
+                MOTION.fast,
+              )}
+            >
+              <SlidersHorizontal className="size-4" aria-hidden /> Advanced generator
             </button>
           )}
         </div>
