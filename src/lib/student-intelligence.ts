@@ -43,12 +43,13 @@ const INVALIDATE_ON_EVENT = [
   ["daily-mission"],
 ];
 
-export function useStudentIntelligence() {
+export function useStudentIntelligence(opts?: { enabled?: boolean }) {
   const fn = useServerFn(getStudentIntelligence);
   return useQuery<StudentIntelligence>({
     queryKey: STUDENT_INTELLIGENCE_KEY,
     queryFn: () => fn(),
     staleTime: 30_000,
+    enabled: opts?.enabled ?? true,
   });
 }
 
