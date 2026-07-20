@@ -1,99 +1,87 @@
-# Phase 3 — Premium Studio Heroes
+## Phase 4 — Platform Cohesion & Premium UX Pass
 
-Goal: turn 5 studio pages into workspace-grade experiences without touching business logic, routes, backend, or DB. Everything is additive and reuses the Universal Motion System.
+Goal: make Anusandhan feel like one operating system. Instead of hand-editing 130+ routes, I'll land the polish in shared foundations (tokens + primitives) so the change propagates everywhere at once, then do targeted sweeps for the highest-traffic surfaces.
 
-## Guardrails
+### Approach
 
-- No route/API/schema changes.
-- All existing components, streams, React Flow instances, editors, and Raman pipelines stay wired exactly as they are — the new hero surfaces mount **above/around** them, never replace them.
-- Reuse `src/components/feature-board/animations/primitives.tsx` (Floating, Pulse, DrawPath, Morph, ProgressFill, Rotating). No new animation kits.
-- All personalization data comes from existing hooks/registries (RC6 mastery, learning-graph, mind-map registry, learning-hub snapshot, planner state). No new fetching layers.
+Two lanes, in this order:
 
-## Shared foundation (new)
+1. **Foundations lane** — one motion/spacing/typography vocabulary that everything already imports.
+2. **Component lane** — upgrade the shared primitives (Card, Button, Skeleton, EmptyState, Tooltip, PageTransition) so every consumer inherits the polish.
 
-`src/components/studio-hero/` — one primitive family reused by every studio page:
+No new features. No backend. No route or AI changes.
 
-- `StudioHeroShell.tsx` — full-bleed canvas with left rail / center stage / right rail slots, soft gradient wash, glass surface tokens.
-- `StudioStatChip.tsx` — small animated stat pill ("127 concepts mastered", count-up via existing `Morph`).
-- `StudioRail.tsx` — reusable left/right rail container (starters, quick actions, recent items).
-- `StudioContextLine.tsx` — one-line "Continue Environmental Chemistry" / "Last conversation: Acid Rain" personalization strip.
-- `use-studio-personalization.ts` — thin selector that reads from existing stores (learning-graph, RC6 mastery, mind-map registry, planner, raman conversation memory) and exposes typed slices per studio.
+### 1. Motion system (`src/lib/motion/tokens.ts` + `presets.ts`)
 
-All tokens read from existing CSS variables; no new palette.
+One source of truth. Everything else imports from here.
 
-## Per-page work
+```text
+duration:  fast 120ms | base 200ms | slow 320ms | ambient 600ms
+easing:    standard [0.4,0,0.2,1] | emphasized [0.2,0,0,1] | spring {stiff:260,damp:24}
+lift:      y:-2, shadow:soft→elevated, 200ms standard
+```
 
-### 1. Mind Maps — Living Knowledge Graph Hero
-File: `src/routes/_authenticated/mind-maps.tsx` + new `src/components/mind-maps/hero/LivingGraphHero.tsx`.
-- The existing React Flow experience stays as the primary workspace below.
-- New hero: a **decorative React Flow instance** rendered above the fold with `panOnDrag={false}`, `zoomOnScroll={false}`, using the user's most-recent map (or a curated demo graph) as data. Slow camera drift via `setCenter` on an interval; edges use `DrawPath`; nodes fade+scale in staggered; selected/hot node gets `Pulse` halo.
-- "Generate Mind Map" CTA lifts into the graph canvas as a floating action node, plus a compact input chip anchored top-center.
-- Stat chips: `${totalMapsCreated()} maps`, `${masteredConceptCount} concepts mastered`, `${revisionDueCount} due for revision` from existing registry.
+Presets: `fadeIn`, `fadeInUp`, `scaleIn`, `stagger(50ms)`, `pageEnter`, `cardHover`, `modalEnter`, `drawerEnter`, `dropdownEnter`, `tooltipEnter`. Existing `feature-board/animations/primitives` re-exports from this file so nothing breaks.
 
-### 2. Infographics — Visual Design Studio Hero
-File: `src/routes/_authenticated/infographics.tsx` + new `src/features/infographics/hero/DesignStudioHero.tsx`.
-- Keep current animated board as the visual centerpiece.
-- Wrap it in a studio frame: left rail shows template thumbnails morphing between layouts (Morph + Stagger), right rail shows a shrinking "print preview" card scaling in and out, top strip shows animated color palette dots cycling.
-- Stat chips: recent visual notes count, most-used template, last export.
+`useReducedMotion()` hook — every preset collapses to opacity-only when the user prefers reduced motion.
 
-### 3. Ask Raman — Conversation Workspace
-File: `src/routes/_authenticated/raman.index.tsx` + new `src/components/raman/workspace/ConversationWorkspace.tsx`.
-- Biggest visual change but zero pipeline change — the existing chat surface / suggested actions / context bridge all mount inside the new 3-column shell.
-- Left rail: conversation starters (from existing `SuggestedActions`), recent chats (from `conversation-memory`), suggested prompts.
-- Middle: existing chat surface, with a new idle-state hero — animated Raman glyph (Floating + Pulse + Rotating auras), reasoning-path DrawPath lines, subtle knowledge-graph particles when idle. When a message is streaming, the idle art fades out.
-- Right rail: existing upload image / PDF / voice actions grouped into one panel + "Recent documents" from raman uploads registry + Quick Actions.
-- Context line: "Last conversation: {title}" from conversation memory.
+### 2. Spacing + typography tokens (`src/styles.css`)
 
-### 4. Learning Hub — Learning Command Center
-File: `src/routes/_authenticated/learning.tsx` + new `src/features/learning-hub/hero/CommandCenterHero.tsx`.
-- Above-the-fold command center that reads from existing learning-hub snapshot + RC6 + mind-map registry:
-  - Recent subjects (chips)
-  - Continue Learning card (existing continue resolver)
-  - Today's Goal ring (ProgressFill)
-  - Mastery mini-heatmap (existing heatmap component in compact mode)
-  - Upcoming Revision list
-  - Learning streak counter
-  - Animated roadmap strip (DrawPath through today's milestones)
-  - Knowledge graph mini-viz (reuse learning-graph snapshot, 12 nodes max)
-- Rest of the existing Learning Hub page renders below unchanged.
+Add semantic spacing scale in `@theme`:
+```
+--space-hero: 4rem   --space-section: 3rem   --space-card: 1.25rem
+--space-stack: 1rem  --space-inline: 0.75rem --space-tight: 0.5rem
+```
 
-### 5. Planner — Mission Control
-File: `src/routes/_authenticated/planner.tsx` + new `src/components/planner/mission-control/MissionControlHero.tsx`.
-- Command-center layout: large horizontal timeline (today's blocks with schedule animations), focus timer pill, upcoming tasks list, streak badge, completion ring (ProgressFill), floating calendar preview widget.
-- Reads today's plan / streak / completion % from existing planner store; no new data.
-- Existing planner UI mounts below.
+Typography utilities via `@utility`: `.type-display`, `.type-h1`, `.type-h2`, `.type-h3`, `.type-body`, `.type-caption`, `.type-mono-sm`. Each fixes size + line-height + tracking so heading hierarchy is uniform.
 
-## Motion language (shared)
+### 3. Shared primitive upgrades
 
-Every new component composes exclusively from `feature-board/animations/primitives`:
-- entrance: Stagger + Floating
-- state change: Morph
-- progress: ProgressFill
-- links/edges: DrawPath
-- attention: Pulse
-- ambient: Rotating
+- **`src/components/ui/card.tsx`** — one radius (`rounded-2xl`), one border (`border-border/60`), one shadow (`shadow-soft` → `shadow-elevated` on hover), consistent `hover:-translate-y-0.5 transition-all duration-200`. Add optional `interactive` prop.
+- **`src/components/ui/button.tsx`** — normalize hover/pressed/focus-visible rings, add `loading` prop with animated dots, ensure disabled + success + danger variants share the same transition curve. Touch target ≥44px on primary sizes.
+- **`src/components/ui/skeleton.tsx`** — replace basic pulse with shimmer; ship variants `SkeletonCard`, `SkeletonStat`, `SkeletonList`, `SkeletonChart`, `SkeletonHero`.
+- **`src/components/ui/tooltip.tsx`** — enter/exit via motion presets, 150ms delay, arrow, keyboard focus support.
+- **`src/components/ui/empty-state.tsx`** (new) — illustration slot + title + description + primary CTA. Ship 5 domain illustrations (notes, quizzes, mocks, flashcards, planner) as inline SVG.
+- **`src/components/ui/animated-counter.tsx`** (new) — count-up hook + component honoring reduced motion.
+- **`src/components/ui/page-transition.tsx`** (new) — wraps `<Outlet />` in `_authenticated/route.tsx` with a subtle fade+lift on route change.
+- **`src/components/ui/scroll-progress.tsx`** (new) — thin top bar tied to window scroll; mounted in `AppShell`.
 
-Reduced-motion is respected via each primitive's existing `useReducedMotion` hook.
+### 4. Icon normalization
 
-## Delivery order
+Single `<Icon>` wrapper in `src/components/ui/icon.tsx` that enforces `strokeWidth={1.75}` and sizes `xs/sm/md/lg` (14/16/20/24). Doesn't rewrite call sites — new code adopts it; existing lucide usages continue to work, but I'll sweep the most visible surfaces (heroes, sidebars, dashboard cards).
 
-Because the surface area is large, I'll ship in this order and stop for feedback after each so nothing regresses:
+### 5. Sound-design scaffolding (no audio yet)
 
-1. Shared `studio-hero/` foundation + personalization hook.
-2. Mind Maps Living Graph Hero (flagship — validates the pattern).
-3. Ask Raman Conversation Workspace (highest visual impact).
-4. Learning Hub Command Center.
-5. Infographics Design Studio Hero.
-6. Planner Mission Control.
+`src/lib/sound/events.ts` — typed event registry (`study_completed`, `quiz_correct`, `mock_submitted`, `achievement_unlocked`, `planner_finished`) + `useSoundEvent()` hook that no-ops today, ready to swap in an audio engine later.
 
-## Out of scope (explicit)
+### 6. Targeted route sweeps
 
-- No new capabilities, no new routes, no schema, no new AI prompts, no new backend calls.
-- Studio internals (React Flow config, chat streaming, infographic editor, planner CRUD) are untouched.
-- No changes to the standard `FeaturePageHero` used by conventional pages.
+After the primitives land, I'll do a visual pass on the top-traffic surfaces to swap raw markup for the new primitives:
 
-## Verification per step
+- Dashboard (`_authenticated/dashboard.tsx`) — empty states + skeletons + counters
+- Notes / Flashcards / Quizzes / Mock Tests / Planner / Learning Hub — empty states + card polish
+- Auth pages — page transition + focus rings
 
-Typecheck after each page. Visual check via preview screenshot for Mind Maps + Raman (the two with the most motion).
+Everything else inherits automatically via Card/Button/Skeleton updates.
 
-Confirm and I'll start with step 1 (shared foundation) and step 2 (Mind Maps Living Graph Hero) in the same turn.
+### 7. Verification
+
+- Typecheck (`tsgo --noEmit`)
+- Manual pass on `dashboard`, `notes`, `ask-raman`, `mind-maps`, `planner`, `admin` at 375/768/1440
+- Reduced-motion check via emulated `prefers-reduced-motion`
+- Keyboard tab-order spot check on dashboard + auth
+
+### Out of scope (deliberately)
+
+- Rewriting every route file (would balloon diff, high regression risk — inheritance via primitives covers 90%)
+- New animations for their own sake
+- Any backend / route / schema / AI change
+
+### Technical notes
+
+- Motion presets are plain objects consumed by framer-motion; no new dependency.
+- All new tokens land in `src/styles.css` `@theme` so Tailwind utilities work everywhere.
+- `EmptyState` illustrations are inline SVG (no asset pipeline changes, tree-shakeable).
+- `PageTransition` uses `AnimatePresence mode="wait"` keyed on `location.pathname` — cheap, no layout thrash.
+
+Ship this in one pass. Say the word and I'll execute end-to-end.

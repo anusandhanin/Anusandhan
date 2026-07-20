@@ -348,6 +348,33 @@
   }
 }
 
+/* Phase 4 — Premium shimmer surface (used by SkeletonCard/Stat/List/etc). */
+@utility shimmer-surface {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-muted) 60%, transparent);
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in oklab, var(--color-foreground) 6%, transparent) 50%,
+      transparent 80%
+    );
+    transform: translateX(-100%);
+    animation: shimmer-sweep 1.6s var(--ease-standard) infinite;
+  }
+}
+@keyframes shimmer-sweep {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-surface::after { animation: none; }
+}
+
 /* Slice 8 — Unified card + focus + motion utilities. */
 @utility card-surface {
   background-color: var(--color-card);
