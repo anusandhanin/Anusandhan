@@ -21,6 +21,7 @@ import type { LearningObject, RelatedBundle } from "@/lib/learning-memory/relati
 import { EMPTY_BUNDLE, bundleTotal } from "@/lib/learning-memory/relationships";
 import { useQuery } from "@tanstack/react-query";
 import { getConceptMastery } from "@/lib/adaptive/service";
+import { MindMapEntryPoint } from "@/components/mind-maps/integration";
 
 export const Route = createFileRoute("/_authenticated/concepts/$conceptId")({
   head: ({ params }) => ({
