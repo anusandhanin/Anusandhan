@@ -22,7 +22,7 @@ import { supabase } from "../integrations/supabase/client";
 // Dev-only panel; import.meta.env.DEV false branch is dead-code-eliminated
 // by Vite so the module never enters the production bundle.
 const QueryMonitorPanel = import.meta.env.DEV
-  ? lazy(() => import("../lib/dev/query-monitor-panel").then((m) => ({ default: m.QueryMonitorPanel })))
+  ? lazy(() => import("../lib/query-telemetry/dashboard").then((m) => ({ default: m.TelemetryDashboard })))
   : null;
 
 function NotFoundComponent() {
