@@ -32,14 +32,13 @@ export function MockTestBoard({ theme }: { theme: FeatureTheme }) {
           const col = i % 4;
           const filled = (row + col) % 5 === 0;
           return (
-            <>
+            <div key={i} style={{ display: "contents" }}>
               {col === 0 && (
-                <div key={`n-${row}`} style={{ fontSize: 9, color: "#94a3b8", fontWeight: 700, alignSelf: "center" }}>
+                <div style={{ fontSize: 9, color: "#94a3b8", fontWeight: 700, alignSelf: "center" }}>
                   {String(row + 1).padStart(2, "0")}
                 </div>
               )}
               <motion.div
-                key={i}
                 initial={reduce ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.2 + i * 0.03, duration: 0.4 }}
@@ -51,7 +50,7 @@ export function MockTestBoard({ theme }: { theme: FeatureTheme }) {
                   background: filled ? theme.accent : "transparent",
                 }}
               />
-            </>
+            </div>
           );
         })}
       </div>
