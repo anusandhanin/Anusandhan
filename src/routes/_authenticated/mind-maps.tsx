@@ -1351,8 +1351,11 @@ function TBtn({ onClick, title, icon: Icon, active }: any) {
 function MapCanvas({
   root, layout, theme, zoom, pan, selectedId, matches, search,
   focusPathId, hideLabels, entered,
+  viewMode = "mindmap", heatmapOn = false, masteryTiers = {}, crossLinks = [],
   onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
+  const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
+  const showEdgeLabels = zoom > 1.05;
   const positions = useMemo(() => computeLayout(root, layout), [root, layout]);
 
   // Depth map + parent map for edge color hierarchy and focus path
