@@ -1485,7 +1485,18 @@ function NodeChip({
         if (hideLabel && !revealed && !isRoot) { setRevealed(true); return; }
         onSelect();
       }}
-      onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        // V3: double-click opens the Raman Copilot dock anchored to the node.
+        // Inline title editing remains available via the Inspector or the
+        // node's Edit action button.
+        onOpenCopilot?.({ x: e.clientX, y: e.clientY });
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onOpenCopilot?.({ x: e.clientX, y: e.clientY });
+      }}
     >
       <div
         className={`group relative rounded-2xl flex items-center gap-2 ${sizeCls} ${selected ? "ring-2 ring-brand ring-offset-2 ring-offset-transparent" : ""} ${highlighted ? "ring-2 ring-amber-400" : ""}`}
