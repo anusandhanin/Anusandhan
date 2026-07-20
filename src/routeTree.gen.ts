@@ -81,6 +81,7 @@ import { Route as AuthenticatedQuestIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiAiTokenrouterTestRouteImport } from './routes/api/ai/tokenrouter-test'
 import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
 import { Route as ApiAiGenerateRouteImport } from './routes/api/ai/generate'
 import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
@@ -548,6 +549,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
 const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   id: '/api/public/health',
   path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiTokenrouterTestRoute = ApiAiTokenrouterTestRouteImport.update({
+  id: '/api/ai/tokenrouter-test',
+  path: '/api/ai/tokenrouter-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
@@ -1224,6 +1230,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/tokenrouter-test': typeof ApiAiTokenrouterTestRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
@@ -1380,6 +1387,7 @@ export interface FileRoutesByTo {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/tokenrouter-test': typeof ApiAiTokenrouterTestRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/classroom': typeof AuthenticatedClassroomIndexRoute
@@ -1549,6 +1557,7 @@ export interface FileRoutesById {
   '/api/ai/chat': typeof ApiAiChatRoute
   '/api/ai/generate': typeof ApiAiGenerateRoute
   '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/tokenrouter-test': typeof ApiAiTokenrouterTestRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
@@ -1718,6 +1727,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/api/ai/tokenrouter-test'
     | '/api/public/health'
     | '/admin/'
     | '/classroom/'
@@ -1874,6 +1884,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/api/ai/tokenrouter-test'
     | '/api/public/health'
     | '/admin'
     | '/classroom'
@@ -2042,6 +2053,7 @@ export interface FileRouteTypes {
     | '/api/ai/chat'
     | '/api/ai/generate'
     | '/api/ai/health'
+    | '/api/ai/tokenrouter-test'
     | '/api/public/health'
     | '/_authenticated/admin/'
     | '/_authenticated/classroom/'
@@ -2113,6 +2125,7 @@ export interface RootRouteChildren {
   ApiAiChatRoute: typeof ApiAiChatRoute
   ApiAiGenerateRoute: typeof ApiAiGenerateRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiAiTokenrouterTestRoute: typeof ApiAiTokenrouterTestRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicHooksAgentRuntimeTickRoute: typeof ApiPublicHooksAgentRuntimeTickRoute
   ApiPublicHooksAttributionTickRoute: typeof ApiPublicHooksAttributionTickRoute
@@ -2626,6 +2639,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/health'
       fullPath: '/api/public/health'
       preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/tokenrouter-test': {
+      id: '/api/ai/tokenrouter-test'
+      path: '/api/ai/tokenrouter-test'
+      fullPath: '/api/ai/tokenrouter-test'
+      preLoaderRoute: typeof ApiAiTokenrouterTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ai/health': {
@@ -3805,6 +3825,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiChatRoute: ApiAiChatRoute,
   ApiAiGenerateRoute: ApiAiGenerateRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiAiTokenrouterTestRoute: ApiAiTokenrouterTestRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicHooksAgentRuntimeTickRoute: ApiPublicHooksAgentRuntimeTickRoute,
   ApiPublicHooksAttributionTickRoute: ApiPublicHooksAttributionTickRoute,
