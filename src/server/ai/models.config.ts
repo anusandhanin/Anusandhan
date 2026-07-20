@@ -125,7 +125,7 @@ export const DEFAULT_CHAIN: ProviderSpec[] = CAPABILITY_CHAINS[DEFAULT_CAPABILIT
 // -- Env overrides (unchanged contract) ------------------------------------
 export function envForcedProvider(): ProviderKey | undefined {
   const v = (process.env.AI_PROVIDER || "").toLowerCase();
-  if (v === "gateway" || v === "gemini" || v === "openai" || v === "nararouter") return v;
+  if (v === "gateway" || v === "gemini" || v === "openai" || v === "nararouter" || v === "tokenrouter") return v;
   return undefined;
 }
 
