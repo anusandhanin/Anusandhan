@@ -8,10 +8,10 @@
 
 import { cn } from "@/lib/utils";
 
-type BoxProps = { className?: string };
+type BoxProps = { className?: string; style?: React.CSSProperties };
 
-function Bar({ className }: BoxProps) {
-  return <div className={cn("shimmer-surface rounded-md", className)} />;
+function Bar({ className, style }: BoxProps) {
+  return <div className={cn("shimmer-surface rounded-md", className)} style={style} />;
 }
 
 export function SkeletonStat({ className }: BoxProps) {
