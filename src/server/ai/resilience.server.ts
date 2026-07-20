@@ -13,9 +13,10 @@ import { createGeminiProvider } from "./gemini.server";
 import { createOpenAIProvider } from "./openai.server";
 import { createNaraRouterProvider } from "./nararouter.server";
 import { createGatewayProvider } from "./gateway.server";
+import { createTokenRouterProvider } from "./tokenrouter.server";
 import type { AIProvider } from "./provider.server";
 
-export type ProviderKey = "gateway" | "nararouter" | "gemini" | "openai";
+export type ProviderKey = "gateway" | "nararouter" | "gemini" | "openai" | "tokenrouter";
 
 export type ProviderSpec = { key: ProviderKey; model?: string };
 
@@ -33,6 +34,7 @@ export function makeProvider(spec: ProviderSpec): AIProvider {
     case "gemini": return createGeminiProvider(spec.model);
     case "openai": return createOpenAIProvider(spec.model);
     case "nararouter": return createNaraRouterProvider(spec.model);
+    case "tokenrouter": return createTokenRouterProvider(spec.model);
     case "gateway":
     default: return createGatewayProvider(spec.model);
   }
