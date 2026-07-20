@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   TrendingUp,
   Calendar,
-  GraduationCap,
+  
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
