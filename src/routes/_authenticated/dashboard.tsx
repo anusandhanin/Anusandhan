@@ -28,6 +28,7 @@ import { TodaysMission } from "@/components/dashboard/todays-mission";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
+import { VisualLearningWidget } from "@/components/mind-maps/integration";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
 import { ContinueMockTest } from "@/components/home/continue-mock-test";
 import { ExamSurface } from "@/components/home/exam-surface";
