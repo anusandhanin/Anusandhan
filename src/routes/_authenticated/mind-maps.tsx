@@ -1148,7 +1148,70 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
           />
         )}
       </div>
+
+      {/* Mind Maps V3 — floating copilot + completion overlay + shortcuts */}
+      <MindMapsV3Bridge
+        root={root}
+        selectedId={selectedId}
+        dockOpen={copilot.state.dockOpen}
+        onCloseDock={copilot.closeDock}
+        onOpenDock={() => copilot.openDock(selectedId, null)}
+        onMergeSubtree={(next) => pushHistory(next as MindNode)}
+        onToggleFocus={() => setFocusPathId(focusPathId ? null : selectedId)}
+        onToggleHideLabels={() => setHideLabels((v) => !v)}
+        themeColors={themeObj.colors}
+      />
     </div>
+  );
+}
+
+/** Bridges the V3 dock/overlay/shortcuts into the editor. Keeps the big
+ *  EditorView return declarative and isolates all V3 concerns. */
+function MindMapsV3Bridge({
+  root, selectedId, dockOpen, onCloseDock, onOpenDock, onMergeSubtree,
+  onToggleFocus, onToggleHideLabels, themeColors,
+}: {
+  root: MindNode;
+  selectedId: string | null;
+  dockOpen: boolean;
+  onCloseDock: () => void;
+  onOpenDock: () => void;
+  onMergeSubtree: (next: MindNode) => void;
+  onToggleFocus: () => void;
+  onToggleHideLabels: () => void;
+  themeColors: string[];
+}) {
+  const makeChild = useCallback(
+    (title: string, _parent: AnyNode): AnyNode => {
+      const type: NodeType = /^formula:/i.test(title) ? "formula"
+        : /^pyq:/i.test(title) ? "question"
+        : /^mnemonic:/i.test(title) ? "trick"
+        : /^mistake:/i.test(title) ? "mistake"
+        : /^ask:/i.test(title) ? "question"
+        : "subtopic";
+      const color = themeColors[1] ?? "#0ea5e9";
+      return makeNode(title, type, color) as unknown as AnyNode;
+    },
+    [themeColors],
+  );
+
+  useMindMapShortcuts({
+    hasSelection: !!selectedId,
+    onOpenCopilot: onOpenDock,
+    onFocus: onToggleFocus,
+    onToggleHeatmap: () => toast.info("Heatmap toggle — arriving in the next phase"),
+    onToggleStory: onToggleHideLabels,
+  });
+
+  return (
+    <MindMapsIntegration
+      root={root as unknown as AnyNode}
+      selectedId={selectedId}
+      dockOpen={dockOpen}
+      onCloseDock={onCloseDock}
+      onMergeSubtree={(next) => onMergeSubtree(next as unknown as MindNode)}
+      makeChild={makeChild}
+    />
   );
 }
 
