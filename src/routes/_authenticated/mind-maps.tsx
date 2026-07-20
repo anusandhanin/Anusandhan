@@ -43,6 +43,30 @@ export const Route = createFileRoute("/_authenticated/mind-maps")({
   component: MindMapsStudio,
 });
 
+// ---------- Heatmap tint tables (colour-only, no layout impact) -----------
+const HEATMAP_HALO: Record<MasteryTier, string> = {
+  mastered:  "0 0 0 3px rgba(16,185,129,.28)",
+  review:    "0 0 0 3px rgba(245,158,11,.28)",
+  weak:      "0 0 0 3px rgba(249,115,22,.30)",
+  forgotten: "0 0 0 3px rgba(244,63,94,.32)",
+  unseen:    "0 0 0 1px rgba(148,163,184,.20)",
+};
+const HEATMAP_STROKE: Record<MasteryTier, string> = {
+  mastered:  "rgb(16 185 129)",
+  review:    "rgb(245 158 11)",
+  weak:      "rgb(249 115 22)",
+  forgotten: "rgb(244 63 94)",
+  unseen:    "rgb(148 163 184)",
+};
+const HEATMAP_DOT: Record<MasteryTier, string> = {
+  mastered:  "#10b981",
+  review:    "#f59e0b",
+  weak:      "#f97316",
+  forgotten: "#f43f5e",
+  unseen:    "#94a3b8",
+};
+
+
 // ---------- Types ----------
 type NodeType =
   | "topic" | "subtopic" | "definition" | "formula" | "important"
