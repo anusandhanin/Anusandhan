@@ -26,14 +26,16 @@ export {
 } from "./storage";
 export type {
   CostBand,
-  HeatMap,
   InvalidationEdge,
-  OverviewMetrics,
   OwnerFrame,
   PayloadInfo,
   QueryAggregate,
-  RouteSummary,
   TelemetryRecord,
+} from "./types";
+export type {
+  HeatMap,
+  OverviewMetrics,
+  RouteSummary,
   WaterfallEntry,
-} from "./types-and-metrics";
+} from "./metrics";
 export { exportCSV, exportJSON, exportMarkdown } from "./export";
