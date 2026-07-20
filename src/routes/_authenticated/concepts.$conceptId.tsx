@@ -21,6 +21,7 @@ import type { LearningObject, RelatedBundle } from "@/lib/learning-memory/relati
 import { EMPTY_BUNDLE, bundleTotal } from "@/lib/learning-memory/relationships";
 import { useQuery } from "@tanstack/react-query";
 import { getConceptMastery } from "@/lib/adaptive/service";
+import { MindMapEntryPoint } from "@/components/mind-maps/integration";
 
 export const Route = createFileRoute("/_authenticated/concepts/$conceptId")({
   head: ({ params }) => ({
@@ -88,6 +89,21 @@ function ConceptPage() {
         {concept && (
           <>
             <SummaryCard concept={concept} />
+            <div className="flex items-center justify-between rounded-xl border border-border/60 bg-card/60 p-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">Visual Relationships</p>
+                <p className="text-xs text-muted-foreground">See how this concept connects to others.</p>
+              </div>
+              <MindMapEntryPoint
+                context={{
+                  conceptId,
+                  conceptTitle: concept.title,
+                  nodeId: conceptId,
+                  sourceSurface: "concept",
+                }}
+                label="Open Mind Map"
+              />
+            </div>
             <Suspense fallback={<Placeholder label="Loading related content…" />}>
               <RelatedSections bundle={bundle} loading={loading} />
             </Suspense>

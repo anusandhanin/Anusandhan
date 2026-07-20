@@ -28,6 +28,7 @@ import { TodaysMission } from "@/components/dashboard/todays-mission";
 import { MissionHistory } from "@/components/dashboard/mission-history";
 import { ActionableInsights } from "@/components/dashboard/actionable-insights";
 import { DailyMissionHero } from "@/components/mission/daily-mission";
+import { VisualLearningWidget } from "@/components/mind-maps/integration";
 import { ContinueInClassroom } from "@/components/home/continue-in-classroom";
 import { ContinueMockTest } from "@/components/home/continue-mock-test";
 import { ExamSurface } from "@/components/home/exam-surface";
@@ -348,6 +349,9 @@ function Dashboard() {
             <AppMetricCard padding="sm" label="Sessions" value={`${weekAttempts.length}`} hint="this week" icon={<CalendarCheck className="size-4" aria-hidden />} />
           </AppStatGrid>
         </Section>
+
+        {/* Visual Learning — mind maps at a glance */}
+        <VisualLearningWidget />
 
         {/* 7. Mission History — 7-day consistency strip */}
         <MissionHistory />
