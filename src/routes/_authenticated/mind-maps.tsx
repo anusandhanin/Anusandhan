@@ -1698,15 +1698,19 @@ function NodeChip({
     >
       <div
         className={`group relative rounded-2xl flex items-center gap-2 ${sizeCls} ${selected ? "ring-2 ring-brand ring-offset-2 ring-offset-transparent" : ""} ${highlighted ? "ring-2 ring-amber-400" : ""}`}
+        aria-label={heatmapOn && tier ? `${node.title} — ${tier} mastery` : undefined}
         style={{
           background: isRoot
             ? `linear-gradient(135deg, ${accent}f2, ${accent}dc)`
             : theme.nodeBg,
           color: isRoot ? "#ffffff" : theme.nodeText,
-          boxShadow: theme.nodeShadow,
-          borderLeft: isRoot ? "none" : `3px solid ${accent}`,
+          boxShadow: heatmapOn && tier
+            ? `${theme.nodeShadow}, ${HEATMAP_HALO[tier as MasteryTier]}`
+            : theme.nodeShadow,
+          borderLeft: isRoot ? "none" : `3px solid ${heatmapOn && tier ? HEATMAP_STROKE[tier as MasteryTier] : accent}`,
           backdropFilter: theme.nodeBg.includes("rgba") ? "blur(10px)" : undefined,
           fontWeight: isRoot ? 700 : 600,
+          transition: "box-shadow 520ms ease, border-color 520ms ease, background 520ms ease",
         }}
       >
         <span
