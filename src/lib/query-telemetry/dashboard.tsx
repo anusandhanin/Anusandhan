@@ -42,6 +42,23 @@ import {
   exportHTMLReport,
   exportPerformanceSummary,
 } from ".";
+import {
+  columnUsage,
+  computeSupabaseOverview,
+  computeSupabaseSuggestions,
+  costliest,
+  detectDuplicateOwners,
+  detectNPlusOne,
+  getSupabaseCalls,
+  largest,
+  mostFrequent,
+  resetSupabaseCalls,
+  slowest,
+  summarizeByFeature,
+  summarizeByRoute,
+  summarizeByTarget,
+} from "./supabase-fingerprint";
+
 
 type Tab =
   | "overview"
@@ -58,13 +75,15 @@ type Tab =
   | "compare"
   | "trends"
   | "lifecycle"
-  | "fingerprints";
+  | "fingerprints"
+  | "database";
 
 const TABS: Tab[] = [
   "overview", "queries", "ownership", "waterfall", "invalidations", "payload",
   "routes", "heatmap", "health", "budgets", "suggestions", "compare",
-  "trends", "lifecycle", "fingerprints",
+  "trends", "lifecycle", "fingerprints", "database",
 ];
+
 
 /* -------------------- pinned key persistence -------------------- */
 const PIN_KEY = "qt.v3.pinned";
@@ -167,6 +186,7 @@ export function TelemetryDashboard() {
         {tab === "trends" && <TrendsTab />}
         {tab === "lifecycle" && <LifecycleTab />}
         {tab === "fingerprints" && <FingerprintsTab />}
+        {tab === "database" && <DatabaseTab />}
       </div>
     </div>
   );
@@ -711,7 +731,258 @@ function FingerprintsTab() {
   );
 }
 
+/* ============================== Database (Supabase) ============================== */
+
+function DatabaseTab() {
+  const [view, setView] = useState<"summary" | "targets" | "routes" | "leaderboards" | "n+1" | "columns" | "suggestions" | "calls">("summary");
+  const overview = useMemo(() => computeSupabaseOverview(), [view]);
+  const calls = getSupabaseCalls();
+
+  if (!calls.length) {
+    return <Empty label="No Supabase requests recorded yet. Navigate the app to populate this tab." />;
+  }
+
+  const views: Array<typeof view> = ["summary", "targets", "routes", "leaderboards", "n+1", "columns", "suggestions", "calls"];
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+        {views.map((v) => (
+          <button key={v} style={{ ...tabBtn, ...(view === v ? tabBtnActive : {}) }} onClick={() => setView(v)}>{v}</button>
+        ))}
+        <button style={btn} onClick={() => { resetSupabaseCalls(); }}>Clear DB</button>
+      </div>
+
+      {view === "summary" && (
+        <>
+          <div style={grid2}>
+            <Metric label="calls" value={overview.totalCalls.toLocaleString()} />
+            <Metric label="reads / writes" value={`${overview.reads} / ${overview.writes}`} />
+            <Metric label="rpcs" value={overview.rpcs.toLocaleString()} />
+            <Metric label="R/W ratio" value={overview.readWriteRatio.toFixed(1)} />
+            <Metric label="bytes" value={fmtBytes(overview.bytes)} />
+            <Metric label="rows" value={overview.rows.toLocaleString()} />
+            <Metric label="avg duration" value={`${overview.avgDurationMs.toFixed(0)}ms`} />
+            <Metric label="est. cost" value={overview.estimatedCost.toLocaleString()} />
+          </div>
+          <div style={{ opacity: 0.65, fontSize: 10, marginTop: 4 }}>Top features by cost</div>
+          <table style={table}>
+            <thead><tr><th style={th}>feature</th><th style={thNum}>calls</th><th style={thNum}>bytes</th><th style={thNum}>cost</th></tr></thead>
+            <tbody>
+              {summarizeByFeature().slice(0, 8).map((f) => (
+                <tr key={f.feature}>
+                  <td style={td}>{f.feature}</td>
+                  <td style={tdNum}>{f.calls}</td>
+                  <td style={tdNum}>{fmtBytes(f.bytes)}</td>
+                  <td style={tdNum}>{f.cost.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+
+      {view === "targets" && (
+        <table style={table}>
+          <thead>
+            <tr>
+              <th style={th}>target</th><th style={th}>kind</th>
+              <th style={thNum}>calls</th><th style={thNum}>R</th><th style={thNum}>W</th>
+              <th style={thNum}>avg ms</th><th style={thNum}>bytes</th><th style={thNum}>rows</th>
+              <th style={thNum}>cost</th><th style={thNum}>*</th><th style={th}>cols</th>
+            </tr>
+          </thead>
+          <tbody>
+            {summarizeByTarget().slice(0, 30).map((t) => (
+              <tr key={`${t.kind}:${t.target}`}>
+                <td style={td} title={t.target}>{trunc(t.target, 24)}</td>
+                <td style={td}>{t.kind}</td>
+                <td style={tdNum}>{t.calls}</td>
+                <td style={tdNum}>{t.reads}</td>
+                <td style={tdNum}>{t.writes}</td>
+                <td style={tdNum}>{t.avgDurationMs.toFixed(0)}</td>
+                <td style={tdNum}>{fmtBytes(t.bytes)}</td>
+                <td style={tdNum}>{t.rows}</td>
+                <td style={tdNum}>{t.costScore.toLocaleString()}</td>
+                <td style={tdNum}>{t.wildcardCalls || ""}</td>
+                <td style={td} title={Array.from(t.columnsRequested).join(", ")}>{t.columnsRequested.size}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {view === "routes" && (
+        <table style={table}>
+          <thead>
+            <tr>
+              <th style={th}>route</th>
+              <th style={thNum}>reads</th><th style={thNum}>writes</th>
+              <th style={thNum}>bytes</th><th style={thNum}>cost</th><th style={th}>band</th>
+              <th style={th}>top targets</th>
+            </tr>
+          </thead>
+          <tbody>
+            {summarizeByRoute().slice(0, 30).map((r) => (
+              <tr key={r.route}>
+                <td style={td} title={r.route}>{trunc(r.route, 28)}</td>
+                <td style={tdNum}>{r.reads}</td>
+                <td style={tdNum}>{r.writes}</td>
+                <td style={tdNum}>{fmtBytes(r.bytes)}</td>
+                <td style={tdNum}>{r.costScore.toLocaleString()}</td>
+                <td style={td}><span style={bandBadge(r.band)}>{r.band}</span></td>
+                <td style={td}>{r.topTargets.map((t) => `${t.target}(${t.calls})`).join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {view === "leaderboards" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <LeaderboardTable title="Slowest" rows={slowest()} valueFn={(c) => `${c.durationMs.toFixed(0)}ms`} />
+          <LeaderboardTable title="Largest payloads" rows={largest()} valueFn={(c) => fmtBytes(c.bytes)} />
+          <LeaderboardTable title="Highest cost" rows={costliest()} valueFn={(c) => c.costScore.toLocaleString()} />
+          <div style={{ opacity: 0.65, fontSize: 10 }}>Most frequent queries</div>
+          <table style={table}>
+            <thead><tr><th style={th}>op</th><th style={th}>target</th><th style={th}>fingerprint</th><th style={thNum}>count</th></tr></thead>
+            <tbody>
+              {mostFrequent().map((f) => (
+                <tr key={f.fingerprint}>
+                  <td style={td}>{f.operation}</td>
+                  <td style={td}>{f.target}</td>
+                  <td style={td} title={f.fingerprint}>{trunc(f.fingerprint, 60)}</td>
+                  <td style={tdNum}>{f.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {view === "n+1" && (() => {
+        const findings = detectNPlusOne();
+        if (!findings.length) return <Empty label="No N+1 patterns detected." />;
+        return (
+          <table style={table}>
+            <thead>
+              <tr><th style={th}>route</th><th style={th}>op</th><th style={th}>target</th><th style={thNum}>count</th><th style={thNum}>window</th><th style={thNum}>distinct</th><th style={thNum}>bytes</th></tr>
+            </thead>
+            <tbody>
+              {findings.map((n) => (
+                <tr key={`${n.route}:${n.fingerprint}`}>
+                  <td style={td} title={n.route}>{trunc(n.route, 22)}</td>
+                  <td style={td}>{n.operation}</td>
+                  <td style={td}>{n.target}</td>
+                  <td style={tdNum}>{n.count}</td>
+                  <td style={tdNum}>{n.windowMs}ms</td>
+                  <td style={tdNum}>{n.distinctFilterValues}</td>
+                  <td style={tdNum}>{fmtBytes(n.totalBytes)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+      })()}
+
+      {view === "columns" && (
+        <table style={table}>
+          <thead>
+            <tr><th style={th}>table</th><th style={thNum}>calls</th><th style={thNum}>*</th><th style={th}>columns requested</th></tr>
+          </thead>
+          <tbody>
+            {columnUsage().slice(0, 30).map((c) => (
+              <tr key={c.target}>
+                <td style={td}>{c.target}</td>
+                <td style={tdNum}>{c.totalCalls}</td>
+                <td style={tdNum}>{c.wildcardCalls || ""}</td>
+                <td style={td} title={c.requested.join(", ")}>
+                  {c.requested.length ? trunc(c.requested.join(", "), 70) : <span style={{ opacity: 0.5 }}>—</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {view === "suggestions" && (() => {
+        const s = computeSupabaseSuggestions();
+        const dupes = detectDuplicateOwners();
+        if (!s.length && !dupes.length) return <Empty label="No suggestions — DB usage looks clean." />;
+        return (
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            {s.map((x) => (
+              <div key={x.id} style={{ ...card, borderLeft: `3px solid ${x.severity === "error" ? "#ef4444" : x.severity === "warn" ? "#f59e0b" : "#60a5fa"}` }}>
+                <div style={{ fontSize: 11 }}>{x.message}</div>
+                {x.fingerprint && <div style={{ opacity: 0.55, fontSize: 10, marginTop: 2 }}><code>{trunc(x.fingerprint, 90)}</code></div>}
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
+      {view === "calls" && (
+        <table style={table}>
+          <thead>
+            <tr>
+              <th style={th}>op</th><th style={th}>target</th><th style={thNum}>ms</th>
+              <th style={thNum}>bytes</th><th style={thNum}>rows</th>
+              <th style={th}>band</th><th style={th}>route</th><th style={th}>owner</th>
+            </tr>
+          </thead>
+          <tbody>
+            {calls.slice(-40).reverse().map((c) => (
+              <tr key={c.id}>
+                <td style={td}>{c.operation}</td>
+                <td style={td} title={c.fingerprint}>{trunc(c.target, 20)}{c.single ? "·1" : ""}{c.wildcard ? "·*" : ""}</td>
+                <td style={tdNum}>{c.durationMs.toFixed(0)}</td>
+                <td style={tdNum}>{fmtBytes(c.bytes)}</td>
+                <td style={tdNum}>{c.rows ?? ""}</td>
+                <td style={td}><span style={bandBadge(c.costBand)}>{c.costBand}</span></td>
+                <td style={td} title={c.route}>{trunc(c.route, 18)}</td>
+                <td style={td} title={c.ownerHint}>{trunc(c.ownerHint ?? "—", 22)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function LeaderboardTable({ title, rows, valueFn }: { title: string; rows: Array<import("./supabase-fingerprint").SupabaseCall>; valueFn: (c: import("./supabase-fingerprint").SupabaseCall) => string }) {
+  if (!rows.length) return null;
+  return (
+    <div>
+      <div style={{ opacity: 0.65, fontSize: 10, marginBottom: 2 }}>{title}</div>
+      <table style={table}>
+        <thead><tr><th style={th}>op</th><th style={th}>target</th><th style={th}>route</th><th style={thNum}>value</th></tr></thead>
+        <tbody>
+          {rows.slice(0, 6).map((c) => (
+            <tr key={c.id}>
+              <td style={td}>{c.operation}</td>
+              <td style={td}>{trunc(c.target, 22)}</td>
+              <td style={td}>{trunc(c.route, 22)}</td>
+              <td style={tdNum}>{valueFn(c)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function bandBadge(band: string): React.CSSProperties {
+  const color =
+    band === "very-low" ? "#22c55e" :
+    band === "low" ? "#84cc16" :
+    band === "medium" ? "#f59e0b" :
+    band === "high" ? "#f97316" : "#ef4444";
+  return { background: `${color}22`, color, padding: "1px 6px", borderRadius: 99, fontSize: 10, fontWeight: 600 };
+}
+
 /* ---------- primitives ---------- */
+
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (

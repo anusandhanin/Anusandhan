@@ -113,6 +113,13 @@ export function attachTelemetry(client: QueryClient): () => void {
 
   markRouteVisit(currentRoute);
 
+  // Install Supabase PostgREST/RPC fingerprinting alongside query telemetry.
+  let uninstallSb: (() => void) | null = null;
+  void import("./supabase-fingerprint").then((m) => {
+    uninstallSb = m.installSupabaseFingerprinting();
+  }).catch(() => { /* ignore */ });
+
+
   // -- 1. Instrument invalidateQueries so we can attribute refetches. --
   const originalInvalidate = client.invalidateQueries.bind(client);
   client.invalidateQueries = ((...args: Parameters<typeof originalInvalidate>) => {
@@ -258,9 +265,11 @@ export function attachTelemetry(client: QueryClient): () => void {
     history.pushState = origPush;
     history.replaceState = origReplace;
     window.removeEventListener("popstate", trackRoute);
+    if (uninstallSb) uninstallSb();
     attached = false;
   };
 }
+
 
 function captureCallerFrame(): string {
   const stack = new Error().stack ?? "";

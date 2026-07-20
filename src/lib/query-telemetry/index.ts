@@ -88,3 +88,34 @@ export { computeLifecycle } from "./lifecycle";
 export type { LifecycleEntry, LifecycleEvent } from "./lifecycle";
 
 export { exportHTMLReport, exportPerformanceSummary } from "./html-report";
+
+// Supabase fingerprinting (Phase 1–8) ------------------------------------
+export {
+  columnUsage,
+  computeSupabaseOverview,
+  computeSupabaseSuggestions,
+  costliest,
+  detectDuplicateOwners,
+  detectNPlusOne,
+  getSupabaseCalls,
+  installSupabaseFingerprinting,
+  largest,
+  mostFrequent,
+  resetSupabaseCalls,
+  slowest,
+  summarizeByFeature,
+  summarizeByRoute,
+  summarizeByTarget,
+} from "./supabase-fingerprint";
+export type {
+  ColumnUsageFinding,
+  DuplicateOwnerFinding,
+  NPlusOneFinding,
+  RouteDbSummary,
+  SupabaseCall,
+  SupabaseOp,
+  SupabaseOverview,
+  SupabaseSuggestion,
+  TargetSummary,
+} from "./supabase-fingerprint";
+
