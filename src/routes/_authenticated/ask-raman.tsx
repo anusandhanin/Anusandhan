@@ -26,6 +26,7 @@ import {
   SUBJECT_LABEL,
 } from "@/lib/ask-raman-tools";
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
+import { ConversationWorkspaceHero } from "@/components/ask-raman/hero/ConversationWorkspaceHero";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
@@ -444,16 +445,28 @@ function AskRaman() {
               </button>
             </header>
 
-            {/* Action tiles — only when there's no active conversation yet */}
+            {/* Conversation workspace hero — only when idle so it doesn't
+                compete with an active answer document. */}
             {isEmpty && (
-              <ActionTiles
-                onPhoto={() => setCameraOpen(true)}
-                onImage={() => imageInputRef.current?.click()}
-                onPdf={() => pdfInputRef.current?.click()}
-                onVoice={startVoice}
-                onType={() => textareaRef.current?.focus()}
-                listening={listening}
-              />
+              <div className="mb-6">
+                <ConversationWorkspaceHero
+                  threadCount={threads.length}
+                  lastConversationTitle={threads[0]?.title ?? null}
+                  recentThreads={threads.slice(0, 6).map((t) => ({ id: t.id, title: t.title }))}
+                  suggestions={suggestions.map((s) => ({ icon: s.icon, label: s.label, prompt: s.prompt }))}
+                  onOpenThread={(id) => { setActiveId(id); setSidebarOpen(false); }}
+                  onNewThread={newThread}
+                  onPickSuggestion={runSuggestion}
+                  onPhoto={() => setCameraOpen(true)}
+                  onImage={() => imageInputRef.current?.click()}
+                  onPdf={() => pdfInputRef.current?.click()}
+                  onVoice={startVoice}
+                  onType={() => textareaRef.current?.focus()}
+                  onOpenHistory={() => setSidebarOpen(true)}
+                  listening={listening}
+                  busy={busy}
+                />
+              </div>
             )}
 
             {/* Answer modes — always visible, no horizontal scroll */}
