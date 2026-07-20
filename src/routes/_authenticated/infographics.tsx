@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
 import { Wizard as GenerationWizard, type WizardResult } from "@/features/infographics/wizard";
 import { StudioEditor } from "@/features/infographics/editor";
+import { DesignStudioHero } from "@/components/infographics/hero/DesignStudioHero";
 
 export const Route = createFileRoute("/_authenticated/infographics")({
   head: () => ({
@@ -457,47 +458,12 @@ function Library({
   const hasContent = items.length > 0;
   return (
     <div className="space-y-8">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-brand-soft via-card to-card p-8 sm:p-12">
-        <div className="absolute -top-16 -right-16 size-64 rounded-full bg-brand/10 blur-3xl pointer-events-none" />
-        <div className="relative grid lg:grid-cols-[1fr_auto] gap-8 items-center">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-brand mb-3">
-              <Sparkles className="size-3" /> Visual learning studio
-            </div>
-            <h1 className="font-heading text-4xl sm:text-5xl font-bold leading-tight tracking-tight">
-              Create beautiful study visuals
-            </h1>
-            <p className="text-muted-foreground mt-3 text-lg leading-relaxed">
-              Turn any topic into printable, memorable visual notes in seconds.
-            </p>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <button onClick={onNew} className="inline-flex items-center gap-2 rounded-full bg-brand text-brand-foreground px-6 py-3 text-sm font-semibold hover:opacity-90 transition shadow-lg shadow-brand/20">
-                <Sparkles className="size-4" /> Generate infographic
-              </button>
-              <button onClick={onNew} className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold hover:border-brand transition">
-                <Grid3x3 className="size-4" /> Browse templates
-              </button>
-            </div>
-          </div>
-          <div className="hidden lg:grid grid-cols-2 gap-3 max-w-sm">
-            {TEMPLATES.slice(0, 4).map((t, i) => {
-              const theme = THEMES[i % THEMES.length];
-              return (
-                <div key={t.value} className="aspect-square rounded-2xl p-3 shadow-sm" style={{ background: theme.bg }}>
-                  <div className="h-2 rounded-full mb-2" style={{ background: theme.primary, width: "70%" }} />
-                  <div className="h-1.5 rounded-full mb-3 bg-muted" style={{ width: "40%" }} />
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {Array.from({ length: 4 }).map((_, k) => (
-                      <div key={k} className="aspect-square rounded-md" style={{ background: k % 2 ? theme.accent + "40" : theme.primary + "30" }} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Hero — Design Studio */}
+      <DesignStudioHero
+        stats={stats}
+        onGenerate={onNew}
+        onBrowseTemplates={onNew}
+      />
 
       {/* Stats only when user has content */}
       {hasContent && (
