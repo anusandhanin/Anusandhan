@@ -18,6 +18,7 @@ import { ContextualIntelligencePanel, useContextPanelTitle } from "@/components/
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { PanelRightOpen } from "lucide-react";
 import { FloatingRamanAssistant } from "@/components/raman-everywhere";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { publishContext } from "@/lib/raman-everywhere";
 import { RC8Provider } from "@/lib/rc8";
 
@@ -105,6 +106,8 @@ export function AppShell({
     <AppShellMountedContext.Provider value={true}>
     <RC8Provider>
     <div className="min-h-dvh bg-surface overflow-x-hidden">
+      <ScrollProgress />
+
 
 
 
