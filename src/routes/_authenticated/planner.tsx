@@ -24,6 +24,7 @@ import {
 import {
   PageShell, PageHeader, Section, Disclosure, PrimaryActionLink, PrimaryAction,
 } from "@/components/ui/page-primitives";
+import { MissionControlHero } from "@/components/planner/hero/MissionControlHero";
 
 export const Route = createFileRoute("/_authenticated/planner")({
   head: () => ({
@@ -106,48 +107,26 @@ function PlannerBrain() {
 
   const primaryRec = plan.recommendations[0] ?? null;
 
+  const tomorrowLabel = tomorrow
+    ? new Date(tomorrow.date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })
+    : null;
+
   return (
     <AppShell>
       <PageCanvas>
       <PageShell>
-        <PageHeader
-          eyebrow="Planner"
-          title={plan.greeting}
-          subtitle={
-            loading
-              ? "Reading your learning signals…"
-              : focus
-                ? "Here's the best thing to study right now."
-                : "You're all caught up for today."
-          }
-          actions={
-            <select
-              value={mode}
-              onChange={(e) => setMode(e.target.value as PlanMode)}
-              className="h-9 rounded-full border border-border bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Study mode"
-            >
-              {(Object.keys(MODE_META) as PlanMode[]).map((m) => (
-                <option key={m} value={m}>{MODE_META[m].label}</option>
-              ))}
-            </select>
-          }
+        <MissionControlHero
+          plan={plan}
+          focus={focus}
+          progress={(progress.percent ?? 0) / 100}
+          streakDays={stats?.streak_days ?? 0}
+          mode={mode}
+          onModeChange={setMode}
+          onStartFocus={() => focus && toggleTask(focus)}
+          greeting={plan.greeting}
+          tomorrowLabel={tomorrowLabel}
         />
 
-        {/* 1. Today's Focus (Hero) */}
-        {focus ? (
-          <FocusHero task={focus} progress={progress} total={plan.tasks.length} onStart={() => toggleTask(focus)} done={isTaskComplete(plan.date, focus.id)} />
-        ) : (
-          <Section tone="surface">
-            <div className="text-center py-6">
-              <div className="mx-auto mb-3 size-11 rounded-2xl bg-sky-500/10 text-sky-600 grid place-items-center">
-                <Sparkles className="size-5" />
-              </div>
-              <h2 className="font-heading text-lg font-semibold">Nothing to plan yet</h2>
-              <p className="text-sm text-muted-foreground mt-1">Start a quiz or open a note — the Planner will learn what you need.</p>
-            </div>
-          </Section>
-        )}
 
         {/* 2. Today's Timeline */}
         {plan.tasks.length > 0 && (
