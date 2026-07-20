@@ -890,6 +890,9 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const copilot = useMindMapSelection(null);
+  // Keep the selection hook in sync with the primary selectedId.
+  useEffect(() => { copilot.select(selectedId); /* eslint-disable-next-line */ }, [selectedId]);
   const [search, setSearch] = useState("");
   const [matches, setMatches] = useState<string[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
