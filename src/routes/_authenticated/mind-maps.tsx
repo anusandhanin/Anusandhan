@@ -1123,6 +1123,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
             hideLabels={hideLabels}
             entered={entered}
             onSelect={setSelectedId}
+            onOpenCopilot={(id: string, anchor?: { x: number; y: number }) => copilot.openDock(id, anchor ?? null)}
             onToggleCollapse={toggleCollapse}
             onAddChild={addChild} onDelete={deleteN}
             onRename={renameNode}
