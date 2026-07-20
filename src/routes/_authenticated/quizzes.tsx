@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Timer, Sparkles, Library } from "lucide-react";
@@ -20,7 +20,6 @@ export const Route = createFileRoute("/_authenticated/quizzes")({
 });
 
 function QuizzesPage() {
-  const navigate = useNavigate();
   const { data = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["quizzes"],
     queryFn: async () => {
