@@ -4,10 +4,10 @@ import type { FeatureTheme } from "../tokens";
 
 export function NotesBoard({ theme }: { theme: FeatureTheme }) {
   const reduce = useReducedMotion();
-  const stickies = [
-    { top: "8%", left: "6%", rotate: -4, w: 46, delay: 0 },
-    { top: "14%", right: "8%", rotate: 3, w: 40, delay: 0.2 },
-    { bottom: "12%", left: "10%", rotate: 2, w: 44, delay: 0.35 },
+  const stickies: Array<{ pos: React.CSSProperties; tilt: number; w: number; delay: number }> = [
+    { pos: { top: "8%", left: "6%" }, tilt: -4, w: 46, delay: 0 },
+    { pos: { top: "14%", right: "8%" }, tilt: 3, w: 40, delay: 0.2 },
+    { pos: { bottom: "12%", left: "10%" }, tilt: 2, w: 44, delay: 0.35 },
   ];
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
