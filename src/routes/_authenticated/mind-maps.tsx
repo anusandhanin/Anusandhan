@@ -1645,7 +1645,7 @@ function computeLayout(root: MindNode, layout: MapLayout): Record<string, { x: n
 
 function NodeChip({
   node, x, y, depth, theme, hideLabel, entered,
-  selected, isRoot, dimmed, highlighted,
+  selected, isRoot, dimmed, highlighted, tier, heatmapOn,
   onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
   const [editing, setEditing] = useState(false);
