@@ -18,7 +18,7 @@ import type {
 const BASE_URL = "https://api.tokenrouter.com/v1";
 export const TOKENROUTER_DEFAULT_MODEL =
   process.env.TOKENROUTER_MODEL || "z-ai/glm-5.2-free";
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 90_000;
 
 type OAIContentPart =
   | { type: "text"; text: string }
