@@ -8,7 +8,7 @@ import {
   Network as RadialIcon, ListTree, BookOpen, Lightbulb, Map as MapIcon,
   ChevronRight, ChevronDown, Bookmark, CheckCircle2, RefreshCw, Tag,
   Palette, Eye, EyeOff, Filter, Printer, FileDown, Link2, MoreHorizontal,
-  Edit3, X, Move, ZoomIn as ZoomInIcon,
+  Edit3, X, Move, ZoomIn as ZoomInIcon, Flame,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
@@ -23,6 +23,14 @@ import {
   type AnyNode,
 } from "@/components/mind-maps/v3/integration";
 import { useMindMapSelection } from "@/hooks/mind-maps/use-mind-map-selection";
+import { HEATMAP, tierFromMemory } from "@/lib/mind-maps/v3/heatmap";
+import {
+  seedMasteryIfEmpty, summariseMastery, type MasterySummary,
+} from "@/lib/mind-maps/v3/mastery-store";
+import { deriveAutoCrossLinks } from "@/lib/mind-maps/v3/cross-links-auto";
+import type { CrossLink, MasteryTier } from "@/lib/mind-maps/v3/types";
+import { HeatmapLegend } from "@/components/mind-maps/v3/heatmap-legend";
+import { MindMapStatusPill } from "@/components/mind-maps/v3/status-pill";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/mind-maps")({
@@ -34,6 +42,30 @@ export const Route = createFileRoute("/_authenticated/mind-maps")({
   }),
   component: MindMapsStudio,
 });
+
+// ---------- Heatmap tint tables (colour-only, no layout impact) -----------
+const HEATMAP_HALO: Record<MasteryTier, string> = {
+  mastered:  "0 0 0 3px rgba(16,185,129,.28)",
+  review:    "0 0 0 3px rgba(245,158,11,.28)",
+  weak:      "0 0 0 3px rgba(249,115,22,.30)",
+  forgotten: "0 0 0 3px rgba(244,63,94,.32)",
+  unseen:    "0 0 0 1px rgba(148,163,184,.20)",
+};
+const HEATMAP_STROKE: Record<MasteryTier, string> = {
+  mastered:  "rgb(16 185 129)",
+  review:    "rgb(245 158 11)",
+  weak:      "rgb(249 115 22)",
+  forgotten: "rgb(244 63 94)",
+  unseen:    "rgb(148 163 184)",
+};
+const HEATMAP_DOT: Record<MasteryTier, string> = {
+  mastered:  "#10b981",
+  review:    "#f59e0b",
+  weak:      "#f97316",
+  forgotten: "#f43f5e",
+  unseen:    "#94a3b8",
+};
+
 
 // ---------- Types ----------
 type NodeType =
@@ -900,6 +932,8 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const [showInspector, setShowInspector] = useState(true);
   const [focusPathId, setFocusPathId] = useState<string | null>(null);
   const [hideLabels, setHideLabels] = useState(false);
+  const [heatmapOn, setHeatmapOn] = useState(false);
+  const [viewMode, setViewMode] = useState<"mindmap" | "graph">("mindmap");
   const [entered, setEntered] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setEntered(true), 40);
@@ -911,6 +945,35 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null);
 
   useEffect(() => { onChange({ root, layout, theme }); /* eslint-disable-next-line */ }, [root, layout, theme]);
+
+  // ---- V3 Phase 2: Learning intelligence memos ------------------------------
+  // Mastery per node (seeded deterministically the first time we see this map)
+  // and a summary for the floating legend. All memoized so heatmap toggling
+  // never triggers a re-layout.
+  const masterySummary: MasterySummary = useMemo(() => {
+    const nodes: { id: string; depth: number; isLeaf: boolean; isRoot: boolean }[] = [];
+    const rec = (n: MindNode, d: number) => {
+      nodes.push({ id: n.id, depth: d, isLeaf: n.children.length === 0, isRoot: n.id === root.id });
+      n.children.forEach((c) => rec(c, d + 1));
+    };
+    rec(root, 0);
+    const store = seedMasteryIfEmpty(map.id, nodes);
+    return summariseMastery(store);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map.id, root]);
+
+  // Cross-links, derived from title-keyword overlap. Only rendered in Graph
+  // mode. Empty in Mind Map mode so nothing changes visually there.
+  const crossLinks: CrossLink[] = useMemo(() => {
+    if (viewMode !== "graph") return [];
+    const items: { id: string; title: string; parentId: string | null }[] = [];
+    const rec = (n: MindNode, parentId: string | null) => {
+      items.push({ id: n.id, title: n.title, parentId });
+      n.children.forEach((c) => rec(c, n.id));
+    };
+    rec(root, null);
+    return deriveAutoCrossLinks(items);
+  }, [root, viewMode]);
 
   function pushHistory(next: MindNode) {
     const cut = history.slice(0, hIdx + 1);
@@ -1046,63 +1109,109 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
 
   return (
     <div className={fullscreen ? "fixed inset-0 z-50 bg-background p-4 overflow-auto" : ""}>
-      {/* Toolbar */}
+      {/* Toolbar — grouped into Canvas / View / Study / Export sections.
+          Group labels are visually subtle but announced to screen readers. */}
       <div className="bg-card border border-border rounded-2xl p-2 mb-3 flex flex-wrap items-center gap-1">
         <button onClick={onClose} className="px-3 py-1.5 rounded-lg hover:bg-muted text-sm font-medium">← Back</button>
         <input
           value={map.title}
           onChange={(e) => onChange({ title: e.target.value })}
           className="px-3 py-1.5 rounded-lg bg-transparent font-heading font-bold text-base focus:bg-muted/50 outline-none min-w-0 flex-1"
+          aria-label="Map title"
         />
-        <div className="h-6 w-px bg-border mx-1" />
-        <TBtn onClick={undo} title="Undo" icon={Undo2} />
-        <TBtn onClick={redo} title="Redo" icon={Redo2} />
-        <div className="h-6 w-px bg-border mx-1" />
-        <TBtn onClick={() => setZoom((z) => Math.min(z + 0.1, 2.5))} title="Zoom in" icon={ZoomIn} />
-        <TBtn onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))} title="Zoom out" icon={ZoomOut} />
-        <TBtn onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title="Reset" icon={RotateCcw} />
-        <span className="text-xs text-muted-foreground px-2">{Math.round(zoom * 100)}%</span>
-        <div className="h-6 w-px bg-border mx-1" />
-        <select value={layout} onChange={(e) => setLayout(e.target.value as MapLayout)} className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs">
-          {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.emoji} {l.label}</option>)}
-        </select>
-        <select value={theme} onChange={(e) => setTheme(e.target.value)} className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs">
-          {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-        <div className="h-6 w-px bg-border mx-1" />
-        <div className="relative flex items-center">
-          <Search className="size-3.5 absolute left-2 text-muted-foreground" />
+
+        <TGroup label="Canvas">
+          <TBtn onClick={undo} title="Undo (⌘Z)" icon={Undo2} />
+          <TBtn onClick={redo} title="Redo (⌘⇧Z)" icon={Redo2} />
+          <TBtn onClick={() => setZoom((z) => Math.min(z + 0.1, 2.5))} title="Zoom in" icon={ZoomIn} />
+          <TBtn onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))} title="Zoom out" icon={ZoomOut} />
+          <TBtn onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title="Fit / Reset (0)" icon={RotateCcw} />
+          <span className="text-[10px] text-muted-foreground px-1 tabular-nums" aria-live="polite">
+            {Math.round(zoom * 100)}%
+          </span>
+          <select
+            value={layout}
+            onChange={(e) => setLayout(e.target.value as MapLayout)}
+            className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs"
+            aria-label="Layout"
+          >
+            {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.emoji} {l.label}</option>)}
+          </select>
+          <select
+            value={theme}
+            onChange={(e) => setTheme(e.target.value)}
+            className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs"
+            aria-label="Theme"
+          >
+            {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </TGroup>
+
+        <TGroup label="View">
+          <TBtn
+            onClick={() => setHeatmapOn((v) => !v)}
+            title={heatmapOn ? "Learning heatmap (on) — H" : "Learning heatmap — H"}
+            icon={Flame}
+            active={heatmapOn}
+          />
+          <TBtn
+            onClick={() => setViewMode((m) => (m === "graph" ? "mindmap" : "graph"))}
+            title={viewMode === "graph" ? "Knowledge Graph (on) — G" : "Knowledge Graph — G"}
+            icon={Network}
+            active={viewMode === "graph"}
+          />
+          <TBtn onClick={() => setShowMini(!showMini)} title="Minimap" icon={MapIcon} active={showMini} />
+          <TBtn
+            onClick={() => setShowInspector(!showInspector)}
+            title={showInspector ? "Hide inspector" : "Show inspector"}
+            icon={showInspector ? EyeOff : Eye}
+          />
+          <TBtn onClick={() => setFullscreen(!fullscreen)} title="Fullscreen" icon={fullscreen ? Minimize2 : Maximize2} />
+        </TGroup>
+
+        <TGroup label="Study">
+          <TBtn
+            onClick={() => setFocusPathId(focusPathId ? null : selectedId)}
+            title={focusPathId ? "Exit focus path (F)" : "Focus selected path (F)"}
+            icon={Filter}
+            active={!!focusPathId}
+          />
+          <TBtn
+            onClick={() => setHideLabels(!hideLabels)}
+            title={hideLabels ? "Show labels" : "Revision mode — hide labels (S)"}
+            icon={hideLabels ? Eye : EyeOff}
+            active={hideLabels}
+          />
+        </TGroup>
+
+        <div className="relative flex items-center ml-1">
+          <Search className="size-3.5 absolute left-2 text-muted-foreground" aria-hidden />
           <input
-            value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search nodes..."
-            className="pl-7 pr-2 py-1.5 rounded-lg bg-muted/50 text-xs w-40 outline-none"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search nodes…"
+            className="pl-7 pr-2 py-1.5 rounded-lg bg-muted/50 text-xs w-36 outline-none"
+            aria-label="Search nodes"
           />
           {matches.length > 0 && <span className="text-[10px] text-brand ml-1">{matches.length}</span>}
         </div>
-        <div className="ml-auto flex items-center gap-1">
-          <TBtn onClick={() => setFocusPathId(focusPathId ? null : selectedId)}
-                title={focusPathId ? "Exit focus path" : "Focus selected path"}
-                icon={Filter} active={!!focusPathId} />
-          <TBtn onClick={() => setHideLabels(!hideLabels)}
-                title={hideLabels ? "Show labels" : "Hide labels (revision)"}
-                icon={hideLabels ? Eye : EyeOff} active={hideLabels} />
-          <TBtn onClick={() => setShowMini(!showMini)} title="Mini map" icon={MapIcon} active={showMini} />
-          <TBtn onClick={() => setShowInspector(!showInspector)} title="Inspector" icon={showInspector ? EyeOff : Eye} />
-          <TBtn onClick={() => setFullscreen(!fullscreen)} title="Fullscreen" icon={fullscreen ? Minimize2 : Maximize2} />
-          <div className="h-6 w-px bg-border mx-1" />
-          <TBtn onClick={exportPNG} title="PNG" icon={ImageIcon} />
-          <TBtn onClick={exportSVG} title="SVG" icon={FileDown} />
-          <TBtn onClick={exportPDF} title="PDF" icon={FileText} />
-          <TBtn onClick={exportMD} title="Markdown" icon={Tag} />
-          <TBtn onClick={() => window.print()} title="Print" icon={Printer} />
-          <TBtn onClick={shareLink} title="Share" icon={Share2} />
+
+        <div className="ml-auto flex items-center">
+          <TGroup label="Export">
+            <TBtn onClick={exportPNG} title="Export PNG" icon={ImageIcon} />
+            <TBtn onClick={exportSVG} title="Export SVG" icon={FileDown} />
+            <TBtn onClick={exportPDF} title="Export PDF" icon={FileText} />
+            <TBtn onClick={exportMD} title="Export Markdown" icon={Tag} />
+            <TBtn onClick={() => window.print()} title="Print" icon={Printer} />
+            <TBtn onClick={shareLink} title="Share" icon={Share2} />
+          </TGroup>
         </div>
       </div>
 
       {/* AI quick actions */}
       <div className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-2 mb-3 flex flex-wrap gap-1.5 items-center">
         <Sparkles className="size-4 text-brand ml-2" />
-        <span className="text-xs font-bold text-brand mr-1">Actions:</span>
+        <span className="text-xs font-bold text-brand mr-1">Raman:</span>
         {["Regenerate Branch", "Expand Topic", "Simplify Map", "Make More Detailed", "Convert to Flashcards", "Convert to Notes", "Convert to Quiz", "Convert to Study Plan"].map((a) => (
           <button key={a} onClick={() => toast.info(`${a} — connects with OpenAI later`)}
             className="px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-medium hover:border-brand hover:text-brand transition">
@@ -1113,8 +1222,14 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
 
       <div className={`grid gap-3 ${showInspector ? "lg:grid-cols-[1fr_280px]" : ""}`}>
         <div ref={canvasRef}
-             className="relative rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing ring-1 ring-border/60"
+             className="relative rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing ring-1 ring-border/60 transition-[background] duration-500"
              style={{ height: fullscreen ? "calc(100vh - 180px)" : "620px", background: themeObj.bg }}>
+          <MindMapStatusPill
+            viewMode={viewMode}
+            heatmapOn={heatmapOn}
+            focusOn={!!focusPathId}
+            revisionOn={hideLabels}
+          />
           <MapCanvas
             root={root} layout={layout} theme={themeObj}
             zoom={zoom} pan={pan} selectedId={selectedId}
@@ -1122,18 +1237,32 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
             focusPathId={focusPathId}
             hideLabels={hideLabels}
             entered={entered}
+            viewMode={viewMode}
+            heatmapOn={heatmapOn}
+            masteryTiers={masterySummary.tiers}
+            crossLinks={crossLinks}
             onSelect={setSelectedId}
             onOpenCopilot={(id: string, anchor?: { x: number; y: number }) => copilot.openDock(id, anchor ?? null)}
             onToggleCollapse={toggleCollapse}
             onAddChild={addChild} onDelete={deleteN}
             onRename={renameNode}
           />
-          {showMini && <MiniMap root={root} pan={pan} zoom={zoom} theme={themeObj} selectedId={selectedId} />}
-          <div className="absolute bottom-3 left-3 flex gap-2 text-[10px] text-muted-foreground">
+          {showMini && (
+            <MiniMap
+              root={root} pan={pan} zoom={zoom} theme={themeObj} selectedId={selectedId}
+              viewMode={viewMode} crossLinks={crossLinks} focusPathId={focusPathId}
+              masteryTiers={heatmapOn ? masterySummary.tiers : null}
+              searchMatches={matches}
+            />
+          )}
+          <HeatmapLegend
+            open={heatmapOn}
+            summary={masterySummary}
+            onToggle={() => setHeatmapOn(false)}
+          />
+          <div className="absolute bottom-3 right-3 flex gap-2 text-[10px] text-muted-foreground pointer-events-none">
             <span className="bg-card/85 backdrop-blur px-2 py-1 rounded-lg ring-1 ring-border/60"><Move className="inline size-3" /> Drag to pan</span>
             <span className="bg-card/85 backdrop-blur px-2 py-1 rounded-lg ring-1 ring-border/60"><ZoomInIcon className="inline size-3" /> Click node to edit</span>
-            {focusPathId && <span className="bg-brand-soft/90 text-brand px-2 py-1 rounded-lg ring-1 ring-brand/30 font-semibold">Focus path</span>}
-            {hideLabels && <span className="bg-amber-100 text-amber-900 px-2 py-1 rounded-lg ring-1 ring-amber-300 font-semibold">Revision mode · click to reveal</span>}
           </div>
         </div>
 
@@ -1159,6 +1288,8 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
         onMergeSubtree={(next) => pushHistory(next as MindNode)}
         onToggleFocus={() => setFocusPathId(focusPathId ? null : selectedId)}
         onToggleHideLabels={() => setHideLabels((v) => !v)}
+        onToggleHeatmap={() => setHeatmapOn((v) => !v)}
+        onToggleGraph={() => setViewMode((m) => (m === "graph" ? "mindmap" : "graph"))}
         themeColors={themeObj.colors}
       />
     </div>
@@ -1169,7 +1300,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
  *  EditorView return declarative and isolates all V3 concerns. */
 function MindMapsV3Bridge({
   root, selectedId, dockOpen, onCloseDock, onOpenDock, onMergeSubtree,
-  onToggleFocus, onToggleHideLabels, themeColors,
+  onToggleFocus, onToggleHideLabels, onToggleHeatmap, onToggleGraph, themeColors,
 }: {
   root: MindNode;
   selectedId: string | null;
@@ -1179,6 +1310,8 @@ function MindMapsV3Bridge({
   onMergeSubtree: (next: MindNode) => void;
   onToggleFocus: () => void;
   onToggleHideLabels: () => void;
+  onToggleHeatmap: () => void;
+  onToggleGraph: () => void;
   themeColors: string[];
 }) {
   const makeChild = useCallback(
@@ -1199,7 +1332,8 @@ function MindMapsV3Bridge({
     hasSelection: !!selectedId,
     onOpenCopilot: onOpenDock,
     onFocus: onToggleFocus,
-    onToggleHeatmap: () => toast.info("Heatmap toggle — arriving in the next phase"),
+    onToggleHeatmap,
+    onToggleGraph,
     onToggleStory: onToggleHideLabels,
   });
 
@@ -1212,6 +1346,19 @@ function MindMapsV3Bridge({
       onMergeSubtree={(next) => onMergeSubtree(next as unknown as MindNode)}
       makeChild={makeChild}
     />
+  );
+}
+
+function TGroup({ label, children }: { label: string; children: any }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg border border-transparent hover:border-border/60 transition"
+      title={label}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -1228,8 +1375,11 @@ function TBtn({ onClick, title, icon: Icon, active }: any) {
 function MapCanvas({
   root, layout, theme, zoom, pan, selectedId, matches, search,
   focusPathId, hideLabels, entered,
+  viewMode = "mindmap", heatmapOn = false, masteryTiers = {}, crossLinks = [],
   onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
+  const [hoveredEdge, setHoveredEdge] = useState<string | null>(null);
+  const showEdgeLabels = zoom > 1.05;
   const positions = useMemo(() => computeLayout(root, layout), [root, layout]);
 
   // Depth map + parent map for edge color hierarchy and focus path
@@ -1362,12 +1512,82 @@ function MapCanvas({
               />
             );
           })}
+
+          {/* Knowledge Graph cross-links — only visible in Graph mode. */}
+          {viewMode === "graph" && crossLinks.map((cl: CrossLink) => {
+            const a = positions[cl.from], b = positions[cl.to];
+            if (!a || !b) return null;
+            const key = `${cl.from}~${cl.to}~${cl.label}`;
+            const midX = (a.x + b.x) / 2;
+            const midY = (a.y + b.y) / 2;
+            // Curved control point offset perpendicular to the line so
+            // cross-links never overlap the parent-child tree edges.
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const len = Math.max(1, Math.hypot(dx, dy));
+            const nx = -dy / len, ny = dx / len;
+            const bow = Math.min(120, len * 0.22);
+            const cx = midX + nx * bow;
+            const cy = midY + ny * bow;
+            const path = `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`;
+            const hovered = hoveredEdge === key;
+            const inFocus = !focusSet || (focusSet.has(cl.from) && focusSet.has(cl.to));
+            const labelVisible = hovered || showEdgeLabels;
+            return (
+              <g
+                key={key}
+                onMouseEnter={() => setHoveredEdge(key)}
+                onMouseLeave={() => setHoveredEdge((k) => (k === key ? null : k))}
+                style={{ cursor: "help" }}
+              >
+                <path
+                  d={path}
+                  fill="none"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={hovered ? 2 : 1.25}
+                  strokeDasharray="6 4"
+                  strokeLinecap="round"
+                  opacity={inFocus ? (hovered ? 0.9 : 0.55) : 0.15}
+                  style={{ transition: "opacity 260ms ease, stroke-width 200ms ease" }}
+                />
+                {labelVisible && (
+                  <g
+                    transform={`translate(${cx},${cy})`}
+                    style={{
+                      opacity: labelVisible ? 1 : 0,
+                      transition: "opacity 240ms ease",
+                    }}
+                  >
+                    <rect
+                      x={-(cl.label.length * 3.4) - 6}
+                      y={-9}
+                      width={cl.label.length * 6.8 + 12}
+                      height={18}
+                      rx={9}
+                      fill="hsl(var(--card))"
+                      stroke="hsl(var(--primary))"
+                      strokeOpacity={0.35}
+                    />
+                    <text
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={10}
+                      fontWeight={600}
+                      fill="hsl(var(--primary))"
+                    >
+                      {cl.label}
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
         </svg>
         {visibleNodes.map((n) => {
           const p = positions[n.id]; if (!p) return null;
           const isMatch = matches.includes(n.id);
           const dimmed = (search && !isMatch) || (focusSet && !focusSet.has(n.id));
           const depth = depths[n.id] ?? 0;
+          const tier: MasteryTier | undefined = masteryTiers[n.id];
           return (
             <NodeChip
               key={n.id} node={n} x={p.x - minX} y={p.y - minY}
@@ -1377,6 +1597,8 @@ function MapCanvas({
               entered={entered}
               selected={selectedId === n.id} isRoot={n.id === root.id}
               dimmed={!!dimmed} highlighted={isMatch}
+              tier={tier}
+              heatmapOn={heatmapOn}
               onSelect={() => onSelect(n.id)}
               onOpenCopilot={(anchor?: { x: number; y: number }) => {
                 onSelect(n.id);
@@ -1447,7 +1669,7 @@ function computeLayout(root: MindNode, layout: MapLayout): Record<string, { x: n
 
 function NodeChip({
   node, x, y, depth, theme, hideLabel, entered,
-  selected, isRoot, dimmed, highlighted,
+  selected, isRoot, dimmed, highlighted, tier, heatmapOn,
   onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
   const [editing, setEditing] = useState(false);
@@ -1500,15 +1722,19 @@ function NodeChip({
     >
       <div
         className={`group relative rounded-2xl flex items-center gap-2 ${sizeCls} ${selected ? "ring-2 ring-brand ring-offset-2 ring-offset-transparent" : ""} ${highlighted ? "ring-2 ring-amber-400" : ""}`}
+        aria-label={heatmapOn && tier ? `${node.title} — ${tier} mastery` : undefined}
         style={{
           background: isRoot
             ? `linear-gradient(135deg, ${accent}f2, ${accent}dc)`
             : theme.nodeBg,
           color: isRoot ? "#ffffff" : theme.nodeText,
-          boxShadow: theme.nodeShadow,
-          borderLeft: isRoot ? "none" : `3px solid ${accent}`,
+          boxShadow: heatmapOn && tier
+            ? `${theme.nodeShadow}, ${HEATMAP_HALO[tier as MasteryTier]}`
+            : theme.nodeShadow,
+          borderLeft: isRoot ? "none" : `3px solid ${heatmapOn && tier ? HEATMAP_STROKE[tier as MasteryTier] : accent}`,
           backdropFilter: theme.nodeBg.includes("rgba") ? "blur(10px)" : undefined,
           fontWeight: isRoot ? 700 : 600,
+          transition: "box-shadow 520ms ease, border-color 520ms ease, background 520ms ease",
         }}
       >
         <span
@@ -1585,33 +1811,87 @@ function NodeAction({ icon: Icon, label, onClick, danger }: any) {
   );
 }
 
-function MiniMap({ root, pan, zoom, theme, selectedId }: any) {
+function MiniMap({
+  root, pan, zoom, theme, selectedId,
+  viewMode = "mindmap", crossLinks = [], focusPathId = null,
+  masteryTiers = null, searchMatches = [],
+}: any) {
   const positions = useMemo(() => computeLayout(root, "radial"), [root]);
   const pts = Object.values(positions) as { x: number; y: number }[];
   const ids = Object.keys(positions);
+
+  // Ancestors + descendants of the focused node — highlighted branch.
+  const focusSet: Set<string> | null = useMemo(() => {
+    if (!focusPathId) return null;
+    const parents: Record<string, string | null> = {};
+    const rec = (n: MindNode, p: string | null) => {
+      parents[n.id] = p; n.children.forEach((c) => rec(c, n.id));
+    };
+    rec(root, null);
+    const set = new Set<string>();
+    let cur: string | null = focusPathId;
+    while (cur) { set.add(cur); cur = parents[cur] ?? null; }
+    const addDesc = (id: string) => {
+      const n = findNode(root, id); if (!n) return;
+      n.children.forEach((c) => { set.add(c.id); addDesc(c.id); });
+    };
+    addDesc(focusPathId);
+    return set;
+  }, [focusPathId, root]);
+
   if (!pts.length) return null;
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = maxX - minX + 80, h = maxY - minY + 80;
   const palette = (theme?.colors as string[]) ?? ["#2563eb"];
-  // viewport rectangle (approximate) — 620px canvas at zoom
   const vpW = 620 / zoom;
   const vpH = 620 / zoom;
   const vpX = -pan.x / zoom - vpW / 2;
   const vpY = -pan.y / zoom - vpH / 2;
+
   return (
-    <div className="absolute bottom-3 right-3 w-44 h-32 bg-card/90 backdrop-blur ring-1 ring-border rounded-xl overflow-hidden shadow-lg p-1">
+    <div
+      className="absolute bottom-3 right-3 w-44 h-32 bg-card/90 backdrop-blur ring-1 ring-border rounded-xl overflow-hidden shadow-lg p-1"
+      role="img"
+      aria-label={`Minimap · ${viewMode === "graph" ? "Knowledge Graph" : "Mind Map"} view`}
+    >
       <svg viewBox={`${minX - 40} ${minY - 40} ${w} ${h}`} className="w-full h-full">
-        {pts.map((p, i) => (
-          <circle
-            key={ids[i]}
-            cx={p.x} cy={p.y}
-            r={ids[i] === selectedId ? 10 : Math.max(3, 8 - i * 0.18)}
-            fill={ids[i] === selectedId ? palette[0] : palette[Math.min(i % palette.length, palette.length - 1)]}
-            opacity={ids[i] === selectedId ? 1 : 0.7}
-          />
-        ))}
+        {/* Cross-links only visible in Knowledge Graph mode. */}
+        {viewMode === "graph" && crossLinks.map((cl: CrossLink) => {
+          const a = (positions as any)[cl.from], b = (positions as any)[cl.to];
+          if (!a || !b) return null;
+          return (
+            <line
+              key={`mm-${cl.from}-${cl.to}`}
+              x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              stroke={palette[0]} strokeWidth="1.2" strokeDasharray="4 3" opacity="0.35"
+            />
+          );
+        })}
+        {pts.map((p, i) => {
+          const id = ids[i];
+          const inFocus = !focusSet || focusSet.has(id);
+          const isSelected = id === selectedId;
+          const isSearchHit = searchMatches.includes(id);
+          const tier = masteryTiers ? masteryTiers[id] : null;
+          const baseFill = tier
+            ? HEATMAP_DOT[tier as MasteryTier]
+            : palette[Math.min(i % palette.length, palette.length - 1)];
+          return (
+            <g key={id}>
+              {isSelected && (
+                <circle cx={p.x} cy={p.y} r={16} fill="none" stroke={palette[0]} strokeWidth="2" opacity="0.35" />
+              )}
+              <circle
+                cx={p.x} cy={p.y}
+                r={isSelected ? 10 : isSearchHit ? 8 : Math.max(3, 8 - i * 0.18)}
+                fill={isSearchHit ? "#f59e0b" : baseFill}
+                opacity={inFocus ? (isSelected ? 1 : 0.85) : 0.18}
+              />
+            </g>
+          );
+        })}
         <rect
           x={vpX} y={vpY} width={vpW} height={vpH}
           fill="none" stroke={palette[0]} strokeWidth="4" strokeDasharray="8 6" opacity="0.55"
