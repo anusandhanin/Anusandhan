@@ -1,17 +1,18 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpenCheck, Timer } from "lucide-react";
+import { BookOpenCheck, Timer, Sparkles, Library } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
-import { PageCanvas } from "@/components/canvas";
+import { PageCanvas, PrimaryButton } from "@/components/canvas";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/ui/state";
 import { FloatingFocusButton } from "@/lib/focus-mode";
 import {
-  WorkspaceHero,
   ContextualLoader,
   ContextualEmpty,
   SmartNextActions,
 } from "@/components/learning";
+import { FeaturePageHero, HERO_PRESETS } from "@/components/feature-board";
 
 export const Route = createFileRoute("/_authenticated/quizzes")({
   head: () => ({ meta: [{ title: "Quizzes — Anusandhan" }] }),
@@ -19,7 +20,6 @@ export const Route = createFileRoute("/_authenticated/quizzes")({
 });
 
 function QuizzesPage() {
-  const navigate = useNavigate();
   const { data = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["quizzes"],
     queryFn: async () => {
@@ -29,18 +29,45 @@ function QuizzesPage() {
     },
   });
 
+  const preset = HERO_PRESETS.quiz;
+  const stats = useMemo(() => {
+    const daily = data.filter((q) => q.is_daily).length;
+    const avgMin = data.length
+      ? Math.round(
+          data.reduce((a, q) => a + (q.duration_seconds ?? 0), 0) / data.length / 60,
+        )
+      : 0;
+    return [
+      { label: "In library", value: String(data.length), caption: daily ? `${daily} daily` : "Ready to attempt" },
+      { label: "Avg length", value: data.length ? `${avgMin}m` : "—", caption: "Per quiz" },
+      { label: "Daily quizzes", value: String(daily), caption: daily ? "Live now" : "None today" },
+    ] as const;
+  }, [data]);
+
   return (
     <AppShell>
       <PageCanvas>
       <FloatingFocusButton module="quiz" />
-      <WorkspaceHero
-        title="Quizzes"
-        context="Timed practice with adaptive difficulty."
-        fallbackSurface="quiz"
-        primaryLabel="Generate a quiz"
-        onPrimary={() => navigate({ to: "/ai/quiz-generator" })}
-        secondaryLabel={data.length ? "Browse library" : undefined}
-        onSecondary={data.length ? () => window.scrollTo({ top: 400, behavior: "smooth" }) : undefined}
+      <FeaturePageHero
+        feature="quiz"
+        eyebrow={preset.eyebrow}
+        title={preset.title}
+        description={preset.description}
+        primaryCta={
+          <PrimaryButton to="/ai/quiz-generator">
+            <Sparkles className="size-4" aria-hidden /> {preset.primaryLabel}
+          </PrimaryButton>
+        }
+        secondaryCta={data.length ? (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 400, behavior: "smooth" })}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Library className="size-4" aria-hidden /> {preset.secondaryLabel}
+          </button>
+        ) : undefined}
+        stats={[...stats]}
         className="mb-6"
       />
 
