@@ -33,6 +33,16 @@ import { HeatmapLegend } from "@/components/mind-maps/v3/heatmap-legend";
 import { MindMapStatusPill } from "@/components/mind-maps/v3/status-pill";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
+import { LivingGraphHero } from "@/components/mind-maps/hero/LivingGraphHero";
+import {
+  StudioHeroShell,
+  StudioStatChip,
+  StudioContextLine,
+  StudioRailSection,
+  StudioRailItem,
+} from "@/components/studio-hero";
+import { totalMapsCreated, recentMaps, revisionDueMaps, weakestMap } from "@/lib/mind-maps/integration/registry";
+import { Network as NetIcon, Flame as FlameIcon, RefreshCw as RefreshIcon, Sparkles as SparklesIcon } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/mind-maps")({
   head: () => ({
     meta: [
