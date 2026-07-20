@@ -17,6 +17,12 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { toast } from "sonner";
 import { buildMindMapPDF } from "@/lib/pdf";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import {
+  MindMapsIntegration,
+  useMindMapShortcuts,
+  type AnyNode,
+} from "@/components/mind-maps/v3/integration";
+import { useMindMapSelection } from "@/hooks/mind-maps/use-mind-map-selection";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/mind-maps")({
