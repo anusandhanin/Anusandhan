@@ -507,37 +507,11 @@ function LibraryView({
   return (
     <div className="space-y-10">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-border/60 bg-[color:var(--warm-bg,#fdfaf3)] p-6 md:p-10 shadow-[0_1px_0_rgba(0,0,0,0.02),0_20px_50px_-30px_rgba(15,23,42,0.15)]">
-        <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 border border-border/60 text-[11px] font-semibold text-muted-foreground mb-4">
-              <span className="size-1.5 rounded-full bg-emerald-500" /> Mind Maps
-            </div>
-            <h1 className="font-heading text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-              Build beautiful knowledge maps.
-            </h1>
-            <p className="mt-3 text-[15px] text-muted-foreground max-w-lg">
-              Turn any topic into a visual network of connected ideas — hierarchical,
-              exam-focused, and ready to become notes, flashcards or a quiz in one tap.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <button onClick={onCreate}
-                className="px-4 py-2.5 rounded-xl bg-foreground text-background text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition">
-                <Wand2 className="size-4" /> Create mind map
-              </button>
-              <button onClick={onCreate} className="px-4 py-2.5 rounded-xl bg-white/80 border border-border/70 text-sm font-medium hover:bg-white transition flex items-center gap-2">
-                <Upload className="size-4" /> Import notes
-              </button>
-              <button onClick={onCreate} className="px-4 py-2.5 rounded-xl bg-white/80 border border-border/70 text-sm font-medium hover:bg-white transition flex items-center gap-2">
-                <FileText className="size-4" /> From PDF
-              </button>
-            </div>
-          </div>
-          <div className="hidden md:block h-56">
-            <KnowledgeTreeIllustration />
-          </div>
-        </div>
-      </section>
+      <MindMapsLivingHero
+        all={all}
+        onCreate={onCreate}
+        onCreateWith={onCreateWith}
+      />
 
       {/* Quick sources */}
       <section>
