@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   TrendingUp,
   Calendar,
-  GraduationCap,
+  
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LoadingState } from "@/components/ui/state";
 import { getProgressOverview } from "@/lib/progress.functions";
+import { FeaturePageHero, HERO_PRESETS } from "@/components/feature-board";
 
 export const Route = createFileRoute("/_authenticated/progress")({
   head: () => ({
@@ -81,18 +82,18 @@ function ProgressPage() {
     <AppShell>
       <PageCanvas>
       <div className="p-6 lg:p-10 max-w-6xl mx-auto space-y-8">
-        <header>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            <GraduationCap className="size-3.5" /> Academic Progress
-          </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-bold mt-1">
-            Your Journey
-          </h1>
-          <p className="text-muted-foreground max-w-2xl mt-1">
-            Real progress from your study events — no clicks, no games. Just
-            what you've genuinely learned.
-          </p>
-        </header>
+        <FeaturePageHero
+          feature="analytics"
+          eyebrow={HERO_PRESETS.analytics.eyebrow}
+          title="Your journey"
+          description="Real progress from your study events — no clicks, no games. Just what you've genuinely learned."
+          stats={data ? [
+            { label: "Academic level", value: `L${data.xp.level}`, caption: data.xp.tier },
+            { label: "Study streak", value: `${data.streak.current}`, caption: `Best ${data.streak.longest} days` },
+            { label: "Exam readiness", value: data.readiness != null ? `${data.readiness}%` : "—", caption: data.consistency != null ? `${data.consistency}% consistency` : "" },
+          ] : [...HERO_PRESETS.analytics.defaultStats]}
+        />
+
 
         {isLoading || !data ? (
           <LoadingState label="Loading your progress…" />
