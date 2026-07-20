@@ -21,6 +21,7 @@ import { ErrorState, classifyError } from "@/components/system/error-state";
 import { ThemedEmptyState } from "@/components/system/themed-empty-state";
 import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
+import { MindMapEntryPoint } from "@/components/mind-maps/integration";
 
 
 const STAGES: StudyHubStage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
