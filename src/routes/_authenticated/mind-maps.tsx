@@ -1811,33 +1811,87 @@ function NodeAction({ icon: Icon, label, onClick, danger }: any) {
   );
 }
 
-function MiniMap({ root, pan, zoom, theme, selectedId }: any) {
+function MiniMap({
+  root, pan, zoom, theme, selectedId,
+  viewMode = "mindmap", crossLinks = [], focusPathId = null,
+  masteryTiers = null, searchMatches = [],
+}: any) {
   const positions = useMemo(() => computeLayout(root, "radial"), [root]);
   const pts = Object.values(positions) as { x: number; y: number }[];
   const ids = Object.keys(positions);
+
+  // Ancestors + descendants of the focused node — highlighted branch.
+  const focusSet: Set<string> | null = useMemo(() => {
+    if (!focusPathId) return null;
+    const parents: Record<string, string | null> = {};
+    const rec = (n: MindNode, p: string | null) => {
+      parents[n.id] = p; n.children.forEach((c) => rec(c, n.id));
+    };
+    rec(root, null);
+    const set = new Set<string>();
+    let cur: string | null = focusPathId;
+    while (cur) { set.add(cur); cur = parents[cur] ?? null; }
+    const addDesc = (id: string) => {
+      const n = findNode(root, id); if (!n) return;
+      n.children.forEach((c) => { set.add(c.id); addDesc(c.id); });
+    };
+    addDesc(focusPathId);
+    return set;
+  }, [focusPathId, root]);
+
   if (!pts.length) return null;
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = maxX - minX + 80, h = maxY - minY + 80;
   const palette = (theme?.colors as string[]) ?? ["#2563eb"];
-  // viewport rectangle (approximate) — 620px canvas at zoom
   const vpW = 620 / zoom;
   const vpH = 620 / zoom;
   const vpX = -pan.x / zoom - vpW / 2;
   const vpY = -pan.y / zoom - vpH / 2;
+
   return (
-    <div className="absolute bottom-3 right-3 w-44 h-32 bg-card/90 backdrop-blur ring-1 ring-border rounded-xl overflow-hidden shadow-lg p-1">
+    <div
+      className="absolute bottom-3 right-3 w-44 h-32 bg-card/90 backdrop-blur ring-1 ring-border rounded-xl overflow-hidden shadow-lg p-1"
+      role="img"
+      aria-label={`Minimap · ${viewMode === "graph" ? "Knowledge Graph" : "Mind Map"} view`}
+    >
       <svg viewBox={`${minX - 40} ${minY - 40} ${w} ${h}`} className="w-full h-full">
-        {pts.map((p, i) => (
-          <circle
-            key={ids[i]}
-            cx={p.x} cy={p.y}
-            r={ids[i] === selectedId ? 10 : Math.max(3, 8 - i * 0.18)}
-            fill={ids[i] === selectedId ? palette[0] : palette[Math.min(i % palette.length, palette.length - 1)]}
-            opacity={ids[i] === selectedId ? 1 : 0.7}
-          />
-        ))}
+        {/* Cross-links only visible in Knowledge Graph mode. */}
+        {viewMode === "graph" && crossLinks.map((cl: CrossLink) => {
+          const a = (positions as any)[cl.from], b = (positions as any)[cl.to];
+          if (!a || !b) return null;
+          return (
+            <line
+              key={`mm-${cl.from}-${cl.to}`}
+              x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              stroke={palette[0]} strokeWidth="1.2" strokeDasharray="4 3" opacity="0.35"
+            />
+          );
+        })}
+        {pts.map((p, i) => {
+          const id = ids[i];
+          const inFocus = !focusSet || focusSet.has(id);
+          const isSelected = id === selectedId;
+          const isSearchHit = searchMatches.includes(id);
+          const tier = masteryTiers ? masteryTiers[id] : null;
+          const baseFill = tier
+            ? HEATMAP_DOT[tier as MasteryTier]
+            : palette[Math.min(i % palette.length, palette.length - 1)];
+          return (
+            <g key={id}>
+              {isSelected && (
+                <circle cx={p.x} cy={p.y} r={16} fill="none" stroke={palette[0]} strokeWidth="2" opacity="0.35" />
+              )}
+              <circle
+                cx={p.x} cy={p.y}
+                r={isSelected ? 10 : isSearchHit ? 8 : Math.max(3, 8 - i * 0.18)}
+                fill={isSearchHit ? "#f59e0b" : baseFill}
+                opacity={inFocus ? (isSelected ? 1 : 0.85) : 0.18}
+              />
+            </g>
+          );
+        })}
         <rect
           x={vpX} y={vpY} width={vpW} height={vpH}
           fill="none" stroke={palette[0]} strokeWidth="4" strokeDasharray="8 6" opacity="0.55"
