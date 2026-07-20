@@ -295,6 +295,104 @@ function findNode(root: MindNode, id: string): MindNode | null {
 }
 
 // ---------- Main ----------
+// ---------- Living hero wrapper (uses shared studio-hero primitives) ----------
+function MindMapsLivingHero({
+  all,
+  onCreate,
+  onCreateWith,
+}: {
+  all: MindMap[];
+  onCreate: () => void;
+  onCreateWith: (title: string, layout: MapLayout) => void;
+}) {
+  const totalRegistered = totalMapsCreated();
+  const localMapCount = all.length;
+  const mapsCount = Math.max(totalRegistered, localMapCount);
+
+  // Approximate mastered concepts from the local library (mastered flags on nodes).
+  const masteredConcepts = useMemo(() => {
+    let n = 0;
+    all.forEach((m) => walk(m.root, (node) => { if (node.learned) n += 1; }));
+    return n;
+  }, [all]);
+
+  const dueForRevision = useMemo(() => {
+    // Prefer registry signal; fall back to local `revise` flags.
+    const registry = revisionDueMaps(50).length;
+    if (registry > 0) return registry;
+    let n = 0;
+    all.forEach((m) => walk(m.root, (node) => { if (node.revise) n += 1; }));
+    return n;
+  }, [all]);
+
+  const weakest = weakestMap();
+  const recents = recentMaps(4);
+  const contextTitle = weakest?.title ?? recents[0]?.title ?? all[0]?.title ?? null;
+
+  return (
+    <StudioHeroShell
+      kicker="Mind Maps · Studio"
+      title="A living map of everything you're learning."
+      subtitle="Turn any topic into a visual network of connected ideas — hierarchical, exam-focused, and ready to become notes, flashcards or a quiz in one tap."
+      contextLine={
+        contextTitle ? (
+          <StudioContextLine
+            prefix={weakest ? "Weakest map" : "Continue"}
+            value={contextTitle}
+            icon={weakest ? <FlameIcon className="h-3.5 w-3.5" /> : <SparklesIcon className="h-3.5 w-3.5" />}
+          />
+        ) : null
+      }
+      stats={
+        <>
+          <StudioStatChip icon={NetIcon} value={mapsCount} label={mapsCount === 1 ? "map" : "maps"} />
+          <StudioStatChip icon={SparklesIcon} value={masteredConcepts} label="concepts mastered" tone="success" />
+          <StudioStatChip icon={RefreshIcon} value={dueForRevision} label="due for revision" tone="warning" />
+        </>
+      }
+      leftRail={
+        <StudioRailSection title="Start from">
+          {SOURCES.slice(0, 5).map((s) => (
+            <StudioRailItem
+              key={s.key}
+              icon={<s.icon className="h-3.5 w-3.5" />}
+              label={s.label}
+              onClick={onCreate}
+            />
+          ))}
+        </StudioRailSection>
+      }
+      rightRail={
+        recents.length ? (
+          <StudioRailSection title="Recent maps">
+            {recents.map((r) => (
+              <StudioRailItem
+                key={r.mapId}
+                label={r.title}
+                meta={r.mastery != null ? `${Math.round(r.mastery * 100)}%` : undefined}
+                onClick={onCreate}
+              />
+            ))}
+          </StudioRailSection>
+        ) : (
+          <StudioRailSection title="Quick templates">
+            <StudioRailItem label="Classic tree" onClick={() => onCreateWith("New topic", "tree")} />
+            <StudioRailItem label="Radial map" onClick={() => onCreateWith("New topic", "radial")} />
+            <StudioRailItem label="Flowchart" onClick={() => onCreateWith("New topic", "flowchart")} />
+            <StudioRailItem label="Concept map" onClick={() => onCreateWith("New topic", "concept")} />
+          </StudioRailSection>
+        )
+      }
+      stage={
+        <LivingGraphHero
+          onGenerate={(topic) => onCreateWith(topic, "radial")}
+          onOpenLibrary={onCreate}
+        />
+      }
+    />
+  );
+}
+
 function MindMapsStudio() {
   const [maps, setMaps] = useState<MindMap[]>([]);
   const [folders, setFolders] = useState<FolderRec[]>([]);
