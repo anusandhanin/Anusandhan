@@ -1228,7 +1228,7 @@ function TBtn({ onClick, title, icon: Icon, active }: any) {
 function MapCanvas({
   root, layout, theme, zoom, pan, selectedId, matches, search,
   focusPathId, hideLabels, entered,
-  onSelect, onToggleCollapse, onAddChild, onDelete, onRename,
+  onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
   const positions = useMemo(() => computeLayout(root, layout), [root, layout]);
 
