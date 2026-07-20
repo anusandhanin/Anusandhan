@@ -10,20 +10,22 @@ import { cn } from "@/lib/utils";
 interface StudioStatChipProps {
   icon?: LucideIcon;
   label: string;
-  /** Numeric value to count up to; omit for label-only chips. */
-  value?: number;
+  /** Value: number counts up, string renders as-is. */
+  value?: number | string;
   /** Suffix shown after the value (e.g. "%"). */
   suffix?: string;
   /** Tonal accent, defaults to primary. */
-  tone?: "primary" | "success" | "warning" | "muted";
+  tone?: "primary" | "success" | "warning" | "warm" | "muted" | "default";
   className?: string;
 }
 
-const TONE: Record<Required<StudioStatChipProps>["tone"], string> = {
+const TONE: Record<NonNullable<StudioStatChipProps["tone"]>, string> = {
   primary: "text-primary",
   success: "text-emerald-600 dark:text-emerald-400",
   warning: "text-amber-600 dark:text-amber-400",
+  warm: "text-orange-600 dark:text-orange-400",
   muted: "text-muted-foreground",
+  default: "text-foreground",
 };
 
 export function StudioStatChip({
