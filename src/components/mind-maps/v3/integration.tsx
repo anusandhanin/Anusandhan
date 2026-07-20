@@ -221,6 +221,7 @@ export function useMindMapShortcuts(opts: {
   onCollapse?: () => void;
   onFocus?: () => void;
   onToggleHeatmap?: () => void;
+  onToggleGraph?: () => void;
   onToggleStory?: () => void;
   onShowShortcuts?: () => void;
 }) {
@@ -247,6 +248,9 @@ export function useMindMapShortcuts(opts: {
           break;
         case "h": case "H":
           if (opts.onToggleHeatmap) { opts.onToggleHeatmap(); }
+          break;
+        case "g": case "G":
+          if (opts.onToggleGraph) { opts.onToggleGraph(); }
           break;
         case "s": case "S":
           if (opts.onToggleStory) { opts.onToggleStory(); }

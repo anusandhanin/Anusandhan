@@ -8,7 +8,7 @@ import {
   Network as RadialIcon, ListTree, BookOpen, Lightbulb, Map as MapIcon,
   ChevronRight, ChevronDown, Bookmark, CheckCircle2, RefreshCw, Tag,
   Palette, Eye, EyeOff, Filter, Printer, FileDown, Link2, MoreHorizontal,
-  Edit3, X, Move, ZoomIn as ZoomInIcon,
+  Edit3, X, Move, ZoomIn as ZoomInIcon, Flame,
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
@@ -23,6 +23,14 @@ import {
   type AnyNode,
 } from "@/components/mind-maps/v3/integration";
 import { useMindMapSelection } from "@/hooks/mind-maps/use-mind-map-selection";
+import { HEATMAP, tierFromMemory } from "@/lib/mind-maps/v3/heatmap";
+import {
+  seedMasteryIfEmpty, summariseMastery, type MasterySummary,
+} from "@/lib/mind-maps/v3/mastery-store";
+import { deriveAutoCrossLinks } from "@/lib/mind-maps/v3/cross-links-auto";
+import type { CrossLink, MasteryTier } from "@/lib/mind-maps/v3/types";
+import { HeatmapLegend } from "@/components/mind-maps/v3/heatmap-legend";
+import { MindMapStatusPill } from "@/components/mind-maps/v3/status-pill";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/mind-maps")({
@@ -900,6 +908,8 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const [showInspector, setShowInspector] = useState(true);
   const [focusPathId, setFocusPathId] = useState<string | null>(null);
   const [hideLabels, setHideLabels] = useState(false);
+  const [heatmapOn, setHeatmapOn] = useState(false);
+  const [viewMode, setViewMode] = useState<"mindmap" | "graph">("mindmap");
   const [entered, setEntered] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setEntered(true), 40);
@@ -911,6 +921,35 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const dragRef = useRef<{ startX: number; startY: number; baseX: number; baseY: number } | null>(null);
 
   useEffect(() => { onChange({ root, layout, theme }); /* eslint-disable-next-line */ }, [root, layout, theme]);
+
+  // ---- V3 Phase 2: Learning intelligence memos ------------------------------
+  // Mastery per node (seeded deterministically the first time we see this map)
+  // and a summary for the floating legend. All memoized so heatmap toggling
+  // never triggers a re-layout.
+  const masterySummary: MasterySummary = useMemo(() => {
+    const nodes: { id: string; depth: number; isLeaf: boolean; isRoot: boolean }[] = [];
+    const rec = (n: MindNode, d: number) => {
+      nodes.push({ id: n.id, depth: d, isLeaf: n.children.length === 0, isRoot: n.id === root.id });
+      n.children.forEach((c) => rec(c, d + 1));
+    };
+    rec(root, 0);
+    const store = seedMasteryIfEmpty(map.id, nodes);
+    return summariseMastery(store);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map.id, root]);
+
+  // Cross-links, derived from title-keyword overlap. Only rendered in Graph
+  // mode. Empty in Mind Map mode so nothing changes visually there.
+  const crossLinks: CrossLink[] = useMemo(() => {
+    if (viewMode !== "graph") return [];
+    const items: { id: string; title: string; parentId: string | null }[] = [];
+    const rec = (n: MindNode, parentId: string | null) => {
+      items.push({ id: n.id, title: n.title, parentId });
+      n.children.forEach((c) => rec(c, n.id));
+    };
+    rec(root, null);
+    return deriveAutoCrossLinks(items);
+  }, [root, viewMode]);
 
   function pushHistory(next: MindNode) {
     const cut = history.slice(0, hIdx + 1);
@@ -1046,63 +1085,109 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
 
   return (
     <div className={fullscreen ? "fixed inset-0 z-50 bg-background p-4 overflow-auto" : ""}>
-      {/* Toolbar */}
+      {/* Toolbar — grouped into Canvas / View / Study / Export sections.
+          Group labels are visually subtle but announced to screen readers. */}
       <div className="bg-card border border-border rounded-2xl p-2 mb-3 flex flex-wrap items-center gap-1">
         <button onClick={onClose} className="px-3 py-1.5 rounded-lg hover:bg-muted text-sm font-medium">← Back</button>
         <input
           value={map.title}
           onChange={(e) => onChange({ title: e.target.value })}
           className="px-3 py-1.5 rounded-lg bg-transparent font-heading font-bold text-base focus:bg-muted/50 outline-none min-w-0 flex-1"
+          aria-label="Map title"
         />
-        <div className="h-6 w-px bg-border mx-1" />
-        <TBtn onClick={undo} title="Undo" icon={Undo2} />
-        <TBtn onClick={redo} title="Redo" icon={Redo2} />
-        <div className="h-6 w-px bg-border mx-1" />
-        <TBtn onClick={() => setZoom((z) => Math.min(z + 0.1, 2.5))} title="Zoom in" icon={ZoomIn} />
-        <TBtn onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))} title="Zoom out" icon={ZoomOut} />
-        <TBtn onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title="Reset" icon={RotateCcw} />
-        <span className="text-xs text-muted-foreground px-2">{Math.round(zoom * 100)}%</span>
-        <div className="h-6 w-px bg-border mx-1" />
-        <select value={layout} onChange={(e) => setLayout(e.target.value as MapLayout)} className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs">
-          {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.emoji} {l.label}</option>)}
-        </select>
-        <select value={theme} onChange={(e) => setTheme(e.target.value)} className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs">
-          {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-        <div className="h-6 w-px bg-border mx-1" />
-        <div className="relative flex items-center">
-          <Search className="size-3.5 absolute left-2 text-muted-foreground" />
+
+        <TGroup label="Canvas">
+          <TBtn onClick={undo} title="Undo (⌘Z)" icon={Undo2} />
+          <TBtn onClick={redo} title="Redo (⌘⇧Z)" icon={Redo2} />
+          <TBtn onClick={() => setZoom((z) => Math.min(z + 0.1, 2.5))} title="Zoom in" icon={ZoomIn} />
+          <TBtn onClick={() => setZoom((z) => Math.max(z - 0.1, 0.3))} title="Zoom out" icon={ZoomOut} />
+          <TBtn onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }} title="Fit / Reset (0)" icon={RotateCcw} />
+          <span className="text-[10px] text-muted-foreground px-1 tabular-nums" aria-live="polite">
+            {Math.round(zoom * 100)}%
+          </span>
+          <select
+            value={layout}
+            onChange={(e) => setLayout(e.target.value as MapLayout)}
+            className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs"
+            aria-label="Layout"
+          >
+            {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.emoji} {l.label}</option>)}
+          </select>
+          <select
+            value={theme}
+            onChange={(e) => setTheme(e.target.value)}
+            className="px-2 py-1.5 rounded-lg bg-muted/50 text-xs"
+            aria-label="Theme"
+          >
+            {THEMES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </TGroup>
+
+        <TGroup label="View">
+          <TBtn
+            onClick={() => setHeatmapOn((v) => !v)}
+            title={heatmapOn ? "Learning heatmap (on) — H" : "Learning heatmap — H"}
+            icon={Flame}
+            active={heatmapOn}
+          />
+          <TBtn
+            onClick={() => setViewMode((m) => (m === "graph" ? "mindmap" : "graph"))}
+            title={viewMode === "graph" ? "Knowledge Graph (on) — G" : "Knowledge Graph — G"}
+            icon={Network}
+            active={viewMode === "graph"}
+          />
+          <TBtn onClick={() => setShowMini(!showMini)} title="Minimap" icon={MapIcon} active={showMini} />
+          <TBtn
+            onClick={() => setShowInspector(!showInspector)}
+            title={showInspector ? "Hide inspector" : "Show inspector"}
+            icon={showInspector ? EyeOff : Eye}
+          />
+          <TBtn onClick={() => setFullscreen(!fullscreen)} title="Fullscreen" icon={fullscreen ? Minimize2 : Maximize2} />
+        </TGroup>
+
+        <TGroup label="Study">
+          <TBtn
+            onClick={() => setFocusPathId(focusPathId ? null : selectedId)}
+            title={focusPathId ? "Exit focus path (F)" : "Focus selected path (F)"}
+            icon={Filter}
+            active={!!focusPathId}
+          />
+          <TBtn
+            onClick={() => setHideLabels(!hideLabels)}
+            title={hideLabels ? "Show labels" : "Revision mode — hide labels (S)"}
+            icon={hideLabels ? Eye : EyeOff}
+            active={hideLabels}
+          />
+        </TGroup>
+
+        <div className="relative flex items-center ml-1">
+          <Search className="size-3.5 absolute left-2 text-muted-foreground" aria-hidden />
           <input
-            value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search nodes..."
-            className="pl-7 pr-2 py-1.5 rounded-lg bg-muted/50 text-xs w-40 outline-none"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search nodes…"
+            className="pl-7 pr-2 py-1.5 rounded-lg bg-muted/50 text-xs w-36 outline-none"
+            aria-label="Search nodes"
           />
           {matches.length > 0 && <span className="text-[10px] text-brand ml-1">{matches.length}</span>}
         </div>
-        <div className="ml-auto flex items-center gap-1">
-          <TBtn onClick={() => setFocusPathId(focusPathId ? null : selectedId)}
-                title={focusPathId ? "Exit focus path" : "Focus selected path"}
-                icon={Filter} active={!!focusPathId} />
-          <TBtn onClick={() => setHideLabels(!hideLabels)}
-                title={hideLabels ? "Show labels" : "Hide labels (revision)"}
-                icon={hideLabels ? Eye : EyeOff} active={hideLabels} />
-          <TBtn onClick={() => setShowMini(!showMini)} title="Mini map" icon={MapIcon} active={showMini} />
-          <TBtn onClick={() => setShowInspector(!showInspector)} title="Inspector" icon={showInspector ? EyeOff : Eye} />
-          <TBtn onClick={() => setFullscreen(!fullscreen)} title="Fullscreen" icon={fullscreen ? Minimize2 : Maximize2} />
-          <div className="h-6 w-px bg-border mx-1" />
-          <TBtn onClick={exportPNG} title="PNG" icon={ImageIcon} />
-          <TBtn onClick={exportSVG} title="SVG" icon={FileDown} />
-          <TBtn onClick={exportPDF} title="PDF" icon={FileText} />
-          <TBtn onClick={exportMD} title="Markdown" icon={Tag} />
-          <TBtn onClick={() => window.print()} title="Print" icon={Printer} />
-          <TBtn onClick={shareLink} title="Share" icon={Share2} />
+
+        <div className="ml-auto flex items-center">
+          <TGroup label="Export">
+            <TBtn onClick={exportPNG} title="Export PNG" icon={ImageIcon} />
+            <TBtn onClick={exportSVG} title="Export SVG" icon={FileDown} />
+            <TBtn onClick={exportPDF} title="Export PDF" icon={FileText} />
+            <TBtn onClick={exportMD} title="Export Markdown" icon={Tag} />
+            <TBtn onClick={() => window.print()} title="Print" icon={Printer} />
+            <TBtn onClick={shareLink} title="Share" icon={Share2} />
+          </TGroup>
         </div>
       </div>
 
       {/* AI quick actions */}
       <div className="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-2 mb-3 flex flex-wrap gap-1.5 items-center">
         <Sparkles className="size-4 text-brand ml-2" />
-        <span className="text-xs font-bold text-brand mr-1">Actions:</span>
+        <span className="text-xs font-bold text-brand mr-1">Raman:</span>
         {["Regenerate Branch", "Expand Topic", "Simplify Map", "Make More Detailed", "Convert to Flashcards", "Convert to Notes", "Convert to Quiz", "Convert to Study Plan"].map((a) => (
           <button key={a} onClick={() => toast.info(`${a} — connects with OpenAI later`)}
             className="px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-medium hover:border-brand hover:text-brand transition">
@@ -1113,8 +1198,14 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
 
       <div className={`grid gap-3 ${showInspector ? "lg:grid-cols-[1fr_280px]" : ""}`}>
         <div ref={canvasRef}
-             className="relative rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing ring-1 ring-border/60"
+             className="relative rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing ring-1 ring-border/60 transition-[background] duration-500"
              style={{ height: fullscreen ? "calc(100vh - 180px)" : "620px", background: themeObj.bg }}>
+          <MindMapStatusPill
+            viewMode={viewMode}
+            heatmapOn={heatmapOn}
+            focusOn={!!focusPathId}
+            revisionOn={hideLabels}
+          />
           <MapCanvas
             root={root} layout={layout} theme={themeObj}
             zoom={zoom} pan={pan} selectedId={selectedId}
@@ -1122,18 +1213,32 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
             focusPathId={focusPathId}
             hideLabels={hideLabels}
             entered={entered}
+            viewMode={viewMode}
+            heatmapOn={heatmapOn}
+            masteryTiers={masterySummary.tiers}
+            crossLinks={crossLinks}
             onSelect={setSelectedId}
             onOpenCopilot={(id: string, anchor?: { x: number; y: number }) => copilot.openDock(id, anchor ?? null)}
             onToggleCollapse={toggleCollapse}
             onAddChild={addChild} onDelete={deleteN}
             onRename={renameNode}
           />
-          {showMini && <MiniMap root={root} pan={pan} zoom={zoom} theme={themeObj} selectedId={selectedId} />}
-          <div className="absolute bottom-3 left-3 flex gap-2 text-[10px] text-muted-foreground">
+          {showMini && (
+            <MiniMap
+              root={root} pan={pan} zoom={zoom} theme={themeObj} selectedId={selectedId}
+              viewMode={viewMode} crossLinks={crossLinks} focusPathId={focusPathId}
+              masteryTiers={heatmapOn ? masterySummary.tiers : null}
+              searchMatches={matches}
+            />
+          )}
+          <HeatmapLegend
+            open={heatmapOn}
+            summary={masterySummary}
+            onToggle={() => setHeatmapOn(false)}
+          />
+          <div className="absolute bottom-3 right-3 flex gap-2 text-[10px] text-muted-foreground pointer-events-none">
             <span className="bg-card/85 backdrop-blur px-2 py-1 rounded-lg ring-1 ring-border/60"><Move className="inline size-3" /> Drag to pan</span>
             <span className="bg-card/85 backdrop-blur px-2 py-1 rounded-lg ring-1 ring-border/60"><ZoomInIcon className="inline size-3" /> Click node to edit</span>
-            {focusPathId && <span className="bg-brand-soft/90 text-brand px-2 py-1 rounded-lg ring-1 ring-brand/30 font-semibold">Focus path</span>}
-            {hideLabels && <span className="bg-amber-100 text-amber-900 px-2 py-1 rounded-lg ring-1 ring-amber-300 font-semibold">Revision mode · click to reveal</span>}
           </div>
         </div>
 
@@ -1159,6 +1264,8 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
         onMergeSubtree={(next) => pushHistory(next as MindNode)}
         onToggleFocus={() => setFocusPathId(focusPathId ? null : selectedId)}
         onToggleHideLabels={() => setHideLabels((v) => !v)}
+        onToggleHeatmap={() => setHeatmapOn((v) => !v)}
+        onToggleGraph={() => setViewMode((m) => (m === "graph" ? "mindmap" : "graph"))}
         themeColors={themeObj.colors}
       />
     </div>
@@ -1169,7 +1276,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
  *  EditorView return declarative and isolates all V3 concerns. */
 function MindMapsV3Bridge({
   root, selectedId, dockOpen, onCloseDock, onOpenDock, onMergeSubtree,
-  onToggleFocus, onToggleHideLabels, themeColors,
+  onToggleFocus, onToggleHideLabels, onToggleHeatmap, onToggleGraph, themeColors,
 }: {
   root: MindNode;
   selectedId: string | null;
@@ -1179,6 +1286,8 @@ function MindMapsV3Bridge({
   onMergeSubtree: (next: MindNode) => void;
   onToggleFocus: () => void;
   onToggleHideLabels: () => void;
+  onToggleHeatmap: () => void;
+  onToggleGraph: () => void;
   themeColors: string[];
 }) {
   const makeChild = useCallback(
@@ -1199,7 +1308,8 @@ function MindMapsV3Bridge({
     hasSelection: !!selectedId,
     onOpenCopilot: onOpenDock,
     onFocus: onToggleFocus,
-    onToggleHeatmap: () => toast.info("Heatmap toggle — arriving in the next phase"),
+    onToggleHeatmap,
+    onToggleGraph,
     onToggleStory: onToggleHideLabels,
   });
 
@@ -1212,6 +1322,19 @@ function MindMapsV3Bridge({
       onMergeSubtree={(next) => onMergeSubtree(next as unknown as MindNode)}
       makeChild={makeChild}
     />
+  );
+}
+
+function TGroup({ label, children }: { label: string; children: any }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg border border-transparent hover:border-border/60 transition"
+      title={label}
+    >
+      {children}
+    </div>
   );
 }
 
