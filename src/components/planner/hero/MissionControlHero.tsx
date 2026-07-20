@@ -100,7 +100,7 @@ export function MissionControlHero({
                   <p className="mt-0.5 truncate text-lg font-semibold">{focus.title}</p>
                   <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                     <Clock className="size-3.5" /> {focus.minutes ?? 15}m ·{" "}
-                    <span>{TASK_META[focus.type]?.label ?? focus.type}</span>
+                    <span>{TASK_META[focus.kind]?.label ?? focus.kind}</span>
                   </p>
                 </div>
                 <button

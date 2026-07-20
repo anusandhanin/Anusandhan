@@ -72,7 +72,7 @@ export function StudioStatChip({
       {Icon ? <Icon className={cn("h-3.5 w-3.5", TONE[tone])} /> : null}
       {value != null ? (
         <span className="tabular-nums text-foreground">
-          {display.toLocaleString()}
+          {isNumeric ? display.toLocaleString() : String(value)}
           {suffix ?? ""}
         </span>
       ) : null}
