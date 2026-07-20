@@ -128,6 +128,18 @@ function ChapterWorkspacePage() {
 
   return (
     <AppShell>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3 pb-1">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          Visual Learning
+        </p>
+        <MindMapEntryPoint
+          context={{
+            chapterId: slug,
+            chapterTitle: label,
+            sourceSurface: "classroom",
+          }}
+        />
+      </div>
       <StudyWorkspace
         chapter={{ slug, label }}
         hub={hub}
