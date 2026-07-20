@@ -349,6 +349,9 @@ function Dashboard() {
           </AppStatGrid>
         </Section>
 
+        {/* Visual Learning — mind maps at a glance */}
+        <VisualLearningWidget />
+
         {/* 7. Mission History — 7-day consistency strip */}
         <MissionHistory />
 
