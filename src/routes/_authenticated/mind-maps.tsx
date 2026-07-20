@@ -17,6 +17,12 @@ import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine"
 import { toast } from "sonner";
 import { buildMindMapPDF } from "@/lib/pdf";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
+import {
+  MindMapsIntegration,
+  useMindMapShortcuts,
+  type AnyNode,
+} from "@/components/mind-maps/v3/integration";
+import { useMindMapSelection } from "@/hooks/mind-maps/use-mind-map-selection";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
 export const Route = createFileRoute("/_authenticated/mind-maps")({
@@ -884,6 +890,9 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const copilot = useMindMapSelection(null);
+  // Keep the selection hook in sync with the primary selectedId.
+  useEffect(() => { copilot.select(selectedId); /* eslint-disable-next-line */ }, [selectedId]);
   const [search, setSearch] = useState("");
   const [matches, setMatches] = useState<string[]>([]);
   const [fullscreen, setFullscreen] = useState(false);
@@ -1114,6 +1123,7 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
             hideLabels={hideLabels}
             entered={entered}
             onSelect={setSelectedId}
+            onOpenCopilot={(id: string, anchor?: { x: number; y: number }) => copilot.openDock(id, anchor ?? null)}
             onToggleCollapse={toggleCollapse}
             onAddChild={addChild} onDelete={deleteN}
             onRename={renameNode}
@@ -1138,7 +1148,70 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
           />
         )}
       </div>
+
+      {/* Mind Maps V3 — floating copilot + completion overlay + shortcuts */}
+      <MindMapsV3Bridge
+        root={root}
+        selectedId={selectedId}
+        dockOpen={copilot.state.dockOpen}
+        onCloseDock={copilot.closeDock}
+        onOpenDock={() => copilot.openDock(selectedId, null)}
+        onMergeSubtree={(next) => pushHistory(next as MindNode)}
+        onToggleFocus={() => setFocusPathId(focusPathId ? null : selectedId)}
+        onToggleHideLabels={() => setHideLabels((v) => !v)}
+        themeColors={themeObj.colors}
+      />
     </div>
+  );
+}
+
+/** Bridges the V3 dock/overlay/shortcuts into the editor. Keeps the big
+ *  EditorView return declarative and isolates all V3 concerns. */
+function MindMapsV3Bridge({
+  root, selectedId, dockOpen, onCloseDock, onOpenDock, onMergeSubtree,
+  onToggleFocus, onToggleHideLabels, themeColors,
+}: {
+  root: MindNode;
+  selectedId: string | null;
+  dockOpen: boolean;
+  onCloseDock: () => void;
+  onOpenDock: () => void;
+  onMergeSubtree: (next: MindNode) => void;
+  onToggleFocus: () => void;
+  onToggleHideLabels: () => void;
+  themeColors: string[];
+}) {
+  const makeChild = useCallback(
+    (title: string, _parent: AnyNode): AnyNode => {
+      const type: NodeType = /^formula:/i.test(title) ? "formula"
+        : /^pyq:/i.test(title) ? "question"
+        : /^mnemonic:/i.test(title) ? "trick"
+        : /^mistake:/i.test(title) ? "mistake"
+        : /^ask:/i.test(title) ? "question"
+        : "subtopic";
+      const color = themeColors[1] ?? "#0ea5e9";
+      return makeNode(title, type, color) as unknown as AnyNode;
+    },
+    [themeColors],
+  );
+
+  useMindMapShortcuts({
+    hasSelection: !!selectedId,
+    onOpenCopilot: onOpenDock,
+    onFocus: onToggleFocus,
+    onToggleHeatmap: () => toast.info("Heatmap toggle — arriving in the next phase"),
+    onToggleStory: onToggleHideLabels,
+  });
+
+  return (
+    <MindMapsIntegration
+      root={root as unknown as AnyNode}
+      selectedId={selectedId}
+      dockOpen={dockOpen}
+      onCloseDock={onCloseDock}
+      onMergeSubtree={(next) => onMergeSubtree(next as unknown as MindNode)}
+      makeChild={makeChild}
+    />
   );
 }
 
@@ -1155,7 +1228,7 @@ function TBtn({ onClick, title, icon: Icon, active }: any) {
 function MapCanvas({
   root, layout, theme, zoom, pan, selectedId, matches, search,
   focusPathId, hideLabels, entered,
-  onSelect, onToggleCollapse, onAddChild, onDelete, onRename,
+  onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
   const positions = useMemo(() => computeLayout(root, layout), [root, layout]);
 
@@ -1305,6 +1378,10 @@ function MapCanvas({
               selected={selectedId === n.id} isRoot={n.id === root.id}
               dimmed={!!dimmed} highlighted={isMatch}
               onSelect={() => onSelect(n.id)}
+              onOpenCopilot={(anchor?: { x: number; y: number }) => {
+                onSelect(n.id);
+                onOpenCopilot?.(n.id, anchor);
+              }}
               onToggleCollapse={() => onToggleCollapse(n.id)}
               onAddChild={() => onAddChild(n.id)}
               onDelete={() => onDelete(n.id)}
@@ -1371,7 +1448,7 @@ function computeLayout(root: MindNode, layout: MapLayout): Record<string, { x: n
 function NodeChip({
   node, x, y, depth, theme, hideLabel, entered,
   selected, isRoot, dimmed, highlighted,
-  onSelect, onToggleCollapse, onAddChild, onDelete, onRename,
+  onSelect, onOpenCopilot, onToggleCollapse, onAddChild, onDelete, onRename,
 }: any) {
   const [editing, setEditing] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -1408,7 +1485,18 @@ function NodeChip({
         if (hideLabel && !revealed && !isRoot) { setRevealed(true); return; }
         onSelect();
       }}
-      onDoubleClick={(e) => { e.stopPropagation(); setEditing(true); }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        // V3: double-click opens the Raman Copilot dock anchored to the node.
+        // Inline title editing remains available via the Inspector or the
+        // node's Edit action button.
+        onOpenCopilot?.({ x: e.clientX, y: e.clientY });
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onOpenCopilot?.({ x: e.clientX, y: e.clientY });
+      }}
     >
       <div
         className={`group relative rounded-2xl flex items-center gap-2 ${sizeCls} ${selected ? "ring-2 ring-brand ring-offset-2 ring-offset-transparent" : ""} ${highlighted ? "ring-2 ring-amber-400" : ""}`}
