@@ -23,7 +23,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth";
 
 // Always-visible above-the-fold sections stay eager
-import { LearningHero, ContinueLearningCard } from "@/features/learning-hub/hero";
+import { ContinueLearningCard } from "@/features/learning-hub/hero";
+import { LearningCommandCenterHero } from "@/components/learning-hub/hero/LearningCommandCenterHero";
 import { SmartNextActionSection } from "@/features/learning-hub/next-action";
 import { RevisionQueueSection } from "@/features/learning-hub/revision";
 import { CrossWorkspaceRecommendations } from "@/features/learning-hub/cross-workspace";
@@ -246,7 +247,7 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
 
       {/* Context */}
       <Section variants={item}>
-        <LearningHero name={name} data={data} />
+        <LearningCommandCenterHero name={name} data={data} />
       </Section>
 
       {/* What should I do now? — merged from Next Action + Continue + Cross-workspace */}
