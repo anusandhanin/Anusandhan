@@ -83,14 +83,14 @@ export function NotesBoard({ theme }: { theme: FeatureTheme }) {
 
       {/* Sticky notes floating around */}
       {stickies.map((s, i) => (
-        <Floating key={i} amplitude={7} duration={6 + i} delay={s.delay} style={{ position: "absolute", ...s }}>
+        <Floating key={i} amplitude={7} duration={6 + i} delay={s.delay} style={{ position: "absolute", ...s.pos }}>
           <div
             style={{
               width: s.w,
               height: s.w,
               background: theme.tint,
               borderRadius: 10,
-              transform: `rotate(${s.rotate}deg)`,
+              transform: `rotate(${s.tilt}deg)`,
               boxShadow: `0 10px 24px -10px ${theme.glow}`,
               padding: 6,
             }}
