@@ -1488,12 +1488,82 @@ function MapCanvas({
               />
             );
           })}
+
+          {/* Knowledge Graph cross-links — only visible in Graph mode. */}
+          {viewMode === "graph" && crossLinks.map((cl: CrossLink) => {
+            const a = positions[cl.from], b = positions[cl.to];
+            if (!a || !b) return null;
+            const key = `${cl.from}~${cl.to}~${cl.label}`;
+            const midX = (a.x + b.x) / 2;
+            const midY = (a.y + b.y) / 2;
+            // Curved control point offset perpendicular to the line so
+            // cross-links never overlap the parent-child tree edges.
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const len = Math.max(1, Math.hypot(dx, dy));
+            const nx = -dy / len, ny = dx / len;
+            const bow = Math.min(120, len * 0.22);
+            const cx = midX + nx * bow;
+            const cy = midY + ny * bow;
+            const path = `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`;
+            const hovered = hoveredEdge === key;
+            const inFocus = !focusSet || (focusSet.has(cl.from) && focusSet.has(cl.to));
+            const labelVisible = hovered || showEdgeLabels;
+            return (
+              <g
+                key={key}
+                onMouseEnter={() => setHoveredEdge(key)}
+                onMouseLeave={() => setHoveredEdge((k) => (k === key ? null : k))}
+                style={{ cursor: "help" }}
+              >
+                <path
+                  d={path}
+                  fill="none"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={hovered ? 2 : 1.25}
+                  strokeDasharray="6 4"
+                  strokeLinecap="round"
+                  opacity={inFocus ? (hovered ? 0.9 : 0.55) : 0.15}
+                  style={{ transition: "opacity 260ms ease, stroke-width 200ms ease" }}
+                />
+                {labelVisible && (
+                  <g
+                    transform={`translate(${cx},${cy})`}
+                    style={{
+                      opacity: labelVisible ? 1 : 0,
+                      transition: "opacity 240ms ease",
+                    }}
+                  >
+                    <rect
+                      x={-(cl.label.length * 3.4) - 6}
+                      y={-9}
+                      width={cl.label.length * 6.8 + 12}
+                      height={18}
+                      rx={9}
+                      fill="hsl(var(--card))"
+                      stroke="hsl(var(--primary))"
+                      strokeOpacity={0.35}
+                    />
+                    <text
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={10}
+                      fontWeight={600}
+                      fill="hsl(var(--primary))"
+                    >
+                      {cl.label}
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
         </svg>
         {visibleNodes.map((n) => {
           const p = positions[n.id]; if (!p) return null;
           const isMatch = matches.includes(n.id);
           const dimmed = (search && !isMatch) || (focusSet && !focusSet.has(n.id));
           const depth = depths[n.id] ?? 0;
+          const tier: MasteryTier | undefined = masteryTiers[n.id];
           return (
             <NodeChip
               key={n.id} node={n} x={p.x - minX} y={p.y - minY}
@@ -1503,6 +1573,8 @@ function MapCanvas({
               entered={entered}
               selected={selectedId === n.id} isRoot={n.id === root.id}
               dimmed={!!dimmed} highlighted={isMatch}
+              tier={tier}
+              heatmapOn={heatmapOn}
               onSelect={() => onSelect(n.id)}
               onOpenCopilot={(anchor?: { x: number; y: number }) => {
                 onSelect(n.id);
