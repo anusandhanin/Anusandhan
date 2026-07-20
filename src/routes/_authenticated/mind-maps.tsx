@@ -1378,6 +1378,10 @@ function MapCanvas({
               selected={selectedId === n.id} isRoot={n.id === root.id}
               dimmed={!!dimmed} highlighted={isMatch}
               onSelect={() => onSelect(n.id)}
+              onOpenCopilot={(anchor?: { x: number; y: number }) => {
+                onSelect(n.id);
+                onOpenCopilot?.(n.id, anchor);
+              }}
               onToggleCollapse={() => onToggleCollapse(n.id)}
               onAddChild={() => onAddChild(n.id)}
               onDelete={() => onDelete(n.id)}
