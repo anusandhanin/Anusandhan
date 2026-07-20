@@ -68,12 +68,11 @@ export function analyticsDelta(
   before: AnalyticsSnapshot,
   after: AnalyticsSnapshot,
 ): Partial<AnalyticsSnapshot> {
-  const delta: Partial<AnalyticsSnapshot> = {};
+  const delta: Record<string, number> = {};
   (Object.keys(after) as (keyof AnalyticsSnapshot)[]).forEach((k) => {
     if (before[k] !== after[k]) {
-      // @ts-expect-error index write with dynamic key
-      delta[k] = after[k] - before[k];
+      delta[k] = (after[k] as number) - (before[k] as number);
     }
   });
-  return delta;
+  return delta as Partial<AnalyticsSnapshot>;
 }
