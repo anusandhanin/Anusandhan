@@ -119,7 +119,7 @@ function PlannerBrain() {
           plan={plan}
           focus={focus}
           progress={(progress.percent ?? 0) / 100}
-          streakDays={stats?.streak_days ?? 0}
+          streakDays={(stats as any)?.study_streak_days ?? 0}
           mode={mode}
           onModeChange={setMode}
           onStartFocus={() => focus && toggleTask(focus)}
