@@ -38,6 +38,7 @@ import { GraduationCap as ExamIcon } from "lucide-react";
 import { DesktopDashboard } from "@/components/dashboard/desktop-dashboard";
 import { TodayFocusCard } from "@/components/adaptive/today-focus-card";
 import { LivingHome } from "@/components/learning/living-home";
+import { FirstRunPanel } from "@/components/first-run";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Today — Anusandhan" }] }),
@@ -250,6 +251,10 @@ function Dashboard() {
       {/* ── Mobile / tablet (<lg) — original layout, preserved exactly ── */}
       <div className="lg:hidden">
       <PageShell>
+        {/* First-run experience — self-retires once the student is past the
+            first week and has crossed a few first-success milestones. */}
+        <FirstRunPanel />
+
         {/* Living Home — additive strip driven entirely by the Learning Graph. */}
         <LivingHome userName={firstName} />
 
