@@ -194,7 +194,7 @@ function PerformanceRings({
   const rings = [
     { label: "Accuracy", value: accuracy, color: "#3b82f6", ring: "stroke-blue-500" },
     { label: "Speed", value: speed, color: "#10b981", ring: "stroke-emerald-500" },
-    { label: "Coverage", value: coverage, color: "#8b5cf6", ring: "stroke-violet-500" },
+    { label: "Coverage", value: coverage, color: "#6366f1", ring: "stroke-indigo-500" },
     { label: "Confidence", value: confidence, color: "#f59e0b", ring: "stroke-amber-500" },
     { label: "Time Mgmt", value: timeMgmt, color: "#ef4444", ring: "stroke-rose-500" },
   ];
@@ -742,7 +742,7 @@ export function ResultsReport({
   if (scorePct >= 80) badges.push({ icon: Trophy, label: "High scorer", color: "#f59e0b" });
   if ((attempt.correct || 0) >= 10) badges.push({ icon: Zap, label: "10+ correct", color: "#3b82f6" });
   if (accuracy >= 75) badges.push({ icon: Target, label: "Sharpshooter", color: "#10b981" });
-  if (report.timeMgmt.quickWins >= 3) badges.push({ icon: Timer, label: "Quick reflex", color: "#8b5cf6" });
+  if (report.timeMgmt.quickWins >= 3) badges.push({ icon: Timer, label: "Quick reflex", color: "#6366f1" });
 
   // Sound scaffolding — dispatch celebratory events on first mount for this attempt.
   useEffect(() => {
