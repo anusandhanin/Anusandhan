@@ -16,6 +16,7 @@ import {
   type Confidence,
   type Flashcard,
 } from "@/lib/flashcards";
+import { playSoundEvent } from "@/lib/sound/events";
 
 const LOCAL_EVENT = "anusandhan:flashcards:changed";
 
