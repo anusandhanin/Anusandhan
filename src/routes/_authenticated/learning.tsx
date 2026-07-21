@@ -438,22 +438,31 @@ function FirstTimeEmptyState({ name }: { name: string }) {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }}
+        initial="hidden"
+        animate="show"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {suggestions.map((s) => (
-          <Link
+          <motion.div
             key={s.to}
-            to={s.to}
-            className="group rounded-2xl bg-card/60 p-5 ring-1 ring-border/50 hover:ring-primary/40 hover:bg-card transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } } }}
           >
-            <s.icon className="h-5 w-5 text-primary" />
-            <div className="mt-3 font-semibold">{s.title}</div>
-            <div className="mt-1 text-sm text-muted-foreground">{s.body}</div>
-            <div className="mt-3 inline-flex items-center gap-1 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-              Open <ArrowRight className="h-3 w-3" aria-hidden />
-            </div>
-          </Link>
+            <Link
+              to={s.to}
+              className="group block rounded-2xl bg-card/60 p-5 ring-1 ring-border/50 hover:ring-primary/40 hover:bg-card transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary hover:-translate-y-0.5 will-change-transform"
+            >
+              <s.icon className="h-5 w-5 text-primary" />
+              <div className="mt-3 font-semibold">{s.title}</div>
+              <div className="mt-1 text-sm text-muted-foreground">{s.body}</div>
+              <div className="mt-3 inline-flex items-center gap-1 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                Open <ArrowRight className="h-3 w-3" aria-hidden />
+              </div>
+            </Link>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }
