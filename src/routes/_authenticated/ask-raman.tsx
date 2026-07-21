@@ -825,6 +825,46 @@ function AskRaman() {
                                 onPick={(p) => void send(p)}
                               />
                             )}
+                            {/* Coach layer — only on the latest assistant reply */}
+                            {isLast && (() => {
+                              const step = nextStep({
+                                memory, artifacts, messages: active!.messages,
+                                subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                                lastAnswer: m.text, lastConcept: primaryConcept,
+                              });
+                              const gaps = detectGaps(`${priorQ ?? ""} ${m.text}`);
+                              const exam = examAwareness(`${priorQ ?? ""} ${m.text}`);
+                              const memHit = primaryConcept ? findLearningMemory(primaryConcept, ctx.chapter?.stage) : null;
+                              const dueForRevision = memHit && !memHit.weak
+                                && memHit.strength >= 0.35
+                                && (Date.now() - memHit.updatedAt) >= 2 * 86_400_000;
+                              const insightItems = insights({
+                                memory, artifacts, messages: active!.messages,
+                                subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                              });
+                              const motiv = motivation({
+                                memory, artifacts, messages: active!.messages,
+                                subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                              });
+                              return (
+                                <>
+                                  {step && <SmartNextStep step={step} onPick={(p) => void send(p)} />}
+                                  {gaps.length > 0 && <LearningGap gaps={gaps} onPick={(p) => void send(p)} />}
+                                  {dueForRevision && primaryConcept && (
+                                    <RevisionCoach topic={primaryConcept} onPick={(p) => void send(p)} />
+                                  )}
+                                  {exam && <ExamAwareness tags={exam.tags} note={exam.note} exam={ctx.exam?.name} />}
+                                  <DifficultySwitch question={priorQ} onRegenerate={(p) => void send(p)} />
+                                  {insightItems.length > 0 && (
+                                    <div className="mt-3 rounded-2xl border border-border/60 bg-card/40 px-3 py-2.5">
+                                      <div className="text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Your progress</div>
+                                      <PersonalInsights items={insightItems} />
+                                    </div>
+                                  )}
+                                  {motiv && <MotivationStrip message={motiv} />}
+                                </>
+                              );
+                            })()}
                           </>
                         }
                       />
