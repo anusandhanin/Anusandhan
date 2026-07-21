@@ -341,6 +341,7 @@ function AskRaman() {
       : t));
     setStreamingAnswer("");
     setBusy(false);
+    trackRaman("response_completed", { threadId: cur.id, mode, chars: answer.length, citations: capturedCitations.length });
     // Persist memory: subject/chapter from Raman context, concepts extracted, upload timeline.
     try {
       const intel = buildIntelligence({
