@@ -767,6 +767,7 @@ function AskRaman() {
                               onCreated={(a) => {
                                 setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)]);
                                 pushTimeline(active!.id, { kind: a.kind as any, label: `Generated ${a.kind}: ${a.title}` });
+                                trackRaman("resource_generated", { kind: a.kind, threadId: active!.id });
                                 refreshMemory();
                               }}
                               onDeleted={(id) => setArtifacts((prev) => prev.filter((x) => x.id !== id))}
