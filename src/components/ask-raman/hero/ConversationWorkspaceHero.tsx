@@ -106,40 +106,39 @@ export function ConversationWorkspaceHero(props: ConversationWorkspaceHeroProps)
           </RailBlock>
         </aside>
 
-        {/* Center — animated Raman */}
+        {/* Center — living constellation */}
         <div className="order-1 flex flex-col gap-4">
-          <header className="flex flex-col gap-2">
+          <header className="flex flex-col items-center gap-2 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Ask Raman · Conversation studio
             </p>
-            <h1 className="font-heading text-3xl leading-tight tracking-tight text-foreground md:text-4xl">
-              What are we solving today?
+            <h1 className="font-heading text-4xl leading-[1.05] tracking-tight text-foreground md:text-5xl">
+              Ask Raman
             </h1>
-            {lastConversationTitle ? (
-              <p className="text-sm text-muted-foreground">
-                Last conversation: <span className="text-foreground/90">{lastConversationTitle}</span>
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Snap a photo, upload a worksheet, speak, or type.
-              </p>
-            )}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <p className="max-w-md text-sm text-muted-foreground md:text-[15px]">
+              Learn, explore, solve and understand anything.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <StudioStatChip label="Conversations" value={threadCount} />
               <StudioStatChip label="Answer modes" value={5} />
               <StudioStatChip label={listening ? "Listening…" : busy ? "Thinking…" : "Ready"} value="•" />
             </div>
+            {lastConversationTitle ? (
+              <p className="text-xs text-muted-foreground">
+                Last: <span className="text-foreground/80">{lastConversationTitle}</span>
+              </p>
+            ) : null}
           </header>
 
           <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 backdrop-blur-sm">
-            <RamanStage busy={busy} reduce={reduce} />
+            <ConstellationStage busy={busy} reduce={reduce} />
             {/* Composer prompt anchored bottom */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4">
-              <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-background/90 p-2 shadow-lg backdrop-blur">
-                <button onClick={onType} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90">
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/60 bg-background/90 p-2 shadow-lg backdrop-blur">
+                <button onClick={onType} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                   <Keyboard className="size-3.5" /> Type a question
                 </button>
-                <button onClick={onNewThread} className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-background px-3 py-2 text-xs font-medium transition hover:bg-muted">
+                <button onClick={onNewThread} className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-background px-3 py-2 text-xs font-medium transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
                   <Plus className="size-3.5" /> New thread
                 </button>
               </div>
