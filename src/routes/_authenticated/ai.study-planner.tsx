@@ -978,6 +978,17 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
   const totalMinutes = items.reduce((s: number, i: any) => s + i.duration_minutes, 0);
   const doneMinutes = items.filter((i: any) => i.completed).reduce((s: number, i: any) => s + i.duration_minutes, 0);
 
+  // Sound scaffolding — celebrate when the plan reaches 100% complete.
+  const celebratedRef = useRef(false);
+  useEffect(() => {
+    if (completion === 100 && items.length > 0 && !celebratedRef.current) {
+      celebratedRef.current = true;
+      playSoundEvent("planner_finished");
+      playSoundEvent("achievement_unlocked");
+    }
+    if (completion < 100) celebratedRef.current = false;
+  }, [completion, items.length]);
+
   function exportPDF() {
     if (!plan) return;
     const pdf = buildStudyPlannerPDF({
