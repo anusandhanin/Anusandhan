@@ -58,8 +58,9 @@ function RevisionPackPage() {
         </button>
 
         {isLoading ? (
-          <div className="rounded-3xl border border-border bg-card p-10 text-center text-sm text-muted-foreground inline-flex items-center justify-center gap-2 w-full">
-            <Loader2 className="size-4 animate-spin" /> Loading revision pack…
+          <div className="space-y-4" aria-busy="true" aria-live="polite">
+            <SkeletonHero />
+            <SkeletonList rows={4} />
           </div>
         ) : error || !data ? (
           <div className="rounded-3xl border border-destructive/40 bg-destructive/5 p-8 text-center">
