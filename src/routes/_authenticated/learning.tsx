@@ -19,7 +19,7 @@ import {
   type LearningHubData,
 } from "@/lib/learning-engine.functions";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonHero, SkeletonCard, SkeletonStat } from "@/components/ui/skeletons/premium";
 import { useAuth } from "@/lib/auth";
 
 // Always-visible above-the-fold sections stay eager
