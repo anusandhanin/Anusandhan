@@ -34,7 +34,6 @@ function SettingsOnboarding() {
         <PageHero
           eyebrow="Settings"
           title="Getting started"
-          description="Revisit your onboarding, reopen the guided tour, or show the first-week panel again."
         />
 
         <Section>
