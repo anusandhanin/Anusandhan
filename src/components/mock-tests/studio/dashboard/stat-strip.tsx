@@ -1,32 +1,60 @@
 import { Trophy, Target, Clock, Gauge, Flame, Timer } from "lucide-react";
 import { formatHours, type MockDashboardMetrics } from "./metrics";
 import { StatTile, type StatTileTone } from "@/components/system";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { COPY } from "@/lib/microcopy";
 
 type Tile = {
   icon: React.ReactNode;
   label: string;
-  value: string | number;
+  value: React.ReactNode;
   hint?: string;
   tone?: StatTileTone;
 };
 
 export function StatStrip({ metrics }: { metrics: MockDashboardMetrics }) {
   const tiles: Tile[] = [
-    { icon: <Trophy className="size-4" />, label: `Total ${COPY.terms.mock.toLowerCase()}s`, value: metrics.totalTests },
-    { icon: <Target className="size-4" />, label: `Avg ${COPY.terms.accuracy.toLowerCase()}`, value: `${metrics.avgAccuracy}%`, tone: "primary" },
-    { icon: <Gauge className="size-4" />, label: `Best ${COPY.terms.percentile.toLowerCase()}`, value: metrics.bestPercentile },
+    {
+      icon: <Trophy className="size-4" />,
+      label: `Total ${COPY.terms.mock.toLowerCase()}s`,
+      value: <AnimatedCounter value={metrics.totalTests} />,
+    },
+    {
+      icon: <Target className="size-4" />,
+      label: `Avg ${COPY.terms.accuracy.toLowerCase()}`,
+      value: (
+        <>
+          <AnimatedCounter value={metrics.avgAccuracy} />%
+        </>
+      ),
+      tone: "primary",
+    },
+    {
+      icon: <Gauge className="size-4" />,
+      label: `Best ${COPY.terms.percentile.toLowerCase()}`,
+      value: <AnimatedCounter value={metrics.bestPercentile} />,
+    },
     { icon: <Clock className="size-4" />, label: "Study time", value: formatHours(metrics.studyTimeSec) },
     {
       icon: <Flame className="size-4" />,
       label: COPY.terms.streak,
-      value: `${metrics.streakDays}d`,
+      value: (
+        <>
+          <AnimatedCounter value={metrics.streakDays} />d
+        </>
+      ),
       hint: metrics.streakDays >= 3 ? "Keep it alive" : "Attempt today",
     },
     {
       icon: <Timer className="size-4" />,
       label: "Time / question",
-      value: metrics.avgSecPerQuestion ? `${metrics.avgSecPerQuestion}s` : "—",
+      value: metrics.avgSecPerQuestion ? (
+        <>
+          <AnimatedCounter value={metrics.avgSecPerQuestion} />s
+        </>
+      ) : (
+        "—"
+      ),
     },
   ];
 
