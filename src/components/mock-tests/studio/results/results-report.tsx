@@ -743,6 +743,13 @@ export function ResultsReport({
   if ((attempt.correct || 0) >= 10) badges.push({ icon: Zap, label: "10+ correct", color: "#3b82f6" });
   if (accuracy >= 75) badges.push({ icon: Target, label: "Sharpshooter", color: "#10b981" });
   if (report.timeMgmt.quickWins >= 3) badges.push({ icon: Timer, label: "Quick reflex", color: "#8b5cf6" });
+
+  // Sound scaffolding — dispatch celebratory events on first mount for this attempt.
+  useEffect(() => {
+    playSoundEvent("mock_submitted");
+    if (scorePct >= 80 || badges.length >= 2) playSoundEvent("achievement_unlocked");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt.id]);
   if (badges.length === 0) badges.push({ icon: Award, label: "Attempt logged", color: "#64748b" });
   const milestones = [
     { label: "Completed the full paper", hit: (attempt.correct || 0) + (attempt.wrong || 0) + (attempt.skipped || 0) >= test.questions.length },
