@@ -199,13 +199,7 @@ function Section({
 }
 
 function SectionFallback({ label }: { label: string }) {
-  return (
-    <div
-      className="rounded-2xl bg-muted/40 h-56 animate-pulse"
-      role="status"
-      aria-label={`Loading ${label}`}
-    />
-  );
+  return <SkeletonCard className="h-56" aria-label={`Loading ${label}`} />;
 }
 
 function Lazy({ label, children }: { label: string; children: ReactNode }) {
