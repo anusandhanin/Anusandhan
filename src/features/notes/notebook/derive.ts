@@ -273,7 +273,7 @@ export function detectGaps(idx: NotebookIndex): Gap[] {
 /** Build a unified graph via RC6 so the notebook agrees with Home/Reader/Raman. */
 export function buildNotebookGraph(idx: NotebookIndex): UnifiedGraphSnapshot {
   const nodes: Array<{ id: string; kind: "subject" | "chapter" | "concept" | "note"; title: string; metadata?: Record<string, unknown> }> = [];
-  const edges: Array<{ from: string; to: string; kind: "appears_in" | "related" | "similar"; weight?: number }> = [];
+  const edges: Array<{ from: string; to: string; kind: "appears_in" | "related_to"; weight?: number }> = [];
 
   for (const s of idx.subjects) nodes.push({ id: s.id, kind: "subject", title: s.name });
   for (const c of idx.chapters) {
