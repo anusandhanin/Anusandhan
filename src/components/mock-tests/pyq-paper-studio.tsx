@@ -734,7 +734,7 @@ function SkeletonCard({ title, rows, tiles = false }: { title: string; rows: num
               </div>
               <div className="h-2 rounded-full bg-muted/70 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-indigo-500/40 to-purple-500/40 animate-pulse"
+                  className="h-full bg-gradient-to-r from-blue-500/40 to-indigo-500/40 animate-pulse"
                   style={{ width: `${80 - i * 10}%` }}
                 />
               </div>
