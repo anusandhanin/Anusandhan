@@ -65,6 +65,9 @@ export function useFlashcards(userId: string | undefined) {
     (cardId: string, confidence: Confidence) => {
       if (!store) return null;
       const res = reviewCard({ store, card_id: cardId, confidence });
+      // Sound scaffolding — dispatch only, no audio yet.
+      playSoundEvent("card_flip");
+      playSoundEvent(confidence === "hard" ? "error" : "success");
       emitLocal();
       return res;
     },
