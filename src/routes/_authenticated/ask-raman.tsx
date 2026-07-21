@@ -294,6 +294,22 @@ function AskRaman() {
       : t));
     setStreamingAnswer("");
     setBusy(false);
+    // Persist memory: subject/chapter from Raman context, concepts extracted, upload timeline.
+    try {
+      const intel = buildIntelligence({
+        message: aiMsg, question: q, attachments: attachFiles.length,
+        subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+      });
+      patchMemory(cur!.id, {
+        subject: ctx.chapter?.stage,
+        chapter: ctx.chapter?.label,
+        attachments: (getMemory(cur!.id).attachments || 0) + attachFiles.length,
+      });
+      if (intel.related.length) addConcepts(cur!.id, intel.related);
+      if (attachFiles.length) pushTimeline(cur!.id, { kind: "upload", label: `Uploaded ${attachFiles.length} file${attachFiles.length === 1 ? "" : "s"}` });
+      if (intel.related[0]) pushTimeline(cur!.id, { kind: "concept", label: `Discussed ${intel.related[0]}` });
+      refreshMemory();
+    } catch { /* memory is best-effort */ }
     setTimeout(() => textareaRef.current?.focus(), 0);
     void (async () => {
       await recordLearningEvent({
