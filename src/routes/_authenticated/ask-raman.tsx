@@ -184,7 +184,8 @@ function AskRaman() {
     setThreads([t, ...threads]);
     setActiveId(t.id);
     setSidebarOpen(false);
-    setTimeout(() => textareaRef.current?.focus(), 0);
+    pushTimeline(t.id, { kind: "started", label: "Started a new question" });
+    setTimeout(() => { refreshMemory(); textareaRef.current?.focus(); }, 0);
   };
 
   const removeThread = (id: string) => {
