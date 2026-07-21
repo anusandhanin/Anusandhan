@@ -709,6 +709,29 @@ function AskRaman() {
   );
 }
 
+function toFileList(files: File[]): FileList {
+  const dt = new DataTransfer();
+  for (const f of files) dt.items.add(f);
+  return dt.files;
+}
+
+function buildContinueItems(threads: PinnedThread[], ctx: ReturnType<typeof useRamanContext>): ContinueItem[] {
+  const out: ContinueItem[] = [];
+  const subject = ctx.chapter?.stage ?? ctx.exam?.name ?? "Study";
+  for (const t of threads.slice(0, 4)) {
+    if (!t.messages.length) continue;
+    const progress = Math.min(100, 20 + t.messages.length * 12);
+    out.push({
+      id: t.id,
+      topic: t.title,
+      subject,
+      lastOpened: new Date(t.updatedAt || t.createdAt).toLocaleDateString(),
+      progress,
+      prompt: `Continue where we left off on: ${t.title}`,
+    });
+  }
+  return out;
+
 // Given a message list and an assistant message id, return the text of the
 // user question that immediately precedes it (used for note titles / bookmarks).
 function findQuestionFor(messages: DoubtMessage[], assistantId: string): string | undefined {
