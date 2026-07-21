@@ -1,0 +1,11 @@
+export { LearningCoachPanel } from "./learning-coach-panel";
+export { SmartNextStep } from "./smart-next-step";
+export { DifficultySwitch } from "./difficulty-switch";
+export { LearningGap } from "./learning-gap";
+export { RevisionCoach } from "./revision-coach";
+export { StudySessionMode } from "./study-session-mode";
+export { PersonalInsights } from "./personal-insights";
+export { ExamAwareness } from "./exam-awareness";
+export { SmartMilestoneToast } from "./smart-milestones";
+export { MotivationStrip } from "./motivation";
+export { SessionWrapUp } from "./session-wrap-up";

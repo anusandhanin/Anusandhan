@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
   Camera, ImagePlus, FileText, Mic, Keyboard, Search, Pin, PinOff,
@@ -51,6 +51,27 @@ import { LearningTimeline } from "@/components/ask-raman/intelligence/learning-t
 import { ConversationSearch } from "@/components/ask-raman/intelligence/conversation-search";
 import { MemoryActions } from "@/components/ask-raman/intelligence/memory-actions";
 import { ExplainAnswer } from "@/components/ask-raman/intelligence/explain-answer";
+import {
+  buildCoachSnapshot, checkMilestones, detectGaps, examAwareness, insights,
+  markStudyActivity, motivation, nextStep, type Milestone,
+} from "@/lib/ask-raman/coach";
+import { SmartNextStep } from "@/components/ask-raman/coach/smart-next-step";
+import { DifficultySwitch } from "@/components/ask-raman/coach/difficulty-switch";
+import { LearningGap } from "@/components/ask-raman/coach/learning-gap";
+import { RevisionCoach } from "@/components/ask-raman/coach/revision-coach";
+import { ExamAwareness } from "@/components/ask-raman/coach/exam-awareness";
+import { PersonalInsights } from "@/components/ask-raman/coach/personal-insights";
+import { MotivationStrip } from "@/components/ask-raman/coach/motivation";
+import { StudySessionMode } from "@/components/ask-raman/coach/study-session-mode";
+import { SmartMilestoneToast } from "@/components/ask-raman/coach/smart-milestones";
+import { SessionWrapUp } from "@/components/ask-raman/coach/session-wrap-up";
+import type { StudySession } from "@/lib/ask-raman/study-session";
+import { findByTitle as findLearningMemory } from "@/lib/ask-raman/learning-memory";
+
+// Lazy-load the collapsible Learning Coach panel — trims initial bundle.
+const LearningCoachPanel = lazy(() =>
+  import("@/components/ask-raman/coach/learning-coach-panel").then((m) => ({ default: m.LearningCoachPanel })),
+);
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
@@ -154,6 +175,25 @@ function AskRaman() {
     }
     return map;
   }, [artifacts]);
+
+  // Coach snapshot — pure derivation from memory + artifacts + messages.
+  const coachSnapshot = useMemo(() => buildCoachSnapshot({
+    memory, artifacts, messages: active?.messages ?? [],
+    subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+  }), [memory, artifacts, active?.messages, ctx.chapter?.stage, ctx.chapter?.label]);
+
+  // Milestone celebrations — checked after activity, one toast at a time.
+  const [milestone, setMilestone] = useState<Milestone | null>(null);
+  useEffect(() => {
+    const found = checkMilestones({
+      memory, artifacts, messages: active?.messages ?? [],
+      subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+    });
+    if (found.length && !milestone) setMilestone(found[0]);
+  }, [memory, artifacts, active?.messages, ctx.chapter?.stage, ctx.chapter?.label, milestone]);
+
+  // Session wrap-up dialog.
+  const [wrapSession, setWrapSession] = useState<StudySession | null>(null);
 
   useEffect(() => {
     const t = loadDoubts() as PinnedThread[];
@@ -309,6 +349,7 @@ function AskRaman() {
       if (attachFiles.length) pushTimeline(cur!.id, { kind: "upload", label: `Uploaded ${attachFiles.length} file${attachFiles.length === 1 ? "" : "s"}` });
       if (intel.related[0]) pushTimeline(cur!.id, { kind: "concept", label: `Discussed ${intel.related[0]}` });
       refreshMemory();
+      markStudyActivity();
     } catch { /* memory is best-effort */ }
     setTimeout(() => textareaRef.current?.focus(), 0);
     void (async () => {
@@ -517,6 +558,25 @@ function AskRaman() {
                     }}
                   />
                   <LearningTimeline events={memory.timeline} />
+                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                    <LearningCoachPanel
+                      snapshot={coachSnapshot}
+                      onRevise={(title) => void send(`Give me a 5-minute revision of ${title}: 6 bullets + 3 rapid MCQs.`)}
+                      onWork={(title) => void send(`Explain ${title} again from scratch at my level, then give me 3 practice questions.`)}
+                    />
+                  </Suspense>
+                  <StudySessionMode
+                    topic={ctx.chapter?.label ?? memory.concepts[0]}
+                    onPrompt={(p) => void send(p)}
+                    onWrap={(s) => setWrapSession(s)}
+                  />
+                </div>
+              )}
+              {!active && (
+                <div className="mt-4">
+                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                    <LearningCoachPanel snapshot={coachSnapshot} />
+                  </Suspense>
                 </div>
               )}
             </div>
@@ -765,6 +825,46 @@ function AskRaman() {
                                 onPick={(p) => void send(p)}
                               />
                             )}
+                            {/* Coach layer — only on the latest assistant reply */}
+                            {isLast && (() => {
+                              const step = nextStep({
+                                memory, artifacts, messages: active!.messages,
+                                subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                                lastAnswer: m.text, lastConcept: primaryConcept,
+                              });
+                              const gaps = detectGaps(`${priorQ ?? ""} ${m.text}`);
+                              const exam = examAwareness(`${priorQ ?? ""} ${m.text}`);
+                              const memHit = primaryConcept ? findLearningMemory(primaryConcept, ctx.chapter?.stage) : null;
+                              const dueForRevision = memHit && !memHit.weak
+                                && memHit.strength >= 0.35
+                                && (Date.now() - memHit.updatedAt) >= 2 * 86_400_000;
+                              const insightItems = insights({
+                                memory, artifacts, messages: active!.messages,
+                                subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                              });
+                              const motiv = motivation({
+                                memory, artifacts, messages: active!.messages,
+                                subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                              });
+                              return (
+                                <>
+                                  {step && <SmartNextStep step={step} onPick={(p) => void send(p)} />}
+                                  {gaps.length > 0 && <LearningGap gaps={gaps} onPick={(p) => void send(p)} />}
+                                  {dueForRevision && primaryConcept && (
+                                    <RevisionCoach topic={primaryConcept} onPick={(p) => void send(p)} />
+                                  )}
+                                  {exam && <ExamAwareness tags={exam.tags} note={exam.note} exam={ctx.exam?.name} />}
+                                  <DifficultySwitch question={priorQ} onRegenerate={(p) => void send(p)} />
+                                  {insightItems.length > 0 && (
+                                    <div className="mt-3 rounded-2xl border border-border/60 bg-card/40 px-3 py-2.5">
+                                      <div className="text-[10.5px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">Your progress</div>
+                                      <PersonalInsights items={insightItems} />
+                                    </div>
+                                  )}
+                                  {motiv && <MotivationStrip message={motiv} />}
+                                </>
+                              );
+                            })()}
                           </>
                         }
                       />
@@ -932,6 +1032,34 @@ function AskRaman() {
         onClose={() => { setOcrOpen(false); setPendingFile(null); }}
         onConfirm={confirmOcr}
       />
+      {milestone && <SmartMilestoneToast milestone={milestone} onClose={() => setMilestone(null)} />}
+      {wrapSession && (
+        <SessionWrapUp
+          session={wrapSession}
+          snapshot={coachSnapshot}
+          concepts={memory?.concepts ?? []}
+          resources={artifacts.map((a) => a.title)}
+          onExport={async () => {
+            if (!active) { setWrapSession(null); return; }
+            const last = [...active.messages].reverse().find((m) => m.role === "assistant");
+            try {
+              const a = await generateArtifact("notes", {
+                threadId: active.id,
+                messageId: last?.id ?? active.messages[active.messages.length - 1]?.id ?? active.id,
+                answer: last?.text ?? "Session summary",
+                question: `Wrap-up of ${wrapSession.durationMin}-minute session on ${wrapSession.topic ?? "study"}`,
+                subject: ctx.chapter?.stage,
+                chapter: ctx.chapter?.label,
+              });
+              setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)]);
+              pushTimeline(active.id, { kind: "summary", label: `Exported session summary` });
+              refreshMemory();
+            } catch { /* export is best-effort */ }
+            setWrapSession(null);
+          }}
+          onClose={() => setWrapSession(null)}
+        />
+      )}
     </AppShell>
   );
 }
