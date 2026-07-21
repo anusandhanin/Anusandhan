@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { StudyContextHeader } from "@/components/classroom/study-context-header";
 
 export const Route = createFileRoute("/_authenticated/classroom")({
@@ -14,9 +14,14 @@ export const Route = createFileRoute("/_authenticated/classroom")({
 });
 
 function ClassroomLayout() {
+  // Hide the noisy study-context strip on the dashboard index.
+  // It remains available inside chapter / feature workspaces where the
+  // subject/chapter context is actually useful.
+  const matches = useMatches();
+  const isIndex = matches[matches.length - 1]?.routeId === "/_authenticated/classroom/";
   return (
     <>
-      <StudyContextHeader />
+      {!isIndex && <StudyContextHeader />}
       <Outlet />
     </>
   );
