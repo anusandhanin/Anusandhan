@@ -27,19 +27,20 @@ type Dna = Record<string, unknown> | null;
 
 type Stage = "upload" | "analyzing" | "review" | "generating";
 
+// Approved palette only: blue, emerald, amber, rose, slate.
 const TYPE_COLORS: Record<string, string> = {
-  mcq_single: "from-indigo-500 to-blue-500",
-  mcq_multi: "from-purple-500 to-fuchsia-500",
+  mcq_single: "from-blue-500 to-sky-500",
+  mcq_multi: "from-blue-600 to-indigo-500",
   true_false: "from-emerald-500 to-teal-500",
   assertion_reason: "from-amber-500 to-orange-500",
   numerical: "from-rose-500 to-red-500",
-  match: "from-cyan-500 to-sky-500",
-  case_study: "from-violet-500 to-indigo-500",
-  passage: "from-fuchsia-500 to-pink-500",
+  match: "from-sky-500 to-cyan-500",
+  case_study: "from-indigo-500 to-blue-500",
+  passage: "from-rose-500 to-amber-500",
   short: "from-slate-500 to-slate-400",
   long: "from-slate-600 to-slate-500",
-  fill_blank: "from-lime-500 to-green-500",
-  one_word: "from-yellow-500 to-amber-500",
+  fill_blank: "from-emerald-500 to-green-500",
+  one_word: "from-amber-500 to-yellow-500",
 };
 
 export function PyqPaperStudio({ onCancel, onCreated }: Props) {
