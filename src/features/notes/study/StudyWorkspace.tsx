@@ -32,6 +32,7 @@ const HistoryTab     = lazy(() => import("./tabs/HistoryTab"));
 
 export function StudyWorkspace({ noteId }: { noteId: string }) {
   const { data: note, isLoading, isError } = useStudyNote(noteId);
+  const learningObject = useLearningObjectFromRow(note ?? null);
   const [tab, setTab] = useState<StudyTabId>("overview");
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
