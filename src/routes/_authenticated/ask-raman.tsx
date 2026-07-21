@@ -565,8 +565,19 @@ function AskRaman() {
               </div>
             </div>
 
+            {/* Conversation memory summary — visible whenever this thread has state. */}
+            {!isEmpty && memory && (
+              <ConversationSummary
+                memory={memory}
+                artifacts={artifacts}
+                attachments={active!.messages.reduce((n, m) => n + (m.attachments?.length ?? 0), 0)}
+              />
+            )}
+
             {/* Reading surface — feels like a study document, not a chat log */}
-            <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite">
+            <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite"
+                 onScroll={(e) => { if (activeId) saveWorkspace(activeId, { scrollTop: e.currentTarget.scrollTop }); }}>
+
               {isEmpty ? (
                 <EmptyCanvas
                   chapter={ctx.chapter?.label}
