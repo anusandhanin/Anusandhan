@@ -41,6 +41,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPlannerRouteImport } from './routes/_authenticated/planner'
 import { Route as AuthenticatedPerformanceRouteImport } from './routes/_authenticated/performance'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedMistakeBookRouteImport } from './routes/_authenticated/mistake-book'
 import { Route as AuthenticatedMindMapsRouteImport } from './routes/_authenticated/mind-maps'
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated/mentor'
@@ -337,6 +338,11 @@ const AuthenticatedPerformanceRoute =
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMistakeBookRoute =
@@ -695,9 +701,9 @@ const AuthenticatedQuestIdRoute = AuthenticatedQuestIdRouteImport.update({
 } as any)
 const AuthenticatedNotesWorkspaceRoute =
   AuthenticatedNotesWorkspaceRouteImport.update({
-    id: '/notes/workspace',
-    path: '/notes/workspace',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/workspace',
+    path: '/workspace',
+    getParentRoute: () => AuthenticatedNotesRoute,
   } as any)
 const AuthenticatedExamStudioExamRoute =
   AuthenticatedExamStudioExamRouteImport.update({
@@ -1157,6 +1163,7 @@ export interface FileRoutesByFullPath {
   '/mentor': typeof AuthenticatedMentorRoute
   '/mind-maps': typeof AuthenticatedMindMapsRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
+  '/notes': typeof AuthenticatedNotesRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
@@ -1322,6 +1329,7 @@ export interface FileRoutesByTo {
   '/mentor': typeof AuthenticatedMentorRoute
   '/mind-maps': typeof AuthenticatedMindMapsRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
+  '/notes': typeof AuthenticatedNotesRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
@@ -1483,6 +1491,7 @@ export interface FileRoutesById {
   '/_authenticated/mentor': typeof AuthenticatedMentorRoute
   '/_authenticated/mind-maps': typeof AuthenticatedMindMapsRoute
   '/_authenticated/mistake-book': typeof AuthenticatedMistakeBookRoute
+  '/_authenticated/notes': typeof AuthenticatedNotesRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/performance': typeof AuthenticatedPerformanceRoute
   '/_authenticated/planner': typeof AuthenticatedPlannerRoute
@@ -1654,6 +1663,7 @@ export interface FileRouteTypes {
     | '/mentor'
     | '/mind-maps'
     | '/mistake-book'
+    | '/notes'
     | '/onboarding'
     | '/performance'
     | '/planner'
@@ -1819,6 +1829,7 @@ export interface FileRouteTypes {
     | '/mentor'
     | '/mind-maps'
     | '/mistake-book'
+    | '/notes'
     | '/onboarding'
     | '/performance'
     | '/planner'
@@ -1979,6 +1990,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mentor'
     | '/_authenticated/mind-maps'
     | '/_authenticated/mistake-book'
+    | '/_authenticated/notes'
     | '/_authenticated/onboarding'
     | '/_authenticated/performance'
     | '/_authenticated/planner'
@@ -2360,6 +2372,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notes': {
+      id: '/_authenticated/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof AuthenticatedNotesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mistake-book': {
@@ -2819,10 +2838,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/notes/workspace': {
       id: '/_authenticated/notes/workspace'
-      path: '/notes/workspace'
+      path: '/workspace'
       fullPath: '/notes/workspace'
       preLoaderRoute: typeof AuthenticatedNotesWorkspaceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedNotesRoute
     }
     '/_authenticated/exam-studio/$exam': {
       id: '/_authenticated/exam-studio/$exam'
@@ -3560,6 +3579,17 @@ const AuthenticatedExamStudioRouteWithChildren =
     AuthenticatedExamStudioRouteChildren,
   )
 
+interface AuthenticatedNotesRouteChildren {
+  AuthenticatedNotesWorkspaceRoute: typeof AuthenticatedNotesWorkspaceRoute
+}
+
+const AuthenticatedNotesRouteChildren: AuthenticatedNotesRouteChildren = {
+  AuthenticatedNotesWorkspaceRoute: AuthenticatedNotesWorkspaceRoute,
+}
+
+const AuthenticatedNotesRouteWithChildren =
+  AuthenticatedNotesRoute._addFileChildren(AuthenticatedNotesRouteChildren)
+
 interface AuthenticatedPyqsRouteChildren {
   AuthenticatedPyqsSessionIdRoute: typeof AuthenticatedPyqsSessionIdRoute
 }
@@ -3649,6 +3679,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
   AuthenticatedMindMapsRoute: typeof AuthenticatedMindMapsRoute
   AuthenticatedMistakeBookRoute: typeof AuthenticatedMistakeBookRoute
+  AuthenticatedNotesRoute: typeof AuthenticatedNotesRouteWithChildren
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPerformanceRoute: typeof AuthenticatedPerformanceRoute
   AuthenticatedPlannerRoute: typeof AuthenticatedPlannerRoute
@@ -3679,7 +3710,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiTutorRoute: typeof AuthenticatedAiTutorRoute
   AuthenticatedConceptTopicRoute: typeof AuthenticatedConceptTopicRoute
   AuthenticatedConceptsConceptIdRoute: typeof AuthenticatedConceptsConceptIdRoute
-  AuthenticatedNotesWorkspaceRoute: typeof AuthenticatedNotesWorkspaceRoute
   AuthenticatedQuestIdRoute: typeof AuthenticatedQuestIdRouteWithChildren
   AuthenticatedQuestObservatoryRoute: typeof AuthenticatedQuestObservatoryRoute
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
@@ -3726,6 +3756,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMentorRoute: AuthenticatedMentorRoute,
   AuthenticatedMindMapsRoute: AuthenticatedMindMapsRoute,
   AuthenticatedMistakeBookRoute: AuthenticatedMistakeBookRoute,
+  AuthenticatedNotesRoute: AuthenticatedNotesRouteWithChildren,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPerformanceRoute: AuthenticatedPerformanceRoute,
   AuthenticatedPlannerRoute: AuthenticatedPlannerRoute,
@@ -3756,7 +3787,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiTutorRoute: AuthenticatedAiTutorRoute,
   AuthenticatedConceptTopicRoute: AuthenticatedConceptTopicRoute,
   AuthenticatedConceptsConceptIdRoute: AuthenticatedConceptsConceptIdRoute,
-  AuthenticatedNotesWorkspaceRoute: AuthenticatedNotesWorkspaceRoute,
   AuthenticatedQuestIdRoute: AuthenticatedQuestIdRouteWithChildren,
   AuthenticatedQuestObservatoryRoute: AuthenticatedQuestObservatoryRoute,
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
