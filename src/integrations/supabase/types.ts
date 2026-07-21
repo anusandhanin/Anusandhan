@@ -6232,6 +6232,140 @@ export type Database = {
           },
         ]
       }
+      raman_artifacts: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          message_id: string | null
+          payload: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          message_id?: string | null
+          payload?: Json
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          message_id?: string | null
+          payload?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raman_artifacts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "raman_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "raman_artifacts_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "raman_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      raman_conversations: {
+        Row: {
+          context: Json
+          created_at: string
+          id: string
+          last_message_at: string | null
+          surface: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          context?: Json
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          surface?: string | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          context?: Json
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          surface?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      raman_messages: {
+        Row: {
+          content: string
+          context: Json
+          conversation_id: string
+          created_at: string
+          id: string
+          model: string | null
+          provider: string | null
+          role: string
+          tokens_completion: number | null
+          tokens_prompt: number | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          context?: Json
+          conversation_id: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          provider?: string | null
+          role: string
+          tokens_completion?: number | null
+          tokens_prompt?: number | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          context?: Json
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          model?: string | null
+          provider?: string | null
+          role?: string
+          tokens_completion?: number | null
+          tokens_prompt?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raman_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "raman_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       raman_priority_scores: {
         Row: {
           computed_at: string
@@ -6269,6 +6403,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      raman_rate_buckets: {
+        Row: {
+          bucket: string
+          count: number
+          user_id: string
+        }
+        Insert: {
+          bucket: string
+          count?: number
+          user_id: string
+        }
+        Update: {
+          bucket?: string
+          count?: number
+          user_id?: string
+        }
+        Relationships: []
       }
       raman_user_memory: {
         Row: {
