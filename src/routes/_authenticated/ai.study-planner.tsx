@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
+import { SkeletonHero, SkeletonList } from "@/components/ui/skeletons/premium";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
