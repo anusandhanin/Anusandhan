@@ -558,6 +558,25 @@ function AskRaman() {
                     }}
                   />
                   <LearningTimeline events={memory.timeline} />
+                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                    <LearningCoachPanel
+                      snapshot={coachSnapshot}
+                      onRevise={(title) => void send(`Give me a 5-minute revision of ${title}: 6 bullets + 3 rapid MCQs.`)}
+                      onWork={(title) => void send(`Explain ${title} again from scratch at my level, then give me 3 practice questions.`)}
+                    />
+                  </Suspense>
+                  <StudySessionMode
+                    topic={ctx.chapter?.label ?? memory.concepts[0]}
+                    onPrompt={(p) => void send(p)}
+                    onWrap={(s) => setWrapSession(s)}
+                  />
+                </div>
+              )}
+              {!active && (
+                <div className="mt-4">
+                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                    <LearningCoachPanel snapshot={coachSnapshot} />
+                  </Suspense>
                 </div>
               )}
             </div>
