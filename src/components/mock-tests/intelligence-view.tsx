@@ -28,12 +28,12 @@ export function RecoveryView({
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 text-white p-7">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-800 text-white p-7">
         <div className="absolute -top-20 -right-20 size-64 rounded-full bg-white/10 blur-3xl" />
         <div className="relative flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold opacity-90 mb-2">
-              <Sparkles className="size-4 animate-pulse" /> Recovery Mode
+              <Sparkles className="size-4" /> Recovery Mode
               <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">Placeholder</span>
             </div>
             <h1 className="font-heading text-3xl font-bold">Let's turn mistakes into mastery</h1>
