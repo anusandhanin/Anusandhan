@@ -6,6 +6,7 @@ import { DesktopShell } from "./desktop-shell";
 import { DesktopAuthHeader } from "./desktop-auth-header";
 import { WorkspaceChipRail } from "./workspace-sidebar";
 import { useOnboardingGate } from "@/hooks/use-onboarding-gate";
+import { ProductTour } from "@/components/first-run";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { MobileTopBar } from "./mobile-top-bar";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
@@ -184,6 +185,7 @@ export function AppShell({
       <AIDebugPanel />
       <FeedbackLauncher />
       {user ? <FloatingRamanAssistant /> : null}
+      {user ? <ProductTour /> : null}
     </div>
     </RC8Provider>
     </AppShellMountedContext.Provider>
