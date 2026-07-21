@@ -96,7 +96,11 @@ function NotesPage() {
         </div>
 
         {isLoading ? (
-          <SkeletonGrid count={4} className="sm:grid-cols-2 lg:grid-cols-2" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
         ) : isError ? (
           <ErrorState
             title="We couldn't load your notes"
@@ -104,33 +108,56 @@ function NotesPage() {
             onRetry={() => refetch()}
           />
         ) : filtered.length === 0 ? (
-          <EmptyState
-            title={q ? "No notes match that search" : "Your notebook is empty"}
-            description={
-              q
-                ? "Try a different keyword, or generate a new AI note from a chapter you're studying."
-                : "Generate your first AI note from any chapter — Raman condenses it into an exam-ready summary."
-            }
-            action={
-              <PrimaryButton to="/ai/notes">
-                <Sparkles className="size-4" aria-hidden /> Generate a note
-              </PrimaryButton>
-            }
-          />
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={TRANSITIONS.slow}
+          >
+            <EmptyState
+              title={q ? "No notes match that search" : "Your notebook is empty"}
+              description={
+                q
+                  ? "Try a different keyword, or generate a new AI note from a chapter you're studying."
+                  : "Generate your first AI note from any chapter — Raman condenses it into an exam-ready summary."
+              }
+              action={
+                <PrimaryButton to="/ai/notes">
+                  <Sparkles className="size-4" aria-hidden /> Generate a note
+                </PrimaryButton>
+              }
+            />
+          </motion.div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-4">
-            {filtered.map((n, i) => (
-              <Link
-                key={n.id}
-                to="/ai/notes"
-                style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                className="animate-fade-up motion-reduce:animate-none block p-6 bg-canvas-bg-alt/50 hover:bg-canvas-bg-alt rounded-[24px] transition"
-              >
-                <h3 className="font-heading text-lg font-semibold mb-2 text-canvas-ink">{n.title}</h3>
-                <p className="text-sm text-canvas-ink/65 whitespace-pre-wrap line-clamp-6">{n.content}</p>
-              </Link>
-            ))}
-          </div>
+          <motion.div
+            variants={staggerParent("base")}
+            initial="hidden"
+            animate="show"
+            className="grid gap-4 sm:grid-cols-2"
+          >
+            <AnimatePresence initial={false}>
+              {filtered.map((n) => (
+                <motion.div
+                  key={n.id}
+                  layout
+                  variants={fadeInUp}
+                  initial={reduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98, transition: TRANSITIONS.fast }}
+                  whileHover={reduced ? undefined : { y: -3, transition: TRANSITIONS.fast }}
+                  transition={TRANSITIONS.base}
+                  className="will-change-transform"
+                >
+                  <Link
+                    to="/ai/notes"
+                    className="block h-full p-6 bg-canvas-bg-alt/50 hover:bg-canvas-bg-alt rounded-[24px] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.12)] transition-[background-color,box-shadow] duration-200"
+                  >
+                    <h3 className="font-heading text-lg font-semibold mb-2 text-canvas-ink">{n.title}</h3>
+                    <p className="text-sm text-canvas-ink/65 whitespace-pre-wrap line-clamp-6">{n.content}</p>
+                  </Link>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
         {/* silence unused import */}
         <span className="sr-only"><NotebookPen /></span>
