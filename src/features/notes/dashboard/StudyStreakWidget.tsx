@@ -32,7 +32,7 @@ export function StudyStreakWidget({ notes }: { notes: StudyNote[] }) {
       <h2 id="notes-streak" className="sr-only">Study streak</h2>
       <div className="rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-canvas-line/50">
-          {items.map((it, i) => {
+          {items.map((it) => {
             const Icon = it.icon;
             return (
               <div key={it.label} className="flex items-center gap-3 p-4 sm:p-5">
@@ -44,7 +44,7 @@ export function StudyStreakWidget({ notes }: { notes: StudyNote[] }) {
                     {it.label}
                   </div>
                   <div className="mt-0.5 font-heading text-2xl font-bold text-canvas-ink tabular-nums">
-                    <AnimatedCounter value={it.value} delay={i * 60} />
+                    <AnimatedCounter value={it.value} />
                     {"suffix" in it && it.suffix ? <span className="text-base text-canvas-ink/50 ml-0.5">{it.suffix}</span> : null}
                   </div>
                 </div>
