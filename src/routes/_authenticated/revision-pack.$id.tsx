@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Download, Loader2, Sparkles, AlertTriangle } from "lucide-react";
+import { SkeletonHero, SkeletonList } from "@/components/ui/skeletons/premium";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { MarkdownView } from "@/components/ai/markdown-view";
