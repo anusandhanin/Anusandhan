@@ -67,6 +67,9 @@ import { SmartMilestoneToast } from "@/components/ask-raman/coach/smart-mileston
 import { SessionWrapUp } from "@/components/ask-raman/coach/session-wrap-up";
 import type { StudySession } from "@/lib/ask-raman/study-session";
 import { findByTitle as findLearningMemory } from "@/lib/ask-raman/learning-memory";
+import { CoachPanelSkeleton, ThinkingShimmer } from "@/components/ask-raman/skeletons";
+import { ShortcutsDialog } from "@/components/ask-raman/shortcuts-dialog";
+import { trackRaman } from "@/lib/ask-raman/analytics";
 
 // Lazy-load the collapsible Learning Coach panel — trims initial bundle.
 const LearningCoachPanel = lazy(() =>
@@ -278,6 +281,10 @@ function AskRaman() {
     setStreamingAnswer("");
     setStreamingCitations([]);
     setBusy(true);
+    trackRaman(cur.messages.length === 0 ? "conversation_started" : "prompt_submitted", {
+      threadId: cur.id, mode, attachments: attachFiles.length,
+    });
+    if (attachFiles.length) trackRaman("upload_completed", { threadId: cur.id, count: attachFiles.length });
 
     let answer = "";
     let capturedCitations: ChatCitation[] = [];
@@ -334,6 +341,7 @@ function AskRaman() {
       : t));
     setStreamingAnswer("");
     setBusy(false);
+    trackRaman("response_completed", { threadId: cur.id, mode, chars: answer.length, citations: capturedCitations.length });
     // Persist memory: subject/chapter from Raman context, concepts extracted, upload timeline.
     try {
       const intel = buildIntelligence({
@@ -558,11 +566,11 @@ function AskRaman() {
                     }}
                   />
                   <LearningTimeline events={memory.timeline} />
-                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                  <Suspense fallback={<CoachPanelSkeleton />}>
                     <LearningCoachPanel
                       snapshot={coachSnapshot}
-                      onRevise={(title) => void send(`Give me a 5-minute revision of ${title}: 6 bullets + 3 rapid MCQs.`)}
-                      onWork={(title) => void send(`Explain ${title} again from scratch at my level, then give me 3 practice questions.`)}
+                      onRevise={(title) => { trackRaman("coach_action_used", { action: "revise", title }); void send(`Give me a 5-minute revision of ${title}: 6 bullets + 3 rapid MCQs.`); }}
+                      onWork={(title) => { trackRaman("coach_action_used", { action: "work", title }); void send(`Explain ${title} again from scratch at my level, then give me 3 practice questions.`); }}
                     />
                   </Suspense>
                   <StudySessionMode
@@ -574,7 +582,7 @@ function AskRaman() {
               )}
               {!active && (
                 <div className="mt-4">
-                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                  <Suspense fallback={<CoachPanelSkeleton />}>
                     <LearningCoachPanel snapshot={coachSnapshot} />
                   </Suspense>
                 </div>
@@ -759,6 +767,7 @@ function AskRaman() {
                               onCreated={(a) => {
                                 setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)]);
                                 pushTimeline(active!.id, { kind: a.kind as any, label: `Generated ${a.kind}: ${a.title}` });
+                                trackRaman("resource_generated", { kind: a.kind, threadId: active!.id });
                                 refreshMemory();
                               }}
                               onDeleted={(id) => setArtifacts((prev) => prev.filter((x) => x.id !== id))}
@@ -888,12 +897,7 @@ function AskRaman() {
                       {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
                     </>
                   ) : (
-                    <div className="flex items-center gap-2 text-[13px] text-muted-foreground" aria-label="Raman is thinking">
-                      <span className="size-1.5 bg-brand rounded-full animate-pulse" />
-                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:150ms]" />
-                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:300ms]" />
-                      <span className="ml-1">Thinking…</span>
-                    </div>
+                    <ThinkingShimmer />
                   )}
                 </div>
               )}
@@ -1060,6 +1064,7 @@ function AskRaman() {
           onClose={() => setWrapSession(null)}
         />
       )}
+      <ShortcutsDialog />
     </AppShell>
   );
 }
