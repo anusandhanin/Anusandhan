@@ -103,7 +103,7 @@ export function StudyWorkspace({ noteId }: { noteId: string }) {
     : `${leftOpen ? "260px" : "0"} minmax(0, 1fr) ${rightOpen ? "320px" : "0"}`;
 
   return (
-    <AppShell hideChrome={focus}>
+    <AppShell>
       <div className={focus ? "bg-canvas-bg min-h-dvh" : ""}>
         <PageCanvas>
           {focus ? (

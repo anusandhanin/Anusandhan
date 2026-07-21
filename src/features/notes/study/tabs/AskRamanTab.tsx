@@ -43,7 +43,7 @@ export default function AskRamanTab({ note }: { note: StudyNoteRow }) {
               surface="notes"
               context={{
                 concept: { title: note.title, id: note.id },
-                document: { title: note.title, id: note.id, kind: "note" },
+                document: { title: note.title, id: note.id },
               }}
               label="Open a Raman conversation"
               className="[&>button]:bg-canvas-ink [&>button]:text-white [&>button]:border-canvas-ink [&>button]:px-4 [&>button]:py-2 [&>button]:text-sm"

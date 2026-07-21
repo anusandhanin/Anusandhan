@@ -72,7 +72,7 @@ export function RightPanel({ note, onOpenTab, onClose }: Props) {
           surface="notes"
           context={{
             concept: { title: note.title, id: note.id },
-            document: { title: note.title, id: note.id, kind: "note" },
+            document: { title: note.title, id: note.id },
           }}
           className="w-full [&>button]:w-full [&>button]:justify-center [&>button]:bg-canvas-ink [&>button]:text-white [&>button]:border-canvas-ink [&>button]:py-2 [&>button]:text-sm"
         />

@@ -25,7 +25,7 @@ export function useStudyNote(noteId: string) {
         .eq("id", noteId)
         .maybeSingle();
       if (error) throw error;
-      return (data ?? null) as StudyNoteRow | null;
+      return (data ?? null) as unknown as StudyNoteRow | null;
     },
   });
 }
@@ -40,7 +40,7 @@ export function useRelatedNotes(subject: string | null | undefined, excludeId: s
       if (subject) q = q.eq("subject", subject);
       const { data, error } = await q.order("updated_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as StudyNoteRow[];
+      return (data ?? []) as unknown as StudyNoteRow[];
     },
   });
 }
