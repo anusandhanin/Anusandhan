@@ -369,23 +369,18 @@ function HubBody({ name, data }: { name: string; data: LearningHubData }) {
 function HubSkeleton() {
   return (
     <div className="space-y-10" role="status" aria-label="Loading Learning Hub">
-      <Skeleton className="h-56 rounded-3xl" />
-      <div className="space-y-4">
-        <Skeleton className="h-7 w-40 rounded-md" />
-        <Skeleton className="h-36 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
+      <SkeletonHero />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SkeletonStat />
+        <SkeletonStat />
+        <SkeletonStat />
       </div>
-      <div className="space-y-4">
-        <Skeleton className="h-7 w-52 rounded-md" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Skeleton className="h-72 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
-        </div>
+      <SkeletonCard className="h-36" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SkeletonCard className="h-72" />
+        <SkeletonCard className="h-72" />
       </div>
-      <div className="space-y-4">
-        <Skeleton className="h-7 w-44 rounded-md" />
-        <Skeleton className="h-64 rounded-2xl" />
-      </div>
+      <SkeletonCard className="h-64" />
     </div>
   );
 }
