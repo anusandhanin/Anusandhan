@@ -561,11 +561,11 @@ function AskRaman() {
                     }}
                   />
                   <LearningTimeline events={memory.timeline} />
-                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                  <Suspense fallback={<CoachPanelSkeleton />}>
                     <LearningCoachPanel
                       snapshot={coachSnapshot}
-                      onRevise={(title) => void send(`Give me a 5-minute revision of ${title}: 6 bullets + 3 rapid MCQs.`)}
-                      onWork={(title) => void send(`Explain ${title} again from scratch at my level, then give me 3 practice questions.`)}
+                      onRevise={(title) => { trackRaman("coach_action_used", { action: "revise", title }); void send(`Give me a 5-minute revision of ${title}: 6 bullets + 3 rapid MCQs.`); }}
+                      onWork={(title) => { trackRaman("coach_action_used", { action: "work", title }); void send(`Explain ${title} again from scratch at my level, then give me 3 practice questions.`); }}
                     />
                   </Suspense>
                   <StudySessionMode
