@@ -666,7 +666,7 @@ function AnalyzingStage({ hint }: { hint?: string }) {
 
         <div className="mt-5 h-1.5 rounded-full bg-slate-800/70 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 transition-all duration-700 ease-out"
+            className="h-full bg-gradient-to-r from-indigo-500 via-indigo-500 to-rose-500 transition-all duration-700 ease-out"
             style={{ width: `${pct}%` }}
           />
         </div>

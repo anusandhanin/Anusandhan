@@ -86,7 +86,7 @@ function StatBlock({
     emerald: "text-emerald-600",
     amber: "text-amber-600",
     rose: "text-rose-600",
-    violet: "text-violet-600",
+    violet: "text-indigo-600",
   };
   return (
     <div className="rounded-2xl bg-slate-50/70 border border-black/[0.03] px-4 py-3.5">
@@ -151,7 +151,7 @@ function BigMetric({
   const colors: Record<string, string> = {
     blue: "from-blue-600 to-sky-500",
     emerald: "from-emerald-600 to-teal-500",
-    violet: "from-violet-600 to-fuchsia-500",
+    violet: "from-indigo-600 to-rose-500",
   };
   return (
     <div>
