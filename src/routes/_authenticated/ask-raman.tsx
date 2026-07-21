@@ -176,6 +176,25 @@ function AskRaman() {
     return map;
   }, [artifacts]);
 
+  // Coach snapshot — pure derivation from memory + artifacts + messages.
+  const coachSnapshot = useMemo(() => buildCoachSnapshot({
+    memory, artifacts, messages: active?.messages ?? [],
+    subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+  }), [memory, artifacts, active?.messages, ctx.chapter?.stage, ctx.chapter?.label]);
+
+  // Milestone celebrations — checked after activity, one toast at a time.
+  const [milestone, setMilestone] = useState<Milestone | null>(null);
+  useEffect(() => {
+    const found = checkMilestones({
+      memory, artifacts, messages: active?.messages ?? [],
+      subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+    });
+    if (found.length && !milestone) setMilestone(found[0]);
+  }, [memory, artifacts, active?.messages, ctx.chapter?.stage, ctx.chapter?.label, milestone]);
+
+  // Session wrap-up dialog.
+  const [wrapSession, setWrapSession] = useState<StudySession | null>(null);
+
   useEffect(() => {
     const t = loadDoubts() as PinnedThread[];
     setThreads(t);
