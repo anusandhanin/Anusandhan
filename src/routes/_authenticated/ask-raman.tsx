@@ -1058,6 +1058,7 @@ function AskRaman() {
           onClose={() => setWrapSession(null)}
         />
       )}
+      <ShortcutsDialog />
     </AppShell>
   );
 }
