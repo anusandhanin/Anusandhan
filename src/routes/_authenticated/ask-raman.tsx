@@ -816,6 +816,12 @@ function AskRaman() {
               </div>
             )}
 
+            {/* Awareness of already-uploaded material in this thread */}
+            {active && (() => {
+              const uploaded = active.messages.flatMap((m) => m.attachments ?? []);
+              return uploaded.length ? <UploadBanner files={uploaded} /> : null;
+            })()}
+
             {/* Composer — the hero */}
             <div className="mt-4 bg-card border border-border/70 rounded-3xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] focus-within:border-brand/50 focus-within:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-10px_rgba(59,130,246,0.18)] transition">
               {files.length > 0 && (
