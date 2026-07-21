@@ -83,7 +83,7 @@ function SettingsOnboarding() {
           </div>
         </Section>
 
-        <Section title="Beginner milestones" description={`${unlocked} of ${BEGINNER_MILESTONES.length} unlocked`}>
+        <Section title={`Beginner milestones · ${unlocked} of ${BEGINNER_MILESTONES.length} unlocked`}>
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             {BEGINNER_MILESTONES.map((m) => {
               const done = state.milestonesUnlocked[m.key];
