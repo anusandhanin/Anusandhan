@@ -33,7 +33,7 @@ function emit({ level, event, message, data, durationMs }: LogPayload) {
 
   try {
     const obs = getObservability();
-    obs.events.emit("custom", { event, ...record });
+    obs.events.emit("custom", { ...record });
     if (level === "error") {
       obs.metrics.counter(METRIC.provider.failure, 1, { event });
     }
