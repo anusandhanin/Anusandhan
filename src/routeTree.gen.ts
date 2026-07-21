@@ -89,6 +89,7 @@ import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
 import { Route as AuthenticatedStudyTestStudioRouteImport } from './routes/_authenticated/study.test-studio'
 import { Route as AuthenticatedStudyHubNewRouteImport } from './routes/_authenticated/study-hub.new'
 import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authenticated/study-hub.$topic'
+import { Route as AuthenticatedSettingsOnboardingRouteImport } from './routes/_authenticated/settings.onboarding'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedSettingsFocusRouteImport } from './routes/_authenticated/settings.focus'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
@@ -596,6 +597,12 @@ const AuthenticatedStudyHubTopicRoute =
   AuthenticatedStudyHubTopicRouteImport.update({
     id: '/study-hub/$topic',
     path: '/study-hub/$topic',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsOnboardingRoute =
+  AuthenticatedSettingsOnboardingRouteImport.update({
+    id: '/settings/onboarding',
+    path: '/settings/onboarding',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsNotificationsRoute =
@@ -1254,6 +1261,7 @@ export interface FileRoutesByFullPath {
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/settings/onboarding': typeof AuthenticatedSettingsOnboardingRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/study/test-studio': typeof AuthenticatedStudyTestStudioRoute
@@ -1414,6 +1422,7 @@ export interface FileRoutesByTo {
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/settings/onboarding': typeof AuthenticatedSettingsOnboardingRoute
   '/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/study/test-studio': typeof AuthenticatedStudyTestStudioRoute
@@ -1588,6 +1597,7 @@ export interface FileRoutesById {
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
   '/_authenticated/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
+  '/_authenticated/settings/onboarding': typeof AuthenticatedSettingsOnboardingRoute
   '/_authenticated/study-hub/$topic': typeof AuthenticatedStudyHubTopicRoute
   '/_authenticated/study-hub/new': typeof AuthenticatedStudyHubNewRoute
   '/_authenticated/study/test-studio': typeof AuthenticatedStudyTestStudioRoute
@@ -1762,6 +1772,7 @@ export interface FileRouteTypes {
     | '/revision-pack/$id'
     | '/settings/focus'
     | '/settings/notifications'
+    | '/settings/onboarding'
     | '/study-hub/$topic'
     | '/study-hub/new'
     | '/study/test-studio'
@@ -1922,6 +1933,7 @@ export interface FileRouteTypes {
     | '/revision-pack/$id'
     | '/settings/focus'
     | '/settings/notifications'
+    | '/settings/onboarding'
     | '/study-hub/$topic'
     | '/study-hub/new'
     | '/study/test-studio'
@@ -2095,6 +2107,7 @@ export interface FileRouteTypes {
     | '/_authenticated/revision-pack/$id'
     | '/_authenticated/settings/focus'
     | '/_authenticated/settings/notifications'
+    | '/_authenticated/settings/onboarding'
     | '/_authenticated/study-hub/$topic'
     | '/_authenticated/study-hub/new'
     | '/_authenticated/study/test-studio'
@@ -2744,6 +2757,13 @@ declare module '@tanstack/react-router' {
       path: '/study-hub/$topic'
       fullPath: '/study-hub/$topic'
       preLoaderRoute: typeof AuthenticatedStudyHubTopicRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/onboarding': {
+      id: '/_authenticated/settings/onboarding'
+      path: '/settings/onboarding'
+      fullPath: '/settings/onboarding'
+      preLoaderRoute: typeof AuthenticatedSettingsOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/notifications': {
@@ -3780,6 +3800,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
   AuthenticatedSettingsFocusRoute: typeof AuthenticatedSettingsFocusRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
+  AuthenticatedSettingsOnboardingRoute: typeof AuthenticatedSettingsOnboardingRoute
   AuthenticatedStudyHubTopicRoute: typeof AuthenticatedStudyHubTopicRoute
   AuthenticatedStudyHubNewRoute: typeof AuthenticatedStudyHubNewRoute
   AuthenticatedStudyTestStudioRoute: typeof AuthenticatedStudyTestStudioRoute
@@ -3858,6 +3879,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsFocusRoute: AuthenticatedSettingsFocusRoute,
   AuthenticatedSettingsNotificationsRoute:
     AuthenticatedSettingsNotificationsRoute,
+  AuthenticatedSettingsOnboardingRoute: AuthenticatedSettingsOnboardingRoute,
   AuthenticatedStudyHubTopicRoute: AuthenticatedStudyHubTopicRoute,
   AuthenticatedStudyHubNewRoute: AuthenticatedStudyHubNewRoute,
   AuthenticatedStudyTestStudioRoute: AuthenticatedStudyTestStudioRoute,
