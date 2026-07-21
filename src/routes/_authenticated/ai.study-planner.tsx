@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { playSoundEvent } from "@/lib/sound/events";
 import { buildStudyPlannerPDF } from "@/lib/pdf";
 import {
   CalendarRange, Plus, Sparkles, Check, Target, BookOpen, Brain, Layers,
@@ -977,6 +978,17 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
   const completion = items.length ? Math.round((items.filter((i: any) => i.completed).length / items.length) * 100) : 0;
   const totalMinutes = items.reduce((s: number, i: any) => s + i.duration_minutes, 0);
   const doneMinutes = items.filter((i: any) => i.completed).reduce((s: number, i: any) => s + i.duration_minutes, 0);
+
+  // Sound scaffolding — celebrate when the plan reaches 100% complete.
+  const celebratedRef = useRef(false);
+  useEffect(() => {
+    if (completion === 100 && items.length > 0 && !celebratedRef.current) {
+      celebratedRef.current = true;
+      playSoundEvent("planner_finished");
+      playSoundEvent("achievement_unlocked");
+    }
+    if (completion < 100) celebratedRef.current = false;
+  }, [completion, items.length]);
 
   function exportPDF() {
     if (!plan) return;

@@ -37,6 +37,7 @@ import { ResultsView } from "@/components/quiz/results-view";
 import { PyqQuizPanel } from "@/components/quiz/pyq-quiz-panel";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
+import { playSoundEvent } from "@/lib/sound/events";
 import {
   generateFlashcardsFromQuiz,
   generateRevisionPackFromQuiz,
@@ -211,12 +212,13 @@ function QuizStudioPage() {
       <RunnerShell
         quiz={activeQuiz}
         resumeAttemptId={inProgressByQuiz.get(activeQuiz.id)?.id}
-        onDone={(attId) =>
+        onDone={(attId) => {
+          playSoundEvent("success");
           navigate({
             to: "/ai/quiz-studio",
             search: { view: "library", quiz: activeQuiz.id, results: attId } as any,
-          })
-        }
+          });
+        }}
         onExit={() => navigate({ to: "/ai/quiz-studio", search: { view: "library" } as any })}
       />
     );
