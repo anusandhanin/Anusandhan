@@ -577,7 +577,7 @@ function AskRaman() {
               )}
               {!active && (
                 <div className="mt-4">
-                  <Suspense fallback={<div className="h-24 rounded-2xl bg-muted/40 animate-pulse" aria-hidden />}>
+                  <Suspense fallback={<CoachPanelSkeleton />}>
                     <LearningCoachPanel snapshot={coachSnapshot} />
                   </Suspense>
                 </div>
