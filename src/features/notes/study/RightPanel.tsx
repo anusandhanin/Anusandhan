@@ -148,6 +148,26 @@ export function RightPanel({ note, onOpenTab, onClose }: Props) {
           <QuickBtn icon={ImageIcon}  label="Infographic" onClick={() => onOpenTab("infographic")} tint="bg-teal-50 text-teal-700" />
         </div>
       </section>
+
+      {/* Universal Learning Object — related representations + save */}
+      {learningObject ? (
+        <>
+          <RelatedRepresentations object={learningObject} onGenerate={openRepresentation} />
+          <div className="flex justify-end">
+            <SaveToNotebook
+              variant="ghost"
+              input={{
+                objectId: learningObject.id,
+                title: learningObject.title,
+                subject: learningObject.subject,
+                chapter: learningObject.chapter,
+                from: "note",
+                payload: { noteId: learningObject.id },
+              }}
+            />
+          </div>
+        </>
+      ) : null}
     </motion.aside>
   );
 }
