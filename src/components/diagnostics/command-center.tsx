@@ -53,13 +53,18 @@ export function DiagnosticsCommandCenter() {
   const recentErrors = useMemo(() => {
     try {
       const obs = getObservability();
-      // Access the events collector's recent buffer when available.
-      const anyObs = obs as unknown as { events?: { recent?: () => Array<{ name: string; level?: string; attributes?: Record<string, unknown> }> } };
-      const list = anyObs.events?.recent?.() ?? [];
-      return list.filter((e) => e.level === "error").slice(-8).reverse();
+      const list = obs.events.query((e) => e.type === "custom" && (e.payload?.level === "error"));
+      return list
+        .slice(-8)
+        .reverse()
+        .map((e) => ({
+          name: String(e.payload?.event ?? "error"),
+          message: e.payload?.message ? String(e.payload.message) : undefined,
+        }));
     } catch {
-      return [];
+      return [] as Array<{ name: string; message?: string }>;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now]);
 
   const signals: Signal[] = [
@@ -115,7 +120,7 @@ export function DiagnosticsCommandCenter() {
             {recentErrors.map((e, i) => (
               <li key={i} className="rounded border border-border bg-muted/30 px-2 py-1">
                 <span className="text-destructive font-semibold">{e.name}</span>
-                {e.attributes?.message ? <span className="text-muted-foreground"> — {String(e.attributes.message)}</span> : null}
+                {e.message ? <span className="text-muted-foreground"> — {e.message}</span> : null}
               </li>
             ))}
           </ul>

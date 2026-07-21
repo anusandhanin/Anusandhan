@@ -7,6 +7,7 @@ import { DesktopAuthHeader } from "./desktop-auth-header";
 import { WorkspaceChipRail } from "./workspace-sidebar";
 import { useOnboardingGate } from "@/hooks/use-onboarding-gate";
 import { ProductTour } from "@/components/first-run";
+import { OfflineBanner } from "@/components/reliability";
 import { MobileBottomNav } from "./mobile-bottom-nav";
 import { MobileTopBar } from "./mobile-top-bar";
 import { AIDebugPanel } from "@/components/ai/ai-debug-panel";
@@ -116,6 +117,7 @@ export function AppShell({
     <RC8Provider>
     <div className="min-h-dvh bg-surface overflow-x-hidden">
       <ScrollProgress />
+      <OfflineBanner />
 
 
 
