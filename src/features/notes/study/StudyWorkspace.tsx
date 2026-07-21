@@ -217,3 +217,17 @@ export function StudyWorkspace({ noteId }: { noteId: string }) {
     </AppShell>
   );
 }
+
+function tabToKind(tab: StudyTabId): RepresentationKind | undefined {
+  switch (tab) {
+    case "reading": return "note";
+    case "flashcards": return "flashcards";
+    case "quiz": return "quiz";
+    case "mindmap": return "mindmap";
+    case "infographic": return "infographic";
+    case "practice": return "practice";
+    case "revision": return "revision";
+    case "raman": return "raman";
+    default: return undefined;
+  }
+}
