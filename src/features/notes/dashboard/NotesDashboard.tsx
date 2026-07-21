@@ -15,6 +15,11 @@ import { ContinueLearning } from "./ContinueLearning";
 import { QuickActionsGrid } from "./QuickActionsGrid";
 import { RecentPreviewCard } from "./RecentPreviewCard";
 import { NotesSidebar } from "./NotesSidebar";
+import { TodaysRevision } from "./TodaysRevision";
+import { StudyStreakWidget } from "./StudyStreakWidget";
+import { RamanRecommends } from "./RamanRecommends";
+import { PinnedNotes } from "./PinnedNotes";
+import { RecentActivity } from "./RecentActivity";
 import type { StudyNote } from "./types";
 
 export function NotesDashboard() {
@@ -85,7 +90,12 @@ export function NotesDashboard() {
           <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
             <div className="min-w-0">
               <ContinueLearning notes={data} />
+              <StudyStreakWidget notes={data} />
+              <TodaysRevision notes={data} />
               <QuickActionsGrid />
+              <RamanRecommends notes={data} />
+              <PinnedNotes notes={data} />
+              <RecentActivity notes={data} />
               <RecentPreviewCard notes={data} />
             </div>
             <NotesSidebar notes={data} />
