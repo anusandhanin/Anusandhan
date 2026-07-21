@@ -256,7 +256,7 @@ export function TodaysMission({
           <p className="text-balance">{coaching.text}</p>
         ) : coaching.loading ? (
           <span className="inline-flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            <span className="shimmer-surface inline-block h-2.5 w-40 rounded-full" aria-hidden />
             Raman is preparing today's note…
           </span>
         ) : (
