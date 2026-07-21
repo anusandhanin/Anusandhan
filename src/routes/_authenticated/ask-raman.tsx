@@ -19,7 +19,6 @@ import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 import { useRamanContext } from "@/lib/raman-context";
 import { CameraCapture } from "@/components/ask-raman/camera-capture";
 import { OcrReview } from "@/components/ask-raman/ocr-review";
-import { PostAnswerActions } from "@/components/ask-raman/post-answer-actions";
 import { AnswerDocument } from "@/components/ask-raman/answer-document";
 import {
   ASK_RAMAN_ACCEPT, compressImage, fileToDataUrl, isImage, isPdf, validateSize,
@@ -28,6 +27,15 @@ import {
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
 import { ConversationWorkspaceHero } from "@/components/ask-raman/hero/ConversationWorkspaceHero";
 import { EmptyCanvas, type ContinueItem } from "@/components/ask-raman/empty-canvas";
+import { UniversalActionBar } from "@/components/ask-raman/universal-action-bar";
+import { MessageFooter } from "@/components/ask-raman/message-footer";
+import { InlineArtifact } from "@/components/ask-raman/inline-artifact";
+import { ArtifactSidebar } from "@/components/ask-raman/artifact-sidebar";
+import {
+  type Artifact, type ArtifactKind, listArtifacts, deleteArtifact, updateArtifact,
+} from "@/lib/ask-raman/artifacts";
+import { generateArtifact } from "@/lib/ask-raman/generators";
+import { addBookmark } from "@/lib/bookmarks";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
