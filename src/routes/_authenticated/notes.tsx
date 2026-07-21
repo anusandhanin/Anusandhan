@@ -1,13 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { Search, NotebookPen, Plus, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { ErrorState, SkeletonGrid } from "@/components/ui/state";
+import { ErrorState } from "@/components/ui/state";
 import { PageCanvas, PrimaryButton, EmptyState } from "@/components/canvas";
 import { FloatingFocusButton } from "@/lib/focus-mode";
 import { FeaturePageHero, HERO_PRESETS } from "@/components/feature-board";
+import { SkeletonCard } from "@/components/ui/skeletons/premium";
+import { fadeInUp, staggerParent, TRANSITIONS } from "@/lib/motion/presets";
+import { useReducedMotion } from "@/lib/motion/use-reduced-motion";
 
 export const Route = createFileRoute("/_authenticated/notes")({
   head: () => ({ meta: [{ title: "Study Notes — Anusandhan" }] }),
