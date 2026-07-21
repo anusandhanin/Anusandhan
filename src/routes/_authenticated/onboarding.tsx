@@ -7,6 +7,7 @@ import {
   GraduationCap, Rocket, CheckCircle2, ChevronRight, BookOpen,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { SkeletonHero, SkeletonList } from "@/components/ui/skeletons/premium";
 import { useAuth } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { setPrimaryExam } from "@/lib/exam.functions";
