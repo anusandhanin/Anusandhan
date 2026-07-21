@@ -28,12 +28,12 @@ export function RecoveryView({
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 text-white p-7">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-800 text-white p-7">
         <div className="absolute -top-20 -right-20 size-64 rounded-full bg-white/10 blur-3xl" />
         <div className="relative flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold opacity-90 mb-2">
-              <Sparkles className="size-4 animate-pulse" /> Recovery Mode
+              <Sparkles className="size-4" /> Recovery Mode
               <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">Placeholder</span>
             </div>
             <h1 className="font-heading text-3xl font-bold">Let's turn mistakes into mastery</h1>
@@ -88,7 +88,7 @@ function RecoveryPanel({ report, onRetryTest }: { report: RecoveryReport; onRetr
         <Metric icon={AlertCircle} tint="from-rose-500 to-pink-600" label="Marks Lost" value={`-${report.marksLost}`} />
         <Metric icon={Target}      tint="from-amber-500 to-orange-600" label="Confidence (AI)" value={`${report.confidence}%`} />
         <Metric icon={Zap}         tint="from-emerald-500 to-teal-600" label="Readiness (AI)" value={`${report.readiness}%`} />
-        <Metric icon={Trophy}      tint="from-indigo-500 to-violet-600" label="Wrong" value={report.wrong.length} />
+        <Metric icon={Trophy}      tint="from-indigo-500 to-indigo-600" label="Wrong" value={report.wrong.length} />
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">
@@ -116,7 +116,7 @@ function RecoveryPanel({ report, onRetryTest }: { report: RecoveryReport; onRetr
         </div>
 
         {/* suggestions */}
-        <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-50 to-fuchsia-50 dark:from-indigo-950 dark:to-fuchsia-950 border border-indigo-100 dark:border-indigo-900">
+        <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-50 to-rose-50 dark:from-indigo-950 dark:to-rose-950 border border-indigo-100 dark:border-indigo-900">
           <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Sparkles className="size-4 text-indigo-600" /> Suggestions</h3>
           <ul className="space-y-2 text-sm">
             {report.suggestions.map((s, i) => (
@@ -134,7 +134,7 @@ function RecoveryPanel({ report, onRetryTest }: { report: RecoveryReport; onRetr
         <TopicCard title="Weak Topics" rows={report.weakTopics} tone="rose" icon={AlertCircle} />
         <TopicCard title="Strong Topics" rows={report.strongTopics} tone="emerald" icon={Trophy} />
         <div className="p-5 rounded-3xl bg-card border border-border">
-          <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Brain className="size-4 text-violet-600" /> Concept Gaps</h3>
+          <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Brain className="size-4 text-indigo-600" /> Concept Gaps</h3>
           {report.conceptGaps.length === 0 ? (
             <p className="text-sm text-muted-foreground">No gaps detected.</p>
           ) : (
@@ -301,7 +301,7 @@ function StatMini({ label, value, tone }: { label: string; value: number; tone: 
 function ConfidenceCard({ cal }: { cal: RecoveryReport["confidenceCal"] }) {
   return (
     <div className="p-5 rounded-3xl bg-card border border-border">
-      <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Target className="size-4 text-violet-600" /> Confidence Calibration</h3>
+      <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Target className="size-4 text-indigo-600" /> Confidence Calibration</h3>
       <div className="flex items-baseline gap-2">
         <div className="text-3xl font-bold tabular-nums">{cal.calibrationScore}</div>
         <div className="text-xs text-muted-foreground">/ 100 self-awareness</div>
@@ -489,7 +489,7 @@ function MentorPanel({ tests, attempts }: { tests: MockTest[]; attempts: MockAtt
 
   return (
     <div className="space-y-4">
-      <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white">
+      <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-white">
         <div className="flex items-center gap-3">
           <div className="size-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">
             <Brain className="size-6" />
@@ -660,7 +660,7 @@ function WeakDashboard({ tests, attempts }: { tests: MockTest[]; attempts: MockA
         <TopicCard title="Weakest Chapters" rows={data.chapters} tone="rose" icon={AlertCircle} />
         <TopicCard title="Subjects" rows={data.subjects} tone="emerald" icon={Trophy} />
         <div className="p-5 rounded-3xl bg-card border border-border">
-          <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Brain className="size-4 text-violet-600" /> Most Missed Concepts</h3>
+          <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Brain className="size-4 text-indigo-600" /> Most Missed Concepts</h3>
           {data.concepts.length === 0 ? <p className="text-sm text-muted-foreground">No data yet.</p> : (
             <ul className="space-y-2 text-sm">
               {data.concepts.map(([k, n]) => (
@@ -671,8 +671,8 @@ function WeakDashboard({ tests, attempts }: { tests: MockTest[]; attempts: MockA
         </div>
       </div>
 
-      <div className="p-5 rounded-3xl bg-gradient-to-br from-violet-50 to-fuchsia-50 dark:from-violet-950 dark:to-fuchsia-950 border border-violet-100 dark:border-violet-900">
-        <h3 className="font-heading font-bold mb-2 flex items-center gap-2"><TrendingUp className="size-4 text-violet-600" /> Confidence Trend</h3>
+      <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-50 to-rose-50 dark:from-indigo-950 dark:to-rose-950 border border-indigo-100 dark:border-indigo-900">
+        <h3 className="font-heading font-bold mb-2 flex items-center gap-2"><TrendingUp className="size-4 text-indigo-600" /> Confidence Trend</h3>
         <p className="text-xs text-muted-foreground">Placeholder — once 5+ attempts are logged, a confidence sparkline will appear here.</p>
       </div>
     </div>
@@ -704,7 +704,7 @@ function PredictionPanel({ tests, attempts }: { tests: MockTest[]; attempts: Moc
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Metric icon={TrendingUp} tint="from-emerald-500 to-teal-600" label="Est. Improvement" value={`+${p.estimatedImprovement}%`} />
-        <Metric icon={ListChecks} tint="from-indigo-500 to-violet-600" label="Revision Done" value={`${p.revisionCompletion}%`} />
+        <Metric icon={ListChecks} tint="from-indigo-500 to-indigo-600" label="Revision Done" value={`${p.revisionCompletion}%`} />
         <Metric icon={Flame}      tint="from-orange-500 to-rose-600" label="Consistency" value={`${p.consistency}%`} />
         <Metric icon={Trophy}     tint="from-amber-500 to-yellow-500" label="Attempts" value={submitted.length} />
       </div>
@@ -736,7 +736,7 @@ function TimelinePanel({ tests, attempts }: { tests: MockTest[]; attempts: MockA
   return (
     <div className="space-y-4">
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <Metric icon={GraduationCap} tint="from-indigo-500 to-violet-600" label="Mocks Taken" value={submitted.length} />
+        <Metric icon={GraduationCap} tint="from-indigo-500 to-indigo-600" label="Mocks Taken" value={submitted.length} />
         <Metric icon={Clock}         tint="from-emerald-500 to-teal-600" label="Study Time" value={`${Math.round(totalSec / 3600)}h`} />
         <Metric icon={Flame}         tint="from-orange-500 to-rose-600" label="Active Days" value={days.size} />
         <Metric icon={Award}         tint="from-amber-500 to-yellow-500" label="Best Accuracy" value={`${submitted.reduce((m, a) => Math.max(m, a.accuracy || 0), 0)}%`} />
@@ -777,7 +777,7 @@ function TimelinePanel({ tests, attempts }: { tests: MockTest[]; attempts: MockA
           <div><div className="font-semibold text-sm">Certificates</div><div className="text-xs text-muted-foreground">View earned</div></div>
         </Link>
         <Link to="/bookmarks" className="p-4 rounded-2xl bg-card border border-border hover:border-indigo-300 flex items-center gap-3">
-          <Bookmark className="size-5 text-fuchsia-600" />
+          <Bookmark className="size-5 text-rose-600" />
           <div><div className="font-semibold text-sm">Bookmarks</div><div className="text-xs text-muted-foreground">Saved questions</div></div>
         </Link>
       </div>

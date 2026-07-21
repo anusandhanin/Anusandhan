@@ -412,9 +412,9 @@ function MistakeBlock({ kind }: { kind: MistakeKind }) {
     rose:    "from-rose-50 to-white dark:from-rose-500/10 dark:to-slate-900/40 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200",
     amber:   "from-amber-50 to-white dark:from-amber-500/10 dark:to-slate-900/40 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200",
     orange:  "from-orange-50 to-white dark:from-orange-500/10 dark:to-slate-900/40 border-orange-200 dark:border-orange-500/30 text-orange-800 dark:text-orange-200",
-    violet:  "from-violet-50 to-white dark:from-violet-500/10 dark:to-slate-900/40 border-violet-200 dark:border-violet-500/30 text-violet-800 dark:text-violet-200",
+    violet:  "from-indigo-50 to-white dark:from-indigo-500/10 dark:to-slate-900/40 border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200",
     blue:    "from-blue-50 to-white dark:from-blue-500/10 dark:to-slate-900/40 border-blue-200 dark:border-blue-500/30 text-blue-800 dark:text-blue-200",
-    fuchsia: "from-fuchsia-50 to-white dark:from-fuchsia-500/10 dark:to-slate-900/40 border-fuchsia-200 dark:border-fuchsia-500/30 text-fuchsia-800 dark:text-fuchsia-200",
+    fuchsia: "from-rose-50 to-white dark:from-rose-500/10 dark:to-slate-900/40 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200",
     teal:    "from-teal-50 to-white dark:from-teal-500/10 dark:to-slate-900/40 border-teal-200 dark:border-teal-500/30 text-teal-800 dark:text-teal-200",
   }[m.color] || "";
   return (
