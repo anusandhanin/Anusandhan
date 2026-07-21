@@ -86,13 +86,13 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     description: "A dedicated reading, generation, collection, export, and conversion workspace for your best study material.",
     icon: FileText,
     primaryLabel: "Generate Notes",
-    primaryTo: "/ai/notes",
+    primaryTo: "/notes/workspace",
     quickSummary: "Generate • Recent",
     baselineProgress: 42,
     dataKind: "notes",
     sections: ["Generate Notes", "Recent Notes", "Saved Notes", "Collections", "Continue Reading", "Search", "Recently Viewed", "Recommendations", "Chapter Notes", "Subject Notes", "Export", "Share"],
     quickActions: [
-      { label: "Generate", to: "/ai/notes", icon: Sparkles },
+      { label: "Generate", to: "/notes/workspace", icon: Sparkles },
       { label: "Upload PDF", to: "/ai/pdf", icon: Upload },
       { label: "Convert to Flashcards", to: "/ai/flashcards-studio", icon: Layers },
       { label: "Convert to Quiz", to: "/ai/quiz-generator", icon: Wand2 },
@@ -148,7 +148,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     quickActions: [
       { label: "Review", to: "/ai/flashcards-studio", icon: PlayCircle },
       { label: "Generate Deck", to: "/ai/flashcards-studio", icon: Sparkles },
-      { label: "Import Notes", to: "/ai/notes", icon: FileText },
+      { label: "Import Notes", to: "/notes/workspace", icon: FileText },
     ],
     analytics: ["Retention", "Daily Streak", "Cards Learned", "Review Progress"],
     recommendations: [
@@ -173,12 +173,12 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     sections: ["Generate Mind Map", "Saved Maps", "Interactive Maps", "Zoom View", "Convert Notes", "Convert Flashcards", "Recommendations", "Analytics"],
     quickActions: [
       { label: "Generate Map", to: "/mind-maps", icon: Sparkles },
-      { label: "Convert Notes", to: "/ai/notes", icon: FileText },
+      { label: "Convert Notes", to: "/notes/workspace", icon: FileText },
       { label: "Practice Quiz", to: "/ai/quiz-generator", icon: Wand2 },
     ],
     analytics: ["Maps Created", "Usage", "Concept Links", "Recent Edits"],
     recommendations: [
-      { label: "Generate notes", reason: "Turn the map into structured reading", to: "/ai/notes", icon: FileText },
+      { label: "Generate notes", reason: "Turn the map into structured reading", to: "/notes/workspace", icon: FileText },
       { label: "Practice quiz", reason: "Check connected understanding", to: "/ai/quiz-generator", icon: Wand2 },
       { label: "Create infographic", reason: "Convert structure into a visual summary", to: "/infographics", icon: ImageIcon },
     ],
@@ -206,7 +206,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     recommendations: [
       { label: "Explain with Raman", reason: "Discuss the visual step by step", to: "/ai/nova", icon: Bot },
       { label: "Practice related quiz", reason: "Convert visual memory into recall", to: "/ai/quiz-generator", icon: Wand2 },
-      { label: "Save as notes", reason: "Keep a written revision copy", to: "/ai/notes", icon: FileText },
+      { label: "Save as notes", reason: "Keep a written revision copy", to: "/notes/workspace", icon: FileText },
     ],
     intelligence: ["Learning Memory", "Classroom Analytics", "Study Planner", "Revision Engine"],
   },
@@ -230,7 +230,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     ],
     analytics: ["Conversations", "Follow-ups", "Bookmarks", "Resolved Doubts"],
     recommendations: [
-      { label: "Generate notes", reason: "Save the explanation for later", to: "/ai/notes", icon: FileText },
+      { label: "Generate notes", reason: "Save the explanation for later", to: "/notes/workspace", icon: FileText },
       { label: "Create flashcards", reason: "Revise the answer over time", to: "/ai/flashcards-studio", icon: Layers },
       { label: "Practice quiz", reason: "Verify the concept after explanation", to: "/ai/quiz-generator", icon: Wand2 },
     ],
@@ -251,13 +251,13 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     sections: ["Upload PDF", "Recent PDFs", "Summaries", "Highlights", "Ask Questions", "Generate Notes", "Generate Flashcards", "Generate Quiz"],
     quickActions: [
       { label: "Upload PDF", to: "/ai/pdf", icon: Upload },
-      { label: "Generate Notes", to: "/ai/notes", icon: FileText },
+      { label: "Generate Notes", to: "/notes/workspace", icon: FileText },
       { label: "Generate Quiz", to: "/ai/quiz-generator", icon: Wand2 },
       { label: "Generate Flashcards", to: "/ai/flashcards-studio", icon: Layers },
     ],
     analytics: ["PDFs Uploaded", "Pages Indexed", "Summaries", "Questions Asked"],
     recommendations: [
-      { label: "Summarize into notes", reason: "Convert reading into structured study", to: "/ai/notes", icon: FileText },
+      { label: "Summarize into notes", reason: "Convert reading into structured study", to: "/notes/workspace", icon: FileText },
       { label: "Ask document questions", reason: "Resolve doubts from the source", to: "/ai/nova", icon: Bot },
       { label: "Build a quiz", reason: "Practice directly from the PDF", to: "/ai/quiz-generator", icon: Wand2 },
     ],
@@ -335,7 +335,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     ],
     analytics: ["Visuals Generated", "Concept Trees", "Saved Diagrams", "Weak Links"],
     recommendations: [
-      { label: "Generate notes", reason: "Turn the visual into a study script", to: "/ai/notes", icon: FileText },
+      { label: "Generate notes", reason: "Turn the visual into a study script", to: "/notes/workspace", icon: FileText },
       { label: "Practice quiz", reason: "Test visual understanding", to: "/ai/quiz-generator", icon: Wand2 },
       { label: "Ask Raman", reason: "Explore the next why", to: "/ai/nova", icon: Bot },
     ],
@@ -362,7 +362,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     analytics: ["Sessions", "Accuracy", "Bookmarks", "Weak Chapters"],
     recommendations: [
       { label: "Explain PYQ with Raman", reason: "Understand why the answer works", to: "/ai/nova", icon: Bot },
-      { label: "Create revision notes", reason: "Save patterns from previous papers", to: "/ai/notes", icon: FileText },
+      { label: "Create revision notes", reason: "Save patterns from previous papers", to: "/notes/workspace", icon: FileText },
       { label: "Run mock test", reason: "Move from questions to exam simulation", to: "/ai/mock-tests", icon: GraduationCap },
     ],
     intelligence: ["Exam Memory", "Mastery Score", "Classroom Analytics", "Daily Mission"],
@@ -388,7 +388,7 @@ export const STUDY_FEATURES: StudyFeatureConfig[] = [
     analytics: ["Attempts", "Average Score", "Accuracy", "Time Spent", "Weak Topics"],
     recommendations: [
       { label: "Review weak topics", reason: "Repair the highest-impact gaps", to: "/mistake-book", icon: Brain },
-      { label: "Generate revision notes", reason: "Convert analysis into a plan", to: "/ai/notes", icon: FileText },
+      { label: "Generate revision notes", reason: "Convert analysis into a plan", to: "/notes/workspace", icon: FileText },
       { label: "Build flashcards", reason: "Revise mistakes before the next mock", to: "/ai/flashcards-studio", icon: Layers },
     ],
     intelligence: ["Exam Analytics", "Mastery Score", "Study Planner", "Daily Mission"],
@@ -724,7 +724,7 @@ async function loadNotesSummary(userId: string): Promise<WorkspaceSummary> {
   const readingTime = rows.reduce((sum, row) => sum + Number(row.reading_time_minutes ?? 0), 0);
   const subjects = new Set(rows.map((row) => row.subject).filter(Boolean)).size;
   return {
-    items: rows.map((row) => ({ id: row.id, title: row.title, sub: row.subject || "AI note", to: `/ai/notes?id=${row.id}`, updatedAt: row.last_opened_at ?? row.updated_at })),
+    items: rows.map((row) => ({ id: row.id, title: row.title, sub: row.subject || "note", to: `/notes/workspace?id=${row.id}`, updatedAt: row.last_opened_at ?? row.updated_at })),
     stats: [
       { label: "Created", value: String(count ?? rows.length) },
       { label: "Reading", value: `${readingTime || rows.length * 4}m` },

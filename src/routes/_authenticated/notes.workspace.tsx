@@ -94,7 +94,7 @@ import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
 
 import { FloatingFocusButton } from "@/lib/focus-mode";
-export const Route = createFileRoute("/_authenticated/ai/notes")({
+export const Route = createFileRoute("/_authenticated/notes/workspace")({
   head: () => ({ meta: [{ title: `${COPY.terms.notes} — Anusandhan` }] }),
   component: AINotesPage,
 });

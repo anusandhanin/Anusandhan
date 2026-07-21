@@ -66,7 +66,7 @@ function chainFor(seed: UnifiedAsset | null, topic: string | null): Step[] {
       kind: "notes",
       title: `Turn ${label} into notes`,
       reason: "A tight summary anchors everything else.",
-      href: `/ai/notes${suffix}`,
+      href: `/notes/workspace${suffix}`,
       icon: FileText,
     },
     flashcards: {

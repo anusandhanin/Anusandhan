@@ -41,7 +41,7 @@ function missionTaskDestination(t: MissionTask): string {
     case "quiz_scored":       return "/quizzes";
     case "flashcard_reviewed":return "/flashcards";
     case "note_created":
-    case "note_read":         return "/ai/notes";
+    case "note_read":         return "/notes/workspace";
     case "pdf_uploaded":      return "/ai/pdf";
     case "mindmap_created":   return "/mind-maps";
     case "infographic_created":return "/infographics";

@@ -127,13 +127,13 @@ export interface RevisionPackOneClick {
 export function oneClickRevisionPack(topic = "Selected Chapter"): RevisionPackOneClick {
   return {
     items: [
-      { kind: "Notes", title: `${topic} — AI Notes`, route: "/ai/notes", cta: "Open Notes" },
+      { kind: "Notes", title: `${topic} — Notes`, route: "/notes/workspace", cta: "Open Notes" },
       { kind: "Flashcards", title: `${topic} — Flashcards`, route: "/ai/flashcards-studio", cta: "Study Cards" },
       { kind: "Mind Map", title: `${topic} — Mind Map`, route: "/mind-maps", cta: "View Map" },
       { kind: "Infographic", title: `${topic} — Visual Sheet`, route: "/infographics", cta: "View Sheet" },
       { kind: "Quiz", title: `${topic} — Quick Quiz`, route: "/ai/quiz-studio", cta: "Take Quiz" },
-      { kind: "Formula Sheet", title: `${topic} — Formulas`, route: "/ai/notes", cta: "Open" },
-      { kind: "Cheat Sheet", title: `${topic} — Cheat Sheet`, route: "/ai/notes", cta: "Open" },
+      { kind: "Formula Sheet", title: `${topic} — Formulas`, route: "/notes/workspace", cta: "Open" },
+      { kind: "Cheat Sheet", title: `${topic} — Cheat Sheet`, route: "/notes/workspace", cta: "Open" },
       { kind: "Revision Planner", title: `${topic} — 3-Day Plan`, route: "/ai/study-planner", cta: "Open Plan" },
       { kind: "Practice", title: `${topic} — Practice Set`, route: "/ai/quiz-studio", cta: "Practice" },
       { kind: "Mini Mock", title: `${topic} — 20Q Mock`, route: "/ai/mock-tests", cta: "Start" },

@@ -233,7 +233,7 @@ export function pickNextAfter(
 
   const STEP: Record<ActivityKind, NextStep> = {
     lesson: { kind: "lesson", label: "Continue lesson", reason: "Pick up where the teacher left off.", to: `/ai/tutor${suffix}`, icon: "📘" },
-    notes: { kind: "notes", label: "Generate notes", reason: "Turn this into notes you can revise later.", to: `/ai/notes${suffix}`, icon: "📝" },
+    notes: { kind: "notes", label: "Generate notes", reason: "Turn this into notes you can revise later.", to: `/notes/workspace${suffix}`, icon: "📝" },
     flashcards: { kind: "flashcards", label: "Create flashcards", reason: "Lock it into memory with spaced recall.", to: `/ai/smart-flashcards${suffix}`, icon: "🃏" },
     quiz: { kind: "quiz", label: "Take a quick quiz", reason: "Check your understanding with 5 questions.", to: `/ai/quiz-generator${suffix}`, icon: "🎯" },
     practice: { kind: "practice", label: "Practice questions", reason: "Apply the idea before moving on.", to: `/ai/quiz-generator${suffix}`, icon: "✍️" },

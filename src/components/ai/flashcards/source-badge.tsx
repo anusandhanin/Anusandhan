@@ -20,7 +20,7 @@ function metaFor(src: FlashcardSource): Meta {
         label: ref.title || "From your notes",
         icon: FileText,
         tone: "bg-brand-soft text-brand border-brand/20",
-        href: id ? `/ai/notes?open=${encodeURIComponent(id)}` : "/ai/notes",
+        href: id ? `/notes/workspace?open=${encodeURIComponent(id)}` : "/notes/workspace",
       };
     case "pdf":
       return {

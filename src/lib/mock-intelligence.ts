@@ -447,7 +447,7 @@ export function mentorFor(tests: MockTest[], submitted: MockAttempt[]): MentorRe
       nextMock: `30-question ${weaknesses[0]?.split(" (")[0] || "mixed"} mock`,
       practiceQuestions: `Top 15 from ${hardest}`,
       flashcards: `Deck: ${weaknesses[0]?.split(" (")[0] || "Core"} essentials`,
-      notes: `AI Notes — ${weaknesses[0]?.split(" (")[0] || "Revision"} summary`,
+      notes: `Notes — ${weaknesses[0]?.split(" (")[0] || "Revision"} summary`,
     },
   };
 }

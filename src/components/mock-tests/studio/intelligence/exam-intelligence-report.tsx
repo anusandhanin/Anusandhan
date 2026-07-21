@@ -198,7 +198,7 @@ export function ExamIntelligenceReport({
           icon={BookOpen}
           label="Notes on weak topics"
           desc={weakTopicsSeed || "Auto-picked topics"}
-          to="/ai/notes"
+          to="/notes/workspace"
           search={{ seed: weakTopicsSeed || "Weak topics", source: "mock", testId: test.id }}
         />
         <ActionTile

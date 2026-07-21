@@ -134,7 +134,7 @@ function AISuggestions() {
   const suggestions = [
     slug ? { icon: BookOpen, title: `Continue ${chapter?.label}`, desc: "Pick up where you left off in the classroom.", to: `/classroom/${slug}` } : null,
     weak ? { icon: Lightbulb, title: `Revise ${weak}`, desc: "Your weakest topic right now — 15 min focused revision.", to: `/revision` } : null,
-    { icon: FileText, title: "Generate Notes", desc: "Turn any chapter into concise notes.", to: slug ? `/ai/notes?chapter=${slug}` : "/notes" },
+    { icon: FileText, title: "Generate Notes", desc: "Turn any chapter into concise notes.", to: slug ? `/notes/workspace?chapter=${slug}` : "/notes" },
     { icon: Wand2, title: "Practice PYQs", desc: "Attempt previous-year questions tuned to your exam.", to: "/pyqs" },
     { icon: Target, title: "Take Mock", desc: "Full-length mock with instant analytics.", to: "/quizzes" },
     exam ? { icon: GraduationCap, title: `${exam.short_name ?? exam.name} strategy`, desc: "Refresh your exam strategy in 2 minutes.", to: `/exam-hub/${exam.id}` } : null,
@@ -151,7 +151,7 @@ function AISuggestions() {
 /* ─────────────── Quick actions ─────────────── */
 
 const QUICK_ACTIONS: Array<{ icon: LucideIcon; label: string; to: string }> = [
-  { icon: FileText, label: "Generate Notes", to: "/ai/notes" },
+  { icon: FileText, label: "Generate Notes", to: "/notes/workspace" },
   { icon: HelpCircle, label: "Generate Quiz", to: "/ai/quiz-generator" },
   { icon: Layers, label: "Flashcards", to: "/ai/smart-flashcards" },
   { icon: UploadCloud, label: "Summarize PDF", to: "/raman/uploads" },
@@ -378,7 +378,7 @@ function NotesCard() {
           ))}
         </ul>
       ) : (
-        <SmartEmpty title="No notes yet" hint="Ask Raman to turn a chapter into notes." to="/ai/notes" cta="Generate notes" />
+        <SmartEmpty title="No notes yet" hint="Ask Raman to turn a chapter into notes." to="/notes/workspace" cta="Generate notes" />
       )}
     </WorkspaceCard>
   );

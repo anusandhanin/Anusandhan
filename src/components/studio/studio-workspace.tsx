@@ -32,7 +32,7 @@ type LibraryItem = {
 };
 
 const TOOLS: Record<ToolId, { label: string; icon: LucideIcon; to: string; tint: string }> = {
-  notes:      { label: "Notes",       icon: FileText,   to: "/ai/notes",             tint: "text-sky-600 dark:text-sky-300" },
+  notes:      { label: "Notes",       icon: FileText,   to: "/notes/workspace",             tint: "text-sky-600 dark:text-sky-300" },
   flashcards: { label: "Flashcards",  icon: Layers,     to: "/ai/smart-flashcards",  tint: "text-emerald-600 dark:text-emerald-300" },
   quiz:       { label: "Quiz",        icon: HelpCircle, to: "/ai/quiz-generator",    tint: "text-amber-600 dark:text-amber-300" },
   mindmap:    { label: "Mind Map",    icon: Network,    to: "/mind-maps",         tint: "text-violet-600 dark:text-violet-300" },
@@ -437,9 +437,9 @@ function relatedFor(tool: ToolId): Array<{ label: string; to: string; icon: Luci
   const map: Record<ToolId, Array<{ label: string; to: string; icon: LucideIcon }>> = {
     notes:      [{ label: "Turn into flashcards", to: "/ai/smart-flashcards", icon: Layers }, { label: "Generate quiz", to: "/ai/quiz-generator", icon: HelpCircle }, { label: "Create mind map", to: "/mind-maps", icon: Network }],
     flashcards: [{ label: "Practice quiz", to: "/ai/quiz-generator", icon: HelpCircle }, { label: "See in notes", to: "/notes", icon: FileText }, { label: "Ask Raman", to: "/raman/tutor", icon: MessageSquare }],
-    quiz:       [{ label: "Review PYQs", to: "/pyqs", icon: BookOpen }, { label: "Save to revision", to: "/revision", icon: Bookmark }, { label: "Create notes", to: "/ai/notes", icon: FileText }],
-    mindmap:    [{ label: "Convert to flashcards", to: "/ai/smart-flashcards", icon: Layers }, { label: "Draft notes", to: "/ai/notes", icon: FileText }],
-    pdf:        [{ label: "Generate notes", to: "/ai/notes", icon: FileText }, { label: "Generate quiz", to: "/ai/quiz-generator", icon: HelpCircle }, { label: "Ask about selection", to: "/raman/tutor", icon: MessageSquare }],
+    quiz:       [{ label: "Review PYQs", to: "/pyqs", icon: BookOpen }, { label: "Save to revision", to: "/revision", icon: Bookmark }, { label: "Create notes", to: "/notes/workspace", icon: FileText }],
+    mindmap:    [{ label: "Convert to flashcards", to: "/ai/smart-flashcards", icon: Layers }, { label: "Draft notes", to: "/notes/workspace", icon: FileText }],
+    pdf:        [{ label: "Generate notes", to: "/notes/workspace", icon: FileText }, { label: "Generate quiz", to: "/ai/quiz-generator", icon: HelpCircle }, { label: "Ask about selection", to: "/raman/tutor", icon: MessageSquare }],
   };
   return map[tool];
 }

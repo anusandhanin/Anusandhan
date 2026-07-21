@@ -155,7 +155,7 @@ export function LearnStage({ hub, slug, userId }: { hub: StudyHub; slug: string;
         <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
           <span>{wordCount.toLocaleString()} words</span>
           <span>~{readingMin} min read</span>
-          <Link to="/ai/notes" className="inline-flex items-center gap-1 hover:text-foreground">
+          <Link to="/notes/workspace" className="inline-flex items-center gap-1 hover:text-foreground">
             <FileText className="w-3.5 h-3.5" />Open in Notes Studio<ExternalLink className="w-3 h-3" />
           </Link>
         </div>

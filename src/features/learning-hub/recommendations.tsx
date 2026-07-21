@@ -154,7 +154,7 @@ export function WeakAreas({ data }: { data: LearningHubData }) {
 
 export function RecentCreations() {
   const items: Array<{ label: string; to: string; icon: LucideIcon; tone: string }> = [
-    { label: "AI Notes", to: "/ai/notes", icon: FileText, tone: "text-blue-500" },
+    { label: "Notes", to: "/notes/workspace", icon: FileText, tone: "text-blue-500" },
     { label: "Flashcards", to: "/ai/smart-flashcards", icon: StickyNote, tone: "text-amber-500" },
     { label: "Mind Maps", to: "/mind-maps", icon: Brain, tone: "text-purple-500" },
     { label: "Infographics", to: "/infographics", icon: Sparkles, tone: "text-emerald-500" },

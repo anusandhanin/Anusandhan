@@ -23,7 +23,7 @@ type Action = {
 };
 
 const ACTIONS: Action[] = [
-  { key: "notes",     icon: FileText,       emoji: "📄", label: "Smart Notes",   desc: "Structured, editable notes with equations & images.", eta: "~2 min",  to: "/ai/notes",             accent: "from-sky-500/20 via-sky-500/10 to-transparent" },
+  { key: "notes",     icon: FileText,       emoji: "📄", label: "Smart Notes",   desc: "Structured, editable notes with equations & images.", eta: "~2 min",  to: "/notes/workspace",             accent: "from-sky-500/20 via-sky-500/10 to-transparent" },
   { key: "quiz",      icon: Brain,          emoji: "🧠", label: "Practice Quiz", desc: "AI-generated questions with instant feedback.",       eta: "~5 min",  to: "/ai/quiz-studio",       accent: "from-violet-500/20 via-violet-500/10 to-transparent" },
   { key: "flashcards",icon: Layers,         emoji: "🃏", label: "Flashcards",    desc: "Spaced-repetition cards to lock this in memory.",     eta: "~3 min",  to: "/ai/flashcards-studio", accent: "from-rose-500/20 via-rose-500/10 to-transparent" },
   { key: "mindmap",   icon: GitBranch,      emoji: "🗺",  label: "Mind Map",      desc: "Visual map of concepts, links & hierarchy.",          eta: "~2 min",  to: "/mind-maps",         accent: "from-emerald-500/20 via-emerald-500/10 to-transparent" },

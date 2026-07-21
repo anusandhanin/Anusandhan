@@ -110,11 +110,11 @@ function recommendMode(mastery: number, subject: string | null): RevisionMode {
 function ctaFor(mode: RevisionMode): { label: string; to: string } {
   switch (mode) {
     case "flashcards": return { label: "Review flashcards", to: "/ai/flashcards-studio" };
-    case "quick_notes": return { label: "Re-read notes", to: "/ai/notes" };
+    case "quick_notes": return { label: "Re-read notes", to: "/notes/workspace" };
     case "mind_map": return { label: "Open mind map", to: "/mind-maps" };
     case "pyq": return { label: "Solve PYQs", to: "/pyqs" };
     case "rapid_fire": return { label: "Rapid quiz", to: "/ai/quiz-studio" };
-    case "formula": return { label: "Formula review", to: "/ai/notes" };
+    case "formula": return { label: "Formula review", to: "/notes/workspace" };
     case "definition": return { label: "Definition drill", to: "/ai/flashcards-studio" };
     case "concept": return { label: "Ask Raman", to: "/ai/nova" };
     case "mixed": return { label: "Mixed revision", to: "/ai/quiz-studio" };

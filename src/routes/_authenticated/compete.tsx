@@ -176,7 +176,7 @@ function Overview({ me, game, lvlPct, curXp, nextXp, wrongCount, queueCount, rew
           <QuickLink to="/ai/mock-tests" icon={GraduationCap} label="New mock test" />
           <QuickLink to="/analytics" icon={BarChart3} label="Performance analytics" />
           <QuickLink to="/ai/nova" icon={Sparkles} label="Ask Raman" />
-          <QuickLink to="/ai/notes" icon={FileText} label="Generate notes" />
+          <QuickLink to="/notes/workspace" icon={FileText} label="Generate notes" />
           <QuickLink to="/ai/flashcards-studio" icon={Layers} label="Flashcards" />
           <QuickLink to="/ai/study-planner" icon={CalendarDays} label="Study planner" />
           <QuickLink to="/mind-maps" icon={Network} label="Mind maps" />
@@ -304,7 +304,7 @@ function WrongBank({ rows, overlay, onChange }: { rows: WrongRow[]; overlay: Ret
                           <ActionPill icon={Bookmark} label={bookmarked ? "Bookmarked" : "Bookmark"} active={bookmarked} onClick={() => toggleBookmark(r.qid)} />
                           
                           <Link to="/ai/nova" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold hover:bg-muted"><Sparkles className="size-3.5" /> Ask Raman</Link>
-                          <Link to="/ai/notes" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold hover:bg-muted"><FileText className="size-3.5" /> Notes</Link>
+                          <Link to="/notes/workspace" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold hover:bg-muted"><FileText className="size-3.5" /> Notes</Link>
                         </div>
                         {revisedAt && <div className="text-[10px] text-muted-foreground">Last revised {new Date(revisedAt).toLocaleString()}</div>}
                       </div>

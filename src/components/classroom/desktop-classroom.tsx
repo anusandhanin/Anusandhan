@@ -139,9 +139,9 @@ export function DesktopClassroom({
         {/* Recent notes */}
         <div className="col-span-12 lg:col-span-6">
           <WorkspaceCard eyebrow="Notes" icon={NotebookPen} title="Recent notes"
-            action={<HeaderLink to="/ai/notes" label="Notes workspace" />}>
+            action={<HeaderLink to="/notes/workspace" label="Notes workspace" />}>
             {recentHubs.length === 0 ? (
-              <SmartEmpty title="No notes yet" hint="Generate AI notes from any chapter." to="/ai/notes" cta="Open notes" />
+              <SmartEmpty title="No notes yet" hint="Generate notes from any chapter." to="/notes/workspace" cta="Open notes" />
             ) : (
               <ul className="space-y-2">
                 {recentHubs.slice(0, 4).map((h) => <NoteCard key={h.id} hub={h} />)}

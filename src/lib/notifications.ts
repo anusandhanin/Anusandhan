@@ -164,7 +164,7 @@ export function useNotifications(opts?: { enabled?: boolean }) {
           title: "Notebook generated",
           body: n.title,
           createdAt: n.created_at,
-          to: `/ai/notes?id=${n.id}`,
+          to: `/notes/workspace?id=${n.id}`,
           group: groupOf(n.created_at),
         });
       });

@@ -631,7 +631,7 @@ function PdfTeacher() {
       setSelection(null);
       window.getSelection()?.removeAllRanges();
       const routes: Record<HandoffAction, string> = {
-        notes: "/ai/notes",
+        notes: "/notes/workspace",
         flashcards: "/ai/flashcards-studio",
         quiz: "/ai/quiz-generator",
         mindmap: "/mind-maps",

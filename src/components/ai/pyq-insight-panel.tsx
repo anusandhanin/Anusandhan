@@ -48,7 +48,7 @@ export function PyqInsightPanel({ insight, className }: Props) {
     { label: "Practice Similar PYQs", icon: <Layers className="h-3.5 w-3.5" />, onClick: go(`/pyqs${qs}${ids ? `&questions=${ids}` : ""}`) },
     { label: "Create Quiz", icon: <ClipboardList className="h-3.5 w-3.5" />, onClick: go(`/ai/quiz-studio${qs}`) },
     { label: "Generate Flashcards", icon: <Brain className="h-3.5 w-3.5" />, onClick: go(`/ai/flashcards-studio${qs}`) },
-    { label: "Open Notes", icon: <StickyNote className="h-3.5 w-3.5" />, onClick: go(`/ai/notes${qs}`) },
+    { label: "Open Notes", icon: <StickyNote className="h-3.5 w-3.5" />, onClick: go(`/notes/workspace${qs}`) },
     { label: "Revise Topic", icon: <RotateCcw className="h-3.5 w-3.5" />, onClick: go(`/notes${qs}`) },
     { label: "Build Mock Test", icon: <BookOpen className="h-3.5 w-3.5" />, onClick: go(`/ai/mock-tests${qs}`) },
   ];

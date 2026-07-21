@@ -284,7 +284,7 @@ export function buildDailyPlan(input: BuildPlanInput): DailyPlan {
     priority: "high",
     topic: focus,
     reason: weak[0] ? "Weakest topic from recent activity." : "Recommended focus.",
-    href: "/ai/notes",
+    href: "/notes/workspace",
     source: "notes",
     scheduledDate: date,
   });
@@ -330,7 +330,7 @@ export function buildDailyPlan(input: BuildPlanInput): DailyPlan {
     priority: "low",
     topic: reviseTopic,
     reason: strong[0] ? "Maintain what you already know." : "Keep older material fresh.",
-    href: "/ai/notes",
+    href: "/notes/workspace",
     source: "notes",
     scheduledDate: date,
   });
@@ -357,7 +357,7 @@ export function buildDailyPlan(input: BuildPlanInput): DailyPlan {
     minutes: Math.max(alloc(mix.reflect), 3),
     priority: "low",
     reason: "Locks learning in with a quick summary.",
-    href: "/ai/notes",
+    href: "/notes/workspace",
     source: "engine",
     scheduledDate: date,
   });

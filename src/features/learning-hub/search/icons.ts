@@ -17,7 +17,7 @@ export const TYPE_META: Record<
   string,
   { icon: ComponentType<{ className?: string }>; label: string; tone: string }
 > = {
-  note: { icon: FileText, label: "AI Notes", tone: "text-blue-600" },
+  note: { icon: FileText, label: "Notes", tone: "text-blue-600" },
   flashcards: { icon: Layers, label: "Flashcards", tone: "text-amber-600" },
   quiz: { icon: HelpCircle, label: "Quiz", tone: "text-emerald-600" },
   mindmap: { icon: Network, label: "Mind Map", tone: "text-purple-600" },

@@ -37,7 +37,7 @@ const PRIMARY: NavItem[] = [
     icon: BookOpen,
     match: [
       "/study-hub", "/classroom", "/concept",
-      "/ai/notes", "/ai/pdf", "/infographics", "/mind-maps",
+      "/notes/workspace", "/ai/pdf", "/infographics", "/mind-maps",
       "/ai/tutor", "/ask-raman", "/ai/doubt-solver", "/learning", "/ai/learning",
       "/ai/quiz-generator", "/ai/quiz-studio", "/quizzes", "/quiz",
       "/ai/smart-flashcards", "/ai/flashcards-studio", "/flashcards",

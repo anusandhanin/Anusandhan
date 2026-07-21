@@ -1001,7 +1001,7 @@ export function NovaTutor() {
     {
       icon: FileText,
       label: "Generate Notes",
-      to: "/ai/notes",
+      to: "/notes/workspace",
     },
     {
       icon: BookOpenCheck,
@@ -1601,7 +1601,7 @@ function ContinueLearning({
       icon: "📝",
       label: "Notes",
       sub: "Pick up where you left off",
-      to: "/ai/notes",
+      to: "/notes/workspace",
     },
     {
       key: "quiz",
@@ -2043,7 +2043,7 @@ function TutorContextPanel({
         </h3>
         <div className="grid grid-cols-2 gap-1.5">
           <Link
-            to="/ai/notes"
+            to="/notes/workspace"
             className="rounded-lg border border-border/60 bg-card hover:bg-muted transition px-2 py-2 text-[11px] font-semibold flex items-center gap-1.5"
           >
             <FileText className="size-3.5 text-violet-500" /> Notes

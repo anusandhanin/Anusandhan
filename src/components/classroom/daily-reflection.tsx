@@ -166,7 +166,7 @@ export function ClassroomEmptyJourney({ hasAnyActivity }: { hasAnyActivity: bool
       </p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
         <Link
-          to="/ai/notes"
+          to="/notes/workspace"
           className="inline-flex h-9 items-center gap-1 rounded-full bg-canvas-ink px-4 text-xs font-semibold text-canvas-bg hover:bg-canvas-ink/90 transition"
         >
           Generate notes

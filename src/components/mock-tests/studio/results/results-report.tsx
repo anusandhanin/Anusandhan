@@ -558,7 +558,7 @@ function ActionGrid({
     { icon: RotateCcw,      label: "Retry Wrong Questions",   sub: "Lock in corrections", onClick: onRetry, primary: true },
     { icon: Wand2,          label: "Adaptive Recovery Mock",  sub: "Rebuild from gaps",   onClick: onRecovery, primary: true },
     { icon: Layers,         label: "Generate Flashcards",     sub: "From missed concepts", to: "/ai/flashcards-studio" },
-    { icon: BookOpen,       label: "Generate Notes",          sub: "Concise revision doc", to: "/ai/notes" },
+    { icon: BookOpen,       label: "Generate Notes",          sub: "Concise revision doc", to: "/notes/workspace" },
     { icon: Timer,          label: "Revision Planner",        sub: "3-day recovery plan",  to: "/planner" },
     { icon: MessageSquare,  label: "Ask Raman",               sub: "Talk through mistakes", to: "/ai/nova" },
     { icon: Share2,         label: "Share Result",            sub: "Send a snapshot",      onClick: onShare },

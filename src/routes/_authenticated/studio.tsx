@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/studio")({
 });
 
 const MOBILE_TOOLS = [
-  { to: "/ai/notes", icon: FileText, label: "Notes" },
+  { to: "/notes/workspace", icon: FileText, label: "Notes" },
   { to: "/ai/smart-flashcards", icon: Layers, label: "Flashcards" },
   { to: "/ai/quiz-generator", icon: HelpCircle, label: "Quiz" },
   { to: "/mind-maps", icon: Network, label: "Mind Maps" },
