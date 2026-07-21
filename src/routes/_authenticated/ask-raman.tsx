@@ -51,6 +51,28 @@ import { LearningTimeline } from "@/components/ask-raman/intelligence/learning-t
 import { ConversationSearch } from "@/components/ask-raman/intelligence/conversation-search";
 import { MemoryActions } from "@/components/ask-raman/intelligence/memory-actions";
 import { ExplainAnswer } from "@/components/ask-raman/intelligence/explain-answer";
+import {
+  buildCoachSnapshot, checkMilestones, detectGaps, examAwareness, insights,
+  markStudyActivity, motivation, nextStep, type Milestone,
+} from "@/lib/ask-raman/coach";
+import { SmartNextStep } from "@/components/ask-raman/coach/smart-next-step";
+import { DifficultySwitch } from "@/components/ask-raman/coach/difficulty-switch";
+import { LearningGap } from "@/components/ask-raman/coach/learning-gap";
+import { RevisionCoach } from "@/components/ask-raman/coach/revision-coach";
+import { ExamAwareness } from "@/components/ask-raman/coach/exam-awareness";
+import { PersonalInsights } from "@/components/ask-raman/coach/personal-insights";
+import { MotivationStrip } from "@/components/ask-raman/coach/motivation";
+import { StudySessionMode } from "@/components/ask-raman/coach/study-session-mode";
+import { SmartMilestoneToast } from "@/components/ask-raman/coach/smart-milestones";
+import { SessionWrapUp } from "@/components/ask-raman/coach/session-wrap-up";
+import { generateArtifact } from "@/lib/ask-raman/generators";
+import type { StudySession } from "@/lib/ask-raman/study-session";
+import { findByTitle as findLearningMemory } from "@/lib/ask-raman/learning-memory";
+
+// Lazy-load the collapsible Learning Coach panel — trims initial bundle.
+const LearningCoachPanel = lazy(() =>
+  import("@/components/ask-raman/coach/learning-coach-panel").then((m) => ({ default: m.LearningCoachPanel })),
+);
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
