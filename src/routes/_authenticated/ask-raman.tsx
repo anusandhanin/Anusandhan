@@ -19,7 +19,6 @@ import { onRamanAction, setRamanBusy } from "@/lib/raman-bus";
 import { useRamanContext } from "@/lib/raman-context";
 import { CameraCapture } from "@/components/ask-raman/camera-capture";
 import { OcrReview } from "@/components/ask-raman/ocr-review";
-import { PostAnswerActions } from "@/components/ask-raman/post-answer-actions";
 import { AnswerDocument } from "@/components/ask-raman/answer-document";
 import {
   ASK_RAMAN_ACCEPT, compressImage, fileToDataUrl, isImage, isPdf, validateSize,
@@ -28,6 +27,15 @@ import {
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
 import { ConversationWorkspaceHero } from "@/components/ask-raman/hero/ConversationWorkspaceHero";
 import { EmptyCanvas, type ContinueItem } from "@/components/ask-raman/empty-canvas";
+import { UniversalActionBar } from "@/components/ask-raman/universal-action-bar";
+import { MessageFooter } from "@/components/ask-raman/message-footer";
+import { InlineArtifact } from "@/components/ask-raman/inline-artifact";
+import { ArtifactSidebar } from "@/components/ask-raman/artifact-sidebar";
+import {
+  type Artifact, type ArtifactKind, listArtifacts, deleteArtifact, updateArtifact,
+} from "@/lib/ask-raman/artifacts";
+import { generateArtifact } from "@/lib/ask-raman/generators";
+import { addBookmark } from "@/lib/bookmarks";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
@@ -60,6 +68,14 @@ const PLACEHOLDERS = [
   "Describe your homework…",
   "Type a doubt from today's class…",
   "Snap a photo of the question…",
+];
+
+const SMART_CHIPS: { label: string; prompt: string }[] = [
+  { label: "Explain simpler", prompt: "Explain that in simpler words, as if I'm hearing it for the first time." },
+  { label: "Give an example", prompt: "Give one concrete example that makes this idea click." },
+  { label: "Common mistakes", prompt: "What are the most common mistakes students make on this, and how do I avoid them?" },
+  { label: "Quick recap", prompt: "Summarize the key points in 5 short bullets I can revise in a minute." },
+  { label: "Practice this", prompt: "Give me 3 exam-style practice questions on this concept with quick answers." },
 ];
 
 function AskRaman() {
@@ -95,6 +111,24 @@ function AskRaman() {
   const ctx = useRamanContext();
   const active = threads.find((t) => t.id === activeId) || null;
   const isEmpty = !active || active.messages.length === 0;
+
+  // Learning artifacts for the active thread.
+  const [artifacts, setArtifacts] = useState<Artifact[]>([]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [streamingArtifact, setStreamingArtifact] = useState<{ messageId: string; kind: ArtifactKind; text: string } | null>(null);
+  const refreshArtifacts = useCallback((threadId: string | null) => {
+    setArtifacts(threadId ? listArtifacts(threadId) : []);
+  }, []);
+  useEffect(() => { refreshArtifacts(activeId); }, [activeId, refreshArtifacts]);
+  const artifactsByMessage = useMemo(() => {
+    const map = new Map<string, Partial<Record<ArtifactKind, Artifact>>>();
+    for (const a of artifacts) {
+      const bucket = map.get(a.messageId) ?? {};
+      bucket[a.kind] = a;
+      map.set(a.messageId, bucket);
+    }
+    return map;
+  }, [artifacts]);
 
   useEffect(() => {
     const t = loadDoubts() as PinnedThread[];
@@ -538,13 +572,90 @@ function AskRaman() {
                             {(m.metadata?.citations?.length ?? 0) > 0 ? (
                               <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
                             ) : null}
-                            <PostAnswerActions
+                            <MessageFooter
                               answer={m.text}
                               question={findQuestionFor(active!.messages, m.id)}
-                              subject={ctx.chapter?.stage}
-                              onAsk={(p) => void send(p)}
-                              onFocusComposer={() => textareaRef.current?.focus()}
+                              onBookmark={() => {
+                                try {
+                                  addBookmark({
+                                    kind: "chat",
+                                    title: (findQuestionFor(active!.messages, m.id) || m.text).slice(0, 80) || "Ask Raman",
+                                    preview: m.text.slice(0, 200),
+                                  });
+                                } catch { /* ignore */ }
+                              }}
+                              onRegenerate={() => { void send(findQuestionFor(active!.messages, m.id) ?? "Please answer that again with more detail."); }}
+                              onContinue={() => textareaRef.current?.focus()}
+                              onReact={() => undefined}
                             />
+                            <UniversalActionBar
+                              answer={m.text}
+                              question={findQuestionFor(active!.messages, m.id)}
+                              ctx={{
+                                threadId: active!.id,
+                                messageId: m.id,
+                                subject: ctx.chapter?.stage,
+                                chapter: ctx.chapter?.label,
+                                concept: undefined,
+                              }}
+                              existing={artifactsByMessage.get(m.id) ?? {}}
+                              onCreated={(a) => setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)])}
+                              onDeleted={(id) => setArtifacts((prev) => prev.filter((x) => x.id !== id))}
+                              onOpen={(a) => {
+                                const el = document.getElementById(`artifact-${a.id}`);
+                                el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                              }}
+                              onBookmark={() => {
+                                try {
+                                  addBookmark({
+                                    kind: "chat",
+                                    title: (findQuestionFor(active!.messages, m.id) || m.text).slice(0, 80) || "Ask Raman",
+                                    preview: m.text.slice(0, 200),
+                                  });
+                                } catch { /* ignore */ }
+                              }}
+                            />
+                            {/* Inline artifacts for this message */}
+                            {(artifacts.filter((a) => a.messageId === m.id)).map((a) => (
+                              <div id={`artifact-${a.id}`} key={a.id}>
+                                <InlineArtifact
+                                  artifact={a}
+                                  streaming={streamingArtifact?.messageId === m.id && streamingArtifact?.kind === a.kind}
+                                  streamingText={streamingArtifact?.text}
+                                  onRegenerate={async () => {
+                                    setStreamingArtifact({ messageId: m.id, kind: a.kind, text: "" });
+                                    try {
+                                      const next = await generateArtifact(a.kind, {
+                                        threadId: active!.id, messageId: m.id,
+                                        answer: m.text, question: findQuestionFor(active!.messages, m.id),
+                                        subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                                      }, {
+                                        onDelta: (d) => setStreamingArtifact((prev) => prev ? { ...prev, text: prev.text + d } : prev),
+                                      });
+                                      deleteArtifact(a.id);
+                                      setArtifacts((prev) => [next, ...prev.filter((x) => x.id !== a.id)]);
+                                    } finally {
+                                      setStreamingArtifact(null);
+                                    }
+                                  }}
+                                  onDeleted={(id) => setArtifacts((prev) => prev.filter((x) => x.id !== id))}
+                                />
+                              </div>
+                            ))}
+                            {/* Smart follow-up chips */}
+                            {idx === active!.messages.length - 1 && (
+                              <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Smart suggestions">
+                                {SMART_CHIPS.map((chip) => (
+                                  <button
+                                    key={chip.label}
+                                    onClick={() => void send(chip.prompt)}
+                                    className="text-[11.5px] px-2.5 py-1 rounded-full bg-muted hover:bg-brand-soft hover:text-brand transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                                  >
+                                    {chip.label}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </>
                         }
                       />
