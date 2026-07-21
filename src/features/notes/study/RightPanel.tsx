@@ -8,6 +8,8 @@ import { toast } from "sonner";
 
 import { RamanEntry } from "@/components/raman-everywhere/raman-entry";
 import { ProgressRing } from "@/features/notes/dashboard/ProgressRing";
+import { RelatedRepresentations, SaveToNotebook } from "@/components/learning-object";
+import { useLearningObjectFromRow, REPRESENTATIONS, type RepresentationKind } from "@/lib/learning-object";
 import {
   confidencePercent, difficulty, lastReviewedLabel, masteryPercent,
   nextReviewDate, revisionStage, timeRemaining,
