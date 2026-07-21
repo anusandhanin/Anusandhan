@@ -499,6 +499,26 @@ function AskRaman() {
                   <p className="text-xs text-muted-foreground text-center py-4">No matches for "{historyQuery}".</p>
                 )}
               </div>
+              {/* Learning journey + search for the active thread */}
+              {active && memory && (
+                <div className="mt-4 space-y-3">
+                  <ConversationSearch
+                    messages={active.messages}
+                    artifacts={artifacts}
+                    concepts={memory.concepts}
+                    onJump={(target) => {
+                      if (target.kind === "message") {
+                        document.getElementById(target.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      } else if (target.kind === "artifact") {
+                        document.getElementById(`artifact-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      } else {
+                        void send(`Remind me — what was ${target.label} about?`);
+                      }
+                    }}
+                  />
+                  <LearningTimeline events={memory.timeline} />
+                </div>
+              )}
             </div>
           </aside>
 
