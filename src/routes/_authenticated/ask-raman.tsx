@@ -70,6 +70,14 @@ const PLACEHOLDERS = [
   "Snap a photo of the question…",
 ];
 
+const SMART_CHIPS: { label: string; prompt: string }[] = [
+  { label: "Explain simpler", prompt: "Explain that in simpler words, as if I'm hearing it for the first time." },
+  { label: "Give an example", prompt: "Give one concrete example that makes this idea click." },
+  { label: "Common mistakes", prompt: "What are the most common mistakes students make on this, and how do I avoid them?" },
+  { label: "Quick recap", prompt: "Summarize the key points in 5 short bullets I can revise in a minute." },
+  { label: "Practice this", prompt: "Give me 3 exam-style practice questions on this concept with quick answers." },
+];
+
 function AskRaman() {
   const [threads, setThreads] = useState<PinnedThread[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
