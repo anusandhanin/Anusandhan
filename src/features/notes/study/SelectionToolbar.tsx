@@ -74,7 +74,7 @@ export function SelectionToolbar({
     } },
     { label: "Ask Raman",   icon: Sparkles, onClick: () => navigate({ to: "/ask-raman", search: { q: `Explain: ${state.text}` } as never }) },
     { label: "Flashcards",  icon: Layers,   onClick: () => navigate({ to: "/flashcards", search: { source: "selection", noteId, text: state.text } as never }) },
-    { label: "Quiz",        icon: HelpCircle, onClick: () => navigate({ to: "/quiz", search: { source: "selection", noteId, text: state.text } as never }) },
+    { label: "Quiz",        icon: HelpCircle, onClick: () => navigate({ to: "/quizzes", search: { source: "selection", noteId, text: state.text } as never }) },
   ];
 
   return (

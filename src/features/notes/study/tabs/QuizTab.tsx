@@ -9,7 +9,7 @@ export default function QuizTab({ note }: { note: StudyNoteRow }) {
       icon={HelpCircle}
       title="Quiz on this note"
       description="Test your recall with an adaptive quiz built from the ideas Raman detected in this note."
-      primary={{ label: "Generate quiz", to: "/quiz" }}
+      primary={{ label: "Generate quiz", to: "/quizzes" }}
       tips={[
         "Difficulty adjusts as you answer, so the quiz stays useful.",
         "Wrong answers become future flashcards automatically.",

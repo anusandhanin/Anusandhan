@@ -9,7 +9,7 @@ export default function PracticeTab({ note }: { note: StudyNoteRow }) {
       icon={Target}
       title="Practice with previous-year questions"
       description="Practice PYQs Raman thinks are the most likely to appear from this topic in your target exam."
-      primary={{ label: "Start practice session", to: "/pyq" }}
+      primary={{ label: "Start practice session", to: "/pyqs" }}
       tips={[
         "Questions are ranked by exam frequency and your current mastery.",
         "Every mistake surfaces the exact section of this note that explains it.",

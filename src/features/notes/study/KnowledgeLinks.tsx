@@ -18,7 +18,7 @@ export function KnowledgeLinks({ note }: { note: StudyNoteRow }) {
     tint: string;
   }[] = [
     { kind: "flashcards",  label: "Flashcards from this note",  to: "/flashcards", icon: Layers,     tint: "bg-amber-50 text-amber-700" },
-    { kind: "quiz",        label: "Quiz on this note",          to: "/quiz",       icon: HelpCircle, tint: "bg-rose-50 text-rose-700" },
+    { kind: "quiz",        label: "Quiz on this note",          to: "/quizzes",       icon: HelpCircle, tint: "bg-rose-50 text-rose-700" },
     { kind: "mindmap",     label: "Mind map of this note",      to: "/mind-maps",  icon: Network,    tint: "bg-indigo-50 text-indigo-700" },
     { kind: "infographic", label: "Infographic of this note",   to: "/infographics", icon: ImageIcon, tint: "bg-teal-50 text-teal-700" },
   ];
