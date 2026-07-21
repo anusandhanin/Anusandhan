@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
+import { SkeletonHero, SkeletonList } from "@/components/ui/skeletons/premium";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
@@ -1029,7 +1030,12 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
   }
 
   if (!plan) {
-    return <div className="text-center py-16"><Loader2 className="size-6 animate-spin mx-auto text-brand" /></div>;
+    return (
+      <div className="space-y-4" aria-busy="true" aria-live="polite">
+        <SkeletonHero />
+        <SkeletonList rows={5} />
+      </div>
+    );
   }
 
   return (
