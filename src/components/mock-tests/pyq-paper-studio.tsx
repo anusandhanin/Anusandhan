@@ -490,7 +490,7 @@ function ReviewStage({
       </div>
 
       {/* Generation controls */}
-      <div className="p-6 rounded-3xl border border-indigo-200/60 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/60 to-purple-50/40 dark:from-indigo-950/40 dark:to-purple-950/30">
+      <div className="p-6 rounded-3xl border border-indigo-200/60 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/60 to-blue-50/40 dark:from-indigo-950/40 dark:to-blue-950/30">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <h3 className="font-heading font-semibold">Generate your original mock</h3>
