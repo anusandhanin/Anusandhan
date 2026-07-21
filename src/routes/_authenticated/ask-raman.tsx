@@ -625,7 +625,7 @@ function AskRaman() {
                   onDropFiles={(fs) => handleFileAdd(toFileList(fs), true)}
                 />
               ) : active!.messages.map((m, idx) => (
-                <div key={m.id} className="animate-in fade-in duration-200">
+                <div id={m.id} key={m.id} className="animate-in fade-in duration-200">
                   {m.role === "user" ? (
                     <UserMessage message={m} />
                   ) : (() => {
