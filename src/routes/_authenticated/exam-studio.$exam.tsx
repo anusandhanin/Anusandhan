@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/site/app-shell";
 import { PageShell, Section, PrimaryActionLink } from "@/components/ui/page-primitives";
+import { SkeletonHero, SkeletonList } from "@/components/ui/skeletons/premium";
 import {
   useExamBySlug, useExamSyllabus, useSelectedExam, useSetSelectedExam,
   type ExamRow, type SyllabusSubject,

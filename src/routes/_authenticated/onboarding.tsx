@@ -256,8 +256,9 @@ function OnboardingPage() {
 
         <main className="flex-1">
           {isLoading ? (
-            <div className="flex items-center justify-center py-24 text-muted-foreground">
-              <Loader2 className="size-5 animate-spin" aria-label="Loading" />
+            <div className="rounded-3xl border border-border/70 bg-card/85 backdrop-blur-xl shadow-xl shadow-indigo-500/5 p-5 sm:p-7 space-y-4" aria-busy="true" aria-live="polite">
+              <SkeletonHero />
+              <SkeletonList rows={3} />
             </div>
           ) : (
             <div className="rounded-3xl border border-border/70 bg-card/85 backdrop-blur-xl shadow-xl shadow-indigo-500/5 p-5 sm:p-7">
