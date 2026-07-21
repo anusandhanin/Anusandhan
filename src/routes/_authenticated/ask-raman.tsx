@@ -608,51 +608,79 @@ function AskRaman() {
                 <div key={m.id} className="animate-in fade-in duration-200">
                   {m.role === "user" ? (
                     <UserMessage message={m} />
-                  ) : (
+                  ) : (() => {
+                    const priorQ = findQuestionFor(active!.messages, m.id);
+                    const intel = buildIntelligence({
+                      message: m, question: priorQ, artifacts,
+                      subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                    });
+                    const primaryConcept = intel.related[0] || ctx.chapter?.label;
+                    const weak = primaryConcept ? isWeak(primaryConcept, ctx.chapter?.stage) : false;
+                    const isLast = idx === active!.messages.length - 1;
+                    return (
                     <div className="max-w-[760px] mx-auto">
-                      <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 mb-2 inline-flex items-center gap-1.5">
-                        <Lightbulb className="size-3 text-brand" /> Raman
-                        {m.mode && <span className="text-muted-foreground/60 normal-case tracking-normal font-normal">· {m.mode.replace(/-/g, " ")}</span>}
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 inline-flex items-center gap-1.5">
+                          <Lightbulb className="size-3 text-brand" /> Raman
+                          {m.mode && <span className="text-muted-foreground/60 normal-case tracking-normal font-normal">· {m.mode.replace(/-/g, " ")}</span>}
+                        </div>
+                        <ConfidenceBadge confidence={intel.confidence} reasoning={intel.reasoning} />
+                        <ContextChips chips={intel.chips} />
                       </div>
                       <AnswerDocument
                         id={m.id}
                         text={m.text}
                         mode={m.mode}
                         onAction={(p) => void send(p)}
-                        progress={idx === active!.messages.length - 1 ? { mastery: 68, xp: 8, nextReview: "tomorrow" } : undefined}
+                        progress={isLast ? { mastery: 68, xp: 8, nextReview: "tomorrow" } : undefined}
                         footer={
                           <>
-                            {(m.metadata?.citations?.length ?? 0) > 0 ? (
-                              <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
-                            ) : null}
+                            <SourcePanel sources={intel.sources} defaultOpen={false} />
+                            {weak && primaryConcept && (
+                              <WeakConceptBanner concept={primaryConcept} onGenerate={(kind) => void send(
+                                kind === "mindmap" ? `Create a mind map for ${primaryConcept}.` :
+                                kind === "flashcards" ? `Make 8 flashcards on ${primaryConcept}.` :
+                                `Give me a 5-question quiz on ${primaryConcept}.`
+                              )} />
+                            )}
+                            <ExplainAnswer
+                              reasoning={intel.reasoning}
+                              sourceCount={intel.sources.length}
+                              contextSummary={[ctx.chapter?.stage, ctx.chapter?.label].filter(Boolean).join(" · ")}
+                              related={intel.related}
+                            />
                             <MessageFooter
                               answer={m.text}
-                              question={findQuestionFor(active!.messages, m.id)}
+                              question={priorQ}
                               onBookmark={() => {
                                 try {
                                   addBookmark({
                                     kind: "chat",
-                                    title: (findQuestionFor(active!.messages, m.id) || m.text).slice(0, 80) || "Ask Raman",
+                                    title: (priorQ || m.text).slice(0, 80) || "Ask Raman",
                                     preview: m.text.slice(0, 200),
                                   });
                                 } catch { /* ignore */ }
                               }}
-                              onRegenerate={() => { void send(findQuestionFor(active!.messages, m.id) ?? "Please answer that again with more detail."); }}
+                              onRegenerate={() => { void send(priorQ ?? "Please answer that again with more detail."); }}
                               onContinue={() => textareaRef.current?.focus()}
                               onReact={() => undefined}
                             />
                             <UniversalActionBar
                               answer={m.text}
-                              question={findQuestionFor(active!.messages, m.id)}
+                              question={priorQ}
                               ctx={{
                                 threadId: active!.id,
                                 messageId: m.id,
                                 subject: ctx.chapter?.stage,
                                 chapter: ctx.chapter?.label,
-                                concept: undefined,
+                                concept: primaryConcept,
                               }}
                               existing={artifactsByMessage.get(m.id) ?? {}}
-                              onCreated={(a) => setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)])}
+                              onCreated={(a) => {
+                                setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)]);
+                                pushTimeline(active!.id, { kind: a.kind as any, label: `Generated ${a.kind}: ${a.title}` });
+                                refreshMemory();
+                              }}
                               onDeleted={(id) => setArtifacts((prev) => prev.filter((x) => x.id !== id))}
                               onOpen={(a) => {
                                 const el = document.getElementById(`artifact-${a.id}`);
@@ -662,11 +690,26 @@ function AskRaman() {
                                 try {
                                   addBookmark({
                                     kind: "chat",
-                                    title: (findQuestionFor(active!.messages, m.id) || m.text).slice(0, 80) || "Ask Raman",
+                                    title: (priorQ || m.text).slice(0, 80) || "Ask Raman",
                                     preview: m.text.slice(0, 200),
                                   });
                                 } catch { /* ignore */ }
                               }}
+                            />
+                            {primaryConcept && (
+                              <MemoryActions
+                                concept={primaryConcept}
+                                summary={m.text.slice(0, 240)}
+                                subject={ctx.chapter?.stage}
+                                chapter={ctx.chapter?.label}
+                                threadId={active!.id}
+                                messageId={m.id}
+                                onSaved={() => { pushTimeline(active!.id, { kind: "concept", label: `Saved ${primaryConcept} to Learning Memory` }); refreshMemory(); }}
+                              />
+                            )}
+                            <RelatedConcepts
+                              concepts={intel.related}
+                              onOpen={(c) => void send(`Explain ${c} in the context of ${ctx.chapter?.label ?? "this topic"} with one worked example.`)}
                             />
                             {/* Inline artifacts for this message */}
                             {(artifacts.filter((a) => a.messageId === m.id)).map((a) => (
@@ -680,7 +723,7 @@ function AskRaman() {
                                     try {
                                       const next = await generateArtifact(a.kind, {
                                         threadId: active!.id, messageId: m.id,
-                                        answer: m.text, question: findQuestionFor(active!.messages, m.id),
+                                        answer: m.text, question: priorQ,
                                         subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
                                       }, {
                                         onDelta: (d) => setStreamingArtifact((prev) => prev ? { ...prev, text: prev.text + d } : prev),
@@ -695,25 +738,19 @@ function AskRaman() {
                                 />
                               </div>
                             ))}
-                            {/* Smart follow-up chips */}
-                            {idx === active!.messages.length - 1 && (
-                              <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Smart suggestions">
-                                {SMART_CHIPS.map((chip) => (
-                                  <button
-                                    key={chip.label}
-                                    onClick={() => void send(chip.prompt)}
-                                    className="text-[11.5px] px-2.5 py-1 rounded-full bg-muted hover:bg-brand-soft hover:text-brand transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                                  >
-                                    {chip.label}
-                                  </button>
-                                ))}
-                              </div>
+                            {/* Adaptive follow-ups */}
+                            {isLast && (
+                              <AdaptiveSuggestions
+                                suggestions={intel.followUps.length ? intel.followUps : SMART_CHIPS}
+                                onPick={(p) => void send(p)}
+                              />
                             )}
                           </>
                         }
                       />
                     </div>
-                  )}
+                    );
+                  })()}
                 </div>
               ))}
               {busy && (
