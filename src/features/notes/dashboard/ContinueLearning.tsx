@@ -56,8 +56,7 @@ export function ContinueLearning({ notes }: { notes: StudyNote[] }) {
               transition={{ duration: 0.35, delay: i * 0.05, ease: [0.4, 0, 0.2, 1] }}
             >
               <Link
-                to="/notes/workspace"
-                search={{ id: n.id } as never}
+                to="/notes/$noteId" params={{ noteId: n.id }}
                 className="group flex flex-col h-full rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-20px_rgba(15,23,42,0.22)] hover:border-emerald-200/70 transition-all duration-200"
               >
                 {/* Cover illustration */}

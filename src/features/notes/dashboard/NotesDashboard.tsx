@@ -27,12 +27,12 @@ export function NotesDashboard() {
     queryKey: ["notes", "dashboard"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("study_notes")
-        .select("*")
-        .order("last_opened_at", { ascending: false, nullsFirst: false })
+        .from("ai_notes")
+        .select("id, title, content, subject, pinned, favorited, created_at, updated_at, last_opened_at")
+        .order("updated_at", { ascending: false })
         .limit(24);
       if (error) throw error;
-      return (data ?? []) as StudyNote[];
+      return (data ?? []) as unknown as StudyNote[];
     },
   });
 
