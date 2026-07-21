@@ -27,6 +27,7 @@ import {
 } from "@/lib/ask-raman-tools";
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
 import { ConversationWorkspaceHero } from "@/components/ask-raman/hero/ConversationWorkspaceHero";
+import { EmptyCanvas, type ContinueItem } from "@/components/ask-raman/empty-canvas";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
@@ -491,11 +492,30 @@ function AskRaman() {
             {/* Reading surface — feels like a study document, not a chat log */}
             <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite">
               {isEmpty ? (
-                <EmptyState
-                  suggestions={suggestions}
-                  onSuggest={runSuggestion}
+                <EmptyCanvas
                   chapter={ctx.chapter?.label}
                   exam={ctx.exam?.name}
+                  threads={threads.map((t) => ({
+                    id: t.id,
+                    title: t.title,
+                    subject: ctx.chapter?.stage ?? null,
+                    updatedAt: t.updatedAt || t.createdAt,
+                    resourceCount: t.messages.filter((m) => m.role === "assistant").length,
+                    pinned: t.pinned,
+                  }))}
+                  continueItems={buildContinueItems(threads, ctx)}
+                  onPickPrompt={(p) => runSuggestion(p)}
+                  onPickChip={(topic) => runSuggestion(`Explain ${topic} clearly with an example, then give one practice question.`)}
+                  onOpenThread={(id) => { setActiveId(id); setSidebarOpen(false); }}
+                  onPinThread={togglePin}
+                  onRenameThread={(id, title) => setThreads((prev) => prev.map((t) => t.id === id ? { ...t, title } : t))}
+                  onDeleteThread={removeThread}
+                  onUploadClick={(kind) => {
+                    if (kind === "camera") setCameraOpen(true);
+                    else if (kind === "image" || kind === "paste") imageInputRef.current?.click();
+                    else if (kind === "pdf" || kind === "doc") pdfInputRef.current?.click();
+                  }}
+                  onDropFiles={(fs) => handleFileAdd(toFileList(fs), true)}
                 />
               ) : active!.messages.map((m, idx) => (
                 <div key={m.id} className="animate-in fade-in duration-200">
@@ -688,6 +708,32 @@ function AskRaman() {
     </AppShell>
   );
 }
+
+function toFileList(files: File[]): FileList {
+  const dt = new DataTransfer();
+  for (const f of files) dt.items.add(f);
+  return dt.files;
+}
+
+function buildContinueItems(threads: PinnedThread[], ctx: ReturnType<typeof useRamanContext>): ContinueItem[] {
+  const out: ContinueItem[] = [];
+  const subject = ctx.chapter?.stage ?? ctx.exam?.name ?? "Study";
+  for (const t of threads.slice(0, 4)) {
+    if (!t.messages.length) continue;
+    const progress = Math.min(100, 20 + t.messages.length * 12);
+    out.push({
+      id: t.id,
+      topic: t.title,
+      subject,
+      lastOpened: new Date(t.updatedAt || t.createdAt).toLocaleDateString(),
+      progress,
+      prompt: `Continue where we left off on: ${t.title}`,
+    });
+  }
+  return out;
+}
+
+
 
 // Given a message list and an assistant message id, return the text of the
 // user question that immediately precedes it (used for note titles / bookmarks).
