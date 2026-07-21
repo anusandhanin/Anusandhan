@@ -175,61 +175,118 @@ export function ConversationWorkspaceHero(props: ConversationWorkspaceHeroProps)
   );
 }
 
-/* ---------- Center stage: animated Raman ---------- */
+/* ---------- Center stage: Living Knowledge Constellation ---------- */
 
-function RamanStage({ busy, reduce }: { busy?: boolean; reduce: boolean | null }) {
+function ConstellationStage({ busy, reduce }: { busy?: boolean; reduce: boolean | null }) {
+  // Deterministic constellation — floating concepts, orbiting satellites,
+  // connecting reasoning lines, thinking pulses. No purple, warm-white safe.
   return (
-    <div className="relative h-full min-h-[320px] w-full">
-      <svg viewBox="0 0 900 360" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+    <div className="relative h-full min-h-[340px] w-full">
+      <svg
+        viewBox="0 0 900 380"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 h-full w-full"
+        aria-hidden
+      >
         <defs>
-          <radialGradient id="rmn-wash" cx="50%" cy="45%" r="60%">
+          <radialGradient id="rmn-wash" cx="50%" cy="50%" r="55%">
             <stop offset="0%" stopColor="rgba(56,189,248,0.14)" />
             <stop offset="100%" stopColor="rgba(56,189,248,0)" />
           </radialGradient>
-          <pattern id="rmn-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+          <pattern id="rmn-dots" width="26" height="26" patternUnits="userSpaceOnUse">
             <circle cx="1" cy="1" r="1" fill="rgba(15,23,42,0.05)" />
           </pattern>
+          <linearGradient id="rmn-line" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(37,99,235,0)" />
+            <stop offset="50%" stopColor="rgba(37,99,235,0.55)" />
+            <stop offset="100%" stopColor="rgba(37,99,235,0)" />
+          </linearGradient>
         </defs>
-        <rect width="900" height="360" fill="url(#rmn-dots)" />
-        <rect width="900" height="360" fill="url(#rmn-wash)" />
 
-        {/* reasoning paths radiating from center */}
+        <rect width="900" height="380" fill="url(#rmn-dots)" />
+        <rect width="900" height="380" fill="url(#rmn-wash)" />
+
+        {/* connecting reasoning lines — gentle draw-in */}
         <g>
-          {REASONING_PATHS.map((d, i) => (
-            <DrawPath key={i} d={d} stroke="rgba(37,99,235,0.45)" strokeWidth={1.4} duration={6 + (i % 3)} delay={i * 0.35} dashed />
-          ))}
+          {CONNECTIONS.map(([a, b], i) => {
+            const p1 = CONCEPTS[a];
+            const p2 = CONCEPTS[b];
+            return (
+              <motion.line
+                key={i}
+                x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
+                stroke="url(#rmn-line)"
+                strokeWidth={1}
+                initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 0.9 }}
+                transition={{ duration: 1.8, delay: 0.2 + i * 0.1, ease: [0.4, 0, 0.2, 1] }}
+              />
+            );
+          })}
         </g>
 
-        {/* small knowledge nodes */}
-        {KNOWLEDGE_NODES.map((n, i) => (
-          <motion.circle
+        {/* orbit rings — extremely subtle */}
+        <g opacity={0.35}>
+          <circle cx="450" cy="190" r="120" fill="none" stroke="rgba(37,99,235,0.18)" strokeDasharray="2 6" />
+          <circle cx="450" cy="190" r="170" fill="none" stroke="rgba(37,99,235,0.12)" strokeDasharray="2 8" />
+        </g>
+
+        {/* floating concept nodes */}
+        {CONCEPTS.map((n, i) => (
+          <motion.g
             key={i}
-            cx={n.x} cy={n.y} r={n.r}
-            fill={n.color}
-            initial={reduce ? false : { opacity: 0, scale: 0 }}
-            animate={{ opacity: 0.9, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 + i * 0.08, ease: [0.4, 0, 0.2, 1] }}
-          />
+            initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+            animate={reduce
+              ? { opacity: 1, scale: 1 }
+              : {
+                  opacity: 1,
+                  scale: 1,
+                  y: [0, -3, 0, 3, 0],
+                }}
+            transition={reduce
+              ? { duration: 0.4, delay: 0.1 + i * 0.05 }
+              : {
+                  opacity: { duration: 0.6, delay: 0.2 + i * 0.06, ease: [0.4, 0, 0.2, 1] },
+                  scale: { duration: 0.6, delay: 0.2 + i * 0.06, ease: [0.4, 0, 0.2, 1] },
+                  y: { duration: 6 + (i % 4), repeat: Infinity, ease: "easeInOut", delay: i * 0.15 },
+                }}
+          >
+            <circle cx={n.x} cy={n.y} r={n.r + 4} fill={n.color} opacity={0.15} />
+            <circle cx={n.x} cy={n.y} r={n.r} fill={n.color} />
+          </motion.g>
         ))}
+
+        {/* orbiting satellites — slow rotation, halted when reduced motion */}
+        {!reduce && (
+          <g>
+            {ORBITS.map((o, i) => (
+              <motion.g
+                key={i}
+                style={{ transformOrigin: "450px 190px" }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: o.dur, repeat: Infinity, ease: "linear" }}
+              >
+                <circle cx={450 + o.r} cy={190} r={o.size} fill={o.color} opacity={0.85} />
+              </motion.g>
+            ))}
+          </g>
+        )}
       </svg>
 
       {/* Center Raman avatar */}
       <div className="absolute inset-0 grid place-items-center">
-        <Floating amplitude={4} duration={7}>
+        <Floating amplitude={reduce ? 0 : 4} duration={7}>
           <div className="relative">
-            {/* outer halo */}
-            <Pulse duration={busy ? 1.4 : 3.6} scale={busy ? 1.08 : 1.04}>
+            <Pulse duration={busy ? 1.4 : 3.8} scale={busy ? 1.09 : 1.04}>
               <div className="size-40 rounded-full bg-gradient-to-br from-primary/25 to-primary/5 blur-xl" />
             </Pulse>
-            {/* avatar disc */}
             <div className="absolute inset-0 grid place-items-center">
               <div className="size-24 rounded-full bg-gradient-to-br from-primary to-primary/70 shadow-xl grid place-items-center text-primary-foreground">
-                <Lightbulb className="size-10" />
+                <Sparkles className="size-10" />
               </div>
             </div>
-            {/* thinking dots when busy */}
             {busy && (
-              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1">
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1" aria-hidden>
                 <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                 <span className="size-1.5 rounded-full bg-primary animate-pulse [animation-delay:150ms]" />
                 <span className="size-1.5 rounded-full bg-primary animate-pulse [animation-delay:300ms]" />
@@ -242,22 +299,27 @@ function RamanStage({ busy, reduce }: { busy?: boolean; reduce: boolean | null }
   );
 }
 
-const REASONING_PATHS = [
-  "M 450 180 Q 300 100 150 140",
-  "M 450 180 Q 300 260 150 240",
-  "M 450 180 Q 600 100 780 130",
-  "M 450 180 Q 600 260 780 250",
-  "M 450 180 Q 450 60 500 40",
-  "M 450 180 Q 450 300 400 340",
+// Warm-palette knowledge nodes — blue / emerald / amber / sky / slate.
+const CONCEPTS = [
+  { x: 150, y: 130, r: 6, color: "#2563eb" },  // blue
+  { x: 140, y: 250, r: 5, color: "#10b981" },  // emerald
+  { x: 770, y: 120, r: 6, color: "#0ea5e9" },  // sky
+  { x: 780, y: 260, r: 5, color: "#f59e0b" },  // amber
+  { x: 500, y: 40,  r: 4, color: "#3b82f6" },  // blue
+  { x: 400, y: 340, r: 4, color: "#06b6d4" },  // cyan
+  { x: 260, y: 60,  r: 3, color: "#64748b" },  // slate
+  { x: 640, y: 330, r: 3, color: "#64748b" },  // slate
 ];
 
-const KNOWLEDGE_NODES = [
-  { x: 150, y: 140, r: 6, color: "#10b981" },
-  { x: 150, y: 240, r: 5, color: "#f59e0b" },
-  { x: 780, y: 130, r: 6, color: "#3b82f6" },
-  { x: 780, y: 250, r: 5, color: "#a855f7" },
-  { x: 500, y: 40, r: 4, color: "#f97316" },
-  { x: 400, y: 340, r: 4, color: "#06b6d4" },
+const CONNECTIONS: [number, number][] = [
+  [0, 4], [4, 2], [2, 3], [3, 7], [7, 5], [5, 1], [1, 6], [6, 0],
+  [0, 2], [1, 3],
+];
+
+const ORBITS = [
+  { r: 118, size: 3, color: "#2563eb", dur: 22 },
+  { r: 170, size: 2.5, color: "#10b981", dur: 34 },
+  { r: 170, size: 2.5, color: "#f59e0b", dur: 40 },
 ];
 
 /* ---------- Rail primitives ---------- */
