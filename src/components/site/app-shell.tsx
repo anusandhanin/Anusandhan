@@ -21,6 +21,7 @@ import { FloatingRamanAssistant } from "@/components/raman-everywhere";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { publishContext } from "@/lib/raman-everywhere";
 import { RC8Provider } from "@/lib/rc8";
+import { installUnifiedIntelligence } from "@/lib/unified-intelligence";
 
 /**
  * Signals to nested `<AppShell>` instances that an outer shell is already
@@ -53,6 +54,13 @@ export function AppShell({
 
   const { user } = useAuth();
   useOnboardingGate();
+
+  useEffect(() => {
+    // Idempotent — wires RC6 cross-feature events into the unified timeline.
+    return installUnifiedIntelligence();
+  }, []);
+
+
 
 
   useEffect(() => {
