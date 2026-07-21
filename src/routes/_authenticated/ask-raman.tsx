@@ -27,6 +27,7 @@ import {
 } from "@/lib/ask-raman-tools";
 import { analyzeAskRamanMedia, type AnalyzeMediaResult } from "@/lib/ask-raman-media.functions";
 import { ConversationWorkspaceHero } from "@/components/ask-raman/hero/ConversationWorkspaceHero";
+import { EmptyCanvas, type ContinueItem } from "@/components/ask-raman/empty-canvas";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
