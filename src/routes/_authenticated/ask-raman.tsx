@@ -320,7 +320,7 @@ function AskRaman() {
       });
       await syncMissionProgress();
     })();
-  }, [active, busy, files, input, mode]);
+  }, [active, busy, files, input, mode, ctx.chapter?.stage, ctx.chapter?.label, refreshMemory]);
 
   useEffect(() => onRamanAction(({ prompt }) => { void send(prompt); }), [send]);
 
