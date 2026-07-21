@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Sparkles, Send, Paperclip, Plus, Trash2, Lightbulb, X,
   Camera, ImagePlus, FileText, Mic, Keyboard, Search, Pin, PinOff,
