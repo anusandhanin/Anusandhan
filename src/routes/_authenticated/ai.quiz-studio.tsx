@@ -37,6 +37,7 @@ import { ResultsView } from "@/components/quiz/results-view";
 import { PyqQuizPanel } from "@/components/quiz/pyq-quiz-panel";
 import { AfterActivity } from "@/components/ai/shared/after-activity";
 import type { QuizPayload, QuizQuestion, QuizSettings, UserAnswer } from "@/lib/quiz-types";
+import { playSoundEvent } from "@/lib/sound/events";
 import {
   generateFlashcardsFromQuiz,
   generateRevisionPackFromQuiz,
