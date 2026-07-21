@@ -14,6 +14,8 @@ import { RightPanel } from "./RightPanel";
 import { StudyHeader } from "./StudyHeader";
 import { touchLastOpened, useStudyNote } from "./use-note";
 import type { StudyTabId } from "./types";
+import { RepresentationSwitcher } from "@/components/learning-object";
+import { REPRESENTATIONS, useLearningObjectFromRow, type RepresentationKind } from "@/lib/learning-object";
 
 // Lazy-load every tab so opening the note is instant and tabs only pay
 // their weight when the student actually navigates to them.
