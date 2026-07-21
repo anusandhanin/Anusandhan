@@ -59,8 +59,9 @@ function ExamDetail() {
     return (
       <AppShell>
         <PageShell>
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Loading exam…
+          <div className="space-y-4" aria-busy="true" aria-live="polite">
+            <SkeletonHero />
+            <SkeletonList rows={4} />
           </div>
         </PageShell>
       </AppShell>
