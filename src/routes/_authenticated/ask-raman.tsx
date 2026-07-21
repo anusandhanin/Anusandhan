@@ -1032,6 +1032,34 @@ function AskRaman() {
         onClose={() => { setOcrOpen(false); setPendingFile(null); }}
         onConfirm={confirmOcr}
       />
+      {milestone && <SmartMilestoneToast milestone={milestone} onClose={() => setMilestone(null)} />}
+      {wrapSession && (
+        <SessionWrapUp
+          session={wrapSession}
+          snapshot={coachSnapshot}
+          concepts={memory?.concepts ?? []}
+          resources={artifacts.map((a) => a.title)}
+          onExport={async () => {
+            if (!active) { setWrapSession(null); return; }
+            const last = [...active.messages].reverse().find((m) => m.role === "assistant");
+            try {
+              const a = await generateArtifact("notes", {
+                threadId: active.id,
+                messageId: last?.id ?? active.messages[active.messages.length - 1]?.id ?? active.id,
+                answer: last?.text ?? "Session summary",
+                question: `Wrap-up of ${wrapSession.durationMin}-minute session on ${wrapSession.topic ?? "study"}`,
+                subject: ctx.chapter?.stage,
+                chapter: ctx.chapter?.label,
+              });
+              setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)]);
+              pushTimeline(active.id, { kind: "summary", label: `Exported session summary` });
+              refreshMemory();
+            } catch { /* export is best-effort */ }
+            setWrapSession(null);
+          }}
+          onClose={() => setWrapSession(null)}
+        />
+      )}
     </AppShell>
   );
 }
