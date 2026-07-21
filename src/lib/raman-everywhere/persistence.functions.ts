@@ -56,10 +56,11 @@ export const createRamanConversation = createServerFn({ method: "POST" })
       user_id: context.userId,
       title: data.title,
       surface: data.surface ?? null,
-      context: data.context,
+      context: data.context as never,
     };
     const { data: row, error } = await context.supabase
-      .from("raman_conversations").insert(insert).select().single();
+      .from("raman_conversations").insert(insert as never).select().single();
+
     if (error) throw new Error(error.message);
     return row;
   });
@@ -103,8 +104,9 @@ export const appendRamanMessage = createServerFn({ method: "POST" })
 
     const { data: row, error } = await context.supabase
       .from("raman_messages")
-      .insert({ ...data, user_id: context.userId })
+      .insert({ ...data, user_id: context.userId } as never)
       .select().single();
+
     if (error) throw new Error(error.message);
     return row;
   });
@@ -126,8 +128,9 @@ export const saveRamanArtifact = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("raman_artifacts")
-      .insert({ ...data, user_id: context.userId })
+      .insert({ ...data, user_id: context.userId } as never)
       .select().single();
+
     if (error) throw new Error(error.message);
     return row;
   });
