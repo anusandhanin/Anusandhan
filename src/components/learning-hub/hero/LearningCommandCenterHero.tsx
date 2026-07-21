@@ -14,6 +14,7 @@ import {
 import { Floating, Pulse, DrawPath, ProgressFill } from "@/components/feature-board/animations/primitives";
 import { StudioStatChip } from "@/components/studio-hero/StudioStatChip";
 import type { LearningHubData } from "@/lib/learning-engine.functions";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 
 export function LearningCommandCenterHero({
   name,
@@ -143,7 +144,7 @@ function CommandPanelStage({
         <Floating amplitude={3} duration={6}>
           <MiniCard icon={<Flame className="size-4 text-orange-500" />} label="Streak">
             <div className="flex items-baseline gap-1">
-              <span className="font-heading text-2xl font-bold tabular-nums">{o.streak_days}</span>
+              <AnimatedCounter value={o.streak_days} className="font-heading text-2xl font-bold" />
               <span className="text-xs text-muted-foreground">days</span>
             </div>
           </MiniCard>
@@ -154,7 +155,7 @@ function CommandPanelStage({
           <MiniCard icon={<Brain className="size-4 text-primary" />} label="Mastery">
             <Pulse duration={4}>
               <div className="flex items-baseline gap-1">
-                <span className="font-heading text-2xl font-bold tabular-nums">{accuracy}</span>
+                <AnimatedCounter value={accuracy} className="font-heading text-2xl font-bold" />
                 <span className="text-xs text-muted-foreground">%</span>
               </div>
             </Pulse>
