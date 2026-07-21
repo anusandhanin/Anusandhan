@@ -281,6 +281,10 @@ function AskRaman() {
     setStreamingAnswer("");
     setStreamingCitations([]);
     setBusy(true);
+    trackRaman(cur.messages.length === 0 ? "conversation_started" : "prompt_submitted", {
+      threadId: cur.id, mode, attachments: attachFiles.length,
+    });
+    if (attachFiles.length) trackRaman("upload_completed", { threadId: cur.id, count: attachFiles.length });
 
     let answer = "";
     let capturedCitations: ChatCitation[] = [];
