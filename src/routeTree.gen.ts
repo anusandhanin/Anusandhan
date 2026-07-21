@@ -92,6 +92,7 @@ import { Route as AuthenticatedStudyHubTopicRouteImport } from './routes/_authen
 import { Route as AuthenticatedSettingsOnboardingRouteImport } from './routes/_authenticated/settings.onboarding'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedSettingsFocusRouteImport } from './routes/_authenticated/settings.focus'
+import { Route as AuthenticatedSettingsDiagnosticsRouteImport } from './routes/_authenticated/settings.diagnostics'
 import { Route as AuthenticatedRevisionPackIdRouteImport } from './routes/_authenticated/revision-pack.$id'
 import { Route as AuthenticatedReadNoteIdRouteImport } from './routes/_authenticated/read.$noteId'
 import { Route as AuthenticatedRamanUploadsRouteImport } from './routes/_authenticated/raman.uploads'
@@ -615,6 +616,12 @@ const AuthenticatedSettingsFocusRoute =
   AuthenticatedSettingsFocusRouteImport.update({
     id: '/settings/focus',
     path: '/settings/focus',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsDiagnosticsRoute =
+  AuthenticatedSettingsDiagnosticsRouteImport.update({
+    id: '/settings/diagnostics',
+    path: '/settings/diagnostics',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedRevisionPackIdRoute =
@@ -1259,6 +1266,7 @@ export interface FileRoutesByFullPath {
   '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/settings/diagnostics': typeof AuthenticatedSettingsDiagnosticsRoute
   '/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/onboarding': typeof AuthenticatedSettingsOnboardingRoute
@@ -1420,6 +1428,7 @@ export interface FileRoutesByTo {
   '/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/settings/diagnostics': typeof AuthenticatedSettingsDiagnosticsRoute
   '/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/onboarding': typeof AuthenticatedSettingsOnboardingRoute
@@ -1595,6 +1604,7 @@ export interface FileRoutesById {
   '/_authenticated/raman/uploads': typeof AuthenticatedRamanUploadsRoute
   '/_authenticated/read/$noteId': typeof AuthenticatedReadNoteIdRoute
   '/_authenticated/revision-pack/$id': typeof AuthenticatedRevisionPackIdRoute
+  '/_authenticated/settings/diagnostics': typeof AuthenticatedSettingsDiagnosticsRoute
   '/_authenticated/settings/focus': typeof AuthenticatedSettingsFocusRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/onboarding': typeof AuthenticatedSettingsOnboardingRoute
@@ -1770,6 +1780,7 @@ export interface FileRouteTypes {
     | '/raman/uploads'
     | '/read/$noteId'
     | '/revision-pack/$id'
+    | '/settings/diagnostics'
     | '/settings/focus'
     | '/settings/notifications'
     | '/settings/onboarding'
@@ -1931,6 +1942,7 @@ export interface FileRouteTypes {
     | '/raman/uploads'
     | '/read/$noteId'
     | '/revision-pack/$id'
+    | '/settings/diagnostics'
     | '/settings/focus'
     | '/settings/notifications'
     | '/settings/onboarding'
@@ -2105,6 +2117,7 @@ export interface FileRouteTypes {
     | '/_authenticated/raman/uploads'
     | '/_authenticated/read/$noteId'
     | '/_authenticated/revision-pack/$id'
+    | '/_authenticated/settings/diagnostics'
     | '/_authenticated/settings/focus'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/onboarding'
@@ -2778,6 +2791,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/focus'
       fullPath: '/settings/focus'
       preLoaderRoute: typeof AuthenticatedSettingsFocusRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings/diagnostics': {
+      id: '/_authenticated/settings/diagnostics'
+      path: '/settings/diagnostics'
+      fullPath: '/settings/diagnostics'
+      preLoaderRoute: typeof AuthenticatedSettingsDiagnosticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revision-pack/$id': {
@@ -3798,6 +3818,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedQuizIdRoute: typeof AuthenticatedQuizIdRoute
   AuthenticatedReadNoteIdRoute: typeof AuthenticatedReadNoteIdRoute
   AuthenticatedRevisionPackIdRoute: typeof AuthenticatedRevisionPackIdRoute
+  AuthenticatedSettingsDiagnosticsRoute: typeof AuthenticatedSettingsDiagnosticsRoute
   AuthenticatedSettingsFocusRoute: typeof AuthenticatedSettingsFocusRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsOnboardingRoute: typeof AuthenticatedSettingsOnboardingRoute
@@ -3876,6 +3897,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedQuizIdRoute: AuthenticatedQuizIdRoute,
   AuthenticatedReadNoteIdRoute: AuthenticatedReadNoteIdRoute,
   AuthenticatedRevisionPackIdRoute: AuthenticatedRevisionPackIdRoute,
+  AuthenticatedSettingsDiagnosticsRoute: AuthenticatedSettingsDiagnosticsRoute,
   AuthenticatedSettingsFocusRoute: AuthenticatedSettingsFocusRoute,
   AuthenticatedSettingsNotificationsRoute:
     AuthenticatedSettingsNotificationsRoute,
