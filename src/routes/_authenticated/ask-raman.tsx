@@ -135,6 +135,16 @@ function AskRaman() {
     setArtifacts(threadId ? listArtifacts(threadId) : []);
   }, []);
   useEffect(() => { refreshArtifacts(activeId); }, [activeId, refreshArtifacts]);
+
+  // Per-thread conversation memory (subject, concepts, timeline, workspace state).
+  const [memory, setMemory] = useState<ConversationMemory | null>(null);
+  useEffect(() => {
+    if (!activeId) { setMemory(null); return; }
+    setMemory(getMemory(activeId));
+  }, [activeId]);
+  const refreshMemory = useCallback(() => {
+    if (activeId) setMemory(getMemory(activeId));
+  }, [activeId]);
   const artifactsByMessage = useMemo(() => {
     const map = new Map<string, Partial<Record<ArtifactKind, Artifact>>>();
     for (const a of artifacts) {
