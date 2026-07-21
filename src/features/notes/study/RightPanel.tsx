@@ -29,6 +29,13 @@ export function RightPanel({ note, onOpenTab, onClose }: Props) {
   const stage = revisionStage(note);
   const next = nextReviewDate(note);
   const diff = difficulty(note);
+  const learningObject = useLearningObjectFromRow(note);
+
+  function openRepresentation(kind: RepresentationKind) {
+    const spec = REPRESENTATIONS[kind];
+    if (spec.tab) onOpenTab(spec.tab as StudyTabId);
+    else if (spec.route && typeof window !== "undefined") window.location.href = spec.route;
+  }
 
   const prompts: { label: string; icon: React.ComponentType<{ className?: string }>; prompt: string }[] = [
     { label: "Explain simpler",   icon: Lightbulb,  prompt: `Explain "${note.title}" in the simplest possible words for a student.` },
