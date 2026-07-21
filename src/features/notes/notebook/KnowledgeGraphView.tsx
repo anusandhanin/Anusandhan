@@ -104,7 +104,7 @@ export function KnowledgeGraphView({
           {graph.edges.map((e, i) => {
             const a = positions.get(e.from); const b = positions.get(e.to);
             if (!a || !b) return null;
-            return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={e.kind === "parent" ? "#a7f3d0" : "#e5e7eb"} strokeWidth={e.kind === "parent" ? 1.5 : 0.8} />;
+            return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={e.kind === "appears_in" ? "#a7f3d0" : "#e5e7eb"} strokeWidth={e.kind === "appears_in" ? 1.5 : 0.8} />;
           })}
           {graph.nodes.map((n) => {
             const p = positions.get(n.id); if (!p) return null;

@@ -273,17 +273,17 @@ export function detectGaps(idx: NotebookIndex): Gap[] {
 /** Build a unified graph via RC6 so the notebook agrees with Home/Reader/Raman. */
 export function buildNotebookGraph(idx: NotebookIndex): UnifiedGraphSnapshot {
   const nodes: Array<{ id: string; kind: "subject" | "chapter" | "concept" | "note"; title: string; metadata?: Record<string, unknown> }> = [];
-  const edges: Array<{ from: string; to: string; kind: "parent" | "related" | "similar"; weight?: number }> = [];
+  const edges: Array<{ from: string; to: string; kind: "appears_in" | "related" | "similar"; weight?: number }> = [];
 
   for (const s of idx.subjects) nodes.push({ id: s.id, kind: "subject", title: s.name });
   for (const c of idx.chapters) {
     nodes.push({ id: c.id, kind: "chapter", title: c.name, metadata: { subject: c.subject } });
-    edges.push({ from: slug(c.subject), to: c.id, kind: "parent", weight: 1 });
+    edges.push({ from: slug(c.subject), to: c.id, kind: "appears_in", weight: 1 });
   }
   for (const c of idx.concepts) {
     nodes.push({ id: c.id, kind: "concept", title: c.name, metadata: { subject: c.subject, chapter: c.chapter, mentions: c.mentions } });
     const chapterId = `${slug(c.subject)}::${slug(c.chapter)}`;
-    edges.push({ from: chapterId, to: c.id, kind: "parent", weight: 1 });
+    edges.push({ from: chapterId, to: c.id, kind: "appears_in", weight: 1 });
   }
   // Similar-concept edges within the same chapter (dense but capped).
   const byChap = new Map<string, ConceptRef[]>();
@@ -295,7 +295,7 @@ export function buildNotebookGraph(idx: NotebookIndex): UnifiedGraphSnapshot {
   for (const list of byChap.values()) {
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < Math.min(list.length, i + 4); j++) {
-        edges.push({ from: list[i].id, to: list[j].id, kind: "related", weight: 0.5 });
+        edges.push({ from: list[i].id, to: list[j].id, kind: "related_to", weight: 0.5 });
       }
     }
   }
