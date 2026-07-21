@@ -349,6 +349,7 @@ function AskRaman() {
       if (attachFiles.length) pushTimeline(cur!.id, { kind: "upload", label: `Uploaded ${attachFiles.length} file${attachFiles.length === 1 ? "" : "s"}` });
       if (intel.related[0]) pushTimeline(cur!.id, { kind: "concept", label: `Discussed ${intel.related[0]}` });
       refreshMemory();
+      markStudyActivity();
     } catch { /* memory is best-effort */ }
     setTimeout(() => textareaRef.current?.focus(), 0);
     void (async () => {
