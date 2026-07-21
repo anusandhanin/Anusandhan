@@ -492,11 +492,30 @@ function AskRaman() {
             {/* Reading surface — feels like a study document, not a chat log */}
             <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite">
               {isEmpty ? (
-                <EmptyState
-                  suggestions={suggestions}
-                  onSuggest={runSuggestion}
+                <EmptyCanvas
                   chapter={ctx.chapter?.label}
                   exam={ctx.exam?.name}
+                  threads={threads.map((t) => ({
+                    id: t.id,
+                    title: t.title,
+                    subject: ctx.chapter?.stage ?? null,
+                    updatedAt: t.updatedAt || t.createdAt,
+                    resourceCount: t.messages.filter((m) => m.role === "assistant").length,
+                    pinned: t.pinned,
+                  }))}
+                  continueItems={buildContinueItems(threads, ctx)}
+                  onPickPrompt={(p) => runSuggestion(p)}
+                  onPickChip={(topic) => runSuggestion(`Explain ${topic} clearly with an example, then give one practice question.`)}
+                  onOpenThread={(id) => { setActiveId(id); setSidebarOpen(false); }}
+                  onPinThread={togglePin}
+                  onRenameThread={(id, title) => setThreads((prev) => prev.map((t) => t.id === id ? { ...t, title } : t))}
+                  onDeleteThread={removeThread}
+                  onUploadClick={(kind) => {
+                    if (kind === "camera") setCameraOpen(true);
+                    else if (kind === "image" || kind === "paste") imageInputRef.current?.click();
+                    else if (kind === "pdf" || kind === "doc") pdfInputRef.current?.click();
+                  }}
+                  onDropFiles={(fs) => handleFileAdd(toFileList(fs), true)}
                 />
               ) : active!.messages.map((m, idx) => (
                 <div key={m.id} className="animate-in fade-in duration-200">
