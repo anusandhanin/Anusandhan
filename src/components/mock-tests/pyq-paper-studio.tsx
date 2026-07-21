@@ -481,7 +481,7 @@ function ReviewStage({
                   <span className="tabular-nums text-muted-foreground">{Math.round(pct)}%</span>
                 </div>
                 <div className="h-2 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500" style={{ width: `${pct}%` }} />
+                  <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
