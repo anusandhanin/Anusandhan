@@ -109,6 +109,7 @@ import { Route as AuthenticatedQuizIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedQuestObservatoryRouteImport } from './routes/_authenticated/quest.observatory'
 import { Route as AuthenticatedQuestIdRouteImport } from './routes/_authenticated/quest.$id'
 import { Route as AuthenticatedNotesWorkspaceRouteImport } from './routes/_authenticated/notes.workspace'
+import { Route as AuthenticatedNotesNotebookRouteImport } from './routes/_authenticated/notes.notebook'
 import { Route as AuthenticatedNotesNoteIdRouteImport } from './routes/_authenticated/notes.$noteId'
 import { Route as AuthenticatedExamStudioExamRouteImport } from './routes/_authenticated/exam-studio.$exam'
 import { Route as AuthenticatedConceptsConceptIdRouteImport } from './routes/_authenticated/concepts.$conceptId'
@@ -712,6 +713,12 @@ const AuthenticatedNotesWorkspaceRoute =
     path: '/workspace',
     getParentRoute: () => AuthenticatedNotesRoute,
   } as any)
+const AuthenticatedNotesNotebookRoute =
+  AuthenticatedNotesNotebookRouteImport.update({
+    id: '/notebook',
+    path: '/notebook',
+    getParentRoute: () => AuthenticatedNotesRoute,
+  } as any)
 const AuthenticatedNotesNoteIdRoute =
   AuthenticatedNotesNoteIdRouteImport.update({
     id: '/$noteId',
@@ -1226,6 +1233,7 @@ export interface FileRoutesByFullPath {
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/notes/$noteId': typeof AuthenticatedNotesNoteIdRoute
+  '/notes/notebook': typeof AuthenticatedNotesNotebookRoute
   '/notes/workspace': typeof AuthenticatedNotesWorkspaceRoute
   '/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
   '/quest/observatory': typeof AuthenticatedQuestObservatoryRoute
@@ -1385,6 +1393,7 @@ export interface FileRoutesByTo {
   '/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/notes/$noteId': typeof AuthenticatedNotesNoteIdRoute
+  '/notes/notebook': typeof AuthenticatedNotesNotebookRoute
   '/notes/workspace': typeof AuthenticatedNotesWorkspaceRoute
   '/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
   '/quest/observatory': typeof AuthenticatedQuestObservatoryRoute
@@ -1558,6 +1567,7 @@ export interface FileRoutesById {
   '/_authenticated/concepts/$conceptId': typeof AuthenticatedConceptsConceptIdRoute
   '/_authenticated/exam-studio/$exam': typeof AuthenticatedExamStudioExamRoute
   '/_authenticated/notes/$noteId': typeof AuthenticatedNotesNoteIdRoute
+  '/_authenticated/notes/notebook': typeof AuthenticatedNotesNotebookRoute
   '/_authenticated/notes/workspace': typeof AuthenticatedNotesWorkspaceRoute
   '/_authenticated/quest/$id': typeof AuthenticatedQuestIdRouteWithChildren
   '/_authenticated/quest/observatory': typeof AuthenticatedQuestObservatoryRoute
@@ -1731,6 +1741,7 @@ export interface FileRouteTypes {
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
     | '/notes/$noteId'
+    | '/notes/notebook'
     | '/notes/workspace'
     | '/quest/$id'
     | '/quest/observatory'
@@ -1890,6 +1901,7 @@ export interface FileRouteTypes {
     | '/concepts/$conceptId'
     | '/exam-studio/$exam'
     | '/notes/$noteId'
+    | '/notes/notebook'
     | '/notes/workspace'
     | '/quest/$id'
     | '/quest/observatory'
@@ -2062,6 +2074,7 @@ export interface FileRouteTypes {
     | '/_authenticated/concepts/$conceptId'
     | '/_authenticated/exam-studio/$exam'
     | '/_authenticated/notes/$noteId'
+    | '/_authenticated/notes/notebook'
     | '/_authenticated/notes/workspace'
     | '/_authenticated/quest/$id'
     | '/_authenticated/quest/observatory'
@@ -2873,6 +2886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotesWorkspaceRouteImport
       parentRoute: typeof AuthenticatedNotesRoute
     }
+    '/_authenticated/notes/notebook': {
+      id: '/_authenticated/notes/notebook'
+      path: '/notebook'
+      fullPath: '/notes/notebook'
+      preLoaderRoute: typeof AuthenticatedNotesNotebookRouteImport
+      parentRoute: typeof AuthenticatedNotesRoute
+    }
     '/_authenticated/notes/$noteId': {
       id: '/_authenticated/notes/$noteId'
       path: '/$noteId'
@@ -3618,12 +3638,14 @@ const AuthenticatedExamStudioRouteWithChildren =
 
 interface AuthenticatedNotesRouteChildren {
   AuthenticatedNotesNoteIdRoute: typeof AuthenticatedNotesNoteIdRoute
+  AuthenticatedNotesNotebookRoute: typeof AuthenticatedNotesNotebookRoute
   AuthenticatedNotesWorkspaceRoute: typeof AuthenticatedNotesWorkspaceRoute
   AuthenticatedNotesIndexRoute: typeof AuthenticatedNotesIndexRoute
 }
 
 const AuthenticatedNotesRouteChildren: AuthenticatedNotesRouteChildren = {
   AuthenticatedNotesNoteIdRoute: AuthenticatedNotesNoteIdRoute,
+  AuthenticatedNotesNotebookRoute: AuthenticatedNotesNotebookRoute,
   AuthenticatedNotesWorkspaceRoute: AuthenticatedNotesWorkspaceRoute,
   AuthenticatedNotesIndexRoute: AuthenticatedNotesIndexRoute,
 }
