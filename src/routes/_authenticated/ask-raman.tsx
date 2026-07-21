@@ -891,12 +891,7 @@ function AskRaman() {
                       {streamingCitations.length > 0 ? <CitationsPanel citations={streamingCitations} className="mt-3" /> : null}
                     </>
                   ) : (
-                    <div className="flex items-center gap-2 text-[13px] text-muted-foreground" aria-label="Raman is thinking">
-                      <span className="size-1.5 bg-brand rounded-full animate-pulse" />
-                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:150ms]" />
-                      <span className="size-1.5 bg-brand rounded-full animate-pulse [animation-delay:300ms]" />
-                      <span className="ml-1">Thinking…</span>
-                    </div>
+                    <ThinkingShimmer />
                   )}
                 </div>
               )}
