@@ -36,6 +36,21 @@ import {
 } from "@/lib/ask-raman/artifacts";
 import { generateArtifact } from "@/lib/ask-raman/generators";
 import { addBookmark } from "@/lib/bookmarks";
+import { buildIntelligence } from "@/lib/ask-raman/intelligence";
+import { addConcepts, getMemory, patchMemory, pushTimeline, saveWorkspace, type ConversationMemory } from "@/lib/ask-raman/conversation-memory";
+import { isWeak } from "@/lib/ask-raman/learning-memory";
+import { ContextChips } from "@/components/ask-raman/intelligence/context-chips";
+import { ConfidenceBadge } from "@/components/ask-raman/intelligence/confidence-badge";
+import { SourcePanel } from "@/components/ask-raman/intelligence/source-panel";
+import { RelatedConcepts } from "@/components/ask-raman/intelligence/related-concepts";
+import { AdaptiveSuggestions } from "@/components/ask-raman/intelligence/adaptive-suggestions";
+import { WeakConceptBanner } from "@/components/ask-raman/intelligence/weak-concept-banner";
+import { UploadBanner } from "@/components/ask-raman/intelligence/upload-banner";
+import { ConversationSummary } from "@/components/ask-raman/intelligence/conversation-summary";
+import { LearningTimeline } from "@/components/ask-raman/intelligence/learning-timeline";
+import { ConversationSearch } from "@/components/ask-raman/intelligence/conversation-search";
+import { MemoryActions } from "@/components/ask-raman/intelligence/memory-actions";
+import { ExplainAnswer } from "@/components/ask-raman/intelligence/explain-answer";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
