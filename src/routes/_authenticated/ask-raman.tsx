@@ -104,6 +104,24 @@ function AskRaman() {
   const active = threads.find((t) => t.id === activeId) || null;
   const isEmpty = !active || active.messages.length === 0;
 
+  // Learning artifacts for the active thread.
+  const [artifacts, setArtifacts] = useState<Artifact[]>([]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [streamingArtifact, setStreamingArtifact] = useState<{ messageId: string; kind: ArtifactKind; text: string } | null>(null);
+  const refreshArtifacts = useCallback((threadId: string | null) => {
+    setArtifacts(threadId ? listArtifacts(threadId) : []);
+  }, []);
+  useEffect(() => { refreshArtifacts(activeId); }, [activeId, refreshArtifacts]);
+  const artifactsByMessage = useMemo(() => {
+    const map = new Map<string, Partial<Record<ArtifactKind, Artifact>>>();
+    for (const a of artifacts) {
+      const bucket = map.get(a.messageId) ?? {};
+      bucket[a.kind] = a;
+      map.set(a.messageId, bucket);
+    }
+    return map;
+  }, [artifacts]);
+
   useEffect(() => {
     const t = loadDoubts() as PinnedThread[];
     setThreads(t);
