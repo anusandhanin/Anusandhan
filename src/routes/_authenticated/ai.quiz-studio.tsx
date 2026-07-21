@@ -211,12 +211,13 @@ function QuizStudioPage() {
       <RunnerShell
         quiz={activeQuiz}
         resumeAttemptId={inProgressByQuiz.get(activeQuiz.id)?.id}
-        onDone={(attId) =>
+        onDone={(attId) => {
+          playSoundEvent("success");
           navigate({
             to: "/ai/quiz-studio",
             search: { view: "library", quiz: activeQuiz.id, results: attId } as any,
-          })
-        }
+          });
+        }}
         onExit={() => navigate({ to: "/ai/quiz-studio", search: { view: "library" } as any })}
       />
     );
