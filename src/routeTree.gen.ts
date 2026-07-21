@@ -78,6 +78,7 @@ import { Route as AuthenticatedStudyHubIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedReadIndexRouteImport } from './routes/_authenticated/read.index'
 import { Route as AuthenticatedRamanIndexRouteImport } from './routes/_authenticated/raman.index'
 import { Route as AuthenticatedQuestIndexRouteImport } from './routes/_authenticated/quest.index'
+import { Route as AuthenticatedNotesIndexRouteImport } from './routes/_authenticated/notes.index'
 import { Route as AuthenticatedClassroomIndexRouteImport } from './routes/_authenticated/classroom.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
@@ -535,6 +536,11 @@ const AuthenticatedQuestIndexRoute = AuthenticatedQuestIndexRouteImport.update({
   id: '/quest/',
   path: '/quest/',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotesIndexRoute = AuthenticatedNotesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedNotesRoute,
 } as any)
 const AuthenticatedClassroomIndexRoute =
   AuthenticatedClassroomIndexRouteImport.update({
@@ -1242,6 +1248,7 @@ export interface FileRoutesByFullPath {
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/notes/': typeof AuthenticatedNotesIndexRoute
   '/quest/': typeof AuthenticatedQuestIndexRoute
   '/raman/': typeof AuthenticatedRamanIndexRoute
   '/read/': typeof AuthenticatedReadIndexRoute
@@ -1329,7 +1336,6 @@ export interface FileRoutesByTo {
   '/mentor': typeof AuthenticatedMentorRoute
   '/mind-maps': typeof AuthenticatedMindMapsRoute
   '/mistake-book': typeof AuthenticatedMistakeBookRoute
-  '/notes': typeof AuthenticatedNotesRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/performance': typeof AuthenticatedPerformanceRoute
   '/planner': typeof AuthenticatedPlannerRoute
@@ -1400,6 +1406,7 @@ export interface FileRoutesByTo {
   '/api/public/health': typeof ApiPublicHealthRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/classroom': typeof AuthenticatedClassroomIndexRoute
+  '/notes': typeof AuthenticatedNotesIndexRoute
   '/quest': typeof AuthenticatedQuestIndexRoute
   '/read': typeof AuthenticatedReadIndexRoute
   '/study-hub': typeof AuthenticatedStudyHubIndexRoute
@@ -1571,6 +1578,7 @@ export interface FileRoutesById {
   '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/classroom/': typeof AuthenticatedClassroomIndexRoute
+  '/_authenticated/notes/': typeof AuthenticatedNotesIndexRoute
   '/_authenticated/quest/': typeof AuthenticatedQuestIndexRoute
   '/_authenticated/raman/': typeof AuthenticatedRamanIndexRoute
   '/_authenticated/read/': typeof AuthenticatedReadIndexRoute
@@ -1742,6 +1750,7 @@ export interface FileRouteTypes {
     | '/api/public/health'
     | '/admin/'
     | '/classroom/'
+    | '/notes/'
     | '/quest/'
     | '/raman/'
     | '/read/'
@@ -1829,7 +1838,6 @@ export interface FileRouteTypes {
     | '/mentor'
     | '/mind-maps'
     | '/mistake-book'
-    | '/notes'
     | '/onboarding'
     | '/performance'
     | '/planner'
@@ -1900,6 +1908,7 @@ export interface FileRouteTypes {
     | '/api/public/health'
     | '/admin'
     | '/classroom'
+    | '/notes'
     | '/quest'
     | '/read'
     | '/study-hub'
@@ -2070,6 +2079,7 @@ export interface FileRouteTypes {
     | '/api/public/health'
     | '/_authenticated/admin/'
     | '/_authenticated/classroom/'
+    | '/_authenticated/notes/'
     | '/_authenticated/quest/'
     | '/_authenticated/raman/'
     | '/_authenticated/read/'
@@ -2632,6 +2642,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/quest/'
       preLoaderRoute: typeof AuthenticatedQuestIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notes/': {
+      id: '/_authenticated/notes/'
+      path: '/'
+      fullPath: '/notes/'
+      preLoaderRoute: typeof AuthenticatedNotesIndexRouteImport
+      parentRoute: typeof AuthenticatedNotesRoute
     }
     '/_authenticated/classroom/': {
       id: '/_authenticated/classroom/'
@@ -3581,10 +3598,12 @@ const AuthenticatedExamStudioRouteWithChildren =
 
 interface AuthenticatedNotesRouteChildren {
   AuthenticatedNotesWorkspaceRoute: typeof AuthenticatedNotesWorkspaceRoute
+  AuthenticatedNotesIndexRoute: typeof AuthenticatedNotesIndexRoute
 }
 
 const AuthenticatedNotesRouteChildren: AuthenticatedNotesRouteChildren = {
   AuthenticatedNotesWorkspaceRoute: AuthenticatedNotesWorkspaceRoute,
+  AuthenticatedNotesIndexRoute: AuthenticatedNotesIndexRoute,
 }
 
 const AuthenticatedNotesRouteWithChildren =
