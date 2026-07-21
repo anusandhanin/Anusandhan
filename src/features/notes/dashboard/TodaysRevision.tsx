@@ -49,8 +49,7 @@ export function TodaysRevision({ notes }: { notes: StudyNote[] }) {
                 transition={{ duration: 0.32, delay: i * 0.05, ease: [0.4, 0, 0.2, 1] }}
               >
                 <Link
-                  to="/notes/workspace"
-                  search={{ id: n.id, mode: "revise" } as never}
+                  to="/notes/$noteId" params={{ noteId: n.id }} search={{ mode: "revise" } as never}
                   className="group flex items-center gap-4 rounded-2xl bg-white border border-canvas-line/60 p-4 hover:shadow-[0_16px_36px_-18px_rgba(15,23,42,0.18)] hover:border-emerald-200/70 hover:-translate-y-0.5 transition-all duration-200"
                 >
                   <ProgressRing value={pct} size={52} stroke={5} />

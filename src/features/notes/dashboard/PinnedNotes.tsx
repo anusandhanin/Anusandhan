@@ -43,8 +43,7 @@ export function PinnedNotes({ notes }: { notes: StudyNote[] }) {
               transition={{ duration: 0.3, delay: i * 0.04, ease: [0.4, 0, 0.2, 1] }}
             >
               <Link
-                to="/notes/workspace"
-                search={{ id: n.id } as never}
+                to="/notes/$noteId" params={{ noteId: n.id }}
                 className="group relative flex flex-col h-full rounded-2xl bg-white border border-canvas-line/60 overflow-hidden hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-18px_rgba(15,23,42,0.18)] hover:border-emerald-200/70 transition-all duration-200"
               >
                 <div className={`h-14 bg-gradient-to-br ${accent.cover} border-b border-canvas-line/50 flex items-center justify-between px-4`}>

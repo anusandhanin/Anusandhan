@@ -28,8 +28,7 @@ export function RecentPreviewCard({ notes }: { notes: StudyNote[] }) {
             {items.map((n) => (
               <li key={n.id}>
                 <Link
-                  to="/notes/workspace"
-                  search={{ id: n.id } as never}
+                  to="/notes/$noteId" params={{ noteId: n.id }}
                   className="flex items-center gap-4 px-6 py-4 hover:bg-emerald-50/40 transition-colors"
                 >
                   <div className="inline-flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 shrink-0">
