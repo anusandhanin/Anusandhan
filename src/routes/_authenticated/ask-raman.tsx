@@ -731,6 +731,9 @@ function buildContinueItems(threads: PinnedThread[], ctx: ReturnType<typeof useR
     });
   }
   return out;
+}
+
+
 
 // Given a message list and an assistant message id, return the text of the
 // user question that immediately precedes it (used for note titles / bookmarks).
