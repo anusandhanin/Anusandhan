@@ -124,7 +124,21 @@ export function StudyWorkspace({ noteId }: { noteId: string }) {
             onFocus={() => setFocus((v) => !v)}
           />
 
-          <div className="mt-6">
+          {learningObject ? (
+            <div className="mt-6">
+              <RepresentationSwitcher
+                object={learningObject}
+                active={tabToKind(tab)}
+                onSelect={(kind) => {
+                  const spec = REPRESENTATIONS[kind];
+                  if (spec.tab) setTab(spec.tab as StudyTabId);
+                  else if (spec.route && typeof window !== "undefined") window.location.href = spec.route;
+                }}
+              />
+            </div>
+          ) : null}
+
+          <div className="mt-4">
             <TabsBar active={tab} onChange={setTab} />
           </div>
 
