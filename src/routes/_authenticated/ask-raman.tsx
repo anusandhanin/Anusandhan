@@ -65,7 +65,6 @@ import { MotivationStrip } from "@/components/ask-raman/coach/motivation";
 import { StudySessionMode } from "@/components/ask-raman/coach/study-session-mode";
 import { SmartMilestoneToast } from "@/components/ask-raman/coach/smart-milestones";
 import { SessionWrapUp } from "@/components/ask-raman/coach/session-wrap-up";
-import { generateArtifact } from "@/lib/ask-raman/generators";
 import type { StudySession } from "@/lib/ask-raman/study-session";
 import { findByTitle as findLearningMemory } from "@/lib/ask-raman/learning-memory";
 
