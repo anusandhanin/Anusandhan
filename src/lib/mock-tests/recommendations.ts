@@ -230,7 +230,7 @@ export function nextBestAfterAttempt(input: {
     title: "Generate revision notes",
     reason: "Turn this attempt into a study asset",
     priority: 0.6,
-    to: "/ai/notes",
+    to: "/notes/workspace",
   });
 
   if (chapter) {

@@ -51,7 +51,7 @@ export function ResultsView({ payload, answers, flagged, timeTakenSeconds, onRet
                   <RotateCcw className="size-4" /> Retake
                 </button>
               )}
-              <Link to="/ai/notes" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border font-semibold text-sm min-h-11 hover:bg-surface">
+              <Link to="/notes/workspace" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border font-semibold text-sm min-h-11 hover:bg-surface">
                 <BookOpen className="size-4" /> Open Notes
               </Link>
               <Link to="/ai/flashcards-studio" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-border font-semibold text-sm min-h-11 hover:bg-surface">

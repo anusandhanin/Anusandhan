@@ -1,5 +1,5 @@
 // Classroom Immersive Reader — 3-panel workspace built on top of the existing
-// ai_notes content. Additive: does not modify `/ai/notes` or `/classroom/*`.
+// ai_notes content. Additive: does not modify `/notes/workspace` or `/classroom/*`.
 //
 // Left  : subject/chapter/recent navigation (scoped to the signed-in user).
 // Center: distraction-free reading surface (markdown + math + code).
@@ -321,7 +321,7 @@ function ReaderPage() {
 
                 {notes.length === 0 && !noteLoading && (
                   <p className="text-xs text-muted-foreground px-2">
-                    No notes yet. Generate some in AI Notes to start reading here.
+                    No notes yet. Generate some in Notes to start reading here.
                   </p>
                 )}
               </div>

@@ -55,7 +55,7 @@ const SIDEBAR: Array<{ heading: string; items: SidebarItem[] }> = [
   { heading: "Studios", items: [
     { id: "conv", label: "Conversations", icon: MessageCircle, to: "/mentor" },
     { id: "plans", label: "Study Plans", icon: Compass, to: "/ai/study-planner" },
-    { id: "notes", label: "Notes", icon: NotebookPen, to: "/ai/notes" },
+    { id: "notes", label: "Notes", icon: NotebookPen, to: "/notes/workspace" },
     { id: "flash", label: "Flashcards", icon: Layers, to: "/ai/flashcards-studio" },
     { id: "mocks", label: "Mock Builder", icon: FlaskConical, to: "/ai/mock-tests" },
     { id: "pdf", label: "PDF Workspace", icon: FileText, to: "/ai/pdf" },

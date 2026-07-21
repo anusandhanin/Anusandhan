@@ -61,7 +61,7 @@ function missionTaskDestination(t: MissionTask): string {
     case "quiz_scored":       return "/quizzes";
     case "flashcard_reviewed":return "/flashcards";
     case "note_created":
-    case "note_read":         return "/ai/notes";
+    case "note_read":         return "/notes/workspace";
     case "pdf_uploaded":      return "/ai/pdf";
     case "mindmap_created":   return "/mind-maps";
     case "infographic_created":return "/infographics";
@@ -94,7 +94,7 @@ function activityIcon(kind: ActivityEntry["kind"]) {
 function activityDestination(a: ActivityEntry): string {
   if (a.context?.to) return a.context.to;
   switch (a.kind) {
-    case "notes":     return "/ai/notes";
+    case "notes":     return "/notes/workspace";
     case "flashcards":return "/flashcards";
     case "quiz":
     case "practice":  return "/quizzes";
@@ -221,7 +221,7 @@ function Dashboard() {
   const revisionCta =
     revision?.topic ? `Start revising ${revision.topic}` :
     flashRevision?.count ? `Revise ${flashRevision.count} flashcards` : null;
-  const revisionTo = flashRevision ? "/ai/smart-flashcards" : "/ai/notes";
+  const revisionTo = flashRevision ? "/ai/smart-flashcards" : "/notes/workspace";
 
   const isEmpty = !focus && missionTasks.length === 0 && timeline.length === 0;
 
@@ -393,7 +393,7 @@ function Dashboard() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {[
                   { to: "/ai/tutor",             label: "Raman Tutor",  icon: Bot },
-                  { to: "/ai/notes",             label: "Notes",        icon: BookOpen },
+                  { to: "/notes/workspace",             label: "Notes",        icon: BookOpen },
                   { to: "/ai/quiz-studio",       label: "Quiz",         icon: Target },
                   { to: "/ai/flashcards-studio", label: "Flashcards",   icon: Layers },
                   { to: "/ai/mock-tests",        label: "Mock Tests",   icon: GraduationCap },

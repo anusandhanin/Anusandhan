@@ -718,7 +718,7 @@ function NotesMode({ chapter, data }: { chapter: { slug: string; label: string }
         icon={BookOpen}
         title="No notes for this chapter yet."
         body="Generate a clean, structured notebook from your PDF or from the syllabus — Raman writes it, you refine it."
-        primary={{ label: "Generate notes", to: "/ai/notes", search: { topic: chapter.label } }}
+        primary={{ label: "Generate notes", to: "/notes/workspace", search: { topic: chapter.label } }}
       />
     );
   }
@@ -1055,7 +1055,7 @@ function HistoryMode({ chapter, data }: { chapter: { slug: string; label: string
         icon={History}
         title="Nothing yet in this chapter's history."
         body="Every note, deck, quiz and attempt for this chapter shows up here in order — so you can retrace your thinking."
-        primary={{ label: "Start with notes", to: "/ai/notes", search: { topic: chapter.label } }}
+        primary={{ label: "Start with notes", to: "/notes/workspace", search: { topic: chapter.label } }}
       />
     );
   }

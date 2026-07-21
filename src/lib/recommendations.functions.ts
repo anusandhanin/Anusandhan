@@ -106,7 +106,7 @@ export const getRecommendations = createServerFn({ method: "GET" })
         priority: 1,
         impact_score: 95,
         topic: { title: w0.title, subject: w0.subject, chapter: w0.chapter },
-        cta: { label: "Open notes", to: "/ai/notes" },
+        cta: { label: "Open notes", to: "/notes/workspace" },
       });
       push({
         kind: "pyq_practice",

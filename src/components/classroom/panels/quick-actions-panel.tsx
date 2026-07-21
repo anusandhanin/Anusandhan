@@ -11,7 +11,7 @@ const QuickActionsPanel = memo(function QuickActionsPanel() {
   const tint = "text-foreground bg-muted";
   const actions: Array<{ label: string; to: string; icon: LucideIcon }> = [
     { label: "Start Study Session", to: "/study-hub/new", icon: Rocket },
-    { label: "Generate Notes", to: "/ai/notes", icon: NotebookPen },
+    { label: "Generate Notes", to: "/notes/workspace", icon: NotebookPen },
     { label: "Generate Quiz", to: "/ai/quiz", icon: Target },
     { label: "Generate Flashcards", to: "/ai/flashcards", icon: Layers },
     { label: "Upload PDF", to: "/study-hub/new", icon: FileText },

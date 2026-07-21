@@ -164,7 +164,7 @@ export function LibraryPage() {
                 date: n.updated_at, to: "/notes", icon: FileText,
               }))}
               emptyLabel="notes"
-              emptyCta={{ to: "/ai/notes", label: "Generate notes" }}
+              emptyCta={{ to: "/notes/workspace", label: "Generate notes" }}
             />
           </TabsContent>
           <TabsContent value="flashcards" className="mt-6">

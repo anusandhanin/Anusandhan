@@ -407,7 +407,7 @@ function WrongCard({ idx, w }: { idx: number; w: WrongQuestion }) {
           <div>
             <div className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground mb-1.5">One-click learning resources</div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              <ResourceBtn to="/ai/notes" icon={FileText}    label="Notes" />
+              <ResourceBtn to="/notes/workspace" icon={FileText}    label="Notes" />
               <ResourceBtn to="/ai/flashcards-studio" icon={Layers} label="Flashcards" />
               <ResourceBtn to="/mind-maps" icon={Network} label="Mind Map" />
               <ResourceBtn to="/infographics" icon={ImageIcon} label="Infographic" />
@@ -517,7 +517,7 @@ function MentorPanel({ tests, attempts }: { tests: MockTest[]; attempts: MockAtt
         <RecCard icon={GraduationCap} to="/ai/mock-tests" label="Next Mock Test" body={m.recommended.nextMock} />
         <RecCard icon={Wand2} to="/ai/quiz-studio" label="Practice Questions" body={m.recommended.practiceQuestions} />
         <RecCard icon={Layers} to="/ai/flashcards-studio" label="Flashcards" body={m.recommended.flashcards} />
-        <RecCard icon={FileText} to="/ai/notes" label="Notes" body={m.recommended.notes} />
+        <RecCard icon={FileText} to="/notes/workspace" label="Notes" body={m.recommended.notes} />
       </div>
     </div>
   );
@@ -713,8 +713,8 @@ function PredictionPanel({ tests, attempts }: { tests: MockTest[]; attempts: Moc
         <h3 className="font-heading font-bold mb-3 flex items-center gap-2"><Sparkles className="size-4 text-indigo-600" /> Smart Recommendations</h3>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <RecCard icon={GraduationCap} to="/ai/mock-tests" label="Next Mock"     body={r.nextMock} />
-          <RecCard icon={BookOpen}      to="/ai/notes"      label="Next Chapter"  body={r.nextChapter} />
-          <RecCard icon={FileText}      to="/ai/notes"      label="Notes"         body={r.notes} />
+          <RecCard icon={BookOpen}      to="/notes/workspace"      label="Next Chapter"  body={r.nextChapter} />
+          <RecCard icon={FileText}      to="/notes/workspace"      label="Notes"         body={r.notes} />
           <RecCard icon={Layers}        to="/ai/flashcards-studio" label="Flashcards"  body={r.flashcards} />
           <RecCard icon={Network}       to="/mind-maps"  label="Mind Map"      body={r.mindMap} />
           <RecCard icon={ImageIcon}     to="/infographics" label="Infographic" body={r.infographic} />

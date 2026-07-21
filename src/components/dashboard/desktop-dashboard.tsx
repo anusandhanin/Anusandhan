@@ -138,7 +138,7 @@ const RecentNotesCard = memo(function RecentNotesCard() {
       <SmartEmpty
         title="No notes yet"
         hint="Create your first note — Raman will summarise it for you."
-        to="/ai/notes"
+        to="/notes/workspace"
         cta="New note"
       />
     </WorkspaceCard>
@@ -148,7 +148,7 @@ const RecentNotesCard = memo(function RecentNotesCard() {
 const QuickToolsCard = memo(function QuickToolsCard() {
   const items = [
     { to: "/ai/tutor", icon: Bot, label: "Tutor", tone: "brand" as const, hint: "Ask Raman anything" },
-    { to: "/ai/notes", icon: BookOpen, label: "Notes", tone: "sky" as const, hint: "Summaries & highlights" },
+    { to: "/notes/workspace", icon: BookOpen, label: "Notes", tone: "sky" as const, hint: "Summaries & highlights" },
     { to: "/ai/quiz-studio", icon: Target, label: "Quiz", tone: "green" as const, hint: "Practise a topic" },
     { to: "/ai/flashcards-studio", icon: Layers, label: "Cards", tone: "violet" as const, hint: "Spaced revision" },
     { to: "/ai/mock-tests", icon: GraduationCap, label: "Mock", tone: "rose" as const, hint: "Full-length test" },

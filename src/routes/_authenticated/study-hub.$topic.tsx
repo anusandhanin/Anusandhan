@@ -215,7 +215,7 @@ function StagePanel({
         {header}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <ResourceBlock icon={BookOpen} title="Notes" count={data.notes.length}
-            emptyCta={{ label: "Generate notes with Raman", to: "/ai/notes", search: { topic: label } }}
+            emptyCta={{ label: "Generate notes with Raman", to: "/notes/workspace", search: { topic: label } }}
             items={data.notes.map((n) => ({ id: n.id, label: n.title, to: "/notes", subtitle: n.updated_at ? new Date(n.updated_at).toLocaleDateString() : "" }))} />
           <ResourceBlock icon={Layers} title="Flashcard decks" count={data.decks.length}
             emptyCta={{ label: "Create a deck", to: "/ai/flashcards-studio", search: { topic: label } }}
@@ -368,7 +368,7 @@ function buildRecommendations(data: Awaited<ReturnType<typeof loadTopicWorkspace
   if (t.mistakes > 0) recs.push({ label: `Practice ${t.mistakes} mistake${t.mistakes === 1 ? "" : "s"}`, icon: <AlertTriangle className="w-4 h-4" />, to: "/mistake-book" });
   if (t.decks > 0) recs.push({ label: "Review flashcards", icon: <Layers className="w-4 h-4" />, to: "/flashcards" });
   if (t.attempts > 0 && (t.avgAccuracy ?? 1) < 0.7) recs.push({ label: "Retry quiz", icon: <Wand2 className="w-4 h-4" />, to: "/ai/quiz-studio", search });
-  if (t.notes === 0) recs.push({ label: "Generate notes", icon: <FileText className="w-4 h-4" />, to: "/ai/notes", search });
+  if (t.notes === 0) recs.push({ label: "Generate notes", icon: <FileText className="w-4 h-4" />, to: "/notes/workspace", search });
   if (t.mindMaps === 0) recs.push({ label: "Generate mind map", icon: <Network className="w-4 h-4" />, to: "/mind-maps", search });
   if (t.decks === 0) recs.push({ label: "Generate flashcards", icon: <Layers className="w-4 h-4" />, to: "/ai/flashcards-studio", search });
   return recs.slice(0, 5);

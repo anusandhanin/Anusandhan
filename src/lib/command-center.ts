@@ -34,7 +34,7 @@ export const NAV_ENTRIES: CommandEntry[] = [
   { id: "nav.progress", label: "Progress & Achievements", group: "navigation", to: "/progress", icon: "Trophy", keywords: ["xp", "level", "streak", "badges", "achievements", "heatmap"] },
   { id: "nav.planner", label: "Planner", group: "navigation", to: "/planner", icon: "Calendar", keywords: ["schedule", "plan"] },
   { id: "nav.pyqs", label: "PYQs", group: "navigation", to: "/pyqs", icon: "FileText", keywords: ["previous", "year", "questions"] },
-  { id: "nav.notes", label: "Notes Studio", group: "learning", to: "/ai/notes", icon: "NotebookPen", keywords: ["note", "writing"] },
+  { id: "nav.notes", label: "Notes Studio", group: "learning", to: "/notes/workspace", icon: "NotebookPen", keywords: ["note", "writing"] },
   { id: "nav.quizzes", label: "Quizzes", group: "learning", to: "/quizzes", icon: "ListChecks" },
   { id: "nav.quizStudio", label: "Quiz Studio", group: "learning", to: "/ai/quiz-studio", icon: "Wand2" },
   { id: "nav.flashcards", label: "Flashcards", group: "learning", to: "/flashcards", icon: "Layers" },
@@ -67,7 +67,7 @@ export const NAV_ENTRIES: CommandEntry[] = [
 export const ACTION_ENTRIES: CommandEntry[] = [
   { id: "act.startMission", label: "Start today's mission", group: "actions", action: "start-mission", icon: "Rocket", keywords: ["today", "mission", "focus"] },
   { id: "act.resumeFocus", label: "Resume Focus Mode", group: "actions", action: "resume-focus", icon: "Focus", keywords: ["continue", "focus"] },
-  { id: "act.newNote", label: "Create note", group: "actions", to: "/ai/notes", icon: "Plus" },
+  { id: "act.newNote", label: "Create note", group: "actions", to: "/notes/workspace", icon: "Plus" },
   { id: "act.newQuiz", label: "Generate quiz", group: "actions", to: "/ai/quiz-generator", icon: "Wand2" },
   { id: "act.newFlashcards", label: "Generate flashcards", group: "actions", to: "/ai/flashcards-studio", icon: "Layers" },
   { id: "act.newMindmap", label: "Generate mind map", group: "actions", to: "/mind-maps", icon: "Network" },

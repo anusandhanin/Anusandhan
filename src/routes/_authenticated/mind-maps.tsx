@@ -520,7 +520,7 @@ function MindMapsStudio() {
       )}
       <RamanRecommends
         items={[
-          { key: "notes", icon: "📝", label: "Generate notes", sub: "Turn the map into notes", to: "/ai/notes" },
+          { key: "notes", icon: "📝", label: "Generate notes", sub: "Turn the map into notes", to: "/notes/workspace" },
           { key: "quiz", icon: "🧠", label: "Quiz on this topic", sub: "Test the branches", to: "/ai/quiz-studio" },
           { key: "flash", icon: "🗂", label: "Flashcards", sub: "Memorize the nodes", to: "/ai/flashcards-studio" },
           { key: "tutor", icon: "💬", label: "Ask Raman", sub: "Explain a branch", to: "/ai/nova" },

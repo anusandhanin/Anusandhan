@@ -19,7 +19,7 @@ export function SearchEmptyState({ query }: { query: string }) {
       </p>
       <div className="mt-5 flex items-center justify-center gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link to="/ai/notes">Create notes</Link>
+          <Link to="/notes/workspace">Create notes</Link>
         </Button>
         <Button asChild size="sm">
           <Link to="/ai/smart-flashcards">Make flashcards</Link>

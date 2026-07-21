@@ -28,7 +28,7 @@ type Entry = {
 const PAGES: Entry[] = [
   { id: "p1", label: "Dashboard", to: "/dashboard", icon: Sparkles, type: "page" },
   { id: "p2", label: "Raman AI Tutor", to: "/ai/nova", icon: Bot, type: "chat" },
-  { id: "p3", label: "Notes Generator", to: "/ai/notes", icon: FileText, type: "note" },
+  { id: "p3", label: "Notes Generator", to: "/notes/workspace", icon: FileText, type: "note" },
   { id: "p4", label: "Quiz Studio", to: "/ai/quiz-studio", icon: Wand2, type: "quiz" },
   { id: "p5", label: "Flashcards Studio", to: "/ai/flashcards-studio", icon: Layers, type: "flashcard" },
   { id: "p6", label: "Mind Maps Studio", to: "/mind-maps", icon: Network, type: "mindmap" },
@@ -61,7 +61,7 @@ const QUICK_ACTIONS: Entry[] = [
   { id: "a4", label: "Open Today's Plan", sub: "Jump to your planner", to: "/planner", icon: CalendarRange, type: "action" },
   { id: "a5", label: "Review Flashcards", sub: "Today's due cards", to: "/ai/flashcards-studio?daily=1", icon: Zap, type: "action" },
   { id: "a6", label: "Continue Reading", sub: "Resume the last PDF", to: "/ai/pdf?resume=1", icon: PlayCircle, type: "action" },
-  { id: "a7", label: "Generate Notes", sub: "AI-generated notes", to: "/ai/notes?new=1", icon: FileText, type: "action" },
+  { id: "a7", label: "Generate Notes", sub: "AI-generated notes", to: "/notes/workspace?new=1", icon: FileText, type: "action" },
   { id: "a8", label: "Generate Flashcards", sub: "Create a new deck", to: "/ai/flashcards-studio?new=1", icon: Rocket, type: "action" },
   { id: "a9", label: "Create Mock Test", sub: "Full-length practice", to: "/ai/mock-tests?new=1", icon: Wand2, type: "action" },
   { id: "aA", label: "Invite Friends", sub: "Share your referral link", to: "/referrals", icon: Sparkles, type: "action" },
@@ -104,7 +104,7 @@ function useSearchIndex(term: string) {
             .from("ai_notes").select("id,title,subject").eq("user_id", uid).ilike("title", like).limit(6);
           return (data || []).map((n: any) => ({
             id: `n-${n.id}`, label: n.title, sub: n.subject || "Note",
-            to: `/ai/notes?id=${n.id}`, icon: FileText, type: "note" as EntryType,
+            to: `/notes/workspace?id=${n.id}`, icon: FileText, type: "note" as EntryType,
           }));
         }),
         safe(async () => {

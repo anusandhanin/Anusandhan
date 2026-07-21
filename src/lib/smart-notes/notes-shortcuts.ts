@@ -26,5 +26,5 @@ export const NOTE_COMMANDS: NoteCommand[] = [
   { kind: "insert",       insert: "quote",       label: "Insert quote" },
   { kind: "action",       id: "search-notes",       label: "Search notes" },
   { kind: "action",       id: "jump-to-reader",     label: "Jump to Reader" },
-  { kind: "action",       id: "generate-ai-note",   label: "Generate AI note (soon)" },
+  { kind: "action",       id: "generate-ai-note",   label: "Generate note (soon)" },
 ];

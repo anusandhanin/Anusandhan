@@ -401,8 +401,8 @@ function FirstTimeEmptyState({ name }: { name: string }) {
       icon: Target,
     },
     {
-      to: "/ai/notes",
-      title: "Generate AI notes",
+      to: "/notes/workspace",
+      title: "Generate notes",
       body: "Turn any topic into a study-ready summary.",
       icon: FileText,
     },

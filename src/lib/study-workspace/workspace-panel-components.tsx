@@ -49,7 +49,7 @@ function ReaderPanel() {
 
 function NotesPanel() {
   return (
-    <PanelShell title="Notes" action={<LinkOut to="/ai/notes" label="Open notes" />}>
+    <PanelShell title="Notes" action={<LinkOut to="/notes/workspace" label="Open notes" />}>
       <p className="text-muted-foreground">Your notes workspace is one click away.</p>
     </PanelShell>
   );

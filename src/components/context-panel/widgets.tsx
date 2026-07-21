@@ -71,7 +71,7 @@ export function QuickActionsWidget() {
   return (
     <ContextWidget id="global.quick" title="Quick Actions" icon={Zap}>
       <div className="grid grid-cols-2 gap-1.5">
-        <QuickLink to="/ai/notes" icon={StickyNote} label="New Note" />
+        <QuickLink to="/notes/workspace" icon={StickyNote} label="New Note" />
         <QuickLink to="/quizzes" icon={ListChecks} label="Quiz" />
         <QuickLink to="/ai/tutor" icon={MessageCircle} label="Ask Tutor" />
         <QuickLink to="/planner" icon={CalendarClock} label="Planner" />

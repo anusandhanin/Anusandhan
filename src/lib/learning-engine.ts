@@ -594,7 +594,7 @@ function buildMissionBlueprint(stats: LearnerStats | null, seed: string): Missio
   if (style === "reading" || style === "conversational") {
     tasks.push({
       id: "notes",
-      label: focusTopic ? `Read AI notes on ${focusTopic} for ${readMinutes} min` : `Read AI notes for ${readMinutes} min`,
+      label: focusTopic ? `Read notes on ${focusTopic} for ${readMinutes} min` : `Read notes for ${readMinutes} min`,
       type: "note_read",
       target: 1,
       topic: focusTopic,
@@ -731,7 +731,7 @@ function buildChallengeBlueprints(stats: LearnerStats | null, seed: string): Cha
     { challenge_type: "quiz",       title: focus ? `Solve Quiz: ${focus}` : "Solve a Quiz",   description: focus ? `Attempt one quiz on ${focus} today.` : "Attempt one quiz today.", target_value: 1, xp_reward: 40 },
     { challenge_type: "flashcards", title: "Review Flashcards",                                description: "Review 10 flashcards today.",                                              target_value: 10, xp_reward: 25 },
     { challenge_type: "revision",   title: focus ? `Revise ${focus}` : "Revision round",      description: focus ? `Spend a revision session on ${focus}.` : "Complete a revision session.", target_value: 1, xp_reward: 30 },
-    { challenge_type: "reading",    title: "Read Notes",                                       description: "Read AI notes for 10 minutes.",                                            target_value: 1, xp_reward: 20 },
+    { challenge_type: "reading",    title: "Read Notes",                                       description: "Read notes for 10 minutes.",                                            target_value: 1, xp_reward: 20 },
     { challenge_type: "practice",   title: focus2 ? `Practice: ${focus2}` : "Practice problems", description: `Solve 5 practice problems${focus2 ? ` on ${focus2}` : ""}.`,               target_value: 5, xp_reward: 35 },
     { challenge_type: "mini_mock",  title: "Mini Mock Test",                                   description: "Attempt a 10-question mock.",                                              target_value: 1, xp_reward: 50 },
     { challenge_type: "tutor",      title: focus ? `Chat with Raman: ${focus}` : "Chat with Raman", description: focus ? `Send 3 messages to Raman about ${focus}.` : "Send 3 messages to Raman.", target_value: 3, xp_reward: 25 },
@@ -837,8 +837,8 @@ export function getChallengeDestination(
   switch (challengeType) {
     case "quiz":       return { to: "/ai/quiz-studio", search: topic ? { topic } : undefined };
     case "flashcards": return { to: "/ai/flashcards-studio", search: topic ? { topic } : undefined };
-    case "revision":   return { to: "/ai/notes", search: topic ? { q: topic } : undefined };
-    case "reading":    return { to: "/ai/notes" };
+    case "revision":   return { to: "/notes/workspace", search: topic ? { q: topic } : undefined };
+    case "reading":    return { to: "/notes/workspace" };
     case "practice":   return { to: "/ai/quiz-studio", search: { mode: "practice" } };
     case "mini_mock":  return { to: "/ai/mock-tests" };
     case "tutor":      return { to: "/ai/nova", search: topic ? { topic } : undefined };

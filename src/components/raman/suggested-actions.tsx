@@ -18,7 +18,7 @@ export function RamanSuggestedActions() {
   if (slug) {
     actions.push({ label: "Continue Classroom", icon: BookOpen, to: `/classroom/${slug}` });
     actions.push({ label: "Generate Quiz", icon: Sparkles, to: `/ai/quiz-generator?chapter=${slug}` });
-    actions.push({ label: "Create Notes", icon: FileText, to: `/ai/notes?chapter=${slug}` });
+    actions.push({ label: "Create Notes", icon: FileText, to: `/notes/workspace?chapter=${slug}` });
     actions.push({ label: "Flashcards", icon: Brain, to: `/ai/flashcards?chapter=${slug}` });
     actions.push({ label: "Mind Map", icon: Network, to: `/ai/mind-map?chapter=${slug}` });
   } else if (exam) {

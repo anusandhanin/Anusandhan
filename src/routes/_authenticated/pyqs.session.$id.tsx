@@ -397,7 +397,7 @@ function ReportView({ session, questions, attempts, onRestart }: {
           <CardContent className="space-y-3">
             <p className="text-sm">{report.recommendation}</p>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" asChild><Link to="/ai/notes">Generate notes</Link></Button>
+              <Button size="sm" asChild><Link to="/notes/workspace">Generate notes</Link></Button>
               <Button size="sm" variant="outline" asChild><Link to="/ai/flashcards-studio">Practice flashcards</Link></Button>
               <Button size="sm" variant="outline" asChild><Link to="/ai/mock-tests">Take a mock</Link></Button>
               <Button size="sm" variant="outline" onClick={onRestart}>New PYQ session</Button>

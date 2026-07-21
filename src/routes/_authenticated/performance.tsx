@@ -232,7 +232,7 @@ function MasteryOverview({ snapshot, loading }: { snapshot?: PerformanceSnapshot
 /* ─────────────── weak / strong ─────────────── */
 
 const WEAK_ACTIONS: { label: string; to: string; icon: React.ReactNode }[] = [
-  { label: "Notes", to: "/ai/notes", icon: <NotebookPen className="h-3.5 w-3.5" /> },
+  { label: "Notes", to: "/notes/workspace", icon: <NotebookPen className="h-3.5 w-3.5" /> },
   { label: "Flashcards", to: "/ai/flashcards-studio", icon: <Layers className="h-3.5 w-3.5" /> },
   { label: "Mind map", to: "/mind-maps", icon: <Network className="h-3.5 w-3.5" /> },
   { label: "PYQs", to: "/pyqs", icon: <Zap className="h-3.5 w-3.5" /> },
@@ -323,7 +323,7 @@ function SmartRecommendations({ weak, snapshot }: { weak: TopicRow[]; snapshot?:
   const recs = useMemo(() => {
     const list: { title: string; sub: string; to: string; icon: React.ReactNode }[] = [];
     if (top) {
-      list.push({ title: `Read notes on ${top.title}`, sub: `Mastery ${Math.round((top.mastery ?? 0) * 100)}%`, to: "/ai/notes", icon: <NotebookPen className="h-4 w-4" /> });
+      list.push({ title: `Read notes on ${top.title}`, sub: `Mastery ${Math.round((top.mastery ?? 0) * 100)}%`, to: "/notes/workspace", icon: <NotebookPen className="h-4 w-4" /> });
       list.push({ title: `Solve 10 PYQs on ${top.chapter || top.title}`, sub: "Highest-leverage next step", to: "/pyqs", icon: <Zap className="h-4 w-4" /> });
       list.push({ title: `Review flashcards on ${top.title}`, sub: "5-minute spaced review", to: "/ai/flashcards-studio", icon: <Layers className="h-4 w-4" /> });
     }

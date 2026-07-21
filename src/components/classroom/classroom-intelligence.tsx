@@ -153,7 +153,7 @@ function pickNextAction(activity: StudyFeatureActivityMap): Rec {
     return {
       title: "Generate your first notes",
       reason: "A quick 2-minute setup unlocks flashcards, quizzes and mind maps automatically.",
-      to: "/ai/notes",
+      to: "/notes/workspace",
       label: "Start with Notes",
       slug: "notes",
     };

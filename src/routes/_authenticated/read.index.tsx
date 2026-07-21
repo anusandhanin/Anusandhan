@@ -85,7 +85,7 @@ function ReaderIndex() {
             icon={BookOpen}
             title="No notes yet"
             description="Generate your first note, then come back to read it in the distraction-free workspace."
-            primary={{ label: "Open Notes", href: "/ai/notes" }}
+            primary={{ label: "Open Notes", href: "/notes/workspace" }}
           />
         ) : (
           <>

@@ -17,7 +17,7 @@ type Action = { icon: LucideIcon; label: string; to: string; tint: string };
 
 const ACTIONS: Action[] = [
   { icon: MessageSquare, label: "Ask Raman", to: "/raman/tutor", tint: "from-indigo-500 to-violet-600" },
-  { icon: FileText, label: "Generate Notes", to: "/ai/notes", tint: "from-sky-500 to-blue-600" },
+  { icon: FileText, label: "Generate Notes", to: "/notes/workspace", tint: "from-sky-500 to-blue-600" },
   { icon: HelpCircle, label: "Generate Quiz", to: "/ai/quiz-generator", tint: "from-amber-500 to-orange-600" },
   { icon: PlayCircle, label: "Continue Learning", to: "/classroom", tint: "from-emerald-500 to-teal-600" },
   { icon: Target, label: "Start Mock", to: "/quizzes", tint: "from-rose-500 to-pink-600" },

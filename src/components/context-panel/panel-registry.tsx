@@ -21,7 +21,7 @@ export function resolveScope(pathname: string): PanelScope {
   if (pathname.startsWith("/classroom")) return "classroom";
   if (pathname.startsWith("/exam") || pathname.startsWith("/pyqs")) return "exam-hub";
   if (pathname.startsWith("/raman")) return "raman";
-  if (pathname.startsWith("/notes") || pathname.startsWith("/ai/notes")) return "notes";
+  if (pathname.startsWith("/notes") || pathname.startsWith("/notes/workspace")) return "notes";
   if (pathname.startsWith("/ai/mock-tests") || pathname.startsWith("/quizzes") || pathname.startsWith("/quiz")) return "mock-tests";
   if (pathname.startsWith("/analytics") || pathname.startsWith("/performance") || pathname.startsWith("/progress")) return "analytics";
   return "generic";

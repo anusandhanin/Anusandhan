@@ -49,7 +49,7 @@ const TABS: { key: Tab; label: string; icon: any; badge?: string }[] = [
 
 const QUICK_ACTIONS = [
   { label: "Ask Raman", to: "/ai/nova", icon: Sparkles },
-  { label: "Notes", to: "/ai/notes", icon: FileText },
+  { label: "Notes", to: "/notes/workspace", icon: FileText },
   { label: "Flashcards", to: "/ai/flashcards-studio", icon: Layers },
   { label: "Mind Map", to: "/mind-maps", icon: Network },
   { label: "Infographic", to: "/infographics", icon: ImageIcon },
@@ -238,7 +238,7 @@ function MentorView() {
           {[
             { label: "Mock Test", value: s.suggestedMockTest, icon: GraduationCap, to: "/ai/mock-tests" },
             { label: "Flashcards", value: s.suggestedFlashcards, icon: Layers, to: "/ai/flashcards-studio" },
-            { label: "Notes", value: s.suggestedNotes, icon: FileText, to: "/ai/notes" },
+            { label: "Notes", value: s.suggestedNotes, icon: FileText, to: "/notes/workspace" },
             { label: "Mind Map", value: s.suggestedMindMap, icon: Network, to: "/mind-maps" },
             { label: "Infographic", value: s.suggestedInfographic, icon: ImageIcon, to: "/infographics" },
             { label: "Quiz", value: s.suggestedQuiz, icon: Wand2, to: "/ai/quiz-studio" },
@@ -263,15 +263,15 @@ function MentorView() {
 function RecoveryView() {
   const pack = useMemo(() => buildRecoveryPack(), []);
   const items = [
-    { label: "Personalized Notes", value: pack.notes, icon: FileText, to: "/ai/notes" },
+    { label: "Personalized Notes", value: pack.notes, icon: FileText, to: "/notes/workspace" },
     { label: "Flashcards", value: pack.flashcards, icon: Layers, to: "/ai/flashcards-studio" },
     { label: "Mind Map", value: pack.mindMap, icon: Network, to: "/mind-maps" },
     { label: "Infographic", value: pack.infographic, icon: ImageIcon, to: "/infographics" },
     { label: "Quiz", value: pack.quiz, icon: Wand2, to: "/ai/quiz-studio" },
     { label: "Study Planner", value: pack.studyPlan, icon: CalendarRange, to: "/ai/study-planner" },
     { label: "Wrong Question Collection", value: pack.wrongCollection, icon: BookOpenCheck, to: "/compete" },
-    { label: "Formula Sheet", value: pack.formulaSheet, icon: FileText, to: "/ai/notes" },
-    { label: "Revision Sheet", value: pack.revisionSheet, icon: FileText, to: "/ai/notes" },
+    { label: "Formula Sheet", value: pack.formulaSheet, icon: FileText, to: "/notes/workspace" },
+    { label: "Revision Sheet", value: pack.revisionSheet, icon: FileText, to: "/notes/workspace" },
   ];
   return (
     <div className="space-y-6 animate-fade-in">

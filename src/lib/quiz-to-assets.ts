@@ -136,7 +136,7 @@ export async function generateMindMapFromQuiz(ctx: QuizContextForAssets): Promis
 }
 
 /* --------------------------------------------------------------------------
- * AI Notes — condensed explanatory notes for the weak areas.
+ * Notes — condensed explanatory notes for the weak areas.
  * ------------------------------------------------------------------------ */
 export async function generateNotesFromQuiz(ctx: QuizContextForAssets): Promise<{ noteId: string }> {
   const { weak, bulletText } = buildContextText(ctx);

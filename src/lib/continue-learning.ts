@@ -66,7 +66,7 @@ export function useContinueLearning() {
             kind: "note" as const,
             title: data.title || "Untitled note",
             subtitle: data.subject || "Open notebook",
-            to: `/ai/notes?id=${data.id}`,
+            to: `/notes/workspace?id=${data.id}`,
             updatedAt: data.updated_at,
             icon: "note" as const,
           };

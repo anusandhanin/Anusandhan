@@ -10,7 +10,7 @@ const ResourcesPanel = memo(function ResourcesPanel() {
     { label: "Mind Maps", to: "/ai/mindmap", icon: Brain, hint: "Visual maps" },
     { label: "Videos", to: "/library", icon: PlayCircle, hint: "Curated" },
     { label: "Bookmarks", to: "/library", icon: Bookmark, hint: "Saved" },
-    { label: "Writer", to: "/ai/notes", icon: PenLine, hint: "Notes" },
+    { label: "Writer", to: "/notes/workspace", icon: PenLine, hint: "Notes" },
   ];
   return (
     <div className="grid grid-cols-3 gap-2">

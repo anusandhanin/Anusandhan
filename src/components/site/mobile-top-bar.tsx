@@ -10,7 +10,7 @@ const TITLES: Record<string, string> = {
   "/gamification": "Progress",
   "/ai/nova": "Raman AI",
   "/ai/tutor": "Tutor",
-  "/ai/notes": "Notes",
+  "/notes/workspace": "Notes",
   "/ai/quiz-studio": "Quiz Studio",
   "/ai/flashcards-studio": "Flashcards",
   "/ai/mock-tests": "Mock Tests",

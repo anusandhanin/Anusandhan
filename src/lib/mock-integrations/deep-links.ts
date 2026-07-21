@@ -19,7 +19,7 @@ export function deepLinkForAction(action: RecommendedAction): MockDeepLink {
     case "pyq":
       return { to: "/pyqs", label: action.title };
     case "notes":
-      return { to: "/ai/notes", label: action.title };
+      return { to: "/notes/workspace", label: action.title };
     case "flashcards":
       return { to: "/ai/smart-flashcards", label: action.title };
     case "mindmap":
@@ -38,7 +38,7 @@ export function deepLinkForWeakTopic(topic: string): MockDeepLink {
 }
 
 export function deepLinkForRevision(topic: string): MockDeepLink {
-  return { to: "/ai/notes", search: { topic }, label: `Revise ${topic}` };
+  return { to: "/notes/workspace", search: { topic }, label: `Revise ${topic}` };
 }
 
 export function deepLinkForFlashcards(topic: string): MockDeepLink {
