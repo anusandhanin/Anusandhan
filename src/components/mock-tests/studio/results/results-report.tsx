@@ -9,6 +9,7 @@ import {
   Flame, Award, Share2, Download, Play, BookOpen, Layers, MessageSquare,
   RotateCcw, Wand2, CheckCircle2, XCircle, Minus, ChevronRight, Zap,
 } from "lucide-react";
+import { playSoundEvent } from "@/lib/sound/events";
 import type { MockTest, MockAttempt, MockQuestion, MockAnswerState, QType } from "@/lib/mock-tests";
 import { QTYPE_META } from "@/lib/mock-tests";
 import { recoveryFor } from "@/lib/mock-intelligence";
