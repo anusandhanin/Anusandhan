@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/notes")({
 function NotesPage() {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
+  const reduced = useReducedMotion();
   const { data = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["notes"],
     queryFn: async () => {
