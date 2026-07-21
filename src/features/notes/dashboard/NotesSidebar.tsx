@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Pin, Star, FolderOpen, FileText, ArrowRight } from "lucide-react";
+import { Pin, Star, FolderOpen, FileText, ArrowRight, Network } from "lucide-react";
 import type { StudyNote } from "./types";
 
 /**
@@ -40,6 +40,14 @@ export function NotesSidebar({ notes }: { notes: StudyNote[] }) {
       <SidebarBlock title="Collections" icon={FolderOpen} tone="sky">
         <EmptyRow text="Group notes into collections" />
       </SidebarBlock>
+
+      <Link
+        to="/notes/notebook"
+        className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/40 px-4 py-3 text-sm font-medium text-emerald-900 hover:bg-emerald-50 transition-colors"
+      >
+        <span className="flex items-center gap-2"><Network className="size-4" /> Open Notebook</span>
+        <ArrowRight className="size-4 text-emerald-700" aria-hidden />
+      </Link>
 
       <Link
         to="/notes/workspace"
