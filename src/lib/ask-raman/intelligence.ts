@@ -92,16 +92,17 @@ export function buildIntelligence(args: {
 
   // Citations from streamed answer
   for (const c of citations.slice(0, 6)) {
-    const isWeb = /^https?:\/\//i.test(c.url ?? "");
-    const kind: ContextChipKind = isWeb ? "web" : "textbook";
+    const kind: ContextChipKind = c.kind === "web" ? "web" : c.kind === "pdf" ? "pdf" : "textbook";
     chips.add(kind);
+    const pageDetail = c.page_start != null
+      ? `p.${c.page_start}${c.page_end && c.page_end !== c.page_start ? `–${c.page_end}` : ""}`
+      : undefined;
     sources.push({
-      id: `cite-${c.url ?? c.title}`, kind,
-      title: c.title || c.url || "Reference",
-      detail: c.snippet,
-      confidence: isWeb ? "medium" : "high",
-      relevance: 0.85,
-      href: c.url,
+      id: `cite-${c.id}`, kind,
+      title: c.title || c.document_title || "Reference",
+      detail: pageDetail,
+      confidence: kind === "web" ? "medium" : "high",
+      relevance: Math.max(0.4, Math.min(1, c.similarity || 0.7)),
     });
   }
 
