@@ -12,16 +12,30 @@ import { REPRESENTATIONS } from "./registry";
 
 const STALE = 60_000;
 
-async function fetchCounts(noteId: string): Promise<RepresentationCounts> {
-  const [fc, qz, mm, ig] = await Promise.all([
-    supabase.from("ai_flashcards").select("id", { count: "exact", head: true }).eq("note_id", noteId as never),
-    supabase.from("ai_generated_quizzes").select("id", { count: "exact", head: true }).eq("note_id", noteId as never),
-    // These tables may or may not exist depending on the workspace —
-    // failures collapse to "missing" and the UI offers Generate Now.
-    supabase.from("ai_mind_maps" as never).select("id", { count: "exact", head: true }).eq("note_id", noteId as never),
-    supabase.from("ai_infographics" as never).select("id", { count: "exact", head: true }).eq("note_id", noteId as never),
-  ].map((p) => p.then((r: { count?: number | null }) => r.count ?? 0).catch(() => 0)));
+async function safeCount(promise: PromiseLike<{ count?: number | null }>): Promise<number> {
+  try {
+    const r = await promise;
+    return r?.count ?? 0;
+  } catch { return 0; }
+}
 
+async function fetchCounts(noteId: string): Promise<RepresentationCounts> {
+  // We deliberately probe tables by column names that MAY not exist in
+  // every workspace. Any failure resolves to 0 (representation missing)
+  // and the UI offers Generate Now.
+  const anySb = supabase as unknown as {
+    from: (t: string) => {
+      select: (c: string, o: { count: "exact"; head: true }) => {
+        eq: (col: string, val: string) => PromiseLike<{ count?: number | null }>;
+      };
+    };
+  };
+  const [fc, qz, mm, ig] = await Promise.all([
+    safeCount(anySb.from("ai_flashcards").select("id", { count: "exact", head: true }).eq("source_id", noteId)),
+    safeCount(anySb.from("ai_generated_quizzes").select("id", { count: "exact", head: true }).eq("source_id", noteId)),
+    safeCount(anySb.from("ai_mind_maps").select("id", { count: "exact", head: true }).eq("note_id", noteId)),
+    safeCount(anySb.from("ai_infographics").select("id", { count: "exact", head: true }).eq("note_id", noteId)),
+  ]);
   return { flashcards: fc, quiz: qz, mindmap: mm, infographic: ig };
 }
 
