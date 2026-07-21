@@ -36,6 +36,21 @@ import {
 } from "@/lib/ask-raman/artifacts";
 import { generateArtifact } from "@/lib/ask-raman/generators";
 import { addBookmark } from "@/lib/bookmarks";
+import { buildIntelligence } from "@/lib/ask-raman/intelligence";
+import { addConcepts, getMemory, patchMemory, pushTimeline, saveWorkspace, type ConversationMemory } from "@/lib/ask-raman/conversation-memory";
+import { isWeak } from "@/lib/ask-raman/learning-memory";
+import { ContextChips } from "@/components/ask-raman/intelligence/context-chips";
+import { ConfidenceBadge } from "@/components/ask-raman/intelligence/confidence-badge";
+import { SourcePanel } from "@/components/ask-raman/intelligence/source-panel";
+import { RelatedConcepts } from "@/components/ask-raman/intelligence/related-concepts";
+import { AdaptiveSuggestions } from "@/components/ask-raman/intelligence/adaptive-suggestions";
+import { WeakConceptBanner } from "@/components/ask-raman/intelligence/weak-concept-banner";
+import { UploadBanner } from "@/components/ask-raman/intelligence/upload-banner";
+import { ConversationSummary } from "@/components/ask-raman/intelligence/conversation-summary";
+import { LearningTimeline } from "@/components/ask-raman/intelligence/learning-timeline";
+import { ConversationSearch } from "@/components/ask-raman/intelligence/conversation-search";
+import { MemoryActions } from "@/components/ask-raman/intelligence/memory-actions";
+import { ExplainAnswer } from "@/components/ask-raman/intelligence/explain-answer";
 
 const MODE_LS = "anusandhan.raman.mode.v1";
 
@@ -120,6 +135,16 @@ function AskRaman() {
     setArtifacts(threadId ? listArtifacts(threadId) : []);
   }, []);
   useEffect(() => { refreshArtifacts(activeId); }, [activeId, refreshArtifacts]);
+
+  // Per-thread conversation memory (subject, concepts, timeline, workspace state).
+  const [memory, setMemory] = useState<ConversationMemory | null>(null);
+  useEffect(() => {
+    if (!activeId) { setMemory(null); return; }
+    setMemory(getMemory(activeId));
+  }, [activeId]);
+  const refreshMemory = useCallback(() => {
+    if (activeId) setMemory(getMemory(activeId));
+  }, [activeId]);
   const artifactsByMessage = useMemo(() => {
     const map = new Map<string, Partial<Record<ArtifactKind, Artifact>>>();
     for (const a of artifacts) {
@@ -159,7 +184,8 @@ function AskRaman() {
     setThreads([t, ...threads]);
     setActiveId(t.id);
     setSidebarOpen(false);
-    setTimeout(() => textareaRef.current?.focus(), 0);
+    pushTimeline(t.id, { kind: "started", label: "Started a new question" });
+    setTimeout(() => { refreshMemory(); textareaRef.current?.focus(); }, 0);
   };
 
   const removeThread = (id: string) => {
@@ -268,6 +294,22 @@ function AskRaman() {
       : t));
     setStreamingAnswer("");
     setBusy(false);
+    // Persist memory: subject/chapter from Raman context, concepts extracted, upload timeline.
+    try {
+      const intel = buildIntelligence({
+        message: aiMsg, question: q, attachments: attachFiles.length,
+        subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+      });
+      patchMemory(cur!.id, {
+        subject: ctx.chapter?.stage,
+        chapter: ctx.chapter?.label,
+        attachments: (getMemory(cur!.id).attachments || 0) + attachFiles.length,
+      });
+      if (intel.related.length) addConcepts(cur!.id, intel.related);
+      if (attachFiles.length) pushTimeline(cur!.id, { kind: "upload", label: `Uploaded ${attachFiles.length} file${attachFiles.length === 1 ? "" : "s"}` });
+      if (intel.related[0]) pushTimeline(cur!.id, { kind: "concept", label: `Discussed ${intel.related[0]}` });
+      refreshMemory();
+    } catch { /* memory is best-effort */ }
     setTimeout(() => textareaRef.current?.focus(), 0);
     void (async () => {
       await recordLearningEvent({
@@ -278,7 +320,7 @@ function AskRaman() {
       });
       await syncMissionProgress();
     })();
-  }, [active, busy, files, input, mode]);
+  }, [active, busy, files, input, mode, ctx.chapter?.stage, ctx.chapter?.label, refreshMemory]);
 
   useEffect(() => onRamanAction(({ prompt }) => { void send(prompt); }), [send]);
 
@@ -457,6 +499,26 @@ function AskRaman() {
                   <p className="text-xs text-muted-foreground text-center py-4">No matches for "{historyQuery}".</p>
                 )}
               </div>
+              {/* Learning journey + search for the active thread */}
+              {active && memory && (
+                <div className="mt-4 space-y-3">
+                  <ConversationSearch
+                    messages={active.messages}
+                    artifacts={artifacts}
+                    concepts={memory.concepts}
+                    onJump={(target) => {
+                      if (target.kind === "message") {
+                        document.getElementById(target.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      } else if (target.kind === "artifact") {
+                        document.getElementById(`artifact-${target.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      } else {
+                        void send(`Remind me — what was ${target.label} about?`);
+                      }
+                    }}
+                  />
+                  <LearningTimeline events={memory.timeline} />
+                </div>
+              )}
             </div>
           </aside>
 
@@ -523,8 +585,19 @@ function AskRaman() {
               </div>
             </div>
 
+            {/* Conversation memory summary — visible whenever this thread has state. */}
+            {!isEmpty && memory && (
+              <ConversationSummary
+                memory={memory}
+                artifacts={artifacts}
+                attachments={active!.messages.reduce((n, m) => n + (m.attachments?.length ?? 0), 0)}
+              />
+            )}
+
             {/* Reading surface — feels like a study document, not a chat log */}
-            <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite">
+            <div className="bg-card/40 border border-border/50 rounded-3xl px-4 sm:px-8 py-6 sm:py-8 min-h-[52vh] max-h-[68vh] overflow-y-auto space-y-8 scroll-smooth" aria-live="polite"
+                 onScroll={(e) => { if (activeId) saveWorkspace(activeId, { scrollTop: e.currentTarget.scrollTop }); }}>
+
               {isEmpty ? (
                 <EmptyCanvas
                   chapter={ctx.chapter?.label}
@@ -552,54 +625,82 @@ function AskRaman() {
                   onDropFiles={(fs) => handleFileAdd(toFileList(fs), true)}
                 />
               ) : active!.messages.map((m, idx) => (
-                <div key={m.id} className="animate-in fade-in duration-200">
+                <div id={m.id} key={m.id} className="animate-in fade-in duration-200">
                   {m.role === "user" ? (
                     <UserMessage message={m} />
-                  ) : (
+                  ) : (() => {
+                    const priorQ = findQuestionFor(active!.messages, m.id);
+                    const intel = buildIntelligence({
+                      message: m, question: priorQ, artifacts,
+                      subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
+                    });
+                    const primaryConcept = intel.related[0] || ctx.chapter?.label;
+                    const weak = primaryConcept ? isWeak(primaryConcept, ctx.chapter?.stage) : false;
+                    const isLast = idx === active!.messages.length - 1;
+                    return (
                     <div className="max-w-[760px] mx-auto">
-                      <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 mb-2 inline-flex items-center gap-1.5">
-                        <Lightbulb className="size-3 text-brand" /> Raman
-                        {m.mode && <span className="text-muted-foreground/60 normal-case tracking-normal font-normal">· {m.mode.replace(/-/g, " ")}</span>}
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80 inline-flex items-center gap-1.5">
+                          <Lightbulb className="size-3 text-brand" /> Raman
+                          {m.mode && <span className="text-muted-foreground/60 normal-case tracking-normal font-normal">· {m.mode.replace(/-/g, " ")}</span>}
+                        </div>
+                        <ConfidenceBadge confidence={intel.confidence} reasoning={intel.reasoning} />
+                        <ContextChips chips={intel.chips} />
                       </div>
                       <AnswerDocument
                         id={m.id}
                         text={m.text}
                         mode={m.mode}
                         onAction={(p) => void send(p)}
-                        progress={idx === active!.messages.length - 1 ? { mastery: 68, xp: 8, nextReview: "tomorrow" } : undefined}
+                        progress={isLast ? { mastery: 68, xp: 8, nextReview: "tomorrow" } : undefined}
                         footer={
                           <>
-                            {(m.metadata?.citations?.length ?? 0) > 0 ? (
-                              <CitationsPanel citations={m.metadata!.citations!} className="mt-3" />
-                            ) : null}
+                            <SourcePanel sources={intel.sources} defaultOpen={false} />
+                            {weak && primaryConcept && (
+                              <WeakConceptBanner concept={primaryConcept} onGenerate={(kind) => void send(
+                                kind === "mindmap" ? `Create a mind map for ${primaryConcept}.` :
+                                kind === "flashcards" ? `Make 8 flashcards on ${primaryConcept}.` :
+                                `Give me a 5-question quiz on ${primaryConcept}.`
+                              )} />
+                            )}
+                            <ExplainAnswer
+                              reasoning={intel.reasoning}
+                              sourceCount={intel.sources.length}
+                              contextSummary={[ctx.chapter?.stage, ctx.chapter?.label].filter(Boolean).join(" · ")}
+                              related={intel.related}
+                            />
                             <MessageFooter
                               answer={m.text}
-                              question={findQuestionFor(active!.messages, m.id)}
+                              question={priorQ}
                               onBookmark={() => {
                                 try {
                                   addBookmark({
                                     kind: "chat",
-                                    title: (findQuestionFor(active!.messages, m.id) || m.text).slice(0, 80) || "Ask Raman",
+                                    title: (priorQ || m.text).slice(0, 80) || "Ask Raman",
                                     preview: m.text.slice(0, 200),
                                   });
                                 } catch { /* ignore */ }
                               }}
-                              onRegenerate={() => { void send(findQuestionFor(active!.messages, m.id) ?? "Please answer that again with more detail."); }}
+                              onRegenerate={() => { void send(priorQ ?? "Please answer that again with more detail."); }}
                               onContinue={() => textareaRef.current?.focus()}
                               onReact={() => undefined}
                             />
                             <UniversalActionBar
                               answer={m.text}
-                              question={findQuestionFor(active!.messages, m.id)}
+                              question={priorQ}
                               ctx={{
                                 threadId: active!.id,
                                 messageId: m.id,
                                 subject: ctx.chapter?.stage,
                                 chapter: ctx.chapter?.label,
-                                concept: undefined,
+                                concept: primaryConcept,
                               }}
                               existing={artifactsByMessage.get(m.id) ?? {}}
-                              onCreated={(a) => setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)])}
+                              onCreated={(a) => {
+                                setArtifacts((prev) => [a, ...prev.filter((x) => x.id !== a.id)]);
+                                pushTimeline(active!.id, { kind: a.kind as any, label: `Generated ${a.kind}: ${a.title}` });
+                                refreshMemory();
+                              }}
                               onDeleted={(id) => setArtifacts((prev) => prev.filter((x) => x.id !== id))}
                               onOpen={(a) => {
                                 const el = document.getElementById(`artifact-${a.id}`);
@@ -609,11 +710,26 @@ function AskRaman() {
                                 try {
                                   addBookmark({
                                     kind: "chat",
-                                    title: (findQuestionFor(active!.messages, m.id) || m.text).slice(0, 80) || "Ask Raman",
+                                    title: (priorQ || m.text).slice(0, 80) || "Ask Raman",
                                     preview: m.text.slice(0, 200),
                                   });
                                 } catch { /* ignore */ }
                               }}
+                            />
+                            {primaryConcept && (
+                              <MemoryActions
+                                concept={primaryConcept}
+                                summary={m.text.slice(0, 240)}
+                                subject={ctx.chapter?.stage}
+                                chapter={ctx.chapter?.label}
+                                threadId={active!.id}
+                                messageId={m.id}
+                                onSaved={() => { pushTimeline(active!.id, { kind: "concept", label: `Saved ${primaryConcept} to Learning Memory` }); refreshMemory(); }}
+                              />
+                            )}
+                            <RelatedConcepts
+                              concepts={intel.related}
+                              onOpen={(c) => void send(`Explain ${c} in the context of ${ctx.chapter?.label ?? "this topic"} with one worked example.`)}
                             />
                             {/* Inline artifacts for this message */}
                             {(artifacts.filter((a) => a.messageId === m.id)).map((a) => (
@@ -627,7 +743,7 @@ function AskRaman() {
                                     try {
                                       const next = await generateArtifact(a.kind, {
                                         threadId: active!.id, messageId: m.id,
-                                        answer: m.text, question: findQuestionFor(active!.messages, m.id),
+                                        answer: m.text, question: priorQ,
                                         subject: ctx.chapter?.stage, chapter: ctx.chapter?.label,
                                       }, {
                                         onDelta: (d) => setStreamingArtifact((prev) => prev ? { ...prev, text: prev.text + d } : prev),
@@ -642,25 +758,19 @@ function AskRaman() {
                                 />
                               </div>
                             ))}
-                            {/* Smart follow-up chips */}
-                            {idx === active!.messages.length - 1 && (
-                              <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Smart suggestions">
-                                {SMART_CHIPS.map((chip) => (
-                                  <button
-                                    key={chip.label}
-                                    onClick={() => void send(chip.prompt)}
-                                    className="text-[11.5px] px-2.5 py-1 rounded-full bg-muted hover:bg-brand-soft hover:text-brand transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                                  >
-                                    {chip.label}
-                                  </button>
-                                ))}
-                              </div>
+                            {/* Adaptive follow-ups */}
+                            {isLast && (
+                              <AdaptiveSuggestions
+                                suggestions={intel.followUps.length ? intel.followUps : SMART_CHIPS}
+                                onPick={(p) => void send(p)}
+                              />
                             )}
                           </>
                         }
                       />
                     </div>
-                  )}
+                    );
+                  })()}
                 </div>
               ))}
               {busy && (
@@ -705,6 +815,12 @@ function AskRaman() {
                 ))}
               </div>
             )}
+
+            {/* Awareness of already-uploaded material in this thread */}
+            {active && (() => {
+              const uploaded = active.messages.flatMap((m) => m.attachments ?? []);
+              return uploaded.length ? <UploadBanner files={uploaded} /> : null;
+            })()}
 
             {/* Composer — the hero */}
             <div className="mt-4 bg-card border border-border/70 rounded-3xl p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] focus-within:border-brand/50 focus-within:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-10px_rgba(59,130,246,0.18)] transition">
