@@ -10,7 +10,8 @@
 import { motion, type HTMLMotionProps } from "framer-motion";
 import { forwardRef, type ReactNode } from "react";
 
-import { fadeInUp, useReducedMotion } from "@/lib/motion";
+import { fadeInUp } from "@/lib/motion/presets";
+import { useReducedMotion } from "@/lib/motion/use-reduced-motion";
 
 type Props = HTMLMotionProps<"div"> & {
   children: ReactNode;
