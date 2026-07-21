@@ -67,6 +67,9 @@ import { SmartMilestoneToast } from "@/components/ask-raman/coach/smart-mileston
 import { SessionWrapUp } from "@/components/ask-raman/coach/session-wrap-up";
 import type { StudySession } from "@/lib/ask-raman/study-session";
 import { findByTitle as findLearningMemory } from "@/lib/ask-raman/learning-memory";
+import { CoachPanelSkeleton, ThinkingShimmer } from "@/components/ask-raman/skeletons";
+import { ShortcutsDialog } from "@/components/ask-raman/shortcuts-dialog";
+import { trackRaman } from "@/lib/ask-raman/analytics";
 
 // Lazy-load the collapsible Learning Coach panel — trims initial bundle.
 const LearningCoachPanel = lazy(() =>
