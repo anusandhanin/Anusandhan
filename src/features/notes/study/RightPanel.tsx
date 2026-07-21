@@ -8,6 +8,8 @@ import { toast } from "sonner";
 
 import { RamanEntry } from "@/components/raman-everywhere/raman-entry";
 import { ProgressRing } from "@/features/notes/dashboard/ProgressRing";
+import { RelatedRepresentations, SaveToNotebook } from "@/components/learning-object";
+import { useLearningObjectFromRow, REPRESENTATIONS, type RepresentationKind } from "@/lib/learning-object";
 import {
   confidencePercent, difficulty, lastReviewedLabel, masteryPercent,
   nextReviewDate, revisionStage, timeRemaining,
@@ -27,6 +29,13 @@ export function RightPanel({ note, onOpenTab, onClose }: Props) {
   const stage = revisionStage(note);
   const next = nextReviewDate(note);
   const diff = difficulty(note);
+  const learningObject = useLearningObjectFromRow(note);
+
+  function openRepresentation(kind: RepresentationKind) {
+    const spec = REPRESENTATIONS[kind];
+    if (spec.tab) onOpenTab(spec.tab as StudyTabId);
+    else if (spec.route && typeof window !== "undefined") window.location.href = spec.route;
+  }
 
   const prompts: { label: string; icon: React.ComponentType<{ className?: string }>; prompt: string }[] = [
     { label: "Explain simpler",   icon: Lightbulb,  prompt: `Explain "${note.title}" in the simplest possible words for a student.` },
@@ -139,6 +148,26 @@ export function RightPanel({ note, onOpenTab, onClose }: Props) {
           <QuickBtn icon={ImageIcon}  label="Infographic" onClick={() => onOpenTab("infographic")} tint="bg-teal-50 text-teal-700" />
         </div>
       </section>
+
+      {/* Universal Learning Object — related representations + save */}
+      {learningObject ? (
+        <>
+          <RelatedRepresentations object={learningObject} onGenerate={openRepresentation} />
+          <div className="flex justify-end">
+            <SaveToNotebook
+              variant="ghost"
+              input={{
+                objectId: learningObject.id,
+                title: learningObject.title,
+                subject: learningObject.subject,
+                chapter: learningObject.chapter,
+                from: "note",
+                payload: { noteId: learningObject.id },
+              }}
+            />
+          </div>
+        </>
+      ) : null}
     </motion.aside>
   );
 }

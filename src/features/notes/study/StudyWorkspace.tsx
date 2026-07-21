@@ -14,6 +14,8 @@ import { RightPanel } from "./RightPanel";
 import { StudyHeader } from "./StudyHeader";
 import { touchLastOpened, useStudyNote } from "./use-note";
 import type { StudyTabId } from "./types";
+import { RepresentationSwitcher } from "@/components/learning-object";
+import { REPRESENTATIONS, useLearningObjectFromRow, type RepresentationKind } from "@/lib/learning-object";
 
 // Lazy-load every tab so opening the note is instant and tabs only pay
 // their weight when the student actually navigates to them.
@@ -30,6 +32,7 @@ const HistoryTab     = lazy(() => import("./tabs/HistoryTab"));
 
 export function StudyWorkspace({ noteId }: { noteId: string }) {
   const { data: note, isLoading, isError } = useStudyNote(noteId);
+  const learningObject = useLearningObjectFromRow(note ?? null);
   const [tab, setTab] = useState<StudyTabId>("overview");
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -122,7 +125,21 @@ export function StudyWorkspace({ noteId }: { noteId: string }) {
             onFocus={() => setFocus((v) => !v)}
           />
 
-          <div className="mt-6">
+          {learningObject ? (
+            <div className="mt-6">
+              <RepresentationSwitcher
+                object={learningObject}
+                active={tabToKind(tab)}
+                onSelect={(kind) => {
+                  const spec = REPRESENTATIONS[kind];
+                  if (spec.tab) setTab(spec.tab as StudyTabId);
+                  else if (spec.route && typeof window !== "undefined") window.location.href = spec.route;
+                }}
+              />
+            </div>
+          ) : null}
+
+          <div className="mt-4">
             <TabsBar active={tab} onChange={setTab} />
           </div>
 
@@ -199,4 +216,18 @@ export function StudyWorkspace({ noteId }: { noteId: string }) {
       </div>
     </AppShell>
   );
+}
+
+function tabToKind(tab: StudyTabId): RepresentationKind | undefined {
+  switch (tab) {
+    case "reading": return "note";
+    case "flashcards": return "flashcards";
+    case "quiz": return "quiz";
+    case "mindmap": return "mindmap";
+    case "infographic": return "infographic";
+    case "practice": return "practice";
+    case "revision": return "revision";
+    case "raman": return "raman";
+    default: return undefined;
+  }
 }
