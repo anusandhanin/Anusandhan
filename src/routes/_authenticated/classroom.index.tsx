@@ -45,6 +45,7 @@ import {
   readTimeline,
   type TimelineEntry,
 } from "@/components/classroom/study-session-bar";
+import { ClassroomShowcase } from "@/components/classroom/classroom-showcase";
 import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 
 export const Route = createFileRoute("/_authenticated/classroom/")({
@@ -266,6 +267,9 @@ function ClassroomDashboard() {
               </div>
             </div>
           </section>
+
+          {/* ── 1b. Classroom Showcase ──────────────────────────── */}
+          <ClassroomShowcase />
 
           {/* ── 2. Continue Learning ────────────────────────────── */}
           <section aria-label="Continue learning">
