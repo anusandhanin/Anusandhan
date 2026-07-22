@@ -268,6 +268,9 @@ function ClassroomDashboard() {
             </div>
           </section>
 
+          {/* ── 1b. Classroom Showcase ──────────────────────────── */}
+          <ClassroomShowcase />
+
           {/* ── 2. Continue Learning ────────────────────────────── */}
           <section aria-label="Continue learning">
             <SectionHeader eyebrow="Pick up where you left off" title="Continue Learning" />
