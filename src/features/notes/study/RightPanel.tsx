@@ -52,7 +52,7 @@ export function RightPanel({ note, onOpenTab, onClose }: Props) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
       aria-label="Learning companion"
-      className="hidden xl:flex flex-col gap-4 sticky top-4 max-h-[calc(100dvh-4rem)] overflow-y-auto pr-1"
+      className="hidden xl:flex flex-col gap-4"
     >
       {/* Raman Panel */}
       <section className="rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.02)] p-5">
