@@ -23,6 +23,7 @@ import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
 import { MindMapEntryPoint } from "@/components/mind-maps/integration";
 import { ReaderChrome } from "@/components/reader/premium/reader-chrome";
+import { ReaderIntelligenceCompanion } from "@/components/reader/companion";
 
 
 const STAGES: StudyHubStage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
