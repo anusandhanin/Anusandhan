@@ -19,11 +19,16 @@ function Challenges() {
     queryKey: ["daily-challenges", today],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("daily_challenges").select("*")
-        .gte("challenge_date", today).order("challenge_date").limit(14);
+        .from("daily_challenges")
+        .select("id, title, description, challenge_date, target_value, xp_reward")
+        .gte("challenge_date", today)
+        .order("challenge_date")
+        .limit(14);
       if (error) throw error;
       return data;
     },
+    staleTime: 15 * 60_000,
+    gcTime: 60 * 60_000,
   });
 
   const { data: progress = [] } = useQuery({
@@ -31,11 +36,15 @@ function Challenges() {
     enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("user_daily_challenges").select("*").eq("user_id", user!.id);
+        .from("user_daily_challenges")
+        .select("challenge_id, progress, completed_at")
+        .eq("user_id", user!.id);
       if (error) throw error;
       return data;
     },
+    staleTime: 60_000,
   });
+
 
   const progressFor = (id: string) => progress.find((p) => p.challenge_id === id);
 

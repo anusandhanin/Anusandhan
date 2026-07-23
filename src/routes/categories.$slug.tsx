@@ -21,21 +21,34 @@ function CategoryDetail() {
   const { data: category } = useQuery({
     queryKey: ["category", slug],
     queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").eq("slug", slug).maybeSingle();
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, slug, name, description, icon")
+        .eq("slug", slug)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
   });
 
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects", category?.id],
     enabled: !!category?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("subjects").select("*").eq("category_id", category!.id).order("sort_order");
+      const { data, error } = await supabase
+        .from("subjects")
+        .select("id, name, description, icon, sort_order")
+        .eq("category_id", category!.id)
+        .order("sort_order");
       if (error) throw error;
       return data;
     },
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
   });
+
 
   return (
     <div className="min-h-dvh bg-surface">

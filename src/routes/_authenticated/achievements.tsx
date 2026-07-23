@@ -17,21 +17,31 @@ function Achievements() {
   const { data: achievements = [] } = useQuery({
     queryKey: ["achievements"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("achievements").select("*").order("target_value");
+      const { data, error } = await supabase
+        .from("achievements")
+        .select("id, name, description, icon, target_value, xp_reward")
+        .order("target_value");
       if (error) throw error;
       return data;
     },
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
   });
 
   const { data: mine = [] } = useQuery({
     queryKey: ["my-achievements", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("user_achievements").select("*").eq("user_id", user!.id);
+      const { data, error } = await supabase
+        .from("user_achievements")
+        .select("achievement_id, progress, completed_at")
+        .eq("user_id", user!.id);
       if (error) throw error;
       return data;
     },
+    staleTime: 60_000,
   });
+
 
   const map = new Map(mine.map((m) => [m.achievement_id, m]));
   const completed = mine.filter((m) => m.completed_at).length;

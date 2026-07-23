@@ -18,11 +18,17 @@ function CategoriesPage() {
   const { data = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("categories").select("*").order("sort_order");
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, slug, name, description, icon, sort_order")
+        .order("sort_order");
       if (error) throw error;
       return data;
     },
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
   });
+
 
   return (
     <div className="min-h-dvh bg-surface">

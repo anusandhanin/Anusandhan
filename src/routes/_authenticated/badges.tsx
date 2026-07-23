@@ -17,41 +17,61 @@ function BadgesPage() {
   const { data: badges = [] } = useQuery({
     queryKey: ["badges"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("badges").select("*").order("tier");
+      const { data, error } = await supabase
+        .from("badges")
+        .select("id, name, description, icon, tier, xp_reward")
+        .order("tier");
       if (error) throw error;
       return data;
     },
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
   });
 
   const { data: mine = [] } = useQuery({
     queryKey: ["my-badges", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("user_badges").select("*").eq("user_id", user!.id);
+      const { data, error } = await supabase
+        .from("user_badges")
+        .select("badge_id")
+        .eq("user_id", user!.id);
       if (error) throw error;
       return data;
     },
+    staleTime: 60_000,
   });
 
   const { data: xp } = useQuery({
     queryKey: ["my-xp", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase.from("user_xp").select("*").eq("user_id", user!.id).maybeSingle();
+      const { data } = await supabase
+        .from("user_xp")
+        .select("total_xp, level")
+        .eq("user_id", user!.id)
+        .maybeSingle();
       return data ?? { total_xp: 0, level: 1 };
     },
+    staleTime: 60_000,
   });
 
   const { data: events = [] } = useQuery({
     queryKey: ["xp-events", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("xp_events").select("*")
-        .eq("user_id", user!.id).order("created_at", { ascending: false }).limit(10);
+      const { data, error } = await supabase
+        .from("xp_events")
+        .select("id, reason, amount, created_at")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
       if (error) throw error;
       return data;
     },
+    staleTime: 60_000,
   });
+
 
   const earnedIds = new Set(mine.map((m) => m.badge_id));
   const nextLevelXp = (xp?.level ?? 1) * 1000;
