@@ -32,11 +32,18 @@ export function NovaCompanion() {
   const { data: goal } = useQuery({
     queryKey: ["nova-goal", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
     queryFn: async () => {
       const today = new Date().toISOString().slice(0, 10);
       const { data } = await (supabase as any)
-        .from("nova_goals").select("*").eq("user_id", user!.id).eq("goal_date", today)
-        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        .from("nova_goals")
+        .select("title,target,progress")
+        .eq("user_id", user!.id)
+        .eq("goal_date", today)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
       return data ?? { title: "Complete 1 quiz today", target: 1, progress: 0 };
     },
   });

@@ -47,7 +47,11 @@ export function AttemptRunner({ quizId, payload, onComplete, resumeAttemptId, on
     if (!user) return;
     (async () => {
       if (resumeAttemptId) {
-        const { data } = await supabase.from("ai_quiz_attempts").select("*").eq("id", resumeAttemptId).maybeSingle();
+        const { data } = await supabase
+          .from("ai_quiz_attempts")
+          .select("id,answers,flagged,current_index,time_taken_seconds")
+          .eq("id", resumeAttemptId)
+          .maybeSingle();
         if (data) {
           setAttemptId(data.id);
           const a = (data.answers as any) || {};

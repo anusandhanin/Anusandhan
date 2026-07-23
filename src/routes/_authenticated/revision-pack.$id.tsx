@@ -25,8 +25,14 @@ function RevisionPackPage() {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["revision-pack", id],
+    staleTime: 10 * 60_000,
+    gcTime: 30 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("ai_notes").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase
+        .from("ai_notes")
+        .select("id,title,subject,content")
+        .eq("id", id)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
