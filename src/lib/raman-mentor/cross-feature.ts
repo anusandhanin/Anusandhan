@@ -39,19 +39,26 @@ function detectSurface(href?: string): SurfaceKind {
   return "other";
 }
 
-export function currentSurface(ctx?: RamanContext | null): SurfaceSnapshot {
+export function currentSurface(ctx?: UniversalContext | null): SurfaceSnapshot {
   const c = ctx ?? (typeof window !== "undefined" ? getContext() : null);
-  const href = typeof window !== "undefined" ? window.location.pathname : undefined;
-  const surface = detectSurface(href);
+  const href = c?.pathname ?? (typeof window !== "undefined" ? window.location.pathname : undefined);
+  const surface = (c?.surface as SurfaceKind | undefined) ?? detectSurface(href);
   return {
     surface,
     subject: c?.subject,
-    chapter: c?.chapter,
-    concept: c?.concept,
-    title: c?.title,
+    chapter: c?.chapter?.title,
+    concept: c?.concept?.title,
+    title: c?.document?.title ?? c?.mock?.title,
     href,
     selection: c?.selection,
-    extras: (c?.extras ?? {}) as Record<string, unknown>,
+    extras: {
+      exam: c?.exam,
+      documentId: c?.document?.id,
+      mockId: c?.mock?.id,
+      pyq: c?.pyq,
+      revisionSessionId: c?.revisionSessionId,
+      goal: c?.goal,
+    },
   };
 }
 
