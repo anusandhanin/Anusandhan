@@ -959,9 +959,10 @@ function Editor({ infographic, onClose, onChange, onDownloadInc }: {
   };
 
 
-  const exportPDF = () => {
+  const exportPDF = async () => {
     const portrait = infographic.orientation === "portrait";
     const templateLabel = TEMPLATES.find((t) => t.value === infographic.template)?.label;
+    const { buildInfographicPDF } = await import("@/lib/pdf");
     const pdf = buildInfographicPDF({
       title: infographic.title,
       template: templateLabel,
