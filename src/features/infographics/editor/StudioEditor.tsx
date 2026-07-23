@@ -5,7 +5,7 @@
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
+import type { InfographicBlock } from "@/lib/pdf";
 import { TopToolbar } from "./TopToolbar";
 import { LeftSidebar } from "./LeftSidebar";
 import { RamanPanel, type Scope } from "./RamanPanel";
