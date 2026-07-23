@@ -42,7 +42,7 @@ export function LeftPanel({ note, activeId, onJump, onClose }: Props) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
       aria-label="Table of contents and reading progress"
-      className="hidden lg:flex flex-col gap-6 p-5 rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sticky top-4 max-h-[calc(100dvh-4rem)] overflow-hidden"
+      className="hidden lg:flex flex-col gap-6 p-5 rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase text-emerald-700">
