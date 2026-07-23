@@ -5,7 +5,7 @@ import {
   Trophy, Download, Sparkles, Search, Printer, Share2, Eye, QrCode, X,
   Award, Flame, Target, BookOpenCheck, Filter,
 } from "lucide-react";
-import { buildCertificatePDF } from "@/lib/pdf";
+
 import { AppShell } from "@/components/site/app-shell";
 import { PageCanvas } from "@/components/canvas";
 import { useAuth } from "@/lib/auth";
@@ -273,7 +273,8 @@ function PreviewModal({ cert, onClose }: { cert: Cert; onClose: () => void }) {
   );
 }
 
-function downloadPdf(cert: Cert) {
+async function downloadPdf(cert: Cert) {
+  const { buildCertificatePDF } = await import("@/lib/pdf");
   const pdf = buildCertificatePDF({
     title: cert.title,
     subtitle: cert.subtitle ?? undefined,

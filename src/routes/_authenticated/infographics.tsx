@@ -16,7 +16,7 @@ import { PageCanvas } from "@/components/canvas";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
-import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
+import type { InfographicBlock } from "@/lib/pdf";
 import { Wizard as GenerationWizard, type WizardResult } from "@/features/infographics/wizard";
 import { StudioEditor } from "@/features/infographics/editor";
 import { DesignStudioHero } from "@/components/infographics/hero/DesignStudioHero";
@@ -959,9 +959,10 @@ function Editor({ infographic, onClose, onChange, onDownloadInc }: {
   };
 
 
-  const exportPDF = () => {
+  const exportPDF = async () => {
     const portrait = infographic.orientation === "portrait";
     const templateLabel = TEMPLATES.find((t) => t.value === infographic.template)?.label;
+    const { buildInfographicPDF } = await import("@/lib/pdf");
     const pdf = buildInfographicPDF({
       title: infographic.title,
       template: templateLabel,

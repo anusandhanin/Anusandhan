@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { playSoundEvent } from "@/lib/sound/events";
-import { buildStudyPlannerPDF } from "@/lib/pdf";
+
 import {
   CalendarRange, Plus, Sparkles, Check, Target, BookOpen, Brain, Layers,
   FileText, FileType2, FileImage, Upload, X, ArrowLeft, Loader2, Search,
@@ -991,8 +991,9 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
     if (completion < 100) celebratedRef.current = false;
   }, [completion, items.length]);
 
-  function exportPDF() {
+  async function exportPDF() {
     if (!plan) return;
+    const { buildStudyPlannerPDF } = await import("@/lib/pdf");
     const pdf = buildStudyPlannerPDF({
       title: plan.title,
       startDate: plan.start_date ?? "",

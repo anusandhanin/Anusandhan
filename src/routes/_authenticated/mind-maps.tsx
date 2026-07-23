@@ -15,7 +15,7 @@ import { PageCanvas } from "@/components/canvas";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
-import { buildMindMapPDF } from "@/lib/pdf";
+
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import {
   MindMapsIntegration,
@@ -1159,13 +1159,14 @@ function EditorView({ map, onChange, onClose }: { map: MindMap; onChange: (p: Pa
     };
     img.src = url;
   }
-  function exportPDF() {
+  async function exportPDF() {
     const nodes: { depth: number; label: string }[] = [];
     const walk = (n: MindNode, depth: number) => {
       nodes.push({ depth, label: n.title });
       n.children.forEach((c) => walk(c, depth + 1));
     };
     walk(root, 0);
+    const { buildMindMapPDF } = await import("@/lib/pdf");
     const pdf = buildMindMapPDF({ title: map.title, outline: nodes });
     pdf.save(map.title);
   }

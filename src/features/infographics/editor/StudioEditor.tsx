@@ -5,7 +5,7 @@
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { buildInfographicPDF, type InfographicBlock } from "@/lib/pdf";
+import type { InfographicBlock } from "@/lib/pdf";
 import { TopToolbar } from "./TopToolbar";
 import { LeftSidebar } from "./LeftSidebar";
 import { RamanPanel, type Scope } from "./RamanPanel";
@@ -150,8 +150,9 @@ export function StudioEditor({
     toast.success("Version saved");
   }, [infographic, onChange]);
 
-  const exportPdf = useCallback(() => {
+  const exportPdf = useCallback(async () => {
     const templateLabel = infographic.template;
+    const { buildInfographicPDF } = await import("@/lib/pdf");
     const pdf = buildInfographicPDF({
       title: infographic.title,
       template: templateLabel,
