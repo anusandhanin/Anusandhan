@@ -4,7 +4,7 @@
 // Quiz / Mind Maps / Planner / Mocks) via the existing context bus and
 // exposes a single normalized snapshot for the reasoning engine.
 
-import { getContext, type RamanContext } from "@/lib/raman-everywhere/context-bus";
+import { getContext, type UniversalContext } from "@/lib/raman-everywhere/context-bus";
 
 export type SurfaceKind =
   | "reader" | "notes" | "flashcards" | "quiz"
