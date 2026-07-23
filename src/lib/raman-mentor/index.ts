@@ -16,6 +16,11 @@ export * from "./reasoning-engine";
 export * from "./session-intelligence";
 export * from "./mentor-insights";
 
+// Shared surface adapters — the single entry point every learning
+// surface (Reader, Notes, Flashcards, Quiz, Mock Tests, Study Planner,
+// Learning Dashboard) MUST use to consume the mentor layer.
+export * from "./adapters";
+
 // Legacy mentor coordination layer (used by mentor console/dashboard/review routes)
 export * from "./mentor-coordinator";
 export * from "./mentor-state";
