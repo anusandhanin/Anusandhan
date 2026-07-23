@@ -5,7 +5,7 @@ import { SkeletonHero, SkeletonList } from "@/components/ui/skeletons/premium";
 import { AppShell } from "@/components/site/app-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { MarkdownView } from "@/components/ai/markdown-view";
-import { buildRevisionBookletPDF, type RevisionSection } from "@/lib/pdf";
+import type { RevisionSection } from "@/lib/pdf";
 import { toast } from "sonner";
 import { Component, type ReactNode } from "react";
 
