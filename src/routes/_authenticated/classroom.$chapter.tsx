@@ -151,6 +151,7 @@ function ChapterWorkspacePage() {
           hubs={hubs}
           initialTab={initialTab}
         />
+        <ReaderIntelligenceCompanion chapter={slug} label={label} />
       </ReaderChrome>
     </AppShell>
   );
