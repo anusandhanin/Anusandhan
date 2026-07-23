@@ -15,7 +15,7 @@ import { PageCanvas } from "@/components/canvas";
 import { RamanRecommends } from "@/components/ai/shared/raman-recommends";
 import { recordLearningEvent, syncMissionProgress } from "@/lib/learning-engine";
 import { toast } from "sonner";
-import { buildMindMapPDF } from "@/lib/pdf";
+
 import { useStudioHandoff } from "@/components/ai/shared/use-studio-handoff";
 import {
   MindMapsIntegration,
