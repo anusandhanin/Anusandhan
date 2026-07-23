@@ -46,7 +46,7 @@ function NotebookPage() {
   const closeConcept = () => navigate({ to: ".", search: { view: "concepts" } });
 
   return (
-    <div className="min-h-screen bg-canvas-cream">
+    <div className="bg-canvas-cream">
       <div className="mx-auto max-w-7xl px-4 md:px-6 py-8 space-y-6">
         <header className="flex items-start justify-between flex-wrap gap-3">
           <div>

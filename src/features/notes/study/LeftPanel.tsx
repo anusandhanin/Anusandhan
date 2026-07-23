@@ -42,7 +42,7 @@ export function LeftPanel({ note, activeId, onJump, onClose }: Props) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
       aria-label="Table of contents and reading progress"
-      className="hidden lg:flex flex-col gap-6 p-5 rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sticky top-4 max-h-[calc(100dvh-4rem)] overflow-hidden"
+      className="hidden lg:flex flex-col gap-6 p-5 rounded-2xl bg-white border border-canvas-line/60 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase text-emerald-700">
@@ -82,7 +82,7 @@ export function LeftPanel({ note, activeId, onJump, onClose }: Props) {
             className="w-full rounded-lg border border-canvas-line/70 bg-canvas-bg/40 pl-8 pr-3 py-1.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-300"
           />
         </label>
-        <nav className="overflow-y-auto pr-1 max-h-64 -mx-1">
+        <nav className="pr-1 -mx-1">
           {filtered.length === 0 ? (
             <p className="px-2 py-3 text-[12px] italic text-canvas-ink/40">
               {headings.length === 0 ? "No sections yet" : "No matches"}
