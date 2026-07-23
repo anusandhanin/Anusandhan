@@ -77,5 +77,12 @@ export function buildReaderPrompt(
   parts.push(`\n## Task (${action})\n${ACTION_INSTRUCTIONS[action]}`);
   if (opts.targetLanguage) parts.push(`Target language: ${opts.targetLanguage}`);
   parts.push(`\n## Student request\n${userPrompt}`);
-  return { system: HEAD, prompt: parts.join("\n") };
+  const mentor = mentorSystemFragment({
+    question: userPrompt,
+    concept: ctx.note.topic ?? ctx.knowledge_graph.concepts[0]?.label,
+    subject: ctx.student.subject,
+    chapter: ctx.note.chapter,
+  });
+  const system = mentor ? `${HEAD}\n\n[Mentor context]\n${mentor}` : HEAD;
+  return { system, prompt: parts.join("\n") };
 }
