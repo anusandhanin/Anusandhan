@@ -82,7 +82,7 @@ export function LeftPanel({ note, activeId, onJump, onClose }: Props) {
             className="w-full rounded-lg border border-canvas-line/70 bg-canvas-bg/40 pl-8 pr-3 py-1.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-300"
           />
         </label>
-        <nav className="overflow-y-auto pr-1 max-h-64 -mx-1">
+        <nav className="pr-1 -mx-1">
           {filtered.length === 0 ? (
             <p className="px-2 py-3 text-[12px] italic text-canvas-ink/40">
               {headings.length === 0 ? "No sections yet" : "No matches"}
