@@ -22,6 +22,7 @@ import { ThemedEmptyState } from "@/components/system/themed-empty-state";
 import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
 import { MindMapEntryPoint } from "@/components/mind-maps/integration";
+import { ReaderChrome } from "@/components/reader/premium/reader-chrome";
 
 
 const STAGES: StudyHubStage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
@@ -128,26 +129,28 @@ function ChapterWorkspacePage() {
 
   return (
     <AppShell>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3 pb-1">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Visual Learning
-        </p>
-        <MindMapEntryPoint
-          context={{
-            chapterId: slug,
-            chapterTitle: label,
-            sourceSurface: "classroom",
-          }}
+      <ReaderChrome slug={slug} label={label}>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3 pb-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Visual Learning
+          </p>
+          <MindMapEntryPoint
+            context={{
+              chapterId: slug,
+              chapterTitle: label,
+              sourceSurface: "classroom",
+            }}
+          />
+        </div>
+        <StudyWorkspace
+          chapter={{ slug, label }}
+          hub={hub}
+          data={data ?? null}
+          loading={isLoading}
+          hubs={hubs}
+          initialTab={initialTab}
         />
-      </div>
-      <StudyWorkspace
-        chapter={{ slug, label }}
-        hub={hub}
-        data={data ?? null}
-        loading={isLoading}
-        hubs={hubs}
-        initialTab={initialTab}
-      />
+      </ReaderChrome>
     </AppShell>
   );
 }

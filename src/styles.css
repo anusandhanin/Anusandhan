@@ -2156,3 +2156,72 @@ html { scroll-behavior: smooth; }
 @media (min-width: 1024px) {
   :root { --raman-fab-offset: 1.5rem; }
 }
+
+/* ============================================================
+   Reader Shell — theme, typography scale, zen & focus modes
+   Applied by <ReaderChrome> around <StudyWorkspace>.
+   Reads: [data-reader-theme] [data-reader-zen] [data-reader-focus]
+          CSS vars: --reader-font-scale --reader-line-scale --reader-width
+   ============================================================ */
+[data-reader-shell] {
+  --reader-font-scale: 1;
+  --reader-line-scale: 1;
+  --reader-width: 880px;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+[data-reader-shell][data-reader-theme="sepia"] {
+  --warm-bg: oklch(0.955 0.028 78);
+  --warm-bg-2: oklch(0.93 0.036 72);
+  --warm-ink: oklch(0.28 0.035 55);
+}
+[data-reader-shell][data-reader-theme="dark"] {
+  --warm-bg: oklch(0.18 0.012 260);
+  --warm-bg-2: oklch(0.22 0.014 260);
+  --warm-ink: oklch(0.94 0.010 90);
+}
+[data-reader-shell] .prose-notes,
+[data-reader-shell] article.prose-notes {
+  font-size: calc(1.05rem * var(--reader-font-scale));
+  line-height: calc(1.7 * var(--reader-line-scale));
+  max-width: var(--reader-width);
+  margin-inline: auto;
+}
+[data-reader-shell] .prose-notes p,
+[data-reader-shell] .prose-notes li {
+  line-height: calc(1.75 * var(--reader-line-scale));
+}
+[data-reader-shell][data-reader-zen="true"] aside {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  width: 0 !important;
+}
+[data-reader-shell][data-reader-zen="true"] > div > .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+[data-reader-shell][data-reader-zen="true"] nav[class*="sticky"] {
+  opacity: 0.35;
+  transition: opacity 220ms ease;
+}
+[data-reader-shell][data-reader-zen="true"] nav[class*="sticky"]:hover {
+  opacity: 1;
+}
+[data-reader-shell][data-reader-focus="true"] aside {
+  opacity: 0.35;
+  transition: opacity 260ms ease;
+}
+[data-reader-shell][data-reader-focus="true"] aside:hover,
+[data-reader-shell][data-reader-focus="true"] aside:focus-within {
+  opacity: 1;
+}
+@keyframes reader-selection-pop {
+  from { opacity: 0; transform: translate(-50%, 4px) scale(0.96); }
+  to   { opacity: 1; transform: translate(-50%, 0)   scale(1); }
+}
+.reader-selection-toolbar {
+  animation: reader-selection-pop 160ms ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-selection-toolbar { animation: none !important; }
+  [data-reader-shell] { transition: none !important; }
+}
