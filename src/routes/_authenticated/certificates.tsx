@@ -273,7 +273,8 @@ function PreviewModal({ cert, onClose }: { cert: Cert; onClose: () => void }) {
   );
 }
 
-function downloadPdf(cert: Cert) {
+async function downloadPdf(cert: Cert) {
+  const { buildCertificatePDF } = await import("@/lib/pdf");
   const pdf = buildCertificatePDF({
     title: cert.title,
     subtitle: cert.subtitle ?? undefined,
