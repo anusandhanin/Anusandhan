@@ -22,6 +22,7 @@ import { ThemedEmptyState } from "@/components/system/themed-empty-state";
 import { useRestoreScroll } from "@/hooks/use-restore-scroll";
 import { COPY } from "@/lib/microcopy";
 import { MindMapEntryPoint } from "@/components/mind-maps/integration";
+import { ReaderChrome } from "@/components/reader/premium/reader-chrome";
 
 
 const STAGES: StudyHubStage[] = ["explore", "learn", "discuss", "apply", "master", "revise", "archive"];
