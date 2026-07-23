@@ -991,8 +991,9 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
     if (completion < 100) celebratedRef.current = false;
   }, [completion, items.length]);
 
-  function exportPDF() {
+  async function exportPDF() {
     if (!plan) return;
+    const { buildStudyPlannerPDF } = await import("@/lib/pdf");
     const pdf = buildStudyPlannerPDF({
       title: plan.title,
       startDate: plan.start_date ?? "",
