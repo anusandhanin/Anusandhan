@@ -498,7 +498,7 @@ function NotificationDrawer({
             <div className="grid grid-cols-2 gap-2">
               <ActionLink to="/planner" label="Update Plan" icon={<Calendar className="size-3.5" />} />
               <ActionLink to="/ai/mock-tests" label="Take Mock" icon={<BookOpen className="size-3.5" />} />
-              <ActionLink to="/revision" label="Revise" icon={<Sparkles className="size-3.5" />} />
+              <ActionLink to="/ai/revision-studio" label="Revise" icon={<Sparkles className="size-3.5" />} />
               <ActionLink to="/ai/nova" label="Ask Raman" icon={<Sparkles className="size-3.5" />} />
             </div>
           </div>
