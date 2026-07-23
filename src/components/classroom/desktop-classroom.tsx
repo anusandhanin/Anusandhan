@@ -131,7 +131,7 @@ export function DesktopClassroom({
         {/* Quiz Practice */}
         <div className="col-span-12 lg:col-span-6">
           <WorkspaceCard eyebrow="Practice" icon={Target} title="Quick quiz practice"
-            action={<HeaderLink to="/ai/quiz" label="All quizzes" />}>
+            action={<HeaderLink to="/ai/quiz-studio" label="All quizzes" />}>
             <QuizStrip topics={weakTopics.slice(0, 3)} />
           </WorkspaceCard>
         </div>
@@ -246,7 +246,7 @@ const ClassroomHeroCard = memo(function ClassroomHeroCard({
             )}
             <QuickChip to="/study-hub" icon={LayoutGrid} label="Switch chapter" />
             <QuickChip to="/raman" icon={MessageCircle} label="Ask Raman" />
-            <QuickChip to="/ai/quiz" icon={Target} label="Quick quiz" />
+            <QuickChip to="/ai/quiz-studio" icon={Target} label="Quick quiz" />
           </div>
         </div>
 
@@ -426,7 +426,7 @@ const RevisionCard = memo(function RevisionCard({ topic, priority }: { topic: To
 
 const FlashcardStrip = memo(function FlashcardStrip({ hubs }: { hubs: StudyHub[] }) {
   if (hubs.length === 0) {
-    return <SmartEmpty title="No decks yet" hint="Generate flashcards from any chapter to start reviewing." to="/ai/flashcards" cta="Create a deck" />;
+    return <SmartEmpty title="No decks yet" hint="Generate flashcards from any chapter to start reviewing." to="/flashcards" cta="Create a deck" />;
   }
   return (
     <div className="grid gap-2 sm:grid-cols-3">
@@ -454,7 +454,7 @@ const FlashcardStrip = memo(function FlashcardStrip({ hubs }: { hubs: StudyHub[]
 
 const QuizStrip = memo(function QuizStrip({ topics }: { topics: TopicSummary[] }) {
   if (topics.length === 0) {
-    return <SmartEmpty title="No quizzes yet" hint="Generate a quiz from any topic — Raman picks difficulty for you." to="/ai/quiz" cta="Generate quiz" />;
+    return <SmartEmpty title="No quizzes yet" hint="Generate a quiz from any topic — Raman picks difficulty for you." to="/ai/quiz-studio" cta="Generate quiz" />;
   }
   return (
     <div className="grid gap-2 sm:grid-cols-3">
