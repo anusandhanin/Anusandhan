@@ -36,7 +36,7 @@ import { MockTestsHeroCard } from "@/components/mock-tests/mock-tests-hero-card"
 // so we don't duplicate any feature code. Rendered inside the Exam Hub
 // workspace shell so the student never leaves the exam context.
 const PyqIndex             = lazy(() => import("@/routes/_authenticated/pyqs").then((m) => ({ default: m.PyqIndex })));
-const MockTestStudio       = lazy(() => import("@/routes/_authenticated/ai.mock-tests").then((m) => ({ default: m.MockTestStudio })));
+const MockTestStudio       = lazy(() => import("@/features/mock-tests/studio-page").then((m) => ({ default: m.MockTestStudio })));
 const LibraryPage          = lazy(() => import("@/routes/_authenticated/library").then((m) => ({ default: m.LibraryPage })));
 const ProgressReport       = lazy(() => import("@/routes/_authenticated/analytics").then((m) => ({ default: m.ProgressReport })));
 const NotificationSettings = lazy(() => import("@/routes/_authenticated/settings.notifications").then((m) => ({ default: m.NotificationSettings })));
