@@ -79,9 +79,9 @@ export function buildReaderPrompt(
   parts.push(`\n## Student request\n${userPrompt}`);
   const mentor = mentorSystemFragment({
     question: userPrompt,
-    concept: ctx.note.topic ?? ctx.knowledge_graph.concepts[0]?.label,
-    subject: ctx.student.subject,
-    chapter: ctx.note.chapter,
+    concept: ctx.note.topic ?? ctx.knowledge_graph.concepts[0]?.label ?? undefined,
+    subject: ctx.student.subject ?? undefined,
+    chapter: ctx.note.chapter ?? undefined,
   });
   const system = mentor ? `${HEAD}\n\n[Mentor context]\n${mentor}` : HEAD;
   return { system, prompt: parts.join("\n") };
