@@ -36,6 +36,7 @@ function RevisionPackPage() {
     if (!data) return;
     try {
       const sections = markdownToSections(String(data.content ?? ""));
+      const { buildRevisionBookletPDF } = await import("@/lib/pdf");
       const pdf = buildRevisionBookletPDF({
         title: data.title || "Revision Pack",
         subject: data.subject ?? undefined,
