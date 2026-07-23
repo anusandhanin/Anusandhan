@@ -126,6 +126,7 @@ import { Route as AuthenticatedAiRevisionStudioRouteImport } from './routes/_aut
 import { Route as AuthenticatedAiQuizStudioRouteImport } from './routes/_authenticated/ai.quiz-studio'
 import { Route as AuthenticatedAiQuizGeneratorRouteImport } from './routes/_authenticated/ai.quiz-generator'
 import { Route as AuthenticatedAiPdfRouteImport } from './routes/_authenticated/ai.pdf'
+import { Route as AuthenticatedAiNovaRouteImport } from './routes/_authenticated/ai.nova'
 import { Route as AuthenticatedAiNotesRouteImport } from './routes/_authenticated/ai.notes'
 import { Route as AuthenticatedAiMockTestsRouteImport } from './routes/_authenticated/ai.mock-tests'
 import { Route as AuthenticatedAiMindMapsRouteImport } from './routes/_authenticated/ai.mind-maps'
@@ -813,6 +814,11 @@ const AuthenticatedAiPdfRoute = AuthenticatedAiPdfRouteImport.update({
   path: '/ai/pdf',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAiNovaRoute = AuthenticatedAiNovaRouteImport.update({
+  id: '/ai/nova',
+  path: '/ai/nova',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAiNotesRoute = AuthenticatedAiNotesRouteImport.update({
   id: '/ai/notes',
   path: '/ai/notes',
@@ -1218,6 +1224,7 @@ export interface FileRoutesByFullPath {
   '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
   '/ai/notes': typeof AuthenticatedAiNotesRoute
+  '/ai/nova': typeof AuthenticatedAiNovaRoute
   '/ai/pdf': typeof AuthenticatedAiPdfRoute
   '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/ai/quiz-studio': typeof AuthenticatedAiQuizStudioRoute
@@ -1378,6 +1385,7 @@ export interface FileRoutesByTo {
   '/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
   '/ai/notes': typeof AuthenticatedAiNotesRoute
+  '/ai/nova': typeof AuthenticatedAiNovaRoute
   '/ai/pdf': typeof AuthenticatedAiPdfRoute
   '/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/ai/quiz-studio': typeof AuthenticatedAiQuizStudioRoute
@@ -1552,6 +1560,7 @@ export interface FileRoutesById {
   '/_authenticated/ai/mind-maps': typeof AuthenticatedAiMindMapsRoute
   '/_authenticated/ai/mock-tests': typeof AuthenticatedAiMockTestsRoute
   '/_authenticated/ai/notes': typeof AuthenticatedAiNotesRoute
+  '/_authenticated/ai/nova': typeof AuthenticatedAiNovaRoute
   '/_authenticated/ai/pdf': typeof AuthenticatedAiPdfRoute
   '/_authenticated/ai/quiz-generator': typeof AuthenticatedAiQuizGeneratorRoute
   '/_authenticated/ai/quiz-studio': typeof AuthenticatedAiQuizStudioRoute
@@ -1726,6 +1735,7 @@ export interface FileRouteTypes {
     | '/ai/mind-maps'
     | '/ai/mock-tests'
     | '/ai/notes'
+    | '/ai/nova'
     | '/ai/pdf'
     | '/ai/quiz-generator'
     | '/ai/quiz-studio'
@@ -1886,6 +1896,7 @@ export interface FileRouteTypes {
     | '/ai/mind-maps'
     | '/ai/mock-tests'
     | '/ai/notes'
+    | '/ai/nova'
     | '/ai/pdf'
     | '/ai/quiz-generator'
     | '/ai/quiz-studio'
@@ -2059,6 +2070,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai/mind-maps'
     | '/_authenticated/ai/mock-tests'
     | '/_authenticated/ai/notes'
+    | '/_authenticated/ai/nova'
     | '/_authenticated/ai/pdf'
     | '/_authenticated/ai/quiz-generator'
     | '/_authenticated/ai/quiz-studio'
@@ -3006,6 +3018,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiPdfRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ai/nova': {
+      id: '/_authenticated/ai/nova'
+      path: '/ai/nova'
+      fullPath: '/ai/nova'
+      preLoaderRoute: typeof AuthenticatedAiNovaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ai/notes': {
       id: '/_authenticated/ai/notes'
       path: '/ai/notes'
@@ -3764,6 +3783,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiMindMapsRoute: typeof AuthenticatedAiMindMapsRoute
   AuthenticatedAiMockTestsRoute: typeof AuthenticatedAiMockTestsRoute
   AuthenticatedAiNotesRoute: typeof AuthenticatedAiNotesRoute
+  AuthenticatedAiNovaRoute: typeof AuthenticatedAiNovaRoute
   AuthenticatedAiPdfRoute: typeof AuthenticatedAiPdfRoute
   AuthenticatedAiQuizGeneratorRoute: typeof AuthenticatedAiQuizGeneratorRoute
   AuthenticatedAiQuizStudioRoute: typeof AuthenticatedAiQuizStudioRoute
@@ -3841,6 +3861,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiMindMapsRoute: AuthenticatedAiMindMapsRoute,
   AuthenticatedAiMockTestsRoute: AuthenticatedAiMockTestsRoute,
   AuthenticatedAiNotesRoute: AuthenticatedAiNotesRoute,
+  AuthenticatedAiNovaRoute: AuthenticatedAiNovaRoute,
   AuthenticatedAiPdfRoute: AuthenticatedAiPdfRoute,
   AuthenticatedAiQuizGeneratorRoute: AuthenticatedAiQuizGeneratorRoute,
   AuthenticatedAiQuizStudioRoute: AuthenticatedAiQuizStudioRoute,
@@ -3934,3 +3955,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
