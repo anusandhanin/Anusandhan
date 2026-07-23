@@ -150,8 +150,9 @@ export function StudioEditor({
     toast.success("Version saved");
   }, [infographic, onChange]);
 
-  const exportPdf = useCallback(() => {
+  const exportPdf = useCallback(async () => {
     const templateLabel = infographic.template;
+    const { buildInfographicPDF } = await import("@/lib/pdf");
     const pdf = buildInfographicPDF({
       title: infographic.title,
       template: templateLabel,
