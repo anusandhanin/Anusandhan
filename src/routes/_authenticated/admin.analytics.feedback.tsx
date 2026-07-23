@@ -42,8 +42,13 @@ function FeedbackInbox() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["admin-feedback", status, kind],
     enabled: isAdmin,
+    staleTime: 30_000,
     queryFn: async () => {
-      let q = supabase.from("beta_feedback").select("*").order("created_at", { ascending: false }).limit(200);
+      let q = supabase
+        .from("beta_feedback")
+        .select("id,user_id,kind,rating,subject,message,route,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(200);
       if (status !== "all") q = q.eq("status", status);
       if (kind !== "all") q = q.eq("kind", kind);
       const { data, error } = await q;

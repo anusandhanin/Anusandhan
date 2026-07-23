@@ -321,8 +321,13 @@ function ResultsPanel({
 }) {
   const { data: attempt } = useQuery({
     queryKey: ["hub-apply-attempt", attemptId],
+    staleTime: 5 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("ai_quiz_attempts").select("*").eq("id", attemptId).maybeSingle();
+      const { data, error } = await supabase
+        .from("ai_quiz_attempts")
+        .select("id,answers,flagged,time_taken_seconds")
+        .eq("id", attemptId)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },

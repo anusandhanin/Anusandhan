@@ -18,11 +18,16 @@ export function FlashcardsAnalytics({ onExit }: { onExit: () => void }) {
   const { data, isLoading } = useQuery({
     queryKey: ["fc-analytics", user?.id],
     enabled: !!user,
+    staleTime: 2 * 60_000,
+    gcTime: 10 * 60_000,
     queryFn: async () => {
       const [decks, cards, reviews] = await Promise.all([
         supabase.from("ai_flashcard_decks").select("id,title,subject").eq("user_id", user!.id),
         supabase.from("ai_flashcards").select("id,deck_id"),
-        supabase.from("ai_flashcard_reviews").select("*").eq("user_id", user!.id),
+        supabase
+          .from("ai_flashcard_reviews")
+          .select("card_id,correct_count,incorrect_count,stability,interval_days,retention,last_reviewed_at")
+          .eq("user_id", user!.id),
       ]);
       return {
         decks: (decks.data ?? []) as Deck[],

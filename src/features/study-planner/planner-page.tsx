@@ -191,9 +191,13 @@ export function StudyPlannerStudio() {
   const { data: plans = [], isLoading: plansLoading } = useQuery({
     queryKey: ["sp-plans", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("study_plans").select("*").order("created_at", { ascending: false });
+        .from("study_plans")
+        .select("id,user_id,title,goal,start_date,end_date,minutes_per_day,status,ai_generated,created_at,updated_at")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -202,9 +206,13 @@ export function StudyPlannerStudio() {
   const { data: allItems = [] } = useQuery({
     queryKey: ["sp-all-items", user?.id],
     enabled: !!user,
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("study_plan_items").select("*").order("scheduled_date");
+        .from("study_plan_items")
+        .select("id,plan_id,scheduled_date,title,description,item_type,duration_minutes,completed")
+        .order("scheduled_date");
       if (error) throw error;
       return data ?? [];
     },
@@ -930,11 +938,29 @@ function PlanDetail({ planId, onExit }: { planId: string; onExit: () => void }) 
 
   const { data: plan } = useQuery({
     queryKey: ["sp-plan", planId],
-    queryFn: async () => (await supabase.from("study_plans").select("*").eq("id", planId).single()).data,
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("study_plans")
+          .select("id,user_id,title,goal,start_date,end_date,minutes_per_day,status,ai_generated,created_at,updated_at")
+          .eq("id", planId)
+          .single()
+      ).data,
   });
   const { data: items = [] } = useQuery({
     queryKey: ["sp-items", planId],
-    queryFn: async () => (await supabase.from("study_plan_items").select("*").eq("plan_id", planId).order("scheduled_date")).data ?? [],
+    staleTime: 60_000,
+    gcTime: 10 * 60_000,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("study_plan_items")
+          .select("id,plan_id,scheduled_date,title,description,item_type,duration_minutes,completed")
+          .eq("plan_id", planId)
+          .order("scheduled_date")
+      ).data ?? [],
   });
 
   const enrichedItems = useMemo(() => items.map((i: any) => ({ ...i, meta: decodeItem(i.description) })), [items]);

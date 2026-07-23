@@ -22,8 +22,13 @@ export const Route = createFileRoute("/_authenticated/quizzes")({
 function QuizzesPage() {
   const { data = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["quizzes"],
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("quizzes").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("quizzes")
+        .select("id,title,description,duration_seconds,negative_marking,marks_per_question,is_daily,created_at")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },

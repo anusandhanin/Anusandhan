@@ -46,9 +46,13 @@ function Certificates() {
   const { data: dbCerts = [] } = useQuery({
     queryKey: ["certificates", user?.id],
     enabled: !!user,
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("certificates").select("*").eq("user_id", user!.id)
+        .from("certificates")
+        .select("id,title,subtitle,serial,issued_at")
+        .eq("user_id", user!.id)
         .order("issued_at", { ascending: false });
       if (error) throw error;
       return data;
