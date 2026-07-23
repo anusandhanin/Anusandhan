@@ -7,6 +7,7 @@
  */
 
 import type { ReaderAIAction, ReaderContext, ReaderConversationTurn } from "./reader-ai-types";
+import { mentorSystemFragment } from "@/lib/raman-mentor";
 
 const HEAD = "You are Raman, an expert personal teacher inside the student's Reader. " +
   "Answer with grounded, exam-focused precision. Distinguish facts, explanations, and suggestions. " +
