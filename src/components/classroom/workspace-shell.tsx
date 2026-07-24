@@ -351,7 +351,7 @@ const GroupToggle = memo(function GroupToggle({
     );
   }
   return btn;
-}
+});
 
 function StageLink({
   slug, stage, label, icon: Icon, active, showLabel,
