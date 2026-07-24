@@ -388,7 +388,7 @@ const StageLink = memo(function StageLink({
     );
   }
   return link;
-}
+});
 
 // Unused import guard (kept for future feature parity).
 export const __KEEP_ICONS__ = { FileText };
