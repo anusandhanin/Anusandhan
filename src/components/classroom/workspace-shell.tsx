@@ -303,7 +303,7 @@ const RailItem = memo(function RailItem({
   return inner;
 });
 
-function GroupToggle({
+const GroupToggle = memo(function GroupToggle({
   icon: Icon, label, hint, open, onToggle, active, showLabel,
 }: {
   icon: any; label: string; hint?: string; open: boolean;
