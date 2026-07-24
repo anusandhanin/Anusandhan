@@ -148,7 +148,7 @@ export function ClassroomShell({ chapter, children }: Props) {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => { setCollapsed((c) => !c); setHovered(false); }}
+                    onClick={toggleCollapsed}
                     aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                     className="ml-auto size-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition"
                   >
