@@ -63,7 +63,7 @@ export function NotesSidebar({ notes }: { notes: StudyNote[] }) {
   );
 }
 
-function SidebarBlock({
+const SidebarBlock = memo(function SidebarBlock({
   title, icon: Icon, tone, children,
 }: {
   title: string;
@@ -84,9 +84,9 @@ function SidebarBlock({
       <div className="space-y-1">{children}</div>
     </div>
   );
-}
+});
 
-function SideRow({ to, search, label, sub }: { to: string; search?: Record<string, string>; label: string; sub?: string }) {
+const SideRow = memo(function SideRow({ to, search, label, sub }: { to: string; search?: Record<string, string>; label: string; sub?: string }) {
   return (
     <Link
       to={to}
@@ -100,8 +100,9 @@ function SideRow({ to, search, label, sub }: { to: string; search?: Record<strin
       </div>
     </Link>
   );
-}
+});
 
-function EmptyRow({ text }: { text: string }) {
+const EmptyRow = memo(function EmptyRow({ text }: { text: string }) {
   return <div className="px-2.5 py-2 text-[12px] text-canvas-ink/45 italic">{text}</div>;
+});
 }
