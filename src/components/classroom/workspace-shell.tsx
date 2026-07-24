@@ -122,8 +122,8 @@ export function ClassroomShell({ chapter, children }: Props) {
         collapsed ? "lg:grid-cols-[64px_1fr]" : "lg:grid-cols-[248px_1fr]",
       )}>
         <aside
-          onMouseEnter={() => collapsed && setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
           className={cn(
             "relative lg:sticky lg:top-24 self-start rounded-2xl border border-border/60 bg-card/80 backdrop-blur-xl",
             "transition-[width,box-shadow] duration-300 ease-out",
