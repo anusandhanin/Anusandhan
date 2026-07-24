@@ -297,7 +297,7 @@ export function LearningMemoryWidget() {
     </div>
   );
 }
-function MemoryColumn({ tone, title, items }: { tone: "strong" | "weak" | "new"; title: string; items: Array<{ id?: string; title?: string }> }) {
+const MemoryColumn = memo(function MemoryColumn({ tone, title, items }: { tone: "strong" | "weak" | "new"; title: string; items: Array<{ id?: string; title?: string }> }) {
   const toneClass = tone === "strong"
     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
     : tone === "weak"
@@ -313,7 +313,7 @@ function MemoryColumn({ tone, title, items }: { tone: "strong" | "weak" | "new";
       </ul>
     </div>
   );
-}
+});
 
 /** AI Recommendations — top 3 personalized actions. */
 export function RecommendationsWidget() {
