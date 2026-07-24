@@ -244,7 +244,7 @@ export function ClassroomShell({ chapter, children }: Props) {
             <div className="hidden lg:flex justify-center pb-2">
               <button
                 type="button"
-                onClick={() => setCollapsed(false)}
+                onClick={expandFromCollapsed}
                 aria-label="Expand sidebar"
                 className="size-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition"
               >
