@@ -264,7 +264,7 @@ const NavGroup = memo(function NavGroup({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-0.5">{children}</div>;
 });
 
-function RailItem({
+const RailItem = memo(function RailItem({
   to, label, icon: Icon, active, showLabel, dense,
 }: {
   to: string; label: string; icon: any; active: boolean;
