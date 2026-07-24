@@ -9,6 +9,7 @@
  *    the existing RamanContext / entitlement engine — no new APIs.
  */
 import { Link } from "@tanstack/react-router";
+import { memo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight, MessageSquare, FileText, Brain, Sparkles, Crown,
