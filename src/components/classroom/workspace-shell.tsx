@@ -107,8 +107,14 @@ export function ClassroomShell({ chapter, children }: Props) {
   const showLabels = !collapsed || hovered;
   const railWidth  = collapsed ? "lg:w-[64px]" : "lg:w-[248px]";
 
-  const toggleGroup = (key: string) =>
-    setOpenGroups((p) => ({ ...p, [key]: !p[key] }));
+  const toggleGroup = useCallback((key: string) =>
+    setOpenGroups((p) => ({ ...p, [key]: !p[key] })), []);
+  const toggleTools = useCallback(() => toggleGroup("tools"), [toggleGroup]);
+  const toggleChapter = useCallback(() => toggleGroup("chapter"), [toggleGroup]);
+  const toggleCollapsed = useCallback(() => { setCollapsed((c) => !c); setHovered(false); }, []);
+  const expandFromCollapsed = useCallback(() => setCollapsed(false), []);
+  const onMouseEnter = useCallback(() => { if (collapsed) setHovered(true); }, [collapsed]);
+  const onMouseLeave = useCallback(() => setHovered(false), []);
 
   return (
     <TooltipProvider delayDuration={120}>
