@@ -5,7 +5,7 @@
 // are unchanged from previous revisions.
 
 import { Link, useLocation } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   LayoutDashboard, BookOpen, Library, Compass, GraduationCap,
   MessagesSquare, PenSquare, Trophy, Repeat, FolderOpen,
