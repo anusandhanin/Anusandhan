@@ -172,7 +172,7 @@ export function ClassroomShell({ chapter, children }: Props) {
                 icon={Wrench}
                 label="Tools"
                 open={openGroups.tools}
-                onToggle={() => toggleGroup("tools")}
+                onToggle={toggleTools}
                 active={isToolActive}
                 showLabel={showLabels}
               />
