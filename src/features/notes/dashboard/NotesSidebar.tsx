@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { memo, useMemo } from "react";
 import { Pin, Star, FolderOpen, FileText, ArrowRight, Network } from "lucide-react";
 import type { StudyNote } from "./types";
 
