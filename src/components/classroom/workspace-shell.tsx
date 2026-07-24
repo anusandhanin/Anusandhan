@@ -205,7 +205,7 @@ export function ClassroomShell({ chapter, children }: Props) {
                   label="Chapter"
                   hint={chapter.label}
                   open={openGroups.chapter}
-                  onToggle={() => toggleGroup("chapter")}
+                  onToggle={toggleChapter}
                   active
                   showLabel={showLabels}
                 />
