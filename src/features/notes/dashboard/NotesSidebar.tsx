@@ -8,9 +8,11 @@ import type { StudyNote } from "./types";
  * Only shows the latest 3 recent items — everything else lives in Library.
  */
 export function NotesSidebar({ notes }: { notes: StudyNote[] }) {
-  const recent = notes.slice(0, 3);
-  const pinned = notes.filter((n) => (n as { pinned?: boolean }).pinned).slice(0, 3);
-  const favorites = notes.filter((n) => (n as { favorite?: boolean }).favorite).slice(0, 3);
+  const { recent, pinned, favorites } = useMemo(() => ({
+    recent: notes.slice(0, 3),
+    pinned: notes.filter((n) => (n as { pinned?: boolean }).pinned).slice(0, 3),
+    favorites: notes.filter((n) => (n as { favorite?: boolean }).favorite).slice(0, 3),
+  }), [notes]);
 
   return (
     <aside className="space-y-6" aria-label="Notes navigation">
