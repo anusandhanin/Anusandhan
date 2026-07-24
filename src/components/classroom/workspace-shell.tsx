@@ -353,7 +353,7 @@ const GroupToggle = memo(function GroupToggle({
   return btn;
 });
 
-function StageLink({
+const StageLink = memo(function StageLink({
   slug, stage, label, icon: Icon, active, showLabel,
 }: {
   slug: string; stage: V3Stage; label: string; icon: any;
