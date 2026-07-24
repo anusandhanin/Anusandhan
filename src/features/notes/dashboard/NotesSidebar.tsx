@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { memo, useMemo } from "react";
 import { Pin, Star, FolderOpen, FileText, ArrowRight, Network } from "lucide-react";
 import type { StudyNote } from "./types";
 
@@ -7,9 +8,11 @@ import type { StudyNote } from "./types";
  * Only shows the latest 3 recent items — everything else lives in Library.
  */
 export function NotesSidebar({ notes }: { notes: StudyNote[] }) {
-  const recent = notes.slice(0, 3);
-  const pinned = notes.filter((n) => (n as { pinned?: boolean }).pinned).slice(0, 3);
-  const favorites = notes.filter((n) => (n as { favorite?: boolean }).favorite).slice(0, 3);
+  const { recent, pinned, favorites } = useMemo(() => ({
+    recent: notes.slice(0, 3),
+    pinned: notes.filter((n) => (n as { pinned?: boolean }).pinned).slice(0, 3),
+    favorites: notes.filter((n) => (n as { favorite?: boolean }).favorite).slice(0, 3),
+  }), [notes]);
 
   return (
     <aside className="space-y-6" aria-label="Notes navigation">
@@ -60,7 +63,7 @@ export function NotesSidebar({ notes }: { notes: StudyNote[] }) {
   );
 }
 
-function SidebarBlock({
+const SidebarBlock = memo(function SidebarBlock({
   title, icon: Icon, tone, children,
 }: {
   title: string;
@@ -81,9 +84,9 @@ function SidebarBlock({
       <div className="space-y-1">{children}</div>
     </div>
   );
-}
+});
 
-function SideRow({ to, search, label, sub }: { to: string; search?: Record<string, string>; label: string; sub?: string }) {
+const SideRow = memo(function SideRow({ to, search, label, sub }: { to: string; search?: Record<string, string>; label: string; sub?: string }) {
   return (
     <Link
       to={to}
@@ -97,8 +100,8 @@ function SideRow({ to, search, label, sub }: { to: string; search?: Record<strin
       </div>
     </Link>
   );
-}
+});
 
-function EmptyRow({ text }: { text: string }) {
+const EmptyRow = memo(function EmptyRow({ text }: { text: string }) {
   return <div className="px-2.5 py-2 text-[12px] text-canvas-ink/45 italic">{text}</div>;
-}
+});

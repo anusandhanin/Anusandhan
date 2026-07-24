@@ -5,7 +5,7 @@
 // are unchanged from previous revisions.
 
 import { Link, useLocation } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   LayoutDashboard, BookOpen, Library, Compass, GraduationCap,
   MessagesSquare, PenSquare, Trophy, Repeat, FolderOpen,
@@ -107,8 +107,14 @@ export function ClassroomShell({ chapter, children }: Props) {
   const showLabels = !collapsed || hovered;
   const railWidth  = collapsed ? "lg:w-[64px]" : "lg:w-[248px]";
 
-  const toggleGroup = (key: string) =>
-    setOpenGroups((p) => ({ ...p, [key]: !p[key] }));
+  const toggleGroup = useCallback((key: string) =>
+    setOpenGroups((p) => ({ ...p, [key]: !p[key] })), []);
+  const toggleTools = useCallback(() => toggleGroup("tools"), [toggleGroup]);
+  const toggleChapter = useCallback(() => toggleGroup("chapter"), [toggleGroup]);
+  const toggleCollapsed = useCallback(() => { setCollapsed((c) => !c); setHovered(false); }, []);
+  const expandFromCollapsed = useCallback(() => setCollapsed(false), []);
+  const onMouseEnter = useCallback(() => { if (collapsed) setHovered(true); }, [collapsed]);
+  const onMouseLeave = useCallback(() => setHovered(false), []);
 
   return (
     <TooltipProvider delayDuration={120}>
@@ -116,8 +122,8 @@ export function ClassroomShell({ chapter, children }: Props) {
         collapsed ? "lg:grid-cols-[64px_1fr]" : "lg:grid-cols-[248px_1fr]",
       )}>
         <aside
-          onMouseEnter={() => collapsed && setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
           className={cn(
             "relative lg:sticky lg:top-24 self-start rounded-2xl border border-border/60 bg-card/80 backdrop-blur-xl",
             "transition-[width,box-shadow] duration-300 ease-out",
@@ -142,7 +148,7 @@ export function ClassroomShell({ chapter, children }: Props) {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    onClick={() => { setCollapsed((c) => !c); setHovered(false); }}
+                    onClick={toggleCollapsed}
                     aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                     className="ml-auto size-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition"
                   >
@@ -166,7 +172,7 @@ export function ClassroomShell({ chapter, children }: Props) {
                 icon={Wrench}
                 label="Tools"
                 open={openGroups.tools}
-                onToggle={() => toggleGroup("tools")}
+                onToggle={toggleTools}
                 active={isToolActive}
                 showLabel={showLabels}
               />
@@ -199,7 +205,7 @@ export function ClassroomShell({ chapter, children }: Props) {
                   label="Chapter"
                   hint={chapter.label}
                   open={openGroups.chapter}
-                  onToggle={() => toggleGroup("chapter")}
+                  onToggle={toggleChapter}
                   active
                   showLabel={showLabels}
                 />
@@ -238,7 +244,7 @@ export function ClassroomShell({ chapter, children }: Props) {
             <div className="hidden lg:flex justify-center pb-2">
               <button
                 type="button"
-                onClick={() => setCollapsed(false)}
+                onClick={expandFromCollapsed}
                 aria-label="Expand sidebar"
                 className="size-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition"
               >
@@ -254,11 +260,11 @@ export function ClassroomShell({ chapter, children }: Props) {
   );
 }
 
-function NavGroup({ children }: { children: ReactNode }) {
+const NavGroup = memo(function NavGroup({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-0.5">{children}</div>;
-}
+});
 
-function RailItem({
+const RailItem = memo(function RailItem({
   to, label, icon: Icon, active, showLabel, dense,
 }: {
   to: string; label: string; icon: any; active: boolean;
@@ -295,9 +301,9 @@ function RailItem({
     );
   }
   return inner;
-}
+});
 
-function GroupToggle({
+const GroupToggle = memo(function GroupToggle({
   icon: Icon, label, hint, open, onToggle, active, showLabel,
 }: {
   icon: any; label: string; hint?: string; open: boolean;
@@ -345,9 +351,9 @@ function GroupToggle({
     );
   }
   return btn;
-}
+});
 
-function StageLink({
+const StageLink = memo(function StageLink({
   slug, stage, label, icon: Icon, active, showLabel,
 }: {
   slug: string; stage: V3Stage; label: string; icon: any;
@@ -382,7 +388,7 @@ function StageLink({
     );
   }
   return link;
-}
+});
 
 // Unused import guard (kept for future feature parity).
 export const __KEEP_ICONS__ = { FileText };
