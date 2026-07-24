@@ -260,9 +260,9 @@ export function ClassroomShell({ chapter, children }: Props) {
   );
 }
 
-function NavGroup({ children }: { children: ReactNode }) {
+const NavGroup = memo(function NavGroup({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-0.5">{children}</div>;
-}
+});
 
 function RailItem({
   to, label, icon: Icon, active, showLabel, dense,
