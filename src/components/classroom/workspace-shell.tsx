@@ -301,7 +301,7 @@ const RailItem = memo(function RailItem({
     );
   }
   return inner;
-}
+});
 
 function GroupToggle({
   icon: Icon, label, hint, open, onToggle, active, showLabel,
