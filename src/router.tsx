@@ -74,8 +74,9 @@ export const getRouter = () => {
     },
   });
 
-  if (import.meta.env.DEV) {
-    // Dev-only. Vite tree-shakes the dynamic import out of production bundles.
+  if (import.meta.env.DEV && typeof window !== "undefined") {
+    // Dev-only, browser-only: these attach to window/history, which don't exist during SSR.
+    // Vite tree-shakes the dynamic imports out of production bundles.
     import("./lib/dev/query-monitor").then((m) => m.attachQueryMonitor(queryClient));
     import("./lib/query-telemetry").then((m) => m.attachTelemetry(queryClient));
   }
